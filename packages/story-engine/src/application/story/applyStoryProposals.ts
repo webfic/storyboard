@@ -1,4 +1,3 @@
-import type { HostAdapters } from '#engine/application/engineServices';
 import { randomUUID } from 'node:crypto';
 
 import {
@@ -14,8 +13,13 @@ import {
 import { applyStoryCardChanges, type StoryCardTarget } from '#engine/application/story/buildStoryCardsUseCase';
 import type { CompletedStoryScene } from '#engine/application/story/completeStoryScenesUseCase';
 import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
-import type { PlannedCardChanges } from '#engine/persistence/bundles/workspaceCards';
+import type {
+  PlannedCardChanges,
+  WorkspaceCards,
+} from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import { SessionStore } from '#engine/persistence/cache/sessionStore';
+import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 
 export interface ApplyStoryCardTargetsResult {
   readonly writtenIds: readonly string[];
@@ -33,8 +37,14 @@ export interface ApplyCompletedScenesResult {
 
 const studioSource: StatementSource = { origin: 'studio' };
 
+export interface ApplyStoryProposalsDependencies {
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly caches: WorkspaceCaches;
+}
+
 export class ApplyStoryProposals {
-  public constructor(private readonly host: HostAdapters) {}
+  public constructor(private readonly dependencies: ApplyStoryProposalsDependencies) {}
 
   public async applyCardTargets(
     workspaceRoot: StoryUri,
@@ -58,7 +68,7 @@ export class ApplyStoryProposals {
       writtenIds.push(card.id);
     }
 
-    await this.host.cards.writeCards(workspaceRoot, cardsToWrite, studioSource);
+    await this.dependencies.cards.writeCards(workspaceRoot, cardsToWrite, studioSource);
 
     return { writtenIds, needsIdNames };
   }
@@ -86,11 +96,9 @@ export class ApplyStoryProposals {
       target,
       target.changes.map((change) => change.proposal),
     );
-    const bundle: ElementBundle | undefined = await this.host.cards.findBundleBySlug(
-      workspaceRoot,
-      card.id,
-    );
-    const planned: PlannedCardChanges = await this.host.cards.planCardChanges(workspaceRoot, card, {
+    const { cards, caches } = this.dependencies;
+    const bundle: ElementBundle | undefined = await cards.findBundleBySlug(workspaceRoot, card.id);
+    const planned: PlannedCardChanges = await cards.planCardChanges(workspaceRoot, card, {
       ...studioSource,
       command: 'card build',
     });
@@ -100,7 +108,7 @@ export class ApplyStoryProposals {
     }
 
     const proposedAt: string = new Date().toISOString();
-    new SessionStore(await this.host.caches.open(workspaceRoot)).save({
+    new SessionStore(await caches.open(workspaceRoot)).save({
       id: randomUUID(),
       kind: 'studio',
       elementId: bundle.header.id,
@@ -124,12 +132,15 @@ export class ApplyStoryProposals {
     for (const scene of scenes) {
       const slug: string | undefined = parseSceneFileName(scene.fileName)?.slug;
 
-      if (slug === undefined || (await this.host.scenes.find(workspaceRoot, slug)) !== undefined) {
+      if (
+        slug === undefined ||
+        (await this.dependencies.scenes.find(workspaceRoot, slug)) !== undefined
+      ) {
         skippedFileNames.push(scene.fileName);
         continue;
       }
 
-      await this.host.scenes.writeCard(workspaceRoot, parseSceneCard(scene.content), {
+      await this.dependencies.scenes.writeCard(workspaceRoot, parseSceneCard(scene.content), {
         source: studioSource,
         slug,
       });

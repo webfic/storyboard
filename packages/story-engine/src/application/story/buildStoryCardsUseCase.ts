@@ -1,4 +1,4 @@
-import type { AiServices, WorkspaceRepositories } from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { StoryUri, SceneFile, StoryboardCard, AiGenerateResponse, CharacterRole, BibleSubjectKind } from '@storyboard/story-model';
 import type { IUseCase } from '#engine/application/useCase';
 import { z } from 'zod';
@@ -11,7 +11,11 @@ import {
   type CardCollectProposal,
   type CardCollectProposalDraft,
 } from '@storyboard/story-model';
-import type { StoryFeatureSource, StoryFileSnapshot } from '#engine/application/story/storyFeatureSource';
+import type {
+  IStoryFeatureRepository,
+  StoryFeatureSource,
+  StoryFileSnapshot,
+} from '#engine/application/story/storyFeatureSource';
 import { parseStoryResponse, StoryFeatureSourceError } from '#engine/application/story/storyFeatureSource';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 
@@ -108,15 +112,17 @@ export interface BuildStoryCardsRequest {
   readonly workspaceRoot: StoryUri;
 }
 
+export interface BuildStoryCardsUseCaseDependencies {
+  readonly aiGateway: AiGateway;
+  readonly storyFeatures: IStoryFeatureRepository;
+}
+
 export class BuildStoryCardsUseCase implements IUseCase<BuildStoryCardsRequest, BuildStoryCardsProposal> {
-  public constructor(
-    private readonly ai: AiServices,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: BuildStoryCardsUseCaseDependencies) {}
 
   public async execute(request: BuildStoryCardsRequest): Promise<BuildStoryCardsProposal> {
     const { workspaceRoot } = request;
-    const source: StoryFeatureSource = await this.repositories.storyFeatures.load(workspaceRoot);
+    const source: StoryFeatureSource = await this.dependencies.storyFeatures.load(workspaceRoot);
     if (source.scenes.length === 0) {
       throw new StoryFeatureSourceError('no-valid-scenes', '카드를 구성할 유효한 씬이 없습니다.');
     }
@@ -137,7 +143,7 @@ export class BuildStoryCardsUseCase implements IUseCase<BuildStoryCardsRequest, 
   }
 
   public async hasCurrentSources(snapshots: readonly StoryFileSnapshot[]): Promise<boolean> {
-    return await this.repositories.storyFeatures.hasCurrentSnapshots(snapshots);
+    return await this.dependencies.storyFeatures.hasCurrentSnapshots(snapshots);
   }
 
   private async extractEntities(
@@ -145,7 +151,7 @@ export class BuildStoryCardsUseCase implements IUseCase<BuildStoryCardsRequest, 
     source: StoryFeatureSource,
   ): Promise<StoryCardEntity[]> {
     const chunks: SceneFile[][] = groupScenes(source.scenes);
-    const aiService: StoryboardAiService = this.ai.gateway.createService(workspaceRoot);
+    const aiService: StoryboardAiService = this.dependencies.aiGateway.createService(workspaceRoot);
     const responses: StoryCardEntity[][] = await mapWithConcurrency(
       chunks,
       MAX_PARALLEL_REQUESTS,

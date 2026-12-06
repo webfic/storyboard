@@ -4,7 +4,6 @@ import {
   CreateCardUseCase,
   type ICardWriterRepository
 } from "@storyboard/story-engine"
-import { createTestRepositories } from "@storyboard/story-engine/testing"
 
 function createUseCase(takenIds: readonly string[]): {
   readonly useCase: CreateCardUseCase
@@ -15,7 +14,7 @@ function createUseCase(takenIds: readonly string[]): {
     write: vi.fn(async () => ({}) as never)
   }
 
-  return { useCase: new CreateCardUseCase(createTestRepositories({ cardWriter: repository })), repository }
+  return { useCase: new CreateCardUseCase({ cardWriter: repository }), repository }
 }
 
 const buildCard = (id: string): never => ({ type: "character", id, name: "주인공" }) as never

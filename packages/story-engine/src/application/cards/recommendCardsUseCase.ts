@@ -1,8 +1,5 @@
-import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import type { BibleSubjectKind, StoryUri } from '@storyboard/story-model';
 import type { IUseCase } from '#engine/application/useCase';
 import {
@@ -10,7 +7,10 @@ import {
   type CardRecommendationAiService,
   type RecommendedCard,
 } from '#engine/ai/cardRecommendationBuilder';
-import type { CardRecommendationInput } from '#engine/application/cards/cardRepositories';
+import type {
+  CardRecommendationInput,
+  ICardRecommendationRepository,
+} from '#engine/application/cards/cardRepositories';
 
 export interface ICardRecommendationAiGateway {
   createService(workspaceRoot: StoryUri): CardRecommendationAiService;
@@ -32,15 +32,17 @@ export type RecommendCardsResult =
       readonly recommendations: readonly RecommendedCard[];
     };
 
+export interface RecommendCardsUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly aiGateway: AiGateway;
+  readonly cardRecommendations: ICardRecommendationRepository;
+}
+
 export class RecommendCardsUseCase implements IUseCase<
   RecommendCardsRequest,
   RecommendCardsResult
 > {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: RecommendCardsUseCaseDependencies) {}
 
   public async execute(request: RecommendCardsRequest): Promise<RecommendCardsResult> {
     if (request.shouldCancel?.()) {
@@ -48,7 +50,7 @@ export class RecommendCardsUseCase implements IUseCase<
     }
 
     try {
-      const input: CardRecommendationInput = await this.repositories.cardRecommendations.load(
+      const input: CardRecommendationInput = await this.dependencies.cardRecommendations.load(
         request.workspaceRoot,
         request.category,
       );
@@ -61,7 +63,7 @@ export class RecommendCardsUseCase implements IUseCase<
         category: request.category,
         sources: input.sources,
         existingNames: input.existingNames,
-        aiService: this.ai.gateway.createService(request.workspaceRoot),
+        aiService: this.dependencies.aiGateway.createService(request.workspaceRoot),
       });
 
       if (request.shouldCancel?.()) {
@@ -70,7 +72,7 @@ export class RecommendCardsUseCase implements IUseCase<
 
       return { kind: 'recommended', ok: true, recommendations };
     } catch (error) {
-      this.host.logger.error('Card recommendation failed', error);
+      this.dependencies.logger.error('Card recommendation failed', error);
 
       return {
         kind: 'failed',

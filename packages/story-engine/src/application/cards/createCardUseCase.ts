@@ -1,4 +1,4 @@
-import type { WorkspaceRepositories } from '#engine/application/engineServices';
+import type { ICardWriterRepository } from '#engine/application/cards/cardRepositories';
 import type { IUseCase } from '#engine/application/useCase';
 import type { StoryUri, StoryboardCard } from '@storyboard/story-model';
 
@@ -19,8 +19,12 @@ export type CreateCardResult =
 
 const placeholderCardId: string = 'new-card';
 
+export interface CreateCardUseCaseDependencies {
+  readonly cardWriter: ICardWriterRepository;
+}
+
 export class CreateCardUseCase implements IUseCase<CreateCardRequest, CreateCardResult> {
-  public constructor(private readonly repositories: WorkspaceRepositories) {}
+  public constructor(private readonly dependencies: CreateCardUseCaseDependencies) {}
 
   public async execute(request: CreateCardRequest): Promise<CreateCardResult> {
     const { workspaceRoot, cardType } = request;
@@ -33,7 +37,7 @@ export class CreateCardUseCase implements IUseCase<CreateCardRequest, CreateCard
     const id: string = isTakenIdRefused
       ? request.id
       : await this.deriveUniqueId(request, request.fallbackId ?? request.id);
-    const uri: StoryUri = await this.repositories.cardWriter.write(
+    const uri: StoryUri = await this.dependencies.cardWriter.write(
       workspaceRoot,
       request.buildCard(id),
     );
@@ -59,6 +63,6 @@ export class CreateCardUseCase implements IUseCase<CreateCardRequest, CreateCard
     cardType: StoryboardCard['type'],
     id: string,
   ): Promise<boolean> {
-    return this.repositories.cardWriter.exists(workspaceRoot, cardType, id);
+    return this.dependencies.cardWriter.exists(workspaceRoot, cardType, id);
   }
 }

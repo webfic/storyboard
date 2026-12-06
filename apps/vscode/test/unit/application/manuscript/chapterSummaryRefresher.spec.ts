@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { ChapterSummaryRefresher } from "@storyboard/story-engine"
+import { ChapterSummaryRefresher, SummarizeChaptersUseCase } from "@storyboard/story-engine"
 import type { ChapterSummary } from "@storyboard/story-model"
-import { createTestAi, createTestHost, createTestRepositories } from "@storyboard/story-engine/testing"
 
 const plan = {
   version: "1.0.0",
@@ -26,37 +25,37 @@ function refresherWith(stored: ChapterSummary[]): {
 } {
   const summarized: string[] = []
   const saved: (readonly ChapterSummary[])[] = []
-  const repositories = createTestRepositories({
-    chapterSummaries: {
-      hasChapterPlan: async (): Promise<boolean> => true,
-      loadAssemblySource: async (): Promise<unknown> => ({
-        projectName: "작품",
-        plan,
-        draftsByOrder: new Map([
-          [1, { stem: "001-s1", body: "1장 본문" }],
-          [2, { stem: "002-s2", body: "2장 본문" }]
-        ])
-      }),
-      readChapterSummaries: async (): Promise<ChapterSummary[]> => stored,
-      saveChapterSummaries: async (_root: unknown, summaries: readonly ChapterSummary[]): Promise<void> => {
-        saved.push(summaries)
-      }
-    } as never
+  const chapterSummaries = {
+    hasChapterPlan: async (): Promise<boolean> => true,
+    loadAssemblySource: async (): Promise<unknown> => ({
+      projectName: "작품",
+      plan,
+      draftsByOrder: new Map([
+        [1, { stem: "001-s1", body: "1장 본문" }],
+        [2, { stem: "002-s2", body: "2장 본문" }]
+      ])
+    }),
+    readChapterSummaries: async (): Promise<ChapterSummary[]> => stored,
+    saveChapterSummaries: async (_root: unknown, summaries: readonly ChapterSummary[]): Promise<void> => {
+      saved.push(summaries)
+    }
+  } as never
+  const aiGateway = {
+    createService: () => ({
+      summarizeChapter: vi.fn(async ({ chapterTitle }: { chapterTitle: string }) => {
+        summarized.push(chapterTitle)
+        return `${chapterTitle} 요약`
+      })
+    }),
+    getTaskProvider: () => "mock"
+  } as never
+  const summarizer = new SummarizeChaptersUseCase({
+    logger: { error: vi.fn() } as never,
+    aiGateway,
+    chapterSummaries
   })
-  const ai = createTestAi({
-    gateway: {
-      createService: () => ({
-        summarizeChapter: vi.fn(async ({ chapterTitle }: { chapterTitle: string }) => {
-          summarized.push(chapterTitle)
-          return `${chapterTitle} 요약`
-        })
-      }),
-      getTaskProvider: () => "mock"
-    } as never
-  })
-  const host = createTestHost({ logger: { error: vi.fn() } as never })
 
-  return { refresher: new ChapterSummaryRefresher({ host, ai, repositories }), summarized, saved }
+  return { refresher: new ChapterSummaryRefresher({ chapterSummaries, summarizer }), summarized, saved }
 }
 
 describe("ChapterSummaryRefresher", () => {

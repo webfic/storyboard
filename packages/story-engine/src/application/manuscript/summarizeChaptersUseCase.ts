@@ -1,8 +1,5 @@
-import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
   AiProviderId,
   AssembledChapter,
@@ -19,7 +16,16 @@ import {
   computeDraftBodyHash,
 } from '@storyboard/story-model';
 import type { StoryboardAiService } from '@storyboard/story-ai';
-import type { ManuscriptAssemblySource } from '#engine/application/manuscript/manuscriptRepositories';
+import type {
+  IChapterSummaryRepository,
+  ManuscriptAssemblySource,
+} from '#engine/application/manuscript/manuscriptRepositories';
+
+export interface SummarizeChaptersUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly aiGateway: AiGateway;
+  readonly chapterSummaries: IChapterSummaryRepository;
+}
 
 export type SummarizeChaptersOptions = {
   readonly chapterIndex?: number;
@@ -47,17 +53,13 @@ export class SummarizeChaptersUseCase implements IUseCase<
   SummarizeChaptersRequest,
   SummarizeChaptersResult
 > {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: SummarizeChaptersUseCaseDependencies) {}
 
   public async execute(request: SummarizeChaptersRequest): Promise<SummarizeChaptersResult> {
     const { workspaceRoot, ...options } = request;
 
     return await runUseCase<SummarizeChaptersResult>(
-      this.host.logger,
+      this.dependencies.logger,
       'Summarize chapters failed',
       async () => await this.summarizeChapters(workspaceRoot, options),
     );
@@ -67,12 +69,12 @@ export class SummarizeChaptersUseCase implements IUseCase<
     workspaceRoot: StoryUri,
     options: SummarizeChaptersOptions,
   ): Promise<SummarizeChaptersResult> {
-    if (!(await this.repositories.chapterSummaries.hasChapterPlan(workspaceRoot))) {
+    if (!(await this.dependencies.chapterSummaries.hasChapterPlan(workspaceRoot))) {
       return { kind: 'missing_outline', ok: false };
     }
 
     const source: ManuscriptAssemblySource =
-      await this.repositories.chapterSummaries.loadAssemblySource(workspaceRoot);
+      await this.dependencies.chapterSummaries.loadAssemblySource(workspaceRoot);
     if (source.draftsByOrder.size === 0) {
       return { kind: 'missing_drafts', ok: false };
     }
@@ -101,7 +103,7 @@ export class SummarizeChaptersUseCase implements IUseCase<
       return { kind: 'cancelled', ok: false };
     }
 
-    await this.repositories.chapterSummaries.saveChapterSummaries(workspaceRoot, summaries);
+    await this.dependencies.chapterSummaries.saveChapterSummaries(workspaceRoot, summaries);
 
     return {
       kind: 'summarized',
@@ -117,8 +119,8 @@ export class SummarizeChaptersUseCase implements IUseCase<
     targeted: readonly AssembledChapter[],
     options: SummarizeChaptersOptions,
   ): Promise<readonly ChapterSummary[] | undefined> {
-    const aiService: StoryboardAiService = this.ai.gateway.createService(workspaceRoot);
-    const providerId: AiProviderId = this.ai.gateway.getTaskProvider('chapterSummary');
+    const aiService: StoryboardAiService = this.dependencies.aiGateway.createService(workspaceRoot);
+    const providerId: AiProviderId = this.dependencies.aiGateway.getTaskProvider('chapterSummary');
     let summaries: readonly ChapterSummary[] = await this.loadKeptSummaries(
       workspaceRoot,
       manuscript,
@@ -165,6 +167,6 @@ export class SummarizeChaptersUseCase implements IUseCase<
   }
 
   private async readExisting(workspaceRoot: StoryUri): Promise<ChapterSummary[]> {
-    return await this.repositories.chapterSummaries.readChapterSummaries(workspaceRoot);
+    return await this.dependencies.chapterSummaries.readChapterSummaries(workspaceRoot);
   }
 }

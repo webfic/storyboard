@@ -6,7 +6,6 @@ import {
   type IChapterSummaryRepository
 } from "@storyboard/story-engine"
 import type { ChapterPlan } from '@storyboard/story-model';
-import { createTestAi, createTestHost, createTestRepositories } from "@storyboard/story-engine/testing";
 
 const plan: ChapterPlan = {
   version: "1.0.0",
@@ -42,10 +41,14 @@ function useCase(
   repository: IChapterSummaryRepository,
   summarizeChapter = vi.fn(async () => "요약")
 ): SummarizeChaptersUseCase {
-  return new SummarizeChaptersUseCase(createTestHost({ logger: { error: vi.fn() } as never }), createTestAi({ gateway: {
+  return new SummarizeChaptersUseCase({
+    logger: { error: vi.fn() } as never,
+    aiGateway: {
       createService: () => ({ summarizeChapter }),
       getTaskProvider: () => "mock"
-    } as never }), createTestRepositories({ chapterSummaries: repository }))
+    } as never,
+    chapterSummaries: repository
+  })
 }
 
 describe("SummarizeChaptersUseCase", () => {

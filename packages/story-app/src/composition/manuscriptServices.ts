@@ -4,6 +4,7 @@ import {
   ExportManuscriptUseCase,
   ReviewManuscriptUseCase,
   SummarizeChaptersUseCase,
+  type AiGateway,
 } from '@storyboard/story-engine';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 
@@ -17,12 +18,31 @@ export interface ManuscriptServices {
 
 export function buildManuscriptServices(foundation: EngineFoundation): ManuscriptServices {
   const { host, ai, repositories } = foundation;
+  const { logger } = host;
+  const aiGateway: AiGateway = ai.gateway;
+  const summarizeChaptersUseCase: SummarizeChaptersUseCase = new SummarizeChaptersUseCase({
+    logger,
+    aiGateway,
+    chapterSummaries: repositories.chapterSummaries,
+  });
 
   return {
-    assembleManuscriptUseCase: new AssembleManuscriptUseCase(host, repositories),
-    summarizeChaptersUseCase: new SummarizeChaptersUseCase(host, ai, repositories),
-    chapterSummaryRefresher: new ChapterSummaryRefresher({ host, ai, repositories }),
-    exportManuscriptUseCase: new ExportManuscriptUseCase(repositories),
-    reviewManuscriptUseCase: new ReviewManuscriptUseCase(host, ai, repositories),
+    assembleManuscriptUseCase: new AssembleManuscriptUseCase({
+      logger,
+      manuscriptAssembly: repositories.manuscriptAssembly,
+    }),
+    summarizeChaptersUseCase,
+    chapterSummaryRefresher: new ChapterSummaryRefresher({
+      chapterSummaries: repositories.chapterSummaries,
+      summarizer: summarizeChaptersUseCase,
+    }),
+    exportManuscriptUseCase: new ExportManuscriptUseCase({
+      manuscriptExport: repositories.manuscriptExport,
+    }),
+    reviewManuscriptUseCase: new ReviewManuscriptUseCase({
+      logger,
+      aiGateway,
+      manuscriptReview: repositories.manuscriptReview,
+    }),
   };
 }

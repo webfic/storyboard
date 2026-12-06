@@ -18,7 +18,11 @@ module.exports = {
   },
   overrides: [
     {
-      files: ['story-app/src/storyboardApplication.ts', 'story-app/src/resourceOverrides.ts'],
+      files: [
+        'story-app/src/storyboardApplication.ts',
+        'story-app/src/composition/*.ts',
+        'story-app/src/resourceOverrides.ts',
+      ],
       rules: functionSizeExemption,
     },
   ],

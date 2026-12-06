@@ -1,79 +1,7 @@
 import {
   AiGateway,
-  ApplyDraftFormatUseCase,
-  ApplyStoryProposals,
-  ApplyNoteAbsorbUseCase,
-  ExportNotesUseCase,
-  AssembleManuscriptUseCase,
-  AugmentDraftUseCase,
-  BuildStoryCardsUseCase,
-  CardCollectRepository,
-  CardRecommendationRepository,
-  CardSidebarRepository,
-  CardWriterRepository,
-  CheckDraftUseCase,
-  CollectCardProposalsUseCase,
-  CollectNotesUseCase,
-  CompleteStoryScenesUseCase,
-  CondenseDraftUseCase,
-  CreateCardUseCase,
-  CreateSceneUseCase,
-  DraftRepository,
-  ExpandDraftUseCase,
-  ExportManuscriptUseCase,
-  GenerateAllDraftsUseCase,
-  GenerateDraftUseCase,
-  GenerateOutlineUseCase,
-  GenerateSceneBeatsUseCase,
-  GenerateStoryStateUseCase,
-  ManuscriptAssemblyRepository,
-  CardFactReader,
   ChapterOutlineStore,
   ChapterSummaryLedger,
-  ChapterSummaryRefresher,
-  NarratorCardRepository,
-  NoteAbsorbRepository,
-  NoteSourceProvider,
-  NovelPipeline,
-  NovelReviewRepository,
-  NovelRunStateRepository,
-  OutlineRepository,
-  PlanNoteAbsorbUseCase,
-  ProjectRepository,
-  SynopsisCandidateDesk,
-  RecommendCardsUseCase,
-  RenameCardUseCase,
-  ReviewManuscriptUseCase,
-  RevisionPlanRecorder,
-  ReviseAfterGenerateGate,
-  DraftHistoryArchiver,
-  ReviseDraftUseCase,
-  RenameSceneUseCase,
-  StudioProposalApplier,
-  StudioEditUseCase,
-  StudioCreateUseCase,
-  SetCardStatementUseCase,
-  UnsetCardStatementUseCase,
-  RemoveCardUseCase,
-  CardPendingChangesDesk,
-  MoveSceneUseCase,
-  RemoveSceneUseCase,
-  SetSceneTargetLengthUseCase,
-  EditSceneBeatUseCase,
-  SaveDraftEditUseCase,
-  SceneBatchRepository,
-  SceneCacheRepository,
-  SceneRepository,
-  SceneSeedRepository,
-  SceneSidebarRepository,
-  SeedScenesUseCase,
-  StoryFeatureRepository,
-  StudioChatUseCase,
-  StudioContextRepository,
-  StudioSessionRepository,
-  StudioFollowUpRepository,
-  SummarizeChaptersUseCase,
-  UpdateProjectContractUseCase,
   GenerationTraceRecorder,
   UsageLedgerRecorder,
   UsageMeter,
@@ -97,13 +25,6 @@ import {
   type INovelRunStateRepository,
   type INovelOutlineRepository,
   type ISceneSidebarRepository,
-  BackgroundInterviewStrategy,
-  CharacterInterviewStrategy,
-  NarratorInterviewStrategy,
-  InterviewSessionProtocol,
-  type IInterviewRepository,
-  DescribeInterviewCoverageUseCase,
-  InterviewRepository,
 } from '@storyboard/story-engine';
 import { type WorkspaceRunLockOwner } from '@storyboard/story-model';
 import {
@@ -127,6 +48,15 @@ import { describeParameters, type ParameterReport } from '#app/parameterRegistry
 import { emptyRunParameters, type RunParameters } from '#app/runParameters';
 import { loadResourceOverrides, type ResourceOverrideReport } from '#app/resourceOverrides';
 import { describeWorkspaceStatus, type WorkspaceStatus } from '#app/workspaceStatus';
+import { buildCardServices, type CardServices } from '#app/composition/cardServices';
+import { buildDraftServices, type DraftServices } from '#app/composition/draftServices';
+import type { EngineFoundation } from '#app/composition/engineFoundation';
+import { buildInterviewServices, type InterviewServices } from '#app/composition/interviewServices';
+import { buildManuscriptServices, type ManuscriptServices } from '#app/composition/manuscriptServices';
+import { buildNoteServices, type NoteServices } from '#app/composition/noteServices';
+import { buildNovelServices, type NovelServices } from '#app/composition/novelServices';
+import { buildStudioServices, type StudioServices } from '#app/composition/studioServices';
+import { buildWorkspaceRepositories } from '#app/composition/workspaceRepositories';
 import type { StoryUri } from '@storyboard/story-model';
 
 export interface StoryboardApplicationDependencies {
@@ -147,7 +77,14 @@ export interface StoryboardApplicationOptions {
   readonly lockOwner: WorkspaceRunLockOwner;
 }
 
-interface EngineGraph {
+interface EngineGraph
+  extends ManuscriptServices,
+    DraftServices,
+    NovelServices,
+    CardServices,
+    NoteServices,
+    InterviewServices,
+    StudioServices {
   readonly aiGateway: AiGateway;
   readonly aiProviderRegistry: AiProviderRegistry;
   readonly configBridge: ConfigBridge;
@@ -167,61 +104,6 @@ interface EngineGraph {
   readonly novelRunStateRepository: INovelRunStateRepository;
   readonly novelOutline: INovelOutlineRepository;
   readonly sceneSidebarRepository: ISceneSidebarRepository;
-  readonly applyDraftFormatUseCase: ApplyDraftFormatUseCase;
-  readonly applyNoteAbsorbUseCase: ApplyNoteAbsorbUseCase;
-  readonly exportNotesUseCase: ExportNotesUseCase;
-  readonly applyStoryProposals: ApplyStoryProposals;
-  readonly assembleManuscriptUseCase: AssembleManuscriptUseCase;
-  readonly augmentDraftUseCase: AugmentDraftUseCase;
-  readonly buildStoryCardsUseCase: BuildStoryCardsUseCase;
-  readonly checkDraftUseCase: CheckDraftUseCase;
-  readonly collectCardProposalsUseCase: CollectCardProposalsUseCase;
-  readonly collectNotesUseCase: CollectNotesUseCase;
-  readonly completeStoryScenesUseCase: CompleteStoryScenesUseCase;
-  readonly condenseDraftUseCase: CondenseDraftUseCase;
-  readonly createCardUseCase: CreateCardUseCase;
-  readonly expandDraftUseCase: ExpandDraftUseCase;
-  readonly exportManuscriptUseCase: ExportManuscriptUseCase;
-  readonly generateAllDraftsUseCase: GenerateAllDraftsUseCase;
-  readonly generateDraftUseCase: GenerateDraftUseCase;
-  readonly generateOutlineUseCase: GenerateOutlineUseCase;
-  readonly generateSceneBeatsUseCase: GenerateSceneBeatsUseCase;
-  readonly generateStoryStateUseCase: GenerateStoryStateUseCase;
-  readonly novelPipeline: NovelPipeline;
-  readonly planNoteAbsorbUseCase: PlanNoteAbsorbUseCase;
-  readonly interviewSessionProtocol: InterviewSessionProtocol;
-  readonly interviewRepository: IInterviewRepository;
-  readonly describeInterviewCoverageUseCase: DescribeInterviewCoverageUseCase;
-  readonly synopsisCandidateDesk: SynopsisCandidateDesk;
-  readonly recommendCardsUseCase: RecommendCardsUseCase;
-  readonly renameCardUseCase: RenameCardUseCase;
-  readonly renameSceneUseCase: RenameSceneUseCase;
-  readonly moveSceneUseCase: MoveSceneUseCase;
-  readonly removeSceneUseCase: RemoveSceneUseCase;
-  readonly setSceneTargetLengthUseCase: SetSceneTargetLengthUseCase;
-  readonly editSceneBeatUseCase: EditSceneBeatUseCase;
-  readonly reviewManuscriptUseCase: ReviewManuscriptUseCase;
-  readonly revisionPlanRecorder: RevisionPlanRecorder;
-  readonly reviseAfterGenerateGate: ReviseAfterGenerateGate;
-  readonly draftHistoryArchiver: DraftHistoryArchiver;
-  readonly reviseDraftUseCase: ReviseDraftUseCase;
-  readonly saveDraftEditUseCase: SaveDraftEditUseCase;
-  readonly seedScenesUseCase: SeedScenesUseCase;
-  readonly studioChatUseCase: StudioChatUseCase;
-  readonly studioContextRepository: StudioContextRepository;
-  readonly studioSessionRepository: StudioSessionRepository;
-  readonly studioFollowUpRepository: StudioFollowUpRepository;
-  readonly studioProposalApplier: StudioProposalApplier;
-  readonly studioEditUseCase: StudioEditUseCase;
-  readonly studioCreateUseCase: StudioCreateUseCase;
-  readonly setCardStatementUseCase: SetCardStatementUseCase;
-  readonly unsetCardStatementUseCase: UnsetCardStatementUseCase;
-  readonly removeCardUseCase: RemoveCardUseCase;
-  readonly cardPendingChanges: CardPendingChangesDesk;
-  readonly cardCollectRepository: CardCollectRepository;
-  readonly summarizeChaptersUseCase: SummarizeChaptersUseCase;
-  readonly chapterSummaryRefresher: ChapterSummaryRefresher;
-  readonly updateProjectContractUseCase: UpdateProjectContractUseCase;
 }
 
 export class StoryboardApplication {
@@ -324,6 +206,45 @@ function buildServices(
   dependencies: StoryboardApplicationDependencies,
   options: StoryboardApplicationOptions,
 ): EngineGraph {
+  const foundation: EngineFoundation = buildEngineFoundation(dependencies, options);
+  const { host, ai, repositories } = foundation;
+  const manuscript: ManuscriptServices = buildManuscriptServices(foundation);
+  const drafts: DraftServices = buildDraftServices(foundation);
+
+  return {
+    aiGateway: ai.gateway,
+    aiProviderRegistry: ai.providerRegistry,
+    configBridge: host.configBridge,
+    secretStore: host.secretStore,
+    fileSystem: host.fileSystem,
+    logger: host.logger,
+    caches: host.caches,
+    cards: host.cards,
+    scenes: host.scenes,
+    summaries: host.summaries,
+    runLocks: foundation.runLocks,
+    usageLedger: foundation.usageLedger,
+    usageMeter: foundation.usageMeter,
+    sceneRunReporter: foundation.sceneRunReporter,
+    cardSidebarRepository: repositories.cardSidebar,
+    narratorCardRepository: repositories.narratorCards,
+    novelRunStateRepository: repositories.novelRunState,
+    novelOutline: repositories.novelOutline,
+    sceneSidebarRepository: repositories.sceneSidebar,
+    ...manuscript,
+    ...drafts,
+    ...buildNovelServices(foundation, { manuscript, drafts }),
+    ...buildCardServices(foundation),
+    ...buildNoteServices(foundation),
+    ...buildInterviewServices(foundation),
+    ...buildStudioServices(foundation, { drafts }),
+  };
+}
+
+function buildEngineFoundation(
+  dependencies: StoryboardApplicationDependencies,
+  options: StoryboardApplicationOptions,
+): EngineFoundation {
   const { fileSystem, workspaceLocator, logger, secretStore, configBridge } = dependencies;
   const { generator } = options;
 
@@ -388,253 +309,7 @@ function buildServices(
     dependencies.fetch ?? globalThis.fetch,
   );
 
-  const assembleManuscriptUseCase: AssembleManuscriptUseCase = new AssembleManuscriptUseCase(
-    host,
-    repositories,
-  );
-  const summarizeChaptersUseCase: SummarizeChaptersUseCase = new SummarizeChaptersUseCase(
-    host,
-    ai,
-    repositories,
-  );
-  const chapterSummaryRefresher: ChapterSummaryRefresher = new ChapterSummaryRefresher({
-    host,
-    ai,
-    repositories,
-  });
-  const generateDraftUseCase: GenerateDraftUseCase = new GenerateDraftUseCase(
-    host,
-    ai,
-    repositories,
-  );
-  const reviseDraftUseCase: ReviseDraftUseCase = new ReviseDraftUseCase(host, ai, repositories);
-  const revisionPlanRecorder: RevisionPlanRecorder = new RevisionPlanRecorder(host);
-  const reviseAfterGenerateGate: ReviseAfterGenerateGate = new ReviseAfterGenerateGate(host, {
-    reviseDraftUseCase,
-  });
-
-  return {
-    aiGateway,
-    aiProviderRegistry,
-    configBridge,
-    secretStore,
-    fileSystem,
-    logger,
-    caches,
-    cards,
-    scenes,
-    summaries,
-    runLocks,
-    usageLedger,
-    usageMeter,
-    sceneRunReporter,
-    cardSidebarRepository: repositories.cardSidebar,
-    narratorCardRepository: repositories.narratorCards,
-    novelRunStateRepository: repositories.novelRunState,
-    novelOutline: repositories.novelOutline,
-    sceneSidebarRepository: repositories.sceneSidebar,
-    applyDraftFormatUseCase: new ApplyDraftFormatUseCase(host, ai),
-    applyNoteAbsorbUseCase: new ApplyNoteAbsorbUseCase(host, repositories),
-    exportNotesUseCase: new ExportNotesUseCase(host, repositories),
-    applyStoryProposals: new ApplyStoryProposals(host),
-    assembleManuscriptUseCase,
-    augmentDraftUseCase: new AugmentDraftUseCase(host, ai),
-    buildStoryCardsUseCase: new BuildStoryCardsUseCase(ai, repositories),
-    checkDraftUseCase: new CheckDraftUseCase(host, ai),
-    collectCardProposalsUseCase: new CollectCardProposalsUseCase(ai, repositories),
-    collectNotesUseCase: new CollectNotesUseCase(repositories),
-    completeStoryScenesUseCase: new CompleteStoryScenesUseCase(ai, repositories),
-    condenseDraftUseCase: new CondenseDraftUseCase(host, ai),
-    createCardUseCase: new CreateCardUseCase(repositories),
-    expandDraftUseCase: new ExpandDraftUseCase(host, ai),
-    exportManuscriptUseCase: new ExportManuscriptUseCase(repositories),
-    generateAllDraftsUseCase: new GenerateAllDraftsUseCase(host, repositories, {
-      generateDraftUseCase,
-      reviseAfterGenerateGate,
-      sceneRunReporter,
-      usageMeter,
-    }),
-    generateDraftUseCase,
-    generateOutlineUseCase: new GenerateOutlineUseCase(host, ai, repositories),
-    generateSceneBeatsUseCase: new GenerateSceneBeatsUseCase(host, ai, repositories),
-    generateStoryStateUseCase: new GenerateStoryStateUseCase(host, ai, repositories),
-    novelPipeline: new NovelPipeline(host, ai, repositories, {
-      assembleManuscriptUseCase,
-      generateDraftUseCase,
-      reviseDraftUseCase,
-      summarizeChaptersUseCase,
-    }),
-    planNoteAbsorbUseCase: new PlanNoteAbsorbUseCase(host, ai, repositories),
-    interviewSessionProtocol: createInterviewProtocol(host, ai, repositories),
-    interviewRepository: repositories.interviews,
-    describeInterviewCoverageUseCase: new DescribeInterviewCoverageUseCase(host, repositories),
-    synopsisCandidateDesk: new SynopsisCandidateDesk(repositories.noteAbsorb),
-    recommendCardsUseCase: new RecommendCardsUseCase(host, ai, repositories),
-    renameCardUseCase: new RenameCardUseCase(host),
-    renameSceneUseCase: new RenameSceneUseCase(host),
-    moveSceneUseCase: new MoveSceneUseCase(host),
-    removeSceneUseCase: new RemoveSceneUseCase(host),
-    setSceneTargetLengthUseCase: new SetSceneTargetLengthUseCase(host),
-    editSceneBeatUseCase: new EditSceneBeatUseCase(host),
-    reviewManuscriptUseCase: new ReviewManuscriptUseCase(host, ai, repositories),
-    revisionPlanRecorder,
-    reviseAfterGenerateGate,
-    draftHistoryArchiver: new DraftHistoryArchiver(host),
-    reviseDraftUseCase,
-    saveDraftEditUseCase: new SaveDraftEditUseCase(host),
-    seedScenesUseCase: new SeedScenesUseCase(host, repositories),
-    ...buildStudioServices(host, ai, { revisionPlanRecorder, summaries, repositories }),
-    setCardStatementUseCase: new SetCardStatementUseCase(cards),
-    unsetCardStatementUseCase: new UnsetCardStatementUseCase(cards),
-    removeCardUseCase: new RemoveCardUseCase({ cards, scenes, caches }),
-    cardCollectRepository: new CardCollectRepository(fileSystem, cards),
-    summarizeChaptersUseCase,
-    chapterSummaryRefresher,
-    updateProjectContractUseCase: new UpdateProjectContractUseCase(host),
-  };
-}
-
-function createInterviewProtocol(
-  host: HostAdapters,
-  ai: AiServices,
-  repositories: WorkspaceRepositories,
-): InterviewSessionProtocol {
-  return new InterviewSessionProtocol({
-    cards: host.cards,
-    strategies: {
-      character: new CharacterInterviewStrategy(host, ai, repositories),
-      background: new BackgroundInterviewStrategy(host, ai, repositories),
-      narrator: new NarratorInterviewStrategy(host, ai, repositories),
-    },
-  });
-}
-
-interface StudioServices {
-  readonly studioChatUseCase: StudioChatUseCase;
-  readonly studioContextRepository: StudioContextRepository;
-  readonly studioSessionRepository: StudioSessionRepository;
-  readonly studioFollowUpRepository: StudioFollowUpRepository;
-  readonly studioProposalApplier: StudioProposalApplier;
-  readonly studioEditUseCase: StudioEditUseCase;
-  readonly studioCreateUseCase: StudioCreateUseCase;
-  readonly cardPendingChanges: CardPendingChangesDesk;
-}
-
-interface StudioServiceInputs {
-  readonly revisionPlanRecorder: RevisionPlanRecorder;
-  readonly summaries: ChapterSummaryLedger;
-  readonly repositories: WorkspaceRepositories;
-}
-
-function buildStudioServices(
-  host: HostAdapters,
-  ai: AiServices,
-  inputs: StudioServiceInputs,
-): StudioServices {
-  const studioChatUseCase: StudioChatUseCase = new StudioChatUseCase(host, ai);
-  const studioContextRepository: StudioContextRepository = new StudioContextRepository(
-    host.fileSystem,
-    inputs.revisionPlanRecorder,
-    host.cards,
-    host.scenes,
-    inputs.summaries,
-    new DraftHistoryArchiver(host),
-  );
-  const studioSessionRepository: StudioSessionRepository = new StudioSessionRepository({
-    caches: host.caches,
-    cards: host.cards,
-    scenes: host.scenes,
-  });
-  const studioFollowUpRepository: StudioFollowUpRepository = new StudioFollowUpRepository(
-    host.fileSystem,
-  );
-  const studioProposalApplier: StudioProposalApplier = new StudioProposalApplier({
-    fileSystem: host.fileSystem,
-    logger: host.logger,
-    context: studioContextRepository,
-    followUps: studioFollowUpRepository,
-    revisions: new DraftHistoryArchiver(host),
-  });
-  const studioEditUseCase: StudioEditUseCase = new StudioEditUseCase({
-    chat: studioChatUseCase,
-    context: studioContextRepository,
-    sessions: studioSessionRepository,
-    applier: studioProposalApplier,
-  });
-
-  return {
-    studioChatUseCase,
-    studioContextRepository,
-    studioSessionRepository,
-    studioFollowUpRepository,
-    studioProposalApplier,
-    studioEditUseCase,
-    cardPendingChanges: new CardPendingChangesDesk({
-      cards: host.cards,
-      caches: host.caches,
-      applier: studioProposalApplier,
-    }),
-    studioCreateUseCase: new StudioCreateUseCase({
-      createCard: new CreateCardUseCase(inputs.repositories),
-      createScene: new CreateSceneUseCase(host),
-      edit: studioEditUseCase,
-      cards: host.cards,
-      ai,
-      logger: host.logger,
-    }),
-  };
-}
-
-function buildWorkspaceRepositories(
-  host: HostAdapters,
-  fetch: NoteHttpFetch,
-): WorkspaceRepositories {
-  const { fileSystem, workspaceLocator } = host;
-  const chapters: ChapterOutlineStore = new ChapterOutlineStore({ fileSystem, scenes: host.scenes, caches: host.caches });
-  const outline: OutlineRepository = new OutlineRepository(fileSystem, host.cards, chapters);
-  const cardFacts: CardFactReader = new CardFactReader({ cards: host.cards, scenes: host.scenes });
-  const manuscriptAssembly: ManuscriptAssemblyRepository = new ManuscriptAssemblyRepository(
-    fileSystem,
-    cardFacts,
-    chapters,
-    host.summaries,
-  );
-
-  const sceneCache: SceneCacheRepository = new SceneCacheRepository(fileSystem);
-
-  return {
-    drafts: new DraftRepository(fileSystem),
-    scenes: new SceneRepository(host.scenes),
-    sceneBatches: new SceneBatchRepository(fileSystem, workspaceLocator, host.scenes),
-    sceneSeeds: new SceneSeedRepository(host.scenes),
-    sceneCache,
-    sceneSidebar: new SceneSidebarRepository({
-      fileSystem,
-      scenes: host.scenes,
-      cards: host.cards,
-      summaries: host.summaries,
-      sceneCache,
-      configBridge: host.configBridge,
-    }),
-    project: new ProjectRepository(fileSystem),
-    outline,
-    novelOutline: outline,
-    novelRunState: new NovelRunStateRepository(fileSystem, host.caches),
-    novelReviews: new NovelReviewRepository(fileSystem, cardFacts, host.summaries),
-    manuscriptAssembly,
-    chapterSummaries: manuscriptAssembly,
-    manuscriptExport: manuscriptAssembly,
-    manuscriptReview: manuscriptAssembly,
-    cardWriter: new CardWriterRepository(fileSystem, host.cards),
-    cardCollect: new CardCollectRepository(fileSystem, host.cards),
-    cardRecommendations: new CardRecommendationRepository(fileSystem, host.cards, host.scenes),
-    cardSidebar: new CardSidebarRepository(host.cards),
-    narratorCards: new NarratorCardRepository(host.cards),
-    storyFeatures: new StoryFeatureRepository(fileSystem, host.cards, host.scenes, cardFacts),
-    noteAbsorb: new NoteAbsorbRepository(fileSystem, host.cards, host.scenes, host.caches),
-    noteSources: new NoteSourceProvider(host, { fetch }),
-    interviews: new InterviewRepository({ caches: host.caches, cards: host.cards }),
-  };
+  return { host, ai, repositories, runLocks, usageLedger, usageMeter, sceneRunReporter };
 }
 
 function recordUsageWithoutFailingPaidGeneration(

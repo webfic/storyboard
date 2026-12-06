@@ -142,13 +142,11 @@ describe("StudioEditUseCase", () => {
   })
 })
 
-function seedAi(seed: unknown): { readonly ai: never; readonly logger: never } {
+function seedAi(seed: unknown): { readonly aiGateway: never; readonly logger: never } {
   return {
-    ai: {
-      gateway: {
-        createService: () => ({ extractStudioCardSeed: async () => seed }),
-        getTaskProvider: () => "mock"
-      }
+    aiGateway: {
+      createService: () => ({ extractStudioCardSeed: async () => seed }),
+      getTaskProvider: () => "mock"
     } as never,
     logger: { warn: () => undefined } as never
   }

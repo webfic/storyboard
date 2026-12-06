@@ -7,7 +7,7 @@ import {
   type UsageAttribution,
 } from '@storyboard/story-model';
 
-import type { AiServices } from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 import type { IUseCase } from '#engine/application/useCase';
@@ -31,7 +31,7 @@ export interface StudioCreateUseCaseDependencies {
   readonly createScene: CreateSceneUseCase;
   readonly edit: StudioEditUseCase;
   readonly cards: WorkspaceCards;
-  readonly ai: AiServices;
+  readonly aiGateway: AiGateway;
   readonly logger: IStoryboardLogger;
 }
 
@@ -179,12 +179,12 @@ export class StudioCreateUseCase implements IUseCase<StudioCreateRequest, Studio
   private async readSeedOrKeepProvisionalName(
     request: StudioCreateRequest,
   ): Promise<StudioCardSeed | undefined> {
-    const { ai, logger } = this.dependencies;
+    const { aiGateway, logger } = this.dependencies;
     try {
-      return await ai.gateway.createService(request.workspaceRoot).extractStudioCardSeed(
+      return await aiGateway.createService(request.workspaceRoot).extractStudioCardSeed(
         request.description,
         {
-          providerId: ai.gateway.getTaskProvider('studioAgent'),
+          providerId: aiGateway.getTaskProvider('studioAgent'),
           ...(request.attribution === undefined ? {} : { attribution: request.attribution }),
         },
       );

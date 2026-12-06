@@ -10,6 +10,7 @@ import {
   StudioFollowUpRepository,
   StudioProposalApplier,
   StudioSessionRepository,
+  type AiGateway,
 } from '@storyboard/story-engine';
 import type { DraftServices } from '#app/composition/draftServices';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
@@ -34,7 +35,11 @@ export function buildStudioServices(
   inputs: StudioServiceInputs,
 ): StudioServices {
   const { host, ai, repositories } = foundation;
-  const studioChatUseCase: StudioChatUseCase = new StudioChatUseCase(host, ai);
+  const aiGateway: AiGateway = ai.gateway;
+  const studioChatUseCase: StudioChatUseCase = new StudioChatUseCase({
+    logger: host.logger,
+    aiGateway,
+  });
   const studioContextRepository: StudioContextRepository = new StudioContextRepository(
     host.fileSystem,
     inputs.drafts.revisionPlanRecorder,
@@ -82,7 +87,7 @@ export function buildStudioServices(
       createScene: new CreateSceneUseCase(host),
       edit: studioEditUseCase,
       cards: host.cards,
-      ai,
+      aiGateway,
       logger: host.logger,
     }),
   };

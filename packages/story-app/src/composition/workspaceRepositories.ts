@@ -77,7 +77,7 @@ export function buildWorkspaceRepositories(
     narratorCards: new NarratorCardRepository(host.cards),
     storyFeatures: new StoryFeatureRepository(fileSystem, host.cards, host.scenes, cardFacts),
     noteAbsorb: new NoteAbsorbRepository(fileSystem, host.cards, host.scenes, host.caches),
-    noteSources: new NoteSourceProvider(host, { fetch }),
+    noteSources: new NoteSourceProvider({ fileSystem, secretStore: host.secretStore, fetch }),
     interviews: new InterviewRepository({ caches: host.caches, cards: host.cards }),
   };
 }

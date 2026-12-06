@@ -1,4 +1,6 @@
-import type { HostAdapters, WorkspaceRepositories } from '#engine/application/engineServices';
+import type { ICardWriterRepository } from '#engine/application/cards/cardRepositories';
+import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
   ProjectSetting,
   StoryUri,
@@ -21,7 +23,10 @@ import {
   mergeStatements,
 } from '@storyboard/story-model';
 import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
-import type { PlannedCardChanges } from '#engine/persistence/bundles/workspaceCards';
+import type {
+  PlannedCardChanges,
+  WorkspaceCards,
+} from '#engine/persistence/bundles/workspaceCards';
 
 export function toFactStatements(
   facts: readonly NoteCardFact[],
@@ -74,24 +79,28 @@ export interface AppliedNoteCards {
   readonly pendingCandidateCards: string[];
 }
 
+export interface ApplyNoteAbsorbUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly cards: WorkspaceCards;
+  readonly cardWriter: ICardWriterRepository;
+  readonly noteAbsorb: INoteAbsorbRepository;
+}
+
 export class ApplyNoteAbsorbUseCase implements IUseCase<
   ApplyNoteAbsorbRequest,
   ApplyNoteAbsorbResult
 > {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: ApplyNoteAbsorbUseCaseDependencies) {}
 
   public async execute(request: ApplyNoteAbsorbRequest): Promise<ApplyNoteAbsorbResult> {
-    return await runUseCase(this.host.logger, '노트 정리 결과를 반영하지 못했습니다.', async () => {
+    return await runUseCase(this.dependencies.logger, '노트 정리 결과를 반영하지 못했습니다.', async () => {
       const cards: AppliedNoteCards = await this.applyCards(request);
       const scenes: AppliedNoteScenes = await this.applyScenes(request);
       const synopsis: 'written' | 'candidate' | 'none' = await this.applySynopsis(request);
       const setting: AppliedNoteSetting = await this.applySetting(request);
       const seededCharacters: string[] = Object.keys(request.plan.voiceSeeds);
       if (seededCharacters.length > 0) {
-        await this.repositories.noteAbsorb.addVoiceSeeds(
+        await this.dependencies.noteAbsorb.addVoiceSeeds(
           request.workspaceRoot,
           request.sourceKind,
           request.plan.voiceSeeds,
@@ -111,7 +120,7 @@ export class ApplyNoteAbsorbUseCase implements IUseCase<
 
   private async applyCards(request: ApplyNoteAbsorbRequest): Promise<AppliedNoteCards> {
     const { workspaceRoot, plan, location, shouldReplaceCandidates } = request;
-    const { noteAbsorb } = this.repositories;
+    const { noteAbsorb, cardWriter } = this.dependencies;
     await noteAbsorb.clearCardPending(workspaceRoot, shouldReplaceCandidates ? undefined : location);
 
     const createdCards: string[] = [];
@@ -120,7 +129,7 @@ export class ApplyNoteAbsorbUseCase implements IUseCase<
     for (const entry of plan.cards) {
       const isStillNew: boolean =
         entry.isNew &&
-        !(await this.repositories.cardWriter.exists(workspaceRoot, entry.card.type, entry.card.id));
+        !(await cardWriter.exists(workspaceRoot, entry.card.type, entry.card.id));
       if (isStillNew) {
         newCards.push(applyCardCollectProposals(entry.card, entry.changes));
         createdCards.push(entry.card.id);
@@ -129,7 +138,7 @@ export class ApplyNoteAbsorbUseCase implements IUseCase<
       }
     }
 
-    await this.repositories.cardWriter.writeAll(workspaceRoot, newCards);
+    await cardWriter.writeAll(workspaceRoot, newCards);
     await this.writeNewCardFacts(request, plan.cards.filter((entry) => createdCards.includes(entry.card.id)));
     const candidateCards: string[] = await this.leaveExistingCardPending(request, existingEntries);
 
@@ -146,12 +155,12 @@ export class ApplyNoteAbsorbUseCase implements IUseCase<
   ): Promise<void> {
     for (const entry of entries.filter((item) => item.facts.length > 0)) {
       const source: StatementSource = this.absorbSource(request, entry);
-      const bundle: ElementBundle | undefined = await this.host.cards.findBundleBySlug(
+      const bundle: ElementBundle | undefined = await this.dependencies.cards.findBundleBySlug(
         request.workspaceRoot,
         entry.card.id,
       );
       if (bundle !== undefined) {
-        await this.host.cards.rewriteBundle(request.workspaceRoot, bundle, {
+        await this.dependencies.cards.rewriteBundle(request.workspaceRoot, bundle, {
           header: bundle.header,
           statements: mergeStatements(bundle.statements, toFactStatements(entry.facts, source))
             .statements,
@@ -169,14 +178,14 @@ export class ApplyNoteAbsorbUseCase implements IUseCase<
 
     for (const entry of entries) {
       const source: StatementSource = this.absorbSource(request, entry);
-      const current: StoryboardCard | undefined = await this.host.cards.findCard(
+      const current: StoryboardCard | undefined = await this.dependencies.cards.findCard(
         workspaceRoot,
         entry.card.id,
       );
       const changed: PlannedCardChanges =
         current === undefined
           ? { statements: [] }
-          : await this.host.cards.planCardChanges(
+          : await this.dependencies.cards.planCardChanges(
               workspaceRoot,
               applyCardCollectProposals(current, entry.changes),
               source,
@@ -186,7 +195,7 @@ export class ApplyNoteAbsorbUseCase implements IUseCase<
         ...toFactStatements(entry.facts, source),
       ];
       if (statements.length > 0 || changed.header !== undefined) {
-        await this.repositories.noteAbsorb.saveCardPending(
+        await this.dependencies.noteAbsorb.saveCardPending(
           workspaceRoot,
           location,
           entry.card.id,
@@ -214,7 +223,7 @@ export class ApplyNoteAbsorbUseCase implements IUseCase<
     const skippedScenes: SkippedNote[] = [...plan.skippedScenes];
 
     for (const scene of plan.scenes) {
-      if (await this.repositories.noteAbsorb.sceneExists(workspaceRoot, scene.fileName)) {
+      if (await this.dependencies.noteAbsorb.sceneExists(workspaceRoot, scene.fileName)) {
         skippedScenes.push({
           label: scene.fileName,
           reason: '같은 이름의 씬 파일이 이미 있습니다',
@@ -222,7 +231,7 @@ export class ApplyNoteAbsorbUseCase implements IUseCase<
         continue;
       }
 
-      await this.repositories.noteAbsorb.writeScene(workspaceRoot, scene.fileName, scene.card);
+      await this.dependencies.noteAbsorb.writeScene(workspaceRoot, scene.fileName, scene.card);
       createdScenes.push(scene.fileName);
     }
 
@@ -233,7 +242,7 @@ export class ApplyNoteAbsorbUseCase implements IUseCase<
     request: ApplyNoteAbsorbRequest,
   ): Promise<'written' | 'candidate' | 'none'> {
     const { workspaceRoot, plan, location, shouldReplaceCandidates } = request;
-    const { noteAbsorb: noteRepository } = this.repositories;
+    const { noteAbsorb: noteRepository } = this.dependencies;
     if (shouldReplaceCandidates) {
       await noteRepository.clearSynopsisCandidates(workspaceRoot);
     }
@@ -255,7 +264,7 @@ export class ApplyNoteAbsorbUseCase implements IUseCase<
 
   private async applySetting(request: ApplyNoteAbsorbRequest): Promise<AppliedNoteSetting> {
     const { workspaceRoot, plan, shouldFillContract } = request;
-    const project: StoryboardProject = await this.repositories.noteAbsorb.loadProject(workspaceRoot);
+    const project: StoryboardProject = await this.dependencies.noteAbsorb.loadProject(workspaceRoot);
     const current: Partial<ProjectSetting> = project.setting ?? {};
     const filled: Record<string, string> = {};
     const proposals: Record<string, string> = {};
@@ -275,7 +284,7 @@ export class ApplyNoteAbsorbUseCase implements IUseCase<
     }
 
     if (Object.keys(filled).length > 0) {
-      await this.repositories.noteAbsorb.saveProject(workspaceRoot, {
+      await this.dependencies.noteAbsorb.saveProject(workspaceRoot, {
         ...project,
         setting: {
           tags: [],

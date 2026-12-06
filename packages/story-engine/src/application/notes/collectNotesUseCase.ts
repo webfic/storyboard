@@ -1,4 +1,4 @@
-import type { WorkspaceRepositories } from '#engine/application/engineServices';
+import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
 import { canonicalNotionPageUrl, type StoryUri, type NoteBundle } from '@storyboard/story-model';
 
 import { failedResult, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
@@ -6,6 +6,7 @@ import {
   NoteSourceError,
   type CollectedNotes,
   type INoteSource,
+  type INoteSourceProvider,
   type NoteLocation,
 } from '#engine/application/notes/noteSource';
 
@@ -18,14 +19,19 @@ export type CollectNotesResult =
   | { readonly ok: true; readonly bundle: NoteBundle }
   | UseCaseFailure;
 
+export interface CollectNotesUseCaseDependencies {
+  readonly noteSources: INoteSourceProvider;
+  readonly noteAbsorb: INoteAbsorbRepository;
+}
+
 export class CollectNotesUseCase implements IUseCase<CollectNotesRequest, CollectNotesResult> {
-  public constructor(private readonly repositories: WorkspaceRepositories) {}
+  public constructor(private readonly dependencies: CollectNotesUseCaseDependencies) {}
 
   public async execute(request: CollectNotesRequest): Promise<CollectNotesResult> {
     const { workspaceRoot, location } = request;
 
     try {
-      const source: INoteSource = await this.repositories.noteSources.open(location);
+      const source: INoteSource = await this.dependencies.noteSources.open(location);
       const collected: CollectedNotes = await source.collect();
 
       if (collected.notes.length === 0) {
@@ -45,7 +51,7 @@ export class CollectNotesUseCase implements IUseCase<CollectNotesRequest, Collec
         skipped: [...collected.skipped],
       };
 
-      await this.repositories.noteAbsorb.saveBundle(workspaceRoot, bundle);
+      await this.dependencies.noteAbsorb.saveBundle(workspaceRoot, bundle);
 
       return { ok: true, bundle };
     } catch (error) {

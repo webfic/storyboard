@@ -1,4 +1,4 @@
-import type { HostAdapters } from '#engine/application/engineServices';
+import type { SecretStore } from '@storyboard/story-ai';
 
 import {
   NoteSourceError,
@@ -9,30 +9,33 @@ import {
 import { NotionExportNoteSource } from '#engine/persistence/notes/notionExportNoteSource';
 import { NotionNoteSource, type NoteHttpFetch } from '#engine/persistence/notes/notionNoteSource';
 import { ObsidianNoteSource } from '#engine/persistence/notes/obsidianNoteSource';
+import type { IFileSystem } from '#engine/ports/fileSystem';
 
-export interface NoteSourceProviderCollaborators {
+export interface NoteSourceProviderDependencies {
+  readonly fileSystem: IFileSystem;
+  readonly secretStore: SecretStore;
   readonly fetch: NoteHttpFetch;
 }
 
 export class NoteSourceProvider implements INoteSourceProvider {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly collaborators: NoteSourceProviderCollaborators,
-  ) {}
+  public constructor(private readonly dependencies: NoteSourceProviderDependencies) {}
 
   public async open(location: NoteLocation): Promise<INoteSource> {
     if (location.kind === 'obsidian') {
-      return new ObsidianNoteSource({ fileSystem: this.host.fileSystem, root: location.root });
+      return new ObsidianNoteSource({
+        fileSystem: this.dependencies.fileSystem,
+        root: location.root,
+      });
     }
 
     if (location.kind === 'notion-export') {
       return new NotionExportNoteSource({
-        fileSystem: this.host.fileSystem,
+        fileSystem: this.dependencies.fileSystem,
         archive: location.archive,
       });
     }
 
-    const token: string | undefined = await this.host.secretStore.getNotionToken();
+    const token: string | undefined = await this.dependencies.secretStore.getNotionToken();
 
     if (token === undefined) {
       throw new NoteSourceError(
@@ -44,7 +47,7 @@ export class NoteSourceProvider implements INoteSourceProvider {
     return new NotionNoteSource({
       pageUrl: location.pageUrl,
       token,
-      fetch: this.collaborators.fetch,
+      fetch: this.dependencies.fetch,
     });
   }
 }

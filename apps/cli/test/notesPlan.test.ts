@@ -40,7 +40,6 @@ import {
   parseJsonObject,
   readNoteExtractionResponse,
 } from '@storyboard/story-model';
-import { createTestAi, createTestHost, createTestRepositories } from '@storyboard/story-engine/testing';
 
 function note(id: string, body = '본문', origin: NoteDocument['origin'] = 'tree'): NoteDocument {
   return { id, title: id.replace(/\.md$/, ''), path: [], body, origin };
@@ -1140,19 +1139,24 @@ describe('PlanNoteAbsorbUseCase', () => {
           : (consolidation as NoteConsolidationResult);
       },
     };
-    const useCase = new PlanNoteAbsorbUseCase(createTestHost({ logger: {
+    const useCase = new PlanNoteAbsorbUseCase({
+      logger: {
         info: () => undefined,
         warn: (message: string) => warnings.push(message),
         error: () => undefined,
-      } as unknown as IStoryboardLogger }), createTestAi({ gateway: { createService: () => aiService } as unknown as AiGateway }), createTestRepositories({ storyFeatures: {
+      } as unknown as IStoryboardLogger,
+      aiGateway: { createService: () => aiService } as unknown as AiGateway,
+      storyFeatures: {
         load: async () => ({ cards: [], scenes: [], project: { editor: {} } }),
-      } as unknown as IStoryFeatureRepository, noteAbsorb: {
+      } as unknown as IStoryFeatureRepository,
+      noteAbsorb: {
         loadCandidates: async () => ({ kind: 'none' }),
         savePlan: async () => undefined,
         saveExtractionResponses: async (_root: unknown, _location: string, responses: NoteExtractionResponse[]) => {
           savedResponses.push(responses);
         },
-      } as unknown as INoteAbsorbRepository }));
+      } as unknown as INoteAbsorbRepository,
+    });
 
     return { useCase, savedResponses, warnings, consolidationRequests, knownCardRequests };
   }

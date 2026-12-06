@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type {
+  ConfigBridge,
   NarratorInterviewAnswer,
   NarratorInterviewQuestionDraft,
   NarratorInterviewVoice,
@@ -33,12 +34,14 @@ import {
   type UsageAttribution,
 } from '@storyboard/story-model';
 
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
 import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
+  IProjectRepository,
+  ISceneRepository,
+} from '#engine/application/drafts/draftRepositories';
 import { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
+import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
 import { chooseUpcomingScenes } from '#engine/application/interviews/interviewCoverage';
 import {
   resolveInterviewTuning,
@@ -55,7 +58,11 @@ import type {
   IQuestionStrategy,
 } from '#engine/application/interviews/questionStrategy';
 import { failedResult } from '#engine/application/useCase';
-import type { CardRoster } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 
 const narrationAxisId: string = 'narration';
 const narrationAxisLabel: string = '서술 방식';
@@ -150,11 +157,23 @@ function sceneBeats(scene: SceneFile): InterviewBeatSituation[] {
     .map((text, beatIndex): InterviewBeatSituation => ({ sceneStem: scene.stem, beatIndex, text, cast: [] }));
 }
 
+export interface NarratorInterviewStrategyDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly configBridge: ConfigBridge;
+  readonly caches: WorkspaceCaches;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly aiGateway: AiGateway;
+  readonly sceneRepository: ISceneRepository;
+  readonly sceneSidebar: ISceneSidebarRepository;
+  readonly project: IProjectRepository;
+  readonly interviews: IInterviewRepository;
+}
+
 export class NarratorInterviewStrategy implements IQuestionStrategy {
   public constructor(
-    private readonly host: HostAdapters,
-    private readonly aiServices: AiServices,
-    private readonly repositories: WorkspaceRepositories,
+    private readonly dependencies: NarratorInterviewStrategyDependencies,
     private readonly now: () => Date = (): Date => new Date(),
   ) {}
 
@@ -166,8 +185,8 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
       }
 
       if (request.shouldResetAxes === true) {
-        await this.repositories.interviews.saveAxes(request.workspaceRoot, { version: 1 });
-        await this.repositories.interviews.deleteWorkingModels(request.workspaceRoot);
+        await this.dependencies.interviews.saveAxes(request.workspaceRoot, { version: 1 });
+        await this.dependencies.interviews.deleteWorkingModels(request.workspaceRoot);
       }
 
       const sessionId: string = this.now().toISOString().replace(/[-:.TZ]/g, '').slice(0, sessionIdTimestampDigits);
@@ -176,11 +195,11 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
         ...context.model,
         records: context.model.records.filter((record) => record.answer !== undefined),
       };
-      await this.repositories.interviews.saveWorkingModel(request.workspaceRoot, model);
+      await this.dependencies.interviews.saveWorkingModel(request.workspaceRoot, model);
 
       return { ok: true, opening: this.describeOpening(sessionId, { ...context, model }) };
     } catch (error) {
-      this.host.logger.error('Narrator interview start failed', error);
+      this.dependencies.logger.error('Narrator interview start failed', error);
       return failedResult(error);
     }
   }
@@ -190,7 +209,7 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
     const model: InterviewWorkingModel | undefined =
       narrator === undefined
         ? undefined
-        : await this.repositories.interviews.loadWorkingModel(request.workspaceRoot, narrator.id);
+        : await this.dependencies.interviews.loadWorkingModel(request.workspaceRoot, narrator.id);
     const latest: InterviewRecord | undefined = model?.records.at(-1);
     if (narrator === undefined || latest === undefined || latest.answer !== undefined) {
       return undefined;
@@ -206,12 +225,12 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
   }
 
   public async abandon(request: InterviewSessionRequest): Promise<void> {
-    const model: InterviewWorkingModel | undefined = await this.repositories.interviews.loadWorkingModel(
+    const model: InterviewWorkingModel | undefined = await this.dependencies.interviews.loadWorkingModel(
       request.workspaceRoot,
       request.cardId,
     );
     if (model !== undefined) {
-      await this.repositories.interviews.saveWorkingModel(
+      await this.dependencies.interviews.saveWorkingModel(
         request.workspaceRoot,
         closeSessionRecords(model, request.sessionId),
       );
@@ -245,7 +264,7 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
         record.id === request.questionId ? { ...record, answer, isConfirmed: true } : record,
       ),
     };
-    await this.repositories.interviews.saveWorkingModel(request.workspaceRoot, model);
+    await this.dependencies.interviews.saveWorkingModel(request.workspaceRoot, model);
 
     return { isRebuilt: false, answeredCount: this.countAnswered(model, request.sessionId) };
   }
@@ -261,7 +280,7 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
     );
     const voiceLines: readonly string[] = await this.distillVoice(context, sessionRecords);
     if (voiceLines.length > 0) {
-      await this.repositories.interviews.savePendingStatements(
+      await this.dependencies.interviews.savePendingStatements(
         request.workspaceRoot,
         context.narrator.id,
         voiceLines.map(
@@ -269,7 +288,7 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
         ),
       );
     }
-    await this.repositories.interviews.saveWorkingModel(
+    await this.dependencies.interviews.saveWorkingModel(
       request.workspaceRoot,
       closeSessionRecords(context.model, request.sessionId),
     );
@@ -317,7 +336,7 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
       options: draft.options.map((text) => ({ valueId: narrationAxisId, text, isExploration: false })),
       isConfirmed: false,
     };
-    await this.repositories.interviews.saveWorkingModel(context.workspaceRoot, {
+    await this.dependencies.interviews.saveWorkingModel(context.workspaceRoot, {
       ...context.model,
       records: [...context.model.records, record],
     });
@@ -380,7 +399,7 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
   }
 
   private async findNarrator(workspaceRoot: StoryUri, cardId: string): Promise<NarratorCard | undefined> {
-    return (await this.host.cards.loadRoster(workspaceRoot, ['narrator'])).narrators.find(
+    return (await this.dependencies.cards.loadRoster(workspaceRoot, ['narrator'])).narrators.find(
       (narrator) => narrator.id === cardId,
     );
   }
@@ -391,7 +410,7 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
       return undefined;
     }
 
-    const roster: CardRoster = await this.host.cards.loadRoster(context.workspaceRoot, ['character']);
+    const roster: CardRoster = await this.dependencies.cards.loadRoster(context.workspaceRoot, ['character']);
     return roster.characters.find((character) => character.id === focal)?.name ?? focal;
   }
 
@@ -409,7 +428,7 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
     narrator: NarratorCard,
   ): Promise<NarratorInterviewContext> {
     const { workspaceRoot } = request;
-    const tuning: InterviewTuning = resolveInterviewTuning(this.host.configBridge.getSceneGenerationTuning());
+    const tuning: InterviewTuning = resolveInterviewTuning(this.dependencies.configBridge.getSceneGenerationTuning());
     const scenes: readonly SceneFile[] = await this.loadNarratedScenes(workspaceRoot, narrator, tuning, request.sceneStems);
 
     return {
@@ -419,14 +438,14 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
       beats: scenes.flatMap(sceneBeats),
       sceneTitles: new Map(scenes.map((scene) => [scene.stem, scene.card.title ?? scene.stem])),
       tuning,
-      ai: this.aiServices.gateway.createService(workspaceRoot),
+      ai: this.dependencies.aiGateway.createService(workspaceRoot),
       attribution: { primary: { kind: 'narrator', id: narrator.id } },
     };
   }
 
   private async loadModel(workspaceRoot: StoryUri, narrator: NarratorCard): Promise<InterviewWorkingModel> {
     const cardHash: string = narratorHashOf(narrator);
-    const existing: InterviewWorkingModel | undefined = await this.repositories.interviews.loadWorkingModel(
+    const existing: InterviewWorkingModel | undefined = await this.dependencies.interviews.loadWorkingModel(
       workspaceRoot,
       narrator.id,
     );
@@ -454,13 +473,14 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
     requestedStems: readonly string[] | undefined,
   ): Promise<SceneFile[]> {
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(workspaceRoot);
-    const project: StoryboardProject = await this.repositories.project.read(paths.projectJson);
-    const resolver: SceneNarrationResolver = new SceneNarrationResolver(this.host.fileSystem, this.host.cards, this.host.scenes, this.host.caches);
+    const project: StoryboardProject = await this.dependencies.project.read(paths.projectJson);
+    const { fileSystem, cards, scenes, caches } = this.dependencies;
+    const resolver: SceneNarrationResolver = new SceneNarrationResolver(fileSystem, cards, scenes, caches);
     const narrated: SceneListItem[] = [];
     const scenesByStem: Map<string, SceneFile> = new Map<string, SceneFile>();
 
-    for (const item of await this.repositories.sceneSidebar.list(workspaceRoot)) {
-      const scene: SceneFile = await this.repositories.scenes.read(scenePath(workspaceRoot, item.stem));
+    for (const item of await this.dependencies.sceneSidebar.list(workspaceRoot)) {
+      const scene: SceneFile = await this.dependencies.sceneRepository.read(scenePath(workspaceRoot, item.stem));
       const directive: NarrationDirective | undefined = await resolver.resolveNarration(
         paths,
         scene,

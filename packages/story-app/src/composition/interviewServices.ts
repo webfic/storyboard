@@ -4,7 +4,6 @@ import {
   DescribeInterviewCoverageUseCase,
   InterviewSessionProtocol,
   NarratorInterviewStrategy,
-  type AiGateway,
   type IInterviewRepository,
   type ReactionInterviewStrategyDependencies,
 } from '@storyboard/story-engine';
@@ -17,9 +16,8 @@ export interface InterviewServices {
 }
 
 export function buildInterviewServices(foundation: EngineFoundation): InterviewServices {
-  const { host, ai, repositories } = foundation;
-  const { logger, fileSystem, configBridge, caches, cards, scenes } = host;
-  const aiGateway: AiGateway = ai.gateway;
+  const { logger, fileSystem, configBridge, caches, cards, scenes, aiGateway, repositories } =
+    foundation;
   const reactionDependencies: ReactionInterviewStrategyDependencies = {
     logger,
     fileSystem,

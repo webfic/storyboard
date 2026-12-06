@@ -14,19 +14,18 @@ export interface NoteServices {
 }
 
 export function buildNoteServices(foundation: EngineFoundation): NoteServices {
-  const { host, ai, repositories } = foundation;
-  const { logger } = host;
+  const { logger, fileSystem, cards, aiGateway, repositories } = foundation;
 
   return {
     applyNoteAbsorbUseCase: new ApplyNoteAbsorbUseCase({
       logger,
-      cards: host.cards,
+      cards,
       cardWriter: repositories.cardWriter,
       noteAbsorb: repositories.noteAbsorb,
     }),
     exportNotesUseCase: new ExportNotesUseCase({
       logger,
-      fileSystem: host.fileSystem,
+      fileSystem,
       storyFeatures: repositories.storyFeatures,
       outline: repositories.outline,
     }),
@@ -36,7 +35,7 @@ export function buildNoteServices(foundation: EngineFoundation): NoteServices {
     }),
     planNoteAbsorbUseCase: new PlanNoteAbsorbUseCase({
       logger,
-      aiGateway: ai.gateway,
+      aiGateway,
       storyFeatures: repositories.storyFeatures,
       noteAbsorb: repositories.noteAbsorb,
     }),

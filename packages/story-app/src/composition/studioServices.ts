@@ -9,7 +9,6 @@ import {
   StudioFollowUpRepository,
   StudioProposalApplier,
   StudioSessionRepository,
-  type AiGateway,
 } from '@storyboard/story-engine';
 import type { DraftServices } from '#app/composition/draftServices';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
@@ -33,31 +32,31 @@ export function buildStudioServices(
   foundation: EngineFoundation,
   inputs: StudioServiceInputs,
 ): StudioServices {
-  const { host, ai, repositories } = foundation;
-  const aiGateway: AiGateway = ai.gateway;
+  const { logger, fileSystem, caches, cards, scenes, summaries, aiGateway, repositories } =
+    foundation;
   const studioChatUseCase: StudioChatUseCase = new StudioChatUseCase({
-    logger: host.logger,
+    logger,
     aiGateway,
   });
   const studioContextRepository: StudioContextRepository = new StudioContextRepository(
-    host.fileSystem,
+    fileSystem,
     inputs.drafts.revisionPlanRecorder,
-    host.cards,
-    host.scenes,
-    host.summaries,
+    cards,
+    scenes,
+    summaries,
     inputs.drafts.draftHistoryArchiver,
   );
   const studioSessionRepository: StudioSessionRepository = new StudioSessionRepository({
-    caches: host.caches,
-    cards: host.cards,
-    scenes: host.scenes,
+    caches,
+    cards,
+    scenes,
   });
   const studioFollowUpRepository: StudioFollowUpRepository = new StudioFollowUpRepository(
-    host.fileSystem,
+    fileSystem,
   );
   const studioProposalApplier: StudioProposalApplier = new StudioProposalApplier({
-    fileSystem: host.fileSystem,
-    logger: host.logger,
+    fileSystem,
+    logger,
     context: studioContextRepository,
     followUps: studioFollowUpRepository,
     revisions: inputs.drafts.draftHistoryArchiver,
@@ -77,22 +76,22 @@ export function buildStudioServices(
     studioProposalApplier,
     studioEditUseCase,
     cardPendingChanges: new CardPendingChangesDesk({
-      cards: host.cards,
-      caches: host.caches,
+      cards,
+      caches,
       applier: studioProposalApplier,
     }),
     studioCreateUseCase: new StudioCreateUseCase({
       createCard: new CreateCardUseCase({ cardWriter: repositories.cardWriter }),
       createScene: new CreateSceneUseCase({
-        logger: host.logger,
-        fileSystem: host.fileSystem,
-        caches: host.caches,
-        scenes: host.scenes,
+        logger,
+        fileSystem,
+        caches,
+        scenes,
       }),
       edit: studioEditUseCase,
-      cards: host.cards,
+      cards,
       aiGateway,
-      logger: host.logger,
+      logger,
     }),
   };
 }

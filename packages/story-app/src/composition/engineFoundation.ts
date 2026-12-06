@@ -1,16 +1,35 @@
 import type {
-  AiServices,
-  HostAdapters,
+  AiGateway,
+  ChapterSummaryLedger,
+  GenerationTraceRecorder,
+  IFileSystem,
+  IStoryboardLogger,
+  IWorkspaceLocator,
   SceneRunReporter,
   UsageLedgerRecorder,
   UsageMeter,
-  WorkspaceRepositories,
+  WorkspaceCaches,
+  WorkspaceCards,
   WorkspaceRunLocks,
+  WorkspaceScenes,
 } from '@storyboard/story-engine';
+import type { AiProviderRegistry, ConfigBridge, SecretStore } from '@storyboard/story-ai';
+import type { WorkspaceRepositories } from '#app/composition/workspaceRepositories';
 
 export interface EngineFoundation {
-  readonly host: HostAdapters;
-  readonly ai: AiServices;
+  readonly fileSystem: IFileSystem;
+  readonly workspaceLocator: IWorkspaceLocator;
+  readonly logger: IStoryboardLogger;
+  readonly configBridge: ConfigBridge;
+  readonly secretStore: SecretStore;
+  readonly generator: string;
+  readonly caches: WorkspaceCaches;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly summaries: ChapterSummaryLedger;
+  readonly aiGateway: AiGateway;
+  readonly providerRegistry: AiProviderRegistry;
+  readonly traceRecorder: GenerationTraceRecorder;
   readonly repositories: WorkspaceRepositories;
   readonly runLocks: WorkspaceRunLocks;
   readonly usageLedger: UsageLedgerRecorder;

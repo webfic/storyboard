@@ -18,7 +18,6 @@ import {
   RevisionPlanRecorder,
   SaveDraftEditUseCase,
   SetSceneTargetLengthUseCase,
-  type AiGateway,
 } from '@storyboard/story-engine';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 import type { ManuscriptServices } from '#app/composition/manuscriptServices';
@@ -53,7 +52,6 @@ export function buildDraftServices(
   foundation: EngineFoundation,
   inputs: DraftServiceInputs,
 ): DraftServices {
-  const { host, ai, repositories, sceneRunReporter, usageMeter } = foundation;
   const {
     logger,
     fileSystem,
@@ -64,9 +62,13 @@ export function buildDraftServices(
     cards,
     scenes,
     summaries,
-  } = host;
-  const { providerRegistry, traceRecorder } = ai;
-  const aiGateway: AiGateway = ai.gateway;
+    aiGateway,
+    providerRegistry,
+    traceRecorder,
+    repositories,
+    sceneRunReporter,
+    usageMeter,
+  } = foundation;
   const revisionPlanRecorder: RevisionPlanRecorder = new RevisionPlanRecorder({
     fileSystem,
     caches,

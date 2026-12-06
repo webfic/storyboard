@@ -21,63 +21,140 @@ import {
   SceneSeedRepository,
   SceneSidebarRepository,
   StoryFeatureRepository,
-  type HostAdapters,
+  type ChapterSummaryLedger,
+  type ICardCollectRepository,
+  type ICardRecommendationRepository,
+  type ICardSidebarRepository,
+  type ICardWriterRepository,
+  type IChapterSummaryRepository,
+  type IDraftRepository,
+  type IFileSystem,
+  type IInterviewRepository,
+  type IManuscriptAssemblyRepository,
+  type IManuscriptExportRepository,
+  type IManuscriptReviewRepository,
+  type INarratorCardRepository,
+  type INoteAbsorbRepository,
+  type INoteSourceProvider,
+  type INovelOutlineRepository,
+  type INovelReviewRepository,
+  type INovelRunStateRepository,
+  type IOutlineRepository,
+  type IProjectRepository,
+  type ISceneBatchRepository,
+  type ISceneCacheRepository,
+  type ISceneRepository,
+  type ISceneSeedRepository,
+  type ISceneSidebarRepository,
+  type IStoryFeatureRepository,
+  type IWorkspaceLocator,
   type NoteHttpFetch,
-  type WorkspaceRepositories,
+  type WorkspaceCaches,
+  type WorkspaceCards,
+  type WorkspaceScenes,
 } from '@storyboard/story-engine';
+import type { ConfigBridge, SecretStore } from '@storyboard/story-ai';
+
+export interface WorkspaceRepositories {
+  readonly drafts: IDraftRepository;
+  readonly scenes: ISceneRepository;
+  readonly sceneBatches: ISceneBatchRepository;
+  readonly sceneSeeds: ISceneSeedRepository;
+  readonly sceneCache: ISceneCacheRepository;
+  readonly sceneSidebar: ISceneSidebarRepository;
+  readonly project: IProjectRepository;
+  readonly outline: IOutlineRepository;
+  readonly novelOutline: INovelOutlineRepository;
+  readonly novelRunState: INovelRunStateRepository;
+  readonly novelReviews: INovelReviewRepository;
+  readonly manuscriptAssembly: IManuscriptAssemblyRepository;
+  readonly chapterSummaries: IChapterSummaryRepository;
+  readonly manuscriptExport: IManuscriptExportRepository;
+  readonly manuscriptReview: IManuscriptReviewRepository;
+  readonly cardWriter: ICardWriterRepository;
+  readonly cardCollect: ICardCollectRepository;
+  readonly cardRecommendations: ICardRecommendationRepository;
+  readonly cardSidebar: ICardSidebarRepository;
+  readonly narratorCards: INarratorCardRepository;
+  readonly storyFeatures: IStoryFeatureRepository;
+  readonly noteAbsorb: INoteAbsorbRepository;
+  readonly noteSources: INoteSourceProvider;
+  readonly interviews: IInterviewRepository;
+}
+
+export interface WorkspaceRepositoryDependencies {
+  readonly fileSystem: IFileSystem;
+  readonly workspaceLocator: IWorkspaceLocator;
+  readonly configBridge: ConfigBridge;
+  readonly secretStore: SecretStore;
+  readonly caches: WorkspaceCaches;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly summaries: ChapterSummaryLedger;
+  readonly fetch: NoteHttpFetch;
+}
 
 export function buildWorkspaceRepositories(
-  host: HostAdapters,
-  fetch: NoteHttpFetch,
+  dependencies: WorkspaceRepositoryDependencies,
 ): WorkspaceRepositories {
-  const { fileSystem, workspaceLocator } = host;
+  const {
+    fileSystem,
+    workspaceLocator,
+    configBridge,
+    secretStore,
+    caches,
+    cards,
+    scenes,
+    summaries,
+    fetch,
+  } = dependencies;
   const chapters: ChapterOutlineStore = new ChapterOutlineStore({
     fileSystem,
-    scenes: host.scenes,
-    caches: host.caches,
+    scenes,
+    caches,
   });
-  const outline: OutlineRepository = new OutlineRepository(fileSystem, host.cards, chapters);
-  const cardFacts: CardFactReader = new CardFactReader({ cards: host.cards, scenes: host.scenes });
+  const outline: OutlineRepository = new OutlineRepository(fileSystem, cards, chapters);
+  const cardFacts: CardFactReader = new CardFactReader({ cards, scenes });
   const manuscriptAssembly: ManuscriptAssemblyRepository = new ManuscriptAssemblyRepository(
     fileSystem,
     cardFacts,
     chapters,
-    host.summaries,
+    summaries,
   );
 
   const sceneCache: SceneCacheRepository = new SceneCacheRepository(fileSystem);
 
   return {
     drafts: new DraftRepository(fileSystem),
-    scenes: new SceneRepository(host.scenes),
-    sceneBatches: new SceneBatchRepository(fileSystem, workspaceLocator, host.scenes),
-    sceneSeeds: new SceneSeedRepository(host.scenes),
+    scenes: new SceneRepository(scenes),
+    sceneBatches: new SceneBatchRepository(fileSystem, workspaceLocator, scenes),
+    sceneSeeds: new SceneSeedRepository(scenes),
     sceneCache,
     sceneSidebar: new SceneSidebarRepository({
       fileSystem,
-      scenes: host.scenes,
-      cards: host.cards,
-      summaries: host.summaries,
+      scenes,
+      cards,
+      summaries,
       sceneCache,
-      configBridge: host.configBridge,
+      configBridge,
     }),
     project: new ProjectRepository(fileSystem),
     outline,
     novelOutline: outline,
-    novelRunState: new NovelRunStateRepository(fileSystem, host.caches),
-    novelReviews: new NovelReviewRepository(fileSystem, cardFacts, host.summaries),
+    novelRunState: new NovelRunStateRepository(fileSystem, caches),
+    novelReviews: new NovelReviewRepository(fileSystem, cardFacts, summaries),
     manuscriptAssembly,
     chapterSummaries: manuscriptAssembly,
     manuscriptExport: manuscriptAssembly,
     manuscriptReview: manuscriptAssembly,
-    cardWriter: new CardWriterRepository(fileSystem, host.cards),
-    cardCollect: new CardCollectRepository(fileSystem, host.cards),
-    cardRecommendations: new CardRecommendationRepository(fileSystem, host.cards, host.scenes),
-    cardSidebar: new CardSidebarRepository(host.cards),
-    narratorCards: new NarratorCardRepository(host.cards),
-    storyFeatures: new StoryFeatureRepository(fileSystem, host.cards, host.scenes, cardFacts),
-    noteAbsorb: new NoteAbsorbRepository(fileSystem, host.cards, host.scenes, host.caches),
-    noteSources: new NoteSourceProvider({ fileSystem, secretStore: host.secretStore, fetch }),
-    interviews: new InterviewRepository({ caches: host.caches, cards: host.cards }),
+    cardWriter: new CardWriterRepository(fileSystem, cards),
+    cardCollect: new CardCollectRepository(fileSystem, cards),
+    cardRecommendations: new CardRecommendationRepository(fileSystem, cards, scenes),
+    cardSidebar: new CardSidebarRepository(cards),
+    narratorCards: new NarratorCardRepository(cards),
+    storyFeatures: new StoryFeatureRepository(fileSystem, cards, scenes, cardFacts),
+    noteAbsorb: new NoteAbsorbRepository(fileSystem, cards, scenes, caches),
+    noteSources: new NoteSourceProvider({ fileSystem, secretStore, fetch }),
+    interviews: new InterviewRepository({ caches, cards }),
   };
 }

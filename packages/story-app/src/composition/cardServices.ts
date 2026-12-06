@@ -10,7 +10,6 @@ import {
   RenameCardUseCase,
   SetCardStatementUseCase,
   UnsetCardStatementUseCase,
-  type AiGateway,
 } from '@storyboard/story-engine';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 
@@ -29,9 +28,7 @@ export interface CardServices {
 }
 
 export function buildCardServices(foundation: EngineFoundation): CardServices {
-  const { host, ai, repositories } = foundation;
-  const { fileSystem, logger, cards, scenes, caches } = host;
-  const aiGateway: AiGateway = ai.gateway;
+  const { fileSystem, logger, cards, scenes, caches, aiGateway, repositories } = foundation;
 
   return {
     applyStoryProposals: new ApplyStoryProposals({ cards, scenes, caches }),

@@ -5,11 +5,9 @@ import type {
   InterviewQuestion,
 } from '@storyboard/story-model';
 
+import type { InterviewContext } from '#engine/application/interviews/interviewContextLoader';
 import type { InterviewSessionRequest } from '#engine/application/interviews/questionStrategy';
-import {
-  ReactionInterviewStrategy,
-  type InterviewContext,
-} from '#engine/application/interviews/reactionInterviewStrategy';
+import { ReactionInterviewStrategy } from '#engine/application/interviews/reactionInterviewStrategy';
 
 export class CharacterInterviewStrategy extends ReactionInterviewStrategy {
   protected readonly cardKind: BibleSubjectKind = 'character';

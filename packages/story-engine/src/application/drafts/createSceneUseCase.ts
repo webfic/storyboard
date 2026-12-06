@@ -1,4 +1,3 @@
-import type { HostAdapters } from '#engine/application/engineServices';
 import {
   formatNumberedSceneStem,
   type StatementSource,
@@ -13,8 +12,12 @@ import {
 import type {
   SceneRoster,
   SceneRosterEntry,
+  WorkspaceScenes,
   WrittenScene,
 } from '#engine/persistence/bundles/workspaceScenes';
+import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 
 const authorSource: StatementSource = { origin: 'author' };
 export interface CreateSceneRequest {
@@ -28,18 +31,27 @@ export type CreateSceneResult =
   | { readonly ok: false; readonly kind: 'exists' | 'missing'; readonly message: string }
   | UseCaseFailure;
 
+export interface CreateSceneUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly caches: WorkspaceCaches;
+  readonly scenes: WorkspaceScenes;
+}
+
 export class CreateSceneUseCase implements IUseCase<CreateSceneRequest, CreateSceneResult> {
-  public constructor(private readonly host: HostAdapters) {}
+  public constructor(private readonly dependencies: CreateSceneUseCaseDependencies) {}
 
   public async execute(request: CreateSceneRequest): Promise<CreateSceneResult> {
-    return await runUseCase<CreateSceneResult>(this.host.logger, 'Create scene failed', () =>
-      this.create(request),
+    return await runUseCase<CreateSceneResult>(
+      this.dependencies.logger,
+      'Create scene failed',
+      () => this.create(request),
     );
   }
 
   private async create(request: CreateSceneRequest): Promise<CreateSceneResult> {
-    const { scenes } = this.host;
-    const renumberer: SceneRenumberer = new SceneRenumberer(this.host);
+    const { scenes } = this.dependencies;
+    const renumberer: SceneRenumberer = new SceneRenumberer(this.dependencies);
     await renumberer.resume(request.workspaceRoot);
 
     const roster: SceneRoster = await scenes.loadRoster(request.workspaceRoot);
@@ -72,7 +84,10 @@ export class CreateSceneUseCase implements IUseCase<CreateSceneRequest, CreateSc
     stem: string,
     after: SceneRosterEntry,
   ): Promise<string> {
-    const created: SceneRosterEntry | undefined = await this.host.scenes.find(workspaceRoot, stem);
+    const created: SceneRosterEntry | undefined = await this.dependencies.scenes.find(
+      workspaceRoot,
+      stem,
+    );
     if (created === undefined) {
       return stem;
     }

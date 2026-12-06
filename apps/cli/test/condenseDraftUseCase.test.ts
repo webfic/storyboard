@@ -6,8 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CondenseDraftUseCase,
   WorkspaceInitializer,
-  type AiServices,
-  type HostAdapters,
+  type CondenseDraftUseCaseDependencies,
   type WorkspaceCaches,
 } from '@storyboard/story-engine';
 import { NodeUri } from '@storyboard/story-model';
@@ -35,16 +34,13 @@ const body: string = '하나는 방파제 끝에 서서 편지를 다시 펼쳤�
 );
 
 function createUseCase(): CondenseDraftUseCase {
-  const host = {
+  const dependencies = {
     fileSystem: new NodeFileSystem(),
-    caches,
     cards: createWorkspaceCards(caches),
     scenes: createWorkspaceScenes(caches),
     logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), show: vi.fn() },
     configBridge: { getMaxCompressionPercent: () => 30 },
-  } as unknown as HostAdapters;
-  const ai = {
-    gateway: {
+    aiGateway: {
       createService: () => ({
         condenseDraft: async (input: CondenseInput) => {
           condenseInputs.push(input);
@@ -53,9 +49,9 @@ function createUseCase(): CondenseDraftUseCase {
       }),
       getTaskProvider: () => 'mock',
     },
-  } as unknown as AiServices;
+  } as unknown as CondenseDraftUseCaseDependencies;
 
-  return new CondenseDraftUseCase(host, ai);
+  return new CondenseDraftUseCase(dependencies);
 }
 
 beforeEach(async () => {

@@ -1,4 +1,9 @@
-import type { AiServices, HostAdapters } from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import {
   formatBibleFactLines,
   getStoryboardProjectPaths,
@@ -11,7 +16,7 @@ import {
   type SceneFile,
   type StoryUri,
 } from '@storyboard/story-model';
-import { formatAugmentCards } from '@storyboard/story-ai';
+import { formatAugmentCards, type ConfigBridge } from '@storyboard/story-ai';
 import { SceneContextReader } from '#engine/persistence/sceneContextReader';
 import { runUseCase, type IUseCase } from '#engine/application/useCase';
 import {
@@ -55,27 +60,35 @@ interface CondenseSceneContext {
 
 const condenseWithoutContextWhenTheSceneCannotBeRead: CondenseSceneContext = {};
 
+export interface CondenseDraftUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly configBridge: ConfigBridge;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly summaries: ChapterSummaryLedger;
+  readonly aiGateway: AiGateway;
+}
+
 export class CondenseDraftUseCase implements IUseCase<CondenseDraftRequest, CondenseDraftResult> {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-  ) {}
+  public constructor(private readonly dependencies: CondenseDraftUseCaseDependencies) {}
 
   public async execute(request: CondenseDraftRequest): Promise<CondenseDraftResult> {
+    const { logger, configBridge, aiGateway } = this.dependencies;
     const lengthPolicy: DraftCandidateLengthPolicy = {
-      maxCompressionPercent: this.host.configBridge.getMaxCompressionPercent(),
+      maxCompressionPercent: configBridge.getMaxCompressionPercent(),
     };
     const minimumLength: number = resolveMinimumDraftLength(request.body.length, lengthPolicy);
 
     return await runUseCase<CondenseDraftResult>(
-      this.host.logger,
+      logger,
       'Condense draft failed',
       async () => {
         const context: CondenseSceneContext = await this.loadSceneContext(
           request.workspaceRoot,
           request.sceneStem,
         );
-        const text: string = await this.ai.gateway
+        const text: string = await aiGateway
           .createService(request.workspaceRoot)
           .condenseDraft(
             {
@@ -87,7 +100,7 @@ export class CondenseDraftUseCase implements IUseCase<CondenseDraftRequest, Cond
               characterCards: context.characterCards,
             },
             {
-              providerId: this.ai.gateway.getTaskProvider('draftRevision'),
+              providerId: aiGateway.getTaskProvider('draftRevision'),
               attribution: { primary: { kind: 'scene', id: request.sceneStem } },
             },
           );
@@ -129,18 +142,18 @@ export class CondenseDraftUseCase implements IUseCase<CondenseDraftRequest, Cond
     workspaceRoot: StoryUri,
     sceneStem: string,
   ): Promise<CondenseSceneContext> {
-    const { fileSystem } = this.host;
+    const { fileSystem, cards, scenes, summaries } = this.dependencies;
 
     try {
-      const scene: SceneFile = await this.host.scenes.readByUri(scenePath(workspaceRoot, sceneStem));
+      const scene: SceneFile = await scenes.readByUri(scenePath(workspaceRoot, sceneStem));
       const contextPaths: SceneContextWorkspacePaths = sceneContextPaths(
         getStoryboardProjectPaths(workspaceRoot),
       );
-      const context: SceneContext = await new SceneContextReader(fileSystem, this.host.cards, this.host.scenes, this.host.summaries).build(
+      const context: SceneContext = await new SceneContextReader(fileSystem, cards, scenes, summaries).build(
         contextPaths,
         scene,
       );
-      const narrative: NarrativeContext = await new SceneContextReader(fileSystem, this.host.cards, this.host.scenes, this.host.summaries).buildNarrative(
+      const narrative: NarrativeContext = await new SceneContextReader(fileSystem, cards, scenes, summaries).buildNarrative(
         contextPaths,
         context,
       );

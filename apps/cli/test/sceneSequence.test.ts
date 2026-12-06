@@ -10,9 +10,9 @@ import {
   SceneRenumberer,
   WorkspaceScenes,
   type IStoryboardLogger,
+  type RemoveSceneUseCaseDependencies,
   type WorkspaceCaches,
 } from '@storyboard/story-engine';
-import { createTestHost } from '@storyboard/story-engine/testing';
 import {
   createDraft,
   NodeUri,
@@ -55,10 +55,10 @@ class FailingFileSystem extends NodeFileSystem {
   }
 }
 
-function hostOf(fileSystem: NodeFileSystem = new NodeFileSystem()): ReturnType<typeof createTestHost> {
+function hostOf(fileSystem: NodeFileSystem = new NodeFileSystem()): RemoveSceneUseCaseDependencies {
   const cards = createWorkspaceCards(caches);
   const scenes: WorkspaceScenes = new WorkspaceScenes({ fileSystem, caches, cards });
-  return createTestHost({ fileSystem, logger: silentLogger, caches, scenes, cards });
+  return { fileSystem, logger: silentLogger, caches, scenes, cards };
 }
 
 function root(): NodeUri {

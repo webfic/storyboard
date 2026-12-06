@@ -4,13 +4,13 @@ import { dirname, join } from 'node:path';
 
 import {
   RenameSceneUseCase,
+  RevisionPlanRecorder,
   WorkspaceScenes,
   type IStoryboardLogger,
 } from '@storyboard/story-engine';
 import { createDraft, NodeUri, parseDraft, serializeDraft } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createTestHost } from '@storyboard/story-engine/testing';
 import type { WorkspaceCaches } from '@storyboard/story-engine';
 
 import { createWorkspaceCaches, createWorkspaceCards } from './fixtures/workspaceCacheFixture';
@@ -51,9 +51,13 @@ function rename(
     caches,
     cards: createWorkspaceCards(caches),
   });
-  return new RenameSceneUseCase(
-    createTestHost({ fileSystem, logger: silentLogger, caches, scenes }),
-  ).execute({
+  return new RenameSceneUseCase({
+    logger: silentLogger,
+    fileSystem,
+    caches,
+    scenes,
+    revisionPlanRecorder: new RevisionPlanRecorder({ fileSystem, caches }),
+  }).execute({
     workspaceRoot: NodeUri.file(workspace),
     scene,
     to: toStem,

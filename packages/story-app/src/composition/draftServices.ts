@@ -18,6 +18,7 @@ import {
   RevisionPlanRecorder,
   SaveDraftEditUseCase,
   SetSceneTargetLengthUseCase,
+  type AiGateway,
 } from '@storyboard/story-engine';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 
@@ -45,6 +46,16 @@ export interface DraftServices {
 
 export function buildDraftServices(foundation: EngineFoundation): DraftServices {
   const { host, ai, repositories, sceneRunReporter, usageMeter } = foundation;
+  const { logger, fileSystem, caches, cards, scenes, summaries } = host;
+  const aiGateway: AiGateway = ai.gateway;
+  const revisionPlanRecorder: RevisionPlanRecorder = new RevisionPlanRecorder({
+    fileSystem,
+    caches,
+  });
+  const draftHistoryArchiver: DraftHistoryArchiver = new DraftHistoryArchiver({
+    fileSystem,
+    scenes,
+  });
   const generateDraftUseCase: GenerateDraftUseCase = new GenerateDraftUseCase(
     host,
     ai,
@@ -56,11 +67,39 @@ export function buildDraftServices(foundation: EngineFoundation): DraftServices 
   });
 
   return {
-    applyDraftFormatUseCase: new ApplyDraftFormatUseCase(host, ai),
-    augmentDraftUseCase: new AugmentDraftUseCase(host, ai),
-    checkDraftUseCase: new CheckDraftUseCase(host, ai),
-    condenseDraftUseCase: new CondenseDraftUseCase(host, ai),
-    expandDraftUseCase: new ExpandDraftUseCase(host, ai),
+    applyDraftFormatUseCase: new ApplyDraftFormatUseCase({
+      logger,
+      fileSystem,
+      generator: host.generator,
+      aiGateway,
+    }),
+    augmentDraftUseCase: new AugmentDraftUseCase({
+      logger,
+      fileSystem,
+      cards,
+      scenes,
+      summaries,
+      aiGateway,
+      draftHistoryArchiver,
+    }),
+    checkDraftUseCase: new CheckDraftUseCase({
+      logger,
+      fileSystem,
+      cards,
+      scenes,
+      summaries,
+      aiGateway,
+    }),
+    condenseDraftUseCase: new CondenseDraftUseCase({
+      logger,
+      fileSystem,
+      configBridge: host.configBridge,
+      cards,
+      scenes,
+      summaries,
+      aiGateway,
+    }),
+    expandDraftUseCase: new ExpandDraftUseCase({ logger, aiGateway }),
     generateAllDraftsUseCase: new GenerateAllDraftsUseCase(host, repositories, {
       generateDraftUseCase,
       reviseAfterGenerateGate,
@@ -70,15 +109,21 @@ export function buildDraftServices(foundation: EngineFoundation): DraftServices 
     generateDraftUseCase,
     generateSceneBeatsUseCase: new GenerateSceneBeatsUseCase(host, ai, repositories),
     generateStoryStateUseCase: new GenerateStoryStateUseCase(host, ai, repositories),
-    renameSceneUseCase: new RenameSceneUseCase(host),
-    moveSceneUseCase: new MoveSceneUseCase(host),
-    removeSceneUseCase: new RemoveSceneUseCase(host),
-    setSceneTargetLengthUseCase: new SetSceneTargetLengthUseCase(host),
-    editSceneBeatUseCase: new EditSceneBeatUseCase(host),
-    revisionPlanRecorder: new RevisionPlanRecorder(host),
+    renameSceneUseCase: new RenameSceneUseCase({
+      logger,
+      fileSystem,
+      caches,
+      scenes,
+      revisionPlanRecorder,
+    }),
+    moveSceneUseCase: new MoveSceneUseCase({ logger, fileSystem, caches, scenes }),
+    removeSceneUseCase: new RemoveSceneUseCase({ logger, fileSystem, caches, cards, scenes }),
+    setSceneTargetLengthUseCase: new SetSceneTargetLengthUseCase({ logger, scenes }),
+    editSceneBeatUseCase: new EditSceneBeatUseCase({ logger, scenes }),
+    revisionPlanRecorder,
     reviseAfterGenerateGate,
-    draftHistoryArchiver: new DraftHistoryArchiver(host),
+    draftHistoryArchiver,
     reviseDraftUseCase,
-    saveDraftEditUseCase: new SaveDraftEditUseCase(host),
+    saveDraftEditUseCase: new SaveDraftEditUseCase({ fileSystem, draftHistoryArchiver }),
   };
 }

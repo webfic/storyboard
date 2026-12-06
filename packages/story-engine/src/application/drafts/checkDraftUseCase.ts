@@ -1,5 +1,10 @@
 import { SceneContextReader } from '#engine/persistence/sceneContextReader';
-import type { AiServices, HostAdapters } from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import type { ContinuityIssue, GrammarIssue } from '@storyboard/story-ai';
 import {
   analyzeSlop,
@@ -48,22 +53,28 @@ export type CheckDraftResult =
   | { readonly ok: true; readonly kind: 'slop'; readonly findings: readonly SlopFinding[] }
   | UseCaseFailure;
 
+export interface CheckDraftUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly summaries: ChapterSummaryLedger;
+  readonly aiGateway: AiGateway;
+}
+
 export class CheckDraftUseCase implements IUseCase<CheckDraftRequest, CheckDraftResult> {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-  ) {}
+  public constructor(private readonly dependencies: CheckDraftUseCaseDependencies) {}
 
   public async execute(request: CheckDraftRequest): Promise<CheckDraftResult> {
     return await runUseCase<CheckDraftResult>(
-      this.host.logger,
+      this.dependencies.logger,
       `Draft ${request.kind} check failed`,
       () => this.check(request),
     );
   }
 
   private async check(request: CheckDraftRequest): Promise<CheckDraftResult> {
-    const { gateway: aiGateway } = this.ai;
+    const { aiGateway } = this.dependencies;
     const attribution: UsageAttribution = { primary: { kind: 'scene', id: request.sceneStem } };
 
     switch (request.kind) {
@@ -119,15 +130,15 @@ export class CheckDraftUseCase implements IUseCase<CheckDraftRequest, CheckDraft
     workspaceRoot: StoryUri,
     sceneStem: string,
   ): Promise<readonly string[]> {
-    const { fileSystem } = this.host;
+    const { fileSystem, cards, scenes, summaries } = this.dependencies;
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(workspaceRoot);
-    const scene: SceneFile = await this.host.scenes.readByUri(scenePath(workspaceRoot, sceneStem));
+    const scene: SceneFile = await scenes.readByUri(scenePath(workspaceRoot, sceneStem));
     const contextPaths: SceneContextWorkspacePaths = sceneContextPaths(paths);
-    const context: SceneContext = await new SceneContextReader(fileSystem, this.host.cards, this.host.scenes, this.host.summaries).build(
+    const context: SceneContext = await new SceneContextReader(fileSystem, cards, scenes, summaries).build(
       contextPaths,
       scene,
     );
-    const narrative: NarrativeContext = await new SceneContextReader(fileSystem, this.host.cards, this.host.scenes, this.host.summaries).buildNarrative(
+    const narrative: NarrativeContext = await new SceneContextReader(fileSystem, cards, scenes, summaries).buildNarrative(
       contextPaths,
       context,
     );

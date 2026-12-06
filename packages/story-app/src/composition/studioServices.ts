@@ -2,7 +2,6 @@ import {
   CardPendingChangesDesk,
   CreateCardUseCase,
   CreateSceneUseCase,
-  DraftHistoryArchiver,
   StudioChatUseCase,
   StudioContextRepository,
   StudioCreateUseCase,
@@ -46,7 +45,7 @@ export function buildStudioServices(
     host.cards,
     host.scenes,
     host.summaries,
-    new DraftHistoryArchiver(host),
+    inputs.drafts.draftHistoryArchiver,
   );
   const studioSessionRepository: StudioSessionRepository = new StudioSessionRepository({
     caches: host.caches,
@@ -61,7 +60,7 @@ export function buildStudioServices(
     logger: host.logger,
     context: studioContextRepository,
     followUps: studioFollowUpRepository,
-    revisions: new DraftHistoryArchiver(host),
+    revisions: inputs.drafts.draftHistoryArchiver,
   });
   const studioEditUseCase: StudioEditUseCase = new StudioEditUseCase({
     chat: studioChatUseCase,
@@ -84,7 +83,12 @@ export function buildStudioServices(
     }),
     studioCreateUseCase: new StudioCreateUseCase({
       createCard: new CreateCardUseCase({ cardWriter: repositories.cardWriter }),
-      createScene: new CreateSceneUseCase(host),
+      createScene: new CreateSceneUseCase({
+        logger: host.logger,
+        fileSystem: host.fileSystem,
+        caches: host.caches,
+        scenes: host.scenes,
+      }),
       edit: studioEditUseCase,
       cards: host.cards,
       aiGateway,

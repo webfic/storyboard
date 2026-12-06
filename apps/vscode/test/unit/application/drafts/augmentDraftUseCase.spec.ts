@@ -34,7 +34,6 @@ vi.mock(
 );
 import { AugmentDraftUseCase } from '@storyboard/story-engine';
 import { SceneParseError } from '@storyboard/story-model';
-import { createTestAi, createTestHost } from '@storyboard/story-engine/testing';
 
 function createUseCase(): {
   gateway: { createService: ReturnType<typeof vi.fn>; getTaskProvider: ReturnType<typeof vi.fn> };
@@ -47,15 +46,15 @@ function createUseCase(): {
 
   return {
     gateway,
-    useCase: new AugmentDraftUseCase(
-      createTestHost({
-        fileSystem: stubFileSystem,
-        logger: { error: vi.fn(), warn: vi.fn() } as never,
-        configBridge: {} as never,
-        scenes: { readByUri: (...args: unknown[]): unknown => readSceneFileMock(...args) } as never,
-      }),
-      createTestAi({ gateway: gateway as never }),
-    ),
+    useCase: new AugmentDraftUseCase({
+      logger: { error: vi.fn(), warn: vi.fn() } as never,
+      fileSystem: stubFileSystem,
+      cards: {} as never,
+      scenes: { readByUri: (...args: unknown[]): unknown => readSceneFileMock(...args) } as never,
+      summaries: {} as never,
+      aiGateway: gateway as never,
+      draftHistoryArchiver: {} as never,
+    }),
   };
 }
 

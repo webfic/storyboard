@@ -9,14 +9,19 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { HostAdapters } from '#engine/application/engineServices';
 import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
 import {
   SceneRenumberer,
   type SceneStemChange,
 } from '#engine/persistence/bundles/sceneRenumberer';
-import type { SceneRosterEntry } from '#engine/persistence/bundles/workspaceScenes';
-import type { CardRoster } from '#engine/persistence/bundles/workspaceCards';
+import type {
+  SceneRosterEntry,
+  WorkspaceScenes,
+} from '#engine/persistence/bundles/workspaceScenes';
+import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 
 export interface RemoveSceneRequest {
   readonly workspaceRoot: StoryUri;
@@ -33,21 +38,34 @@ export type RemoveSceneResult =
   | { readonly ok: false; readonly kind: 'missing'; readonly message: string }
   | UseCaseFailure;
 
+export interface RemoveSceneUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly caches: WorkspaceCaches;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+}
+
 export class RemoveSceneUseCase implements IUseCase<RemoveSceneRequest, RemoveSceneResult> {
-  public constructor(private readonly host: HostAdapters) {}
+  public constructor(private readonly dependencies: RemoveSceneUseCaseDependencies) {}
 
   public async execute(request: RemoveSceneRequest): Promise<RemoveSceneResult> {
-    return await runUseCase<RemoveSceneResult>(this.host.logger, 'Remove scene failed', () =>
-      this.remove(request),
+    return await runUseCase<RemoveSceneResult>(
+      this.dependencies.logger,
+      'Remove scene failed',
+      () => this.remove(request),
     );
   }
 
   private async remove(request: RemoveSceneRequest): Promise<RemoveSceneResult> {
     const root: StoryUri = request.workspaceRoot;
-    const renumberer: SceneRenumberer = new SceneRenumberer(this.host);
+    const renumberer: SceneRenumberer = new SceneRenumberer(this.dependencies);
     await renumberer.resume(root);
 
-    const removing: SceneRosterEntry | undefined = await this.host.scenes.find(root, request.scene);
+    const removing: SceneRosterEntry | undefined = await this.dependencies.scenes.find(
+      root,
+      request.scene,
+    );
     if (removing === undefined) {
       return { ok: false, kind: 'missing', message: `씬이 없습니다: ${request.scene}` };
     }
@@ -67,7 +85,7 @@ export class RemoveSceneUseCase implements IUseCase<RemoveSceneRequest, RemoveSc
   }
 
   private async findNeighbours(root: StoryUri, sceneId: string): Promise<RemovedSceneNeighbours> {
-    const { entries } = await this.host.scenes.loadRoster(root);
+    const { entries } = await this.dependencies.scenes.loadRoster(root);
     const index: number = entries.findIndex((entry) => entry.content.header.id === sceneId);
     const previous: string | undefined = entries[index - 1]?.content.header.id;
     const next: string | undefined = entries[index + 1]?.content.header.id;
@@ -83,7 +101,8 @@ export class RemoveSceneUseCase implements IUseCase<RemoveSceneRequest, RemoveSc
     removedSceneId: string,
     neighbours: RemovedSceneNeighbours,
   ): Promise<void> {
-    const roster: CardRoster = await this.host.cards.loadRoster(root);
+    const { cards } = this.dependencies;
+    const roster: CardRoster = await cards.loadRoster(root);
 
     for (const bundle of roster.bundles) {
       const statements: readonly Statement[] | undefined = retargetRemovedSceneWindows(
@@ -92,22 +111,23 @@ export class RemoveSceneUseCase implements IUseCase<RemoveSceneRequest, RemoveSc
         neighbours,
       );
       if (statements !== undefined) {
-        await this.host.cards.rewriteBundle(root, bundle, { header: bundle.header, statements });
+        await cards.rewriteBundle(root, bundle, { header: bundle.header, statements });
       }
     }
   }
 
   private async deleteSceneFiles(root: StoryUri, removing: SceneRosterEntry): Promise<void> {
+    const { fileSystem, scenes } = this.dependencies;
     const sceneId: string = removing.content.header.id;
 
-    await this.host.scenes.removeBundle(root, removing.path);
+    await scenes.removeBundle(root, removing.path);
     for (const uri of [
       draftPath(root, removing.file.stem),
       joinStoryPath(root, ...draftRevisionRelativeDirectory(sceneId).split('/')),
       joinStoryPath(root, ...sceneCacheRelativeDirectory(sceneId).split('/')),
     ]) {
-      if (await this.host.fileSystem.exists(uri)) {
-        await this.host.fileSystem.delete(uri);
+      if (await fileSystem.exists(uri)) {
+        await fileSystem.delete(uri);
       }
     }
   }

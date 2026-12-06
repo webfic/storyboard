@@ -1,8 +1,11 @@
 import { type SceneBeat, type SceneBeatDetail, type StoryUri } from '@storyboard/story-model';
 
-import type { HostAdapters } from '#engine/application/engineServices';
 import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
-import type { SceneRosterEntry } from '#engine/persistence/bundles/workspaceScenes';
+import type {
+  SceneRosterEntry,
+  WorkspaceScenes,
+} from '#engine/persistence/bundles/workspaceScenes';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 
 export type SceneBeatField = 'cast' | 'place' | 'time' | 'break';
 
@@ -63,17 +66,25 @@ function applyBeatChanges(
   };
 }
 
+export interface EditSceneBeatUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly scenes: WorkspaceScenes;
+}
+
 export class EditSceneBeatUseCase implements IUseCase<EditSceneBeatRequest, EditSceneBeatResult> {
-  public constructor(private readonly host: HostAdapters) {}
+  public constructor(private readonly dependencies: EditSceneBeatUseCaseDependencies) {}
 
   public async execute(request: EditSceneBeatRequest): Promise<EditSceneBeatResult> {
-    return await runUseCase<EditSceneBeatResult>(this.host.logger, 'Edit scene beat failed', () =>
-      this.edit(request),
+    return await runUseCase<EditSceneBeatResult>(
+      this.dependencies.logger,
+      'Edit scene beat failed',
+      () => this.edit(request),
     );
   }
 
   private async edit(request: EditSceneBeatRequest): Promise<EditSceneBeatResult> {
-    const found: SceneRosterEntry | undefined = await this.host.scenes.find(request.workspaceRoot, request.scene);
+    const { scenes } = this.dependencies;
+    const found: SceneRosterEntry | undefined = await scenes.find(request.workspaceRoot, request.scene);
     if (found === undefined) {
       return { ok: false, kind: 'missing', message: `씬이 없습니다: ${request.scene}` };
     }
@@ -89,7 +100,7 @@ export class EditSceneBeatUseCase implements IUseCase<EditSceneBeatRequest, Edit
     }
 
     const edited: SceneBeatDetail = applyBeatChanges(detailOf(current), request.changes, request.removedFields);
-    const unknown: readonly string[] = await this.host.scenes.findUnknownBeatReferences(request.workspaceRoot, edited);
+    const unknown: readonly string[] = await scenes.findUnknownBeatReferences(request.workspaceRoot, edited);
     if (unknown.length > 0) {
       return {
         ok: false,
@@ -98,7 +109,7 @@ export class EditSceneBeatUseCase implements IUseCase<EditSceneBeatRequest, Edit
       };
     }
 
-    await this.host.scenes.writeBeats(
+    await scenes.writeBeats(
       request.workspaceRoot,
       found.file.stem,
       beats.map((beat, index) => (index === request.beatNumber - 1 ? edited : beat)),

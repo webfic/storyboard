@@ -1,4 +1,5 @@
-import type { HostAdapters } from '#engine/application/engineServices';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { IFileSystem } from '#engine/ports/fileSystem';
 import { draftPath, type StoryUri } from '@storyboard/story-model';
 
 import { DraftRevisionStore } from '#engine/persistence/cache/draftRevisionStore';
@@ -9,8 +10,13 @@ function relativePathOf(workspaceRoot: StoryUri, uri: StoryUri): string {
     : uri.path;
 }
 
+export interface DraftHistoryArchiverDependencies {
+  readonly fileSystem: IFileSystem;
+  readonly scenes: WorkspaceScenes;
+}
+
 export class DraftHistoryArchiver {
-  public constructor(private readonly host: HostAdapters) {}
+  public constructor(private readonly dependencies: DraftHistoryArchiverDependencies) {}
 
   public async archive(
     workspaceRoot: StoryUri,
@@ -34,10 +40,10 @@ export class DraftHistoryArchiver {
   }
 
   private async findSceneId(workspaceRoot: StoryUri, sceneStem: string): Promise<string | undefined> {
-    return (await this.host.scenes.find(workspaceRoot, sceneStem))?.content.header.id;
+    return (await this.dependencies.scenes.find(workspaceRoot, sceneStem))?.content.header.id;
   }
 
   private revisions(workspaceRoot: StoryUri): DraftRevisionStore {
-    return new DraftRevisionStore({ fileSystem: this.host.fileSystem, workspaceRoot });
+    return new DraftRevisionStore({ fileSystem: this.dependencies.fileSystem, workspaceRoot });
   }
 }

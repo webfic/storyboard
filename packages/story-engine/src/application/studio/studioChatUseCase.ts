@@ -1,4 +1,5 @@
-import type { AiServices, HostAdapters } from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import { createHash } from 'node:crypto';
 import type { IUseCase } from '#engine/application/useCase';
 
@@ -50,14 +51,18 @@ export type StudioChatStage = 'thinking' | 'looking-up' | 'invoking' | 'validati
 
 export const maxStudioQuestions: number = 5;
 
+export interface StudioChatUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly aiGateway: AiGateway;
+}
+
 export class StudioChatUseCase implements IUseCase<StudioChatRequest, readonly StudioChatTurn[]> {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-  ) {}
+  public constructor(private readonly dependencies: StudioChatUseCaseDependencies) {}
 
   public async execute(request: StudioChatRequest): Promise<readonly StudioChatTurn[]> {
-    const service: StoryboardAiService = this.ai.gateway.createService(request.workspaceRoot);
+    const service: StoryboardAiService = this.dependencies.aiGateway.createService(
+      request.workspaceRoot,
+    );
 
     const action: StudioAgentAction = await service.runStudioAgent(
       {
@@ -127,7 +132,7 @@ export class StudioChatUseCase implements IUseCase<StudioChatRequest, readonly S
     request.onStage?.('validating');
 
     try {
-      const verdict: StudioValidationVerdict = await this.ai.gateway
+      const verdict: StudioValidationVerdict = await this.dependencies.aiGateway
         .createService(request.workspaceRoot)
         .validateStudioProposal(
           {
@@ -144,7 +149,7 @@ export class StudioChatUseCase implements IUseCase<StudioChatRequest, readonly S
         warnings: verdict.warnings.map((warning) => ({ ...warning })),
       };
     } catch (error) {
-      this.host.logger.warn(`Studio 정합성 검사 실패: ${String(error)}`);
+      this.dependencies.logger.warn(`Studio 정합성 검사 실패: ${String(error)}`);
       return { state: 'skipped', warnings: [] };
     }
   }

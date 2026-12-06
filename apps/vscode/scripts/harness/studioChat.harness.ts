@@ -335,7 +335,7 @@ test('studio chat against a real workspace', async () => {
   const root = vscode.Uri.file(workspace) as never;
   const usage = createUsageSummary();
   const gateway = createGateway(provider, usage.onUsage);
-  const useCase = new StudioChatUseCase(gateway, harnessLogger);
+  const useCase = new StudioChatUseCase({ logger: harnessLogger, aiGateway: gateway });
   const selected = onlyScenario
     ? scenarios.filter((scenario) => scenario.name === onlyScenario)
     : scenarios;

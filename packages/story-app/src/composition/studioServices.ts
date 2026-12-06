@@ -78,7 +78,7 @@ export function buildStudioServices(
       applier: studioProposalApplier,
     }),
     studioCreateUseCase: new StudioCreateUseCase({
-      createCard: new CreateCardUseCase(repositories),
+      createCard: new CreateCardUseCase({ cardWriter: repositories.cardWriter }),
       createScene: new CreateSceneUseCase(host),
       edit: studioEditUseCase,
       cards: host.cards,

@@ -1,4 +1,4 @@
-import type { AiServices, WorkspaceRepositories } from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { StoryUri, SceneCard, SceneFile, StoryboardCard, AiGenerateResponse } from '@storyboard/story-model';
 import type { IUseCase } from '#engine/application/useCase';
 import { z } from 'zod';
@@ -8,7 +8,11 @@ import {
   sceneFileNamePattern,
   serializeSceneCard,
 } from '@storyboard/story-model';
-import type { StoryFeatureSource, StoryFileSnapshot } from '#engine/application/story/storyFeatureSource';
+import type {
+  IStoryFeatureRepository,
+  StoryFeatureSource,
+  StoryFileSnapshot,
+} from '#engine/application/story/storyFeatureSource';
 import { parseStoryResponse, StoryFeatureSourceError } from '#engine/application/story/storyFeatureSource';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 
@@ -60,15 +64,17 @@ export interface CompleteStoryScenesRequest {
   readonly workspaceRoot: StoryUri;
 }
 
+export interface CompleteStoryScenesUseCaseDependencies {
+  readonly aiGateway: AiGateway;
+  readonly storyFeatures: IStoryFeatureRepository;
+}
+
 export class CompleteStoryScenesUseCase implements IUseCase<CompleteStoryScenesRequest, CompleteStoryScenesProposal> {
-  public constructor(
-    private readonly ai: AiServices,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: CompleteStoryScenesUseCaseDependencies) {}
 
   public async execute(request: CompleteStoryScenesRequest): Promise<CompleteStoryScenesProposal> {
     const { workspaceRoot } = request;
-    const source: StoryFeatureSource = await this.repositories.storyFeatures.load(workspaceRoot);
+    const source: StoryFeatureSource = await this.dependencies.storyFeatures.load(workspaceRoot);
 
     if (source.scenes.length === 0) {
       throw new StoryFeatureSourceError('no-valid-scenes', '완결할 유효한 씬이 없습니다.');
@@ -94,7 +100,7 @@ export class CompleteStoryScenesUseCase implements IUseCase<CompleteStoryScenesR
   }
 
   public async hasCurrentSources(snapshots: readonly StoryFileSnapshot[]): Promise<boolean> {
-    return await this.repositories.storyFeatures.hasCurrentSnapshots(snapshots);
+    return await this.dependencies.storyFeatures.hasCurrentSnapshots(snapshots);
   }
 
   private async requestCompletion(
@@ -102,7 +108,7 @@ export class CompleteStoryScenesUseCase implements IUseCase<CompleteStoryScenesR
     source: StoryFeatureSource,
     sceneContext: unknown,
   ): Promise<CompletionResponse> {
-    const response: AiGenerateResponse = await this.ai.gateway
+    const response: AiGenerateResponse = await this.dependencies.aiGateway
       .createService(workspaceRoot)
       .generateText(
         'storyCompletion',
@@ -143,7 +149,7 @@ export class CompleteStoryScenesUseCase implements IUseCase<CompleteStoryScenesR
     const tail: Record<string, unknown>[] = fullScenes.slice(-5);
     const previousText: string = JSON.stringify(fullScenes.slice(0, -5));
     const chunks: string[] = splitText(previousText, SUMMARY_CHUNK_SIZE);
-    const aiService: StoryboardAiService = this.ai.gateway.createService(workspaceRoot);
+    const aiService: StoryboardAiService = this.dependencies.aiGateway.createService(workspaceRoot);
     const summaries: string[] = await Promise.all(
       chunks.map(async (chunk) => {
         const response: AiGenerateResponse = await aiService.generateText(

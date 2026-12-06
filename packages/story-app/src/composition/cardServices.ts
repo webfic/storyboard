@@ -10,6 +10,7 @@ import {
   RenameCardUseCase,
   SetCardStatementUseCase,
   UnsetCardStatementUseCase,
+  type AiGateway,
 } from '@storyboard/story-engine';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 
@@ -29,16 +30,30 @@ export interface CardServices {
 
 export function buildCardServices(foundation: EngineFoundation): CardServices {
   const { host, ai, repositories } = foundation;
-  const { fileSystem, cards, scenes, caches } = host;
+  const { fileSystem, logger, cards, scenes, caches } = host;
+  const aiGateway: AiGateway = ai.gateway;
 
   return {
-    applyStoryProposals: new ApplyStoryProposals(host),
-    buildStoryCardsUseCase: new BuildStoryCardsUseCase(ai, repositories),
-    collectCardProposalsUseCase: new CollectCardProposalsUseCase(ai, repositories),
-    completeStoryScenesUseCase: new CompleteStoryScenesUseCase(ai, repositories),
-    createCardUseCase: new CreateCardUseCase(repositories),
-    recommendCardsUseCase: new RecommendCardsUseCase(host, ai, repositories),
-    renameCardUseCase: new RenameCardUseCase(host),
+    applyStoryProposals: new ApplyStoryProposals({ cards, scenes, caches }),
+    buildStoryCardsUseCase: new BuildStoryCardsUseCase({
+      aiGateway,
+      storyFeatures: repositories.storyFeatures,
+    }),
+    collectCardProposalsUseCase: new CollectCardProposalsUseCase({
+      aiGateway,
+      cardCollect: repositories.cardCollect,
+    }),
+    completeStoryScenesUseCase: new CompleteStoryScenesUseCase({
+      aiGateway,
+      storyFeatures: repositories.storyFeatures,
+    }),
+    createCardUseCase: new CreateCardUseCase({ cardWriter: repositories.cardWriter }),
+    recommendCardsUseCase: new RecommendCardsUseCase({
+      logger,
+      aiGateway,
+      cardRecommendations: repositories.cardRecommendations,
+    }),
+    renameCardUseCase: new RenameCardUseCase({ logger, cards }),
     setCardStatementUseCase: new SetCardStatementUseCase(cards),
     unsetCardStatementUseCase: new UnsetCardStatementUseCase(cards),
     removeCardUseCase: new RemoveCardUseCase({ cards, scenes, caches }),

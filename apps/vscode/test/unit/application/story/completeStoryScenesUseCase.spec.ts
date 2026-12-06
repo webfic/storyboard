@@ -5,7 +5,6 @@ import type {
   IStoryFeatureRepository,
   StoryFeatureSource,
 } from '@storyboard/story-engine';
-import { createTestAi, createTestRepositories } from '@storyboard/story-engine/testing';
 
 const workspaceRoot = {} as never;
 
@@ -65,7 +64,7 @@ function useCase(response: object): CompleteStoryScenesUseCase {
       generateText: vi.fn(async () => ({ text: JSON.stringify(response) })),
     })),
   };
-  return new CompleteStoryScenesUseCase(createTestAi({ gateway: gateway as never }), createTestRepositories({ storyFeatures: repository }));
+  return new CompleteStoryScenesUseCase({ aiGateway: gateway as never, storyFeatures: repository });
 }
 
 describe('CompleteStoryScenesUseCase', () => {

@@ -1,4 +1,5 @@
-import type { HostAdapters } from '#engine/application/engineServices';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import { cardIdPattern, type BibleSubjectKind, type StoryUri } from '@storyboard/story-model';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
@@ -32,17 +33,22 @@ export interface ReferenceRewrite {
 
 const referencesFollowTheUuid: ReferenceRewrite = { rewrittenCount: 0, unreadableFiles: [] };
 
+export interface RenameCardUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly cards: WorkspaceCards;
+}
+
 export class RenameCardUseCase implements IUseCase<RenameCardRequest, RenameCardResult> {
-  public constructor(private readonly host: HostAdapters) {}
+  public constructor(private readonly dependencies: RenameCardUseCaseDependencies) {}
 
   public async execute(request: RenameCardRequest): Promise<RenameCardResult> {
-    return await runUseCase<RenameCardResult>(this.host.logger, 'Rename card failed', () =>
+    return await runUseCase<RenameCardResult>(this.dependencies.logger, 'Rename card failed', () =>
       this.rename(request),
     );
   }
 
   private async rename(request: RenameCardRequest): Promise<RenameCardResult> {
-    const { cards } = this.host;
+    const { cards } = this.dependencies;
     const { workspaceRoot, category, fromId, toId } = request;
 
     if (!cardIdPattern.test(toId)) {

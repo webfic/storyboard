@@ -1,7 +1,12 @@
 import { SceneRenumberer } from '#engine/persistence/bundles/sceneRenumberer';
-import type { SceneRosterEntry } from '#engine/persistence/bundles/workspaceScenes';
-import { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
-import type { HostAdapters } from '#engine/application/engineServices';
+import type {
+  SceneRosterEntry,
+  WorkspaceScenes,
+} from '#engine/persistence/bundles/workspaceScenes';
+import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import {
   isSceneSlug,
   parseSceneStem,
@@ -67,18 +72,31 @@ function resolveRenameTarget(
   return isSceneSlug(target) ? parseSceneStem(`${from.orderText}-${target}`) : undefined;
 }
 
+export interface RenameSceneUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly caches: WorkspaceCaches;
+  readonly scenes: WorkspaceScenes;
+  readonly revisionPlanRecorder: RevisionPlanRecorder;
+}
+
 export class RenameSceneUseCase implements IUseCase<RenameSceneRequest, RenameSceneResult> {
-  public constructor(private readonly host: HostAdapters) {}
+  public constructor(private readonly dependencies: RenameSceneUseCaseDependencies) {}
 
   public async execute(request: RenameSceneRequest): Promise<RenameSceneResult> {
-    return await runUseCase(this.host.logger, 'RenameSceneUseCase', () => this.rename(request));
+    return await runUseCase(this.dependencies.logger, 'RenameSceneUseCase', () =>
+      this.rename(request),
+    );
   }
 
   private async rename(request: RenameSceneRequest): Promise<RenameSceneResult> {
     const root: StoryUri = request.workspaceRoot;
-    await new SceneRenumberer(this.host).resume(root);
+    await new SceneRenumberer(this.dependencies).resume(root);
 
-    const found: SceneRosterEntry | undefined = await this.host.scenes.find(root, request.scene);
+    const found: SceneRosterEntry | undefined = await this.dependencies.scenes.find(
+      root,
+      request.scene,
+    );
     const from: SceneFileNameParts | undefined = parseSceneStem(found?.file.stem ?? request.scene);
     if (from === undefined) {
       return { ok: false, kind: 'missing', message: `씬이 없습니다: ${request.scene}` };
@@ -118,7 +136,7 @@ export class RenameSceneUseCase implements IUseCase<RenameSceneRequest, RenameSc
   ): Promise<RenameSceneResult> {
     const { from, to } = rename;
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(root);
-    const hasDraft: boolean = await this.host.fileSystem.exists(draftPath(root, from.stem));
+    const hasDraft: boolean = await this.dependencies.fileSystem.exists(draftPath(root, from.stem));
     const rewrites: PlannedWrite[] = await this.planRewrites(paths, rename);
 
     await this.applyPlannedWrites(paths, rename, rewrites);
@@ -142,7 +160,7 @@ export class RenameSceneUseCase implements IUseCase<RenameSceneRequest, RenameSc
     rename: SceneRename,
   ): Promise<RenameSceneResult> {
     const isAlreadyRenamed: boolean =
-      (await this.host.scenes.find(root, rename.to.stem)) !== undefined;
+      (await this.dependencies.scenes.find(root, rename.to.stem)) !== undefined;
     if (!isAlreadyRenamed) {
       return { ok: false, kind: 'missing', message: `씬이 없습니다: ${rename.from.stem}` };
     }
@@ -159,7 +177,7 @@ export class RenameSceneUseCase implements IUseCase<RenameSceneRequest, RenameSc
   }
 
   private async renameRevisionPlanScene(root: StoryUri, rename: SceneRename): Promise<void> {
-    const revisionPlans: RevisionPlanRecorder = new RevisionPlanRecorder(this.host);
+    const revisionPlans: RevisionPlanRecorder = this.dependencies.revisionPlanRecorder;
     const plan: RevisionPlan | undefined = (await revisionPlans.readLatest(root))?.plan;
     const isMentioned: boolean =
       plan?.entries.some((entry) => entry.sceneStem === rename.from.stem) ?? false;
@@ -181,11 +199,11 @@ export class RenameSceneUseCase implements IUseCase<RenameSceneRequest, RenameSc
     rewrites: readonly PlannedWrite[],
   ): Promise<void> {
     for (const write of rewrites) {
-      await this.host.fileSystem.writeFile(write.to, toBytes(write.content));
+      await this.dependencies.fileSystem.writeFile(write.to, toBytes(write.content));
     }
 
-    await this.host.scenes.writeSlug(paths.workspaceRoot, rename.from.stem, rename.to.slug);
-    await new SceneRenumberer(this.host).renumber(paths.workspaceRoot);
+    await this.dependencies.scenes.writeSlug(paths.workspaceRoot, rename.from.stem, rename.to.slug);
+    await new SceneRenumberer(this.dependencies).renumber(paths.workspaceRoot);
   }
 
   private async planRewrites(
@@ -217,11 +235,11 @@ export class RenameSceneUseCase implements IUseCase<RenameSceneRequest, RenameSc
   }
 
   private async readTextIfExists(uri: StoryUri): Promise<string | undefined> {
-    if (!(await this.host.fileSystem.exists(uri))) {
+    if (!(await this.dependencies.fileSystem.exists(uri))) {
       return undefined;
     }
 
-    return new TextDecoder().decode(await this.host.fileSystem.readFile(uri));
+    return new TextDecoder().decode(await this.dependencies.fileSystem.readFile(uri));
   }
 }
 

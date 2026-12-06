@@ -1,5 +1,7 @@
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
-import type { AiServices, HostAdapters } from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
   Draft,
   StoryboardProject,
@@ -36,14 +38,18 @@ type DraftFormatSourcesResult =
   | { readonly ok: false; readonly result: ApplyDraftFormatResult }
   | { readonly ok: true; readonly project: StoryboardProject; readonly existing: Draft };
 
+export interface ApplyDraftFormatUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly generator: string;
+  readonly aiGateway: AiGateway;
+}
+
 export class ApplyDraftFormatUseCase implements IUseCase<
   ApplyDraftFormatRequest,
   ApplyDraftFormatResult
 > {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-  ) {}
+  public constructor(private readonly dependencies: ApplyDraftFormatUseCaseDependencies) {}
 
   public async execute(request: ApplyDraftFormatRequest): Promise<ApplyDraftFormatResult> {
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(request.workspaceRoot);
@@ -57,7 +63,7 @@ export class ApplyDraftFormatUseCase implements IUseCase<
     try {
       return await this.formatAndWriteDraft(request, draftUri, sources.project, sources.existing);
     } catch (error) {
-      this.host.logger.error('Apply draft format failed', error);
+      this.dependencies.logger.error('Apply draft format failed', error);
       return failedResult(error);
     }
   }
@@ -66,17 +72,18 @@ export class ApplyDraftFormatUseCase implements IUseCase<
     paths: StoryboardProjectPaths,
     draftUri: StoryUri,
   ): Promise<DraftFormatSourcesResult> {
+    const { logger, fileSystem } = this.dependencies;
     let project: StoryboardProject;
     try {
-      project = await new ProjectRepository(this.host.fileSystem).read(paths.projectJson);
+      project = await new ProjectRepository(fileSystem).read(paths.projectJson);
     } catch (error) {
-      this.host.logger.error('Failed to read project.json', error);
+      logger.error('Failed to read project.json', error);
       return { ok: false, result: { kind: 'project_unreadable', ok: false } };
     }
 
     let rawDraft: string;
     try {
-      rawDraft = await readDraftFile(draftUri, this.host.fileSystem);
+      rawDraft = await readDraftFile(draftUri, fileSystem);
     } catch {
       return { ok: false, result: { kind: 'draft_missing', ok: false } };
     }
@@ -84,7 +91,7 @@ export class ApplyDraftFormatUseCase implements IUseCase<
     try {
       return { ok: true, project, existing: parseDraft(rawDraft) };
     } catch (error) {
-      this.host.logger.error('Failed to parse draft', error);
+      logger.error('Failed to parse draft', error);
       return { ok: false, result: { kind: 'draft_invalid', ok: false } };
     }
   }
@@ -99,10 +106,11 @@ export class ApplyDraftFormatUseCase implements IUseCase<
       return { kind: 'cancelled', ok: false };
     }
 
-    const formattedBody: string = await this.ai.gateway
+    const { aiGateway, fileSystem } = this.dependencies;
+    const formattedBody: string = await aiGateway
       .createService(request.workspaceRoot)
       .applyGenreFormat(existing.body, project.format, {
-        providerId: this.ai.gateway.getTaskProvider('sceneDraft'),
+        providerId: aiGateway.getTaskProvider('sceneDraft'),
         attribution: { primary: { kind: 'scene', id: request.sceneStem } },
       });
 
@@ -113,7 +121,7 @@ export class ApplyDraftFormatUseCase implements IUseCase<
     const draft: Draft = this.createFormattedDraft(existing, project, formattedBody);
 
     request.onSaving?.();
-    await writeDraftFile(draftUri, this.host.fileSystem, draft);
+    await writeDraftFile(draftUri, fileSystem, draft);
 
     return { kind: 'formatted', ok: true, draftUri };
   }
@@ -123,14 +131,15 @@ export class ApplyDraftFormatUseCase implements IUseCase<
     project: StoryboardProject,
     formattedBody: string,
   ): Draft {
-    const sceneDraftConfig: TaskAiConfigResolved = this.ai.gateway.getTaskAiConfig('sceneDraft');
+    const sceneDraftConfig: TaskAiConfigResolved =
+      this.dependencies.aiGateway.getTaskAiConfig('sceneDraft');
 
     return createDraft({
       sceneStem: existing.sceneStem,
       format: project.format,
       body: formattedBody,
       generatedAt: existing.generatedAt,
-      generator: this.host.generator,
+      generator: this.dependencies.generator,
       providerId: sceneDraftConfig.providerId,
       model: sceneDraftConfig.model,
     });

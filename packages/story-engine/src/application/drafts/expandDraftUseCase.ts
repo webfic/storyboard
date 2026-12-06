@@ -1,4 +1,5 @@
-import type { AiServices, HostAdapters } from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import type { StoryUri } from '@storyboard/story-model';
 import { runUseCase, type IUseCase } from '#engine/application/useCase';
 
@@ -13,24 +14,28 @@ export type ExpandDraftResult =
   | { readonly kind: 'empty'; readonly ok: false }
   | { readonly kind: 'failed'; readonly message: string; readonly ok: false };
 
+export interface ExpandDraftUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly aiGateway: AiGateway;
+}
+
 export class ExpandDraftUseCase implements IUseCase<ExpandDraftRequest, ExpandDraftResult> {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-  ) {}
+  public constructor(private readonly dependencies: ExpandDraftUseCaseDependencies) {}
 
   public async execute(request: ExpandDraftRequest): Promise<ExpandDraftResult> {
+    const { logger, aiGateway } = this.dependencies;
+
     return await runUseCase<ExpandDraftResult>(
-      this.host.logger,
+      logger,
       'Expand draft failed',
       async () => {
-        const expanded: string = await this.ai.gateway
+        const expanded: string = await aiGateway
           .createService(request.workspaceRoot)
           .expandDraft(
             request.selectedText,
             {},
             {
-              providerId: this.ai.gateway.getTaskProvider('draftExpansion'),
+              providerId: aiGateway.getTaskProvider('draftExpansion'),
               attribution: { primary: { kind: 'scene', id: request.sceneStem } },
             },
           );

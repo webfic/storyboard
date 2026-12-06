@@ -3,13 +3,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
+  DraftHistoryArchiver,
   SaveDraftEditUseCase,
   type WorkspaceCaches,
 } from '@storyboard/story-engine';
 import { createDraft, NodeUri, parseDraft, serializeDraft } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createTestHost } from '@storyboard/story-engine/testing';
 
 import { createWorkspaceCaches, createWorkspaceScenes } from './fixtures/workspaceCacheFixture';
 import {
@@ -32,12 +32,15 @@ async function historyFiles(): Promise<string[]> {
 }
 
 function save(body: string): ReturnType<SaveDraftEditUseCase['execute']> {
-  return new SaveDraftEditUseCase(
-    createTestHost({
-      fileSystem: new NodeFileSystem(),
+  const fileSystem: NodeFileSystem = new NodeFileSystem();
+
+  return new SaveDraftEditUseCase({
+    fileSystem,
+    draftHistoryArchiver: new DraftHistoryArchiver({
+      fileSystem,
       scenes: createWorkspaceScenes(caches),
     }),
-  ).execute({
+  }).execute({
     workspaceRoot: NodeUri.file(workspace),
     sceneStem: stem,
     body,

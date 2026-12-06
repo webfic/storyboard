@@ -9,8 +9,7 @@ import {
   DraftHistoryArchiver,
   StudioContextRepository,
   StudioProposalApplier,
-  hashBaseline,
-  type HostAdapters
+  hashBaseline
 } from "@storyboard/story-engine"
 import { vscodeFileSystem } from "@/infrastructure/vscode/vscodeFileSystem"
 import { createWebviewBridge, type StoryboardWebviewLike } from "@/presentation/messaging/bridge"
@@ -93,7 +92,6 @@ const followUpCalls: {
 
 const archivedDrafts: string[] = []
 
-const configBridge = {}
 const harnessLogger = { warn: (): void => undefined }
 
 
@@ -125,9 +123,8 @@ function createStudioProposals(): Pick<StudioManager, "prepareProposal" | "apply
     followUps: followUpRepository,
     revisions: new DraftHistoryArchiver({
       fileSystem: vscodeFileSystem,
-      configBridge,
       scenes: scenesFromFiles(fileStore)
-    } as unknown as HostAdapters),
+    }),
     createFollowUpId: (): string => "follow-1"
   })
 

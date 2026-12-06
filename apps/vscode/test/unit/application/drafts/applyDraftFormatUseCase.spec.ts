@@ -27,7 +27,6 @@ vi.mock('@storyboard/story-model', async (importOriginal) => ({
 }));
 
 import { ApplyDraftFormatUseCase } from '@storyboard/story-engine';
-import { createTestAi, createTestHost } from '@storyboard/story-engine/testing';
 
 function createUseCase(): {
   gateway: { createService: ReturnType<typeof vi.fn>; getTaskProvider: ReturnType<typeof vi.fn> };
@@ -44,14 +43,12 @@ function createUseCase(): {
   return {
     gateway,
     logger,
-    useCase: new ApplyDraftFormatUseCase(
-      createTestHost({
-        fileSystem: stubFileSystem,
-        logger: logger as never,
-        generator: 'storyboard@0.0.0-test',
-      }),
-      createTestAi({ gateway: gateway as never }),
-    ),
+    useCase: new ApplyDraftFormatUseCase({
+      logger: logger as never,
+      fileSystem: stubFileSystem,
+      generator: 'storyboard@0.0.0-test',
+      aiGateway: gateway as never,
+    }),
   };
 }
 

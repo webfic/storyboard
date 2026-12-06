@@ -2,7 +2,6 @@ import * as vscode from 'vscode';
 import { describe, expect, it, vi } from 'vitest';
 
 import { CondenseDraftUseCase } from '@storyboard/story-engine';
-import { createTestAi, createTestHost } from '@storyboard/story-engine/testing';
 
 function createUseCase(result: string): {
   readonly condenseDraft: ReturnType<typeof vi.fn>;
@@ -15,7 +14,18 @@ function createUseCase(result: string): {
   };
   const logger = { error: vi.fn() };
 
-  return { condenseDraft, useCase: new CondenseDraftUseCase(createTestHost({ logger: logger as never, configBridge: { getMaxCompressionPercent: () => 50 } as never }), createTestAi({ gateway: aiGateway as never })) };
+  return {
+    condenseDraft,
+    useCase: new CondenseDraftUseCase({
+      logger: logger as never,
+      fileSystem: {} as never,
+      configBridge: { getMaxCompressionPercent: () => 50 } as never,
+      cards: {} as never,
+      scenes: {} as never,
+      summaries: {} as never,
+      aiGateway: aiGateway as never,
+    }),
+  };
 }
 
 const body = '가'.repeat(600);

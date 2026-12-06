@@ -1,10 +1,13 @@
-import type { HostAdapters, WorkspaceRepositories } from '#engine/application/engineServices';
 import type { SceneGenerationPipelineStage } from '#engine/pipeline/sceneGenerationTypes';
 import type { GenerateDraftResult, GenerateDraftUseCase } from '#engine/application/drafts/generateDraftUseCase';
 import type { ReviseAfterGenerateGate } from '#engine/application/drafts/reviseAfterGenerateGate';
 import { describeReviseOutcome, type ReviseDraftWorkflowResult } from '#engine/application/drafts/reviseDraftUseCase';
 import type { IUseCase } from '#engine/application/useCase';
-import type { BatchSceneList } from '#engine/application/drafts/draftRepositories';
+import type {
+  BatchSceneList,
+  ISceneBatchRepository,
+} from '#engine/application/drafts/draftRepositories';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import {
   STORYBOARD_FILE_EXTENSIONS,
   type BeatLocation,
@@ -66,13 +69,6 @@ export type GenerateAllDraftsOptions = {
   readonly shouldCancel?: () => boolean;
   readonly shouldPause?: () => boolean;
 };
-
-export interface GenerateAllDraftsCollaborators {
-  readonly generateDraftUseCase: GenerateDraftUseCase;
-  readonly reviseAfterGenerateGate: ReviseAfterGenerateGate;
-  readonly sceneRunReporter: SceneRunReporter;
-  readonly usageMeter: UsageMeter;
-}
 
 interface BatchSceneRun {
   readonly draft: GenerateDraftResult;
@@ -191,18 +187,23 @@ class DraftBatchTally {
   }
 }
 
+export interface GenerateAllDraftsUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly sceneBatches: ISceneBatchRepository;
+  readonly generateDraftUseCase: GenerateDraftUseCase;
+  readonly reviseAfterGenerateGate: ReviseAfterGenerateGate;
+  readonly sceneRunReporter: SceneRunReporter;
+  readonly usageMeter: UsageMeter;
+}
+
 export class GenerateAllDraftsUseCase implements IUseCase<
   GenerateAllDraftsOptions,
   GenerateAllDraftsResult
 > {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly repositories: WorkspaceRepositories,
-    private readonly collaborators: GenerateAllDraftsCollaborators,
-  ) {}
+  public constructor(private readonly dependencies: GenerateAllDraftsUseCaseDependencies) {}
 
   public async execute(options: GenerateAllDraftsOptions = {}): Promise<GenerateAllDraftsResult> {
-    const scenes: BatchSceneList = await this.repositories.sceneBatches.listStoryboardScenes();
+    const scenes: BatchSceneList = await this.dependencies.sceneBatches.listStoryboardScenes();
 
     if (scenes.projectCount === 0) {
       return { kind: 'no_projects', ok: false };
@@ -211,7 +212,7 @@ export class GenerateAllDraftsUseCase implements IUseCase<
       return { kind: 'no_scenes', ok: false };
     }
 
-    const spending: UsageMeterSession = this.collaborators.usageMeter.startSession();
+    const spending: UsageMeterSession = this.dependencies.usageMeter.startSession();
 
     try {
       const tally: DraftBatchTally = await this.generateScenes(scenes.scenes, options);
@@ -255,7 +256,7 @@ export class GenerateAllDraftsUseCase implements IUseCase<
     const { current, label, total } = position;
     options.onProgress?.({ current, kind: 'prepared', label, total });
 
-    const { outcome, report } = await this.collaborators.sceneRunReporter.measure(
+    const { outcome, report } = await this.dependencies.sceneRunReporter.measure(
       () => this.runScene(sceneUri, position, options),
       (run) => run.draft,
     );
@@ -311,7 +312,7 @@ export class GenerateAllDraftsUseCase implements IUseCase<
   ): Promise<GenerateDraftResult> {
     const { current, label, total } = position;
 
-    return await this.collaborators.generateDraftUseCase.execute({
+    return await this.dependencies.generateDraftUseCase.execute({
       sceneUri,
       force: options.force === true,
       suppressLoggerPanel: true,
@@ -344,18 +345,19 @@ export class GenerateAllDraftsUseCase implements IUseCase<
     options: GenerateAllDraftsOptions,
   ): Promise<string | undefined> {
     const { current, label, total } = position;
+    const { logger, reviseAfterGenerateGate } = this.dependencies;
     if (warnings.length > 0) {
-      this.host.logger.warn(`${label}: ${draftWarningMessages(warnings).join(' / ')}`);
+      logger.warn(`${label}: ${draftWarningMessages(warnings).join(' / ')}`);
     }
 
     const revised: ReviseDraftWorkflowResult | undefined =
-      await this.collaborators.reviseAfterGenerateGate.maybeRunAfterGenerate(sceneUri, {
+      await reviseAfterGenerateGate.maybeRunAfterGenerate(sceneUri, {
         onWillRun: () => options.onProgress?.({ current, kind: 'revising', label, total }),
         shouldCancel: options.shouldCancel,
       });
     const reviseWarning: string | undefined = revised && describeReviseOutcome(revised).warning;
     if (reviseWarning) {
-      this.host.logger.warn(`${label}: ${reviseWarning}`);
+      logger.warn(`${label}: ${reviseWarning}`);
     }
     return reviseWarning || undefined;
   }
@@ -369,13 +371,16 @@ export class GenerateAllDraftsUseCase implements IUseCase<
 
     if (draftResult.kind === 'cancelled') return false;
     if (draftResult.reason === 'usage-limit') {
-      this.host.logger.warn(`${label}: ${draftResult.message}`);
+      this.dependencies.logger.warn(`${label}: ${draftResult.message}`);
       tally.recordPause(position.remaining);
       return false;
     }
 
     tally.recordFailure(`${label}: ${draftResult.message}`);
-    this.host.logger.error(`Draft generation failed for ${label}`, new Error(draftResult.message));
+    this.dependencies.logger.error(
+      `Draft generation failed for ${label}`,
+      new Error(draftResult.message),
+    );
     return true;
   }
 }

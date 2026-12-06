@@ -21,6 +21,7 @@ import {
   type AiGateway,
 } from '@storyboard/story-engine';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
+import type { ManuscriptServices } from '#app/composition/manuscriptServices';
 
 export interface DraftServices {
   readonly applyDraftFormatUseCase: ApplyDraftFormatUseCase;
@@ -44,9 +45,27 @@ export interface DraftServices {
   readonly saveDraftEditUseCase: SaveDraftEditUseCase;
 }
 
-export function buildDraftServices(foundation: EngineFoundation): DraftServices {
+export interface DraftServiceInputs {
+  readonly manuscript: ManuscriptServices;
+}
+
+export function buildDraftServices(
+  foundation: EngineFoundation,
+  inputs: DraftServiceInputs,
+): DraftServices {
   const { host, ai, repositories, sceneRunReporter, usageMeter } = foundation;
-  const { logger, fileSystem, caches, cards, scenes, summaries } = host;
+  const {
+    logger,
+    fileSystem,
+    workspaceLocator,
+    configBridge,
+    generator,
+    caches,
+    cards,
+    scenes,
+    summaries,
+  } = host;
+  const { providerRegistry, traceRecorder } = ai;
   const aiGateway: AiGateway = ai.gateway;
   const revisionPlanRecorder: RevisionPlanRecorder = new RevisionPlanRecorder({
     fileSystem,
@@ -56,13 +75,47 @@ export function buildDraftServices(foundation: EngineFoundation): DraftServices 
     fileSystem,
     scenes,
   });
-  const generateDraftUseCase: GenerateDraftUseCase = new GenerateDraftUseCase(
-    host,
-    ai,
-    repositories,
-  );
-  const reviseDraftUseCase: ReviseDraftUseCase = new ReviseDraftUseCase(host, ai, repositories);
-  const reviseAfterGenerateGate: ReviseAfterGenerateGate = new ReviseAfterGenerateGate(host, {
+  const generateDraftUseCase: GenerateDraftUseCase = new GenerateDraftUseCase({
+    logger,
+    fileSystem,
+    workspaceLocator,
+    configBridge,
+    generator,
+    caches,
+    cards,
+    scenes,
+    summaries,
+    aiGateway,
+    traceRecorder,
+    drafts: repositories.drafts,
+    sceneRepository: repositories.scenes,
+    sceneCache: repositories.sceneCache,
+    project: repositories.project,
+    draftHistoryArchiver,
+    chapterSummaryRefresher: inputs.manuscript.chapterSummaryRefresher,
+  });
+  const reviseDraftUseCase: ReviseDraftUseCase = new ReviseDraftUseCase({
+    logger,
+    fileSystem,
+    configBridge,
+    generator,
+    caches,
+    cards,
+    scenes,
+    summaries,
+    aiGateway,
+    providerRegistry,
+    traceRecorder,
+    sceneCache: repositories.sceneCache,
+    revisionPlanRecorder,
+    draftHistoryArchiver,
+  });
+  const reviseAfterGenerateGate: ReviseAfterGenerateGate = new ReviseAfterGenerateGate({
+    logger,
+    fileSystem,
+    workspaceLocator,
+    configBridge,
+    revisionPlanRecorder,
     reviseDraftUseCase,
   });
 
@@ -70,7 +123,7 @@ export function buildDraftServices(foundation: EngineFoundation): DraftServices 
     applyDraftFormatUseCase: new ApplyDraftFormatUseCase({
       logger,
       fileSystem,
-      generator: host.generator,
+      generator,
       aiGateway,
     }),
     augmentDraftUseCase: new AugmentDraftUseCase({
@@ -93,22 +146,46 @@ export function buildDraftServices(foundation: EngineFoundation): DraftServices 
     condenseDraftUseCase: new CondenseDraftUseCase({
       logger,
       fileSystem,
-      configBridge: host.configBridge,
+      configBridge,
       cards,
       scenes,
       summaries,
       aiGateway,
     }),
     expandDraftUseCase: new ExpandDraftUseCase({ logger, aiGateway }),
-    generateAllDraftsUseCase: new GenerateAllDraftsUseCase(host, repositories, {
+    generateAllDraftsUseCase: new GenerateAllDraftsUseCase({
+      logger,
+      sceneBatches: repositories.sceneBatches,
       generateDraftUseCase,
       reviseAfterGenerateGate,
       sceneRunReporter,
       usageMeter,
     }),
     generateDraftUseCase,
-    generateSceneBeatsUseCase: new GenerateSceneBeatsUseCase(host, ai, repositories),
-    generateStoryStateUseCase: new GenerateStoryStateUseCase(host, ai, repositories),
+    generateSceneBeatsUseCase: new GenerateSceneBeatsUseCase({
+      logger,
+      fileSystem,
+      configBridge,
+      cards,
+      scenes,
+      summaries,
+      aiGateway,
+      sceneRepository: repositories.scenes,
+    }),
+    generateStoryStateUseCase: new GenerateStoryStateUseCase({
+      logger,
+      fileSystem,
+      workspaceLocator,
+      configBridge,
+      caches,
+      cards,
+      scenes,
+      summaries,
+      aiGateway,
+      traceRecorder,
+      sceneRepository: repositories.scenes,
+      project: repositories.project,
+    }),
     renameSceneUseCase: new RenameSceneUseCase({
       logger,
       fileSystem,

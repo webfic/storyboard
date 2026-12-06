@@ -1,8 +1,7 @@
-import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
+import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { ConfigBridge } from '@storyboard/story-ai';
 import type { SceneCard, StoryUri } from '@storyboard/story-model';
 import {
   planSceneBeatCount,
@@ -14,9 +13,10 @@ import {
 } from '@storyboard/story-model';
 
 export interface SceneBeatsResolverDependencies {
-  readonly host: HostAdapters;
-  readonly ai: AiServices;
-  readonly repositories: WorkspaceRepositories;
+  readonly logger: IStoryboardLogger;
+  readonly configBridge: ConfigBridge;
+  readonly aiGateway: AiGateway;
+  readonly sceneRepository: ISceneRepository;
 }
 
 export function hasSceneBeats(scene: SceneFile): boolean {
@@ -42,9 +42,9 @@ export class SceneBeatsResolver {
     scene: SceneFile,
     characters: readonly SceneBeatCastCard[],
   ): Promise<SceneFile> {
-    const { host, repositories } = this.dependencies;
+    const { logger, configBridge, sceneRepository } = this.dependencies;
 
-    if (!host.configBridge.isAutoBeatsEnabled() || hasSceneBeats(scene)) {
+    if (!configBridge.isAutoBeatsEnabled() || hasSceneBeats(scene)) {
       return scene;
     }
 
@@ -52,19 +52,19 @@ export class SceneBeatsResolver {
     try {
       beats = await this.propose(target.workspaceRoot, scene, characters);
     } catch (error) {
-      host.logger.warn(`씬 비트를 전개하지 못했습니다: ${String(error)}`);
+      logger.warn(`씬 비트를 전개하지 못했습니다: ${String(error)}`);
       return scene;
     }
 
     if (beats.length === 0) {
-      host.logger.warn('씬 비트 전개 응답이 비어 있어 카드의 재료로만 생성합니다.');
+      logger.warn('씬 비트 전개 응답이 비어 있어 카드의 재료로만 생성합니다.');
       return scene;
     }
 
     try {
-      await repositories.scenes.writeBeats(target.sceneUri, beats);
+      await sceneRepository.writeBeats(target.sceneUri, beats);
     } catch (error) {
-      host.logger.warn(`씬 비트를 저장하지 못했습니다: ${String(error)}`);
+      logger.warn(`씬 비트를 저장하지 못했습니다: ${String(error)}`);
     }
 
     return withSceneBeats(scene, beats);
@@ -75,18 +75,18 @@ export class SceneBeatsResolver {
     scene: SceneFile,
     characters: readonly SceneBeatCastCard[],
   ): Promise<SceneBeat[]> {
-    const { host, ai } = this.dependencies;
+    const { configBridge, aiGateway } = this.dependencies;
     const targetLength: number | undefined = resolveSceneTargetLength(
       scene.frontmatter.targetWordCount,
       scene.body,
     );
     const beatCount: number = planSceneBeatCount(
       targetLength,
-      host.configBridge.getCharsPerBeat(),
-      host.configBridge.getMinBeats(),
+      configBridge.getCharsPerBeat(),
+      configBridge.getMinBeats(),
     );
 
-    const proposals: ExpandedSceneBeat[] = await ai.gateway
+    const proposals: ExpandedSceneBeat[] = await aiGateway
       .createService(workspaceRoot)
       .proposeSceneBeats(
         {
@@ -97,7 +97,7 @@ export class SceneBeatsResolver {
           beatCount,
         },
         {
-          providerId: ai.gateway.getTaskProvider('sceneBeats'),
+          providerId: aiGateway.getTaskProvider('sceneBeats'),
           attribution: { primary: { kind: 'scene', id: scene.stem } },
         },
       );

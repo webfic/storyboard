@@ -1,13 +1,21 @@
-import { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
-import { FinalBeatCoverageTracer } from '#engine/application/drafts/finalBeatCoverageTracer';
-import { ChapterSummaryRefresher } from '#engine/application/manuscript/chapterSummaryRefresher';
-import { SummarizeChaptersUseCase } from '#engine/application/manuscript/summarizeChaptersUseCase';
-import { DraftInputRecord } from '#engine/persistence/draftInputRecord';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
 import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
+  IDraftRepository,
+  IProjectRepository,
+  ISceneCacheRepository,
+  ISceneRepository,
+} from '#engine/application/drafts/draftRepositories';
+import { FinalBeatCoverageTracer } from '#engine/application/drafts/finalBeatCoverageTracer';
+import type { ChapterSummaryRefresher } from '#engine/application/manuscript/chapterSummaryRefresher';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
+import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import { DraftInputRecord } from '#engine/persistence/draftInputRecord';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IWorkspaceLocator } from '#engine/ports/workspaceLocator';
 import type {
   StoryUri,
   BackgroundCard,
@@ -43,6 +51,7 @@ import {
   promptResourceFingerprint,
   promptTuning,
   promptTuningKeys,
+  type ConfigBridge,
   type PromptConfig,
   type StoryboardAiService,
   type TaskAiConfigResolved,
@@ -118,30 +127,40 @@ function describePromptFingerprints(): readonly PromptFingerprint[] {
 
 export type { GenerateDraftRequest, GenerateDraftResult } from '#engine/application/drafts/draftGenerationContract';
 
+export interface GenerateDraftUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly workspaceLocator: IWorkspaceLocator;
+  readonly configBridge: ConfigBridge;
+  readonly generator: string;
+  readonly caches: WorkspaceCaches;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly summaries: ChapterSummaryLedger;
+  readonly aiGateway: AiGateway;
+  readonly traceRecorder: GenerationTraceRecorder;
+  readonly drafts: IDraftRepository;
+  readonly sceneRepository: ISceneRepository;
+  readonly sceneCache: ISceneCacheRepository;
+  readonly project: IProjectRepository;
+  readonly draftHistoryArchiver: DraftHistoryArchiver;
+  readonly chapterSummaryRefresher: ChapterSummaryRefresher;
+}
+
 export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, GenerateDraftResult> {
   private readonly inputsLoader: SceneGenerationInputsLoader;
   private readonly storyStateRecorder: StoryStateRecorder;
-  private readonly summaryRefresher: ChapterSummaryRefresher;
   private readonly failureReporter: WorkflowFailureReporter;
   private readonly checkpoints: SceneDraftCheckpoints;
 
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-    private readonly repositories: WorkspaceRepositories,
-  ) {
-    this.inputsLoader = new SceneGenerationInputsLoader({ host, ai, repositories });
-    this.summaryRefresher = new ChapterSummaryRefresher({
-      chapterSummaries: repositories.chapterSummaries,
-      summarizer: new SummarizeChaptersUseCase({
-        logger: host.logger,
-        aiGateway: ai.gateway,
-        chapterSummaries: repositories.chapterSummaries,
-      }),
+  public constructor(private readonly dependencies: GenerateDraftUseCaseDependencies) {
+    this.inputsLoader = new SceneGenerationInputsLoader(dependencies);
+    this.storyStateRecorder = new StoryStateRecorder(dependencies);
+    this.failureReporter = new WorkflowFailureReporter(dependencies.logger);
+    this.checkpoints = new SceneDraftCheckpoints({
+      caches: dependencies.caches,
+      logger: dependencies.logger,
     });
-    this.storyStateRecorder = new StoryStateRecorder({ host, ai });
-    this.failureReporter = new WorkflowFailureReporter(host.logger);
-    this.checkpoints = new SceneDraftCheckpoints({ caches: host.caches, logger: host.logger });
   }
 
   public async execute(request: GenerateDraftRequest): Promise<GenerateDraftResult> {
@@ -165,14 +184,15 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
   }
 
   private async isCacheHit(inputs: SceneGenerationInputs): Promise<boolean> {
-    if (!(await this.host.fileSystem.exists(inputs.draftUri))) {
+    const { fileSystem, scenes, sceneCache } = this.dependencies;
+    if (!(await fileSystem.exists(inputs.draftUri))) {
       return false;
     }
 
     const recordedHash: string | undefined = await new DraftInputRecord({
-      fileSystem: this.host.fileSystem,
-      scenes: this.host.scenes,
-      sceneCache: this.repositories.sceneCache,
+      fileSystem,
+      scenes,
+      sceneCache,
     }).readRecordedHash({
       workspaceRoot: inputs.threadPaths.workspaceRoot,
       stem: inputs.scene.stem,
@@ -215,18 +235,19 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
   }
 
   private async isDraftOursToOverwrite(inputs: SceneGenerationInputs): Promise<boolean> {
-    if (!(await this.host.fileSystem.exists(inputs.draftUri))) {
+    const { fileSystem, sceneCache } = this.dependencies;
+    if (!(await fileSystem.exists(inputs.draftUri))) {
       return true;
     }
 
     try {
-      const record: SceneCacheRecord = await this.repositories.sceneCache.read(inputs.cacheUri);
+      const record: SceneCacheRecord = await sceneCache.read(inputs.cacheUri);
       if (record.bodyHash === undefined) {
         return false;
       }
 
       const existing: Draft = parseDraft(
-        new TextDecoder().decode(await this.host.fileSystem.readFile(inputs.draftUri)),
+        new TextDecoder().decode(await fileSystem.readFile(inputs.draftUri)),
       );
       return computeDraftBodyHash(existing.body) === record.bodyHash;
     } catch {
@@ -236,13 +257,13 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
 
   private async archiveExistingDraft(inputs: SceneGenerationInputs): Promise<void> {
     try {
-      await new DraftHistoryArchiver(this.host).archive(
+      await this.dependencies.draftHistoryArchiver.archive(
         inputs.workspaceFolder.uri,
         inputs.scene.stem,
         inputs.draftUri,
       );
     } catch (error) {
-      this.host.logger.warn(`이전 초안을 판본으로 보관하지 못했습니다: ${String(error)}`);
+      this.dependencies.logger.warn(`이전 초안을 판본으로 보관하지 못했습니다: ${String(error)}`);
     }
   }
 
@@ -254,6 +275,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     cacheProviders: SceneCacheRecord['providers'],
   ): Promise<GenerateDraftResult> {
     const { paths, threadPaths, scene, draftUri, cacheUri } = inputs;
+    const { configBridge, traceRecorder, drafts, sceneCache } = this.dependencies;
 
     if (pipelineResult.draftBody.trim().length === 0) {
       return { ok: false, kind: 'failed', message: emptyDraftBodyMessage(scene.stem) };
@@ -262,7 +284,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     this.logDialoguePolish(scene.stem, pipelineResult);
     const draft: Draft = this.createGeneratedDraft(inputs, pipelineResult);
 
-    await this.repositories.sceneCache.ensureDirectory(sceneCacheDirectoryPath(paths, scene));
+    await sceneCache.ensureDirectory(sceneCacheDirectoryPath(paths, scene));
 
     request.onSaving?.();
 
@@ -276,14 +298,14 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
 
     await this.archiveDraftBeforeOverwrite(inputs);
 
-    await this.repositories.drafts.write(draftUri, draft);
+    await drafts.write(draftUri, draft);
 
     await this.saveDialogueRecord(threadPaths, pipelineResult);
 
-    await this.repositories.sceneCache.write(cacheUri, cacheRecord);
+    await sceneCache.write(cacheUri, cacheRecord);
 
     const stateStep: DraftGenerationStepId = 'updateStoryState';
-    await this.ai.traceRecorder.runStage(inputs.paths.workspaceRoot, stateStep, () =>
+    await traceRecorder.runStage(inputs.paths.workspaceRoot, stateStep, () =>
       this.storyStateRecorder.updateAfterGeneration(
         inputs,
         aiService,
@@ -293,9 +315,9 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     );
     const isReviseAboutToFollow: boolean =
       request.reviseFollows === 'always' ||
-      (request.reviseFollows === 'when-enabled' && this.host.configBridge.isReviseAfterGenerateEnabled());
+      (request.reviseFollows === 'when-enabled' && configBridge.isReviseAfterGenerateEnabled());
     if (!isReviseAboutToFollow) {
-      await new FinalBeatCoverageTracer(this.ai, this.host.logger).trace({
+      await new FinalBeatCoverageTracer(this.dependencies).trace({
         workspaceRoot: inputs.paths.workspaceRoot,
         sceneStem: inputs.scene.stem,
         beats: (inputs.context.scene.card?.beats ?? []).map(sceneBeatText),
@@ -318,7 +340,8 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
 
   private describeBeatsToLocate(inputs: SceneGenerationInputs): { beatsToLocate?: BeatLocationSource } {
     const beats: readonly string[] = (inputs.context.scene.card?.beats ?? []).map(sceneBeatText);
-    const shouldLocate: boolean = this.host.configBridge.isBeatLocationEnabled() && beats.length > 0;
+    const shouldLocate: boolean =
+      this.dependencies.configBridge.isBeatLocationEnabled() && beats.length > 0;
 
     return shouldLocate
       ? { beatsToLocate: { workspaceRoot: inputs.paths.workspaceRoot, sceneStem: inputs.scene.stem, beats } }
@@ -331,7 +354,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
   ): void {
     if (pipelineResult.dialoguePolish) {
       const { lineCount, polishedCount, contestedCount } = pipelineResult.dialoguePolish;
-      this.host.logger.info(
+      this.dependencies.logger.info(
         `${sceneStem}: 대사 다듬기 ${polishedCount}/${lineCount}개 손봄${contestedCount > 0 ? `, ${contestedCount}개는 화자가 겹쳐 뼈대 유지` : ''}`,
       );
     }
@@ -341,14 +364,15 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     inputs: SceneGenerationInputs,
     pipelineResult: RunSceneGenerationPipelineResult,
   ): Draft {
-    const sceneDraftConfig: TaskAiConfigResolved = this.ai.gateway.getTaskAiConfig('sceneDraft');
+    const sceneDraftConfig: TaskAiConfigResolved =
+      this.dependencies.aiGateway.getTaskAiConfig('sceneDraft');
 
     return createDraft({
       sceneStem: inputs.scene.stem,
       format: inputs.project.format,
       body: pipelineResult.draftBody,
       warnings: draftWarningMessages(pipelineResult.warnings),
-      generator: this.host.generator,
+      generator: this.dependencies.generator,
       providerId: sceneDraftConfig.providerId,
       model: sceneDraftConfig.model,
     });
@@ -357,7 +381,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
   private async archiveDraftBeforeOverwrite(inputs: SceneGenerationInputs): Promise<void> {
     const isOurs: boolean = await this.isDraftOursToOverwrite(inputs);
     if (!isOurs) {
-      this.host.logger.warn(
+      this.dependencies.logger.warn(
         `이 초안은 마지막 생성 결과와 다릅니다(다른 도구로 생성 또는 직접 수정). 덮어쓰기 전에 판본으로 보관합니다: ${inputs.scene.stem}`,
       );
     }
@@ -369,7 +393,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     pipelineResult: RunSceneGenerationPipelineResult,
   ): Promise<void> {
     if (pipelineResult.dialogueRecord) {
-      await new SceneDialogueStore(this.host, threadPaths).save(
+      await new SceneDialogueStore(this.dependencies, threadPaths).save(
         pipelineResult.dialogueRecord,
       );
     }
@@ -414,7 +438,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     });
 
     return {
-      aiService: this.ai.gateway.createService(inputs.workspaceFolder.uri),
+      aiService: this.dependencies.aiGateway.createService(inputs.workspaceFolder.uri),
       providers,
       styleDirective,
       backgroundRecentExcerpt,
@@ -426,11 +450,11 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     inputs: SceneGenerationInputs,
     setup: Pick<ScenePipelineSetup, 'providers' | 'styleDirective' | 'backgroundRecentExcerpt'>,
   ): DraftRunFingerprint {
-    const { configBridge } = this.host;
+    const { configBridge, generator, aiGateway } = this.dependencies;
     const tasks: readonly AiTaskName[] = Object.keys(setup.providers) as AiTaskName[];
 
     return computeDraftRunFingerprint({
-      program: this.host.generator,
+      program: generator,
       sceneInput: {
         inputHash: inputs.inputHash,
         styleDirective: setup.styleDirective,
@@ -442,7 +466,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
         characterRelations: inputs.characterRelations,
         backgroundRecentExcerpt: setup.backgroundRecentExcerpt,
       },
-      models: tasks.map((task) => [task, this.ai.gateway.getTaskAiConfig(task)]),
+      models: tasks.map((task) => [task, aiGateway.getTaskAiConfig(task)]),
       tuning: {
         knobs: configBridge.getSceneGenerationTuning(),
         sectionOutputLimit: configBridge.getSectionOutputLimit(),
@@ -455,18 +479,20 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
   }
 
   private resolvePipelineProviders(): SceneGenerationPipelineTaskProviders {
+    const { aiGateway } = this.dependencies;
+
     return {
-      personaGeneration: this.ai.gateway.getTaskProvider('personaGeneration'),
-      sceneSkeleton: this.ai.gateway.getTaskProvider('sceneSkeleton'),
-      skeletonFacts: this.ai.gateway.getTaskProvider('skeletonFacts'),
-      sceneBeatActor: this.ai.gateway.getTaskProvider('sceneBeatActor'),
-      sceneBeatArbiter: this.ai.gateway.getTaskProvider('sceneBeatArbiter'),
-      sceneBeatJudge: this.ai.gateway.getTaskProvider('sceneBeatJudge'),
-      sceneDialoguePolish: this.ai.gateway.getTaskProvider('sceneDialoguePolish'),
-      sceneDialogueAttribution: this.ai.gateway.getTaskProvider('sceneDialogueAttribution'),
-      sceneSectionExpansion: this.ai.gateway.getTaskProvider('sceneSectionExpansion'),
-      beatLocation: this.ai.gateway.getTaskProvider('beatLocation'),
-      sceneProofread: this.ai.gateway.getTaskProvider('sceneProofread'),
+      personaGeneration: aiGateway.getTaskProvider('personaGeneration'),
+      sceneSkeleton: aiGateway.getTaskProvider('sceneSkeleton'),
+      skeletonFacts: aiGateway.getTaskProvider('skeletonFacts'),
+      sceneBeatActor: aiGateway.getTaskProvider('sceneBeatActor'),
+      sceneBeatArbiter: aiGateway.getTaskProvider('sceneBeatArbiter'),
+      sceneBeatJudge: aiGateway.getTaskProvider('sceneBeatJudge'),
+      sceneDialoguePolish: aiGateway.getTaskProvider('sceneDialoguePolish'),
+      sceneDialogueAttribution: aiGateway.getTaskProvider('sceneDialogueAttribution'),
+      sceneSectionExpansion: aiGateway.getTaskProvider('sceneSectionExpansion'),
+      beatLocation: aiGateway.getTaskProvider('beatLocation'),
+      sceneProofread: aiGateway.getTaskProvider('sceneProofread'),
     };
   }
 
@@ -476,10 +502,10 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     const backgroundId: string | undefined = inputs.context.background?.id;
 
     return backgroundId
-      ? await new DraftRepository(this.host.fileSystem).findRecentBackgroundExcerpt(
+      ? await new DraftRepository(this.dependencies.fileSystem).findRecentBackgroundExcerpt(
           inputs.paths,
           inputs.scene,
-          (await this.host.scenes.loadRoster(inputs.paths.workspaceRoot)).scenes,
+          (await this.dependencies.scenes.loadRoster(inputs.paths.workspaceRoot)).scenes,
           backgroundId,
         )
       : undefined;
@@ -492,6 +518,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
   ): SceneGenerationPipeline {
     const { paths, threadPaths, scene, project, context, previousContext } = inputs;
     const { aiService, providers, styleDirective, backgroundRecentExcerpt, checkpoint } = setup;
+    const { configBridge, caches } = this.dependencies;
 
     return new SceneGenerationPipeline({
       sceneStem: scene.stem,
@@ -513,16 +540,13 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
       },
       shouldCancel: request.shouldCancel,
       observer: this.tracePipelineStages(paths.workspaceRoot, checkpoint),
-      useContextCondense: this.host.configBridge.isAiContextCondenseEnabled(),
-      sectionOutputLimit: this.host.configBridge.getSectionOutputLimit(),
-      tuning: this.host.configBridge.getSceneGenerationTuning(),
-      personaStore: new PersonaMemoryStore(this.host, threadPaths, scene.stem),
-      backgroundStore: new BackgroundMemoryStore(this.host, threadPaths, scene.stem),
-      backgroundFactConflictStore: new BackgroundFactConflictStore(
-        this.host.caches,
-        paths.workspaceRoot,
-      ),
-      dialogueCorpus: new SceneDialogueStore(this.host, threadPaths),
+      useContextCondense: configBridge.isAiContextCondenseEnabled(),
+      sectionOutputLimit: configBridge.getSectionOutputLimit(),
+      tuning: configBridge.getSceneGenerationTuning(),
+      personaStore: new PersonaMemoryStore(this.dependencies, threadPaths, scene.stem),
+      backgroundStore: new BackgroundMemoryStore(this.dependencies, threadPaths, scene.stem),
+      backgroundFactConflictStore: new BackgroundFactConflictStore(caches, paths.workspaceRoot),
+      dialogueCorpus: new SceneDialogueStore(this.dependencies, threadPaths),
       backgroundRecentExcerpt,
       ...(checkpoint.resumeFrom === undefined ? {} : { resumeFrom: checkpoint.resumeFrom }),
       onCheckpoint: checkpoint.save,
@@ -605,7 +629,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     workspaceRoot: StoryUri,
     checkpoint: SceneDraftCheckpointRun,
   ): IScenePipelineObserver {
-    const recorder: GenerationTraceRecorder = this.ai.traceRecorder;
+    const recorder: GenerationTraceRecorder = this.dependencies.traceRecorder;
 
     return {
       onPlan: (stageIds): void => {
@@ -633,7 +657,8 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     request: GenerateDraftRequest,
     generate: () => Promise<GenerateDraftResult>,
   ): Promise<GenerateDraftResult> {
-    const workspaceRoot: StoryUri | undefined = this.host.workspaceLocator.folderFor(request.sceneUri)?.uri;
+    const { workspaceLocator, traceRecorder } = this.dependencies;
+    const workspaceRoot: StoryUri | undefined = workspaceLocator.folderFor(request.sceneUri)?.uri;
     const sceneStem: string | undefined = parseSceneFileName(
       request.sceneUri.path.split('/').at(-1) ?? '',
     )?.stem;
@@ -641,7 +666,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
       return await generate();
     }
 
-    const session: TraceRunSession = await this.ai.traceRecorder.startRun(workspaceRoot, {
+    const session: TraceRunSession = await traceRecorder.startRun(workspaceRoot, {
       kind: draftGenerationTraceKind,
       subject: { sceneStem },
     });
@@ -662,10 +687,11 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     request: GenerateDraftRequest,
   ): Promise<SceneGenerationInputsResult> {
     const refreshStep: DraftGenerationStepId = 'refreshChapterSummaries';
-    const summarizedCount: number = await this.ai.traceRecorder.runStage(
+    const { traceRecorder, chapterSummaryRefresher } = this.dependencies;
+    const summarizedCount: number = await traceRecorder.runStage(
       inputs.paths.workspaceRoot,
       refreshStep,
-      () => this.summaryRefresher.refreshBefore(inputs.paths.workspaceRoot, inputs.scene.order),
+      () => chapterSummaryRefresher.refreshBefore(inputs.paths.workspaceRoot, inputs.scene.order),
     );
 
     return summarizedCount === 0

@@ -1,5 +1,18 @@
 import { StoryLedger } from '#engine/persistence/bundles/storyLedger';
-import type { AiServices, HostAdapters, WorkspaceRepositories } from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type {
+  IProjectRepository,
+  ISceneRepository,
+} from '#engine/application/drafts/draftRepositories';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
+import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { GenerationTraceRecorder } from '#engine/persistence/generationTraceRecorder';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IWorkspaceLocator } from '#engine/ports/workspaceLocator';
+import type { ConfigBridge } from '@storyboard/story-ai';
 import type { SceneFile, StoryState, StoryUri } from '@storyboard/story-model';
 import {
   draftPath,
@@ -46,22 +59,35 @@ const recordedSceneInputsRequest: SceneGenerationInputsRequest = {
   suppressLoggerPanel: true,
 };
 
+export interface GenerateStoryStateUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly workspaceLocator: IWorkspaceLocator;
+  readonly configBridge: ConfigBridge;
+  readonly caches: WorkspaceCaches;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly summaries: ChapterSummaryLedger;
+  readonly aiGateway: AiGateway;
+  readonly traceRecorder: GenerationTraceRecorder;
+  readonly sceneRepository: ISceneRepository;
+  readonly project: IProjectRepository;
+}
+
 export class GenerateStoryStateUseCase {
   private readonly inputsLoader: SceneGenerationInputsLoader;
   private readonly storyStateRecorder: StoryStateRecorder;
 
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-    repositories: WorkspaceRepositories,
-  ) {
-    this.inputsLoader = new SceneGenerationInputsLoader({ host, ai, repositories });
-    this.storyStateRecorder = new StoryStateRecorder({ host, ai });
+  public constructor(private readonly dependencies: GenerateStoryStateUseCaseDependencies) {
+    this.inputsLoader = new SceneGenerationInputsLoader(dependencies);
+    this.storyStateRecorder = new StoryStateRecorder(dependencies);
   }
 
   public async execute(request: GenerateStoryStateRequest): Promise<GenerateStoryStateResult> {
     const scenes: ScenesWithDrafts = await this.listScenesWithDrafts(request);
-    const aiService: StoryboardAiService = this.ai.gateway.createService(request.workspaceRoot);
+    const aiService: StoryboardAiService = this.dependencies.aiGateway.createService(
+      request.workspaceRoot,
+    );
     const recorded: string[] = [];
     const kept: string[] = [];
     const failures: { stem: string; message: string }[] = [];
@@ -83,7 +109,7 @@ export class GenerateStoryStateUseCase {
         const outcome: 'recorded' | 'kept' = await this.recordScene(request, scene, aiService);
         (outcome === 'kept' ? kept : recorded).push(scene.stem);
       } catch (error) {
-        this.host.logger.error(`Failed to record the story state of ${scene.stem}`, error);
+        this.dependencies.logger.error(`Failed to record the story state of ${scene.stem}`, error);
         failures.push({ stem: scene.stem, message: String(error) });
       }
     }
@@ -109,11 +135,12 @@ export class GenerateStoryStateUseCase {
     }
 
     const { inputs } = loaded;
+    const { fileSystem, cards, scenes } = this.dependencies;
     if (request.force !== true) {
-      const state: StoryState = await new StoryLedger({
-        scenes: this.host.scenes,
-        cards: this.host.cards,
-      }).read(inputs.threadPaths.workspaceRoot, inputs.threadPaths.threadId);
+      const state: StoryState = await new StoryLedger({ scenes, cards }).read(
+        inputs.threadPaths.workspaceRoot,
+        inputs.threadPaths.threadId,
+      );
       if (
         state.sceneInputHashes.has(scene.order) ||
         storyStateSceneOrders(state).includes(scene.order)
@@ -123,7 +150,7 @@ export class GenerateStoryStateUseCase {
     }
 
     const draftText: string = new TextDecoder().decode(
-      await this.host.fileSystem.readFile(draftPath(request.workspaceRoot, scene.stem)),
+      await fileSystem.readFile(draftPath(request.workspaceRoot, scene.stem)),
     );
     await this.storyStateRecorder.recordFromDraft(inputs, aiService, extractDraftBody(draftText));
 
@@ -134,14 +161,16 @@ export class GenerateStoryStateUseCase {
     const requested: readonly number[] | undefined = request.sceneOrders;
     const targets: { stem: string; order: number; sceneUri: StoryUri }[] = [];
     const withoutDraft: string[] = [];
-    const scenes: readonly SceneFile[] = (await this.host.scenes.loadRoster(request.workspaceRoot)).scenes;
+    const scenes: readonly SceneFile[] = (
+      await this.dependencies.scenes.loadRoster(request.workspaceRoot)
+    ).scenes;
 
     for (const scene of scenes) {
       if (requested !== undefined && !requested.includes(scene.order)) {
         continue;
       }
 
-      if (!(await this.host.fileSystem.exists(draftPath(request.workspaceRoot, scene.stem)))) {
+      if (!(await this.dependencies.fileSystem.exists(draftPath(request.workspaceRoot, scene.stem)))) {
         withoutDraft.push(scene.stem);
         continue;
       }
@@ -149,7 +178,7 @@ export class GenerateStoryStateUseCase {
       targets.push({
         stem: scene.stem,
         order: scene.order,
-        sceneUri: this.host.scenes.sceneUri(request.workspaceRoot, scene.stem),
+        sceneUri: this.dependencies.scenes.sceneUri(request.workspaceRoot, scene.stem),
       });
     }
 

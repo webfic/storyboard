@@ -5,10 +5,9 @@ import {
   GenerateAllDraftsUseCase,
   SceneRunReporter,
   UsageMeter,
-  type GenerateAllDraftsCollaborators,
+  type GenerateAllDraftsUseCaseDependencies,
   type ISceneBatchRepository
 } from "@storyboard/story-engine"
-import { createTestHost, createTestRepositories } from "@storyboard/story-engine/testing"
 
 const firstScene = vscode.Uri.file("/workspace/.storyboard/scene/01-opening.txt")
 const secondScene = vscode.Uri.file("/workspace/.storyboard/scene/02-conflict.txt")
@@ -22,7 +21,7 @@ function collaborators(
   generateDraftUseCase: unknown,
   reviseAfterGenerateGate: unknown = {},
   usageMeter: UsageMeter = new UsageMeter()
-): GenerateAllDraftsCollaborators {
+): Omit<GenerateAllDraftsUseCaseDependencies, "logger" | "sceneBatches"> {
   const sceneRunReporter: SceneRunReporter = new SceneRunReporter({
     usageMeter,
     fileSystem: {} as never,
@@ -45,7 +44,7 @@ describe("GenerateAllDraftsUseCase", () => {
   it("reports when no Storyboard project is available", async () => {
     const generateDraftUseCase = { execute: vi.fn() }
 
-    const result = await new GenerateAllDraftsUseCase(createTestHost({ logger: logger() }), createTestRepositories({ sceneBatches: repository(0, []) }), collaborators(generateDraftUseCase)).execute()
+    const result = await new GenerateAllDraftsUseCase({ logger: logger(), sceneBatches: repository(0, []), ...collaborators(generateDraftUseCase) }).execute()
 
     expect(result).toEqual({ kind: "no_projects", ok: false })
     expect(generateDraftUseCase.execute).not.toHaveBeenCalled()
@@ -62,7 +61,7 @@ describe("GenerateAllDraftsUseCase", () => {
     const reviseAfterGenerateGate = { maybeRunAfterGenerate: vi.fn(async () => undefined) }
     const currentLogger = logger() as { error: ReturnType<typeof vi.fn>; warn: ReturnType<typeof vi.fn> }
 
-    const result = await new GenerateAllDraftsUseCase(createTestHost({ logger: currentLogger as never }), createTestRepositories({ sceneBatches: repository(1, [firstScene, secondScene, thirdScene]) }), collaborators(generateDraftUseCase, reviseAfterGenerateGate)).execute()
+    const result = await new GenerateAllDraftsUseCase({ logger: currentLogger as never, sceneBatches: repository(1, [firstScene, secondScene, thirdScene]), ...collaborators(generateDraftUseCase, reviseAfterGenerateGate) }).execute()
 
     expect(currentLogger.warn).toHaveBeenCalledWith(
       "01-opening.txt: 1구간: 목표 3,000자에 크게 못 미칩니다"
@@ -96,7 +95,7 @@ describe("GenerateAllDraftsUseCase", () => {
       execute: vi.fn(async () => ({ kind: "cancelled", ok: false }))
     }
 
-    const result = await new GenerateAllDraftsUseCase(createTestHost({ logger: logger() }), createTestRepositories({ sceneBatches: repository(1, [firstScene, secondScene]) }), collaborators(generateDraftUseCase)).execute()
+    const result = await new GenerateAllDraftsUseCase({ logger: logger(), sceneBatches: repository(1, [firstScene, secondScene]), ...collaborators(generateDraftUseCase) }).execute()
 
     expect(result).toEqual({
       kind: "completed",
@@ -123,7 +122,7 @@ describe("GenerateAllDraftsUseCase", () => {
     }
     const currentLogger = logger() as { error: ReturnType<typeof vi.fn>; warn: ReturnType<typeof vi.fn> }
 
-    const result = await new GenerateAllDraftsUseCase(createTestHost({ logger: currentLogger as never }), createTestRepositories({ sceneBatches: repository(1, [firstScene, secondScene, thirdScene]) }), collaborators(generateDraftUseCase)).execute()
+    const result = await new GenerateAllDraftsUseCase({ logger: currentLogger as never, sceneBatches: repository(1, [firstScene, secondScene, thirdScene]), ...collaborators(generateDraftUseCase) }).execute()
 
     expect(generateDraftUseCase.execute).toHaveBeenCalledTimes(2)
     expect(currentLogger.warn).toHaveBeenCalledWith("02-conflict.txt: 한도에 닿았습니다.")
@@ -156,7 +155,7 @@ describe("GenerateAllDraftsUseCase", () => {
       })
     }
 
-    const result = await new GenerateAllDraftsUseCase(createTestHost({ logger: logger() }), createTestRepositories({ sceneBatches: repository(1, [firstScene, secondScene, thirdScene]) }), collaborators(generateDraftUseCase)).execute({ shouldPause: () => isPauseRequested })
+    const result = await new GenerateAllDraftsUseCase({ logger: logger(), sceneBatches: repository(1, [firstScene, secondScene, thirdScene]), ...collaborators(generateDraftUseCase) }).execute({ shouldPause: () => isPauseRequested })
 
     expect(generateDraftUseCase.execute).toHaveBeenCalledOnce()
     expect(result).toEqual({
@@ -206,7 +205,7 @@ describe("GenerateAllDraftsUseCase", () => {
         .mockResolvedValueOnce({ revisionCount: 0, failure: { stage: "check", kind: "failed", message: "검수가 멈췄습니다." } })
     }
 
-    const result = await new GenerateAllDraftsUseCase(createTestHost({ logger: logger() }), createTestRepositories({ sceneBatches: repository(1, [firstScene, secondScene]) }), collaborators(generateDraftUseCase, reviseAfterGenerateGate, usageMeter)).execute()
+    const result = await new GenerateAllDraftsUseCase({ logger: logger(), sceneBatches: repository(1, [firstScene, secondScene]), ...collaborators(generateDraftUseCase, reviseAfterGenerateGate, usageMeter) }).execute()
 
     const callOf = (costUsd: number): object => ({
       stage: "expandSection",

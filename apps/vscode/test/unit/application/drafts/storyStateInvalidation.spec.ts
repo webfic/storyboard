@@ -296,13 +296,10 @@ describe("ledger updates after generation", () => {
 
   function recorderDependencies(): never {
     return {
-      host: {
-        fileSystem: new MemoryWorkspace(),
-        logger,
-        scenes: stubScenes([sceneAt(1), sceneAt(2), sceneAt(3)], undefined, recorderStates),
-        cards: stubCards()
-      },
-      ai: { gateway: { getTaskProvider: () => "provider:storyStateUpdate" } }
+      logger,
+      cards: stubCards(),
+      scenes: stubScenes([sceneAt(1), sceneAt(2), sceneAt(3)], undefined, recorderStates),
+      aiGateway: { getTaskProvider: () => "provider:storyStateUpdate" }
     } as never
   }
 

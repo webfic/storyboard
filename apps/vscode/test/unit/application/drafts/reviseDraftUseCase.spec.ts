@@ -5,6 +5,7 @@ import { AiProviderError, type ContinuityIssueLike, type DraftCritiqueIssue, typ
 import type { DraftRevisionAnswer } from "@storyboard/story-ai";
 import { stubScenes } from "../../../stubs/scenes";
 import { stubCards } from "../../../stubs/cards";
+import { createSwitchedOffTraceRecorder } from "../../../stubs/traceRecorder";
 
 const checkContinuityMock = vi.fn<[], Promise<ContinuityIssueLike[]>>()
 const critiqueDraftMock = vi.fn(async (input: unknown): Promise<DraftCritiqueIssue[]> => {
@@ -61,18 +62,19 @@ vi.mock("../../../../../../packages/story-engine/src/persistence/sceneContextRea
   }
 }))
 import {
+  AiGateway,
   describeReviseOutcome,
+  DraftHistoryArchiver,
   ReviseDraftUseCase,
+  RevisionPlanRecorder,
+  type IFileSystem,
   type ReviseDraftRequest,
+  type ReviseDraftUseCaseDependencies,
   type ReviseDraftWorkflowResult
 } from "@storyboard/story-engine"
-import type { AiServices, HostAdapters, WorkspaceRepositories } from "@storyboard/story-engine"
-import { createTestAi, createTestHost, createTestRepositories } from "@storyboard/story-engine/testing"
 
 interface ReviseDraftServices {
-  readonly host: HostAdapters
-  readonly ai: AiServices
-  readonly repositories: WorkspaceRepositories
+  readonly dependencies: ReviseDraftUseCaseDependencies
 }
 
 const blockingContinuity: ContinuityIssueLike = { original: "설정", reason: "모순", severity: "high" }
@@ -96,26 +98,40 @@ const sceneUnderRevision: SceneFile = {
   }
 }
 
+function reviseDependencies(
+  fileSystem: IFileSystem = { createDirectory: async () => undefined, writeFile: fileWriteMock, exists: async () => false } as never,
+  sceneCache?: unknown
+): ReviseDraftUseCaseDependencies {
+  const scenes = stubScenes([sceneUnderRevision])
+  const traceRecorder = createSwitchedOffTraceRecorder()
+  const providerRegistry = {
+    getTaskProvider: () => "mock",
+    getTaskAiConfig: () => ({ providerId: "mock", model: "mock-model" })
+  } as never
+
+  return {
+    logger: { error: () => undefined, info: loggerInfoMock, warn: () => undefined } as never,
+    fileSystem,
+    configBridge: { getSceneGenerationTuning: () => ({}) } as never,
+    generator: "storyboard@0.0.0-test",
+    caches: {} as never,
+    cards: stubCards(),
+    scenes,
+    summaries: {} as never,
+    aiGateway: new AiGateway(providerRegistry, { record: async (): Promise<void> => undefined }, {} as never, traceRecorder),
+    providerRegistry,
+    traceRecorder,
+    sceneCache: sceneCache as never,
+    revisionPlanRecorder: new RevisionPlanRecorder({ fileSystem, caches: {} as never }),
+    draftHistoryArchiver: new DraftHistoryArchiver({ fileSystem, scenes })
+  }
+}
+
 function baseOptions(
   overrides: Partial<ReviseDraftRequest> = {}
 ): ReviseDraftServices & ReviseDraftRequest {
   return {
-    host: createTestHost({
-      logger: { error: () => undefined, info: loggerInfoMock, warn: () => undefined } as never,
-      configBridge: { getSceneGenerationTuning: () => ({}) } as never,
-      fileSystem: { createDirectory: async () => undefined, writeFile: fileWriteMock, exists: async () => false } as never,
-      generator: "storyboard@0.0.0-test",
-      scenes: stubScenes([sceneUnderRevision]),
-      cards: stubCards()
-    }),
-    ai: createTestAi({
-      providerRegistry: {
-      getTaskProvider: () => "mock",
-      getTaskAiConfig: () => ({ providerId: "mock", model: "mock-model" })
-    } as never,
-      usageSink: { record: async (): Promise<void> => undefined }
-    }),
-    repositories: createTestRepositories(),
+    dependencies: reviseDependencies(),
     workspaceUri: vscode.Uri.file("/ws/project"),
     paths: {
       workspaceRoot: vscode.Uri.file("/ws/project"),
@@ -140,7 +156,7 @@ function baseOptions(
 async function runReviseDraftWorkflow(
   options: ReviseDraftServices & ReviseDraftRequest
 ): Promise<ReviseDraftWorkflowResult> {
-  return await new ReviseDraftUseCase(options.host, options.ai, options.repositories).execute(options)
+  return await new ReviseDraftUseCase(options.dependencies).execute(options)
 }
 
 describe("ReviseDraftUseCase", () => {
@@ -180,11 +196,10 @@ describe("ReviseDraftUseCase", () => {
     await runReviseDraftWorkflow({
       ...options,
       paths: { ...(options.paths as object), sceneCacheDirectory: vscode.Uri.file("/ws/project/.storyboard/cache/scenes") } as never,
-      host: createTestHost({
-        ...options.host,
-        fileSystem: { ...(options.host.fileSystem as object), exists: async () => true } as never
-      }),
-      repositories: createTestRepositories({ sceneCache: sceneCacheRepository as never })
+      dependencies: reviseDependencies(
+        { ...(options.dependencies.fileSystem as object), exists: async () => true } as never,
+        sceneCacheRepository
+      )
     })
 
     const facts = (critiqueDraftMock.mock.calls[0]?.[0] as { facts: readonly string[] }).facts
@@ -202,11 +217,10 @@ describe("ReviseDraftUseCase", () => {
     await runReviseDraftWorkflow({
       ...options,
       paths: { ...(options.paths as object), sceneCacheDirectory: vscode.Uri.file("/ws/project/.storyboard/cache/scenes") } as never,
-      host: createTestHost({
-        ...options.host,
-        fileSystem: { ...(options.host.fileSystem as object), exists: async () => true } as never
-      }),
-      repositories: createTestRepositories({ sceneCache: sceneCacheRepository as never })
+      dependencies: reviseDependencies(
+        { ...(options.dependencies.fileSystem as object), exists: async () => true } as never,
+        sceneCacheRepository
+      )
     })
 
     const facts = (critiqueDraftMock.mock.calls[0]?.[0] as { facts: readonly string[] }).facts
@@ -307,23 +321,16 @@ describe("ReviseDraftUseCase", () => {
     checkContinuityMock.mockResolvedValueOnce([blockingContinuity]).mockResolvedValue([])
     const archiveWrites = vi.fn(async (): Promise<void> => undefined)
     const options = baseOptions({ maxIterations: 3 })
-    const host = createTestHost({
-      logger: { error: () => undefined, info: loggerInfoMock, warn: () => undefined } as never,
-      configBridge: { getSceneGenerationTuning: () => ({}) } as never,
-      fileSystem: {
-        createDirectory: async () => undefined,
-        writeFile: archiveWrites,
-        exists: async () => true,
-        readFile: async () => new TextEncoder().encode("---\nsceneStem: 01-scene\nformat: novel\n---\n이전 본문\n"),
-        listFileNames: async () => [],
-        delete: async () => undefined
-      } as never,
-      generator: "storyboard@0.0.0-test",
-      scenes: stubScenes([sceneUnderRevision]),
-      cards: stubCards()
-    })
+    const dependencies = reviseDependencies({
+      createDirectory: async () => undefined,
+      writeFile: archiveWrites,
+      exists: async () => true,
+      readFile: async () => new TextEncoder().encode("---\nsceneStem: 01-scene\nformat: novel\n---\n이전 본문\n"),
+      listFileNames: async () => [],
+      delete: async () => undefined
+    } as never)
 
-    await runReviseDraftWorkflow({ ...options, host })
+    await runReviseDraftWorkflow({ ...options, dependencies })
 
     const archivedPaths = archiveWrites.mock.calls.map((call) => String((call as unknown[])[0]))
     expect(archivedPaths.some((path) => path.includes("/.storyboard/cache/revisions/"))).toBe(true)

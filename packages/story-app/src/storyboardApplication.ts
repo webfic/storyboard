@@ -209,7 +209,7 @@ function buildServices(
   const foundation: EngineFoundation = buildEngineFoundation(dependencies, options);
   const { host, ai, repositories } = foundation;
   const manuscript: ManuscriptServices = buildManuscriptServices(foundation);
-  const drafts: DraftServices = buildDraftServices(foundation);
+  const drafts: DraftServices = buildDraftServices(foundation, { manuscript });
 
   return {
     aiGateway: ai.gateway,
@@ -302,7 +302,7 @@ function buildEngineFoundation(
     usageMeter,
     fileSystem,
     configBridge,
-    beatLocator: new BeatLocator(ai, logger),
+    beatLocator: new BeatLocator({ logger, aiGateway, traceRecorder }),
   });
   const repositories: WorkspaceRepositories = buildWorkspaceRepositories(
     host,

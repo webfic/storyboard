@@ -1,4 +1,4 @@
-import type { HostAdapters, WorkspaceRepositories } from '#engine/application/engineServices';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import type { StoryUri, ForeshadowingChapter } from '@storyboard/story-model';
 import { runUseCase, type IUseCase } from '#engine/application/useCase';
 import {
@@ -8,7 +8,15 @@ import {
   collectForeshadowing,
   countForeshadowing,
 } from '@storyboard/story-model';
-import type { ManuscriptAssemblySource } from '#engine/application/manuscript/manuscriptRepositories';
+import type {
+  IManuscriptAssemblyRepository,
+  ManuscriptAssemblySource,
+} from '#engine/application/manuscript/manuscriptRepositories';
+
+export interface AssembleManuscriptUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly manuscriptAssembly: IManuscriptAssemblyRepository;
+}
 
 export type AssembleManuscriptResult =
   | { readonly kind: 'missing_drafts'; readonly ok: false }
@@ -35,27 +43,24 @@ export class AssembleManuscriptUseCase implements IUseCase<
   AssembleManuscriptRequest,
   AssembleManuscriptResult
 > {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: AssembleManuscriptUseCaseDependencies) {}
 
   public async execute(request: AssembleManuscriptRequest): Promise<AssembleManuscriptResult> {
     const { workspaceRoot } = request;
+    const { logger, manuscriptAssembly } = this.dependencies;
 
     return await runUseCase<AssembleManuscriptResult>(
-      this.host.logger,
+      logger,
       'Assemble manuscript failed',
       async () => {
-        if (!(await this.repositories.manuscriptAssembly.hasChapterPlan(workspaceRoot))) {
+        if (!(await manuscriptAssembly.hasChapterPlan(workspaceRoot))) {
           return { kind: 'missing_outline', ok: false };
         }
 
-        const source: ManuscriptAssemblySource =
-          await this.repositories.manuscriptAssembly.loadAssemblySource(
-            workspaceRoot,
-            this.host.logger,
-          );
+        const source: ManuscriptAssemblySource = await manuscriptAssembly.loadAssemblySource(
+          workspaceRoot,
+          logger,
+        );
         if (source.draftsByOrder.size === 0) {
           return { kind: 'missing_drafts', ok: false };
         }
@@ -66,7 +71,7 @@ export class AssembleManuscriptUseCase implements IUseCase<
           projectName: source.projectName,
         });
         const foreshadowing: ForeshadowingChapter[] = collectForeshadowing(source.plan);
-        const volumeUri: StoryUri = await this.repositories.manuscriptAssembly.saveAssembly(
+        const volumeUri: StoryUri = await manuscriptAssembly.saveAssembly(
           workspaceRoot,
           manuscript,
           buildForeshadowingMarkdown(source.projectName, foreshadowing),

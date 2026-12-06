@@ -1,6 +1,7 @@
 import { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
 import { FinalBeatCoverageTracer } from '#engine/application/drafts/finalBeatCoverageTracer';
 import { ChapterSummaryRefresher } from '#engine/application/manuscript/chapterSummaryRefresher';
+import { SummarizeChaptersUseCase } from '#engine/application/manuscript/summarizeChaptersUseCase';
 import { DraftInputRecord } from '#engine/persistence/draftInputRecord';
 import type {
   AiServices,
@@ -130,7 +131,14 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     private readonly repositories: WorkspaceRepositories,
   ) {
     this.inputsLoader = new SceneGenerationInputsLoader({ host, ai, repositories });
-    this.summaryRefresher = new ChapterSummaryRefresher({ host, ai, repositories });
+    this.summaryRefresher = new ChapterSummaryRefresher({
+      chapterSummaries: repositories.chapterSummaries,
+      summarizer: new SummarizeChaptersUseCase({
+        logger: host.logger,
+        aiGateway: ai.gateway,
+        chapterSummaries: repositories.chapterSummaries,
+      }),
+    });
     this.storyStateRecorder = new StoryStateRecorder({ host, ai });
     this.failureReporter = new WorkflowFailureReporter(host.logger);
     this.checkpoints = new SceneDraftCheckpoints({ caches: host.caches, logger: host.logger });

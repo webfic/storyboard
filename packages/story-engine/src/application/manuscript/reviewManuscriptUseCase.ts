@@ -1,8 +1,5 @@
-import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import { runUseCase, type IUseCase } from '#engine/application/useCase';
 import type { StoryUri, AssembledManuscript } from '@storyboard/story-model';
 import {
@@ -11,8 +8,17 @@ import {
   collectChapterPlanCharacterIds,
 } from '@storyboard/story-model';
 import { reviewChapterWindows, type ChapterWindowReviewResult } from '#engine/application/manuscript/reviewChapterWindows';
-import type { ManuscriptReviewSource } from '#engine/application/manuscript/manuscriptRepositories';
+import type {
+  IManuscriptReviewRepository,
+  ManuscriptReviewSource,
+} from '#engine/application/manuscript/manuscriptRepositories';
 import type { StoryboardAiService } from '@storyboard/story-ai';
+
+export interface ReviewManuscriptUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly aiGateway: AiGateway;
+  readonly manuscriptReview: IManuscriptReviewRepository;
+}
 
 export type ReviewManuscriptResult =
   | { readonly kind: 'missing_drafts'; readonly ok: false }
@@ -34,29 +40,28 @@ export class ReviewManuscriptUseCase implements IUseCase<
   ReviewManuscriptRequest,
   ReviewManuscriptResult
 > {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: ReviewManuscriptUseCaseDependencies) {}
 
   public async execute(request: ReviewManuscriptRequest): Promise<ReviewManuscriptResult> {
     const { workspaceRoot } = request;
 
     return await runUseCase<ReviewManuscriptResult>(
-      this.host.logger,
+      this.dependencies.logger,
       'Review manuscript failed',
       async () => await this.reviewManuscript(workspaceRoot),
     );
   }
 
   private async reviewManuscript(workspaceRoot: StoryUri): Promise<ReviewManuscriptResult> {
-    if (!(await this.repositories.manuscriptReview.hasChapterPlan(workspaceRoot))) {
+    const { logger, manuscriptReview } = this.dependencies;
+    if (!(await manuscriptReview.hasChapterPlan(workspaceRoot))) {
       return { kind: 'missing_outline', ok: false };
     }
 
-    const reviewSource: ManuscriptReviewSource =
-      await this.repositories.manuscriptReview.loadReviewSource(workspaceRoot, this.host.logger);
+    const reviewSource: ManuscriptReviewSource = await manuscriptReview.loadReviewSource(
+      workspaceRoot,
+      logger,
+    );
     const { source } = reviewSource;
     if (source.draftsByOrder.size === 0) {
       return { kind: 'missing_drafts', ok: false };
@@ -85,7 +90,8 @@ export class ReviewManuscriptUseCase implements IUseCase<
     const { source, styleConstraints, qualityCriteria, canonFactLines, chapterSummaries } =
       reviewSource;
     const characters: string[] = collectChapterPlanCharacterIds(source.plan);
-    const aiService: StoryboardAiService = this.ai.gateway.createService(workspaceRoot);
+    const { aiGateway } = this.dependencies;
+    const aiService: StoryboardAiService = aiGateway.createService(workspaceRoot);
 
     return await reviewChapterWindows({
       aiService,
@@ -96,8 +102,8 @@ export class ReviewManuscriptUseCase implements IUseCase<
       styleConstraints,
       qualityCriteria,
       hasSceneMarkers: true,
-      continuityProviderId: this.ai.gateway.getTaskProvider('continuityCheck'),
-      critiqueProviderId: this.ai.gateway.getTaskProvider('draftCritique'),
+      continuityProviderId: aiGateway.getTaskProvider('continuityCheck'),
+      critiqueProviderId: aiGateway.getTaskProvider('draftCritique'),
     });
   }
 
@@ -115,7 +121,7 @@ export class ReviewManuscriptUseCase implements IUseCase<
       continuityIssues,
       critiqueIssues,
     });
-    const reportUri: StoryUri = await this.repositories.manuscriptReview.saveReview(
+    const reportUri: StoryUri = await this.dependencies.manuscriptReview.saveReview(
       workspaceRoot,
       reportMarkdown,
     );

@@ -8,17 +8,14 @@ import {
 } from '@storyboard/story-model';
 
 import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
-import type { ManuscriptAssemblySource } from '#engine/application/manuscript/manuscriptRepositories';
-import { SummarizeChaptersUseCase } from '#engine/application/manuscript/summarizeChaptersUseCase';
+  IChapterSummaryRepository,
+  ManuscriptAssemblySource,
+} from '#engine/application/manuscript/manuscriptRepositories';
+import type { SummarizeChaptersUseCase } from '#engine/application/manuscript/summarizeChaptersUseCase';
 
 export interface ChapterSummaryRefresherDependencies {
-  readonly host: HostAdapters;
-  readonly ai: AiServices;
-  readonly repositories: WorkspaceRepositories;
+  readonly chapterSummaries: IChapterSummaryRepository;
+  readonly summarizer: SummarizeChaptersUseCase;
 }
 
 function sceneOrdersByChapter(source: ManuscriptAssemblySource): Map<string, number[]> {
@@ -33,7 +30,7 @@ export class ChapterSummaryRefresher {
   public constructor(private readonly dependencies: ChapterSummaryRefresherDependencies) {}
 
   public async listMissing(workspaceRoot: StoryUri, beforeSceneOrder?: number): Promise<string[]> {
-    const { chapterSummaries } = this.dependencies.repositories;
+    const { chapterSummaries } = this.dependencies;
     if (!(await chapterSummaries.hasChapterPlan(workspaceRoot))) {
       return [];
     }
@@ -60,14 +57,13 @@ export class ChapterSummaryRefresher {
     }
 
     const source: ManuscriptAssemblySource =
-      await this.dependencies.repositories.chapterSummaries.loadAssemblySource(workspaceRoot);
+      await this.dependencies.chapterSummaries.loadAssemblySource(workspaceRoot);
     const manuscript: AssembledManuscript = assembleManuscript({
       draftsByOrder: source.draftsByOrder,
       plan: source.plan,
       projectName: source.projectName,
     });
-    const { host, ai, repositories } = this.dependencies;
-    const summarizer: SummarizeChaptersUseCase = new SummarizeChaptersUseCase(host, ai, repositories);
+    const { summarizer } = this.dependencies;
 
     for (const chapterTitle of missing) {
       const chapterIndex: number = manuscript.chapters.findIndex(

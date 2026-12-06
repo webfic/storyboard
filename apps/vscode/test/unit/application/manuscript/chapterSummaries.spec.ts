@@ -9,7 +9,6 @@ import {
   parseChapterSummariesMarkdown,
   type ChapterSummary,
 } from '@storyboard/story-model';
-import { createTestAi, createTestHost, createTestRepositories } from '@storyboard/story-engine/testing';
 
 describe('chapter summaries markdown', () => {
   it('round-trips what it renders', () => {
@@ -94,7 +93,15 @@ describe('SummarizeChaptersUseCase', () => {
       },
     } as never;
 
-    return { useCase: new SummarizeChaptersUseCase(createTestHost({ logger: { error: () => undefined } as never }), createTestAi({ gateway: aiGateway }), createTestRepositories({ chapterSummaries: repository })), saved, summarized };
+    return {
+      useCase: new SummarizeChaptersUseCase({
+        logger: { error: () => undefined } as never,
+        aiGateway,
+        chapterSummaries: repository,
+      }),
+      saved,
+      summarized,
+    };
   }
 
   it('summarizes every chapter when no index is given', async () => {

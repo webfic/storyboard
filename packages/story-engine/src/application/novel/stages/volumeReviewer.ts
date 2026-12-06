@@ -89,8 +89,8 @@ export class VolumeReviewer {
     const { run } = this;
     const { workspaceUri, project } = run.options;
     const plan: ChapterPlan = await run.chapterPlan();
-    const { providerRegistry } = run.services.ai;
-    const reviewRepository: INovelReviewRepository = run.services.repositories.novelReviews;
+    const { providerRegistry } = run.services;
+    const reviewRepository: INovelReviewRepository = run.services.novelReviews;
     const { draftsByOrder, canonFactLines, chapterSummaries } =
       await reviewRepository.loadReviewSource(workspaceUri);
     const manuscript: AssembledManuscript = assembleManuscript({

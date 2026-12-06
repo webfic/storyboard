@@ -4,6 +4,7 @@ import {
   SeedScenesUseCase,
   SynopsisCandidateDesk,
   UpdateProjectContractUseCase,
+  type AiGateway,
 } from '@storyboard/story-engine';
 import type { DraftServices } from '#app/composition/draftServices';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
@@ -27,17 +28,46 @@ export function buildNovelServices(
   inputs: NovelServiceInputs,
 ): NovelServices {
   const { host, ai, repositories } = foundation;
+  const { logger, fileSystem } = host;
+  const aiGateway: AiGateway = ai.gateway;
 
   return {
-    generateOutlineUseCase: new GenerateOutlineUseCase(host, ai, repositories),
-    novelPipeline: new NovelPipeline(host, ai, repositories, {
-      assembleManuscriptUseCase: inputs.manuscript.assembleManuscriptUseCase,
-      generateDraftUseCase: inputs.drafts.generateDraftUseCase,
-      reviseDraftUseCase: inputs.drafts.reviseDraftUseCase,
-      summarizeChaptersUseCase: inputs.manuscript.summarizeChaptersUseCase,
+    generateOutlineUseCase: new GenerateOutlineUseCase({
+      logger,
+      aiGateway,
+      outline: repositories.outline,
+      novelOutline: repositories.novelOutline,
+      cardWriter: repositories.cardWriter,
     }),
-    seedScenesUseCase: new SeedScenesUseCase(host, repositories),
+    novelPipeline: new NovelPipeline({
+      logger,
+      configBridge: host.configBridge,
+      aiGateway,
+      providerRegistry: ai.providerRegistry,
+      novelRunState: repositories.novelRunState,
+      novelOutline: repositories.novelOutline,
+      sceneSeeds: repositories.sceneSeeds,
+      novelReviews: repositories.novelReviews,
+      cardWriter: repositories.cardWriter,
+      revisionPlanRecorder: inputs.drafts.revisionPlanRecorder,
+      collaborators: {
+        assembleManuscriptUseCase: inputs.manuscript.assembleManuscriptUseCase,
+        generateDraftUseCase: inputs.drafts.generateDraftUseCase,
+        reviseDraftUseCase: inputs.drafts.reviseDraftUseCase,
+        summarizeChaptersUseCase: inputs.manuscript.summarizeChaptersUseCase,
+      },
+    }),
+    seedScenesUseCase: new SeedScenesUseCase({
+      logger,
+      fileSystem,
+      sceneSeeds: repositories.sceneSeeds,
+      novelOutline: repositories.novelOutline,
+    }),
     synopsisCandidateDesk: new SynopsisCandidateDesk(repositories.noteAbsorb),
-    updateProjectContractUseCase: new UpdateProjectContractUseCase(host),
+    updateProjectContractUseCase: new UpdateProjectContractUseCase({
+      logger,
+      fileSystem,
+      cards: host.cards,
+    }),
   };
 }

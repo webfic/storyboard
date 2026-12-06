@@ -1,8 +1,10 @@
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { ICardWriterRepository } from '#engine/application/cards/cardRepositories';
 import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
+  INovelOutlineRepository,
+  IOutlineRepository,
+} from '#engine/application/novel/novelPipelinePorts';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
   StoryUri,
   ChapterPlan,
@@ -41,44 +43,48 @@ export type GenerateOutlineRequest = GenerateOutlineOptions & {
   readonly workspaceRoot: StoryUri;
 };
 
+export interface GenerateOutlineUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly aiGateway: AiGateway;
+  readonly outline: IOutlineRepository;
+  readonly novelOutline: INovelOutlineRepository;
+  readonly cardWriter: ICardWriterRepository;
+}
+
 export class GenerateOutlineUseCase implements IUseCase<
   GenerateOutlineRequest,
   GenerateOutlineResult
 > {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: GenerateOutlineUseCaseDependencies) {}
 
   public async execute(request: GenerateOutlineRequest): Promise<GenerateOutlineResult> {
     const { workspaceRoot, ...options } = request;
+    const { aiGateway, outline } = this.dependencies;
 
     return await runUseCase<GenerateOutlineResult>(
-      this.host.logger,
+      this.dependencies.logger,
       'Generate outline failed',
       async () => {
-        const project: StoryboardProject =
-          await this.repositories.outline.loadProject(workspaceRoot);
+        const project: StoryboardProject = await outline.loadProject(workspaceRoot);
         const readiness: GenerationContractReadiness = validateGenerationContract(project.setting);
 
         if (readiness.missing.length > 0) {
           return { kind: 'missing_contract', missing: readiness.missing, ok: false };
         }
 
-        if (!options.overwrite && (await this.repositories.outline.hasExisting(workspaceRoot))) {
+        if (!options.overwrite && (await outline.hasExisting(workspaceRoot))) {
           return { kind: 'existing', ok: false };
         }
 
-        const aiService: StoryboardAiService = this.ai.gateway.createService(workspaceRoot);
+        const aiService: StoryboardAiService = aiGateway.createService(workspaceRoot);
         const brief: OutlineBrief = toOutlineBrief(
           project,
-          await this.repositories.outline.loadNarratorIds(workspaceRoot),
+          await outline.loadNarratorIds(workspaceRoot),
         );
         options.onProgress?.('시놉시스 생성 중…');
         const synopsis: OutlineSynopsis = await aiService.generateOutlineSynopsis(brief);
         const characters: readonly OutlineCharacterBrief[] =
-          await this.repositories.outline.loadCharacterBriefs(workspaceRoot);
+          await outline.loadCharacterBriefs(workspaceRoot);
         options.onProgress?.('챕터 구성 중…');
         const chapterPlan: ChapterPlan = await aiService.generateChapterPlan(
           brief,
@@ -87,11 +93,7 @@ export class GenerateOutlineUseCase implements IUseCase<
         );
         refuseChapterCountMismatch(brief, chapterPlan, 'generated');
         options.onProgress?.('파일 저장 중…');
-        const synopsisUri: StoryUri = await this.repositories.outline.save(
-          workspaceRoot,
-          synopsis,
-          chapterPlan,
-        );
+        const synopsisUri: StoryUri = await outline.save(workspaceRoot, synopsis, chapterPlan);
         await this.writePlanCast(workspaceRoot, project, chapterPlan, aiService, options);
 
         return { kind: 'generated', ok: true, synopsisUri };
@@ -108,8 +110,8 @@ export class GenerateOutlineUseCase implements IUseCase<
   ): Promise<void> {
     options.onProgress?.('인물 카드 확인 중…');
     const report: PlanCastCardReport = await new PlanCastCardWriter({
-      novelOutline: this.repositories.novelOutline,
-      cardWriter: this.repositories.cardWriter,
+      novelOutline: this.dependencies.novelOutline,
+      cardWriter: this.dependencies.cardWriter,
     }).writeMissingCards({ workspaceRoot, project, plan, aiService });
 
     if (report.writtenCount > 0) {

@@ -1,15 +1,10 @@
-import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
 import { extractErrorMessage } from '@storyboard/story-model';
 import type { NovelStageName } from '@storyboard/story-model';
 import { NovelRun } from '#engine/application/novel/novelRun';
 import type { INovelStage } from '#engine/application/novel/novelStage';
 import { resolveNovelPipelinePlan } from '#engine/application/novel/novelStageCatalog';
 import type {
-  NovelPipelineCollaborators,
+  NovelPipelineDependencies,
   NovelPipelineResult,
   NovelPipelineRunOptions,
 } from '#engine/application/novel/novelPipelineContract';
@@ -48,23 +43,10 @@ export const novelStages: Readonly<Record<NovelStageName, INovelStage>> = {
 };
 
 export class NovelPipeline {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-    private readonly repositories: WorkspaceRepositories,
-    private readonly collaborators: NovelPipelineCollaborators,
-  ) {}
+  public constructor(private readonly dependencies: NovelPipelineDependencies) {}
 
   public async run(options: NovelPipelineRunOptions): Promise<NovelPipelineResult> {
-    const run: NovelRun = new NovelRun(
-      {
-        host: this.host,
-        ai: this.ai,
-        repositories: this.repositories,
-        collaborators: this.collaborators,
-      },
-      options,
-    );
+    const run: NovelRun = new NovelRun(this.dependencies, options);
 
     try {
       await run.persist({ status: 'running' });
@@ -79,7 +61,7 @@ export class NovelPipeline {
       await run.persist({ status: 'done' });
       return { outcome: 'completed', message: '장편 생성을 완료했습니다.' };
     } catch (error) {
-      this.host.logger.error('Novel pipeline failed', error);
+      this.dependencies.logger.error('Novel pipeline failed', error);
       const message: string = extractErrorMessage(error);
       await run.persist({ status: 'failed', lastError: message }).catch(() => undefined);
       return { outcome: 'failed', message };

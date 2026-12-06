@@ -4,7 +4,6 @@ import type { ReviseDraftWorkflowResult } from '#engine/application/drafts/revis
 import type { INovelStage } from '#engine/application/novel/novelStage';
 import type { NovelPipelineResult } from '#engine/application/novel/novelPipelineContract';
 import type { NovelRun } from '#engine/application/novel/novelRun';
-import { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
 import type {
   ReviewStageResult,
   ReviewTarget,
@@ -116,7 +115,7 @@ export class ReviseFromReviewStage implements INovelStage {
           sceneStem: target.sceneStem,
           maxIterations: 1,
           maxCompressionPercent:
-            run.services.host.configBridge.getMaxCompressionPercent?.() ??
+            run.services.configBridge.getMaxCompressionPercent?.() ??
             integerSettingDefault('revise.length.maxCompressionPercent'),
           reviseScoreThreshold: 0,
           seedIssues: target.seedIssues,
@@ -127,7 +126,7 @@ export class ReviseFromReviewStage implements INovelStage {
         revisedStems.push(target.sceneStem);
       }
 
-      await new RevisionPlanRecorder(run.services.host).recordEntry(paths.workspaceRoot, {
+      await run.services.revisionPlanRecorder.recordEntry(paths.workspaceRoot, {
         sceneStem: target.sceneStem,
         checkedAt: new Date().toISOString(),
         revisionCount: reviseResult.revisionCount,

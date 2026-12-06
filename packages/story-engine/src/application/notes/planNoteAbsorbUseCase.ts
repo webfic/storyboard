@@ -1,8 +1,6 @@
-import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import {
   NoteCardConsolidationPrompt,
   NoteExtractionPrompt,
@@ -40,7 +38,10 @@ import type {
   NoteConsolidationOutcome,
 } from '@storyboard/story-model';
 
-import type { StoryFeatureSource } from '#engine/application/story/storyFeatureSource';
+import type {
+  IStoryFeatureRepository,
+  StoryFeatureSource,
+} from '#engine/application/story/storyFeatureSource';
 import {
   failedResult,
   runUseCase,
@@ -155,18 +156,22 @@ class NoteExtractionTally {
     return this.failureWarnings;
   }
 }
+
+export interface PlanNoteAbsorbUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly aiGateway: AiGateway;
+  readonly storyFeatures: IStoryFeatureRepository;
+  readonly noteAbsorb: INoteAbsorbRepository;
+}
+
 export class PlanNoteAbsorbUseCase implements IUseCase<
   PlanNoteAbsorbRequest,
   PlanNoteAbsorbResult
 > {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: PlanNoteAbsorbUseCaseDependencies) {}
 
   public estimate(bundle: NoteBundle): NoteAbsorbEstimate {
-    const { providerId, model } = this.ai.gateway.getTaskAiConfig('noteExtraction');
+    const { providerId, model } = this.dependencies.aiGateway.getTaskAiConfig('noteExtraction');
     const workload: NoteAbsorbWorkload = measureNoteAbsorbWorkload(bundle.notes, {
       extractionMaxTokens: NoteExtractionPrompt.config.maxTokens,
       synthesisMaxTokens: NoteSynthesisPrompt.config.maxTokens,
@@ -190,7 +195,7 @@ export class PlanNoteAbsorbUseCase implements IUseCase<
     const { workspaceRoot, bundle } = request;
 
     return await runUseCase(
-      this.host.logger,
+      this.dependencies.logger,
       '노트를 정리하지 못했습니다.',
       async () => await this.planNoteAbsorb(workspaceRoot, bundle),
     );
@@ -200,16 +205,13 @@ export class PlanNoteAbsorbUseCase implements IUseCase<
     workspaceRoot: StoryUri,
     bundle: NoteBundle,
   ): Promise<PlanNoteAbsorbResult> {
-    const source: StoryFeatureSource = await this.repositories.storyFeatures.load(workspaceRoot);
-    const aiService: StoryboardAiService = this.ai.gateway.createService(workspaceRoot);
+    const { aiGateway, storyFeatures, noteAbsorb } = this.dependencies;
+    const source: StoryFeatureSource = await storyFeatures.load(workspaceRoot);
+    const aiService: StoryboardAiService = aiGateway.createService(workspaceRoot);
     const chunks: NoteDocument[][] = groupNotesIntoChunks(bundle.notes);
     const tally: NoteExtractionTally = await this.extractChunks(aiService, chunks, source.cards);
 
-    await this.repositories.noteAbsorb.saveExtractionResponses(
-      workspaceRoot,
-      bundle.location,
-      tally.getResponses(),
-    );
+    await noteAbsorb.saveExtractionResponses(workspaceRoot, bundle.location, tally.getResponses());
 
     const responsesHint: string = notesResponsesHint;
 
@@ -237,7 +239,7 @@ export class PlanNoteAbsorbUseCase implements IUseCase<
       responsesHint,
     );
 
-    await this.repositories.noteAbsorb.savePlan(workspaceRoot, bundle.location, checkedPlan);
+    await noteAbsorb.savePlan(workspaceRoot, bundle.location, checkedPlan);
 
     return { ok: true as const, plan: checkedPlan };
   }
@@ -252,7 +254,7 @@ export class PlanNoteAbsorbUseCase implements IUseCase<
 
     for (const [index, chunk] of chunks.entries()) {
       const position: string = `${index + 1}/${chunks.length}`;
-      this.host.logger.info(`노트 묶음 ${position} 을 읽는 중입니다.`);
+      this.dependencies.logger.info(`노트 묶음 ${position} 을 읽는 중입니다.`);
 
       const extraction: NoteExtractionResult = await aiService.extractNotes(
         chunk,
@@ -262,7 +264,7 @@ export class PlanNoteAbsorbUseCase implements IUseCase<
 
       if (extraction.failure !== undefined) {
         const warning: string = describeExtractionFailure(extraction.failure, chunk, position);
-        this.host.logger.warn(warning);
+        this.dependencies.logger.warn(warning);
         tally.addFailureWarning(warning);
       }
     }
@@ -322,7 +324,7 @@ export class PlanNoteAbsorbUseCase implements IUseCase<
     const requests: NoteConsolidationTarget[][] = groupNoteConsolidationTargets(targets);
     const answers: NoteConsolidatedLists[] = [];
     const warnings: string[] = [];
-    this.host.logger.info(
+    this.dependencies.logger.info(
       `카드 ${targets.length}장의 목록과 별칭을 요청 ${requests.length}개로 정리하는 중입니다.`,
     );
 
@@ -347,7 +349,7 @@ export class PlanNoteAbsorbUseCase implements IUseCase<
 
     const consolidated: NoteConsolidationOutcome = applyNoteConsolidation(plan, targets, answers);
     warnings.push(...consolidated.warnings);
-    warnings.forEach((warning) => this.host.logger.warn(warning));
+    warnings.forEach((warning) => this.dependencies.logger.warn(warning));
 
     return { plan: consolidated.plan, warnings };
   }

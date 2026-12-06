@@ -1,4 +1,6 @@
-import type { HostAdapters, WorkspaceRepositories } from '#engine/application/engineServices';
+import type { IOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import {
   joinStoryPath,
   sceneBeatText,
@@ -12,7 +14,10 @@ import {
   type StoryboardCard,
 } from '@storyboard/story-model';
 
-import type { StoryFeatureSource } from '#engine/application/story/storyFeatureSource';
+import type {
+  IStoryFeatureRepository,
+  StoryFeatureSource,
+} from '#engine/application/story/storyFeatureSource';
 import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
 
 export interface ExportNotesRequest {
@@ -41,23 +46,29 @@ export const noteExportFolders: NoteExportFolders = {
   synopsis: '시놉시스.md',
 };
 
+export interface ExportNotesUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly storyFeatures: IStoryFeatureRepository;
+  readonly outline: IOutlineRepository;
+}
+
 export class ExportNotesUseCase implements IUseCase<ExportNotesRequest, ExportNotesResult> {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: ExportNotesUseCaseDependencies) {}
 
   public async execute(request: ExportNotesRequest): Promise<ExportNotesResult> {
-    return await runUseCase(this.host.logger, '노트를 내보내지 못했습니다.', async () => {
-      const source: StoryFeatureSource = await this.repositories.storyFeatures.load(request.workspaceRoot);
-      const synopsis: OutlineSynopsis | undefined = await this.repositories.outline.loadSynopsis(request.workspaceRoot);
+    const { logger, fileSystem, storyFeatures, outline } = this.dependencies;
+
+    return await runUseCase(logger, '노트를 내보내지 못했습니다.', async () => {
+      const source: StoryFeatureSource = await storyFeatures.load(request.workspaceRoot);
+      const synopsis: OutlineSynopsis | undefined = await outline.loadSynopsis(request.workspaceRoot);
       const nameOf: (id: string) => string = cardNameResolver(source.cards);
       const written: string[] = [];
 
       const write = async (folder: string | undefined, fileName: string, text: string): Promise<void> => {
         const directory: StoryUri = folder === undefined ? request.target : joinStoryPath(request.target, folder);
-        await this.host.fileSystem.createDirectory(directory);
-        await this.host.fileSystem.writeFile(
+        await fileSystem.createDirectory(directory);
+        await fileSystem.writeFile(
           joinStoryPath(directory, fileName),
           new TextEncoder().encode(text),
         );

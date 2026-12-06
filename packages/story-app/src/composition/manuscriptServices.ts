@@ -4,7 +4,6 @@ import {
   ExportManuscriptUseCase,
   ReviewManuscriptUseCase,
   SummarizeChaptersUseCase,
-  type AiGateway,
 } from '@storyboard/story-engine';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 
@@ -17,9 +16,7 @@ export interface ManuscriptServices {
 }
 
 export function buildManuscriptServices(foundation: EngineFoundation): ManuscriptServices {
-  const { host, ai, repositories } = foundation;
-  const { logger } = host;
-  const aiGateway: AiGateway = ai.gateway;
+  const { logger, aiGateway, repositories } = foundation;
   const summarizeChaptersUseCase: SummarizeChaptersUseCase = new SummarizeChaptersUseCase({
     logger,
     aiGateway,

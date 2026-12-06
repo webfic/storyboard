@@ -17,9 +17,6 @@ import {
   type IUsageSink,
   type IWorkspaceLocator,
   type NoteHttpFetch,
-  type HostAdapters,
-  type AiServices,
-  type WorkspaceRepositories,
   type ICardSidebarRepository,
   type INarratorCardRepository,
   type INovelRunStateRepository,
@@ -56,7 +53,10 @@ import { buildManuscriptServices, type ManuscriptServices } from '#app/compositi
 import { buildNoteServices, type NoteServices } from '#app/composition/noteServices';
 import { buildNovelServices, type NovelServices } from '#app/composition/novelServices';
 import { buildStudioServices, type StudioServices } from '#app/composition/studioServices';
-import { buildWorkspaceRepositories } from '#app/composition/workspaceRepositories';
+import {
+  buildWorkspaceRepositories,
+  type WorkspaceRepositories,
+} from '#app/composition/workspaceRepositories';
 import type { StoryUri } from '@storyboard/story-model';
 
 export interface StoryboardApplicationDependencies {
@@ -207,21 +207,21 @@ function buildServices(
   options: StoryboardApplicationOptions,
 ): EngineGraph {
   const foundation: EngineFoundation = buildEngineFoundation(dependencies, options);
-  const { host, ai, repositories } = foundation;
+  const { repositories } = foundation;
   const manuscript: ManuscriptServices = buildManuscriptServices(foundation);
   const drafts: DraftServices = buildDraftServices(foundation, { manuscript });
 
   return {
-    aiGateway: ai.gateway,
-    aiProviderRegistry: ai.providerRegistry,
-    configBridge: host.configBridge,
-    secretStore: host.secretStore,
-    fileSystem: host.fileSystem,
-    logger: host.logger,
-    caches: host.caches,
-    cards: host.cards,
-    scenes: host.scenes,
-    summaries: host.summaries,
+    aiGateway: foundation.aiGateway,
+    aiProviderRegistry: foundation.providerRegistry,
+    configBridge: foundation.configBridge,
+    secretStore: foundation.secretStore,
+    fileSystem: foundation.fileSystem,
+    logger: foundation.logger,
+    caches: foundation.caches,
+    cards: foundation.cards,
+    scenes: foundation.scenes,
+    summaries: foundation.summaries,
     runLocks: foundation.runLocks,
     usageLedger: foundation.usageLedger,
     usageMeter: foundation.usageMeter,
@@ -280,7 +280,25 @@ function buildEngineFoundation(
   });
   const aiGateway: AiGateway = new AiGateway(aiProviderRegistry, usageSink, logger, traceRecorder);
 
-  const host: HostAdapters = {
+  const sceneRunReporter: SceneRunReporter = new SceneRunReporter({
+    usageMeter,
+    fileSystem,
+    configBridge,
+    beatLocator: new BeatLocator({ logger, aiGateway, traceRecorder }),
+  });
+  const repositories: WorkspaceRepositories = buildWorkspaceRepositories({
+    fileSystem,
+    workspaceLocator,
+    configBridge,
+    secretStore,
+    caches,
+    cards,
+    scenes,
+    summaries,
+    fetch: dependencies.fetch ?? globalThis.fetch,
+  });
+
+  return {
     fileSystem,
     workspaceLocator,
     logger,
@@ -291,25 +309,15 @@ function buildEngineFoundation(
     cards,
     scenes,
     summaries,
-  };
-  const ai: AiServices = {
-    gateway: aiGateway,
+    aiGateway,
     providerRegistry: aiProviderRegistry,
-    usageSink,
     traceRecorder,
-  };
-  const sceneRunReporter: SceneRunReporter = new SceneRunReporter({
+    repositories,
+    runLocks,
+    usageLedger,
     usageMeter,
-    fileSystem,
-    configBridge,
-    beatLocator: new BeatLocator({ logger, aiGateway, traceRecorder }),
-  });
-  const repositories: WorkspaceRepositories = buildWorkspaceRepositories(
-    host,
-    dependencies.fetch ?? globalThis.fetch,
-  );
-
-  return { host, ai, repositories, runLocks, usageLedger, usageMeter, sceneRunReporter };
+    sceneRunReporter,
+  };
 }
 
 function recordUsageWithoutFailingPaidGeneration(

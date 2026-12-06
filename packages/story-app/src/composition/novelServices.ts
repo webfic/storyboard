@@ -4,7 +4,6 @@ import {
   SeedScenesUseCase,
   SynopsisCandidateDesk,
   UpdateProjectContractUseCase,
-  type AiGateway,
 } from '@storyboard/story-engine';
 import type { DraftServices } from '#app/composition/draftServices';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
@@ -27,9 +26,15 @@ export function buildNovelServices(
   foundation: EngineFoundation,
   inputs: NovelServiceInputs,
 ): NovelServices {
-  const { host, ai, repositories } = foundation;
-  const { logger, fileSystem } = host;
-  const aiGateway: AiGateway = ai.gateway;
+  const {
+    logger,
+    fileSystem,
+    configBridge,
+    cards,
+    aiGateway,
+    providerRegistry,
+    repositories,
+  } = foundation;
 
   return {
     generateOutlineUseCase: new GenerateOutlineUseCase({
@@ -41,9 +46,9 @@ export function buildNovelServices(
     }),
     novelPipeline: new NovelPipeline({
       logger,
-      configBridge: host.configBridge,
+      configBridge,
       aiGateway,
-      providerRegistry: ai.providerRegistry,
+      providerRegistry,
       novelRunState: repositories.novelRunState,
       novelOutline: repositories.novelOutline,
       sceneSeeds: repositories.sceneSeeds,
@@ -67,7 +72,7 @@ export function buildNovelServices(
     updateProjectContractUseCase: new UpdateProjectContractUseCase({
       logger,
       fileSystem,
-      cards: host.cards,
+      cards,
     }),
   };
 }

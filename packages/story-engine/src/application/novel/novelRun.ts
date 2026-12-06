@@ -63,7 +63,7 @@ export class NovelRun {
       updatedAt: nowIso(),
       completedStages: [...this.completed],
     });
-    await this.services.repositories.novelRunState.save(this.options.workspaceUri, this.state);
+    await this.services.novelRunState.save(this.options.workspaceUri, this.state);
   }
 
   public async runStageOnce(
@@ -81,22 +81,18 @@ export class NovelRun {
   }
 
   public newAiService(): NovelAiService {
-    return this.services.ai.gateway.createService(this.options.workspaceUri);
+    return this.services.aiGateway.createService(this.options.workspaceUri);
   }
 
   public chapterPlan(): Promise<ChapterPlan> {
-    this.loadedPlan ??= this.services.repositories.novelOutline.loadChapterPlan(
-      this.options.workspaceUri,
-    );
+    this.loadedPlan ??= this.services.novelOutline.loadChapterPlan(this.options.workspaceUri);
     return this.loadedPlan;
   }
 
   public chapterGroups(): Promise<readonly ChapterGroup[]> {
     this.loadedGroups ??= this.chapterPlan().then(async (plan) => {
       const sceneStemsByOrder: ReadonlyMap<number, string> =
-        await this.services.repositories.sceneSeeds.listSceneStemsByOrder(
-          this.options.workspaceUri,
-        );
+        await this.services.sceneSeeds.listSceneStemsByOrder(this.options.workspaceUri);
       return groupChapterStems(plan, sceneStemsByOrder);
     });
     return this.loadedGroups;

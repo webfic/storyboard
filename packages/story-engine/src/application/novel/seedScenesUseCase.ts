@@ -1,4 +1,9 @@
-import type { HostAdapters, WorkspaceRepositories } from '#engine/application/engineServices';
+import type {
+  INovelOutlineRepository,
+  ISceneSeedRepository,
+} from '#engine/application/novel/novelPipelinePorts';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import {
   buildSceneSeeds,
   getStoryboardProjectPaths,
@@ -22,30 +27,31 @@ export type SeedScenesResult =
   | { readonly ok: false; readonly kind: 'existing_scenes'; readonly existingCount: number }
   | UseCaseFailure;
 
+export interface SeedScenesUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly sceneSeeds: ISceneSeedRepository;
+  readonly novelOutline: INovelOutlineRepository;
+}
+
 export class SeedScenesUseCase implements IUseCase<SeedScenesRequest, SeedScenesResult> {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: SeedScenesUseCaseDependencies) {}
 
   public async execute(request: SeedScenesRequest): Promise<SeedScenesResult> {
-    return await runUseCase<SeedScenesResult>(this.host.logger, 'Seed scenes failed', () =>
+    return await runUseCase<SeedScenesResult>(this.dependencies.logger, 'Seed scenes failed', () =>
       this.seed(request),
     );
   }
 
   private async seed(request: SeedScenesRequest): Promise<SeedScenesResult> {
-    const { fileSystem } = this.host;
-    const { sceneSeeds: sceneSeedRepository } = this.repositories;
+    const { fileSystem, sceneSeeds: sceneSeedRepository, novelOutline } = this.dependencies;
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(request.workspaceRoot);
 
     if (!(await fileSystem.exists(paths.outlineChapters))) {
       return { ok: false, kind: 'missing_outline' };
     }
 
-    const plan: ChapterPlan = await this.repositories.novelOutline.loadChapterPlan(
-      request.workspaceRoot,
-    );
+    const plan: ChapterPlan = await novelOutline.loadChapterPlan(request.workspaceRoot);
     const seeds: GeneratedSceneSeed[] = buildSceneSeeds(plan);
 
     if (seeds.length === 0) {
@@ -61,7 +67,7 @@ export class SeedScenesUseCase implements IUseCase<SeedScenesRequest, SeedScenes
     }
 
     await sceneSeedRepository.saveSeeds(request.workspaceRoot, seeds);
-    await this.repositories.novelOutline.recordSeeded(request.workspaceRoot, plan, seeds);
+    await novelOutline.recordSeeded(request.workspaceRoot, plan, seeds);
 
     return { ok: true, kind: 'seeded', fileNames: seeds.map((seed) => seed.fileName) };
   }

@@ -1,5 +1,7 @@
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
-import type { HostAdapters } from '#engine/application/engineServices';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import {
   getStoryboardProjectPaths,
   type NarratorCard,
@@ -41,20 +43,26 @@ export function mergeProjectSetting(
   };
 }
 
+export interface UpdateProjectContractUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly cards: WorkspaceCards;
+}
+
 export class UpdateProjectContractUseCase implements IUseCase<
   UpdateProjectContractRequest,
   UpdateProjectContractResult
 > {
-  public constructor(private readonly host: HostAdapters) {}
+  public constructor(private readonly dependencies: UpdateProjectContractUseCaseDependencies) {}
 
   public async execute(
     request: UpdateProjectContractRequest,
   ): Promise<UpdateProjectContractResult> {
     return await runUseCase<UpdateProjectContractResult>(
-      this.host.logger,
+      this.dependencies.logger,
       'Update project contract failed',
       async () => {
-        const { fileSystem } = this.host;
+        const { fileSystem } = this.dependencies;
         const paths: StoryboardProjectPaths = getStoryboardProjectPaths(request.workspaceRoot);
         const project: StoryboardProject = await new ProjectRepository(fileSystem).read(
           paths.projectJson,
@@ -64,7 +72,7 @@ export class UpdateProjectContractUseCase implements IUseCase<
         await new ProjectRepository(fileSystem).write(paths.projectJson, { ...project, setting });
         const createdNarrators: string[] = await new WorkspaceInitializer(
           fileSystem,
-          this.host.cards,
+          this.dependencies.cards,
         ).writeNarratorCardsIfMissing(paths, request.narratorCards ?? []);
 
         return { ok: true, kind: 'updated', setting, createdNarrators };

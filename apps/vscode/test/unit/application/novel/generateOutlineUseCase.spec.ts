@@ -5,7 +5,6 @@ import {
   type IOutlineRepository
 } from "@storyboard/story-engine"
 import { parseProjectJson } from "@storyboard/story-engine"
-import { createTestAi, createTestHost, createTestRepositories } from "@storyboard/story-engine/testing"
 
 function project(): ReturnType<typeof parseProjectJson> {
   return parseProjectJson(
@@ -44,7 +43,13 @@ describe("GenerateOutlineUseCase", () => {
       )
     }
     const gateway = { createService: vi.fn() }
-    const result = await new GenerateOutlineUseCase(createTestHost({ logger: { error: () => undefined } as never }), createTestAi({ gateway: gateway as never }), createTestRepositories({ outline: repository })).execute({ workspaceRoot: {} as never, overwrite: false })
+    const result = await new GenerateOutlineUseCase({
+      logger: { error: () => undefined } as never,
+      aiGateway: gateway as never,
+      outline: repository,
+      novelOutline: {} as never,
+      cardWriter: {} as never
+    }).execute({ workspaceRoot: {} as never, overwrite: false })
     expect(result).toEqual(expect.objectContaining({ kind: "missing_contract", ok: false }))
     expect(gateway.createService).not.toHaveBeenCalled()
   })
@@ -83,11 +88,13 @@ describe("GenerateOutlineUseCase", () => {
       loadSynopsis: vi.fn(async () => undefined)
     }
     const cardWriter = { exists: vi.fn(async () => false), write: vi.fn(async () => undefined) }
-    const result = await new GenerateOutlineUseCase(
-      createTestHost({ logger: { error: () => undefined } as never }),
-      createTestAi({ gateway: { createService: () => service } as never }),
-      createTestRepositories({ outline: repository, novelOutline: novelOutline as never, cardWriter: cardWriter as never })
-    ).execute({ workspaceRoot: {} as never, overwrite: false })
+    const result = await new GenerateOutlineUseCase({
+      logger: { error: () => undefined } as never,
+      aiGateway: { createService: () => service } as never,
+      outline: repository,
+      novelOutline: novelOutline as never,
+      cardWriter: cardWriter as never
+    }).execute({ workspaceRoot: {} as never, overwrite: false })
 
     expect(result).toEqual(expect.objectContaining({ kind: "generated", ok: true }))
     expect(repository.save).toHaveBeenCalledOnce()
@@ -115,7 +122,13 @@ describe("GenerateOutlineUseCase", () => {
         acts: [{ title: "1막", chapters: [{ title: "1장", scenes: [] }] }]
       }))
     }
-    const result = await new GenerateOutlineUseCase(createTestHost({ logger: { error: () => undefined } as never }), createTestAi({ gateway: { createService: () => service } as never }), createTestRepositories({ outline: repository })).execute({ workspaceRoot: {} as never, overwrite: false })
+    const result = await new GenerateOutlineUseCase({
+      logger: { error: () => undefined } as never,
+      aiGateway: { createService: () => service } as never,
+      outline: repository,
+      novelOutline: {} as never,
+      cardWriter: {} as never
+    }).execute({ workspaceRoot: {} as never, overwrite: false })
     expect(result).toEqual({
       kind: "failed",
       ok: false,

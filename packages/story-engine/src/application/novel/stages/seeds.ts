@@ -12,8 +12,8 @@ export class SeedsStage implements INovelStage {
 
     await run.runStageOnce('seeds', '씬 시드 생성 중…', async () => {
       const seeds: GeneratedSceneSeed[] = buildSceneSeeds(plan);
-      await run.services.repositories.sceneSeeds.saveMissingSeeds(run.options.workspaceUri, seeds);
-      await run.services.repositories.novelOutline.recordSeeded(run.options.workspaceUri, plan, seeds);
+      await run.services.sceneSeeds.saveMissingSeeds(run.options.workspaceUri, seeds);
+      await run.services.novelOutline.recordSeeded(run.options.workspaceUri, plan, seeds);
     });
 
     return await run.checkpoint();

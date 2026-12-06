@@ -1,4 +1,3 @@
-import { stubFileSystem } from '../../stubs/fileSystem';
 import * as vscode from 'vscode';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,11 +17,6 @@ import {
   resetNovelPipelinePlan,
   resolveNovelPipelinePlan,
 } from '@storyboard/story-engine';
-import {
-  createTestAi,
-  createTestHost,
-  createTestRepositories,
-} from '@storyboard/story-engine/testing';
 
 const generatedResult = {
   ok: true,
@@ -58,13 +52,6 @@ const generateOutlineCharactersMock = vi.fn(
   async () => [{ id: 'hero', name: '주인공', description: [] }] as unknown[],
 );
 
-vi.mock('../../../../../packages/story-engine/src/persistence/revisionPlanRecorder', () => ({
-  RevisionPlanRecorder: class {
-    public recordEntry(...args: unknown[]): unknown {
-      return recordRevisionEntryMock(...args);
-    }
-  },
-}));
 vi.mock('@storyboard/story-model', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@storyboard/story-model')>()),
   assembleManuscript: (): unknown => ({
@@ -101,7 +88,7 @@ vi.mock('@storyboard/story-ai', async (importOriginal) => ({
 
 import {
   NovelPipeline,
-  type NovelRunDependencies,
+  type NovelPipelineDependencies,
   type NovelPipelineRunOptions,
 } from '@storyboard/story-engine';
 
@@ -166,7 +153,7 @@ const project: StoryboardProject = {
 const workspaceUri = vscode.Uri.file('/ws/project');
 
 interface PipelineHarness {
-  readonly dependencies: NovelRunDependencies;
+  readonly dependencies: NovelPipelineDependencies;
   readonly options: NovelPipelineRunOptions;
   readonly progressStages: NovelStageName[];
   readonly progressMessages: { stage: NovelStageName; message: string }[];
@@ -180,69 +167,63 @@ function createHarness(overrides: Partial<NovelPipelineRunOptions> = {}): Pipeli
   const persistedStates: NovelRunState[] = [];
   const approvals: { kind: string; info: string }[] = [];
 
-  const dependencies: NovelRunDependencies = {
-    host: createTestHost({
-      configBridge: {} as never,
-      logger: { error: () => undefined, info: () => undefined } as never,
-      fileSystem: stubFileSystem,
-    }),
-    ai: createTestAi({
-      gateway: {
-        createService: () => ({
-          generateOutlineSynopsis: async (): Promise<unknown> => generateOutlineSynopsisMock(),
-          generateChapterPlan: async (): Promise<unknown> => ({ version: '1.0.0', acts: [] }),
-          generateOutlineCharacters: async (): Promise<unknown[]> =>
-            generateOutlineCharactersMock(),
-          checkContinuity: async (): Promise<unknown[]> => checkContinuityMock(),
-          critiqueDraft: async (): Promise<unknown[]> => critiqueDraftMock(),
-          summarizeChapter: async (): Promise<string> => '',
-        }),
-        getTaskProvider: () => 'mock',
-      } as never,
-      providerRegistry: { getTaskProvider: () => 'mock' } as never,
-      usageSink: { record: async (): Promise<void> => undefined },
-    }),
-    repositories: createTestRepositories({
-      cardWriter: {
-        exists: async (): Promise<boolean> => false,
-        write: async (): Promise<unknown> => workspaceUri,
-      } as never,
-      novelReviews: {
-        loadReviewSource: async (): Promise<unknown> => ({
-          draftsByOrder: new Map([
-            [1, { stem: '01-s1', body: '씬1 본문' }],
-            [2, { stem: '02-s2', body: '씬2 본문' }],
-            [3, { stem: '03-s3', body: '씬3 본문' }],
-          ]),
-          canonFactLines: ['hero — 나이: 17'],
-          chapterSummaries: [],
-        }),
-        saveReview: async (_root: unknown, markdown: string): Promise<void> => {
-          saveReviewMock(markdown);
-        },
-      } as never,
-      novelRunState: {
-        readExisting: async (): Promise<undefined> => undefined,
-        loadProject: async (): Promise<unknown> => project,
-        save: async (_root: unknown, state: NovelRunState): Promise<void> => {
-          persistedStates.push(parseNovelRunState(serializeNovelRunState(state)));
-        },
-      } as never,
-      novelOutline: {
-        hasChapterPlan: async (): Promise<boolean> => false,
-        loadCharacterBriefs: async (): Promise<unknown[]> => [{ id: 'hero', name: '주인공' }],
-        loadChapterPlan: async (): Promise<ChapterPlan> => samplePlan,
-        recordSeeded: async (): Promise<void> => undefined,
-        loadSynopsis: async (): Promise<undefined> => undefined,
-        saveSynopsis: async (): Promise<void> => saveSynopsisMock(),
-        save: async (): Promise<unknown> => vscode.Uri.joinPath(workspaceUri, 'outline'),
-      } as never,
-      sceneSeeds: {
-        saveSeeds: async (): Promise<void> => undefined,
-        listSceneStemsByOrder: async (): Promise<ReadonlyMap<number, string>> => new Map(),
-        saveMissingSeeds: async (): Promise<number> => 0,
-      } as never,
-    }),
+  const dependencies: NovelPipelineDependencies = {
+    configBridge: {} as never,
+    logger: { error: () => undefined, info: () => undefined } as never,
+    aiGateway: {
+      createService: () => ({
+        generateOutlineSynopsis: async (): Promise<unknown> => generateOutlineSynopsisMock(),
+        generateChapterPlan: async (): Promise<unknown> => ({ version: '1.0.0', acts: [] }),
+        generateOutlineCharacters: async (): Promise<unknown[]> => generateOutlineCharactersMock(),
+        checkContinuity: async (): Promise<unknown[]> => checkContinuityMock(),
+        critiqueDraft: async (): Promise<unknown[]> => critiqueDraftMock(),
+        summarizeChapter: async (): Promise<string> => '',
+      }),
+      getTaskProvider: () => 'mock',
+    } as never,
+    providerRegistry: { getTaskProvider: () => 'mock' } as never,
+    cardWriter: {
+      exists: async (): Promise<boolean> => false,
+      write: async (): Promise<unknown> => workspaceUri,
+    } as never,
+    novelReviews: {
+      loadReviewSource: async (): Promise<unknown> => ({
+        draftsByOrder: new Map([
+          [1, { stem: '01-s1', body: '씬1 본문' }],
+          [2, { stem: '02-s2', body: '씬2 본문' }],
+          [3, { stem: '03-s3', body: '씬3 본문' }],
+        ]),
+        canonFactLines: ['hero — 나이: 17'],
+        chapterSummaries: [],
+      }),
+      saveReview: async (_root: unknown, markdown: string): Promise<void> => {
+        saveReviewMock(markdown);
+      },
+    } as never,
+    novelRunState: {
+      readExisting: async (): Promise<undefined> => undefined,
+      loadProject: async (): Promise<unknown> => project,
+      save: async (_root: unknown, state: NovelRunState): Promise<void> => {
+        persistedStates.push(parseNovelRunState(serializeNovelRunState(state)));
+      },
+    } as never,
+    novelOutline: {
+      hasChapterPlan: async (): Promise<boolean> => false,
+      loadCharacterBriefs: async (): Promise<unknown[]> => [{ id: 'hero', name: '주인공' }],
+      loadChapterPlan: async (): Promise<ChapterPlan> => samplePlan,
+      recordSeeded: async (): Promise<void> => undefined,
+      loadSynopsis: async (): Promise<undefined> => undefined,
+      saveSynopsis: async (): Promise<void> => saveSynopsisMock(),
+      save: async (): Promise<unknown> => vscode.Uri.joinPath(workspaceUri, 'outline'),
+    } as never,
+    sceneSeeds: {
+      saveSeeds: async (): Promise<void> => undefined,
+      listSceneStemsByOrder: async (): Promise<ReadonlyMap<number, string>> => new Map(),
+      saveMissingSeeds: async (): Promise<number> => 0,
+    } as never,
+    revisionPlanRecorder: {
+      recordEntry: (...args: unknown[]): unknown => recordRevisionEntryMock(...args),
+    } as never,
     collaborators: {
       assembleManuscriptUseCase: {
         execute: (): unknown => assembleManuscriptMock(),
@@ -330,12 +311,7 @@ describe('NovelPipeline', () => {
   it('emits stage progress in pipeline order and completes', async () => {
     const harness = createHarness();
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('completed');
 
@@ -348,12 +324,7 @@ describe('NovelPipeline', () => {
   it('emits one chapters progress event per chapter group', async () => {
     const harness = createHarness();
 
-    await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    await new NovelPipeline(harness.dependencies).run(harness.options);
 
     const chapterMessages = harness.progressMessages.filter((entry) => entry.stage === 'chapters');
     expect(chapterMessages).toHaveLength(2);
@@ -364,12 +335,7 @@ describe('NovelPipeline', () => {
   it('refreshes the rolling summary after each chapter, not only at the end', async () => {
     const harness = createHarness();
 
-    await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    await new NovelPipeline(harness.dependencies).run(harness.options);
 
     const chapterIndexes = summarizeChaptersMock.mock.calls
       .map((call) => (call[0] as { chapterIndex?: number }).chapterIndex)
@@ -384,12 +350,7 @@ describe('NovelPipeline', () => {
   it('drafts and revises every scene of every chapter in order', async () => {
     const harness = createHarness();
 
-    await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    await new NovelPipeline(harness.dependencies).run(harness.options);
 
     const draftedStems = generateDraftMock.mock.calls.map((call) => {
       const { sceneUri } = call[0] as { readonly sceneUri: vscode.Uri };
@@ -403,12 +364,7 @@ describe('NovelPipeline', () => {
   it('persists status done and reports completion message on success', async () => {
     const harness = createHarness();
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('completed');
     const finalState = harness.persistedStates.at(-1);
@@ -429,12 +385,7 @@ describe('NovelPipeline', () => {
     };
     const harness = createHarness({ resumeState });
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('completed');
     expect(harness.progressStages).toEqual(['assemble', 'review', 'summaries']);
@@ -455,12 +406,7 @@ describe('NovelPipeline', () => {
       }
     }) as NovelPipelineRunOptions['onProgress'];
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('cancelled');
     expect(result.message).toContain('취소');
@@ -474,12 +420,7 @@ describe('NovelPipeline', () => {
       shouldPause: (): boolean => generateDraftMock.mock.calls.length >= 1,
     });
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('paused');
     expect(generateDraftMock).toHaveBeenCalledTimes(1);
@@ -492,12 +433,7 @@ describe('NovelPipeline', () => {
       shouldCancel: (): boolean => generateDraftMock.mock.calls.length >= 1,
     });
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('cancelled');
     expect(generateDraftMock).toHaveBeenCalledTimes(1);
@@ -509,12 +445,7 @@ describe('NovelPipeline', () => {
     generateDraftMock.mockResolvedValueOnce({ ok: false, kind: 'cancelled' } as never);
     const harness = createHarness();
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('cancelled');
     expect(summarizeChaptersMock).not.toHaveBeenCalled();
@@ -526,12 +457,7 @@ describe('NovelPipeline', () => {
       shouldPause: (): boolean => generateDraftMock.mock.calls.length >= 2,
     });
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('paused');
     expect(generateDraftMock).toHaveBeenCalledTimes(2);
@@ -544,12 +470,7 @@ describe('NovelPipeline', () => {
       requestApproval: async (): Promise<boolean> => false,
     });
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('paused');
     expect(harness.progressStages).toEqual(['outline']);
@@ -558,15 +479,9 @@ describe('NovelPipeline', () => {
 
   it('refuses to run a kept chapter plan whose chapter count the contract no longer matches', async () => {
     const harness = createHarness({ project: { ...project, setting: { chapterCount: 3 } } });
-    harness.dependencies.repositories.novelOutline.hasChapterPlan = async (): Promise<boolean> =>
-      true;
+    harness.dependencies.novelOutline.hasChapterPlan = async (): Promise<boolean> => true;
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('failed');
     expect(result.message).toBe(
@@ -577,19 +492,14 @@ describe('NovelPipeline', () => {
 
   it('refuses to save a generated chapter plan whose chapter count the contract did not get', async () => {
     const harness = createHarness({ project: { ...project, setting: { chapterCount: 3 } } });
-    harness.dependencies.ai.gateway.createService = (() => ({
+    harness.dependencies.aiGateway.createService = (() => ({
       generateOutlineSynopsis: async (): Promise<unknown> => generateOutlineSynopsisMock(),
       generateChapterPlan: async (): Promise<ChapterPlan> => samplePlan,
     })) as never;
     const save = vi.fn();
-    harness.dependencies.repositories.novelOutline.save = save;
+    harness.dependencies.novelOutline.save = save;
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('failed');
     expect(result.message).toBe(
@@ -600,29 +510,18 @@ describe('NovelPipeline', () => {
 
   it('writes the synopsis a hand-written chapter plan lacks, without a new plan', async () => {
     const harness = createHarness();
-    harness.dependencies.repositories.novelOutline.hasChapterPlan = async (): Promise<boolean> =>
-      true;
+    harness.dependencies.novelOutline.hasChapterPlan = async (): Promise<boolean> => true;
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('completed');
     expect(generateOutlineSynopsisMock).toHaveBeenCalledTimes(1);
     expect(saveSynopsisMock).toHaveBeenCalledTimes(1);
 
-    harness.dependencies.repositories.novelOutline.loadSynopsis = async (): Promise<unknown> => ({
+    harness.dependencies.novelOutline.loadSynopsis = async (): Promise<unknown> => ({
       logline: '있음',
     });
-    await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(generateOutlineSynopsisMock).toHaveBeenCalledTimes(1);
   });
@@ -652,18 +551,10 @@ describe('NovelPipeline', () => {
       ],
     };
     const harness = createHarness();
-    harness.dependencies.repositories.novelOutline.loadChapterPlan =
-      async (): Promise<ChapterPlan> => plan;
-    harness.dependencies.repositories.novelOutline.loadCharacterBriefs = async (): Promise<
-      unknown[]
-    > => [];
+    harness.dependencies.novelOutline.loadChapterPlan = async (): Promise<ChapterPlan> => plan;
+    harness.dependencies.novelOutline.loadCharacterBriefs = async (): Promise<unknown[]> => [];
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('completed');
     expect(
@@ -678,12 +569,7 @@ describe('NovelPipeline', () => {
     ]);
 
     generateOutlineCharactersMock.mockResolvedValue([]);
-    const failed = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const failed = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(failed.outcome).toBe('failed');
     expect(failed.message).toContain('인물 카드를 하나도 만들지 못했습니다: hero');
@@ -698,12 +584,7 @@ describe('NovelPipeline', () => {
     } as never);
     const harness = createHarness();
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('paused');
     expect(result.message).toBe(
@@ -722,12 +603,7 @@ describe('NovelPipeline', () => {
     } as never);
     const harness = createHarness();
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('failed');
     expect(result.message).toContain('초안');
@@ -752,12 +628,7 @@ describe('NovelPipeline', () => {
       checkContinuityMock.mockResolvedValueOnce([highContinuityIssue]);
       const harness = createHarness();
 
-      await new NovelPipeline(
-        harness.dependencies.host,
-        harness.dependencies.ai,
-        harness.dependencies.repositories,
-        harness.dependencies.collaborators,
-      ).run(harness.options);
+      await new NovelPipeline(harness.dependencies).run(harness.options);
 
       const reviseFromReview = runReviseDraftWorkflowMock.mock.calls.filter(
         (call) => (call[0] as { maxIterations: number }).maxIterations === 1,
@@ -781,12 +652,7 @@ describe('NovelPipeline', () => {
       });
       const harness = createHarness();
 
-      await new NovelPipeline(
-        harness.dependencies.host,
-        harness.dependencies.ai,
-        harness.dependencies.repositories,
-        harness.dependencies.collaborators,
-      ).run(harness.options);
+      await new NovelPipeline(harness.dependencies).run(harness.options);
 
       expect(checkContinuityMock).toHaveBeenCalledTimes(callsPerReview * 2);
       expect(saveReviewMock.mock.calls.at(-1)?.[0]).toContain('재작성한 씬: 02-s2');
@@ -808,12 +674,7 @@ describe('NovelPipeline', () => {
       });
       const harness = createHarness({ reviseMaxIterations: 2 });
 
-      await new NovelPipeline(
-        harness.dependencies.host,
-        harness.dependencies.ai,
-        harness.dependencies.repositories,
-        harness.dependencies.collaborators,
-      ).run(harness.options);
+      await new NovelPipeline(harness.dependencies).run(harness.options);
 
       const reviseFromReview = runReviseDraftWorkflowMock.mock.calls.filter(
         (call) => (call[0] as { maxIterations: number }).maxIterations === 1,
@@ -837,12 +698,7 @@ describe('NovelPipeline', () => {
       });
       const harness = createHarness({ reviseMaxIterations: 1 });
 
-      await new NovelPipeline(
-        harness.dependencies.host,
-        harness.dependencies.ai,
-        harness.dependencies.repositories,
-        harness.dependencies.collaborators,
-      ).run(harness.options);
+      await new NovelPipeline(harness.dependencies).run(harness.options);
 
       const reviseFromReview = runReviseDraftWorkflowMock.mock.calls.filter(
         (call) => (call[0] as { seedIssues?: unknown }).seedIssues !== undefined,
@@ -862,12 +718,7 @@ describe('NovelPipeline', () => {
       });
       const harness = createHarness();
 
-      await new NovelPipeline(
-        harness.dependencies.host,
-        harness.dependencies.ai,
-        harness.dependencies.repositories,
-        harness.dependencies.collaborators,
-      ).run(harness.options);
+      await new NovelPipeline(harness.dependencies).run(harness.options);
 
       expect(assembleManuscriptMock).toHaveBeenCalledTimes(2);
       expect(harness.progressStages.slice(-4, -1)).toEqual(['revise-from-review', 'assemble', 'review']);
@@ -884,12 +735,7 @@ describe('NovelPipeline', () => {
       });
       const harness = createHarness();
 
-      await new NovelPipeline(
-        harness.dependencies.host,
-        harness.dependencies.ai,
-        harness.dependencies.repositories,
-        harness.dependencies.collaborators,
-      ).run(harness.options);
+      await new NovelPipeline(harness.dependencies).run(harness.options);
 
       expect(assembleManuscriptMock).toHaveBeenCalledTimes(1);
     });
@@ -897,12 +743,7 @@ describe('NovelPipeline', () => {
     it('skips the rewrite entirely when the review found no high issues', async () => {
       const harness = createHarness();
 
-      await new NovelPipeline(
-        harness.dependencies.host,
-        harness.dependencies.ai,
-        harness.dependencies.repositories,
-        harness.dependencies.collaborators,
-      ).run(harness.options);
+      await new NovelPipeline(harness.dependencies).run(harness.options);
 
       expect(checkContinuityMock).toHaveBeenCalledTimes(callsPerReview);
       expect(
@@ -918,12 +759,7 @@ describe('NovelPipeline', () => {
       ]);
       const harness = createHarness();
 
-      await new NovelPipeline(
-        harness.dependencies.host,
-        harness.dependencies.ai,
-        harness.dependencies.repositories,
-        harness.dependencies.collaborators,
-      ).run(harness.options);
+      await new NovelPipeline(harness.dependencies).run(harness.options);
 
       expect(checkContinuityMock).toHaveBeenCalledTimes(callsPerReview);
       expect(saveReviewMock.mock.calls.at(-1)?.[0]).toContain(
@@ -935,12 +771,7 @@ describe('NovelPipeline', () => {
       checkContinuityMock.mockResolvedValueOnce([highContinuityIssue]);
       const harness = createHarness({ runMode: 'review-approval' });
 
-      const result = await new NovelPipeline(
-        harness.dependencies.host,
-        harness.dependencies.ai,
-        harness.dependencies.repositories,
-        harness.dependencies.collaborators,
-      ).run(harness.options);
+      const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
       expect(result.outcome).toBe('completed');
       expect(harness.approvals.map((approval) => approval.kind)).toContain('review');
@@ -954,12 +785,7 @@ describe('NovelPipeline', () => {
         requestApproval: async (): Promise<boolean> => false,
       });
 
-      const result = await new NovelPipeline(
-        harness.dependencies.host,
-        harness.dependencies.ai,
-        harness.dependencies.repositories,
-        harness.dependencies.collaborators,
-      ).run(harness.options);
+      const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
       expect(result.outcome).toBe('paused');
       expect(
@@ -983,12 +809,7 @@ describe('NovelPipeline — 단계 계획', () => {
   it('runs only the stages the plan names and records only those as completed', async () => {
     const harness = createHarness({ stages: ['outline', 'seeds', 'chapters', 'summaries'] });
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('completed');
     expect(harness.progressStages).not.toContain('assemble');
@@ -1016,12 +837,7 @@ describe('NovelPipeline — 단계 계획', () => {
     });
     const harness = createHarness();
 
-    const result = await new NovelPipeline(
-      harness.dependencies.host,
-      harness.dependencies.ai,
-      harness.dependencies.repositories,
-      harness.dependencies.collaborators,
-    ).run(harness.options);
+    const result = await new NovelPipeline(harness.dependencies).run(harness.options);
 
     expect(result.outcome).toBe('completed');
     expect(harness.progressStages).toEqual([

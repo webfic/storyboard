@@ -39,8 +39,8 @@ export class CharactersStage implements INovelStage {
 
   private async writeMissingCards(run: NovelRun, plan: ChapterPlan): Promise<PlanCastCardReport> {
     return await new PlanCastCardWriter({
-      novelOutline: run.services.repositories.novelOutline,
-      cardWriter: run.services.repositories.cardWriter,
+      novelOutline: run.services.novelOutline,
+      cardWriter: run.services.cardWriter,
     }).writeMissingCards({
       workspaceRoot: run.options.workspaceUri,
       project: run.options.project,

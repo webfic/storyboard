@@ -7,7 +7,6 @@ import type { ChapterGroup } from '#engine/application/novel/chapterGrouping';
 import type { INovelStage } from '#engine/application/novel/novelStage';
 import type { NovelPipelineResult } from '#engine/application/novel/novelPipelineContract';
 import type { NovelRun } from '#engine/application/novel/novelRun';
-import { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
 
 type ChapterDraftsOutcome =
   | 'finished'
@@ -157,14 +156,14 @@ export class ChaptersStage implements INovelStage {
           sceneStem: stem,
           maxIterations: options.reviseMaxIterations,
           maxCompressionPercent:
-            run.services.host.configBridge.getMaxCompressionPercent?.() ??
+            run.services.configBridge.getMaxCompressionPercent?.() ??
             integerSettingDefault('revise.length.maxCompressionPercent'),
           reviseScoreThreshold: 0,
           shouldCancel: options.shouldCancel,
           followsGeneration: true,
         });
 
-      await new RevisionPlanRecorder(run.services.host).recordEntry(paths.workspaceRoot, {
+      await run.services.revisionPlanRecorder.recordEntry(paths.workspaceRoot, {
         sceneStem: stem,
         checkedAt: new Date().toISOString(),
         revisionCount: reviseResult.revisionCount,

@@ -6,15 +6,20 @@ import type {
   NovelRunState,
   NovelStageName,
 } from '@storyboard/story-model';
-import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
+import type { AiProviderRegistry, ConfigBridge } from '@storyboard/story-ai';
+import type { ICardWriterRepository } from '#engine/application/cards/cardRepositories';
 import type { AssembleManuscriptUseCase } from '#engine/application/manuscript/assembleManuscriptUseCase';
 import type { GenerateDraftUseCase } from '#engine/application/drafts/generateDraftUseCase';
 import type { ReviseDraftUseCase } from '#engine/application/drafts/reviseDraftUseCase';
 import type { SummarizeChaptersUseCase } from '#engine/application/manuscript/summarizeChaptersUseCase';
+import type {
+  INovelOutlineRepository,
+  INovelReviewRepository,
+  INovelRunStateRepository,
+  ISceneSeedRepository,
+} from '#engine/application/novel/novelPipelinePorts';
+import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import type { ReviseSeedIssues } from '#engine/pipeline/reviseLoop';
 
 export type NovelAiService = ReturnType<AiGateway['createService']>;
@@ -35,10 +40,20 @@ export interface NovelPipelineRunOptions {
 }
 
 export interface NovelRunDependencies {
-  readonly host: HostAdapters;
-  readonly ai: AiServices;
-  readonly repositories: WorkspaceRepositories;
+  readonly configBridge: ConfigBridge;
+  readonly aiGateway: AiGateway;
+  readonly providerRegistry: AiProviderRegistry;
+  readonly novelRunState: INovelRunStateRepository;
+  readonly novelOutline: INovelOutlineRepository;
+  readonly sceneSeeds: ISceneSeedRepository;
+  readonly novelReviews: INovelReviewRepository;
+  readonly cardWriter: ICardWriterRepository;
+  readonly revisionPlanRecorder: RevisionPlanRecorder;
   readonly collaborators: NovelPipelineCollaborators;
+}
+
+export interface NovelPipelineDependencies extends NovelRunDependencies {
+  readonly logger: IStoryboardLogger;
 }
 
 export type NovelPipelineOutcome = 'completed' | 'paused' | 'cancelled' | 'failed';

@@ -41,7 +41,7 @@ export class OutlineStage implements INovelStage {
   private async generate(run: NovelRun): Promise<void> {
     const { workspaceUri, project } = run.options;
     const aiService: NovelAiService = run.newAiService();
-    const outlineRepository: INovelOutlineRepository = run.services.repositories.novelOutline;
+    const outlineRepository: INovelOutlineRepository = run.services.novelOutline;
     const brief: OutlineBrief = toOutlineBrief(project);
     const keptPlan: ChapterPlan | undefined = (await outlineRepository.hasChapterPlan(workspaceUri))
       ? await outlineRepository.loadChapterPlan(workspaceUri)

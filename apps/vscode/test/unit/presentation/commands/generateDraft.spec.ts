@@ -1,4 +1,5 @@
 import { stubFileSystem } from "../../../stubs/fileSystem"
+import { createSwitchedOffTraceRecorder } from "../../../stubs/traceRecorder"
 import * as vscode from "vscode"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -29,20 +30,15 @@ vi.mock("@/infrastructure/vscode/workspace", () => ({
 }))
 import {
   GenerateDraftUseCase,
-  type AiServices,
   type GenerateDraftResult,
   type GenerateDraftRequest,
-  type HostAdapters,
-  type WorkspaceRepositories
+  type GenerateDraftUseCaseDependencies
 } from "@storyboard/story-engine"
-import { createTestAi, createTestHost, createTestRepositories } from "@storyboard/story-engine/testing"
 
 const workspaceRoot = vscode.Uri.file("/ws")
 
 interface GenerateDraftServices {
-  readonly host: HostAdapters
-  readonly ai: AiServices
-  readonly repositories: WorkspaceRepositories
+  readonly dependencies: GenerateDraftUseCaseDependencies
 }
 const sceneUri = vscode.Uri.file("/ws/scene/01-intro.card")
 const workspaceFolder: WorkspaceFolder = { uri: workspaceRoot as never, name: "ws", index: 0 }
@@ -65,34 +61,33 @@ function createOptions(
 ): GenerateDraftServices & GenerateDraftRequest {
   return {
     force: false,
-    host: createTestHost({
-      configBridge: {
-      isAiContextCondenseEnabled: () => false,
-      isSceneGroundingAutoApproveEnabled: () => true
-    } as never,
-      fileSystem: stubFileSystem,
+    dependencies: {
       logger: logger as never,
+      fileSystem: stubFileSystem,
       workspaceLocator: {
-      folders: () => workspace.workspaceFolders ?? [],
-      folderFor: (uri: never) => workspace.getWorkspaceFolder(uri)
-    } as never
-    }),
-    ai: createTestAi({ gateway: {
-      createService: () => ({ proposeSceneGrounding: async () => ({}) }),
-      getTaskProvider: () => "mock"
-    } as never }),
-    repositories: createTestRepositories({
+        folders: () => workspace.workspaceFolders ?? [],
+        folderFor: (uri: never) => workspace.getWorkspaceFolder(uri)
+      } as never,
+      configBridge: {
+        isAiContextCondenseEnabled: () => false,
+        isSceneGroundingAutoApproveEnabled: () => true
+      } as never,
+      aiGateway: {
+        createService: () => ({ proposeSceneGrounding: async () => ({}) }),
+        getTaskProvider: () => "mock"
+      } as never,
+      traceRecorder: createSwitchedOffTraceRecorder(),
       drafts: {} as never,
-      project: {
-      read: (...args: unknown[]): unknown => readProjectJsonMock(...args)
-    } as never,
+      sceneRepository: {
+        read: (...args: unknown[]): unknown => readSceneFileMock(...args),
+        writeGrounding: async (): Promise<void> => undefined,
+        writeBeats: async (): Promise<void> => undefined
+      } as never,
       sceneCache: {} as never,
-      scenes: {
-      read: (...args: unknown[]): unknown => readSceneFileMock(...args),
-      writeGrounding: async (): Promise<void> => undefined,
-      writeBeats: async (): Promise<void> => undefined
-    } as never
-    }),
+      project: {
+        read: (...args: unknown[]): unknown => readProjectJsonMock(...args)
+      } as never
+    } as never,
     suppressLoggerPanel: false,
     ...overrides
   }
@@ -102,7 +97,7 @@ async function generateDraftForWorkspaceSceneWorkflow(
   sceneUri: vscode.Uri,
   options: GenerateDraftServices & GenerateDraftRequest
 ): Promise<GenerateDraftResult> {
-  return await new GenerateDraftUseCase(options.host, options.ai, options.repositories, {}).execute({
+  return await new GenerateDraftUseCase(options.dependencies).execute({
     ...options,
     sceneUri
   })

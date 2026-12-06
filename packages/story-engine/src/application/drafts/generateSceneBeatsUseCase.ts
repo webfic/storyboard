@@ -1,9 +1,12 @@
 import { SceneContextReader } from '#engine/persistence/sceneContextReader';
-import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { ConfigBridge } from '@storyboard/story-ai';
 import type {
   SceneContext,
   SceneFile,
@@ -36,21 +39,29 @@ export type GenerateSceneBeatsResult =
   | { readonly ok: true; readonly kind: 'kept'; readonly beats: readonly SceneBeat[] }
   | { readonly ok: false; readonly kind: 'failed'; readonly message: string };
 
+export interface GenerateSceneBeatsUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly configBridge: ConfigBridge;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly summaries: ChapterSummaryLedger;
+  readonly aiGateway: AiGateway;
+  readonly sceneRepository: ISceneRepository;
+}
+
 export class GenerateSceneBeatsUseCase {
   private readonly beatsResolver: SceneBeatsResolver;
 
-  public constructor(
-    private readonly host: HostAdapters,
-    ai: AiServices,
-    private readonly repositories: WorkspaceRepositories,
-  ) {
-    this.beatsResolver = new SceneBeatsResolver({ host, ai, repositories });
+  public constructor(private readonly dependencies: GenerateSceneBeatsUseCaseDependencies) {
+    this.beatsResolver = new SceneBeatsResolver(dependencies);
   }
 
   public async execute(request: GenerateSceneBeatsRequest): Promise<GenerateSceneBeatsResult> {
+    const { logger, fileSystem, cards, scenes, summaries, sceneRepository } = this.dependencies;
     let scene: SceneFile;
     try {
-      scene = await this.repositories.scenes.read(request.sceneUri);
+      scene = await sceneRepository.read(request.sceneUri);
     } catch (error) {
       if (error instanceof SceneParseError) {
         return {
@@ -67,7 +78,7 @@ export class GenerateSceneBeatsUseCase {
     }
 
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(request.workspaceRoot);
-    const context: SceneContext = await new SceneContextReader(this.host.fileSystem, this.host.cards, this.host.scenes, this.host.summaries).build(
+    const context: SceneContext = await new SceneContextReader(fileSystem, cards, scenes, summaries).build(
       sceneContextPaths(paths),
       scene,
     );
@@ -76,7 +87,7 @@ export class GenerateSceneBeatsUseCase {
     try {
       beats = await this.beatsResolver.propose(request.workspaceRoot, scene, context.characters);
     } catch (error) {
-      this.host.logger.error('Failed to propose scene beats', error);
+      logger.error('Failed to propose scene beats', error);
       return {
         ok: false,
         kind: 'failed',
@@ -92,7 +103,7 @@ export class GenerateSceneBeatsUseCase {
       return { ok: true, kind: 'proposed', beats, written: false };
     }
 
-    await this.repositories.scenes.writeBeats(request.sceneUri, beats);
+    await sceneRepository.writeBeats(request.sceneUri, beats);
 
     return { ok: true, kind: 'proposed', beats, written: true };
   }

@@ -7,8 +7,11 @@ import {
 } from '@storyboard/story-model';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import type { StoryState, StoryStateUpdateItem } from '@storyboard/story-model';
-import type { AiServices, HostAdapters } from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { SceneGenerationInputs } from '#engine/application/drafts/sceneGenerationInputs';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 
 export interface StoryStateEntryMapping {
   readonly entries: StoryStateEntry[];
@@ -88,8 +91,10 @@ export function witnessNameLabels(
 }
 
 export interface StoryStateRecorderDependencies {
-  readonly host: HostAdapters;
-  readonly ai: AiServices;
+  readonly logger: IStoryboardLogger;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly aiGateway: AiGateway;
 }
 
 export class StoryStateRecorder {
@@ -104,7 +109,7 @@ export class StoryStateRecorder {
     try {
       await this.recordFromDraft(inputs, aiService, draftBody, skeletonFacts);
     } catch (error) {
-      this.dependencies.host.logger.warn(`이야기 상태를 갱신하지 못했습니다: ${String(error)}`);
+      this.dependencies.logger.warn(`이야기 상태를 갱신하지 못했습니다: ${String(error)}`);
     }
   }
 
@@ -114,10 +119,10 @@ export class StoryStateRecorder {
     draftBody: string,
     skeletonFacts: readonly string[] = [],
   ): Promise<void> {
-    const { host, ai } = this.dependencies;
+    const { logger, cards, scenes, aiGateway } = this.dependencies;
     const { threadPaths, scene, context, inputHash } = inputs;
 
-    const ledger: StoryLedger = new StoryLedger({ scenes: host.scenes, cards: host.cards });
+    const ledger: StoryLedger = new StoryLedger({ scenes, cards });
     const previous: StoryState = await ledger.read(threadPaths.workspaceRoot, threadPaths.threadId);
     const items: StoryStateUpdateItem[] = await aiService.updateStoryState(
       {
@@ -128,14 +133,14 @@ export class StoryStateRecorder {
         ...(skeletonFacts.length === 0 ? {} : { skeletonFacts }),
       },
       {
-        providerId: ai.gateway.getTaskProvider('storyStateUpdate'),
+        providerId: aiGateway.getTaskProvider('storyStateUpdate'),
         attribution: { primary: { kind: 'scene', id: scene.stem } },
       },
     );
 
     const mapping: StoryStateEntryMapping = toStoryStateEntries(items, context.characters);
     if (mapping.unknownWitnesses.length > 0) {
-      host.logger.warn(
+      logger.warn(
         `${scene.stem}: 이야기 상태의 목격자 이름 ${mapping.unknownWitnesses.join(', ')}이(가) 등장인물 카드와 맞지 않아 그 항목은 씬의 모든 인물이 아는 것으로 기록했습니다. 가명·호칭이면 그 카드의 aliases 에 적어 주세요`,
       );
     }

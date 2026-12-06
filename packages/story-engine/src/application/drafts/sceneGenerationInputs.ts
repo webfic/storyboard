@@ -28,12 +28,16 @@ import type {
   IProjectRepository,
   ISceneRepository,
 } from '#engine/application/drafts/draftRepositories';
-import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
+import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { GenerationTraceRecorder } from '#engine/persistence/generationTraceRecorder';
+import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IWorkspaceLocator } from '#engine/ports/workspaceLocator';
+import type { ConfigBridge } from '@storyboard/story-ai';
 
 import {
   SceneNarrationResolver,
@@ -82,9 +86,18 @@ export type SceneGenerationInputsRequest = Pick<
 >;
 
 export interface SceneGenerationInputsLoaderDependencies {
-  readonly host: HostAdapters;
-  readonly ai: AiServices;
-  readonly repositories: WorkspaceRepositories;
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly workspaceLocator: IWorkspaceLocator;
+  readonly configBridge: ConfigBridge;
+  readonly caches: WorkspaceCaches;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly summaries: ChapterSummaryLedger;
+  readonly aiGateway: AiGateway;
+  readonly traceRecorder: GenerationTraceRecorder;
+  readonly sceneRepository: ISceneRepository;
+  readonly project: IProjectRepository;
 }
 
 type SceneGenerationTargetResult =
@@ -168,7 +181,7 @@ export class SceneGenerationInputsLoader {
 
   public constructor(private readonly dependencies: SceneGenerationInputsLoaderDependencies) {
     this.beatsResolver = new SceneBeatsResolver(dependencies);
-    this.failureReporter = new WorkflowFailureReporter(dependencies.host.logger);
+    this.failureReporter = new WorkflowFailureReporter(dependencies.logger);
   }
 
   public async load(
@@ -234,15 +247,14 @@ export class SceneGenerationInputsLoader {
   private async resolveSceneGenerationTarget(
     sceneUri: StoryUri,
   ): Promise<SceneGenerationTargetResult> {
-    const { host } = this.dependencies;
-    const workspaceFolder: StoryWorkspaceFolder | undefined =
-      host.workspaceLocator.folderFor(sceneUri);
+    const { workspaceLocator, fileSystem } = this.dependencies;
+    const workspaceFolder: StoryWorkspaceFolder | undefined = workspaceLocator.folderFor(sceneUri);
 
     if (!workspaceFolder) {
       return inputsFailure('씬 파일이 속한 워크스페이스 폴더를 찾을 수 없습니다.');
     }
 
-    if (!(await hasStoryboardProjectAt(workspaceFolder.uri, (uri) => host.fileSystem.exists(uri)))) {
+    if (!(await hasStoryboardProjectAt(workspaceFolder.uri, (uri) => fileSystem.exists(uri)))) {
       return inputsFailure(
         'Storyboard 프로젝트(.storyboard/project.json)가 없습니다. 먼저 초기화해 주세요.',
       );
@@ -276,7 +288,7 @@ export class SceneGenerationInputsLoader {
   ): Promise<SceneAndProjectResult> {
     let scene: SceneFile;
     try {
-      scene = await this.dependencies.repositories.scenes.read(sceneUri);
+      scene = await this.dependencies.sceneRepository.read(sceneUri);
     } catch (error) {
       if (error instanceof SceneParseError) {
         return inputsFailure(`씬 파일을 읽을 수 없습니다: ${error.message}`);
@@ -295,7 +307,7 @@ export class SceneGenerationInputsLoader {
 
     let project: StoryboardProject;
     try {
-      project = await this.dependencies.repositories.project.read(paths.projectJson);
+      project = await this.dependencies.project.read(paths.projectJson);
     } catch (error) {
       return {
         ok: false,
@@ -350,14 +362,15 @@ export class SceneGenerationInputsLoader {
     rawScene: Awaited<ReturnType<ISceneRepository['read']>>,
     request: WorkflowFailureRequest,
   ): Promise<BaseSceneContextResult> {
+    const { fileSystem, cards, scenes, summaries } = this.dependencies;
     const ctxPaths: SceneContextWorkspacePaths = sceneContextPaths(paths);
 
     try {
       const context: SceneContext = await new SceneContextReader(
-        this.dependencies.host.fileSystem,
-        this.dependencies.host.cards,
-        this.dependencies.host.scenes,
-        this.dependencies.host.summaries,
+        fileSystem,
+        cards,
+        scenes,
+        summaries,
       ).build(ctxPaths, rawScene);
       return { ok: true, context };
     } catch (error) {
@@ -386,7 +399,7 @@ export class SceneGenerationInputsLoader {
     }
 
     const beatsStep: DraftGenerationStepId = 'resolveSceneBeats';
-    const beatScene: SceneFile = await this.dependencies.ai.traceRecorder.runStage(
+    const beatScene: SceneFile = await this.dependencies.traceRecorder.runStage(
       paths.workspaceRoot,
       beatsStep,
       () =>
@@ -407,8 +420,8 @@ export class SceneGenerationInputsLoader {
     scene: SceneFile,
     project: GenerationProject,
   ): Promise<SceneThreadSetup> {
-    const { host } = this.dependencies;
-    const narrationResolver: SceneNarrationResolver = new SceneNarrationResolver(host.fileSystem, host.cards, host.scenes, host.caches);
+    const { fileSystem, cards, scenes, caches, configBridge } = this.dependencies;
+    const narrationResolver: SceneNarrationResolver = new SceneNarrationResolver(fileSystem, cards, scenes, caches);
     const chapterDefaults: ChapterNarrationDefaults = await narrationResolver.readChapterDefaults(
       paths,
       scene.order,
@@ -426,7 +439,7 @@ export class SceneGenerationInputsLoader {
       chapterDefaults,
     );
     const sceneBreakJoiner: string | undefined = resolveSceneBreakJoiner(
-      host.configBridge.getDraftSceneBreakSeparator(),
+      configBridge.getDraftSceneBreakSeparator(),
     );
     const staleWarnings: readonly (string | undefined)[] = await this.auditThreadMemory(
       thread.threadPaths,
@@ -444,7 +457,7 @@ export class SceneGenerationInputsLoader {
     sceneBreakJoiner: string | undefined,
     beforeSceneOrder: number,
   ): Promise<readonly (string | undefined)[]> {
-    const { fileSystem, cards, scenes, summaries } = this.dependencies.host;
+    const { fileSystem, cards, scenes, summaries, caches } = this.dependencies;
     const memoryAuditor: StoryMemoryAuditor = new StoryMemoryAuditor({
       fileSystem,
       cards,
@@ -462,7 +475,7 @@ export class SceneGenerationInputsLoader {
       fileSystem,
       scenes,
       summaries,
-      caches: this.dependencies.host.caches,
+      caches,
       paths: threadPaths,
     });
     const chapterAudit: ChapterMemoryAudit = await chapterAuditor.audit();
@@ -476,7 +489,9 @@ export class SceneGenerationInputsLoader {
     narration: NarrationDirective | undefined,
     context: SceneContext,
   ): Promise<NarrativeContext> {
-    return await new SceneContextReader(this.dependencies.host.fileSystem, this.dependencies.host.cards, this.dependencies.host.scenes, this.dependencies.host.summaries).buildNarrative(
+    const { fileSystem, cards, scenes, summaries } = this.dependencies;
+
+    return await new SceneContextReader(fileSystem, cards, scenes, summaries).buildNarrative(
       sceneContextPaths(thread.threadPaths),
       context,
       {

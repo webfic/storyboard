@@ -1,6 +1,7 @@
 import { legacyCards } from '../../../stubs/cards';
 import { legacyScenesUnder, type StubSceneStates } from '../../../stubs/scenes';
 import { stubSummaries } from '../../../stubs/summaries';
+import { createSwitchedOffTraceRecorder } from '../../../stubs/traceRecorder';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ContinuityIssueLike, DraftCritiqueIssue, StyleDirective } from '@storyboard/story-model';
@@ -42,8 +43,13 @@ vi.mock('@storyboard/story-ai', async (importOriginal) => ({
   },
 }));
 
-import { ReviseDraftUseCase, type IFileSystem } from '@storyboard/story-engine';
-import { createTestAi, createTestHost, createTestRepositories } from '@storyboard/story-engine/testing';
+import {
+  AiGateway,
+  DraftHistoryArchiver,
+  ReviseDraftUseCase,
+  RevisionPlanRecorder,
+  type IFileSystem,
+} from '@storyboard/story-engine';
 
 class InMemoryFileSystem implements IFileSystem {
   private readonly files = new Map<string, Uint8Array>();
@@ -183,10 +189,28 @@ function threadedWorkspace(): InMemoryFileSystem {
 }
 
 async function reviseAlleyScene(fs: InMemoryFileSystem): Promise<void> {
-  const useCase = new ReviseDraftUseCase(createTestHost({ fileSystem: fs, configBridge: { getSceneGenerationTuning: () => ({}) } as never, cards: legacyCards(fs, { characterDirectory: paths.characterDirectory, backgroundDirectory: paths.backgroundDirectory, narratorDirectory: paths.narratorDirectory, joinPath: (base: never, ...segments: string[]) => joinStoryPath(base, ...segments) }), scenes: legacyScenesUnder(fs, paths.workspaceRoot, undefined, sceneStates()), summaries: stubSummaries(), logger: { info: () => undefined, warn: () => undefined, error: () => undefined } as never, generator: 'storyboard@0.0.0-test' }), createTestAi({ providerRegistry: {
-      getTaskProvider: () => 'mock',
-      getTaskAiConfig: () => ({ providerId: 'mock', model: 'mock-model' }),
-    } as never, usageSink: { record: async (): Promise<void> => undefined } }), createTestRepositories());
+  const scenes = legacyScenesUnder(fs, paths.workspaceRoot, undefined, sceneStates());
+  const traceRecorder = createSwitchedOffTraceRecorder();
+  const providerRegistry = {
+    getTaskProvider: () => 'mock',
+    getTaskAiConfig: () => ({ providerId: 'mock', model: 'mock-model' }),
+  } as never;
+  const useCase = new ReviseDraftUseCase({
+    logger: { info: () => undefined, warn: () => undefined, error: () => undefined } as never,
+    fileSystem: fs,
+    configBridge: { getSceneGenerationTuning: () => ({}) } as never,
+    generator: 'storyboard@0.0.0-test',
+    caches: {} as never,
+    cards: legacyCards(fs, { characterDirectory: paths.characterDirectory, backgroundDirectory: paths.backgroundDirectory, narratorDirectory: paths.narratorDirectory, joinPath: (base: never, ...segments: string[]) => joinStoryPath(base, ...segments) }),
+    scenes,
+    summaries: stubSummaries(),
+    aiGateway: new AiGateway(providerRegistry, { record: async (): Promise<void> => undefined }, {} as never, traceRecorder),
+    providerRegistry,
+    traceRecorder,
+    sceneCache: undefined as never,
+    revisionPlanRecorder: new RevisionPlanRecorder({ fileSystem: fs, caches: {} as never }),
+    draftHistoryArchiver: new DraftHistoryArchiver({ fileSystem: fs, scenes }),
+  });
 
   await useCase.execute({
     workspaceUri,

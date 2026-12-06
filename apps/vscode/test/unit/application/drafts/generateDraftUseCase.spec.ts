@@ -2,6 +2,7 @@ import { stubFileSystem } from "../../../stubs/fileSystem"
 import { stubScenes, type StubSceneStates } from "../../../stubs/scenes"
 import { stubCards } from "../../../stubs/cards"
 import { createMemoryCaches } from "../../../stubs/caches"
+import { createSwitchedOffTraceRecorder } from "../../../stubs/traceRecorder"
 import * as vscode from "vscode"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -59,23 +60,17 @@ vi.mock('../../../../../../packages/story-engine/src/pipeline/scene/sceneGenerat
 })
 
 import {
+  ChapterSummaryRefresher,
+  DraftHistoryArchiver,
   GenerateDraftUseCase,
-  type AiServices,
   type GenerateDraftRequest,
   type GenerateDraftResult,
-  type HostAdapters,
-  type WorkspaceRepositories,
+  type GenerateDraftUseCaseDependencies,
   SceneGenerationPipelineCancelledError,
 } from "@storyboard/story-engine"
-import { createTestAi, createTestHost, createTestRepositories } from "@storyboard/story-engine/testing"
 
 const workspaceRoot = vscode.Uri.file("/ws")
 
-interface GenerateDraftServices {
-  readonly host: HostAdapters
-  readonly ai: AiServices
-  readonly repositories: WorkspaceRepositories
-}
 const sceneUri = vscode.Uri.file("/ws/scene/01-intro.card")
 const workspaceFolder: WorkspaceFolder = { uri: workspaceRoot as never, name: "ws", index: 0 }
 
@@ -215,43 +210,52 @@ interface DependencyOverrides {
   readonly caches?: ReturnType<typeof createMemoryCaches>
 }
 
-function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftServices {
+function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftUseCaseDependencies {
+  const fileSystem = overrides.fileSystem ?? { ...stubFileSystem, exists: uriExistsMock }
+  const scenes = stubScenes([fakeScene], undefined, overrides.sceneStates)
+
   return {
-    host: createTestHost({
-      configBridge: overrides.configBridge ?? createConfigBridge(),
-      fileSystem: overrides.fileSystem ?? { ...stubFileSystem, exists: uriExistsMock },
-      generator: "storyboard@0.0.0-test",
-      logger: overrides.logger ?? createLogger(),
-      scenes: stubScenes([fakeScene], undefined, overrides.sceneStates),
-      cards: stubCards(),
-      caches: overrides.caches ?? createMemoryCaches(),
-      workspaceLocator: {
-        folders: () => workspace.workspaceFolders ?? [],
-        folderFor: (uri: never) => workspace.getWorkspaceFolder(uri)
-      }
-    } as never),
-    ai: createTestAi({
-      gateway: {
-        createService: () => aiServiceStub,
-        getTaskProvider: (task: string) => `provider:${task}`,
-        getTaskAiConfig: (task: string) => ({ providerId: `provider:${task}`, model: `model:${task}` })
-      } as never
-    }),
-    repositories: createTestRepositories({
-      drafts: overrides.draftRepository ?? createDraftRepository(),
-      project: { read: vi.fn(async () => fakeProject) },
-      chapterSummaries: { hasChapterPlan: vi.fn(async () => false) },
-      sceneCache: overrides.sceneCacheRepository ?? createSceneCacheRepository(),
-      scenes: overrides.sceneRepository ?? {
-        read: vi.fn(async () => fakeScene),
-        writeBeats: overrides.writeBeats ?? vi.fn(async () => undefined)
-      }
-    } as never)
-  }
+    logger: overrides.logger ?? createLogger(),
+    fileSystem,
+    workspaceLocator: {
+      folders: () => workspace.workspaceFolders ?? [],
+      folderFor: (uri: never) => workspace.getWorkspaceFolder(uri)
+    },
+    configBridge: overrides.configBridge ?? createConfigBridge(),
+    generator: "storyboard@0.0.0-test",
+    caches: overrides.caches ?? createMemoryCaches(),
+    cards: stubCards(),
+    scenes,
+    aiGateway: {
+      createService: () => aiServiceStub,
+      getTaskProvider: (task: string) => `provider:${task}`,
+      getTaskAiConfig: (task: string) => ({ providerId: `provider:${task}`, model: `model:${task}` })
+    },
+    traceRecorder: createSwitchedOffTraceRecorder(),
+    drafts: overrides.draftRepository ?? createDraftRepository(),
+    sceneRepository: overrides.sceneRepository ?? {
+      read: vi.fn(async () => fakeScene),
+      writeBeats: overrides.writeBeats ?? vi.fn(async () => undefined)
+    },
+    sceneCache: overrides.sceneCacheRepository ?? createSceneCacheRepository(),
+    project: { read: vi.fn(async () => fakeProject) },
+    draftHistoryArchiver: new DraftHistoryArchiver({ fileSystem, scenes }),
+    chapterSummaryRefresher: new ChapterSummaryRefresher({
+      chapterSummaries: { hasChapterPlan: vi.fn(async () => false) } as never,
+      summarizer: {} as never
+    })
+  } as never
 }
 
-function withFileSystem(dependencies: GenerateDraftServices, fileSystem: unknown): GenerateDraftServices {
-  return { ...dependencies, host: createTestHost({ ...dependencies.host, fileSystem: fileSystem as never }) }
+function withFileSystem(
+  dependencies: GenerateDraftUseCaseDependencies,
+  fileSystem: unknown
+): GenerateDraftUseCaseDependencies {
+  return {
+    ...dependencies,
+    fileSystem: fileSystem as never,
+    draftHistoryArchiver: new DraftHistoryArchiver({ fileSystem: fileSystem as never, scenes: dependencies.scenes })
+  }
 }
 
 const ourDraftBody = pipelineSuccessResult.draftBody
@@ -275,10 +279,10 @@ function createRequest(overrides: Partial<GenerateDraftRequest> = {}): GenerateD
 }
 
 async function execute(
-  dependencies: GenerateDraftServices,
+  dependencies: GenerateDraftUseCaseDependencies,
   request: GenerateDraftRequest
 ): Promise<GenerateDraftResult> {
-  return await new GenerateDraftUseCase(dependencies.host, dependencies.ai, dependencies.repositories).execute({
+  return await new GenerateDraftUseCase(dependencies).execute({
     ...request,
     sceneUri
   })
@@ -590,7 +594,7 @@ describe("GenerateDraftUseCase", () => {
 
       await execute(dependencies, createRequest({ force: true }))
 
-      const lines = (dependencies.host.logger as never as { info: ReturnType<typeof vi.fn> }).info.mock.calls.map(
+      const lines = (dependencies.logger as never as { info: ReturnType<typeof vi.fn> }).info.mock.calls.map(
         (call) => String(call[0])
       )
       expect(lines.some((line) => line.includes("대사 다듬기 3/5개 손봄, 1개는 화자가 겹쳐 뼈대 유지"))).toBe(true)
@@ -664,14 +668,14 @@ describe("GenerateDraftUseCase", () => {
 
     function createBeatsDependencies(
       overrides: DependencyOverrides & { readonly scene?: typeof beatScene } = {}
-    ): GenerateDraftServices {
+    ): GenerateDraftUseCaseDependencies {
       const scene = overrides.scene ?? beatScene
       buildSceneContextMock.mockReset().mockResolvedValue(sceneContext({ scene }))
       const dependencies = createDependencies({
         configBridge: createConfigBridge({ isAutoBeatsEnabled: () => true }),
         ...overrides
       })
-      dependencies.repositories.scenes.read = vi.fn(async () => scene) as never
+      dependencies.sceneRepository.read = vi.fn(async () => scene) as never
       return dependencies
     }
 

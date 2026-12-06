@@ -2,11 +2,9 @@ import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSumm
 import { StoryLedger } from '#engine/persistence/bundles/storyLedger';
 import { SceneContextReader } from '#engine/persistence/sceneContextReader';
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
-import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
   StoryUri,
   NarrationDirective,
@@ -43,10 +41,13 @@ import {
   draftRevisionTraceKind,
   extractErrorMessage,
 } from '@storyboard/story-model';
-import type { TraceRunSession } from '#engine/persistence/generationTraceRecorder';
+import type {
+  GenerationTraceRecorder,
+  TraceRunSession,
+} from '#engine/persistence/generationTraceRecorder';
 import { sceneCacheFilePath, type SceneCacheKey } from '#engine/persistence/sceneCacheWorkspace';
 import { resolveSceneGenerationTuning } from '#engine/pipeline/sceneGenerationTuning';
-import { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
+import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
 import {
   FinalBeatCoverageTracer,
   type FinalBeatCoverageRequest,
@@ -61,11 +62,15 @@ import {
   type SceneThreadContext,
 } from '#engine/application/drafts/sceneNarrationResolver';
 import { formatAugmentCards, type StoryboardAiService } from '@storyboard/story-ai';
-import type { TaskAiConfigResolved } from '@storyboard/story-ai';
+import type {
+  AiProviderRegistry,
+  ConfigBridge,
+  TaskAiConfigResolved,
+} from '@storyboard/story-ai';
 import { findBeatCoinedAddressTerms } from '#engine/pipeline/addressTerms';
 import { type DraftCandidateRejectionReason } from '#engine/pipeline/draftCandidateValidation';
 import { listSceneCoordinates, sceneCoordinatesFromBeats } from '#engine/pipeline/sceneCoordinates';
-import { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
+import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
 import {
   ReviseLoop,
   describeReviseRound,
@@ -412,15 +417,30 @@ function buildReviseLoopContext(
     coinedAddressTerms: findBeatCoinedAddressTerms(scene.card?.beats ?? [], context.characters),
   };
 }
+
+export interface ReviseDraftUseCaseDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly configBridge: ConfigBridge;
+  readonly generator: string;
+  readonly caches: WorkspaceCaches;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly summaries: ChapterSummaryLedger;
+  readonly aiGateway: AiGateway;
+  readonly providerRegistry: AiProviderRegistry;
+  readonly traceRecorder: GenerationTraceRecorder;
+  readonly sceneCache: ISceneCacheRepository;
+  readonly revisionPlanRecorder: RevisionPlanRecorder;
+  readonly draftHistoryArchiver: DraftHistoryArchiver;
+}
+
 export class ReviseDraftUseCase {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly ai: AiServices,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: ReviseDraftUseCaseDependencies) {}
 
   public async execute(request: ReviseDraftRequest): Promise<ReviseDraftWorkflowResult> {
-    const session: TraceRunSession = await this.ai.traceRecorder.startRun(request.workspaceUri, {
+    const { traceRecorder } = this.dependencies;
+    const session: TraceRunSession = await traceRecorder.startRun(request.workspaceUri, {
       kind: draftRevisionTraceKind,
       subject: { sceneStem: request.sceneStem },
       ...(request.followsGeneration === true ? { continuesRunOfKind: draftGenerationTraceKind } : {}),
@@ -428,7 +448,7 @@ export class ReviseDraftUseCase {
     const reviseStep: DraftGenerationStepId = 'reviseLoop';
 
     try {
-      const outcome: ReviseDraftWorkflowOutcome = await this.ai.traceRecorder.runStage(
+      const outcome: ReviseDraftWorkflowOutcome = await traceRecorder.runStage(
         request.workspaceUri,
         reviseStep,
         () => this.runReviseDraftWorkflow(request),
@@ -436,7 +456,7 @@ export class ReviseDraftUseCase {
       );
       const { result } = outcome;
       if (outcome.finishedText !== undefined) {
-        await new FinalBeatCoverageTracer(this.ai, this.host.logger).trace(outcome.finishedText);
+        await new FinalBeatCoverageTracer(this.dependencies).trace(outcome.finishedText);
       }
       const status: TraceRunStatus = result.cancelled
         ? 'cancelled'
@@ -455,18 +475,20 @@ export class ReviseDraftUseCase {
     request: ReviseDraftRequest,
   ): Promise<ReviseDraftWorkflowOutcome> {
     const { paths, draftUri, sceneStem } = request;
+    const { fileSystem, caches, cards, scenes, summaries, aiGateway, traceRecorder, sceneCache } =
+      this.dependencies;
 
-    const aiService: StoryboardAiService = this.ai.gateway.createService(request.workspaceUri);
+    const aiService: StoryboardAiService = aiGateway.createService(request.workspaceUri);
     const reviseContext: ReviseDraftContext = await prepareReviseDraftContext(
-      this.host.fileSystem,
-      this.host.cards,
-      this.host.scenes,
-      this.host.summaries,
-      new SceneNarrationResolver(this.host.fileSystem, this.host.cards, this.host.scenes, this.host.caches),
+      fileSystem,
+      cards,
+      scenes,
+      summaries,
+      new SceneNarrationResolver(fileSystem, cards, scenes, caches),
       paths,
       draftUri,
       sceneStem,
-      this.repositories.sceneCache,
+      sceneCache,
     );
 
     const loopResult: ReviseLoopResult = await this.runReviseLoop(
@@ -476,7 +498,7 @@ export class ReviseDraftUseCase {
     );
 
     await this.recordRevisionRounds(paths, sceneStem, loopResult.rounds);
-    void this.ai.traceRecorder.recordEvent(request.workspaceUri, {
+    void traceRecorder.recordEvent(request.workspaceUri, {
       kind: 'text-measured',
       lengths: { before: reviseContext.draft.body.length, after: loopResult.body.length },
     });
@@ -508,11 +530,12 @@ export class ReviseDraftUseCase {
     reviseContext: ReviseDraftContext,
   ): Promise<ReviseLoopResult> {
     const { sceneStem, maxIterations, reviseScoreThreshold, maxCompressionPercent } = request;
+    const { logger, providerRegistry, traceRecorder } = this.dependencies;
     const attribution: UsageAttribution = { primary: { kind: 'scene', id: sceneStem } };
 
     return await new ReviseLoop({
       aiService,
-      registry: this.ai.providerRegistry,
+      registry: providerRegistry,
       attribution,
       loopContext: reviseContext.loop,
       body: reviseContext.draft.body,
@@ -524,8 +547,8 @@ export class ReviseDraftUseCase {
       shouldCancel: request.shouldCancel,
       ...(request.seedIssues === undefined ? {} : { seedIssues: request.seedIssues }),
       onRound: (round): void => {
-        this.host.logger.info(`${sceneStem}: ${describeReviseRound(round)}`);
-        void this.ai.traceRecorder.recordEvent(request.workspaceUri, {
+        logger.info(`${sceneStem}: ${describeReviseRound(round)}`);
+        void traceRecorder.recordEvent(request.workspaceUri, {
           kind: 'revision-checked',
           attempt: round.round,
           message: describeReviseRound(round),
@@ -533,7 +556,7 @@ export class ReviseDraftUseCase {
         });
       },
       onSectionJudged: (judgement): void => {
-        void this.ai.traceRecorder.recordEvent(request.workspaceUri, {
+        void traceRecorder.recordEvent(request.workspaceUri, {
           kind: judgement.rejectionReason === undefined ? 'revision-accepted' : 'revision-rejected',
           revisionSectionIndex: judgement.section + 1,
           attempt: judgement.round,
@@ -546,7 +569,7 @@ export class ReviseDraftUseCase {
   }
 
   private resolveSectionMaxChars(): number {
-    return resolveSceneGenerationTuning(this.host.configBridge.getSceneGenerationTuning())
+    return resolveSceneGenerationTuning(this.dependencies.configBridge.getSceneGenerationTuning())
       .reviseSectionMaxChars;
   }
 
@@ -554,8 +577,9 @@ export class ReviseDraftUseCase {
     paths: StoryboardProjectPaths,
     sceneStem: string,
   ): Promise<SceneCacheKey> {
-    const sceneId: string | undefined = (await this.host.scenes.find(paths.workspaceRoot, sceneStem))
-      ?.content.header.id;
+    const sceneId: string | undefined = (
+      await this.dependencies.scenes.find(paths.workspaceRoot, sceneStem)
+    )?.content.header.id;
     return sceneId === undefined ? { stem: sceneStem } : { stem: sceneStem, sceneId };
   }
 
@@ -565,13 +589,13 @@ export class ReviseDraftUseCase {
     rounds: readonly ReviseRound[],
   ): Promise<void> {
     try {
-      await new RevisionPlanRecorder(this.host).recordRounds(
+      await this.dependencies.revisionPlanRecorder.recordRounds(
         paths,
         await this.findSceneCacheKey(paths, sceneStem),
         rounds,
       );
     } catch (error) {
-      this.host.logger.warn(`감수 회차 기록을 남기지 못했습니다: ${String(error)}`);
+      this.dependencies.logger.warn(`감수 회차 기록을 남기지 못했습니다: ${String(error)}`);
     }
   }
 
@@ -581,20 +605,20 @@ export class ReviseDraftUseCase {
     revisedBody: string,
   ): Promise<void> {
     const { paths, draftUri, sceneStem } = request;
-    const revisionConfig: TaskAiConfigResolved =
-      this.ai.providerRegistry.getTaskAiConfig('draftRevision');
+    const { fileSystem, generator, providerRegistry } = this.dependencies;
+    const revisionConfig: TaskAiConfigResolved = providerRegistry.getTaskAiConfig('draftRevision');
     const revised: Draft = createDraft({
       sceneStem,
       format: reviseContext.draft.format,
       body: revisedBody,
       warnings: reviseContext.draft.warnings,
-      generator: this.host.generator,
+      generator,
       providerId: revisionConfig.providerId,
       model: revisionConfig.model,
     });
 
     await this.archiveCurrentDraft(paths, sceneStem, draftUri);
-    await writeDraftFile(draftUri, this.host.fileSystem, revised);
+    await writeDraftFile(draftUri, fileSystem, revised);
     await this.refreshSceneCacheBodyHash(paths, sceneStem, revised);
   }
 
@@ -604,9 +628,9 @@ export class ReviseDraftUseCase {
     draftUri: StoryUri,
   ): Promise<void> {
     try {
-      await new DraftHistoryArchiver(this.host).archive(paths.workspaceRoot, sceneStem, draftUri);
+      await this.dependencies.draftHistoryArchiver.archive(paths.workspaceRoot, sceneStem, draftUri);
     } catch (error) {
-      this.host.logger.warn(`이전 초안을 판본으로 보관하지 못했습니다: ${String(error)}`);
+      this.dependencies.logger.warn(`이전 초안을 판본으로 보관하지 못했습니다: ${String(error)}`);
     }
   }
 
@@ -629,7 +653,7 @@ export class ReviseDraftUseCase {
     sceneStem: string,
     revised: ReturnType<typeof createDraft>,
   ): Promise<void> {
-    const repository: ISceneCacheRepository | undefined = this.repositories.sceneCache;
+    const repository: ISceneCacheRepository | undefined = this.dependencies.sceneCache;
 
     if (!repository) {
       return;
@@ -644,7 +668,7 @@ export class ReviseDraftUseCase {
         bodyHash: computeDraftBodyHash(parseDraft(serializeDraft(revised)).body),
       });
     } catch (error) {
-      this.host.logger.warn(`씬 캐시의 본문 해시를 갱신하지 못했습니다: ${String(error)}`);
+      this.dependencies.logger.warn(`씬 캐시의 본문 해시를 갱신하지 못했습니다: ${String(error)}`);
     }
   }
 }

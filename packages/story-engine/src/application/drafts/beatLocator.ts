@@ -1,7 +1,10 @@
-import type { AiServices } from '#engine/application/engineServices';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { BeatLocationSource } from '#engine/application/drafts/draftGenerationContract';
 import type { IStoryboardLogger } from '#engine/ports/logger';
-import type { TraceRunSession } from '#engine/persistence/generationTraceRecorder';
+import type {
+  GenerationTraceRecorder,
+  TraceRunSession,
+} from '#engine/persistence/generationTraceRecorder';
 import {
   numberParagraphsForPrompt,
   placeBeatsByParagraph,
@@ -16,11 +19,14 @@ import {
   type DraftGenerationStepId,
 } from '@storyboard/story-model';
 
+export interface BeatLocatorDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly aiGateway: AiGateway;
+  readonly traceRecorder: GenerationTraceRecorder;
+}
+
 export class BeatLocator {
-  public constructor(
-    private readonly ai: AiServices,
-    private readonly logger: IStoryboardLogger,
-  ) {}
+  public constructor(private readonly dependencies: BeatLocatorDependencies) {}
 
   public async locate(source: BeatLocationSource, body: string): Promise<readonly BeatLocation[] | undefined> {
     const paragraphs: readonly ParagraphSpan[] = splitDraftParagraphs(body);
@@ -28,14 +34,15 @@ export class BeatLocator {
       return source.beats.map((_, index): BeatLocation => ({ beat: index + 1, isLocated: false }));
     }
 
-    const session: TraceRunSession = await this.ai.traceRecorder.startRun(source.workspaceRoot, {
+    const { traceRecorder } = this.dependencies;
+    const session: TraceRunSession = await traceRecorder.startRun(source.workspaceRoot, {
       kind: draftGenerationTraceKind,
       subject: { sceneStem: source.sceneStem },
       continuesRunOfKind: draftGenerationTraceKind,
     });
     const locateStep: DraftGenerationStepId = 'locateBeats';
     try {
-      const locations: readonly BeatLocation[] = await this.ai.traceRecorder.runStage(
+      const locations: readonly BeatLocation[] = await traceRecorder.runStage(
         source.workspaceRoot,
         locateStep,
         () => this.askForStartParagraphs(source, body, paragraphs),
@@ -44,7 +51,7 @@ export class BeatLocator {
       return locations;
     } catch (error) {
       await session.finish('completed');
-      this.logger.warn(
+      this.dependencies.logger.warn(
         `${source.sceneStem}: 비트 위치를 찾지 못했습니다. 원고는 저장됐습니다. (${extractErrorMessage(error)})`,
       );
       return undefined;
@@ -56,13 +63,14 @@ export class BeatLocator {
     body: string,
     paragraphs: readonly ParagraphSpan[],
   ): Promise<readonly BeatLocation[]> {
-    const aiService: StoryboardAiService = this.ai.gateway.createService(source.workspaceRoot);
+    const { aiGateway } = this.dependencies;
+    const aiService: StoryboardAiService = aiGateway.createService(source.workspaceRoot);
     const paragraphByBeat: ReadonlyMap<number, number> = await aiService.locateBeatParagraphs(
       source.beats,
       numberParagraphsForPrompt(body, paragraphs),
       paragraphs.length,
       {
-        providerId: this.ai.gateway.getTaskProvider('beatLocation'),
+        providerId: aiGateway.getTaskProvider('beatLocation'),
         attribution: { primary: { kind: 'scene', id: source.sceneStem } },
       },
     );

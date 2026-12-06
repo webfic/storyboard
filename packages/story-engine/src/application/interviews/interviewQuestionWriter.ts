@@ -30,7 +30,6 @@ import {
   describeBeatActor,
   describePartnerFacts,
   describePresence,
-  isOptionAddressingAbsentPartner,
   type InterviewPartner,
 } from '#engine/application/interviews/interviewPresence';
 import { describeRecordAnswer } from '#engine/application/interviews/interviewRecords';
@@ -39,6 +38,10 @@ import {
   describeRelationSpeech,
 } from '#engine/application/interviews/interviewRelationSpeech';
 import { describeSceneKind } from '#engine/application/interviews/interviewSceneDescription';
+import { CatchphraseRule } from '#engine/application/interviews/optionRules/catchphraseRule';
+import { EarlyAddressTermRule } from '#engine/application/interviews/optionRules/earlyAddressTermRule';
+import { PresentPeopleRule } from '#engine/application/interviews/optionRules/presentPeopleRule';
+import type { IQuestionOptionRule } from '#engine/application/interviews/optionRules/questionOptionRule';
 import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
@@ -48,7 +51,6 @@ import {
   findBeatCoinedAddresses,
   listAddressTermsCoinedAfter,
 } from '#engine/pipeline/addressTerms';
-import { countCatchphrases } from '#engine/pipeline/catchphrases';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
@@ -57,10 +59,6 @@ export interface RelationSpeechQuestionDraft {
   readonly targetName: string;
   readonly draft: InterviewRelationSpeechQuestion;
 }
-
-const minimumQuestionOptions: number = 2;
-
-const catchphraseOptionLimit: number = 1;
 
 function listOptionCatchphrases(context: InterviewContext): string[] {
   const addressTerms: string[] = [...collectRelationSpeechByTarget(context).values()].flatMap((speech) =>
@@ -89,25 +87,6 @@ function listAddressTermsCoinedLaterInScene(
     findBeatCoinedAddresses(scene.card?.beats ?? [], characters),
     situation.beatIndex,
   );
-}
-
-function isOptionUsingTerm(optionText: string, terms: readonly string[]): boolean {
-  return terms.some((term) => optionText.includes(term));
-}
-
-function hasCatchphraseInTooManyOptions(draft: InterviewQuestionDraft, catchphrases: readonly string[]): boolean {
-  const optionsWithCatchphrase: number = draft.options.filter(
-    (option) => countCatchphrases(option.text, catchphrases).length > 0,
-  ).length;
-
-  return optionsWithCatchphrase > catchphraseOptionLimit;
-}
-
-function hasOptionAddressingAbsentPartner(
-  draft: InterviewQuestionDraft,
-  absentTerms: readonly string[],
-): boolean {
-  return draft.options.some((option) => isOptionAddressingAbsentPartner(option.text, absentTerms));
 }
 
 function listInterviewPartners(context: InterviewContext): InterviewPartner[] {
@@ -144,23 +123,11 @@ export class InterviewQuestionWriter {
       nextBeat,
       await this.describeActor(context, nextBeat),
     );
-    const absentTerms: string[] =
-      nextBeat === undefined
-        ? []
-        : collectAbsentPartnerTerms({
-            subject: context.card,
-            situation: nextBeat,
-            partners: listInterviewPartners(context),
-          });
+    const optionRules: readonly IQuestionOptionRule[] = this.createOptionRules(context, input, nextBeat);
     const draft: InterviewQuestionDraft | undefined = await context.ai.askInterviewQuestion(input, {
       attribution: context.attribution,
     });
-    const withheldTerms: readonly string[] = input.withheldAddressTerms ?? [];
-    const shouldAskAgain: boolean =
-      draft !== undefined &&
-      (hasOptionAddressingAbsentPartner(draft, absentTerms) ||
-        hasCatchphraseInTooManyOptions(draft, input.catchphrases) ||
-        draft.options.some((option) => isOptionUsingTerm(option.text, withheldTerms)));
+    const shouldAskAgain: boolean = draft !== undefined && optionRules.some((rule) => rule.isBrokenBy(draft));
     if (draft === undefined || !shouldAskAgain) {
       return draft;
     }
@@ -168,9 +135,9 @@ export class InterviewQuestionWriter {
     const redrawn: InterviewQuestionDraft | undefined = await context.ai.askInterviewQuestion(input, {
       attribution: context.attribution,
     });
-    return this.keepOptionsWithoutEarlyAddress(
-      this.keepOptionsForPresentPeople(redrawn ?? draft, absentTerms),
-      withheldTerms,
+    return optionRules.reduce(
+      (kept: InterviewQuestionDraft, rule: IQuestionOptionRule): InterviewQuestionDraft => rule.keepAllowedOptions(kept),
+      redrawn ?? draft,
     );
   }
 
@@ -209,41 +176,25 @@ export class InterviewQuestionWriter {
     return { target, targetName: targetCard?.name ?? target, draft };
   }
 
-  private keepOptionsWithoutEarlyAddress(
-    draft: InterviewQuestionDraft,
-    withheldTerms: readonly string[],
-  ): InterviewQuestionDraft {
-    const kept: InterviewQuestionDraft['options'] = draft.options.filter(
-      (option) => !isOptionUsingTerm(option.text, withheldTerms),
-    );
-    if (kept.length === draft.options.length) {
-      return draft;
-    }
-    if (kept.length >= minimumQuestionOptions) {
-      return { ...draft, options: kept };
-    }
+  private createOptionRules(
+    context: InterviewContext,
+    input: InterviewQuestionInput,
+    nextBeat: InterviewBeatSituation | undefined,
+  ): IQuestionOptionRule[] {
+    const absentTerms: string[] =
+      nextBeat === undefined
+        ? []
+        : collectAbsentPartnerTerms({
+            subject: context.card,
+            situation: nextBeat,
+            partners: listInterviewPartners(context),
+          });
 
-    this.dependencies.logger.warn(
-      `인터뷰 선택지가 이 장면의 뒤 비트에서 처음 붙는 호칭(${withheldTerms.join(', ')})을 앞당겨 씁니다. 고르기 전에 확인하세요.`,
-    );
-    return draft;
-  }
-
-  private keepOptionsForPresentPeople(
-    draft: InterviewQuestionDraft,
-    absentTerms: readonly string[],
-  ): InterviewQuestionDraft {
-    const kept: InterviewQuestionDraft['options'] = draft.options.filter(
-      (option) => !isOptionAddressingAbsentPartner(option.text, absentTerms),
-    );
-    if (kept.length >= minimumQuestionOptions) {
-      return { ...draft, options: kept };
-    }
-
-    this.dependencies.logger.warn(
-      `인터뷰 선택지가 이 자리에 없는 사람(${absentTerms.join(', ')})을 부릅니다. 고르기 전에 확인하세요.`,
-    );
-    return draft;
+    return [
+      new PresentPeopleRule({ logger: this.dependencies.logger, absentTerms }),
+      new CatchphraseRule({ catchphrases: input.catchphrases }),
+      new EarlyAddressTermRule({ logger: this.dependencies.logger, withheldTerms: input.withheldAddressTerms ?? [] }),
+    ];
   }
 
   private async describeActor(

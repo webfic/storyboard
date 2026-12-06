@@ -1,5 +1,11 @@
 import { describeInterviewSessionLocation } from '#engine/persistence/repositories/interviewRepository';
-import type { HostAdapters, WorkspaceRepositories } from '#engine/application/engineServices';
+import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ICardSidebarRepository } from '#engine/application/cards/cardSidebarRepository';
+import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
+import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
+import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
+import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
+import type { IFileSystem } from '#engine/ports/fileSystem';
 import {
   chooseUpcomingScenes,
   collectBeatSituations,
@@ -37,22 +43,29 @@ interface LoadedWorkingModel {
   readonly unreadable?: InterviewUnreadableWorkingModel;
 }
 
+export interface DescribeInterviewCoverageUseCaseDependencies {
+  readonly fileSystem: IFileSystem;
+  readonly configBridge: ConfigBridge;
+  readonly sceneRepository: ISceneRepository;
+  readonly sceneSidebar: ISceneSidebarRepository;
+  readonly cardSidebar: ICardSidebarRepository;
+  readonly noteAbsorb: INoteAbsorbRepository;
+  readonly interviews: IInterviewRepository;
+}
+
 export class DescribeInterviewCoverageUseCase {
-  public constructor(
-    private readonly host: HostAdapters,
-    private readonly repositories: WorkspaceRepositories,
-  ) {}
+  public constructor(private readonly dependencies: DescribeInterviewCoverageUseCaseDependencies) {}
 
   public async execute(request: DescribeInterviewCoverageRequest): Promise<InterviewCardCoverage[]> {
     const tuning: InterviewTuning = resolveInterviewTuning(
-      this.host.configBridge.getSceneGenerationTuning(),
+      this.dependencies.configBridge.getSceneGenerationTuning(),
     );
     const scenes: SceneFile[] = await this.loadUpcomingScenes(request, tuning);
     if (scenes.length === 0) {
       return [];
     }
 
-    const axesFile: InterviewAxesFile = await this.repositories.interviews.loadAxes(request.workspaceRoot);
+    const axesFile: InterviewAxesFile = await this.dependencies.interviews.loadAxes(request.workspaceRoot);
     const cards: StoryboardCard[] = await this.loadCards(request.workspaceRoot);
     const backgrounds: StoryboardCard[] = cards.filter((card) => card.type !== 'character');
 
@@ -79,8 +92,8 @@ export class DescribeInterviewCoverageUseCase {
     const cards: StoryboardCard[] = [];
 
     for (const cardType of ['character', 'background'] as const) {
-      for (const summary of await this.repositories.cardSidebar.list(workspaceRoot, cardType)) {
-        const card: StoryboardCard | undefined = await this.repositories.noteAbsorb.loadCard(
+      for (const summary of await this.dependencies.cardSidebar.list(workspaceRoot, cardType)) {
+        const card: StoryboardCard | undefined = await this.dependencies.noteAbsorb.loadCard(
           workspaceRoot,
           cardType,
           summary.id,
@@ -133,7 +146,7 @@ export class DescribeInterviewCoverageUseCase {
 
   private async loadWorkingModel(workspaceRoot: StoryUri, cardId: string): Promise<LoadedWorkingModel> {
     try {
-      return { model: await this.repositories.interviews.loadWorkingModel(workspaceRoot, cardId) };
+      return { model: await this.dependencies.interviews.loadWorkingModel(workspaceRoot, cardId) };
     } catch (error) {
       return {
         unreadable: {
@@ -148,21 +161,21 @@ export class DescribeInterviewCoverageUseCase {
     request: DescribeInterviewCoverageRequest,
     tuning: InterviewTuning,
   ): Promise<SceneFile[]> {
-    const hasScenes: boolean = await this.host.fileSystem.exists(
+    const hasScenes: boolean = await this.dependencies.fileSystem.exists(
       getStoryboardProjectPaths(request.workspaceRoot).sceneDirectory,
     );
     if (!hasScenes) {
       return [];
     }
 
-    const listed: SceneListItem[] = await this.repositories.sceneSidebar.list(request.workspaceRoot);
+    const listed: SceneListItem[] = await this.dependencies.sceneSidebar.list(request.workspaceRoot);
     const chosen: SceneListItem[] = chooseUpcomingScenes(listed, tuning.upcomingScenes, request.sceneStems);
     const scenes: SceneFile[] = [];
 
     for (const item of chosen) {
       try {
         scenes.push(
-          await this.repositories.scenes.read(
+          await this.dependencies.sceneRepository.read(
             scenePath(request.workspaceRoot, item.stem)),
         );
       } catch {

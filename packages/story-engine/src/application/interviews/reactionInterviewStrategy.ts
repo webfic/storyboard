@@ -1,4 +1,18 @@
-import type { PlannedCardChanges } from '#engine/persistence/bundles/workspaceCards';
+import type { PlannedCardChanges, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { ICardSidebarRepository } from '#engine/application/cards/cardSidebarRepository';
+import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
+import type {
+  IProjectRepository,
+  ISceneRepository,
+} from '#engine/application/drafts/draftRepositories';
+import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
+import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
+import type { IOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
+import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
   InterviewAnswerRequest,
   InterviewConfirmRequest,
@@ -11,11 +25,6 @@ import type {
   InterviewStartResult,
   IQuestionStrategy,
 } from '#engine/application/interviews/questionStrategy';
-import type {
-  AiServices,
-  HostAdapters,
-  WorkspaceRepositories,
-} from '#engine/application/engineServices';
 import {
   chooseUpcomingScenes,
   collectBeatSituations,
@@ -53,6 +62,7 @@ import {
 import { countCatchphrases } from '#engine/pipeline/catchphrases';
 import { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
 import type {
+  ConfigBridge,
   InterviewClassificationDraft,
   InterviewDistillDraft,
   InterviewQuestionActor,
@@ -499,13 +509,28 @@ function dropDistilledSpeechToAnsweredPartners(
   );
 }
 
+export interface ReactionInterviewStrategyDependencies {
+  readonly logger: IStoryboardLogger;
+  readonly fileSystem: IFileSystem;
+  readonly configBridge: ConfigBridge;
+  readonly caches: WorkspaceCaches;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly aiGateway: AiGateway;
+  readonly sceneRepository: ISceneRepository;
+  readonly sceneSidebar: ISceneSidebarRepository;
+  readonly project: IProjectRepository;
+  readonly outline: IOutlineRepository;
+  readonly cardSidebar: ICardSidebarRepository;
+  readonly noteAbsorb: INoteAbsorbRepository;
+  readonly interviews: IInterviewRepository;
+}
+
 export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
   protected abstract readonly cardKind: BibleSubjectKind;
 
   public constructor(
-    protected readonly host: HostAdapters,
-    protected readonly aiServices: AiServices,
-    protected readonly repositories: WorkspaceRepositories,
+    protected readonly dependencies: ReactionInterviewStrategyDependencies,
     private readonly now: () => Date = (): Date => new Date(),
   ) {}
 
@@ -537,8 +562,8 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
       }
 
       if (request.shouldResetAxes === true) {
-        await this.repositories.interviews.saveAxes(request.workspaceRoot, { version: 1 });
-        await this.repositories.interviews.deleteWorkingModels(request.workspaceRoot);
+        await this.dependencies.interviews.saveAxes(request.workspaceRoot, { version: 1 });
+        await this.dependencies.interviews.deleteWorkingModels(request.workspaceRoot);
       }
 
       const sessionId: string = this.now().toISOString().replace(/[-:.TZ]/g, '').slice(0, sessionIdTimestampDigits);
@@ -551,7 +576,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
 
       return { ok: true, opening: await this.describeOpening(request.workspaceRoot, sessionId, context) };
     } catch (error) {
-      this.host.logger.error('Interview start failed', error);
+      this.dependencies.logger.error('Interview start failed', error);
       return failedResult(error);
     }
   }
@@ -587,7 +612,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
   }
 
   private loadSavedModel(workspaceRoot: StoryUri, cardId: string): Promise<InterviewWorkingModel | undefined> {
-    return this.repositories.interviews.loadWorkingModel(workspaceRoot, cardId);
+    return this.dependencies.interviews.loadWorkingModel(workspaceRoot, cardId);
   }
 
   private describeOpenStep(record: InterviewRecord, axes: readonly InterviewAxis[]): InterviewOpenSessionStep {
@@ -692,7 +717,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
       nextBeat?.situation,
     );
     if (draft === undefined) {
-      this.host.logger.warn('인터뷰 질문을 만들지 못해 이 세션을 여기서 닫습니다.');
+      this.dependencies.logger.warn('인터뷰 질문을 만들지 못해 이 세션을 여기서 닫습니다.');
       return undefined;
     }
 
@@ -819,7 +844,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
     context: InterviewContext,
     target: string,
   ): Promise<InterviewQuestion | undefined> {
-    const targetCard: StoryboardCard | undefined = await this.repositories.noteAbsorb.loadCard(
+    const targetCard: StoryboardCard | undefined = await this.dependencies.noteAbsorb.loadCard(
       request.workspaceRoot,
       'character',
       target,
@@ -842,7 +867,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
       { attribution: context.attribution },
     );
     if (draft === undefined) {
-      this.host.logger.warn(`${targetCard?.name ?? target}에 대한 호칭 질문을 만들지 못해 건너뜁니다.`);
+      this.dependencies.logger.warn(`${targetCard?.name ?? target}에 대한 호칭 질문을 만들지 못해 건너뜁니다.`);
       return undefined;
     }
 
@@ -924,7 +949,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
       return { ...draft, options: kept };
     }
 
-    this.host.logger.warn(
+    this.dependencies.logger.warn(
       `인터뷰 선택지가 이 장면의 뒤 비트에서 처음 붙는 호칭(${withheldTerms.join(', ')})을 앞당겨 씁니다. 고르기 전에 확인하세요.`,
     );
     return draft;
@@ -941,7 +966,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
       return { ...draft, options: kept };
     }
 
-    this.host.logger.warn(
+    this.dependencies.logger.warn(
       `인터뷰 선택지가 이 자리에 없는 사람(${absentTerms.join(', ')})을 부릅니다. 고르기 전에 확인하세요.`,
     );
     return draft;
@@ -971,10 +996,10 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
 
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(context.workspaceRoot);
     const resolver: SceneNarrationResolver = new SceneNarrationResolver(
-      this.host.fileSystem,
-      this.host.cards,
-      this.host.scenes,
-      this.host.caches,
+      this.dependencies.fileSystem,
+      this.dependencies.cards,
+      this.dependencies.scenes,
+      this.dependencies.caches,
     );
     try {
       const narration: NarrationDirective | undefined = await resolver.resolveNarration(
@@ -995,7 +1020,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
       throw error;
     }
 
-    this.host.logger.warn(`${sceneStem}: ${error.message} 초점 인물 없이 묻습니다.`);
+    this.dependencies.logger.warn(`${sceneStem}: ${error.message} 초점 인물 없이 묻습니다.`);
     return undefined;
   }
 
@@ -1200,7 +1225,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
     const hasDistilled: boolean = outcome.candidateCount > 0 || outcome.excluded.length > 0;
     if (hasDistilled) {
       const excludedCount: string = outcome.excluded.length > 0 ? ` · 제외 ${outcome.excluded.length}건` : '';
-      this.host.logger.info(`중간 정제: 카드 제안 ${outcome.candidateCount}건${excludedCount}`);
+      this.dependencies.logger.info(`중간 정제: 카드 제안 ${outcome.candidateCount}건${excludedCount}`);
     }
 
     return { ...context, model: { ...context.model, distilledThrough: context.model.records.length } };
@@ -1310,13 +1335,13 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
     excluded: readonly InterviewDistillExclusion[],
   ): Promise<void> {
     const proposed: StoryboardCard = applyCardCollectProposals(context.card, changes);
-    const planned: PlannedCardChanges = await this.host.cards.planCardChanges(
+    const planned: PlannedCardChanges = await this.dependencies.cards.planCardChanges(
       request.workspaceRoot,
       proposed,
       { origin: 'interview', session: request.sessionId },
     );
 
-    await this.repositories.interviews.savePendingStatements(
+    await this.dependencies.interviews.savePendingStatements(
       request.workspaceRoot,
       context.card.id,
       planned.statements,
@@ -1602,7 +1627,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
       return request.card;
     }
 
-    return await this.repositories.noteAbsorb.loadCard(request.workspaceRoot, this.cardKind, request.cardId);
+    return await this.dependencies.noteAbsorb.loadCard(request.workspaceRoot, this.cardKind, request.cardId);
   }
 
   private async requireContext(request: InterviewSessionRequest): Promise<InterviewContext> {
@@ -1623,12 +1648,12 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
     const isUntilDecided: boolean = sceneRequest.shouldAskUntilDecided === true;
     const cardType: BibleSubjectKind = cardTypeOf(card);
     const tuning: InterviewTuning = resolveInterviewTuning(
-      this.host.configBridge.getSceneGenerationTuning(),
+      this.dependencies.configBridge.getSceneGenerationTuning(),
     );
-    const project: StoryboardProject = await this.repositories.project.read(
+    const project: StoryboardProject = await this.dependencies.project.read(
       getStoryboardProjectPaths(workspaceRoot).projectJson,
     );
-    const ai: StoryboardAiService = this.aiServices.gateway.createService(workspaceRoot);
+    const ai: StoryboardAiService = this.dependencies.aiGateway.createService(workspaceRoot);
     const attribution: UsageAttribution = { primary: { kind: cardType, id: card.id } };
     const scenes: SceneFile[] = await this.loadUpcomingScenes(workspaceRoot, tuning, sceneRequest);
     const axes: readonly InterviewAxis[] = await this.ensureAxes(
@@ -1681,7 +1706,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
     }
 
     for (const relation of card.relations ?? []) {
-      const target: StoryboardCard | undefined = await this.repositories.noteAbsorb.loadCard(
+      const target: StoryboardCard | undefined = await this.dependencies.noteAbsorb.loadCard(
         workspaceRoot,
         'character',
         relation.target,
@@ -1695,8 +1720,8 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
   protected async loadCards(workspaceRoot: StoryUri, kind: BibleSubjectKind): Promise<StoryboardCard[]> {
     const cards: StoryboardCard[] = [];
 
-    for (const summary of await this.repositories.cardSidebar.list(workspaceRoot, kind)) {
-      const card: StoryboardCard | undefined = await this.repositories.noteAbsorb.loadCard(
+    for (const summary of await this.dependencies.cardSidebar.list(workspaceRoot, kind)) {
+      const card: StoryboardCard | undefined = await this.dependencies.noteAbsorb.loadCard(
         workspaceRoot,
         kind,
         summary.id,
@@ -1714,7 +1739,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
     tuning: InterviewTuning,
     sceneRequest: InterviewSceneRequest,
   ): Promise<SceneFile[]> {
-    const listed: SceneListItem[] = await this.repositories.sceneSidebar.list(workspaceRoot);
+    const listed: SceneListItem[] = await this.dependencies.sceneSidebar.list(workspaceRoot);
     const hasRequestedStems: boolean = (sceneRequest.sceneStems ?? []).length > 0;
     const chosen: SceneListItem[] =
       sceneRequest.shouldAskUntilDecided === true && !hasRequestedStems
@@ -1724,7 +1749,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
 
     for (const item of chosen) {
       scenes.push(
-        await this.repositories.scenes.read(scenePath(workspaceRoot, item.stem)),
+        await this.dependencies.sceneRepository.read(scenePath(workspaceRoot, item.stem)),
       );
     }
 
@@ -1740,13 +1765,13 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
     ai: StoryboardAiService,
     attribution: UsageAttribution,
   ): Promise<readonly InterviewAxis[]> {
-    const file: InterviewAxesFile = await this.repositories.interviews.loadAxes(workspaceRoot);
+    const file: InterviewAxesFile = await this.dependencies.interviews.loadAxes(workspaceRoot);
     const existing: InterviewAxisSet | undefined = file[cardType];
     if (existing !== undefined && existing.axes.length > 0) {
       return existing.axes;
     }
 
-    const synopsis: OutlineSynopsis | undefined = await this.repositories.outline.loadSynopsis(workspaceRoot);
+    const synopsis: OutlineSynopsis | undefined = await this.dependencies.outline.loadSynopsis(workspaceRoot);
     const proposed: InterviewAxis[] = await ai.proposeInterviewAxes(
       {
         cardType,
@@ -1766,7 +1791,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
       throw new Error('인터뷰 축을 만들지 못했습니다. 작품 계약(장르·컨셉)을 채우고 다시 시도하세요.');
     }
 
-    await this.repositories.interviews.saveAxes(workspaceRoot, {
+    await this.dependencies.interviews.saveAxes(workspaceRoot, {
       ...file,
       [cardType]: {
         generatedAt: this.now().toISOString(),
@@ -1784,7 +1809,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
     scenes: readonly SceneFile[],
     caller: { readonly ai: StoryboardAiService; readonly attribution: UsageAttribution },
   ): Promise<InterviewSceneAxisScope> {
-    const file: InterviewAxesFile = await this.repositories.interviews.loadAxes(workspaceRoot);
+    const file: InterviewAxesFile = await this.dependencies.interviews.loadAxes(workspaceRoot);
     const set: InterviewAxisSet | undefined = file[cardType];
     const unjudged: SceneFile[] = scenes.filter(
       (scene) => (scene.card.beats ?? []).length > 0 && !isSceneJudgedForAxes(set, scene),
@@ -1795,7 +1820,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
 
     const judged: Record<string, InterviewSceneAxes> = await this.judgeSceneAxes(workspaceRoot, cardType, set, unjudged, caller);
     const updated: InterviewAxisSet = { ...set, sceneAxes: { ...set.sceneAxes, ...judged } };
-    await this.repositories.interviews.saveAxes(workspaceRoot, { ...file, [cardType]: updated });
+    await this.dependencies.interviews.saveAxes(workspaceRoot, { ...file, [cardType]: updated });
 
     return readSceneAxisScope(updated, scenes);
   }
@@ -1807,7 +1832,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
     scenes: readonly SceneFile[],
     caller: { readonly ai: StoryboardAiService; readonly attribution: UsageAttribution },
   ): Promise<Record<string, InterviewSceneAxes>> {
-    const synopsis: OutlineSynopsis | undefined = await this.repositories.outline.loadSynopsis(workspaceRoot);
+    const synopsis: OutlineSynopsis | undefined = await this.dependencies.outline.loadSynopsis(workspaceRoot);
     const judged: Record<string, InterviewSceneAxes> = {};
 
     for (let start: number = 0; start < scenes.length; start += scenesPerAxisScopeRequest) {
@@ -1828,7 +1853,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
       for (const scene of batch) {
         const axisIds: string[] | undefined = axisIdsByStem.get(scene.stem);
         if (axisIds === undefined) {
-          this.host.logger.warn(`인터뷰 축이 맞는 장면을 판정하지 못했습니다: ${scene.stem} (모든 축을 묻고 다음에 다시 판정합니다)`);
+          this.dependencies.logger.warn(`인터뷰 축이 맞는 장면을 판정하지 못했습니다: ${scene.stem} (모든 축을 묻고 다음에 다시 판정합니다)`);
           continue;
         }
         judged[scene.stem] = { sceneHash: computeInterviewSceneHash(scene), axisIds };
@@ -1846,7 +1871,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
   ): Promise<InterviewWorkingModel> {
     const cardHash: string = computeInterviewCardHash(card);
     const existing: InterviewWorkingModel | undefined =
-      await this.repositories.interviews.loadWorkingModel(workspaceRoot, card.id);
+      await this.dependencies.interviews.loadWorkingModel(workspaceRoot, card.id);
 
     if (existing !== undefined) {
       return existing.cardHash === cardHash ? existing : { ...existing, cardHash, writtenStreak: 0 };
@@ -1863,7 +1888,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
       writtenStreak: 0,
       distilledThrough: 0,
     };
-    await this.repositories.interviews.saveWorkingModel(workspaceRoot, fresh);
+    await this.dependencies.interviews.saveWorkingModel(workspaceRoot, fresh);
     void sessionId;
 
     return fresh;
@@ -1891,7 +1916,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
   }
 
   private async isContractStale(workspaceRoot: StoryUri, context: InterviewContext): Promise<boolean> {
-    const file: InterviewAxesFile = await this.repositories.interviews.loadAxes(workspaceRoot);
+    const file: InterviewAxesFile = await this.dependencies.interviews.loadAxes(workspaceRoot);
     const set: InterviewAxisSet | undefined = file[context.cardType];
 
     return (
@@ -1900,7 +1925,7 @@ export abstract class ReactionInterviewStrategy implements IQuestionStrategy {
   }
 
   private saveModel(workspaceRoot: StoryUri, model: InterviewWorkingModel): Promise<void> {
-    return this.repositories.interviews.saveWorkingModel(workspaceRoot, model);
+    return this.dependencies.interviews.saveWorkingModel(workspaceRoot, model);
   }
 
   private replaceRecord(model: InterviewWorkingModel, record: InterviewRecord): InterviewWorkingModel {

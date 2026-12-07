@@ -53,13 +53,17 @@ import {
   ChapterOutlineStore,
   ChapterSummaryRefresher,
   DraftHistoryArchiver,
+  DraftInputRecord,
+  DraftRepository,
   GenerateDraftUseCase,
+  type IDraftRepository,
   NarratorCardRepository,
   type GenerateDraftRequest,
   type GenerateDraftResult,
   type GenerateDraftUseCaseDependencies,
   SceneGenerationPipelineCancelledError,
   SceneInputHasher,
+  SceneMemoryStores,
   SceneNarrationResolver,
   StoryLedger,
 } from "@storyboard/story-engine"
@@ -175,6 +179,16 @@ function createDraftRepository(overrides: Partial<DraftRepositoryStub> = {}): Dr
   return { write: vi.fn(async () => undefined), ...overrides }
 }
 
+function draftsReadingExcerptsFrom(fileSystem: unknown, drafts: object): IDraftRepository {
+  const repository: DraftRepository = new DraftRepository(fileSystem as never)
+
+  return {
+    ...drafts,
+    findRecentBackgroundExcerpt: (...args: Parameters<DraftRepository["findRecentBackgroundExcerpt"]>) =>
+      repository.findRecentBackgroundExcerpt(...args)
+  } as never
+}
+
 interface SceneCacheRepositoryStub {
   readonly read: ReturnType<typeof vi.fn>
   readonly write: ReturnType<typeof vi.fn>
@@ -211,6 +225,7 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
   const cards = stubCards()
   const caches = overrides.caches ?? createMemoryCaches()
   const chapterOutlines = new ChapterOutlineStore({ fileSystem, scenes, caches })
+  const sceneCache = overrides.sceneCacheRepository ?? createSceneCacheRepository()
 
   return {
     logger: overrides.logger ?? createLogger(),
@@ -222,7 +237,6 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
     configBridge: overrides.configBridge ?? createConfigBridge(),
     generator: "storyboard@0.0.0-test",
     caches,
-    cards,
     scenes,
     sceneContext: { build: buildSceneContextMock, buildNarrative: buildNarrativeContextMock },
     storyLedger: new StoryLedger({ scenes, cards }),
@@ -234,18 +248,20 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
     }),
     chapterOutlines,
     chapterSummaryLedger: undefined as never,
+    draftInputRecord: new DraftInputRecord({ fileSystem, scenes, sceneCache: sceneCache as never }),
+    sceneMemory: new SceneMemoryStores({ fileSystem, cards, scenes, caches }),
     aiGateway: {
       createService: () => aiServiceStub,
       getTaskProvider: (task: string) => `provider:${task}`,
       getTaskAiConfig: (task: string) => ({ providerId: `provider:${task}`, model: `model:${task}` })
     },
     traceRecorder: createSwitchedOffTraceRecorder(),
-    drafts: overrides.draftRepository ?? createDraftRepository(),
+    drafts: draftsReadingExcerptsFrom(fileSystem, overrides.draftRepository ?? createDraftRepository()),
     sceneRepository: overrides.sceneRepository ?? {
       read: vi.fn(async () => fakeScene),
       writeBeats: overrides.writeBeats ?? vi.fn(async () => undefined)
     },
-    sceneCache: overrides.sceneCacheRepository ?? createSceneCacheRepository(),
+    sceneCache,
     project: { read: vi.fn(async () => fakeProject) },
     draftHistoryArchiver: new DraftHistoryArchiver({ fileSystem, scenes }),
     chapterSummaryRefresher: new ChapterSummaryRefresher({
@@ -262,7 +278,13 @@ function withFileSystem(
   return {
     ...dependencies,
     fileSystem: fileSystem as never,
-    draftHistoryArchiver: new DraftHistoryArchiver({ fileSystem: fileSystem as never, scenes: dependencies.scenes })
+    drafts: draftsReadingExcerptsFrom(fileSystem, dependencies.drafts),
+    draftHistoryArchiver: new DraftHistoryArchiver({ fileSystem: fileSystem as never, scenes: dependencies.scenes }),
+    draftInputRecord: new DraftInputRecord({
+      fileSystem: fileSystem as never,
+      scenes: dependencies.scenes,
+      sceneCache: dependencies.sceneCache
+    })
   }
 }
 

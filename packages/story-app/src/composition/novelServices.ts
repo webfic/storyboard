@@ -30,7 +30,6 @@ export function buildNovelServices(
     logger,
     fileSystem,
     configBridge,
-    cards,
     aiGateway,
     providerRegistry,
     repositories,
@@ -71,8 +70,8 @@ export function buildNovelServices(
     synopsisCandidateDesk: new SynopsisCandidateDesk(repositories.noteAbsorb),
     updateProjectContractUseCase: new UpdateProjectContractUseCase({
       logger,
-      fileSystem,
-      cards,
+      project: repositories.project,
+      narratorCards: repositories.narratorCards,
     }),
   };
 }

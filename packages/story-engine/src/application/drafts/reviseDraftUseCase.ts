@@ -1,4 +1,3 @@
-import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
@@ -51,6 +50,7 @@ import {
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type {
+  IProjectRepository,
   ISceneCacheRepository,
   ISceneContextReader,
   IStoryLedger,
@@ -81,11 +81,11 @@ import {
 } from '#engine/pipeline/reviseLoop';
 
 async function readProjectIfPresent(
-  fs: IFileSystem,
+  projectRepository: IProjectRepository,
   projectJsonUri: StoryUri,
 ): Promise<StoryboardProject | undefined> {
   try {
-    return await new ProjectRepository(fs).read(projectJsonUri);
+    return await projectRepository.read(projectJsonUri);
   } catch {
     return undefined;
   }
@@ -292,6 +292,7 @@ interface ReviseSceneSources {
 
 async function prepareReviseDraftContext(
   fs: IFileSystem,
+  projectRepository: IProjectRepository,
   scenes: WorkspaceScenes,
   sceneContext: ISceneContextReader,
   storyLedger: IStoryLedger,
@@ -302,7 +303,7 @@ async function prepareReviseDraftContext(
   sceneCacheRepository: ISceneCacheRepository | undefined,
 ): Promise<ReviseDraftContext> {
   const sources: ReviseSceneSources = await loadReviseSceneSources(
-    fs,
+    projectRepository,
     scenes,
     sceneContext,
     narrationResolver,
@@ -328,7 +329,7 @@ async function prepareReviseDraftContext(
 }
 
 async function loadReviseSceneSources(
-  fs: IFileSystem,
+  projectRepository: IProjectRepository,
   scenes: WorkspaceScenes,
   sceneContext: ISceneContextReader,
   narrationResolver: SceneNarrationResolver,
@@ -337,7 +338,10 @@ async function loadReviseSceneSources(
 ): Promise<ReviseSceneSources> {
   const scene: SceneFile = await scenes.readByUri(scenePath(paths.workspaceRoot, sceneStem));
   const context: SceneContext = await sceneContext.build(sceneContextPaths(paths), scene);
-  const project: StoryboardProject | undefined = await readProjectIfPresent(fs, paths.projectJson);
+  const project: StoryboardProject | undefined = await readProjectIfPresent(
+    projectRepository,
+    paths.projectJson,
+  );
   const reviseNarration: ReviseNarration = await resolveReviseNarration(
     narrationResolver,
     paths,
@@ -415,6 +419,7 @@ export interface ReviseDraftUseCaseDependencies {
   readonly fileSystem: IFileSystem;
   readonly configBridge: ConfigBridge;
   readonly generator: string;
+  readonly project: IProjectRepository;
   readonly scenes: WorkspaceScenes;
   readonly sceneContext: ISceneContextReader;
   readonly storyLedger: IStoryLedger;
@@ -469,6 +474,7 @@ export class ReviseDraftUseCase {
     const { paths, draftUri, sceneStem } = request;
     const {
       fileSystem,
+      project,
       scenes,
       sceneContext,
       storyLedger,
@@ -481,6 +487,7 @@ export class ReviseDraftUseCase {
     const aiService: StoryboardAiService = aiGateway.createService(request.workspaceUri);
     const reviseContext: ReviseDraftContext = await prepareReviseDraftContext(
       fileSystem,
+      project,
       scenes,
       sceneContext,
       storyLedger,

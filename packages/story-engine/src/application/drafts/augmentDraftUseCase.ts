@@ -1,9 +1,10 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
-import type { ISceneContextReader } from '#engine/application/drafts/draftRepositories';
+import type {
+  IProjectRepository,
+  ISceneContextReader,
+} from '#engine/application/drafts/draftRepositories';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
-import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
   StoryUri,
@@ -56,8 +57,8 @@ export type ApplyAugmentedDraftRequest = {
 
 export interface AugmentDraftUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly fileSystem: IFileSystem;
   readonly scenes: WorkspaceScenes;
+  readonly project: IProjectRepository;
   readonly sceneContext: ISceneContextReader;
   readonly aiGateway: AiGateway;
   readonly draftHistoryArchiver: DraftHistoryArchiver;
@@ -122,7 +123,7 @@ export class AugmentDraftUseCase {
     sceneUri: StoryUri,
     workspaceRoot: StoryUri,
   ): Promise<AugmentContextResult> {
-    const { fileSystem, scenes } = this.dependencies;
+    const { scenes } = this.dependencies;
     let scene: SceneFile;
     try {
       scene = await scenes.readByUri(sceneUri);
@@ -135,7 +136,7 @@ export class AugmentDraftUseCase {
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(workspaceRoot);
     let project: StoryboardProject;
     try {
-      project = await new ProjectRepository(fileSystem).read(paths.projectJson);
+      project = await this.dependencies.project.read(paths.projectJson);
     } catch {
       return { message: 'project.json을 읽을 수 없습니다.', ok: false };
     }

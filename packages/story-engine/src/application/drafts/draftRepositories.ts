@@ -14,6 +14,12 @@ import type {
   StoryState,
   SceneCacheRecord,
 } from '@storyboard/story-model';
+import type {
+  IBackgroundFactConflictStore,
+  IBackgroundMemoryStore,
+  IPersonaMemoryStore,
+  ISceneDialogueStore,
+} from '#engine/pipeline/memoryStore';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 export interface IProjectRepository {
@@ -32,6 +38,33 @@ export interface IDraftRepository {
     paths: StoryboardProjectPaths,
     logger: Pick<IStoryboardLogger, 'warn'>,
   ): Promise<Map<number, ManuscriptDraftEntry>>;
+  findRecentBackgroundExcerpt(
+    paths: StoryboardProjectPaths,
+    currentScene: Pick<SceneFile, 'order'>,
+    scenes: readonly SceneFile[],
+    backgroundId: string,
+  ): Promise<string | undefined>;
+}
+
+export interface DraftInputLocation {
+  readonly workspaceRoot: StoryUri;
+  readonly stem: string;
+  readonly cacheUri: StoryUri;
+}
+
+export interface IDraftInputRecord {
+  readRecordedHash(location: DraftInputLocation): Promise<string | undefined>;
+}
+
+export interface SceneMemory {
+  readonly personaStore: IPersonaMemoryStore;
+  readonly backgroundStore: IBackgroundMemoryStore;
+  readonly backgroundFactConflictStore: IBackgroundFactConflictStore;
+  readonly dialogueStore: ISceneDialogueStore;
+}
+
+export interface ISceneMemoryStores {
+  open(threadPaths: StoryboardProjectPaths, sceneStem: string): SceneMemory;
 }
 
 export interface ISceneCacheRepository {

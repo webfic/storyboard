@@ -1,4 +1,3 @@
-import { stubFileSystem } from '../../../stubs/fileSystem';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as vscode from 'vscode';
 
@@ -12,16 +11,6 @@ vi.mock('@storyboard/story-model', async (importOriginal) => ({
   SceneParseError: class SceneParseError extends Error {},
   formatBibleFactLines: (): string[] => []
 }))
-vi.mock(
-  '../../../../../../packages/story-engine/src/persistence/repositories/projectRepository',
-  () => ({
-    ProjectRepository: class {
-      public read(...args: unknown[]): unknown {
-        return readProjectJsonMock(...args);
-      }
-    },
-  }),
-);
 import { AugmentDraftUseCase } from '@storyboard/story-engine';
 import { SceneParseError } from '@storyboard/story-model';
 
@@ -38,8 +27,8 @@ function createUseCase(): {
     gateway,
     useCase: new AugmentDraftUseCase({
       logger: { error: vi.fn(), warn: vi.fn() } as never,
-      fileSystem: stubFileSystem,
       scenes: { readByUri: (...args: unknown[]): unknown => readSceneFileMock(...args) } as never,
+      project: { read: readProjectJsonMock, write: vi.fn() },
       sceneContext: { build: buildSceneContextMock, buildNarrative: buildNarrativeContextMock },
       aiGateway: gateway as never,
       draftHistoryArchiver: {} as never,

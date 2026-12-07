@@ -1,6 +1,10 @@
 import type { SceneCacheRecord, SceneStoryState, StoryUri } from '@storyboard/story-model';
 import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { ISceneCacheRepository } from '#engine/application/drafts/draftRepositories';
+import type {
+  DraftInputLocation,
+  IDraftInputRecord,
+  ISceneCacheRepository,
+} from '#engine/application/drafts/draftRepositories';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 
 export interface DraftInputRecordDependencies {
@@ -9,13 +13,7 @@ export interface DraftInputRecordDependencies {
   readonly sceneCache: ISceneCacheRepository;
 }
 
-export interface DraftInputLocation {
-  readonly workspaceRoot: StoryUri;
-  readonly stem: string;
-  readonly cacheUri: StoryUri;
-}
-
-export class DraftInputRecord {
+export class DraftInputRecord implements IDraftInputRecord {
   public constructor(private readonly dependencies: DraftInputRecordDependencies) {}
 
   public async readRecordedHash(location: DraftInputLocation): Promise<string | undefined> {

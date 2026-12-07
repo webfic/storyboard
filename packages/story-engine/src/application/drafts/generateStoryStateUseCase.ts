@@ -1,15 +1,18 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type {
+  IDraftRepository,
   IProjectRepository,
   ISceneContextReader,
   ISceneInputHasher,
   ISceneRepository,
   IStoryLedger,
 } from '#engine/application/drafts/draftRepositories';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type {
+  IChapterOutlineStore,
+  IChapterSummaryLedger,
+} from '#engine/application/manuscript/manuscriptRepositories';
+import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 import type { GenerationTraceRecorder } from '#engine/persistence/generationTraceRecorder';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
@@ -66,17 +69,18 @@ export interface GenerateStoryStateUseCaseDependencies {
   readonly fileSystem: IFileSystem;
   readonly workspaceLocator: IWorkspaceLocator;
   readonly configBridge: ConfigBridge;
-  readonly caches: WorkspaceCaches;
-  readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
-  readonly summaries: ChapterSummaryLedger;
   readonly aiGateway: AiGateway;
   readonly traceRecorder: GenerationTraceRecorder;
   readonly sceneRepository: ISceneRepository;
   readonly project: IProjectRepository;
+  readonly drafts: IDraftRepository;
   readonly sceneContext: ISceneContextReader;
   readonly storyLedger: IStoryLedger;
   readonly sceneInputHasher: ISceneInputHasher;
+  readonly sceneNarration: SceneNarrationResolver;
+  readonly chapterOutlines: IChapterOutlineStore;
+  readonly chapterSummaryLedger: IChapterSummaryLedger;
 }
 
 export class GenerateStoryStateUseCase {

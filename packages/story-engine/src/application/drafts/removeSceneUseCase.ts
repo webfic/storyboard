@@ -10,16 +10,15 @@ import {
 } from '@storyboard/story-model';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
-import {
-  SceneRenumberer,
-  type SceneStemChange,
-} from '#engine/persistence/bundles/sceneRenumberer';
+import type {
+  ISceneRenumberer,
+  SceneStemChange,
+} from '#engine/application/drafts/draftRepositories';
 import type {
   SceneRosterEntry,
   WorkspaceScenes,
 } from '#engine/persistence/bundles/workspaceScenes';
 import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
@@ -41,9 +40,9 @@ export type RemoveSceneResult =
 export interface RemoveSceneUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly fileSystem: IFileSystem;
-  readonly caches: WorkspaceCaches;
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
+  readonly sceneRenumberer: ISceneRenumberer;
 }
 
 export class RemoveSceneUseCase implements IUseCase<RemoveSceneRequest, RemoveSceneResult> {
@@ -59,7 +58,7 @@ export class RemoveSceneUseCase implements IUseCase<RemoveSceneRequest, RemoveSc
 
   private async remove(request: RemoveSceneRequest): Promise<RemoveSceneResult> {
     const root: StoryUri = request.workspaceRoot;
-    const renumberer: SceneRenumberer = new SceneRenumberer(this.dependencies);
+    const renumberer: ISceneRenumberer = this.dependencies.sceneRenumberer;
     await renumberer.resume(root);
 
     const removing: SceneRosterEntry | undefined = await this.dependencies.scenes.find(

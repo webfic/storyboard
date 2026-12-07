@@ -50,14 +50,17 @@ vi.mock('../../../../../../packages/story-engine/src/pipeline/scene/sceneGenerat
 })
 
 import {
+  ChapterOutlineStore,
   ChapterSummaryRefresher,
   DraftHistoryArchiver,
   GenerateDraftUseCase,
+  NarratorCardRepository,
   type GenerateDraftRequest,
   type GenerateDraftResult,
   type GenerateDraftUseCaseDependencies,
   SceneGenerationPipelineCancelledError,
   SceneInputHasher,
+  SceneNarrationResolver,
   StoryLedger,
 } from "@storyboard/story-engine"
 
@@ -206,6 +209,8 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
   const fileSystem = overrides.fileSystem ?? { ...stubFileSystem, exists: uriExistsMock }
   const scenes = stubScenes([fakeScene], undefined, overrides.sceneStates)
   const cards = stubCards()
+  const caches = overrides.caches ?? createMemoryCaches()
+  const chapterOutlines = new ChapterOutlineStore({ fileSystem, scenes, caches })
 
   return {
     logger: overrides.logger ?? createLogger(),
@@ -216,12 +221,19 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
     },
     configBridge: overrides.configBridge ?? createConfigBridge(),
     generator: "storyboard@0.0.0-test",
-    caches: overrides.caches ?? createMemoryCaches(),
+    caches,
     cards,
     scenes,
     sceneContext: { build: buildSceneContextMock, buildNarrative: buildNarrativeContextMock },
     storyLedger: new StoryLedger({ scenes, cards }),
     sceneInputHasher: new SceneInputHasher({ fileSystem, cards, scenes, summaries: undefined as never }),
+    sceneNarration: new SceneNarrationResolver({
+      scenes,
+      chapterOutlines,
+      narratorCards: new NarratorCardRepository(cards)
+    }),
+    chapterOutlines,
+    chapterSummaryLedger: undefined as never,
     aiGateway: {
       createService: () => aiServiceStub,
       getTaskProvider: (task: string) => `provider:${task}`,

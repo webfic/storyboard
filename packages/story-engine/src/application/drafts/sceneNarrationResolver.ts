@@ -1,5 +1,5 @@
-import { ChapterOutlineStore } from '#engine/persistence/bundles/chapterOutlineStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { INarratorCardRepository } from '#engine/application/cards/narratorCardRepository';
+import type { IChapterOutlineStore } from '#engine/application/manuscript/manuscriptRepositories';
 import {
   flattenChapterPlan,
   mainThreadId,
@@ -16,10 +16,13 @@ import type {
   StoryboardProjectPaths,
   StoryThread,
 } from '@storyboard/story-model';
-import { NarratorCardRepository } from '#engine/persistence/repositories/narratorCardRepository';
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+
+export interface SceneNarrationResolverDependencies {
+  readonly scenes: WorkspaceScenes;
+  readonly chapterOutlines: IChapterOutlineStore;
+  readonly narratorCards: INarratorCardRepository;
+}
 
 export interface ChapterNarrationDefaults {
   readonly narrator?: string;
@@ -38,23 +41,14 @@ function hasDeclaredThreads(project: StoryboardProject): boolean {
 }
 
 export class SceneNarrationResolver {
-  public constructor(
-    private readonly fileSystem: IFileSystem,
-    private readonly cards: WorkspaceCards,
-    private readonly scenes: WorkspaceScenes,
-    private readonly caches: WorkspaceCaches,
-  ) {}
+  public constructor(private readonly dependencies: SceneNarrationResolverDependencies) {}
 
   public async readChapterDefaults(
     paths: StoryboardProjectPaths,
     sceneOrder: number,
   ): Promise<ChapterNarrationDefaults> {
     try {
-      const plan: ChapterPlan = await new ChapterOutlineStore({
-        fileSystem: this.fileSystem,
-        scenes: this.scenes,
-        caches: this.caches,
-      }).load(paths.workspaceRoot);
+      const plan: ChapterPlan = await this.dependencies.chapterOutlines.load(paths.workspaceRoot);
       const placement: FlatChapterScene | undefined = flattenChapterPlan(plan)[sceneOrder - 1];
 
       return {
@@ -91,7 +85,7 @@ export class SceneNarrationResolver {
       ...(setting?.pov === undefined ? {} : { pov: setting.pov }),
       ...(referencesNarratorCard
         ? {
-            narrators: await new NarratorCardRepository(this.cards).list(paths.workspaceRoot),
+            narrators: await this.dependencies.narratorCards.list(paths.workspaceRoot),
           }
         : {}),
     });
@@ -127,7 +121,9 @@ export class SceneNarrationResolver {
     threadId: string,
     chapterThread: string | undefined,
   ): Promise<number | undefined> {
-    const earlierScenes: readonly SceneFile[] = (await this.scenes.loadRoster(paths.workspaceRoot)).scenes
+    const earlierScenes: readonly SceneFile[] = (
+      await this.dependencies.scenes.loadRoster(paths.workspaceRoot)
+    ).scenes
       .filter((candidate) => candidate.order < scene.order)
       .sort((left, right) => right.order - left.order);
 

@@ -57,10 +57,8 @@ import type {
   SaveDraftEditRequest,
   SaveDraftEditResult,
   SaveDraftEditUseCase,
-  WorkspaceCards,
   WorkspaceScenes,
   SceneRoster,
-  WorkspaceCaches,
   StageUsage,
   BeatRange,
   MeasuredSceneRun,
@@ -70,7 +68,7 @@ import {
   planScenePassages,
   ProjectRepository,
   resolveSceneGenerationTuning,
-  SceneNarrationResolver,
+  type SceneNarrationResolver,
   type ChapterNarrationDefaults,
   type SceneThreadContext,
 } from '@storyboard/story-engine';
@@ -140,10 +138,9 @@ export interface DraftManagerDependencies {
   readonly configBridge: ConfigBridge;
   readonly sceneSidebarRepository: ISceneSidebarRepository;
   readonly fileSystem: IFileSystem;
-  readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
-  readonly caches: WorkspaceCaches;
   readonly sceneContext: ISceneContextReader;
+  readonly sceneNarration: SceneNarrationResolver;
   readonly sceneRunReporter: SceneRunReporter;
 }
 
@@ -312,12 +309,7 @@ export class DraftManager {
     scene: SceneFile,
   ): Promise<NarrationDirective | undefined> {
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(workspaceRoot);
-    const resolver: SceneNarrationResolver = new SceneNarrationResolver(
-      this.deps.fileSystem,
-      this.deps.cards,
-      this.deps.scenes,
-      this.deps.caches,
-    );
+    const resolver: SceneNarrationResolver = this.deps.sceneNarration;
     const chapterDefaults: ChapterNarrationDefaults = await resolver.readChapterDefaults(
       paths,
       scene.order,
@@ -336,12 +328,7 @@ export class DraftManager {
     scene: SceneFile,
   ): Promise<SceneThreadContext> {
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(workspaceRoot);
-    const resolver: SceneNarrationResolver = new SceneNarrationResolver(
-      this.deps.fileSystem,
-      this.deps.cards,
-      this.deps.scenes,
-      this.deps.caches,
-    );
+    const resolver: SceneNarrationResolver = this.deps.sceneNarration;
     const chapterDefaults: ChapterNarrationDefaults = await resolver.readChapterDefaults(
       paths,
       scene.order,

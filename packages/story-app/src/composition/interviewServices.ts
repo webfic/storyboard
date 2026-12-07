@@ -16,15 +16,12 @@ export interface InterviewServices {
 }
 
 export function buildInterviewServices(foundation: EngineFoundation): InterviewServices {
-  const { logger, fileSystem, configBridge, caches, cards, scenes, aiGateway, repositories } =
+  const { logger, fileSystem, configBridge, cards, aiGateway, repositories, sceneNarration } =
     foundation;
   const reactionDependencies: ReactionInterviewStrategyDependencies = {
     logger,
-    fileSystem,
     configBridge,
-    caches,
     cards,
-    scenes,
     aiGateway,
     sceneRepository: repositories.scenes,
     sceneSidebar: repositories.sceneSidebar,
@@ -33,6 +30,7 @@ export function buildInterviewServices(foundation: EngineFoundation): InterviewS
     cardSidebar: repositories.cardSidebar,
     noteAbsorb: repositories.noteAbsorb,
     interviews: repositories.interviews,
+    sceneNarration,
   };
 
   return {
@@ -43,16 +41,14 @@ export function buildInterviewServices(foundation: EngineFoundation): InterviewS
         background: new BackgroundInterviewStrategy(reactionDependencies),
         narrator: new NarratorInterviewStrategy({
           logger,
-          fileSystem,
           configBridge,
-          caches,
           cards,
-          scenes,
           aiGateway,
           sceneRepository: repositories.scenes,
           sceneSidebar: repositories.sceneSidebar,
           project: repositories.project,
           interviews: repositories.interviews,
+          sceneNarration,
         }),
       },
     }),

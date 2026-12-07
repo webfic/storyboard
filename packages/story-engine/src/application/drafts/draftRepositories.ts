@@ -1,6 +1,7 @@
 import type {
   StoryUri,
   Draft,
+  ManuscriptDraftEntry,
   NarrativeContext,
   NarrativeContextOptions,
   ProjectFormat,
@@ -13,6 +14,7 @@ import type {
   StoryState,
   SceneCacheRecord,
 } from '@storyboard/story-model';
+import type { IStoryboardLogger } from '#engine/ports/logger';
 
 export interface IProjectRepository {
   read(uri: StoryUri): Promise<StoryboardProject>;
@@ -26,6 +28,10 @@ export interface ISceneRepository {
 
 export interface IDraftRepository {
   write(uri: StoryUri, draft: Draft): Promise<void>;
+  collectByOrder(
+    paths: StoryboardProjectPaths,
+    logger: Pick<IStoryboardLogger, 'warn'>,
+  ): Promise<Map<number, ManuscriptDraftEntry>>;
 }
 
 export interface ISceneCacheRepository {
@@ -50,6 +56,23 @@ export interface ISceneContextReader {
 export interface IStoryLedger {
   read(workspaceRoot: StoryUri, threadId: string): Promise<StoryState>;
   write(workspaceRoot: StoryUri, threadId: string, state: StoryState): Promise<void>;
+}
+
+export interface SceneStemChange {
+  readonly sceneId: string;
+  readonly fromStem: string;
+  readonly toStem: string;
+}
+
+export interface ISceneRenumberer {
+  placeAfter(
+    workspaceRoot: StoryUri,
+    sceneId: string,
+    afterSceneId: string | undefined,
+  ): Promise<readonly SceneStemChange[]>;
+  withdraw(workspaceRoot: StoryUri, sceneId: string): Promise<void>;
+  renumber(workspaceRoot: StoryUri): Promise<readonly SceneStemChange[]>;
+  resume(workspaceRoot: StoryUri): Promise<boolean>;
 }
 
 export interface SceneInputHashSettings {

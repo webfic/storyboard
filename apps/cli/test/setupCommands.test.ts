@@ -12,7 +12,13 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { configurationTargets } from '@storyboard/story-config';
-import { ChapterMemoryAuditor, FindingStore } from '@storyboard/story-engine';
+import {
+  ChapterMemoryAuditor,
+  ChapterOutlineStore,
+  DraftRepository,
+  FindingStore,
+  ProjectRepository,
+} from '@storyboard/story-engine';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
 import {
   computeBackgroundFactConflictKey,
@@ -332,9 +338,14 @@ describe('storyboard doctor chapter summaries', () => {
     const caches = createWorkspaceCaches();
     const current = await new ChapterMemoryAuditor({
       fileSystem: cli.fileSystem,
-      scenes: createWorkspaceScenes(caches),
-      summaries: createChapterSummaryLedger(caches),
-      caches,
+      chapterOutlines: new ChapterOutlineStore({
+        fileSystem: cli.fileSystem,
+        scenes: createWorkspaceScenes(caches),
+        caches,
+      }),
+      chapterSummaryLedger: createChapterSummaryLedger(caches),
+      project: new ProjectRepository(cli.fileSystem),
+      drafts: new DraftRepository(cli.fileSystem),
       paths: getStoryboardProjectPaths(cli.workspaceRoot),
     }).collectCurrentChapterHashes('테스트');
     await caches.closeAll();

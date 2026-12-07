@@ -5,18 +5,16 @@ import {
 } from '@storyboard/story-model';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
-import {
-  SceneRenumberer,
-  type SceneStemChange,
-} from '#engine/persistence/bundles/sceneRenumberer';
+import type {
+  ISceneRenumberer,
+  SceneStemChange,
+} from '#engine/application/drafts/draftRepositories';
 import type {
   SceneRoster,
   SceneRosterEntry,
   WorkspaceScenes,
   WrittenScene,
 } from '#engine/persistence/bundles/workspaceScenes';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
-import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 const authorSource: StatementSource = { origin: 'author' };
@@ -33,9 +31,8 @@ export type CreateSceneResult =
 
 export interface CreateSceneUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly fileSystem: IFileSystem;
-  readonly caches: WorkspaceCaches;
   readonly scenes: WorkspaceScenes;
+  readonly sceneRenumberer: ISceneRenumberer;
 }
 
 export class CreateSceneUseCase implements IUseCase<CreateSceneRequest, CreateSceneResult> {
@@ -50,9 +47,8 @@ export class CreateSceneUseCase implements IUseCase<CreateSceneRequest, CreateSc
   }
 
   private async create(request: CreateSceneRequest): Promise<CreateSceneResult> {
-    const { scenes } = this.dependencies;
-    const renumberer: SceneRenumberer = new SceneRenumberer(this.dependencies);
-    await renumberer.resume(request.workspaceRoot);
+    const { scenes, sceneRenumberer } = this.dependencies;
+    await sceneRenumberer.resume(request.workspaceRoot);
 
     const roster: SceneRoster = await scenes.loadRoster(request.workspaceRoot);
     const number: number = roster.structure.scenes.length + 1;
@@ -73,14 +69,13 @@ export class CreateSceneUseCase implements IUseCase<CreateSceneRequest, CreateSc
       { source: authorSource, slug },
     );
     const stem: string =
-      after === undefined ? written.stem : await this.placeAfter(request.workspaceRoot, renumberer, written.stem, after);
+      after === undefined ? written.stem : await this.placeAfter(request.workspaceRoot, written.stem, after);
 
     return { ok: true, kind: 'created', stem, uri: scenes.sceneUri(request.workspaceRoot, stem) };
   }
 
   private async placeAfter(
     workspaceRoot: StoryUri,
-    renumberer: SceneRenumberer,
     stem: string,
     after: SceneRosterEntry,
   ): Promise<string> {
@@ -92,7 +87,7 @@ export class CreateSceneUseCase implements IUseCase<CreateSceneRequest, CreateSc
       return stem;
     }
 
-    const renamed: readonly SceneStemChange[] = await renumberer.placeAfter(
+    const renamed: readonly SceneStemChange[] = await this.dependencies.sceneRenumberer.placeAfter(
       workspaceRoot,
       created.content.header.id,
       after.content.header.id,

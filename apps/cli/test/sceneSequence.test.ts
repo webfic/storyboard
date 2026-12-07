@@ -11,6 +11,7 @@ import {
   WorkspaceScenes,
   type IStoryboardLogger,
   type RemoveSceneUseCaseDependencies,
+  type SceneRenumbererDependencies,
   type WorkspaceCaches,
 } from '@storyboard/story-engine';
 import {
@@ -55,10 +56,13 @@ class FailingFileSystem extends NodeFileSystem {
   }
 }
 
-function hostOf(fileSystem: NodeFileSystem = new NodeFileSystem()): RemoveSceneUseCaseDependencies {
+function hostOf(
+  fileSystem: NodeFileSystem = new NodeFileSystem(),
+): RemoveSceneUseCaseDependencies & SceneRenumbererDependencies {
   const cards = createWorkspaceCards(caches);
   const scenes: WorkspaceScenes = new WorkspaceScenes({ fileSystem, caches, cards });
-  return { fileSystem, logger: silentLogger, caches, scenes, cards };
+  const sceneRenumberer: SceneRenumberer = new SceneRenumberer({ fileSystem, caches, scenes });
+  return { fileSystem, logger: silentLogger, caches, scenes, cards, sceneRenumberer };
 }
 
 function root(): NodeUri {

@@ -1,11 +1,19 @@
 import type {
   StoryUri,
   Draft,
+  NarrativeContext,
+  NarrativeContextOptions,
+  ProjectFormat,
   SceneBeat,
+  SceneContext,
+  SceneContextWorkspacePaths,
   SceneFile,
   StoryboardProject,
+  StoryboardProjectPaths,
+  StoryState,
   SceneCacheRecord,
 } from '@storyboard/story-model';
+
 export interface IProjectRepository {
   read(uri: StoryUri): Promise<StoryboardProject>;
   write(uri: StoryUri, project: StoryboardProject): Promise<void>;
@@ -28,6 +36,33 @@ export interface ISceneCacheRepository {
 
 export interface ISceneBatchRepository {
   listStoryboardScenes(): Promise<BatchSceneList>;
+}
+
+export interface ISceneContextReader {
+  build(paths: SceneContextWorkspacePaths, scene: SceneFile): Promise<SceneContext>;
+  buildNarrative(
+    paths: SceneContextWorkspacePaths,
+    context: SceneContext,
+    options?: NarrativeContextOptions,
+  ): Promise<NarrativeContext>;
+}
+
+export interface IStoryLedger {
+  read(workspaceRoot: StoryUri, threadId: string): Promise<StoryState>;
+  write(workspaceRoot: StoryUri, threadId: string, state: StoryState): Promise<void>;
+}
+
+export interface SceneInputHashSettings {
+  readonly format: ProjectFormat;
+  readonly sceneBreakJoiner: string | undefined;
+}
+
+export interface ISceneInputHasher {
+  computeCurrent(
+    paths: StoryboardProjectPaths,
+    stem: string,
+    settings: SceneInputHashSettings,
+  ): Promise<string | undefined>;
 }
 
 export type BatchSceneList = {

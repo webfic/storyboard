@@ -29,6 +29,7 @@ import type {
   GenerateStoryStateResult,
   GenerateStoryStateUseCase,
   IFileSystem,
+  ISceneContextReader,
   ISceneSidebarRepository,
   ReviseAfterGenerateGate,
   DraftHistoryArchiver,
@@ -59,7 +60,6 @@ import type {
   WorkspaceCards,
   WorkspaceScenes,
   SceneRoster,
-  ChapterSummaryLedger,
   WorkspaceCaches,
   StageUsage,
   BeatRange,
@@ -70,7 +70,6 @@ import {
   planScenePassages,
   ProjectRepository,
   resolveSceneGenerationTuning,
-  SceneContextReader,
   SceneNarrationResolver,
   type ChapterNarrationDefaults,
   type SceneThreadContext,
@@ -143,8 +142,8 @@ export interface DraftManagerDependencies {
   readonly fileSystem: IFileSystem;
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
-  readonly summaries: ChapterSummaryLedger;
   readonly caches: WorkspaceCaches;
+  readonly sceneContext: ISceneContextReader;
   readonly sceneRunReporter: SceneRunReporter;
 }
 
@@ -292,12 +291,7 @@ export class DraftManager {
   }
 
   public readSceneContext(workspaceRoot: StoryUri, scene: SceneFile): Promise<SceneContext> {
-    return new SceneContextReader(
-      this.deps.fileSystem,
-      this.deps.cards,
-      this.deps.scenes,
-      this.deps.summaries,
-    ).build(
+    return this.deps.sceneContext.build(
       sceneContextPaths(getStoryboardProjectPaths(workspaceRoot)),
       scene,
     );
@@ -307,12 +301,7 @@ export class DraftManager {
     workspaceRoot: StoryUri,
     context: SceneContext,
   ): Promise<NarrativeContext> {
-    return new SceneContextReader(
-      this.deps.fileSystem,
-      this.deps.cards,
-      this.deps.scenes,
-      this.deps.summaries,
-    ).buildNarrative(
+    return this.deps.sceneContext.buildNarrative(
       sceneContextPaths(getStoryboardProjectPaths(workspaceRoot)),
       context,
     );

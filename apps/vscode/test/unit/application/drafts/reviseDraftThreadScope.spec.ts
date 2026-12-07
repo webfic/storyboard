@@ -48,6 +48,8 @@ import {
   DraftHistoryArchiver,
   ReviseDraftUseCase,
   RevisionPlanRecorder,
+  SceneContextReader,
+  StoryLedger,
   type IFileSystem,
 } from '@storyboard/story-engine';
 
@@ -190,6 +192,7 @@ function threadedWorkspace(): InMemoryFileSystem {
 
 async function reviseAlleyScene(fs: InMemoryFileSystem): Promise<void> {
   const scenes = legacyScenesUnder(fs, paths.workspaceRoot, undefined, sceneStates());
+  const cards = legacyCards(fs, { characterDirectory: paths.characterDirectory, backgroundDirectory: paths.backgroundDirectory, narratorDirectory: paths.narratorDirectory, joinPath: (base: never, ...segments: string[]) => joinStoryPath(base, ...segments) });
   const traceRecorder = createSwitchedOffTraceRecorder();
   const providerRegistry = {
     getTaskProvider: () => 'mock',
@@ -201,9 +204,10 @@ async function reviseAlleyScene(fs: InMemoryFileSystem): Promise<void> {
     configBridge: { getSceneGenerationTuning: () => ({}) } as never,
     generator: 'storyboard@0.0.0-test',
     caches: {} as never,
-    cards: legacyCards(fs, { characterDirectory: paths.characterDirectory, backgroundDirectory: paths.backgroundDirectory, narratorDirectory: paths.narratorDirectory, joinPath: (base: never, ...segments: string[]) => joinStoryPath(base, ...segments) }),
+    cards,
     scenes,
-    summaries: stubSummaries(),
+    sceneContext: new SceneContextReader(fs, cards, scenes, stubSummaries()),
+    storyLedger: new StoryLedger({ scenes, cards }),
     aiGateway: new AiGateway(providerRegistry, { record: async (): Promise<void> => undefined }, {} as never, traceRecorder),
     providerRegistry,
     traceRecorder,

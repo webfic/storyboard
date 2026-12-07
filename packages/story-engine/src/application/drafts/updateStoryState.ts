@@ -1,4 +1,3 @@
-import { StoryLedger } from '#engine/persistence/bundles/storyLedger';
 import {
   mergeStoryState,
   recordStoryStateScene,
@@ -8,9 +7,8 @@ import {
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import type { StoryState, StoryStateUpdateItem } from '@storyboard/story-model';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { IStoryLedger } from '#engine/application/drafts/draftRepositories';
 import type { SceneGenerationInputs } from '#engine/application/drafts/sceneGenerationInputs';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 export interface StoryStateEntryMapping {
@@ -92,8 +90,7 @@ export function witnessNameLabels(
 
 export interface StoryStateRecorderDependencies {
   readonly logger: IStoryboardLogger;
-  readonly cards: WorkspaceCards;
-  readonly scenes: WorkspaceScenes;
+  readonly storyLedger: IStoryLedger;
   readonly aiGateway: AiGateway;
 }
 
@@ -119,11 +116,13 @@ export class StoryStateRecorder {
     draftBody: string,
     skeletonFacts: readonly string[] = [],
   ): Promise<void> {
-    const { logger, cards, scenes, aiGateway } = this.dependencies;
+    const { logger, storyLedger, aiGateway } = this.dependencies;
     const { threadPaths, scene, context, inputHash } = inputs;
 
-    const ledger: StoryLedger = new StoryLedger({ scenes, cards });
-    const previous: StoryState = await ledger.read(threadPaths.workspaceRoot, threadPaths.threadId);
+    const previous: StoryState = await storyLedger.read(
+      threadPaths.workspaceRoot,
+      threadPaths.threadId,
+    );
     const items: StoryStateUpdateItem[] = await aiService.updateStoryState(
       {
         sceneTitle: scene.stem,
@@ -150,6 +149,6 @@ export class StoryStateRecorder {
         ? recordStoryStateScene(previous, scene.order, inputHash)
         : mergeStoryState(previous, mapping.entries, scene.order, inputHash);
 
-    await ledger.write(threadPaths.workspaceRoot, threadPaths.threadId, merged);
+    await storyLedger.write(threadPaths.workspaceRoot, threadPaths.threadId, merged);
   }
 }

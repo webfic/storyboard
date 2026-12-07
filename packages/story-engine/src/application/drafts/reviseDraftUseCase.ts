@@ -1,6 +1,3 @@
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import { StoryLedger } from '#engine/persistence/bundles/storyLedger';
-import { SceneContextReader } from '#engine/persistence/sceneContextReader';
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
@@ -55,7 +52,11 @@ import {
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { ISceneCacheRepository } from '#engine/application/drafts/draftRepositories';
+import type {
+  ISceneCacheRepository,
+  ISceneContextReader,
+  IStoryLedger,
+} from '#engine/application/drafts/draftRepositories';
 import {
   SceneNarrationResolver,
   type ChapterNarrationDefaults,
@@ -293,9 +294,9 @@ interface ReviseSceneSources {
 
 async function prepareReviseDraftContext(
   fs: IFileSystem,
-  cards: WorkspaceCards,
   scenes: WorkspaceScenes,
-  summaries: ChapterSummaryLedger,
+  sceneContext: ISceneContextReader,
+  storyLedger: IStoryLedger,
   narrationResolver: SceneNarrationResolver,
   paths: StoryboardProjectPaths,
   draftUri: StoryUri,
@@ -304,18 +305,16 @@ async function prepareReviseDraftContext(
 ): Promise<ReviseDraftContext> {
   const sources: ReviseSceneSources = await loadReviseSceneSources(
     fs,
-    cards,
     scenes,
-    summaries,
+    sceneContext,
     narrationResolver,
     paths,
     sceneStem,
   );
   const factLines: string[] = await loadReviseFactLines(
     fs,
-    cards,
-    scenes,
-    summaries,
+    sceneContext,
+    storyLedger,
     paths,
     sources,
     sceneCacheRepository,
@@ -332,18 +331,14 @@ async function prepareReviseDraftContext(
 
 async function loadReviseSceneSources(
   fs: IFileSystem,
-  cards: WorkspaceCards,
   scenes: WorkspaceScenes,
-  summaries: ChapterSummaryLedger,
+  sceneContext: ISceneContextReader,
   narrationResolver: SceneNarrationResolver,
   paths: StoryboardProjectPaths,
   sceneStem: string,
 ): Promise<ReviseSceneSources> {
   const scene: SceneFile = await scenes.readByUri(scenePath(paths.workspaceRoot, sceneStem));
-  const context: SceneContext = await new SceneContextReader(fs, cards, scenes, summaries).build(
-    sceneContextPaths(paths),
-    scene,
-  );
+  const context: SceneContext = await sceneContext.build(sceneContextPaths(paths), scene);
   const project: StoryboardProject | undefined = await readProjectIfPresent(fs, paths.projectJson);
   const reviseNarration: ReviseNarration = await resolveReviseNarration(
     narrationResolver,
@@ -357,16 +352,15 @@ async function loadReviseSceneSources(
 
 async function loadReviseFactLines(
   fs: IFileSystem,
-  cards: WorkspaceCards,
-  scenes: WorkspaceScenes,
-  summaries: ChapterSummaryLedger,
+  sceneContext: ISceneContextReader,
+  storyLedger: IStoryLedger,
   paths: StoryboardProjectPaths,
   sources: ReviseSceneSources,
   sceneCacheRepository: ISceneCacheRepository | undefined,
 ): Promise<string[]> {
   const { scene, context } = sources;
   const { threadPaths, previousSceneOrder, narration } = sources.reviseNarration;
-  const narrative: NarrativeContext = await new SceneContextReader(fs, cards, scenes, summaries).buildNarrative(
+  const narrative: NarrativeContext = await sceneContext.buildNarrative(
     sceneContextPaths(threadPaths),
     context,
     {
@@ -377,7 +371,7 @@ async function loadReviseFactLines(
     },
   );
   const canonFactLines: string[] = formatBibleFactLines(context, narrative.bibleFacts);
-  const priorState: StoryState = await new StoryLedger({ scenes, cards }).read(
+  const priorState: StoryState = await storyLedger.read(
     threadPaths.workspaceRoot,
     threadPaths.threadId,
   );
@@ -426,7 +420,8 @@ export interface ReviseDraftUseCaseDependencies {
   readonly caches: WorkspaceCaches;
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
-  readonly summaries: ChapterSummaryLedger;
+  readonly sceneContext: ISceneContextReader;
+  readonly storyLedger: IStoryLedger;
   readonly aiGateway: AiGateway;
   readonly providerRegistry: AiProviderRegistry;
   readonly traceRecorder: GenerationTraceRecorder;
@@ -475,15 +470,24 @@ export class ReviseDraftUseCase {
     request: ReviseDraftRequest,
   ): Promise<ReviseDraftWorkflowOutcome> {
     const { paths, draftUri, sceneStem } = request;
-    const { fileSystem, caches, cards, scenes, summaries, aiGateway, traceRecorder, sceneCache } =
-      this.dependencies;
+    const {
+      fileSystem,
+      caches,
+      cards,
+      scenes,
+      sceneContext,
+      storyLedger,
+      aiGateway,
+      traceRecorder,
+      sceneCache,
+    } = this.dependencies;
 
     const aiService: StoryboardAiService = aiGateway.createService(request.workspaceUri);
     const reviseContext: ReviseDraftContext = await prepareReviseDraftContext(
       fileSystem,
-      cards,
       scenes,
-      summaries,
+      sceneContext,
+      storyLedger,
       new SceneNarrationResolver(fileSystem, cards, scenes, caches),
       paths,
       draftUri,

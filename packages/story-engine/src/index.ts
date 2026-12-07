@@ -153,6 +153,7 @@ export * from '#engine/persistence/repositories/studioFollowUpRepository';
 export * from '#engine/persistence/repositories/studioSessionRepository';
 export * from '#engine/persistence/revisionPlanRecorder';
 export * from '#engine/persistence/sceneContextReader';
+export * from '#engine/persistence/sceneInputHasher';
 export * from '#engine/persistence/usageLedgerRecorder';
 export * from '#engine/persistence/generationTraceRecorder';
 export * from '#engine/persistence/workspaceRunLock';

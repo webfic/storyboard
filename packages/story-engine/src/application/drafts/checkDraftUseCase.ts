@@ -1,9 +1,6 @@
-import { SceneContextReader } from '#engine/persistence/sceneContextReader';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { ISceneContextReader } from '#engine/application/drafts/draftRepositories';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import type { ContinuityIssue, GrammarIssue } from '@storyboard/story-ai';
 import {
@@ -55,10 +52,8 @@ export type CheckDraftResult =
 
 export interface CheckDraftUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly fileSystem: IFileSystem;
-  readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
-  readonly summaries: ChapterSummaryLedger;
+  readonly sceneContext: ISceneContextReader;
   readonly aiGateway: AiGateway;
 }
 
@@ -130,18 +125,12 @@ export class CheckDraftUseCase implements IUseCase<CheckDraftRequest, CheckDraft
     workspaceRoot: StoryUri,
     sceneStem: string,
   ): Promise<readonly string[]> {
-    const { fileSystem, cards, scenes, summaries } = this.dependencies;
+    const { scenes, sceneContext } = this.dependencies;
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(workspaceRoot);
     const scene: SceneFile = await scenes.readByUri(scenePath(workspaceRoot, sceneStem));
     const contextPaths: SceneContextWorkspacePaths = sceneContextPaths(paths);
-    const context: SceneContext = await new SceneContextReader(fileSystem, cards, scenes, summaries).build(
-      contextPaths,
-      scene,
-    );
-    const narrative: NarrativeContext = await new SceneContextReader(fileSystem, cards, scenes, summaries).buildNarrative(
-      contextPaths,
-      context,
-    );
+    const context: SceneContext = await sceneContext.build(contextPaths, scene);
+    const narrative: NarrativeContext = await sceneContext.buildNarrative(contextPaths, context);
 
     return [
       ...formatBibleFactLines(context, narrative.bibleFacts),

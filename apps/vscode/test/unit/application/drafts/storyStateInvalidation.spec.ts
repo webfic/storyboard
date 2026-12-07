@@ -10,7 +10,12 @@ import {
   type SceneFile,
   type StoryState
 } from "@storyboard/story-model"
-import { StoryLedger, type FileSystemDirectoryEntry, type IFileSystem } from "@storyboard/story-engine"
+import {
+  SceneInputHasher,
+  StoryLedger,
+  type FileSystemDirectoryEntry,
+  type IFileSystem
+} from "@storyboard/story-engine"
 import {
   StoryMemoryAuditor,
 } from "../../../../../../packages/story-engine/src/application/drafts/storyMemoryAuditor"
@@ -133,10 +138,13 @@ async function ledgerText(threadId: string = "main"): Promise<string> {
 }
 
 function auditRequest(beforeSceneOrder?: number, threadId?: string): never {
+  const cards = workspaceCards()
+  const scenes = workspaceScenes()
+
   return {
-    fileSystem,
-    cards: workspaceCards(),
-    scenes: workspaceScenes(),
+    scenes,
+    storyLedger: new StoryLedger({ scenes, cards }),
+    sceneInputHasher: new SceneInputHasher({ fileSystem, cards, scenes, summaries: undefined as never }),
     paths: threadId === undefined ? paths : resolveThreadPaths(paths, threadId),
     format: "novel",
     sceneBreakJoiner: undefined,
@@ -297,8 +305,10 @@ describe("ledger updates after generation", () => {
   function recorderDependencies(): never {
     return {
       logger,
-      cards: stubCards(),
-      scenes: stubScenes([sceneAt(1), sceneAt(2), sceneAt(3)], undefined, recorderStates),
+      storyLedger: new StoryLedger({
+        scenes: stubScenes([sceneAt(1), sceneAt(2), sceneAt(3)], undefined, recorderStates),
+        cards: stubCards()
+      }),
       aiGateway: { getTaskProvider: () => "provider:storyStateUpdate" }
     } as never
   }

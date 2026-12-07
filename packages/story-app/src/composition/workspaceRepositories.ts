@@ -17,10 +17,13 @@ import {
   ProjectRepository,
   SceneBatchRepository,
   SceneCacheRepository,
+  SceneContextReader,
+  SceneInputHasher,
   SceneRepository,
   SceneSeedRepository,
   SceneSidebarRepository,
   StoryFeatureRepository,
+  StoryLedger,
   type ChapterSummaryLedger,
   type ICardCollectRepository,
   type ICardRecommendationRepository,
@@ -43,10 +46,13 @@ import {
   type IProjectRepository,
   type ISceneBatchRepository,
   type ISceneCacheRepository,
+  type ISceneContextReader,
+  type ISceneInputHasher,
   type ISceneRepository,
   type ISceneSeedRepository,
   type ISceneSidebarRepository,
   type IStoryFeatureRepository,
+  type IStoryLedger,
   type IWorkspaceLocator,
   type NoteHttpFetch,
   type WorkspaceCaches,
@@ -62,6 +68,9 @@ export interface WorkspaceRepositories {
   readonly sceneSeeds: ISceneSeedRepository;
   readonly sceneCache: ISceneCacheRepository;
   readonly sceneSidebar: ISceneSidebarRepository;
+  readonly sceneContext: ISceneContextReader;
+  readonly storyLedger: IStoryLedger;
+  readonly sceneInputHasher: ISceneInputHasher;
   readonly project: IProjectRepository;
   readonly outline: IOutlineRepository;
   readonly novelOutline: INovelOutlineRepository;
@@ -138,6 +147,9 @@ export function buildWorkspaceRepositories(
       sceneCache,
       configBridge,
     }),
+    sceneContext: new SceneContextReader(fileSystem, cards, scenes, summaries),
+    storyLedger: new StoryLedger({ scenes, cards }),
+    sceneInputHasher: new SceneInputHasher({ fileSystem, cards, scenes, summaries }),
     project: new ProjectRepository(fileSystem),
     outline,
     novelOutline: outline,

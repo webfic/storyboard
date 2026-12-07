@@ -1,9 +1,7 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { ISceneContextReader } from '#engine/application/drafts/draftRepositories';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import { SceneContextReader } from '#engine/persistence/sceneContextReader';
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
@@ -59,9 +57,8 @@ export type ApplyAugmentedDraftRequest = {
 export interface AugmentDraftUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly fileSystem: IFileSystem;
-  readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
-  readonly summaries: ChapterSummaryLedger;
+  readonly sceneContext: ISceneContextReader;
   readonly aiGateway: AiGateway;
   readonly draftHistoryArchiver: DraftHistoryArchiver;
 }
@@ -125,7 +122,7 @@ export class AugmentDraftUseCase {
     sceneUri: StoryUri,
     workspaceRoot: StoryUri,
   ): Promise<AugmentContextResult> {
-    const { fileSystem, cards, scenes, summaries } = this.dependencies;
+    const { fileSystem, scenes } = this.dependencies;
     let scene: SceneFile;
     try {
       scene = await scenes.readByUri(sceneUri);
@@ -146,17 +143,15 @@ export class AugmentDraftUseCase {
     const contextPaths: SceneContextWorkspacePaths = sceneContextPaths(paths);
     let sceneContext: SceneContext;
     try {
-      sceneContext = await new SceneContextReader(fileSystem, cards, scenes, summaries).build(contextPaths, scene);
+      sceneContext = await this.dependencies.sceneContext.build(contextPaths, scene);
     } catch {
       return { message: '씬 컨텍스트를 구성하지 못했습니다.', ok: false };
     }
 
-    const narrativeContext: NarrativeContext = await new SceneContextReader(
-      fileSystem,
-      cards,
-      scenes,
-      summaries,
-    ).buildNarrative(contextPaths, sceneContext);
+    const narrativeContext: NarrativeContext = await this.dependencies.sceneContext.buildNarrative(
+      contextPaths,
+      sceneContext,
+    );
 
     return {
       bibleFacts: narrativeContext.bibleFacts,

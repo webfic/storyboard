@@ -21,7 +21,10 @@ import {
   type INarratorCardRepository,
   type INovelRunStateRepository,
   type INovelOutlineRepository,
+  type ISceneContextReader,
+  type ISceneInputHasher,
   type ISceneSidebarRepository,
+  type IStoryLedger,
 } from '@storyboard/story-engine';
 import { type WorkspaceRunLockOwner } from '@storyboard/story-model';
 import {
@@ -104,6 +107,9 @@ interface EngineGraph
   readonly novelRunStateRepository: INovelRunStateRepository;
   readonly novelOutline: INovelOutlineRepository;
   readonly sceneSidebarRepository: ISceneSidebarRepository;
+  readonly sceneContext: ISceneContextReader;
+  readonly storyLedger: IStoryLedger;
+  readonly sceneInputHasher: ISceneInputHasher;
 }
 
 export class StoryboardApplication {
@@ -152,6 +158,8 @@ export class StoryboardApplication {
       scenes: services.scenes,
       summaries: services.summaries,
       caches: services.caches,
+      storyLedger: services.storyLedger,
+      sceneInputHasher: services.sceneInputHasher,
       configBridge: services.configBridge,
       resourceRoots: this.resourceRoots,
       runGate: this.runGate,
@@ -231,6 +239,9 @@ function buildServices(
     novelRunStateRepository: repositories.novelRunState,
     novelOutline: repositories.novelOutline,
     sceneSidebarRepository: repositories.sceneSidebar,
+    sceneContext: repositories.sceneContext,
+    storyLedger: repositories.storyLedger,
+    sceneInputHasher: repositories.sceneInputHasher,
     ...manuscript,
     ...drafts,
     ...buildNovelServices(foundation, { manuscript, drafts }),

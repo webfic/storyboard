@@ -1,10 +1,8 @@
-import { SceneContextReader } from '#engine/persistence/sceneContextReader';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type {
+  ISceneContextReader,
+  ISceneRepository,
+} from '#engine/application/drafts/draftRepositories';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import type { ConfigBridge } from '@storyboard/story-ai';
 import type {
@@ -41,13 +39,10 @@ export type GenerateSceneBeatsResult =
 
 export interface GenerateSceneBeatsUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly fileSystem: IFileSystem;
   readonly configBridge: ConfigBridge;
-  readonly cards: WorkspaceCards;
-  readonly scenes: WorkspaceScenes;
-  readonly summaries: ChapterSummaryLedger;
   readonly aiGateway: AiGateway;
   readonly sceneRepository: ISceneRepository;
+  readonly sceneContext: ISceneContextReader;
 }
 
 export class GenerateSceneBeatsUseCase {
@@ -58,7 +53,7 @@ export class GenerateSceneBeatsUseCase {
   }
 
   public async execute(request: GenerateSceneBeatsRequest): Promise<GenerateSceneBeatsResult> {
-    const { logger, fileSystem, cards, scenes, summaries, sceneRepository } = this.dependencies;
+    const { logger, sceneRepository, sceneContext } = this.dependencies;
     let scene: SceneFile;
     try {
       scene = await sceneRepository.read(request.sceneUri);
@@ -78,10 +73,7 @@ export class GenerateSceneBeatsUseCase {
     }
 
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(request.workspaceRoot);
-    const context: SceneContext = await new SceneContextReader(fileSystem, cards, scenes, summaries).build(
-      sceneContextPaths(paths),
-      scene,
-    );
+    const context: SceneContext = await sceneContext.build(sceneContextPaths(paths), scene);
 
     let beats: SceneBeat[];
     try {

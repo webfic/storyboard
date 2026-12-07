@@ -8,7 +8,9 @@ import {
   type CreateWorkspaceRequest,
   type CreateWorkspaceResult,
   type IFileSystem,
+  type ISceneInputHasher,
   type IStoryboardLogger,
+  type IStoryLedger,
   type StoryMemoryAudit,
   type WorkspaceCards,
   type WorkspaceScenes,
@@ -40,6 +42,8 @@ export interface WorkspaceManagerDependencies {
   readonly scenes: WorkspaceScenes;
   readonly summaries: ChapterSummaryLedger;
   readonly caches: WorkspaceCaches;
+  readonly storyLedger: IStoryLedger;
+  readonly sceneInputHasher: ISceneInputHasher;
 }
 
 export interface WorkspaceRepairResult {
@@ -158,10 +162,9 @@ export class WorkspaceManager {
     project: StoryboardProject,
   ): StoryMemoryAuditor {
     return new StoryMemoryAuditor({
-      fileSystem: this.deps.fileSystem,
-      cards: this.deps.cards,
       scenes: this.deps.scenes,
-      summaries: this.deps.summaries,
+      storyLedger: this.deps.storyLedger,
+      sceneInputHasher: this.deps.sceneInputHasher,
       paths,
       format: project.format,
       sceneBreakJoiner: resolveSceneBreakJoiner(this.deps.configBridge.getDraftSceneBreakSeparator()),

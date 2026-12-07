@@ -18,11 +18,9 @@ function createUseCase(result: string): {
     condenseDraft,
     useCase: new CondenseDraftUseCase({
       logger: logger as never,
-      fileSystem: {} as never,
       configBridge: { getMaxCompressionPercent: () => 50 } as never,
-      cards: {} as never,
       scenes: {} as never,
-      summaries: {} as never,
+      sceneContext: {} as never,
       aiGateway: aiGateway as never,
     }),
   };

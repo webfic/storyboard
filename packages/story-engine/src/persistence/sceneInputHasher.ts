@@ -7,7 +7,6 @@ import {
 } from '@storyboard/story-model';
 import type {
   BibleFact,
-  ProjectFormat,
   SceneContext,
   SceneContextWorkspacePaths,
   SceneFile,
@@ -15,6 +14,10 @@ import type {
   StoryUri,
 } from '@storyboard/story-model';
 import type { IFileSystem } from '#engine/ports/fileSystem';
+import type {
+  ISceneInputHasher,
+  SceneInputHashSettings,
+} from '#engine/application/drafts/draftRepositories';
 import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
@@ -24,11 +27,6 @@ export interface SceneInputHasherDependencies {
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
   readonly summaries: ChapterSummaryLedger;
-}
-
-export interface SceneInputHashSettings {
-  readonly format: ProjectFormat;
-  readonly sceneBreakJoiner: string | undefined;
 }
 
 export function memoizeFileReads(fileSystem: IFileSystem): IFileSystem {
@@ -59,7 +57,7 @@ export function memoizeFileReads(fileSystem: IFileSystem): IFileSystem {
   };
 }
 
-export class SceneInputHasher {
+export class SceneInputHasher implements ISceneInputHasher {
   public constructor(private readonly dependencies: SceneInputHasherDependencies) {}
 
   public async computeCurrent(

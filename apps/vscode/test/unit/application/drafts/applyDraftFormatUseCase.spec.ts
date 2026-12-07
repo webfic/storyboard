@@ -8,16 +8,6 @@ const parseDraftMock = vi.fn();
 const createDraftMock = vi.fn();
 const writeDraftFileMock = vi.fn();
 
-vi.mock(
-  '../../../../../../packages/story-engine/src/persistence/repositories/projectRepository',
-  () => ({
-    ProjectRepository: class {
-      public read(...args: unknown[]): unknown {
-        return readProjectJsonMock(...args);
-      }
-    },
-  }),
-);
 vi.mock('@storyboard/story-model', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@storyboard/story-model')>()),
   readDraftFile: (...args: unknown[]): unknown => readDraftFileMock(...args),
@@ -48,6 +38,7 @@ function createUseCase(): {
       fileSystem: stubFileSystem,
       generator: 'storyboard@0.0.0-test',
       aiGateway: gateway as never,
+      project: { read: readProjectJsonMock, write: vi.fn() },
     }),
   };
 }

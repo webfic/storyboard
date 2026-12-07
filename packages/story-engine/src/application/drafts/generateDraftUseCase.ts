@@ -1,13 +1,16 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
 import type {
+  IDraftInputRecord,
   IDraftRepository,
   IProjectRepository,
   ISceneCacheRepository,
   ISceneContextReader,
   ISceneInputHasher,
+  ISceneMemoryStores,
   ISceneRepository,
   IStoryLedger,
+  SceneMemory,
 } from '#engine/application/drafts/draftRepositories';
 import { FinalBeatCoverageTracer } from '#engine/application/drafts/finalBeatCoverageTracer';
 import type { ChapterSummaryRefresher } from '#engine/application/manuscript/chapterSummaryRefresher';
@@ -16,10 +19,8 @@ import type {
   IChapterSummaryLedger,
 } from '#engine/application/manuscript/manuscriptRepositories';
 import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
-import { DraftInputRecord } from '#engine/persistence/draftInputRecord';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import type { IWorkspaceLocator } from '#engine/ports/workspaceLocator';
@@ -47,13 +48,6 @@ import {
   parseSceneFileName,
   extractErrorMessage,
 } from '@storyboard/story-model';
-import { BackgroundFactConflictStore } from '#engine/persistence/backgroundFactConflictStore';
-import {
-  BackgroundMemoryStore,
-  PersonaMemoryStore,
-  SceneDialogueStore,
-} from '#engine/persistence/cardMemoryStores';
-import { DraftRepository } from '#engine/persistence/repositories/draftRepository';
 import {
   promptResourceFingerprint,
   promptTuning,
@@ -141,7 +135,6 @@ export interface GenerateDraftUseCaseDependencies {
   readonly configBridge: ConfigBridge;
   readonly generator: string;
   readonly caches: WorkspaceCaches;
-  readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
   readonly aiGateway: AiGateway;
   readonly traceRecorder: GenerationTraceRecorder;
@@ -155,6 +148,8 @@ export interface GenerateDraftUseCaseDependencies {
   readonly sceneNarration: SceneNarrationResolver;
   readonly chapterOutlines: IChapterOutlineStore;
   readonly chapterSummaryLedger: IChapterSummaryLedger;
+  readonly draftInputRecord: IDraftInputRecord;
+  readonly sceneMemory: ISceneMemoryStores;
   readonly draftHistoryArchiver: DraftHistoryArchiver;
   readonly chapterSummaryRefresher: ChapterSummaryRefresher;
 }
@@ -196,16 +191,12 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
   }
 
   private async isCacheHit(inputs: SceneGenerationInputs): Promise<boolean> {
-    const { fileSystem, scenes, sceneCache } = this.dependencies;
+    const { fileSystem, draftInputRecord } = this.dependencies;
     if (!(await fileSystem.exists(inputs.draftUri))) {
       return false;
     }
 
-    const recordedHash: string | undefined = await new DraftInputRecord({
-      fileSystem,
-      scenes,
-      sceneCache,
-    }).readRecordedHash({
+    const recordedHash: string | undefined = await draftInputRecord.readRecordedHash({
       workspaceRoot: inputs.threadPaths.workspaceRoot,
       stem: inputs.scene.stem,
       cacheUri: inputs.cacheUri,
@@ -405,9 +396,9 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     pipelineResult: RunSceneGenerationPipelineResult,
   ): Promise<void> {
     if (pipelineResult.dialogueRecord) {
-      await new SceneDialogueStore(this.dependencies, threadPaths).save(
-        pipelineResult.dialogueRecord,
-      );
+      await this.dependencies.sceneMemory
+        .open(threadPaths, pipelineResult.dialogueRecord.sceneStem)
+        .dialogueStore.save(pipelineResult.dialogueRecord);
     }
   }
 
@@ -514,7 +505,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     const backgroundId: string | undefined = inputs.context.background?.id;
 
     return backgroundId
-      ? await new DraftRepository(this.dependencies.fileSystem).findRecentBackgroundExcerpt(
+      ? await this.dependencies.drafts.findRecentBackgroundExcerpt(
           inputs.paths,
           inputs.scene,
           (await this.dependencies.scenes.loadRoster(inputs.paths.workspaceRoot)).scenes,
@@ -530,7 +521,8 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
   ): SceneGenerationPipeline {
     const { paths, threadPaths, scene, project, context, previousContext } = inputs;
     const { aiService, providers, styleDirective, backgroundRecentExcerpt, checkpoint } = setup;
-    const { configBridge, caches } = this.dependencies;
+    const { configBridge, sceneMemory } = this.dependencies;
+    const memory: SceneMemory = sceneMemory.open(threadPaths, scene.stem);
 
     return new SceneGenerationPipeline({
       sceneStem: scene.stem,
@@ -555,10 +547,10 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
       useContextCondense: configBridge.isAiContextCondenseEnabled(),
       sectionOutputLimit: configBridge.getSectionOutputLimit(),
       tuning: configBridge.getSceneGenerationTuning(),
-      personaStore: new PersonaMemoryStore(this.dependencies, threadPaths, scene.stem),
-      backgroundStore: new BackgroundMemoryStore(this.dependencies, threadPaths, scene.stem),
-      backgroundFactConflictStore: new BackgroundFactConflictStore(caches, paths.workspaceRoot),
-      dialogueCorpus: new SceneDialogueStore(this.dependencies, threadPaths),
+      personaStore: memory.personaStore,
+      backgroundStore: memory.backgroundStore,
+      backgroundFactConflictStore: memory.backgroundFactConflictStore,
+      dialogueCorpus: memory.dialogueStore,
       backgroundRecentExcerpt,
       ...(checkpoint.resumeFrom === undefined ? {} : { resumeFrom: checkpoint.resumeFrom }),
       onCheckpoint: checkpoint.save,

@@ -1,5 +1,5 @@
-import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { IProjectRepository } from '#engine/application/drafts/draftRepositories';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
@@ -43,6 +43,7 @@ export interface ApplyDraftFormatUseCaseDependencies {
   readonly fileSystem: IFileSystem;
   readonly generator: string;
   readonly aiGateway: AiGateway;
+  readonly project: IProjectRepository;
 }
 
 export class ApplyDraftFormatUseCase implements IUseCase<
@@ -75,7 +76,7 @@ export class ApplyDraftFormatUseCase implements IUseCase<
     const { logger, fileSystem } = this.dependencies;
     let project: StoryboardProject;
     try {
-      project = await new ProjectRepository(fileSystem).read(paths.projectJson);
+      project = await this.dependencies.project.read(paths.projectJson);
     } catch (error) {
       logger.error('Failed to read project.json', error);
       return { ok: false, result: { kind: 'project_unreadable', ok: false } };

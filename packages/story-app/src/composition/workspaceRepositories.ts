@@ -5,6 +5,7 @@ import {
   CardSidebarRepository,
   CardWriterRepository,
   ChapterOutlineStore,
+  DraftInputRecord,
   DraftRepository,
   InterviewRepository,
   ManuscriptAssemblyRepository,
@@ -19,6 +20,7 @@ import {
   SceneCacheRepository,
   SceneContextReader,
   SceneInputHasher,
+  SceneMemoryStores,
   SceneRenumberer,
   SceneRepository,
   SceneSeedRepository,
@@ -33,6 +35,7 @@ import {
   type IChapterOutlineStore,
   type IChapterSummaryLedger,
   type IChapterSummaryRepository,
+  type IDraftInputRecord,
   type IDraftRepository,
   type IFileSystem,
   type IInterviewRepository,
@@ -51,6 +54,7 @@ import {
   type ISceneCacheRepository,
   type ISceneContextReader,
   type ISceneInputHasher,
+  type ISceneMemoryStores,
   type ISceneRenumberer,
   type ISceneRepository,
   type ISceneSeedRepository,
@@ -78,6 +82,8 @@ export interface WorkspaceRepositories {
   readonly sceneRenumberer: ISceneRenumberer;
   readonly chapterOutlines: IChapterOutlineStore;
   readonly chapterSummaryLedger: IChapterSummaryLedger;
+  readonly draftInputRecord: IDraftInputRecord;
+  readonly sceneMemory: ISceneMemoryStores;
   readonly project: IProjectRepository;
   readonly outline: IOutlineRepository;
   readonly novelOutline: INovelOutlineRepository;
@@ -160,6 +166,8 @@ export function buildWorkspaceRepositories(
     sceneRenumberer: new SceneRenumberer({ fileSystem, caches, scenes }),
     chapterOutlines: chapters,
     chapterSummaryLedger: summaries,
+    draftInputRecord: new DraftInputRecord({ fileSystem, scenes, sceneCache }),
+    sceneMemory: new SceneMemoryStores({ fileSystem, cards, scenes, caches }),
     project: new ProjectRepository(fileSystem),
     outline,
     novelOutline: outline,

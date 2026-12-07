@@ -26,16 +26,6 @@ const pipelineRunMock = vi.fn()
 vi.mock("@storyboard/story-model", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@storyboard/story-model")>())
 }))
-vi.mock("../../../../../../packages/story-engine/src/persistence/sceneContextReader", () => ({
-  SceneContextReader: class {
-    public build(...args: unknown[]): unknown {
-      return ((...args: unknown[]): unknown => buildSceneContextMock(...args))(...args)
-    }
-    public buildNarrative(...args: unknown[]): unknown {
-      return ((...args: unknown[]): unknown => buildNarrativeContextMock(...args))(...args)
-    }
-  }
-}))
 vi.mock("../../../../../../packages/story-model/src/domain/files/draftHistory", async (
   importOriginal
 ) => ({
@@ -67,6 +57,8 @@ import {
   type GenerateDraftResult,
   type GenerateDraftUseCaseDependencies,
   SceneGenerationPipelineCancelledError,
+  SceneInputHasher,
+  StoryLedger,
 } from "@storyboard/story-engine"
 
 const workspaceRoot = vscode.Uri.file("/ws")
@@ -213,6 +205,7 @@ interface DependencyOverrides {
 function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftUseCaseDependencies {
   const fileSystem = overrides.fileSystem ?? { ...stubFileSystem, exists: uriExistsMock }
   const scenes = stubScenes([fakeScene], undefined, overrides.sceneStates)
+  const cards = stubCards()
 
   return {
     logger: overrides.logger ?? createLogger(),
@@ -224,8 +217,11 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
     configBridge: overrides.configBridge ?? createConfigBridge(),
     generator: "storyboard@0.0.0-test",
     caches: overrides.caches ?? createMemoryCaches(),
-    cards: stubCards(),
+    cards,
     scenes,
+    sceneContext: { build: buildSceneContextMock, buildNarrative: buildNarrativeContextMock },
+    storyLedger: new StoryLedger({ scenes, cards }),
+    sceneInputHasher: new SceneInputHasher({ fileSystem, cards, scenes, summaries: undefined as never }),
     aiGateway: {
       createService: () => aiServiceStub,
       getTaskProvider: (task: string) => `provider:${task}`,

@@ -5,9 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   CondenseDraftUseCase,
+  SceneContextReader,
   WorkspaceInitializer,
   type CondenseDraftUseCaseDependencies,
   type WorkspaceCaches,
+  type WorkspaceCards,
+  type WorkspaceScenes,
 } from '@storyboard/story-engine';
 import { NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-node';
@@ -34,10 +37,11 @@ const body: string = '하나는 방파제 끝에 서서 편지를 다시 펼쳤�
 );
 
 function createUseCase(): CondenseDraftUseCase {
+  const cards: WorkspaceCards = createWorkspaceCards(caches);
+  const scenes: WorkspaceScenes = createWorkspaceScenes(caches);
   const dependencies = {
-    fileSystem: new NodeFileSystem(),
-    cards: createWorkspaceCards(caches),
-    scenes: createWorkspaceScenes(caches),
+    scenes,
+    sceneContext: new SceneContextReader(new NodeFileSystem(), cards, scenes, undefined as never),
     logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), show: vi.fn() },
     configBridge: { getMaxCompressionPercent: () => 30 },
     aiGateway: {

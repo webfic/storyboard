@@ -4,7 +4,10 @@ import type {
   IDraftRepository,
   IProjectRepository,
   ISceneCacheRepository,
+  ISceneContextReader,
+  ISceneInputHasher,
   ISceneRepository,
+  IStoryLedger,
 } from '#engine/application/drafts/draftRepositories';
 import { FinalBeatCoverageTracer } from '#engine/application/drafts/finalBeatCoverageTracer';
 import type { ChapterSummaryRefresher } from '#engine/application/manuscript/chapterSummaryRefresher';
@@ -143,6 +146,9 @@ export interface GenerateDraftUseCaseDependencies {
   readonly sceneRepository: ISceneRepository;
   readonly sceneCache: ISceneCacheRepository;
   readonly project: IProjectRepository;
+  readonly sceneContext: ISceneContextReader;
+  readonly storyLedger: IStoryLedger;
+  readonly sceneInputHasher: ISceneInputHasher;
   readonly draftHistoryArchiver: DraftHistoryArchiver;
   readonly chapterSummaryRefresher: ChapterSummaryRefresher;
 }

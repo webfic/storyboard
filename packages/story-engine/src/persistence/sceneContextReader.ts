@@ -30,6 +30,7 @@ import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/wor
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import { CardFactReader } from '#engine/persistence/bundles/cardFactReader';
 import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
+import type { ISceneContextReader } from '#engine/application/drafts/draftRepositories';
 
 const summaryContextBudget: number = 8000;
 const previousDraftTailLength: number = 1000;
@@ -168,7 +169,7 @@ function selectSceneCharacterKnowledge(
   return knowledge.size > 0 ? knowledge : undefined;
 }
 
-export class SceneContextReader {
+export class SceneContextReader implements ISceneContextReader {
   public constructor(
     private readonly fileSystem: IFileSystem,
     private readonly cards: WorkspaceCards,

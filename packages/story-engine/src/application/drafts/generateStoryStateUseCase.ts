@@ -1,8 +1,10 @@
-import { StoryLedger } from '#engine/persistence/bundles/storyLedger';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type {
   IProjectRepository,
+  ISceneContextReader,
+  ISceneInputHasher,
   ISceneRepository,
+  IStoryLedger,
 } from '#engine/application/drafts/draftRepositories';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
@@ -72,6 +74,9 @@ export interface GenerateStoryStateUseCaseDependencies {
   readonly traceRecorder: GenerationTraceRecorder;
   readonly sceneRepository: ISceneRepository;
   readonly project: IProjectRepository;
+  readonly sceneContext: ISceneContextReader;
+  readonly storyLedger: IStoryLedger;
+  readonly sceneInputHasher: ISceneInputHasher;
 }
 
 export class GenerateStoryStateUseCase {
@@ -135,9 +140,9 @@ export class GenerateStoryStateUseCase {
     }
 
     const { inputs } = loaded;
-    const { fileSystem, cards, scenes } = this.dependencies;
+    const { fileSystem, storyLedger } = this.dependencies;
     if (request.force !== true) {
-      const state: StoryState = await new StoryLedger({ scenes, cards }).read(
+      const state: StoryState = await storyLedger.read(
         inputs.threadPaths.workspaceRoot,
         inputs.threadPaths.threadId,
       );

@@ -1,4 +1,3 @@
-import { stubFileSystem } from "../../../stubs/fileSystem"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import * as vscode from "vscode"
 
@@ -6,13 +5,6 @@ const buildSceneContextMock = vi.fn()
 
 vi.mock("@storyboard/story-model", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@storyboard/story-model")>())
-}))
-vi.mock("../../../../../../packages/story-engine/src/persistence/sceneContextReader", () => ({
-  SceneContextReader: class {
-    public build(...args: unknown[]): unknown {
-      return ((...args: unknown[]): unknown => buildSceneContextMock(...args))(...args)
-    }
-  }
 }))
 import { GenerateSceneBeatsUseCase } from "@storyboard/story-engine"
 import { planSceneBeatCount, SceneParseError } from "@storyboard/story-model"
@@ -57,20 +49,17 @@ function createUseCase(sceneFile: unknown): {
     writeBeats,
     useCase: new GenerateSceneBeatsUseCase({
       logger: { error: vi.fn(), warn: vi.fn() } as never,
-      fileSystem: stubFileSystem,
       configBridge: {
         isAutoBeatsEnabled: () => true,
         getCharsPerBeat: () => 1500,
         getMinBeats: () => 2
       } as never,
-      cards: {} as never,
-      scenes: {} as never,
-      summaries: {} as never,
       aiGateway: {
         createService: () => ({ proposeSceneBeats }),
         getTaskProvider: (task: string) => `provider:${task}`
       } as never,
-      sceneRepository: { read, writeBeats } as never
+      sceneRepository: { read, writeBeats } as never,
+      sceneContext: { build: buildSceneContextMock, buildNarrative: vi.fn() }
     })
   }
 }

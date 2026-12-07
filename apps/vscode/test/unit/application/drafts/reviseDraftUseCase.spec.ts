@@ -40,38 +40,36 @@ vi.mock("@storyboard/story-model", async (importOriginal) => ({
   writeDraftFile: (...args: unknown[]): unknown => writeDraftFileMock(...args),
   formatBibleFactLines: (): unknown[] => []
 }))
-vi.mock("../../../../../../packages/story-engine/src/persistence/sceneContextReader", () => ({
-  SceneContextReader: class {
-    public build(...args: unknown[]): unknown {
-      return (async (): Promise<unknown> => ({
-    scene: { body: "씬 의도" },
-    characters: [
-      {
-        type: "character",
-        id: "hero",
-        name: "주인공",
-        role: "main",
-        voice: ["짧은 존댓말"]
-      }
-    ]
-  }))(...args)
-    }
-    public buildNarrative(...args: unknown[]): unknown {
-      return (async (): Promise<unknown> => ({ bibleFacts: [] }))(...args)
-    }
-  }
-}))
 import {
   AiGateway,
   describeReviseOutcome,
   DraftHistoryArchiver,
   ReviseDraftUseCase,
   RevisionPlanRecorder,
+  StoryLedger,
   type IFileSystem,
+  type ISceneContextReader,
   type ReviseDraftRequest,
   type ReviseDraftUseCaseDependencies,
   type ReviseDraftWorkflowResult
 } from "@storyboard/story-engine"
+
+const sceneContextWithOneHero: ISceneContextReader = {
+  build: async () =>
+    ({
+      scene: { body: "씬 의도" },
+      characters: [
+        {
+          type: "character",
+          id: "hero",
+          name: "주인공",
+          role: "main",
+          voice: ["짧은 존댓말"]
+        }
+      ]
+    }) as never,
+  buildNarrative: async () => ({ bibleFacts: [] }) as never
+}
 
 interface ReviseDraftServices {
   readonly dependencies: ReviseDraftUseCaseDependencies
@@ -103,6 +101,7 @@ function reviseDependencies(
   sceneCache?: unknown
 ): ReviseDraftUseCaseDependencies {
   const scenes = stubScenes([sceneUnderRevision])
+  const cards = stubCards()
   const traceRecorder = createSwitchedOffTraceRecorder()
   const providerRegistry = {
     getTaskProvider: () => "mock",
@@ -115,9 +114,10 @@ function reviseDependencies(
     configBridge: { getSceneGenerationTuning: () => ({}) } as never,
     generator: "storyboard@0.0.0-test",
     caches: {} as never,
-    cards: stubCards(),
+    cards,
     scenes,
-    summaries: {} as never,
+    sceneContext: sceneContextWithOneHero,
+    storyLedger: new StoryLedger({ scenes, cards }),
     aiGateway: new AiGateway(providerRegistry, { record: async (): Promise<void> => undefined }, {} as never, traceRecorder),
     providerRegistry,
     traceRecorder,

@@ -22,11 +22,8 @@ import type {
   WorkspaceScenes,
 } from '#engine/persistence/bundles/workspaceScenes';
 import { DraftInputRecord } from '#engine/persistence/draftInputRecord';
-import {
-  memoizeFileReads,
-  SceneInputHasher,
-  type SceneInputHashSettings,
-} from '#engine/persistence/sceneInputHasher';
+import type { SceneInputHashSettings } from '#engine/application/drafts/draftRepositories';
+import { memoizeFileReads, SceneInputHasher } from '#engine/persistence/sceneInputHasher';
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
 import { sceneCacheFilePath } from '#engine/persistence/sceneCacheWorkspace';
 import { resolveSceneBreakJoiner } from '#engine/pipeline/sceneGenerationPolicies';

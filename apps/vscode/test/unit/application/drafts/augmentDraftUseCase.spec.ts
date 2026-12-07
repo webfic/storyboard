@@ -12,16 +12,6 @@ vi.mock('@storyboard/story-model', async (importOriginal) => ({
   SceneParseError: class SceneParseError extends Error {},
   formatBibleFactLines: (): string[] => []
 }))
-vi.mock('../../../../../../packages/story-engine/src/persistence/sceneContextReader', () => ({
-  SceneContextReader: class {
-    public build(...args: unknown[]): unknown {
-      return ((...args: unknown[]): unknown => buildSceneContextMock(...args))(...args)
-    }
-    public buildNarrative(...args: unknown[]): unknown {
-      return ((...args: unknown[]): unknown => buildNarrativeContextMock(...args))(...args)
-    }
-  }
-}));
 vi.mock(
   '../../../../../../packages/story-engine/src/persistence/repositories/projectRepository',
   () => ({
@@ -49,9 +39,8 @@ function createUseCase(): {
     useCase: new AugmentDraftUseCase({
       logger: { error: vi.fn(), warn: vi.fn() } as never,
       fileSystem: stubFileSystem,
-      cards: {} as never,
       scenes: { readByUri: (...args: unknown[]): unknown => readSceneFileMock(...args) } as never,
-      summaries: {} as never,
+      sceneContext: { build: buildSceneContextMock, buildNarrative: buildNarrativeContextMock },
       aiGateway: gateway as never,
       draftHistoryArchiver: {} as never,
     }),

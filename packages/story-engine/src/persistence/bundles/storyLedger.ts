@@ -9,6 +9,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
+import type { IStoryLedger } from '#engine/application/drafts/draftRepositories';
 import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type {
   SceneRoster,
@@ -25,7 +26,7 @@ function threadOf(entry: SceneRosterEntry): string {
   return entry.entry?.thread ?? mainThreadId;
 }
 
-export class StoryLedger {
+export class StoryLedger implements IStoryLedger {
   public constructor(private readonly dependencies: StoryLedgerDependencies) {}
 
   public async read(workspaceRoot: StoryUri, threadId: string): Promise<StoryState> {

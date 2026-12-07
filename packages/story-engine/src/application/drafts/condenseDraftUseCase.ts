@@ -1,8 +1,6 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { ISceneContextReader } from '#engine/application/drafts/draftRepositories';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import {
   formatBibleFactLines,
@@ -17,7 +15,6 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 import { formatAugmentCards, type ConfigBridge } from '@storyboard/story-ai';
-import { SceneContextReader } from '#engine/persistence/sceneContextReader';
 import { runUseCase, type IUseCase } from '#engine/application/useCase';
 import {
   resolveMinimumDraftLength,
@@ -62,11 +59,9 @@ const condenseWithoutContextWhenTheSceneCannotBeRead: CondenseSceneContext = {};
 
 export interface CondenseDraftUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly fileSystem: IFileSystem;
   readonly configBridge: ConfigBridge;
-  readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
-  readonly summaries: ChapterSummaryLedger;
+  readonly sceneContext: ISceneContextReader;
   readonly aiGateway: AiGateway;
 }
 
@@ -142,21 +137,15 @@ export class CondenseDraftUseCase implements IUseCase<CondenseDraftRequest, Cond
     workspaceRoot: StoryUri,
     sceneStem: string,
   ): Promise<CondenseSceneContext> {
-    const { fileSystem, cards, scenes, summaries } = this.dependencies;
+    const { scenes, sceneContext } = this.dependencies;
 
     try {
       const scene: SceneFile = await scenes.readByUri(scenePath(workspaceRoot, sceneStem));
       const contextPaths: SceneContextWorkspacePaths = sceneContextPaths(
         getStoryboardProjectPaths(workspaceRoot),
       );
-      const context: SceneContext = await new SceneContextReader(fileSystem, cards, scenes, summaries).build(
-        contextPaths,
-        scene,
-      );
-      const narrative: NarrativeContext = await new SceneContextReader(fileSystem, cards, scenes, summaries).buildNarrative(
-        contextPaths,
-        context,
-      );
+      const context: SceneContext = await sceneContext.build(contextPaths, scene);
+      const narrative: NarrativeContext = await sceneContext.buildNarrative(contextPaths, context);
 
       return {
         intent: scene.body,

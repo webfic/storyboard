@@ -1,4 +1,3 @@
-import { SceneContextReader } from '#engine/persistence/sceneContextReader';
 import {
   deriveSceneGrounding,
   hasStoryboardProjectAt,
@@ -26,7 +25,10 @@ import type {
 } from '@storyboard/story-model';
 import type {
   IProjectRepository,
+  ISceneContextReader,
+  ISceneInputHasher,
   ISceneRepository,
+  IStoryLedger,
 } from '#engine/application/drafts/draftRepositories';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
@@ -98,6 +100,9 @@ export interface SceneGenerationInputsLoaderDependencies {
   readonly traceRecorder: GenerationTraceRecorder;
   readonly sceneRepository: ISceneRepository;
   readonly project: IProjectRepository;
+  readonly sceneContext: ISceneContextReader;
+  readonly storyLedger: IStoryLedger;
+  readonly sceneInputHasher: ISceneInputHasher;
 }
 
 type SceneGenerationTargetResult =
@@ -362,16 +367,10 @@ export class SceneGenerationInputsLoader {
     rawScene: Awaited<ReturnType<ISceneRepository['read']>>,
     request: WorkflowFailureRequest,
   ): Promise<BaseSceneContextResult> {
-    const { fileSystem, cards, scenes, summaries } = this.dependencies;
     const ctxPaths: SceneContextWorkspacePaths = sceneContextPaths(paths);
 
     try {
-      const context: SceneContext = await new SceneContextReader(
-        fileSystem,
-        cards,
-        scenes,
-        summaries,
-      ).build(ctxPaths, rawScene);
+      const context: SceneContext = await this.dependencies.sceneContext.build(ctxPaths, rawScene);
       return { ok: true, context };
     } catch (error) {
       return {
@@ -457,12 +456,12 @@ export class SceneGenerationInputsLoader {
     sceneBreakJoiner: string | undefined,
     beforeSceneOrder: number,
   ): Promise<readonly (string | undefined)[]> {
-    const { fileSystem, cards, scenes, summaries, caches } = this.dependencies;
+    const { fileSystem, scenes, summaries, caches, storyLedger, sceneInputHasher } =
+      this.dependencies;
     const memoryAuditor: StoryMemoryAuditor = new StoryMemoryAuditor({
-      fileSystem,
-      cards,
       scenes,
-      summaries,
+      storyLedger,
+      sceneInputHasher,
       paths: threadPaths,
       format: project.format,
       sceneBreakJoiner,
@@ -489,9 +488,7 @@ export class SceneGenerationInputsLoader {
     narration: NarrationDirective | undefined,
     context: SceneContext,
   ): Promise<NarrativeContext> {
-    const { fileSystem, cards, scenes, summaries } = this.dependencies;
-
-    return await new SceneContextReader(fileSystem, cards, scenes, summaries).buildNarrative(
+    return await this.dependencies.sceneContext.buildNarrative(
       sceneContextPaths(thread.threadPaths),
       context,
       {

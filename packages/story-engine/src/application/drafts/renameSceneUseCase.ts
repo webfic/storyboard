@@ -1,9 +1,8 @@
-import { SceneRenumberer } from '#engine/persistence/bundles/sceneRenumberer';
+import type { ISceneRenumberer } from '#engine/application/drafts/draftRepositories';
 import type {
   SceneRosterEntry,
   WorkspaceScenes,
 } from '#engine/persistence/bundles/workspaceScenes';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
@@ -75,8 +74,8 @@ function resolveRenameTarget(
 export interface RenameSceneUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly fileSystem: IFileSystem;
-  readonly caches: WorkspaceCaches;
   readonly scenes: WorkspaceScenes;
+  readonly sceneRenumberer: ISceneRenumberer;
   readonly revisionPlanRecorder: RevisionPlanRecorder;
 }
 
@@ -91,7 +90,7 @@ export class RenameSceneUseCase implements IUseCase<RenameSceneRequest, RenameSc
 
   private async rename(request: RenameSceneRequest): Promise<RenameSceneResult> {
     const root: StoryUri = request.workspaceRoot;
-    await new SceneRenumberer(this.dependencies).resume(root);
+    await this.dependencies.sceneRenumberer.resume(root);
 
     const found: SceneRosterEntry | undefined = await this.dependencies.scenes.find(
       root,
@@ -203,7 +202,7 @@ export class RenameSceneUseCase implements IUseCase<RenameSceneRequest, RenameSc
     }
 
     await this.dependencies.scenes.writeSlug(paths.workspaceRoot, rename.from.stem, rename.to.slug);
-    await new SceneRenumberer(this.dependencies).renumber(paths.workspaceRoot);
+    await this.dependencies.sceneRenumberer.renumber(paths.workspaceRoot);
   }
 
   private async planRewrites(

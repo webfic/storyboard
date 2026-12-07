@@ -19,7 +19,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
+import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
 import type { InterviewContext } from '#engine/application/interviews/interviewContextLoader';
 import {
   describeBeatSituation,
@@ -43,15 +43,11 @@ import { EarlyAddressTermRule } from '#engine/application/interviews/optionRules
 import { PresentPeopleRule } from '#engine/application/interviews/optionRules/presentPeopleRule';
 import type { IQuestionOptionRule } from '#engine/application/interviews/optionRules/questionOptionRule';
 import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 import {
   extractQuotedAddressTerms,
   findBeatCoinedAddresses,
   listAddressTermsCoinedAfter,
 } from '#engine/pipeline/addressTerms';
-import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 export interface RelationSpeechQuestionDraft {
@@ -102,11 +98,8 @@ function listInterviewPartners(context: InterviewContext): InterviewPartner[] {
 
 export interface InterviewQuestionWriterDependencies {
   readonly logger: IStoryboardLogger;
-  readonly fileSystem: IFileSystem;
-  readonly caches: WorkspaceCaches;
-  readonly cards: WorkspaceCards;
-  readonly scenes: WorkspaceScenes;
   readonly noteAbsorb: INoteAbsorbRepository;
+  readonly sceneNarration: SceneNarrationResolver;
 }
 
 export class InterviewQuestionWriter {
@@ -220,12 +213,7 @@ export class InterviewQuestionWriter {
     }
 
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(context.workspaceRoot);
-    const resolver: SceneNarrationResolver = new SceneNarrationResolver(
-      this.dependencies.fileSystem,
-      this.dependencies.cards,
-      this.dependencies.scenes,
-      this.dependencies.caches,
-    );
+    const resolver: SceneNarrationResolver = this.dependencies.sceneNarration;
     try {
       const narration: NarrationDirective | undefined = await resolver.resolveNarration(
         paths,

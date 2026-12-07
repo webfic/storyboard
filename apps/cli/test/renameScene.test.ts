@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import {
   RenameSceneUseCase,
   RevisionPlanRecorder,
+  SceneRenumberer,
   WorkspaceScenes,
   type IStoryboardLogger,
 } from '@storyboard/story-engine';
@@ -54,8 +55,8 @@ function rename(
   return new RenameSceneUseCase({
     logger: silentLogger,
     fileSystem,
-    caches,
     scenes,
+    sceneRenumberer: new SceneRenumberer({ fileSystem, caches, scenes }),
     revisionPlanRecorder: new RevisionPlanRecorder({ fileSystem, caches }),
   }).execute({
     workspaceRoot: NodeUri.file(workspace),

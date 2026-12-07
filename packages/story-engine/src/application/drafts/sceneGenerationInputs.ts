@@ -24,27 +24,29 @@ import type {
   DraftGenerationStepId,
 } from '@storyboard/story-model';
 import type {
+  IDraftRepository,
   IProjectRepository,
   ISceneContextReader,
   ISceneInputHasher,
   ISceneRepository,
   IStoryLedger,
 } from '#engine/application/drafts/draftRepositories';
+import type {
+  IChapterOutlineStore,
+  IChapterSummaryLedger,
+} from '#engine/application/manuscript/manuscriptRepositories';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 import type { GenerationTraceRecorder } from '#engine/persistence/generationTraceRecorder';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import type { IWorkspaceLocator } from '#engine/ports/workspaceLocator';
 import type { ConfigBridge } from '@storyboard/story-ai';
 
-import {
+import type {
+  ChapterNarrationDefaults,
   SceneNarrationResolver,
-  type ChapterNarrationDefaults,
-  type SceneThreadContext,
+  SceneThreadContext,
 } from '#engine/application/drafts/sceneNarrationResolver';
 import { sceneCacheFilePath } from '#engine/persistence/sceneCacheWorkspace';
 import { resolveSceneBreakJoiner } from '#engine/pipeline/sceneGenerationPolicies';
@@ -92,17 +94,18 @@ export interface SceneGenerationInputsLoaderDependencies {
   readonly fileSystem: IFileSystem;
   readonly workspaceLocator: IWorkspaceLocator;
   readonly configBridge: ConfigBridge;
-  readonly caches: WorkspaceCaches;
-  readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
-  readonly summaries: ChapterSummaryLedger;
   readonly aiGateway: AiGateway;
   readonly traceRecorder: GenerationTraceRecorder;
   readonly sceneRepository: ISceneRepository;
   readonly project: IProjectRepository;
+  readonly drafts: IDraftRepository;
   readonly sceneContext: ISceneContextReader;
   readonly storyLedger: IStoryLedger;
   readonly sceneInputHasher: ISceneInputHasher;
+  readonly sceneNarration: SceneNarrationResolver;
+  readonly chapterOutlines: IChapterOutlineStore;
+  readonly chapterSummaryLedger: IChapterSummaryLedger;
 }
 
 type SceneGenerationTargetResult =
@@ -419,8 +422,7 @@ export class SceneGenerationInputsLoader {
     scene: SceneFile,
     project: GenerationProject,
   ): Promise<SceneThreadSetup> {
-    const { fileSystem, cards, scenes, caches, configBridge } = this.dependencies;
-    const narrationResolver: SceneNarrationResolver = new SceneNarrationResolver(fileSystem, cards, scenes, caches);
+    const { sceneNarration: narrationResolver, configBridge } = this.dependencies;
     const chapterDefaults: ChapterNarrationDefaults = await narrationResolver.readChapterDefaults(
       paths,
       scene.order,
@@ -456,8 +458,16 @@ export class SceneGenerationInputsLoader {
     sceneBreakJoiner: string | undefined,
     beforeSceneOrder: number,
   ): Promise<readonly (string | undefined)[]> {
-    const { fileSystem, scenes, summaries, caches, storyLedger, sceneInputHasher } =
-      this.dependencies;
+    const {
+      fileSystem,
+      scenes,
+      storyLedger,
+      sceneInputHasher,
+      chapterOutlines,
+      chapterSummaryLedger,
+      project: projectRepository,
+      drafts,
+    } = this.dependencies;
     const memoryAuditor: StoryMemoryAuditor = new StoryMemoryAuditor({
       scenes,
       storyLedger,
@@ -472,9 +482,10 @@ export class SceneGenerationInputsLoader {
 
     const chapterAuditor: ChapterMemoryAuditor = new ChapterMemoryAuditor({
       fileSystem,
-      scenes,
-      summaries,
-      caches,
+      chapterOutlines,
+      chapterSummaryLedger,
+      project: projectRepository,
+      drafts,
       paths: threadPaths,
     });
     const chapterAudit: ChapterMemoryAudit = await chapterAuditor.audit();

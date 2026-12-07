@@ -11,9 +11,13 @@ import type {
 } from '#engine/application/drafts/draftRepositories';
 import { FinalBeatCoverageTracer } from '#engine/application/drafts/finalBeatCoverageTracer';
 import type { ChapterSummaryRefresher } from '#engine/application/manuscript/chapterSummaryRefresher';
+import type {
+  IChapterOutlineStore,
+  IChapterSummaryLedger,
+} from '#engine/application/manuscript/manuscriptRepositories';
+import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
 import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 import { DraftInputRecord } from '#engine/persistence/draftInputRecord';
 import type { IFileSystem } from '#engine/ports/fileSystem';
@@ -139,7 +143,6 @@ export interface GenerateDraftUseCaseDependencies {
   readonly caches: WorkspaceCaches;
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
-  readonly summaries: ChapterSummaryLedger;
   readonly aiGateway: AiGateway;
   readonly traceRecorder: GenerationTraceRecorder;
   readonly drafts: IDraftRepository;
@@ -149,6 +152,9 @@ export interface GenerateDraftUseCaseDependencies {
   readonly sceneContext: ISceneContextReader;
   readonly storyLedger: IStoryLedger;
   readonly sceneInputHasher: ISceneInputHasher;
+  readonly sceneNarration: SceneNarrationResolver;
+  readonly chapterOutlines: IChapterOutlineStore;
+  readonly chapterSummaryLedger: IChapterSummaryLedger;
   readonly draftHistoryArchiver: DraftHistoryArchiver;
   readonly chapterSummaryRefresher: ChapterSummaryRefresher;
 }

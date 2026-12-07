@@ -7,6 +7,7 @@ import {
   UsageMeter,
   SceneRunReporter,
   BeatLocator,
+  SceneNarrationResolver,
   WorkspaceCaches,
   WorkspaceCards,
   WorkspaceRunLocks,
@@ -21,6 +22,10 @@ import {
   type INarratorCardRepository,
   type INovelRunStateRepository,
   type INovelOutlineRepository,
+  type IChapterOutlineStore,
+  type IChapterSummaryLedger,
+  type IDraftRepository,
+  type IProjectRepository,
   type ISceneContextReader,
   type ISceneInputHasher,
   type ISceneSidebarRepository,
@@ -110,6 +115,11 @@ interface EngineGraph
   readonly sceneContext: ISceneContextReader;
   readonly storyLedger: IStoryLedger;
   readonly sceneInputHasher: ISceneInputHasher;
+  readonly sceneNarration: SceneNarrationResolver;
+  readonly chapterOutlines: IChapterOutlineStore;
+  readonly chapterSummaryLedger: IChapterSummaryLedger;
+  readonly projectRepository: IProjectRepository;
+  readonly draftRepository: IDraftRepository;
 }
 
 export class StoryboardApplication {
@@ -156,10 +166,13 @@ export class StoryboardApplication {
       fileSystem: services.fileSystem,
       cards: services.cards,
       scenes: services.scenes,
-      summaries: services.summaries,
       caches: services.caches,
       storyLedger: services.storyLedger,
       sceneInputHasher: services.sceneInputHasher,
+      chapterOutlines: services.chapterOutlines,
+      chapterSummaryLedger: services.chapterSummaryLedger,
+      projectRepository: services.projectRepository,
+      draftRepository: services.draftRepository,
       configBridge: services.configBridge,
       resourceRoots: this.resourceRoots,
       runGate: this.runGate,
@@ -242,6 +255,11 @@ function buildServices(
     sceneContext: repositories.sceneContext,
     storyLedger: repositories.storyLedger,
     sceneInputHasher: repositories.sceneInputHasher,
+    sceneNarration: foundation.sceneNarration,
+    chapterOutlines: repositories.chapterOutlines,
+    chapterSummaryLedger: repositories.chapterSummaryLedger,
+    projectRepository: repositories.project,
+    draftRepository: repositories.drafts,
     ...manuscript,
     ...drafts,
     ...buildNovelServices(foundation, { manuscript, drafts }),
@@ -308,6 +326,11 @@ function buildEngineFoundation(
     summaries,
     fetch: dependencies.fetch ?? globalThis.fetch,
   });
+  const sceneNarration: SceneNarrationResolver = new SceneNarrationResolver({
+    scenes,
+    chapterOutlines: repositories.chapterOutlines,
+    narratorCards: repositories.narratorCards,
+  });
 
   return {
     fileSystem,
@@ -324,6 +347,7 @@ function buildEngineFoundation(
     providerRegistry: aiProviderRegistry,
     traceRecorder,
     repositories,
+    sceneNarration,
     runLocks,
     usageLedger,
     usageMeter,

@@ -3,8 +3,12 @@ import * as vscode from 'vscode';
 
 import {
   ChapterMemoryAuditor,
+  ChapterOutlineStore,
   createDefaultProjectJson,
+  DraftRepository,
+  ProjectRepository,
   serializeProjectJson,
+  type ChapterSummaryAuditRequest,
 } from '@storyboard/story-engine';
 import {
   getStoryboardProjectPaths,
@@ -13,10 +17,8 @@ import {
   type ChapterSummary,
 } from '@storyboard/story-model';
 import type {
-  ChapterSummaryLedger,
   FileSystemDirectoryEntry,
   IFileSystem,
-  WorkspaceScenes,
   WorkspaceCaches,
 } from '@storyboard/story-engine';
 import { memorySummaries } from '../../../stubs/summaries';
@@ -109,17 +111,12 @@ describe('chapter summary audit over a workspace', () => {
   let summaries: ReturnType<typeof memorySummaries>;
   let caches: WorkspaceCaches;
 
-  const request = (): {
-    fileSystem: IFileSystem;
-    scenes: WorkspaceScenes;
-    summaries: ChapterSummaryLedger;
-    caches: WorkspaceCaches;
-    paths: typeof paths;
-  } => ({
+  const request = (): ChapterSummaryAuditRequest => ({
     fileSystem,
-    scenes: stubScenes(),
-    summaries,
-    caches,
+    chapterOutlines: new ChapterOutlineStore({ fileSystem, scenes: stubScenes(), caches }),
+    chapterSummaryLedger: summaries,
+    project: new ProjectRepository(fileSystem),
+    drafts: new DraftRepository(fileSystem),
     paths,
   });
 

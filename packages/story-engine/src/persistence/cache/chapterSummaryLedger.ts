@@ -9,6 +9,7 @@ import {
 } from '@storyboard/story-model';
 
 import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
 import type { ChapterOutlineStore } from '#engine/persistence/bundles/chapterOutlineStore';
 import {
   ChapterSummaryStore,
@@ -25,7 +26,7 @@ export interface ChapterSummaryLedgerDependencies {
 
 const unsealedHash: string = '';
 
-export class ChapterSummaryLedger {
+export class ChapterSummaryLedger implements IChapterSummaryLedger {
   public constructor(private readonly dependencies: ChapterSummaryLedgerDependencies) {}
 
   public async read(workspaceRoot: StoryUri, threadId: string): Promise<ChapterSummary[]> {

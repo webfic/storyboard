@@ -1,6 +1,11 @@
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import { ChapterOutlineStore } from '#engine/persistence/bundles/chapterOutlineStore';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type {
+  IDraftRepository,
+  IProjectRepository,
+} from '#engine/application/drafts/draftRepositories';
+import type {
+  IChapterOutlineStore,
+  IChapterSummaryLedger,
+} from '#engine/application/manuscript/manuscriptRepositories';
 import {
   assembleManuscript,
   auditChapterSummaries,
@@ -15,16 +20,14 @@ import type {
   StoryboardProject,
   StoryboardProjectPaths,
 } from '@storyboard/story-model';
-import { DraftRepository } from '#engine/persistence/repositories/draftRepository';
-import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
 import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 
 export interface ChapterSummaryAuditRequest {
   readonly fileSystem: IFileSystem;
-  readonly scenes: WorkspaceScenes;
-  readonly summaries: ChapterSummaryLedger;
-  readonly caches: WorkspaceCaches;
+  readonly chapterOutlines: IChapterOutlineStore;
+  readonly chapterSummaryLedger: IChapterSummaryLedger;
+  readonly project: IProjectRepository;
+  readonly drafts: IDraftRepository;
   readonly paths: StoryboardProjectPaths;
 }
 
@@ -59,7 +62,7 @@ export class ChapterMemoryAuditor {
     }
 
     try {
-      const summaries: ChapterSummary[] = await this.request.summaries.read(
+      const summaries: ChapterSummary[] = await this.request.chapterSummaryLedger.read(
         paths.workspaceRoot,
         paths.threadId,
       );
@@ -68,9 +71,7 @@ export class ChapterMemoryAuditor {
         return idleAudit;
       }
 
-      const project: StoryboardProject = await new ProjectRepository(fileSystem).read(
-        paths.projectJson,
-      );
+      const project: StoryboardProject = await this.request.project.read(paths.projectJson);
       const audit: ChapterSummaryAudit = auditChapterSummaries(
         summaries,
         await this.collectCurrentChapterHashes(project.name),
@@ -94,7 +95,7 @@ export class ChapterMemoryAuditor {
       return;
     }
 
-    await this.request.summaries.write(
+    await this.request.chapterSummaryLedger.write(
       this.request.paths.workspaceRoot,
       this.request.paths.threadId,
       audit.audit.summaries,
@@ -102,10 +103,10 @@ export class ChapterMemoryAuditor {
   }
 
   public async collectCurrentChapterHashes(projectName: string): Promise<Map<string, string>> {
-    const { fileSystem, paths, scenes, caches } = this.request;
+    const { paths, chapterOutlines, drafts } = this.request;
     const [plan, draftsByOrder] = await Promise.all([
-      new ChapterOutlineStore({ fileSystem, scenes, caches }).load(paths.workspaceRoot),
-      new DraftRepository(fileSystem).collectByOrder(paths, { warn: (): void => undefined }),
+      chapterOutlines.load(paths.workspaceRoot),
+      drafts.collectByOrder(paths, { warn: (): void => undefined }),
     ]);
     const manuscript: AssembledManuscript = assembleManuscript({
       draftsByOrder,

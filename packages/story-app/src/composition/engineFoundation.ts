@@ -5,6 +5,7 @@ import type {
   IFileSystem,
   IStoryboardLogger,
   IWorkspaceLocator,
+  SceneNarrationResolver,
   SceneRunReporter,
   UsageLedgerRecorder,
   UsageMeter,
@@ -31,6 +32,7 @@ export interface EngineFoundation {
   readonly providerRegistry: AiProviderRegistry;
   readonly traceRecorder: GenerationTraceRecorder;
   readonly repositories: WorkspaceRepositories;
+  readonly sceneNarration: SceneNarrationResolver;
   readonly runLocks: WorkspaceRunLocks;
   readonly usageLedger: UsageLedgerRecorder;
   readonly usageMeter: UsageMeter;

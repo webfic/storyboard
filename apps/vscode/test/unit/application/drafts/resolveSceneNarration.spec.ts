@@ -5,7 +5,12 @@ import { joinStoryPath } from '@storyboard/story-model';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { getStoryboardProjectPaths, NodeUri, parseScene } from '@storyboard/story-model';
-import { SceneNarrationResolver, type IFileSystem } from '@storyboard/story-engine';
+import {
+  ChapterOutlineStore,
+  NarratorCardRepository,
+  SceneNarrationResolver,
+  type IFileSystem,
+} from '@storyboard/story-engine';
 import type { SceneFile, StoryboardProject, StoryUri } from '@storyboard/story-model';
 import { createMemoryCaches } from '../../../stubs/caches';
 import type { WorkspaceCaches } from '@storyboard/story-engine';
@@ -90,6 +95,19 @@ function cardsOf(fileSystem: Parameters<typeof legacyCards>[0]): ReturnType<type
   });
 }
 
+function resolverOf(
+  fileSystem: Parameters<typeof legacyCards>[0],
+  caches: WorkspaceCaches,
+): SceneNarrationResolver {
+  const scenes = stubScenes();
+
+  return new SceneNarrationResolver({
+    scenes,
+    chapterOutlines: new ChapterOutlineStore({ fileSystem: fileSystem as IFileSystem, scenes, caches }),
+    narratorCards: new NarratorCardRepository(cardsOf(fileSystem)),
+  });
+}
+
 function projectWith(setting: object): StoryboardProject {
   return {
     version: '1.0.0',
@@ -115,33 +133,33 @@ beforeAll(async () => {
 
 describe('readChapterNarrationDefaults', () => {
   it('reads the narrator and thread of the chapter that owns the scene', async () => {
-    expect(await new SceneNarrationResolver(workspaceFileSystem, cardsOf(workspaceFileSystem), stubScenes(), pendingPlanCaches).readChapterDefaults(paths, 1)).toEqual({
+    expect(await resolverOf(workspaceFileSystem, pendingPlanCaches).readChapterDefaults(paths, 1)).toEqual({
       narrator: 'hana-first',
       thread: 'ep1',
     });
   });
 
   it('reads the second chapter for the second scene', async () => {
-    expect(await new SceneNarrationResolver(workspaceFileSystem, cardsOf(workspaceFileSystem), stubScenes(), pendingPlanCaches).readChapterDefaults(paths, 2)).toEqual({
+    expect(await resolverOf(workspaceFileSystem, pendingPlanCaches).readChapterDefaults(paths, 2)).toEqual({
       narrator: 'jun-omniscient',
     });
   });
 
   it('returns nothing when there is no chapter plan', async () => {
-    expect(await new SceneNarrationResolver(fileSystemOf({}), cardsOf(fileSystemOf({})), stubScenes(), createMemoryCaches()).readChapterDefaults(paths, 1)).toEqual({});
+    expect(await resolverOf(fileSystemOf({}), createMemoryCaches()).readChapterDefaults(paths, 1)).toEqual({});
   });
 });
 
 describe('resolveSceneNarration', () => {
   it('derives an implicit narrator from the project point of view alone', async () => {
-    const narration = await new SceneNarrationResolver(fileSystemOf({}), cardsOf(fileSystemOf({})), stubScenes(), createMemoryCaches()).resolveNarration(paths, sceneOf('type: scene\nid: 01-dock\nsummary: 나룻배.\n', '01-dock.card'), projectWith({ pov: 'third-limited' }), {});
+    const narration = await resolverOf(fileSystemOf({}), createMemoryCaches()).resolveNarration(paths, sceneOf('type: scene\nid: 01-dock\nsummary: 나룻배.\n', '01-dock.card'), projectWith({ pov: 'third-limited' }), {});
 
     expect(narration).toMatchObject({ person: 'third', knowledge: 'witnessed' });
     expect(narration?.narratorId).toBeUndefined();
   });
 
   it('uses the chapter narrator when the scene card names none', async () => {
-    const narration = await new SceneNarrationResolver(workspaceFileSystem, cardsOf(workspaceFileSystem), stubScenes(), pendingPlanCaches).resolveNarration(paths, sceneOf('type: scene\nid: 02-alley\nsummary: 골목.\n', '02-alley.card'), projectWith({ pov: 'third-limited' }), { narrator: 'jun-omniscient' });
+    const narration = await resolverOf(workspaceFileSystem, pendingPlanCaches).resolveNarration(paths, sceneOf('type: scene\nid: 02-alley\nsummary: 골목.\n', '02-alley.card'), projectWith({ pov: 'third-limited' }), { narrator: 'jun-omniscient' });
 
     expect(narration).toMatchObject({
       narratorId: 'jun-omniscient',
@@ -151,14 +169,14 @@ describe('resolveSceneNarration', () => {
   });
 
   it('lets the scene card override the chapter narrator', async () => {
-    const narration = await new SceneNarrationResolver(workspaceFileSystem, cardsOf(workspaceFileSystem), stubScenes(), pendingPlanCaches).resolveNarration(paths, sceneOf('type: scene\nid: 02-alley\nnarrator: hana-first\nsummary: 골목.\n', '02-alley.card'), projectWith({ pov: 'third-omniscient' }), { narrator: 'jun-omniscient' });
+    const narration = await resolverOf(workspaceFileSystem, pendingPlanCaches).resolveNarration(paths, sceneOf('type: scene\nid: 02-alley\nnarrator: hana-first\nsummary: 골목.\n', '02-alley.card'), projectWith({ pov: 'third-omniscient' }), { narrator: 'jun-omniscient' });
 
     expect(narration).toMatchObject({ narratorId: 'hana-first', person: 'first', focal: 'hana' });
   });
 
   it('refuses a scene naming a narrator that has no card', async () => {
     await expect(
-      new SceneNarrationResolver(workspaceFileSystem, cardsOf(workspaceFileSystem), stubScenes(), pendingPlanCaches).resolveNarration(paths, sceneOf('type: scene\nid: 02-alley\nnarrator: ghost\nsummary: 골목.\n', '02-alley.card'), projectWith({}), {}),
+      resolverOf(workspaceFileSystem, pendingPlanCaches).resolveNarration(paths, sceneOf('type: scene\nid: 02-alley\nnarrator: ghost\nsummary: 골목.\n', '02-alley.card'), projectWith({}), {}),
     ).rejects.toThrow('ghost');
   });
 });

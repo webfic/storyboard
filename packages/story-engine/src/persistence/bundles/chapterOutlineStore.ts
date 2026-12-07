@@ -26,6 +26,7 @@ import type {
   SceneRosterEntry,
   WorkspaceScenes,
 } from '#engine/persistence/bundles/workspaceScenes';
+import type { IChapterOutlineStore } from '#engine/application/manuscript/manuscriptRepositories';
 
 export interface ChapterOutlineStoreDependencies {
   readonly fileSystem: IFileSystem;
@@ -49,7 +50,7 @@ function isPendingChapterPlanSession(record: SessionRecord): boolean {
   return record.elementId === undefined && record.closedAt === undefined && hasPlan;
 }
 
-export class ChapterOutlineStore {
+export class ChapterOutlineStore implements IChapterOutlineStore {
   public constructor(private readonly dependencies: ChapterOutlineStoreDependencies) {}
 
   public async load(workspaceRoot: StoryUri): Promise<ChapterPlan> {

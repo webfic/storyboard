@@ -84,9 +84,8 @@ export function buildStudioServices(
       createCard: new CreateCardUseCase({ cardWriter: repositories.cardWriter }),
       createScene: new CreateSceneUseCase({
         logger,
-        fileSystem,
-        caches,
         scenes,
+        sceneRenumberer: repositories.sceneRenumberer,
       }),
       edit: studioEditUseCase,
       cards,

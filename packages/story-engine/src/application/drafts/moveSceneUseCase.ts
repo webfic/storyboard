@@ -1,16 +1,14 @@
 import type { StoryUri } from '@storyboard/story-model';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
-import {
-  SceneRenumberer,
-  type SceneStemChange,
-} from '#engine/persistence/bundles/sceneRenumberer';
+import type {
+  ISceneRenumberer,
+  SceneStemChange,
+} from '#engine/application/drafts/draftRepositories';
 import type {
   SceneRosterEntry,
   WorkspaceScenes,
 } from '#engine/persistence/bundles/workspaceScenes';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
-import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 export interface MoveSceneRequest {
@@ -31,9 +29,8 @@ export type MoveSceneResult =
 
 export interface MoveSceneUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly fileSystem: IFileSystem;
-  readonly caches: WorkspaceCaches;
   readonly scenes: WorkspaceScenes;
+  readonly sceneRenumberer: ISceneRenumberer;
 }
 
 export class MoveSceneUseCase implements IUseCase<MoveSceneRequest, MoveSceneResult> {
@@ -46,7 +43,7 @@ export class MoveSceneUseCase implements IUseCase<MoveSceneRequest, MoveSceneRes
   }
 
   private async move(request: MoveSceneRequest): Promise<MoveSceneResult> {
-    const renumberer: SceneRenumberer = new SceneRenumberer(this.dependencies);
+    const renumberer: ISceneRenumberer = this.dependencies.sceneRenumberer;
     await renumberer.resume(request.workspaceRoot);
 
     const moving: SceneRosterEntry | undefined = await this.dependencies.scenes.find(

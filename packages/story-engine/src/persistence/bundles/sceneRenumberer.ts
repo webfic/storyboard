@@ -15,6 +15,10 @@ import {
 } from '@storyboard/story-model';
 
 import type { IFileSystem } from '#engine/ports/fileSystem';
+import type {
+  ISceneRenumberer,
+  SceneStemChange,
+} from '#engine/application/drafts/draftRepositories';
 import { ChapterOutlineStore } from '#engine/persistence/bundles/chapterOutlineStore';
 import type {
   SceneRoster,
@@ -28,12 +32,6 @@ export interface SceneRenumbererDependencies {
   readonly fileSystem: IFileSystem;
   readonly caches: WorkspaceCaches;
   readonly scenes: WorkspaceScenes;
-}
-
-export interface SceneStemChange {
-  readonly sceneId: string;
-  readonly fromStem: string;
-  readonly toStem: string;
 }
 
 function directoryNameOf(relativePath: string): string {
@@ -58,7 +56,7 @@ function listStemChanges(
   });
 }
 
-export class SceneRenumberer {
+export class SceneRenumberer implements ISceneRenumberer {
   public constructor(private readonly dependencies: SceneRenumbererDependencies) {}
 
   public async placeAfter(

@@ -1,6 +1,4 @@
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { ICardSidebarRepository } from '#engine/application/cards/cardSidebarRepository';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
@@ -11,7 +9,7 @@ import type {
 import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
 import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
 import type { IOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
   InterviewAnswerRequest,
@@ -83,11 +81,8 @@ function countSessionAnswers(model: InterviewWorkingModel, sessionId: string): n
 
 export interface ReactionInterviewStrategyDependencies {
   readonly logger: IStoryboardLogger;
-  readonly fileSystem: IFileSystem;
   readonly configBridge: ConfigBridge;
-  readonly caches: WorkspaceCaches;
   readonly cards: WorkspaceCards;
-  readonly scenes: WorkspaceScenes;
   readonly aiGateway: AiGateway;
   readonly sceneRepository: ISceneRepository;
   readonly sceneSidebar: ISceneSidebarRepository;
@@ -96,6 +91,7 @@ export interface ReactionInterviewStrategyDependencies {
   readonly cardSidebar: ICardSidebarRepository;
   readonly noteAbsorb: INoteAbsorbRepository;
   readonly interviews: IInterviewRepository;
+  readonly sceneNarration: SceneNarrationResolver;
 }
 
 export abstract class ReactionInterviewStrategy implements IQuestionStrategy {

@@ -40,7 +40,7 @@ import type {
   IProjectRepository,
   ISceneRepository,
 } from '#engine/application/drafts/draftRepositories';
-import { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
+import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
 import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
 import { chooseUpcomingScenes } from '#engine/application/interviews/interviewCoverage';
 import {
@@ -59,9 +59,6 @@ import type {
 } from '#engine/application/interviews/questionStrategy';
 import { failedResult } from '#engine/application/useCase';
 import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
-import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 const narrationAxisId: string = 'narration';
@@ -159,16 +156,14 @@ function sceneBeats(scene: SceneFile): InterviewBeatSituation[] {
 
 export interface NarratorInterviewStrategyDependencies {
   readonly logger: IStoryboardLogger;
-  readonly fileSystem: IFileSystem;
   readonly configBridge: ConfigBridge;
-  readonly caches: WorkspaceCaches;
   readonly cards: WorkspaceCards;
-  readonly scenes: WorkspaceScenes;
   readonly aiGateway: AiGateway;
   readonly sceneRepository: ISceneRepository;
   readonly sceneSidebar: ISceneSidebarRepository;
   readonly project: IProjectRepository;
   readonly interviews: IInterviewRepository;
+  readonly sceneNarration: SceneNarrationResolver;
 }
 
 export class NarratorInterviewStrategy implements IQuestionStrategy {
@@ -474,8 +469,7 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
   ): Promise<SceneFile[]> {
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(workspaceRoot);
     const project: StoryboardProject = await this.dependencies.project.read(paths.projectJson);
-    const { fileSystem, cards, scenes, caches } = this.dependencies;
-    const resolver: SceneNarrationResolver = new SceneNarrationResolver(fileSystem, cards, scenes, caches);
+    const resolver: SceneNarrationResolver = this.dependencies.sceneNarration;
     const narrated: SceneListItem[] = [];
     const scenesByStem: Map<string, SceneFile> = new Map<string, SceneFile>();
 

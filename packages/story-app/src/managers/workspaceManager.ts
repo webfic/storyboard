@@ -7,14 +7,17 @@ import {
   type ChapterMemoryAudit,
   type CreateWorkspaceRequest,
   type CreateWorkspaceResult,
+  type IChapterOutlineStore,
+  type IChapterSummaryLedger,
+  type IDraftRepository,
   type IFileSystem,
+  type IProjectRepository,
   type ISceneInputHasher,
   type IStoryboardLogger,
   type IStoryLedger,
   type StoryMemoryAudit,
   type WorkspaceCards,
   type WorkspaceScenes,
-  type ChapterSummaryLedger,
   SceneRenumberer,
   WorkspaceBundleAuditor,
   type WorkspaceBundleAudit,
@@ -40,10 +43,13 @@ export interface WorkspaceManagerDependencies {
   readonly logger: IStoryboardLogger;
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
-  readonly summaries: ChapterSummaryLedger;
   readonly caches: WorkspaceCaches;
   readonly storyLedger: IStoryLedger;
   readonly sceneInputHasher: ISceneInputHasher;
+  readonly chapterOutlines: IChapterOutlineStore;
+  readonly chapterSummaryLedger: IChapterSummaryLedger;
+  readonly projectRepository: IProjectRepository;
+  readonly draftRepository: IDraftRepository;
 }
 
 export interface WorkspaceRepairResult {
@@ -142,9 +148,10 @@ export class WorkspaceManager {
   public auditChapterMemory(workspaceRoot: StoryUri): Promise<ChapterMemoryAudit> {
     return new ChapterMemoryAuditor({
       fileSystem: this.deps.fileSystem,
-      scenes: this.deps.scenes,
-      summaries: this.deps.summaries,
-      caches: this.deps.caches,
+      chapterOutlines: this.deps.chapterOutlines,
+      chapterSummaryLedger: this.deps.chapterSummaryLedger,
+      project: this.deps.projectRepository,
+      drafts: this.deps.draftRepository,
       paths: getStoryboardProjectPaths(workspaceRoot),
     }).audit();
   }

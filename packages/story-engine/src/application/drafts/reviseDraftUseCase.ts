@@ -1,6 +1,5 @@
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
   StoryUri,
@@ -49,7 +48,6 @@ import {
   FinalBeatCoverageTracer,
   type FinalBeatCoverageRequest,
 } from '#engine/application/drafts/finalBeatCoverageTracer';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type {
@@ -57,10 +55,10 @@ import type {
   ISceneContextReader,
   IStoryLedger,
 } from '#engine/application/drafts/draftRepositories';
-import {
+import type {
+  ChapterNarrationDefaults,
   SceneNarrationResolver,
-  type ChapterNarrationDefaults,
-  type SceneThreadContext,
+  SceneThreadContext,
 } from '#engine/application/drafts/sceneNarrationResolver';
 import { formatAugmentCards, type StoryboardAiService } from '@storyboard/story-ai';
 import type {
@@ -417,11 +415,10 @@ export interface ReviseDraftUseCaseDependencies {
   readonly fileSystem: IFileSystem;
   readonly configBridge: ConfigBridge;
   readonly generator: string;
-  readonly caches: WorkspaceCaches;
-  readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
   readonly sceneContext: ISceneContextReader;
   readonly storyLedger: IStoryLedger;
+  readonly sceneNarration: SceneNarrationResolver;
   readonly aiGateway: AiGateway;
   readonly providerRegistry: AiProviderRegistry;
   readonly traceRecorder: GenerationTraceRecorder;
@@ -472,11 +469,10 @@ export class ReviseDraftUseCase {
     const { paths, draftUri, sceneStem } = request;
     const {
       fileSystem,
-      caches,
-      cards,
       scenes,
       sceneContext,
       storyLedger,
+      sceneNarration,
       aiGateway,
       traceRecorder,
       sceneCache,
@@ -488,7 +484,7 @@ export class ReviseDraftUseCase {
       scenes,
       sceneContext,
       storyLedger,
-      new SceneNarrationResolver(fileSystem, cards, scenes, caches),
+      sceneNarration,
       paths,
       draftUri,
       sceneStem,

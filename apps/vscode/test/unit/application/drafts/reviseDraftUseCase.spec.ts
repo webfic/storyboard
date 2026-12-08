@@ -50,13 +50,13 @@ import {
   RevisionPlanRecorder,
   StoryLedger,
   type IFileSystem,
-  type ISceneContextReader,
   type ReviseDraftRequest,
+  type SceneContextReader,
   type ReviseDraftUseCaseDependencies,
   type ReviseDraftWorkflowResult
 } from "@storyboard/story-engine"
 
-const sceneContextWithOneHero: ISceneContextReader = {
+const sceneContextWithOneHero: Pick<SceneContextReader, "build" | "buildNarrative"> = {
   build: async () =>
     ({
       scene: { body: "씬 의도" },
@@ -117,7 +117,7 @@ function reviseDependencies(
     generator: "storyboard@0.0.0-test",
     project: new ProjectRepository(fileSystem),
     scenes,
-    sceneContext: sceneContextWithOneHero,
+    sceneContext: sceneContextWithOneHero as SceneContextReader,
     storyLedger: new StoryLedger({ scenes, cards }),
     sceneNarration: {} as never,
     aiGateway: new AiGateway(providerRegistry, { record: async (): Promise<void> => undefined }, {} as never, traceRecorder),

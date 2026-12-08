@@ -2,9 +2,9 @@ import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
 import type {
   IProjectRepository,
-  ISceneContextReader,
   ISceneRepository,
 } from '#engine/application/drafts/draftRepositories';
+import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
   StoryUri,
@@ -59,7 +59,7 @@ export interface AugmentDraftUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly scenes: ISceneRepository;
   readonly project: IProjectRepository;
-  readonly sceneContext: ISceneContextReader;
+  readonly sceneContext: SceneContextReader;
   readonly aiGateway: AiGateway;
   readonly draftHistoryArchiver: DraftHistoryArchiver;
 }

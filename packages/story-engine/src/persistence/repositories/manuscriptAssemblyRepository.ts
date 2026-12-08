@@ -15,7 +15,7 @@ import type {
   StoryboardProjectPaths,
 } from '@storyboard/story-model';
 import { DraftRepository } from '#engine/persistence/repositories/draftRepository';
-import type { CardFactReader } from '#engine/persistence/bundles/cardFactReader';
+import type { CardFactReader } from '#engine/application/cards/cardFactReader';
 import type {
   IChapterSummaryRepository,
   IManuscriptAssemblyRepository,

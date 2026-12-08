@@ -29,7 +29,7 @@ import type {
   GenerateStoryStateResult,
   GenerateStoryStateUseCase,
   IFileSystem,
-  ISceneContextReader,
+  SceneContextReader,
   ISceneSidebarRepository,
   ReviseAfterGenerateGate,
   DraftHistoryArchiver,
@@ -139,7 +139,7 @@ export interface DraftManagerDependencies {
   readonly sceneSidebarRepository: ISceneSidebarRepository;
   readonly fileSystem: IFileSystem;
   readonly scenes: WorkspaceScenes;
-  readonly sceneContext: ISceneContextReader;
+  readonly sceneContext: SceneContextReader;
   readonly sceneNarration: SceneNarrationResolver;
   readonly sceneRunReporter: SceneRunReporter;
 }

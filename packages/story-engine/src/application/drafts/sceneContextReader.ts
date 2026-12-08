@@ -1,4 +1,4 @@
-import { StoryLedger } from '#engine/persistence/bundles/storyLedger';
+import { StoryLedger } from '#engine/application/drafts/storyLedger';
 import {
   extractDraftBody,
   formatBibleFactLines,
@@ -26,12 +26,10 @@ import type {
   StoryUri,
 } from '@storyboard/story-model';
 import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
-import type { CardRoster } from '#engine/application/cards/cardRepositories';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import { CardFactReader } from '#engine/persistence/bundles/cardFactReader';
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import type { ISceneContextReader } from '#engine/application/drafts/draftRepositories';
+import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
+import { CardFactReader } from '#engine/application/cards/cardFactReader';
+import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
+import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
 
 const summaryContextBudget: number = 8000;
 const previousDraftTailLength: number = 1000;
@@ -170,12 +168,12 @@ function selectSceneCharacterKnowledge(
   return knowledge.size > 0 ? knowledge : undefined;
 }
 
-export class SceneContextReader implements ISceneContextReader {
+export class SceneContextReader {
   public constructor(
     private readonly fileSystem: IFileSystem,
-    private readonly cards: WorkspaceCards,
-    private readonly scenes: WorkspaceScenes,
-    private readonly summaries: ChapterSummaryLedger,
+    private readonly cards: ICardRepository,
+    private readonly scenes: ISceneRepository,
+    private readonly summaries: IChapterSummaryLedger,
   ) {}
 
   public async build(paths: SceneContextWorkspacePaths, scene: SceneFile): Promise<SceneContext> {

@@ -10,24 +10,22 @@ import {
 } from '@storyboard/story-model';
 
 import type {
-  IStoryLedger,
+  ISceneRepository,
   SceneRoster,
   SceneRosterEntry,
 } from '#engine/application/drafts/draftRepositories';
-import type { CardRoster } from '#engine/application/cards/cardRepositories';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
 
 export interface StoryLedgerDependencies {
-  readonly scenes: WorkspaceScenes;
-  readonly cards: WorkspaceCards;
+  readonly scenes: ISceneRepository;
+  readonly cards: ICardRepository;
 }
 
 function threadOf(entry: SceneRosterEntry): string {
   return entry.entry?.thread ?? mainThreadId;
 }
 
-export class StoryLedger implements IStoryLedger {
+export class StoryLedger {
   public constructor(private readonly dependencies: StoryLedgerDependencies) {}
 
   public async read(workspaceRoot: StoryUri, threadId: string): Promise<StoryState> {

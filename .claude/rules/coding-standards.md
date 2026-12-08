@@ -69,10 +69,11 @@ for schema-first types and the error-class template. Generic readability and ver
   (`GenerateDraftUseCaseDependencies` pattern). Repository ports are declared next to the use case
   that consumes them (`application/drafts/draftRepositories.ts` is the shared one for the draft
   use cases), together with the records they hand over (`SceneRoster`, `CardRoster`), since the
-  engine's cycle check counts type imports; `ports/` holds only host ports. A persistence object a
-  use case needs — a bundle (`WorkspaceScenes implements ISceneRepository`), a reader, a store opened
-  per workspace (`IWorkspaceStores`) — is built once in `story-app`'s composition and injected
-  through its port.
+  engine's cycle check counts type imports; `ports/` holds only host ports. A port marks where the
+  workspace is stored — a bundle (`WorkspaceScenes implements ISceneRepository`), a cache table, a
+  store opened per workspace (`IWorkspaceStores`); it is built once in `story-app`'s composition and
+  injected. Logic that only computes over those ports (`StoryLedger`, `SceneContextReader`) is an
+  application class, built in the same place, with no port of its own.
 - **A class is the unit that holds dependencies or state** (`.claude/rules/architecture.md`,
   "Objects and Functions"): deps through the constructor, steps as `private` methods, the domain
   verbs as public methods, and a method handed out as a callback as an arrow field. Helpers that

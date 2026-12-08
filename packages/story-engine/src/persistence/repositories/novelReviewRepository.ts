@@ -14,7 +14,7 @@ import type {
   NovelReviewSource,
 } from '#engine/application/novel/novelPipeline';
 import { DraftRepository } from '#engine/persistence/repositories/draftRepository';
-import type { CardFactReader } from '#engine/persistence/bundles/cardFactReader';
+import type { CardFactReader } from '#engine/application/cards/cardFactReader';
 export class NovelReviewRepository implements INovelReviewRepository {
   public constructor(
     private readonly fileSystem: IFileSystem,

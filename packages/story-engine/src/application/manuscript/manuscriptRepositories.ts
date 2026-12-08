@@ -67,6 +67,7 @@ export interface IChapterOutlineStore {
 
 export interface IChapterSummaryLedger {
   read(workspaceRoot: StoryUri, threadId: string): Promise<ChapterSummary[]>;
+  readMarkdown(workspaceRoot: StoryUri, threadId: string): Promise<string | undefined>;
   write(
     workspaceRoot: StoryUri,
     threadId: string,

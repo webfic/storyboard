@@ -1,6 +1,6 @@
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
 import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import { SceneContextReader } from '#engine/persistence/sceneContextReader';
+import { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
 import {
   backgroundCardPath,
   bundleRelativePath,

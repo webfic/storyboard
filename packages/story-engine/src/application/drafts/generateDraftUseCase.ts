@@ -1,17 +1,17 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
+import type { DraftInputRecord } from '#engine/application/drafts/draftInputRecord';
 import type {
-  IDraftInputRecord,
   IDraftRepository,
   IProjectRepository,
   ISceneCacheRepository,
-  ISceneContextReader,
-  ISceneInputHasher,
   ISceneMemoryStores,
   ISceneRepository,
-  IStoryLedger,
   SceneMemory,
 } from '#engine/application/drafts/draftRepositories';
+import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
+import type { SceneInputHasher } from '#engine/application/drafts/sceneInputHasher';
+import type { StoryLedger } from '#engine/application/drafts/storyLedger';
 import { FinalBeatCoverageTracer } from '#engine/application/drafts/finalBeatCoverageTracer';
 import type { ChapterSummaryRefresher } from '#engine/application/manuscript/chapterSummaryRefresher';
 import type {
@@ -140,13 +140,13 @@ export interface GenerateDraftUseCaseDependencies {
   readonly drafts: IDraftRepository;
   readonly sceneCache: ISceneCacheRepository;
   readonly project: IProjectRepository;
-  readonly sceneContext: ISceneContextReader;
-  readonly storyLedger: IStoryLedger;
-  readonly sceneInputHasher: ISceneInputHasher;
+  readonly sceneContext: SceneContextReader;
+  readonly storyLedger: StoryLedger;
+  readonly sceneInputHasher: SceneInputHasher;
   readonly sceneNarration: SceneNarrationResolver;
   readonly chapterOutlines: IChapterOutlineStore;
   readonly chapterSummaryLedger: IChapterSummaryLedger;
-  readonly draftInputRecord: IDraftInputRecord;
+  readonly draftInputRecord: DraftInputRecord;
   readonly sceneMemory: ISceneMemoryStores;
   readonly draftHistoryArchiver: DraftHistoryArchiver;
   readonly chapterSummaryRefresher: ChapterSummaryRefresher;

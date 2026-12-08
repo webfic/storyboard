@@ -35,7 +35,6 @@ import {
   type IChapterOutlineStore,
   type IChapterSummaryLedger,
   type IChapterSummaryRepository,
-  type IDraftInputRecord,
   type IDraftRepository,
   type IFileSystem,
   type IInterviewRepository,
@@ -52,15 +51,12 @@ import {
   type IProjectRepository,
   type ISceneBatchRepository,
   type ISceneCacheRepository,
-  type ISceneContextReader,
-  type ISceneInputHasher,
   type ISceneMemoryStores,
   type ISceneRenumberer,
   type ISceneRepository,
   type ISceneSeedRepository,
   type ISceneSidebarRepository,
   type IStoryFeatureRepository,
-  type IStoryLedger,
   type IWorkspaceLocator,
   type IWorkspaceStores,
   type NoteHttpFetch,
@@ -77,13 +73,13 @@ export interface WorkspaceRepositories {
   readonly sceneSeeds: ISceneSeedRepository;
   readonly sceneCache: ISceneCacheRepository;
   readonly sceneSidebar: ISceneSidebarRepository;
-  readonly sceneContext: ISceneContextReader;
-  readonly storyLedger: IStoryLedger;
-  readonly sceneInputHasher: ISceneInputHasher;
+  readonly sceneContext: SceneContextReader;
+  readonly storyLedger: StoryLedger;
+  readonly sceneInputHasher: SceneInputHasher;
   readonly sceneRenumberer: ISceneRenumberer;
   readonly chapterOutlines: IChapterOutlineStore;
   readonly chapterSummaryLedger: IChapterSummaryLedger;
-  readonly draftInputRecord: IDraftInputRecord;
+  readonly draftInputRecord: DraftInputRecord;
   readonly sceneMemory: ISceneMemoryStores;
   readonly workspaceStores: IWorkspaceStores;
   readonly project: IProjectRepository;

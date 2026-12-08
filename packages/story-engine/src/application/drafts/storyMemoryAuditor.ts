@@ -1,9 +1,6 @@
-import type {
-  ISceneInputHasher,
-  ISceneRepository,
-  IStoryLedger,
-  SceneRoster,
-} from '#engine/application/drafts/draftRepositories';
+import type { ISceneRepository, SceneRoster } from '#engine/application/drafts/draftRepositories';
+import type { SceneInputHasher } from '#engine/application/drafts/sceneInputHasher';
+import type { StoryLedger } from '#engine/application/drafts/storyLedger';
 import {
   auditStoryState,
   formatStoryStateStaleWarning,
@@ -21,8 +18,8 @@ import type {
 
 export interface StoryStateAuditRequest {
   readonly scenes: ISceneRepository;
-  readonly storyLedger: IStoryLedger;
-  readonly sceneInputHasher: ISceneInputHasher;
+  readonly storyLedger: StoryLedger;
+  readonly sceneInputHasher: SceneInputHasher;
   readonly paths: StoryboardProjectPaths;
   readonly format: ProjectFormat;
   readonly sceneBreakJoiner: string | undefined;

@@ -7,7 +7,7 @@ import {
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import type { StoryState, StoryStateUpdateItem } from '@storyboard/story-model';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { IStoryLedger } from '#engine/application/drafts/draftRepositories';
+import type { StoryLedger } from '#engine/application/drafts/storyLedger';
 import type { SceneGenerationInputs } from '#engine/application/drafts/sceneGenerationInputs';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
@@ -90,7 +90,7 @@ export function witnessNameLabels(
 
 export interface StoryStateRecorderDependencies {
   readonly logger: IStoryboardLogger;
-  readonly storyLedger: IStoryLedger;
+  readonly storyLedger: StoryLedger;
   readonly aiGateway: AiGateway;
 }
 

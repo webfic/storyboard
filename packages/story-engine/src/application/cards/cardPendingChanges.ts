@@ -29,11 +29,11 @@ import type {
   IWorkspaceStores,
   SessionRecord,
 } from '#engine/application/workspaceStores';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { ICardRepository } from '#engine/application/cards/cardRepositories';
 import { countPendingProposals } from '#engine/persistence/repositories/studioSessionRepository';
 
 export interface CardPendingChangesDependencies {
-  readonly cards: WorkspaceCards;
+  readonly cards: ICardRepository;
   readonly workspaceStores: IWorkspaceStores;
   readonly applier: StudioProposalApplier;
 }

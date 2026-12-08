@@ -58,7 +58,7 @@ import type {
   IQuestionStrategy,
 } from '#engine/application/interviews/questionStrategy';
 import { failedResult } from '#engine/application/useCase';
-import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 const narrationAxisId: string = 'narration';
@@ -157,7 +157,7 @@ function sceneBeats(scene: SceneFile): InterviewBeatSituation[] {
 export interface NarratorInterviewStrategyDependencies {
   readonly logger: IStoryboardLogger;
   readonly configBridge: ConfigBridge;
-  readonly cards: WorkspaceCards;
+  readonly cards: ICardRepository;
   readonly aiGateway: AiGateway;
   readonly scenes: ISceneRepository;
   readonly sceneSidebar: ISceneSidebarRepository;

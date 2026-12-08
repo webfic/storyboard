@@ -48,7 +48,8 @@ import {
 } from '#engine/persistence/bundles/elementBundleRepository';
 import { SceneBundleFiles } from '#engine/persistence/bundles/sceneBundleFiles';
 import { StructureRepository } from '#engine/persistence/bundles/structureRepository';
-import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster } from '#engine/application/cards/cardRepositories';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 
 export interface WorkspaceScenesDependencies {
   readonly fileSystem: IFileSystem;

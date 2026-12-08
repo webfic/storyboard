@@ -16,10 +16,10 @@ import type {
   InterviewStartResult,
   IQuestionStrategy,
 } from '#engine/application/interviews/questionStrategy';
-import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
 
 export interface InterviewSessionProtocolDependencies {
-  readonly cards: WorkspaceCards;
+  readonly cards: ICardRepository;
   readonly strategies: Readonly<Record<InterviewCardKind, IQuestionStrategy>>;
 }
 

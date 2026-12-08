@@ -13,7 +13,8 @@ import type {
   StoryUri,
 } from '@storyboard/story-model';
 import type { ICardSidebarRepository } from '#engine/application/cards/cardSidebarRepository';
-import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster } from '#engine/application/cards/cardRepositories';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 
 export class CardSidebarRepository implements ICardSidebarRepository {
   public constructor(private readonly cards: WorkspaceCards) {}

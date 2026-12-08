@@ -13,7 +13,7 @@ import type { z } from 'zod';
 
 import type { IUseCase } from '#engine/application/useCase';
 import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
-import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
 
 export type CardStatementOrigin = Extract<StatementOrigin, 'author' | 'agent'>;
 
@@ -46,7 +46,7 @@ export function resolveCardSlug(roster: CardRoster, slug: string): string | unde
 export class SetCardStatementUseCase
   implements IUseCase<SetCardStatementRequest, SetCardStatementResult>
 {
-  public constructor(private readonly cards: WorkspaceCards) {}
+  public constructor(private readonly cards: ICardRepository) {}
 
   public async execute(request: SetCardStatementRequest): Promise<SetCardStatementResult> {
     const bundle: ElementBundle | undefined = await this.cards.findBundleBySlug(

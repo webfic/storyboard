@@ -3,7 +3,7 @@ import { isSameStatementText, type Statement, type StoryUri } from '@storyboard/
 import type { IUseCase } from '#engine/application/useCase';
 import { resolveCardSlug } from '#engine/application/cards/setCardStatementUseCase';
 import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { ICardRepository } from '#engine/application/cards/cardRepositories';
 
 export interface UnsetCardStatementRequest {
   readonly workspaceRoot: StoryUri;
@@ -21,7 +21,7 @@ export type UnsetCardStatementResult =
 export class UnsetCardStatementUseCase
   implements IUseCase<UnsetCardStatementRequest, UnsetCardStatementResult>
 {
-  public constructor(private readonly cards: WorkspaceCards) {}
+  public constructor(private readonly cards: ICardRepository) {}
 
   public async execute(request: UnsetCardStatementRequest): Promise<UnsetCardStatementResult> {
     const bundle: ElementBundle | undefined = await this.cards.findBundleBySlug(

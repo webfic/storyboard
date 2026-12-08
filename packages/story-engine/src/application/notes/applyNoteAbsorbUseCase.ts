@@ -24,9 +24,9 @@ import {
 } from '@storyboard/story-model';
 import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
 import type {
+  ICardRepository,
   PlannedCardChanges,
-  WorkspaceCards,
-} from '#engine/persistence/bundles/workspaceCards';
+} from '#engine/application/cards/cardRepositories';
 
 export function toFactStatements(
   facts: readonly NoteCardFact[],
@@ -81,7 +81,7 @@ export interface AppliedNoteCards {
 
 export interface ApplyNoteAbsorbUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly cards: WorkspaceCards;
+  readonly cards: ICardRepository;
   readonly cardWriter: ICardWriterRepository;
   readonly noteAbsorb: INoteAbsorbRepository;
 }

@@ -1,4 +1,4 @@
-import { SceneContextReader } from '#engine/persistence/sceneContextReader';
+import { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
 import {
   computeSceneInputHash,
   deriveSceneGrounding,
@@ -7,6 +7,7 @@ import {
 } from '@storyboard/story-model';
 import type {
   BibleFact,
+  ProjectFormat,
   SceneContext,
   SceneContextWorkspacePaths,
   SceneFile,
@@ -14,19 +15,20 @@ import type {
   StoryUri,
 } from '@storyboard/story-model';
 import type { IFileSystem } from '#engine/ports/fileSystem';
-import type {
-  ISceneInputHasher,
-  SceneInputHashSettings,
-} from '#engine/application/drafts/draftRepositories';
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { ICardRepository } from '#engine/application/cards/cardRepositories';
+import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
+import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
 
 export interface SceneInputHasherDependencies {
   readonly fileSystem: IFileSystem;
-  readonly cards: WorkspaceCards;
-  readonly scenes: WorkspaceScenes;
-  readonly summaries: ChapterSummaryLedger;
+  readonly cards: ICardRepository;
+  readonly scenes: ISceneRepository;
+  readonly summaries: IChapterSummaryLedger;
+}
+
+export interface SceneInputHashSettings {
+  readonly format: ProjectFormat;
+  readonly sceneBreakJoiner: string | undefined;
 }
 
 export function memoizeFileReads(fileSystem: IFileSystem): IFileSystem {
@@ -57,7 +59,7 @@ export function memoizeFileReads(fileSystem: IFileSystem): IFileSystem {
   };
 }
 
-export class SceneInputHasher implements ISceneInputHasher {
+export class SceneInputHasher {
   public constructor(private readonly dependencies: SceneInputHasherDependencies) {}
 
   public async computeCurrent(
@@ -66,7 +68,9 @@ export class SceneInputHasher implements ISceneInputHasher {
     settings: SceneInputHashSettings,
   ): Promise<string | undefined> {
     try {
-      const scene: SceneFile | undefined = await this.dependencies.scenes.read(paths.workspaceRoot, stem);
+      const scene: SceneFile | undefined = (
+        await this.dependencies.scenes.find(paths.workspaceRoot, stem)
+      )?.file;
       return scene === undefined ? undefined : await this.computeFor(paths, scene, settings);
     } catch {
       return undefined;

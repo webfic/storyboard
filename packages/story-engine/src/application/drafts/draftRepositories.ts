@@ -2,21 +2,15 @@ import type {
   StoryUri,
   Draft,
   ManuscriptDraftEntry,
-  NarrativeContext,
-  NarrativeContextOptions,
-  ProjectFormat,
   SceneBeat,
   SceneBeatDetail,
   SceneBundleContent,
   SceneCard,
-  SceneContext,
-  SceneContextWorkspacePaths,
   SceneFile,
   SceneStoryState,
   StatementSource,
   StoryboardProject,
   StoryboardProjectPaths,
-  StoryState,
   StoryStructure,
   StructureSceneEntry,
   SceneCacheRecord,
@@ -111,16 +105,6 @@ export interface IDraftRepository {
   ): Promise<string | undefined>;
 }
 
-export interface DraftInputLocation {
-  readonly workspaceRoot: StoryUri;
-  readonly stem: string;
-  readonly cacheUri: StoryUri;
-}
-
-export interface IDraftInputRecord {
-  readRecordedHash(location: DraftInputLocation): Promise<string | undefined>;
-}
-
 export interface SceneMemory {
   readonly personaStore: IPersonaMemoryStore;
   readonly backgroundStore: IBackgroundMemoryStore;
@@ -142,20 +126,6 @@ export interface ISceneBatchRepository {
   listStoryboardScenes(): Promise<BatchSceneList>;
 }
 
-export interface ISceneContextReader {
-  build(paths: SceneContextWorkspacePaths, scene: SceneFile): Promise<SceneContext>;
-  buildNarrative(
-    paths: SceneContextWorkspacePaths,
-    context: SceneContext,
-    options?: NarrativeContextOptions,
-  ): Promise<NarrativeContext>;
-}
-
-export interface IStoryLedger {
-  read(workspaceRoot: StoryUri, threadId: string): Promise<StoryState>;
-  write(workspaceRoot: StoryUri, threadId: string, state: StoryState): Promise<void>;
-}
-
 export interface SceneStemChange {
   readonly sceneId: string;
   readonly fromStem: string;
@@ -171,19 +141,6 @@ export interface ISceneRenumberer {
   withdraw(workspaceRoot: StoryUri, sceneId: string): Promise<void>;
   renumber(workspaceRoot: StoryUri): Promise<readonly SceneStemChange[]>;
   resume(workspaceRoot: StoryUri): Promise<boolean>;
-}
-
-export interface SceneInputHashSettings {
-  readonly format: ProjectFormat;
-  readonly sceneBreakJoiner: string | undefined;
-}
-
-export interface ISceneInputHasher {
-  computeCurrent(
-    paths: StoryboardProjectPaths,
-    stem: string,
-    settings: SceneInputHashSettings,
-  ): Promise<string | undefined>;
 }
 
 export type BatchSceneList = {

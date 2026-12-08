@@ -51,10 +51,10 @@ import type { IFileSystem } from '#engine/ports/fileSystem';
 import type {
   IProjectRepository,
   ISceneCacheRepository,
-  ISceneContextReader,
   ISceneRepository,
-  IStoryLedger,
 } from '#engine/application/drafts/draftRepositories';
+import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
+import type { StoryLedger } from '#engine/application/drafts/storyLedger';
 import type {
   ChapterNarrationDefaults,
   SceneNarrationResolver,
@@ -294,8 +294,8 @@ async function prepareReviseDraftContext(
   fs: IFileSystem,
   projectRepository: IProjectRepository,
   scenes: ISceneRepository,
-  sceneContext: ISceneContextReader,
-  storyLedger: IStoryLedger,
+  sceneContext: SceneContextReader,
+  storyLedger: StoryLedger,
   narrationResolver: SceneNarrationResolver,
   paths: StoryboardProjectPaths,
   draftUri: StoryUri,
@@ -331,7 +331,7 @@ async function prepareReviseDraftContext(
 async function loadReviseSceneSources(
   projectRepository: IProjectRepository,
   scenes: ISceneRepository,
-  sceneContext: ISceneContextReader,
+  sceneContext: SceneContextReader,
   narrationResolver: SceneNarrationResolver,
   paths: StoryboardProjectPaths,
   sceneStem: string,
@@ -354,8 +354,8 @@ async function loadReviseSceneSources(
 
 async function loadReviseFactLines(
   fs: IFileSystem,
-  sceneContext: ISceneContextReader,
-  storyLedger: IStoryLedger,
+  sceneContext: SceneContextReader,
+  storyLedger: StoryLedger,
   paths: StoryboardProjectPaths,
   sources: ReviseSceneSources,
   sceneCacheRepository: ISceneCacheRepository | undefined,
@@ -421,8 +421,8 @@ export interface ReviseDraftUseCaseDependencies {
   readonly generator: string;
   readonly project: IProjectRepository;
   readonly scenes: ISceneRepository;
-  readonly sceneContext: ISceneContextReader;
-  readonly storyLedger: IStoryLedger;
+  readonly sceneContext: SceneContextReader;
+  readonly storyLedger: StoryLedger;
   readonly sceneNarration: SceneNarrationResolver;
   readonly aiGateway: AiGateway;
   readonly providerRegistry: AiProviderRegistry;

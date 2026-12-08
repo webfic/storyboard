@@ -2,11 +2,11 @@ import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type {
   IDraftRepository,
   IProjectRepository,
-  ISceneContextReader,
-  ISceneInputHasher,
   ISceneRepository,
-  IStoryLedger,
 } from '#engine/application/drafts/draftRepositories';
+import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
+import type { SceneInputHasher } from '#engine/application/drafts/sceneInputHasher';
+import type { StoryLedger } from '#engine/application/drafts/storyLedger';
 import type {
   IChapterOutlineStore,
   IChapterSummaryLedger,
@@ -73,9 +73,9 @@ export interface GenerateStoryStateUseCaseDependencies {
   readonly traceRecorder: GenerationTraceRecorder;
   readonly project: IProjectRepository;
   readonly drafts: IDraftRepository;
-  readonly sceneContext: ISceneContextReader;
-  readonly storyLedger: IStoryLedger;
-  readonly sceneInputHasher: ISceneInputHasher;
+  readonly sceneContext: SceneContextReader;
+  readonly storyLedger: StoryLedger;
+  readonly sceneInputHasher: SceneInputHasher;
   readonly sceneNarration: SceneNarrationResolver;
   readonly chapterOutlines: IChapterOutlineStore;
   readonly chapterSummaryLedger: IChapterSummaryLedger;

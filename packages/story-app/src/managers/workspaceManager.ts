@@ -12,9 +12,9 @@ import {
   type IDraftRepository,
   type IFileSystem,
   type IProjectRepository,
-  type ISceneInputHasher,
   type IStoryboardLogger,
-  type IStoryLedger,
+  type SceneInputHasher,
+  type StoryLedger,
   type StoryMemoryAudit,
   type WorkspaceCards,
   type WorkspaceScenes,
@@ -44,8 +44,8 @@ export interface WorkspaceManagerDependencies {
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
   readonly caches: WorkspaceCaches;
-  readonly storyLedger: IStoryLedger;
-  readonly sceneInputHasher: ISceneInputHasher;
+  readonly storyLedger: StoryLedger;
+  readonly sceneInputHasher: SceneInputHasher;
   readonly chapterOutlines: IChapterOutlineStore;
   readonly chapterSummaryLedger: IChapterSummaryLedger;
   readonly projectRepository: IProjectRepository;

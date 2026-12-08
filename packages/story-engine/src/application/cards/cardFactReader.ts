@@ -1,13 +1,11 @@
 import { projectCardFacts, type StoryBible, type StoryUri } from '@storyboard/story-model';
 
-import type { CardRoster } from '#engine/application/cards/cardRepositories';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { SceneRoster } from '#engine/application/drafts/draftRepositories';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
+import type { ISceneRepository, SceneRoster } from '#engine/application/drafts/draftRepositories';
 
 export interface CardFactReaderDependencies {
-  readonly cards: WorkspaceCards;
-  readonly scenes: WorkspaceScenes;
+  readonly cards: ICardRepository;
+  readonly scenes: ISceneRepository;
 }
 
 export class CardFactReader {

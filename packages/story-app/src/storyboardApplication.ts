@@ -26,10 +26,10 @@ import {
   type IChapterSummaryLedger,
   type IDraftRepository,
   type IProjectRepository,
-  type ISceneContextReader,
-  type ISceneInputHasher,
+  type SceneContextReader,
+  type SceneInputHasher,
   type ISceneSidebarRepository,
-  type IStoryLedger,
+  type StoryLedger,
 } from '@storyboard/story-engine';
 import { type WorkspaceRunLockOwner } from '@storyboard/story-model';
 import {
@@ -112,9 +112,9 @@ interface EngineGraph
   readonly novelRunStateRepository: INovelRunStateRepository;
   readonly novelOutline: INovelOutlineRepository;
   readonly sceneSidebarRepository: ISceneSidebarRepository;
-  readonly sceneContext: ISceneContextReader;
-  readonly storyLedger: IStoryLedger;
-  readonly sceneInputHasher: ISceneInputHasher;
+  readonly sceneContext: SceneContextReader;
+  readonly storyLedger: StoryLedger;
+  readonly sceneInputHasher: SceneInputHasher;
   readonly sceneNarration: SceneNarrationResolver;
   readonly chapterOutlines: IChapterOutlineStore;
   readonly chapterSummaryLedger: IChapterSummaryLedger;

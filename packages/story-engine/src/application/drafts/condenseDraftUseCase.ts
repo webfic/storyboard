@@ -1,8 +1,6 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type {
-  ISceneContextReader,
-  ISceneRepository,
-} from '#engine/application/drafts/draftRepositories';
+import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
+import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import {
   formatBibleFactLines,
@@ -63,7 +61,7 @@ export interface CondenseDraftUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly configBridge: ConfigBridge;
   readonly scenes: ISceneRepository;
-  readonly sceneContext: ISceneContextReader;
+  readonly sceneContext: SceneContextReader;
   readonly aiGateway: AiGateway;
 }
 

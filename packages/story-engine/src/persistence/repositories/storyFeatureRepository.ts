@@ -11,7 +11,7 @@ import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards'
 import type { SceneRoster } from '#engine/application/drafts/draftRepositories';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { BundleWarning } from '#engine/persistence/bundles/elementBundleRepository';
-import type { CardFactReader } from '#engine/persistence/bundles/cardFactReader';
+import type { CardFactReader } from '#engine/application/cards/cardFactReader';
 import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
 import { createHash } from 'node:crypto';
 

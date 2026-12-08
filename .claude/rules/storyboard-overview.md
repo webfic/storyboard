@@ -96,7 +96,10 @@ What each check actually enforces, so a green run is not read as more than it is
 - `packages/story-engine` — `pipeline`, `ports` and `ai` may each import only themselves (and other
   packages); plus no cycles. `persistence` and `application` are a mutually dependent pair by design
   (application declares the repository ports, persistence implements them), so no order is imposed
-  between those two.
+  between those two. `application` takes persistence only through those ports: it fails when it
+  names a bundle class (`WorkspaceScenes`, `WorkspaceCards`, `WorkspaceCaches`,
+  `ChapterSummaryLedger`) or constructs a persistence class, which the composition root builds once
+  (`refusePersistenceObjectsInApplication` in `packages/story-engine/scripts/check-architecture.mjs`).
 
 ## Narration and Composition
 

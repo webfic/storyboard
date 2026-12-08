@@ -1,7 +1,7 @@
 import { stubFileSystem } from "../../../stubs/fileSystem"
 import { stubScenes, type StubSceneStates } from "../../../stubs/scenes"
 import { stubCards } from "../../../stubs/cards"
-import { createMemoryCaches } from "../../../stubs/caches"
+import { createMemoryCaches, createMemoryWorkspaceStores } from "../../../stubs/caches"
 import { createSwitchedOffTraceRecorder } from "../../../stubs/traceRecorder"
 import * as vscode from "vscode"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -236,7 +236,7 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
     },
     configBridge: overrides.configBridge ?? createConfigBridge(),
     generator: "storyboard@0.0.0-test",
-    caches,
+    workspaceStores: createMemoryWorkspaceStores(fileSystem, caches),
     scenes,
     sceneContext: { build: buildSceneContextMock, buildNarrative: buildNarrativeContextMock },
     storyLedger: new StoryLedger({ scenes, cards }),
@@ -263,7 +263,10 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
     },
     sceneCache,
     project: { read: vi.fn(async () => fakeProject) },
-    draftHistoryArchiver: new DraftHistoryArchiver({ fileSystem, scenes }),
+    draftHistoryArchiver: new DraftHistoryArchiver({
+      scenes,
+      workspaceStores: createMemoryWorkspaceStores(fileSystem, caches)
+    }),
     chapterSummaryRefresher: new ChapterSummaryRefresher({
       chapterSummaries: { hasChapterPlan: vi.fn(async () => false) } as never,
       summarizer: {} as never
@@ -279,7 +282,10 @@ function withFileSystem(
     ...dependencies,
     fileSystem: fileSystem as never,
     drafts: draftsReadingExcerptsFrom(fileSystem, dependencies.drafts),
-    draftHistoryArchiver: new DraftHistoryArchiver({ fileSystem: fileSystem as never, scenes: dependencies.scenes }),
+    draftHistoryArchiver: new DraftHistoryArchiver({
+      scenes: dependencies.scenes,
+      workspaceStores: createMemoryWorkspaceStores(fileSystem as never)
+    }),
     draftInputRecord: new DraftInputRecord({
       fileSystem: fileSystem as never,
       scenes: dependencies.scenes,

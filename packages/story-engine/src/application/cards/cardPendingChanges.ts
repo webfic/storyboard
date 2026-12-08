@@ -24,14 +24,17 @@ import type {
   StudioProposalApplyResult,
 } from '#engine/application/studio/studioProposalApplier';
 import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
+import type {
+  ISessionStore,
+  IWorkspaceStores,
+  SessionRecord,
+} from '#engine/application/workspaceStores';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import { SessionStore, type SessionRecord } from '#engine/persistence/cache/sessionStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 import { countPendingProposals } from '#engine/persistence/repositories/studioSessionRepository';
 
 export interface CardPendingChangesDependencies {
   readonly cards: WorkspaceCards;
-  readonly caches: WorkspaceCaches;
+  readonly workspaceStores: IWorkspaceStores;
   readonly applier: StudioProposalApplier;
 }
 
@@ -135,7 +138,7 @@ function titleOfSession(record: SessionRecord): string {
   return typeof named === 'string' && named.length > 0 ? named : record.kind;
 }
 
-function findRemovedCardId(store: SessionStore, slug: string): string | undefined {
+function findRemovedCardId(store: ISessionStore, slug: string): string | undefined {
   return store
     .listByKind('studio')
     .filter((record) => {
@@ -182,7 +185,7 @@ export class CardPendingChangesDesk {
       workspaceRoot,
       slug,
     );
-    const store: SessionStore = await this.store(workspaceRoot);
+    const store: ISessionStore = await this.store(workspaceRoot);
     const elementId: string | undefined = bundle?.header.id ?? findRemovedCardId(store, slug);
     if (elementId === undefined) {
       return { ok: false, kind: 'missing', message: `카드가 없습니다: ${slug}` };
@@ -232,7 +235,7 @@ export class CardPendingChangesDesk {
       return { ok: false, kind: 'missing', message: `카드가 없습니다: ${slug}` };
     }
 
-    const store: SessionStore = await this.store(workspaceRoot);
+    const store: ISessionStore = await this.store(workspaceRoot);
     const report: { applied: number; heldByAuthor: Statement[]; failures: string[] } = {
       applied: 0,
       heldByAuthor: [],
@@ -258,7 +261,7 @@ export class CardPendingChangesDesk {
       return { ok: false, kind: 'missing', message: `카드가 없습니다: ${slug}` };
     }
 
-    const store: SessionStore = await this.store(workspaceRoot);
+    const store: ISessionStore = await this.store(workspaceRoot);
     let discarded: number = 0;
     for (const session of await this.loadPendingSessions(workspaceRoot, bundle)) {
       discarded += describeChange(session).length;
@@ -270,7 +273,7 @@ export class CardPendingChangesDesk {
 
   private async applyProposals(
     workspaceRoot: StoryUri,
-    store: SessionStore,
+    store: ISessionStore,
     bundle: ElementBundle,
     session: PendingSession,
     report: { applied: number; failures: string[] },
@@ -309,7 +312,7 @@ export class CardPendingChangesDesk {
 
   private async applyStatements(
     workspaceRoot: StoryUri,
-    store: SessionStore,
+    store: ISessionStore,
     slug: string,
     session: PendingSession,
     report: { applied: number; heldByAuthor: Statement[] },
@@ -338,7 +341,7 @@ export class CardPendingChangesDesk {
   }
 
   private settleSession(
-    store: SessionStore,
+    store: ISessionStore,
     session: PendingSession,
     settle: (turn: StudioProposalTurn) => StudioChatTurn,
   ): void {
@@ -361,7 +364,7 @@ export class CardPendingChangesDesk {
     });
   }
 
-  private clearStatements(store: SessionStore, session: PendingSession): void {
+  private clearStatements(store: ISessionStore, session: PendingSession): void {
     store.update(session.record.id, {
       data: replacePendingExclusions(
         replacePendingHeader(replacePendingStatements(session.record.data, []), undefined),
@@ -390,7 +393,7 @@ export class CardPendingChangesDesk {
       });
   }
 
-  private async store(workspaceRoot: StoryUri): Promise<SessionStore> {
-    return new SessionStore(await this.dependencies.caches.open(workspaceRoot));
+  private async store(workspaceRoot: StoryUri): Promise<ISessionStore> {
+    return await this.dependencies.workspaceStores.openSessions(workspaceRoot);
   }
 }

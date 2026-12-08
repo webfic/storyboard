@@ -1,4 +1,4 @@
-import { RevisionPlanRecorder, WorkspaceCaches, type IFileSystem } from "@storyboard/story-engine"
+import { RevisionPlanRecorder, WorkspaceCaches, WorkspaceStores, type IFileSystem } from "@storyboard/story-engine"
 import { MemorySqlDatabaseHost } from "@storyboard/story-node"
 
 const fileSystemThatOnlyMakesDirectories: IFileSystem = {
@@ -7,6 +7,13 @@ const fileSystemThatOnlyMakesDirectories: IFileSystem = {
 
 export function createMemoryCaches(): WorkspaceCaches {
   return new WorkspaceCaches({ host: new MemorySqlDatabaseHost(), fileSystem: fileSystemThatOnlyMakesDirectories })
+}
+
+export function createMemoryWorkspaceStores(
+  fileSystem: IFileSystem,
+  caches: WorkspaceCaches = createMemoryCaches()
+): WorkspaceStores {
+  return new WorkspaceStores({ fileSystem, caches })
 }
 
 export function createMemoryRevisionPlans(caches: WorkspaceCaches = createMemoryCaches()): RevisionPlanRecorder {

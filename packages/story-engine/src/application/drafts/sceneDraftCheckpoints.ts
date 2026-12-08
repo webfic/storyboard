@@ -3,8 +3,7 @@ import { createHash } from 'node:crypto';
 import type { StoryUri } from '@storyboard/story-model';
 import { z } from 'zod';
 
-import { RunStore } from '#engine/persistence/cache/runStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { IRunStore, IWorkspaceStores } from '#engine/application/workspaceStores';
 import type { SceneRunCheckpoint } from '#engine/pipeline/sceneGenerationTypes';
 import type { SceneStageId } from '#engine/pipeline/sceneStageCatalog';
 import type { DraftRunReuse, DraftRunStop } from '#engine/application/drafts/draftGenerationContract';
@@ -121,7 +120,7 @@ export interface SceneDraftCheckpointTarget {
 }
 
 export interface SceneDraftCheckpointsDependencies {
-  readonly caches: WorkspaceCaches;
+  readonly workspaceStores: IWorkspaceStores;
   readonly logger: IStoryboardLogger;
 }
 
@@ -129,7 +128,7 @@ export class SceneDraftCheckpoints {
   public constructor(private readonly dependencies: SceneDraftCheckpointsDependencies) {}
 
   public async exists(workspaceRoot: StoryUri, sceneStem: string): Promise<boolean> {
-    const store: RunStore = await this.openStore(workspaceRoot);
+    const store: IRunStore = await this.openStore(workspaceRoot);
 
     return store.findSceneDraftCheckpoint(sceneDraftCheckpointId(sceneStem)) !== undefined;
   }
@@ -139,7 +138,7 @@ export class SceneDraftCheckpoints {
   }
 
   public async open(target: SceneDraftCheckpointTarget): Promise<SceneDraftCheckpointRun> {
-    const store: RunStore = await this.openStore(target.workspaceRoot);
+    const store: IRunStore = await this.openStore(target.workspaceRoot);
     const id: string = sceneDraftCheckpointId(target.sceneStem);
     const resumable: StoredSceneDraftCheckpoint | undefined = this.findResumable(store, id, target);
 
@@ -156,7 +155,7 @@ export class SceneDraftCheckpoints {
   }
 
   private findResumable(
-    store: RunStore,
+    store: IRunStore,
     id: string,
     target: SceneDraftCheckpointTarget,
   ): StoredSceneDraftCheckpoint | undefined {
@@ -179,8 +178,8 @@ export class SceneDraftCheckpoints {
     return undefined;
   }
 
-  private async openStore(workspaceRoot: StoryUri): Promise<RunStore> {
-    return new RunStore(await this.dependencies.caches.open(workspaceRoot));
+  private async openStore(workspaceRoot: StoryUri): Promise<IRunStore> {
+    return await this.dependencies.workspaceStores.openRuns(workspaceRoot);
   }
 }
 
@@ -206,7 +205,7 @@ export class SceneDraftCheckpointRun {
   private failedStage: SceneStageId | undefined;
 
   public constructor(
-    private readonly store: RunStore,
+    private readonly store: IRunStore,
     private readonly state: SceneDraftCheckpointRunState,
   ) {
     this.lastSaved = state.resumeFrom;

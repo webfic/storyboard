@@ -5,6 +5,7 @@ import {
 } from '@storyboard/story-model';
 
 import type { SqlRow } from '#engine/ports/sqlDatabase';
+import type { IRunStore, SceneDraftCheckpointRow } from '#engine/application/workspaceStores';
 import type { CacheDatabase } from '#engine/persistence/cache/cacheDatabase';
 
 export type RunKind = 'novel' | 'scene-draft';
@@ -13,14 +14,7 @@ const novelRunKind: RunKind = 'novel';
 const sceneDraftRunKind: RunKind = 'scene-draft';
 const sceneDraftCheckpointStatus: string = 'interrupted';
 
-export interface SceneDraftCheckpointRow {
-  readonly id: string;
-  readonly startedAt: string;
-  readonly updatedAt: string;
-  readonly data: string;
-}
-
-export class RunStore {
+export class RunStore implements IRunStore {
   public constructor(private readonly database: CacheDatabase) {}
 
   public saveNovelRun(state: NovelRunState): void {

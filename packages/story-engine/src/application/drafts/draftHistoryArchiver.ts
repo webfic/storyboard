@@ -1,8 +1,10 @@
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { IFileSystem } from '#engine/ports/fileSystem';
 import { draftPath, type StoryUri } from '@storyboard/story-model';
 
-import { DraftRevisionStore } from '#engine/persistence/cache/draftRevisionStore';
+import type {
+  IDraftRevisionStore,
+  IWorkspaceStores,
+} from '#engine/application/workspaceStores';
 
 function relativePathOf(workspaceRoot: StoryUri, uri: StoryUri): string {
   return uri.path.startsWith(`${workspaceRoot.path}/`)
@@ -11,8 +13,8 @@ function relativePathOf(workspaceRoot: StoryUri, uri: StoryUri): string {
 }
 
 export interface DraftHistoryArchiverDependencies {
-  readonly fileSystem: IFileSystem;
   readonly scenes: WorkspaceScenes;
+  readonly workspaceStores: IWorkspaceStores;
 }
 
 export class DraftHistoryArchiver {
@@ -43,7 +45,7 @@ export class DraftHistoryArchiver {
     return (await this.dependencies.scenes.find(workspaceRoot, sceneStem))?.content.header.id;
   }
 
-  private revisions(workspaceRoot: StoryUri): DraftRevisionStore {
-    return new DraftRevisionStore({ fileSystem: this.dependencies.fileSystem, workspaceRoot });
+  private revisions(workspaceRoot: StoryUri): IDraftRevisionStore {
+    return this.dependencies.workspaceStores.openDraftRevisions(workspaceRoot);
   }
 }

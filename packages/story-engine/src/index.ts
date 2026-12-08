@@ -1,6 +1,7 @@
 export * from '#engine/ai/cardCollectBuilder';
 export * from '#engine/ai/cardRecommendationBuilder';
 export * from '#engine/application/useCase';
+export * from '#engine/application/workspaceStores';
 export * from '#engine/application/ai/aiGateway';
 export * from '#engine/application/ai/usageMeter';
 export * from '#engine/application/ai/stageUsage';
@@ -120,6 +121,7 @@ export * from '#engine/persistence/cache/runStore';
 export * from '#engine/persistence/cache/sessionStore';
 export * from '#engine/persistence/cache/usageStore';
 export * from '#engine/persistence/cache/workspaceCaches';
+export * from '#engine/persistence/cache/workspaceStores';
 export * from '#engine/persistence/notes/noteSourceProvider';
 export * from '#engine/persistence/notes/notionExportNoteSource';
 export * from '#engine/persistence/notes/notionNoteSource';

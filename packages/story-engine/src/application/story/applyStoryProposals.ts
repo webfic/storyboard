@@ -18,8 +18,7 @@ import type {
   WorkspaceCards,
 } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import { SessionStore } from '#engine/persistence/cache/sessionStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { ISessionStore, IWorkspaceStores } from '#engine/application/workspaceStores';
 
 export interface ApplyStoryCardTargetsResult {
   readonly writtenIds: readonly string[];
@@ -40,7 +39,7 @@ const studioSource: StatementSource = { origin: 'studio' };
 export interface ApplyStoryProposalsDependencies {
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
-  readonly caches: WorkspaceCaches;
+  readonly workspaceStores: IWorkspaceStores;
 }
 
 export class ApplyStoryProposals {
@@ -96,7 +95,7 @@ export class ApplyStoryProposals {
       target,
       target.changes.map((change) => change.proposal),
     );
-    const { cards, caches } = this.dependencies;
+    const { cards, workspaceStores } = this.dependencies;
     const bundle: ElementBundle | undefined = await cards.findBundleBySlug(workspaceRoot, card.id);
     const planned: PlannedCardChanges = await cards.planCardChanges(workspaceRoot, card, {
       ...studioSource,
@@ -108,7 +107,8 @@ export class ApplyStoryProposals {
     }
 
     const proposedAt: string = new Date().toISOString();
-    new SessionStore(await caches.open(workspaceRoot)).save({
+    const sessions: ISessionStore = await workspaceStores.openSessions(workspaceRoot);
+    sessions.save({
       id: randomUUID(),
       kind: 'studio',
       elementId: bundle.header.id,

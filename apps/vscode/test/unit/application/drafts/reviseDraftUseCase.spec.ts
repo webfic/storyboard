@@ -6,6 +6,7 @@ import type { DraftRevisionAnswer } from "@storyboard/story-ai";
 import { stubScenes } from "../../../stubs/scenes";
 import { stubCards } from "../../../stubs/cards";
 import { createSwitchedOffTraceRecorder } from "../../../stubs/traceRecorder";
+import { createMemoryWorkspaceStores } from "../../../stubs/caches";
 
 const checkContinuityMock = vi.fn<[], Promise<ContinuityIssueLike[]>>()
 const critiqueDraftMock = vi.fn(async (input: unknown): Promise<DraftCritiqueIssue[]> => {
@@ -124,7 +125,10 @@ function reviseDependencies(
     traceRecorder,
     sceneCache: sceneCache as never,
     revisionPlanRecorder: new RevisionPlanRecorder({ fileSystem, caches: {} as never }),
-    draftHistoryArchiver: new DraftHistoryArchiver({ fileSystem, scenes })
+    draftHistoryArchiver: new DraftHistoryArchiver({
+      scenes,
+      workspaceStores: createMemoryWorkspaceStores(fileSystem)
+    })
   }
 }
 

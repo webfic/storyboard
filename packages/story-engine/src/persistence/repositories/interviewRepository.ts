@@ -17,7 +17,8 @@ import {
 
 import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
 import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import { SessionStore, type SessionRecord } from '#engine/persistence/cache/sessionStore';
+import type { SessionRecord } from '#engine/application/workspaceStores';
+import { SessionStore } from '#engine/persistence/cache/sessionStore';
 import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 
 export interface InterviewRepositoryDependencies {

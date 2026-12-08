@@ -74,8 +74,8 @@ export function buildDraftServices(
     caches,
   });
   const draftHistoryArchiver: DraftHistoryArchiver = new DraftHistoryArchiver({
-    fileSystem,
     scenes,
+    workspaceStores: repositories.workspaceStores,
   });
   const generateDraftUseCase: GenerateDraftUseCase = new GenerateDraftUseCase({
     logger,
@@ -83,7 +83,7 @@ export function buildDraftServices(
     workspaceLocator,
     configBridge,
     generator,
-    caches,
+    workspaceStores: repositories.workspaceStores,
     scenes,
     aiGateway,
     traceRecorder,

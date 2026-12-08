@@ -11,7 +11,11 @@ import { createDraft, NodeUri, parseDraft, serializeDraft } from '@storyboard/st
 import { NodeFileSystem } from '@storyboard/story-node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { createWorkspaceCaches, createWorkspaceScenes } from './fixtures/workspaceCacheFixture';
+import {
+  createWorkspaceCaches,
+  createWorkspaceScenes,
+  createWorkspaceStores,
+} from './fixtures/workspaceCacheFixture';
 import {
   draftRevisionDirectory,
   listDraftRevisions,
@@ -37,8 +41,8 @@ function save(body: string): ReturnType<SaveDraftEditUseCase['execute']> {
   return new SaveDraftEditUseCase({
     fileSystem,
     draftHistoryArchiver: new DraftHistoryArchiver({
-      fileSystem,
       scenes: createWorkspaceScenes(caches),
+      workspaceStores: createWorkspaceStores(caches),
     }),
   }).execute({
     workspaceRoot: NodeUri.file(workspace),

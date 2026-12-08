@@ -19,7 +19,8 @@ import {
 } from '@storyboard/story-model';
 
 import type { IFileSystem } from '#engine/ports/fileSystem';
-import { SessionStore, type SessionRecord } from '#engine/persistence/cache/sessionStore';
+import type { SessionRecord } from '#engine/application/workspaceStores';
+import { SessionStore } from '#engine/persistence/cache/sessionStore';
 import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 import type {
   SceneRoster,

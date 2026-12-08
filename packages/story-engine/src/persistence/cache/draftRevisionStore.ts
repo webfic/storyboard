@@ -6,6 +6,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
+import type { IDraftRevisionStore } from '#engine/application/workspaceStores';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 
 export const keptDraftRevisionCount: number = 10;
@@ -30,7 +31,7 @@ function listNumberedRevisions(fileNames: readonly string[]): readonly NumberedR
     .sort((left, right) => left.revision - right.revision);
 }
 
-export class DraftRevisionStore {
+export class DraftRevisionStore implements IDraftRevisionStore {
   public constructor(private readonly dependencies: DraftRevisionStoreDependencies) {}
 
   public async keepBeforeOverwrite(

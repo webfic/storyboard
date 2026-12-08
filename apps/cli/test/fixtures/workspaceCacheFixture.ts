@@ -5,6 +5,7 @@ import {
   WorkspaceCards,
   WorkspaceRunLocks,
   WorkspaceScenes,
+  WorkspaceStores,
 } from '@storyboard/story-engine';
 import {
   createWorkspaceRunLockRecord,
@@ -72,6 +73,10 @@ export function createWorkspaceScenes(caches: WorkspaceCaches): WorkspaceScenes 
     caches,
     cards: createWorkspaceCards(caches),
   });
+}
+
+export function createWorkspaceStores(caches: WorkspaceCaches): WorkspaceStores {
+  return new WorkspaceStores({ fileSystem: new NodeFileSystem(), caches });
 }
 
 export function createChapterSummaryLedger(caches: WorkspaceCaches): ChapterSummaryLedger {

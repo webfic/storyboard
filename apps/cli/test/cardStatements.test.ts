@@ -19,7 +19,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { readBundleText, testElementId, writeCardBundleFromYaml } from './fixtures/cardBundles';
 import { readSceneState, writeSceneBundleFromYaml, writeSceneState } from './fixtures/sceneBundles';
-import { createWorkspaceCaches } from './fixtures/workspaceCacheFixture';
+import { createWorkspaceCaches, createWorkspaceStores } from './fixtures/workspaceCacheFixture';
 
 let workspace: string;
 let caches: WorkspaceCaches;
@@ -140,7 +140,7 @@ describe('RemoveCardUseCase', () => {
   });
 
   it('refuses while something refers to the card, naming the lines it would drop', async () => {
-    const result = await new RemoveCardUseCase({ cards, scenes, caches }).execute({
+    const result = await new RemoveCardUseCase({ cards, scenes, workspaceStores: createWorkspaceStores(caches) }).execute({
       workspaceRoot: root(),
       slug: 'sera',
       shouldForce: false,
@@ -154,7 +154,7 @@ describe('RemoveCardUseCase', () => {
   });
 
   it('only plans the removal when previewing, even with nothing referring to the card', async () => {
-    const result = await new RemoveCardUseCase({ cards, scenes, caches }).execute({
+    const result = await new RemoveCardUseCase({ cards, scenes, workspaceStores: createWorkspaceStores(caches) }).execute({
       workspaceRoot: root(),
       slug: 'sera',
       shouldForce: true,
@@ -167,7 +167,7 @@ describe('RemoveCardUseCase', () => {
   });
 
   it('removes the card and cleans its cast, relations and witnesses when forced', async () => {
-    const result = await new RemoveCardUseCase({ cards, scenes, caches }).execute({
+    const result = await new RemoveCardUseCase({ cards, scenes, workspaceStores: createWorkspaceStores(caches) }).execute({
       workspaceRoot: root(),
       slug: 'sera',
       shouldForce: true,
@@ -206,7 +206,11 @@ describe('CardPendingChangesDesk', () => {
 
   it('lists and applies pending lines into statements.yaml', async () => {
     await leavePending([pendingSpeech]);
-    const desk = new CardPendingChangesDesk({ cards, caches, applier: unusedApplier });
+    const desk = new CardPendingChangesDesk({
+      cards,
+      workspaceStores: createWorkspaceStores(caches),
+      applier: unusedApplier,
+    });
 
     const listed = await desk.list(root(), 'elia');
     expect(listed).toMatchObject({ ok: true, report: { changes: [{ origin: 'interview', summary: '1줄' }] } });
@@ -218,7 +222,11 @@ describe('CardPendingChangesDesk', () => {
 
   it('discards pending lines without writing them', async () => {
     await leavePending([pendingSpeech]);
-    const desk = new CardPendingChangesDesk({ cards, caches, applier: unusedApplier });
+    const desk = new CardPendingChangesDesk({
+      cards,
+      workspaceStores: createWorkspaceStores(caches),
+      applier: unusedApplier,
+    });
 
     expect(await desk.discard(root(), 'elia')).toMatchObject({ ok: true, report: { discarded: 1 } });
     expect((await statementsOf('elia')).some((line) => line.value === '반말을 쓴다')).toBe(false);
@@ -242,7 +250,11 @@ describe('CardPendingChangesDesk', () => {
     };
     await leavePending([pendingSpeech]);
 
-    const applied = await new CardPendingChangesDesk({ cards, caches, applier: unusedApplier }).apply(
+    const applied = await new CardPendingChangesDesk({
+      cards,
+      workspaceStores: createWorkspaceStores(caches),
+      applier: unusedApplier,
+    }).apply(
       root(),
       'elia',
     );
@@ -290,7 +302,11 @@ describe('CardPendingChangesDesk', () => {
       },
     });
 
-    const result = await new CardPendingChangesDesk({ cards, caches, applier }).apply(root(), 'elia');
+    const result = await new CardPendingChangesDesk({
+      cards,
+      workspaceStores: createWorkspaceStores(caches),
+      applier,
+    }).apply(root(), 'elia');
 
     expect(result).toMatchObject({ ok: true, report: { applied: 1, failures: [] } });
     expect(applied).toEqual(['elia:p1']);

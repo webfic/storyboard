@@ -1,42 +1,22 @@
 import { randomUUID } from 'node:crypto';
 
 import type { SqlRow, SqlValue } from '#engine/ports/sqlDatabase';
+import type {
+  ISessionStore,
+  SaveSessionRequest,
+  SessionKind,
+  SessionRecord,
+  UpdateSessionRequest,
+} from '#engine/application/workspaceStores';
 import type { CacheDatabase } from '#engine/persistence/cache/cacheDatabase';
 
-export type SessionKind = 'studio' | 'interview' | 'absorb';
-
 export const sessionKinds: readonly SessionKind[] = ['studio', 'interview', 'absorb'];
-
-export interface SessionRecord {
-  readonly id: string;
-  readonly kind: SessionKind;
-  readonly elementId?: string;
-  readonly openedAt: string;
-  readonly updatedAt: string;
-  readonly closedAt?: string;
-  readonly pendingCount: number;
-  readonly data: unknown;
-}
 
 export interface OpenSessionRequest {
   readonly kind: SessionKind;
   readonly elementId?: string;
   readonly data: unknown;
   readonly pendingCount?: number;
-}
-
-export interface SaveSessionRequest {
-  readonly id: string;
-  readonly kind: SessionKind;
-  readonly elementId?: string;
-  readonly openedAt: string;
-  readonly data: unknown;
-  readonly pendingCount: number;
-}
-
-export interface UpdateSessionRequest {
-  readonly data: unknown;
-  readonly pendingCount: number;
 }
 
 function isSessionKind(value: string): value is SessionKind {
@@ -75,7 +55,7 @@ function toSessionRecords(rows: readonly SqlRow[]): readonly SessionRecord[] {
   });
 }
 
-export class SessionStore {
+export class SessionStore implements ISessionStore {
   public constructor(
     private readonly database: CacheDatabase,
     private readonly now: () => Date = (): Date => new Date(),

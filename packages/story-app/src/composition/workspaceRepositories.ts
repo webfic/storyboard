@@ -27,6 +27,7 @@ import {
   SceneSidebarRepository,
   StoryFeatureRepository,
   StoryLedger,
+  WorkspaceStores,
   type ChapterSummaryLedger,
   type ICardCollectRepository,
   type ICardRecommendationRepository,
@@ -62,6 +63,7 @@ import {
   type IStoryFeatureRepository,
   type IStoryLedger,
   type IWorkspaceLocator,
+  type IWorkspaceStores,
   type NoteHttpFetch,
   type WorkspaceCaches,
   type WorkspaceCards,
@@ -84,6 +86,7 @@ export interface WorkspaceRepositories {
   readonly chapterSummaryLedger: IChapterSummaryLedger;
   readonly draftInputRecord: IDraftInputRecord;
   readonly sceneMemory: ISceneMemoryStores;
+  readonly workspaceStores: IWorkspaceStores;
   readonly project: IProjectRepository;
   readonly outline: IOutlineRepository;
   readonly novelOutline: INovelOutlineRepository;
@@ -168,6 +171,7 @@ export function buildWorkspaceRepositories(
     chapterSummaryLedger: summaries,
     draftInputRecord: new DraftInputRecord({ fileSystem, scenes, sceneCache }),
     sceneMemory: new SceneMemoryStores({ fileSystem, cards, scenes, caches }),
+    workspaceStores: new WorkspaceStores({ fileSystem, caches }),
     project: new ProjectRepository(fileSystem),
     outline,
     novelOutline: outline,

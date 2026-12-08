@@ -16,8 +16,7 @@ import {
 } from '@storyboard/story-model';
 
 import type { IUseCase } from '#engine/application/useCase';
-import { SessionStore } from '#engine/persistence/cache/sessionStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { ISessionStore, IWorkspaceStores } from '#engine/application/workspaceStores';
 import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
 import type {
   CardBundleKind,
@@ -33,7 +32,7 @@ import type {
 export interface RemoveCardUseCaseDependencies {
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
-  readonly caches: WorkspaceCaches;
+  readonly workspaceStores: IWorkspaceStores;
 }
 
 export interface RemoveCardRequest {
@@ -152,7 +151,8 @@ export class RemoveCardUseCase implements IUseCase<RemoveCardRequest, RemoveCard
       turns: [{ id: randomUUID(), role: 'assistant', kind: 'say', message: describeRemoval(plan) }],
     };
 
-    new SessionStore(await this.dependencies.caches.open(root)).save({
+    const sessions: ISessionStore = await this.dependencies.workspaceStores.openSessions(root);
+    sessions.save({
       id: session.id,
       kind: 'studio',
       elementId: plan.cardId,

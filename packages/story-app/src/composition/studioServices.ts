@@ -77,7 +77,7 @@ export function buildStudioServices(
     studioEditUseCase,
     cardPendingChanges: new CardPendingChangesDesk({
       cards,
-      caches,
+      workspaceStores: repositories.workspaceStores,
       applier: studioProposalApplier,
     }),
     studioCreateUseCase: new StudioCreateUseCase({

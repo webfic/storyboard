@@ -28,10 +28,11 @@ export interface CardServices {
 }
 
 export function buildCardServices(foundation: EngineFoundation): CardServices {
-  const { fileSystem, logger, cards, scenes, caches, aiGateway, repositories } = foundation;
+  const { fileSystem, logger, cards, scenes, aiGateway, repositories } = foundation;
+  const { workspaceStores } = repositories;
 
   return {
-    applyStoryProposals: new ApplyStoryProposals({ cards, scenes, caches }),
+    applyStoryProposals: new ApplyStoryProposals({ cards, scenes, workspaceStores }),
     buildStoryCardsUseCase: new BuildStoryCardsUseCase({
       aiGateway,
       storyFeatures: repositories.storyFeatures,
@@ -53,7 +54,7 @@ export function buildCardServices(foundation: EngineFoundation): CardServices {
     renameCardUseCase: new RenameCardUseCase({ logger, cards }),
     setCardStatementUseCase: new SetCardStatementUseCase(cards),
     unsetCardStatementUseCase: new UnsetCardStatementUseCase(cards),
-    removeCardUseCase: new RemoveCardUseCase({ cards, scenes, caches }),
+    removeCardUseCase: new RemoveCardUseCase({ cards, scenes, workspaceStores }),
     cardCollectRepository: new CardCollectRepository(fileSystem, cards),
   };
 }

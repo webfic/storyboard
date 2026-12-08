@@ -73,7 +73,11 @@ for schema-first types and the error-class template. Generic readability and ver
 - Dependency injection is constructor + a single `readonly` deps interface
   (`GenerateDraftUseCaseDependencies` pattern). Repository ports are declared next to the use case
   that consumes them (`application/drafts/draftRepositories.ts` is the shared one for the draft
-  use cases); `ports/` holds only host ports.
+  use cases), together with the records they hand over (`SceneRoster`, `CardRoster`), since the
+  engine's cycle check counts type imports; `ports/` holds only host ports. A persistence object a
+  use case needs — a bundle (`WorkspaceScenes implements ISceneRepository`), a reader, a store opened
+  per workspace (`IWorkspaceStores`) — is built once in `story-app`'s composition and injected
+  through its port.
 - **A class is the unit that holds dependencies or state** (`.cursor/rules/architecture-oop.mdc`,
   "Objects and Functions"): deps through the constructor, steps as `private` methods, the domain
   verbs as public methods, and a method handed out as a callback as an arrow field. Helpers that

@@ -14,9 +14,9 @@ import { applyStoryCardChanges, type StoryCardTarget } from '#engine/application
 import type { CompletedStoryScene } from '#engine/application/story/completeStoryScenesUseCase';
 import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
 import type {
+  ICardRepository,
   PlannedCardChanges,
-  WorkspaceCards,
-} from '#engine/persistence/bundles/workspaceCards';
+} from '#engine/application/cards/cardRepositories';
 import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
 import type { ISessionStore, IWorkspaceStores } from '#engine/application/workspaceStores';
 
@@ -37,7 +37,7 @@ export interface ApplyCompletedScenesResult {
 const studioSource: StatementSource = { origin: 'studio' };
 
 export interface ApplyStoryProposalsDependencies {
-  readonly cards: WorkspaceCards;
+  readonly cards: ICardRepository;
   readonly scenes: ISceneRepository;
   readonly workspaceStores: IWorkspaceStores;
 }

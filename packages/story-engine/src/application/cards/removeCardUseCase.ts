@@ -26,11 +26,11 @@ import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRep
 import type {
   CardBundleKind,
   CardRoster,
-  WorkspaceCards,
-} from '#engine/persistence/bundles/workspaceCards';
+  ICardRepository,
+} from '#engine/application/cards/cardRepositories';
 
 export interface RemoveCardUseCaseDependencies {
-  readonly cards: WorkspaceCards;
+  readonly cards: ICardRepository;
   readonly scenes: ISceneRepository;
   readonly workspaceStores: IWorkspaceStores;
 }

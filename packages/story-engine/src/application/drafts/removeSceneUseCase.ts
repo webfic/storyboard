@@ -16,7 +16,7 @@ import type {
   SceneRosterEntry,
   SceneStemChange,
 } from '#engine/application/drafts/draftRepositories';
-import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
@@ -38,7 +38,7 @@ export type RemoveSceneResult =
 export interface RemoveSceneUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly fileSystem: IFileSystem;
-  readonly cards: WorkspaceCards;
+  readonly cards: ICardRepository;
   readonly scenes: ISceneRepository;
   readonly sceneRenumberer: ISceneRenumberer;
 }

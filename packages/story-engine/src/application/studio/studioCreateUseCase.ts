@@ -16,7 +16,7 @@ import type {
   CreateCardResult,
   CreateCardUseCase,
 } from '#engine/application/cards/createCardUseCase';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { ICardRepository } from '#engine/application/cards/cardRepositories';
 import type {
   CreateSceneResult,
   CreateSceneUseCase,
@@ -30,7 +30,7 @@ export interface StudioCreateUseCaseDependencies {
   readonly createCard: CreateCardUseCase;
   readonly createScene: CreateSceneUseCase;
   readonly edit: StudioEditUseCase;
-  readonly cards: WorkspaceCards;
+  readonly cards: ICardRepository;
   readonly aiGateway: AiGateway;
   readonly logger: IStoryboardLogger;
 }

@@ -26,7 +26,8 @@ import type {
   StoryUri,
 } from '@storyboard/story-model';
 import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
-import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster } from '#engine/application/cards/cardRepositories';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import { CardFactReader } from '#engine/persistence/bundles/cardFactReader';
 import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';

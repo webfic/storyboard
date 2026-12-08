@@ -21,7 +21,10 @@ import { closeSessionRecords } from '#engine/application/interviews/interviewRec
 import { collectAnsweredRelationSpeech } from '#engine/application/interviews/interviewRelationSpeech';
 import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
 import type { InterviewSessionRequest } from '#engine/application/interviews/questionStrategy';
-import type { PlannedCardChanges, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type {
+  ICardRepository,
+  PlannedCardChanges,
+} from '#engine/application/cards/cardRepositories';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 type ProposalOutcome = Pick<InterviewSessionSummary, 'candidateCount' | 'excluded'>;
@@ -113,7 +116,7 @@ function dropDistilledSpeechToAnsweredPartners(
 
 export interface InterviewDistillerDependencies {
   readonly logger: IStoryboardLogger;
-  readonly cards: WorkspaceCards;
+  readonly cards: ICardRepository;
   readonly interviews: IInterviewRepository;
   readonly questionPlanner: InterviewQuestionPlanner;
   readonly proposalDraftsFrom: (distilled: InterviewDistillDraft) => CardCollectProposalDraft[];

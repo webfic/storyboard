@@ -1,4 +1,4 @@
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { ICardRepository } from '#engine/application/cards/cardRepositories';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import { cardIdPattern, type BibleSubjectKind, type StoryUri } from '@storyboard/story-model';
 
@@ -35,7 +35,7 @@ const referencesFollowTheUuid: ReferenceRewrite = { rewrittenCount: 0, unreadabl
 
 export interface RenameCardUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly cards: WorkspaceCards;
+  readonly cards: ICardRepository;
 }
 
 export class RenameCardUseCase implements IUseCase<RenameCardRequest, RenameCardResult> {

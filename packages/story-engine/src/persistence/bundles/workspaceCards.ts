@@ -16,24 +16,27 @@ import {
   projectCharacterCard,
   projectNarratorCard,
   type BackgroundHeader,
-  type CharacterCard,
   type CharacterHeader,
   type ElementBundleContent,
   type ElementMemory,
   type ElementHeader,
   type ElementKind,
   type ElementSlugLookup,
-  type LocationBackgroundCard,
   type NarratorCard,
   type NarratorHeader,
   type StatementSource,
   type StoryboardCard,
   type StoryUri,
-  type Statement,
 } from '@storyboard/story-model';
 
 import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
+import type {
+  CardBundleKind,
+  CardRoster,
+  ICardRepository,
+  PlannedCardChanges,
+} from '#engine/application/cards/cardRepositories';
 import { ElementIndexStore } from '#engine/persistence/cache/elementIndexStore';
 import { BundleFileAccess } from '#engine/persistence/bundles/bundleFileAccess';
 import { ElementMemoryRepository } from '#engine/persistence/bundles/elementMemoryRepository';
@@ -51,17 +54,6 @@ export interface WorkspaceCardsDependencies {
   readonly caches: WorkspaceCaches;
   readonly logger?: IStoryboardLogger;
 }
-
-export interface CardRoster {
-  readonly characters: readonly CharacterCard[];
-  readonly backgrounds: readonly LocationBackgroundCard[];
-  readonly narrators: readonly NarratorCard[];
-  readonly bundles: readonly ElementBundle[];
-  readonly warnings: readonly BundleWarning[];
-  readonly lookup: ElementSlugLookup;
-}
-
-export type CardBundleKind = 'character' | 'background' | 'narrator';
 
 export const cardBundleKinds: readonly CardBundleKind[] = ['character', 'background', 'narrator'];
 
@@ -125,11 +117,6 @@ function createLookup(bundles: readonly ElementBundle[]): ElementSlugLookup {
   };
 }
 
-export interface PlannedCardChanges {
-  readonly statements: readonly Statement[];
-  readonly header?: Readonly<Record<string, unknown>>;
-}
-
 interface PlannedCard {
   readonly kind: 'character' | 'background';
   readonly content: ElementBundleContent<ElementHeader>;
@@ -150,7 +137,7 @@ interface CachedRoster {
   readonly roster: CardRoster;
 }
 
-export class WorkspaceCards {
+export class WorkspaceCards implements ICardRepository {
   private readonly rosters: Map<string, CachedRoster> = new Map();
   private readonly outsideChanges: Map<string, readonly BundleWarning[]> = new Map();
 

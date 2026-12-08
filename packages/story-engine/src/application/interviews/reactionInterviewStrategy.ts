@@ -1,4 +1,4 @@
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { ICardRepository } from '#engine/application/cards/cardRepositories';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { ICardSidebarRepository } from '#engine/application/cards/cardSidebarRepository';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
@@ -82,7 +82,7 @@ function countSessionAnswers(model: InterviewWorkingModel, sessionId: string): n
 export interface ReactionInterviewStrategyDependencies {
   readonly logger: IStoryboardLogger;
   readonly configBridge: ConfigBridge;
-  readonly cards: WorkspaceCards;
+  readonly cards: ICardRepository;
   readonly aiGateway: AiGateway;
   readonly scenes: ISceneRepository;
   readonly sceneSidebar: ISceneSidebarRepository;

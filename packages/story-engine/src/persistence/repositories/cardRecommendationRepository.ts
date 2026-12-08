@@ -11,7 +11,8 @@ import {
   type BibleSubjectKind,
 } from '@storyboard/story-model';
 import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
-import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster } from '#engine/application/cards/cardRepositories';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { RecommendationSource } from '#engine/ai/cardRecommendationBuilder';
 import type {

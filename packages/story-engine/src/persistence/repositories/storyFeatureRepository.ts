@@ -6,7 +6,8 @@ import {
   getStoryboardProjectPaths,
   extractErrorMessage,
 } from '@storyboard/story-model';
-import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster } from '#engine/application/cards/cardRepositories';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { SceneRoster } from '#engine/application/drafts/draftRepositories';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { BundleWarning } from '#engine/persistence/bundles/elementBundleRepository';

@@ -14,7 +14,8 @@ import type {
   SceneRoster,
   SceneRosterEntry,
 } from '#engine/application/drafts/draftRepositories';
-import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster } from '#engine/application/cards/cardRepositories';
+import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 
 export interface StoryLedgerDependencies {

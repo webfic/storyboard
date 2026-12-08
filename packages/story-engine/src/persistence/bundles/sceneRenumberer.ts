@@ -17,14 +17,12 @@ import {
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type {
   ISceneRenumberer,
+  SceneRoster,
+  SceneRosterEntry,
   SceneStemChange,
 } from '#engine/application/drafts/draftRepositories';
 import { ChapterOutlineStore } from '#engine/persistence/bundles/chapterOutlineStore';
-import type {
-  SceneRoster,
-  SceneRosterEntry,
-  WorkspaceScenes,
-} from '#engine/persistence/bundles/workspaceScenes';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import { JournalStore, type SceneRenameJournal } from '#engine/persistence/cache/journalStore';
 import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 

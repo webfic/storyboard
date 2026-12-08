@@ -159,7 +159,7 @@ export interface NarratorInterviewStrategyDependencies {
   readonly configBridge: ConfigBridge;
   readonly cards: WorkspaceCards;
   readonly aiGateway: AiGateway;
-  readonly sceneRepository: ISceneRepository;
+  readonly scenes: ISceneRepository;
   readonly sceneSidebar: ISceneSidebarRepository;
   readonly project: IProjectRepository;
   readonly interviews: IInterviewRepository;
@@ -474,7 +474,7 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
     const scenesByStem: Map<string, SceneFile> = new Map<string, SceneFile>();
 
     for (const item of await this.dependencies.sceneSidebar.list(workspaceRoot)) {
-      const scene: SceneFile = await this.dependencies.sceneRepository.read(scenePath(workspaceRoot, item.stem));
+      const scene: SceneFile = await this.dependencies.scenes.readByUri(scenePath(workspaceRoot, item.stem));
       const directive: NarrationDirective | undefined = await resolver.resolveNarration(
         paths,
         scene,

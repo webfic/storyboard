@@ -3,7 +3,8 @@ import { normalizeCardListText, type StoryUri } from '@storyboard/story-model';
 import type { BundleWarning, ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
 import { SceneRenumberer } from '#engine/persistence/bundles/sceneRenumberer';
 import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { SceneRoster, WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { SceneRoster } from '#engine/application/drafts/draftRepositories';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 

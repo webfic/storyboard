@@ -9,13 +9,13 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { IStoryLedger } from '#engine/application/drafts/draftRepositories';
-import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type {
+  IStoryLedger,
   SceneRoster,
   SceneRosterEntry,
-  WorkspaceScenes,
-} from '#engine/persistence/bundles/workspaceScenes';
+} from '#engine/application/drafts/draftRepositories';
+import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 
 export interface StoryLedgerDependencies {
   readonly scenes: WorkspaceScenes;

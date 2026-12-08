@@ -1,4 +1,4 @@
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
 import { draftPath, type StoryUri } from '@storyboard/story-model';
 
 import type {
@@ -13,7 +13,7 @@ function relativePathOf(workspaceRoot: StoryUri, uri: StoryUri): string {
 }
 
 export interface DraftHistoryArchiverDependencies {
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly workspaceStores: IWorkspaceStores;
 }
 

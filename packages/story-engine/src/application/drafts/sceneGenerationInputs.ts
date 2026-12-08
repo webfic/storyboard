@@ -36,7 +36,6 @@ import type {
   IChapterSummaryLedger,
 } from '#engine/application/manuscript/manuscriptRepositories';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { GenerationTraceRecorder } from '#engine/persistence/generationTraceRecorder';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
@@ -64,7 +63,7 @@ export interface SceneGenerationInputs {
   readonly threadPaths: ReturnType<typeof getStoryboardProjectPaths>;
   readonly threadId: string;
   readonly narration: NarrationDirective | undefined;
-  readonly scene: Awaited<ReturnType<ISceneRepository['read']>>;
+  readonly scene: Awaited<ReturnType<ISceneRepository['readByUri']>>;
   readonly project: Awaited<ReturnType<IProjectRepository['read']>>;
   readonly context: SceneContext;
   readonly previousContext: string | undefined;
@@ -94,10 +93,9 @@ export interface SceneGenerationInputsLoaderDependencies {
   readonly fileSystem: IFileSystem;
   readonly workspaceLocator: IWorkspaceLocator;
   readonly configBridge: ConfigBridge;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly aiGateway: AiGateway;
   readonly traceRecorder: GenerationTraceRecorder;
-  readonly sceneRepository: ISceneRepository;
   readonly project: IProjectRepository;
   readonly drafts: IDraftRepository;
   readonly sceneContext: ISceneContextReader;
@@ -149,7 +147,7 @@ type SceneAndProjectResult =
   | { readonly ok: false; readonly result: GenerateDraftResult }
   | {
       readonly ok: true;
-      readonly scene: Awaited<ReturnType<ISceneRepository['read']>>;
+      readonly scene: Awaited<ReturnType<ISceneRepository['readByUri']>>;
       readonly project: Awaited<ReturnType<IProjectRepository['read']>>;
     };
 
@@ -157,7 +155,7 @@ type SceneContextBundleResult =
   | { readonly ok: false; readonly result: GenerateDraftResult }
   | {
       readonly ok: true;
-      readonly scene: Awaited<ReturnType<ISceneRepository['read']>>;
+      readonly scene: Awaited<ReturnType<ISceneRepository['readByUri']>>;
       readonly context: SceneContext;
       readonly previousContext: string | undefined;
       readonly canonFactLines: readonly string[];
@@ -296,7 +294,7 @@ export class SceneGenerationInputsLoader {
   ): Promise<SceneAndProjectResult> {
     let scene: SceneFile;
     try {
-      scene = await this.dependencies.sceneRepository.read(sceneUri);
+      scene = await this.dependencies.scenes.readByUri(sceneUri);
     } catch (error) {
       if (error instanceof SceneParseError) {
         return inputsFailure(`씬 파일을 읽을 수 없습니다: ${error.message}`);
@@ -334,7 +332,7 @@ export class SceneGenerationInputsLoader {
   private async loadSceneContextBundle(
     paths: ProjectPaths,
     sceneUri: StoryUri,
-    rawScene: Awaited<ReturnType<ISceneRepository['read']>>,
+    rawScene: Awaited<ReturnType<ISceneRepository['readByUri']>>,
     project: GenerationProject,
     request: SceneGenerationInputsRequest,
   ): Promise<SceneContextBundleResult> {
@@ -367,7 +365,7 @@ export class SceneGenerationInputsLoader {
 
   private async buildBaseSceneContext(
     paths: ProjectPaths,
-    rawScene: Awaited<ReturnType<ISceneRepository['read']>>,
+    rawScene: Awaited<ReturnType<ISceneRepository['readByUri']>>,
     request: WorkflowFailureRequest,
   ): Promise<BaseSceneContextResult> {
     const ctxPaths: SceneContextWorkspacePaths = sceneContextPaths(paths);
@@ -391,7 +389,7 @@ export class SceneGenerationInputsLoader {
   private async resolveGeneratedScene(
     paths: ProjectPaths,
     sceneUri: StoryUri,
-    rawScene: Awaited<ReturnType<ISceneRepository['read']>>,
+    rawScene: Awaited<ReturnType<ISceneRepository['readByUri']>>,
     builtContext: SceneContext,
     request: SceneGenerationInputsRequest,
   ): Promise<SceneFile | undefined> {

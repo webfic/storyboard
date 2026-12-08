@@ -15,6 +15,11 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
+import type {
+  ISceneRepository,
+  SceneRoster,
+  SceneRosterEntry,
+} from '#engine/application/drafts/draftRepositories';
 import type { IUseCase } from '#engine/application/useCase';
 import type { ISessionStore, IWorkspaceStores } from '#engine/application/workspaceStores';
 import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
@@ -23,15 +28,10 @@ import type {
   CardRoster,
   WorkspaceCards,
 } from '#engine/persistence/bundles/workspaceCards';
-import type {
-  SceneRoster,
-  SceneRosterEntry,
-  WorkspaceScenes,
-} from '#engine/persistence/bundles/workspaceScenes';
 
 export interface RemoveCardUseCaseDependencies {
   readonly cards: WorkspaceCards;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly workspaceStores: IWorkspaceStores;
 }
 

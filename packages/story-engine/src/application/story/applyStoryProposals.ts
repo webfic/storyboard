@@ -17,7 +17,7 @@ import type {
   PlannedCardChanges,
   WorkspaceCards,
 } from '#engine/persistence/bundles/workspaceCards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
 import type { ISessionStore, IWorkspaceStores } from '#engine/application/workspaceStores';
 
 export interface ApplyStoryCardTargetsResult {
@@ -38,7 +38,7 @@ const studioSource: StatementSource = { origin: 'studio' };
 
 export interface ApplyStoryProposalsDependencies {
   readonly cards: WorkspaceCards;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly workspaceStores: IWorkspaceStores;
 }
 

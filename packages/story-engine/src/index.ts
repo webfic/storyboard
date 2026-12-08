@@ -148,7 +148,6 @@ export * from '#engine/persistence/repositories/outlineRepository';
 export * from '#engine/persistence/repositories/projectRepository';
 export * from '#engine/persistence/repositories/sceneBatchRepository';
 export * from '#engine/persistence/repositories/sceneCacheRepository';
-export * from '#engine/persistence/repositories/sceneRepository';
 export * from '#engine/persistence/repositories/sceneSeedRepository';
 export * from '#engine/persistence/repositories/sceneSidebarRepository';
 export * from '#engine/persistence/repositories/storyFeatureRepository';

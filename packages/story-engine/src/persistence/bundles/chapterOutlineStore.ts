@@ -25,8 +25,8 @@ import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches'
 import type {
   SceneRoster,
   SceneRosterEntry,
-  WorkspaceScenes,
-} from '#engine/persistence/bundles/workspaceScenes';
+} from '#engine/application/drafts/draftRepositories';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { IChapterOutlineStore } from '#engine/application/manuscript/manuscriptRepositories';
 
 export interface ChapterOutlineStoreDependencies {

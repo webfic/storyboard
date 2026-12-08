@@ -3,12 +3,10 @@ import type { StoryUri } from '@storyboard/story-model';
 import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
 import type {
   ISceneRenumberer,
+  ISceneRepository,
+  SceneRosterEntry,
   SceneStemChange,
 } from '#engine/application/drafts/draftRepositories';
-import type {
-  SceneRosterEntry,
-  WorkspaceScenes,
-} from '#engine/persistence/bundles/workspaceScenes';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 export interface MoveSceneRequest {
@@ -29,7 +27,7 @@ export type MoveSceneResult =
 
 export interface MoveSceneUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly sceneRenumberer: ISceneRenumberer;
 }
 

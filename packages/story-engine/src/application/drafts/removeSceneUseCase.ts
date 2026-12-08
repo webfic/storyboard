@@ -12,12 +12,10 @@ import {
 import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
 import type {
   ISceneRenumberer,
+  ISceneRepository,
+  SceneRosterEntry,
   SceneStemChange,
 } from '#engine/application/drafts/draftRepositories';
-import type {
-  SceneRosterEntry,
-  WorkspaceScenes,
-} from '#engine/persistence/bundles/workspaceScenes';
 import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
@@ -41,7 +39,7 @@ export interface RemoveSceneUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly fileSystem: IFileSystem;
   readonly cards: WorkspaceCards;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly sceneRenumberer: ISceneRenumberer;
 }
 

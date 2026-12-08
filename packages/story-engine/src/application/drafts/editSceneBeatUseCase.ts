@@ -2,9 +2,9 @@ import { type SceneBeat, type SceneBeatDetail, type StoryUri } from '@storyboard
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
 import type {
+  ISceneRepository,
   SceneRosterEntry,
-  WorkspaceScenes,
-} from '#engine/persistence/bundles/workspaceScenes';
+} from '#engine/application/drafts/draftRepositories';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 export type SceneBeatField = 'cast' | 'place' | 'time' | 'break';
@@ -68,7 +68,7 @@ function applyBeatChanges(
 
 export interface EditSceneBeatUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
 }
 
 export class EditSceneBeatUseCase implements IUseCase<EditSceneBeatRequest, EditSceneBeatResult> {

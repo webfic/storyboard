@@ -12,7 +12,6 @@ import type {
   IChapterSummaryLedger,
 } from '#engine/application/manuscript/manuscriptRepositories';
 import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { GenerationTraceRecorder } from '#engine/persistence/generationTraceRecorder';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
@@ -69,10 +68,9 @@ export interface GenerateStoryStateUseCaseDependencies {
   readonly fileSystem: IFileSystem;
   readonly workspaceLocator: IWorkspaceLocator;
   readonly configBridge: ConfigBridge;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly aiGateway: AiGateway;
   readonly traceRecorder: GenerationTraceRecorder;
-  readonly sceneRepository: ISceneRepository;
   readonly project: IProjectRepository;
   readonly drafts: IDraftRepository;
   readonly sceneContext: ISceneContextReader;

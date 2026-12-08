@@ -7,7 +7,8 @@ import {
   extractErrorMessage,
 } from '@storyboard/story-model';
 import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { SceneRoster, WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { SceneRoster } from '#engine/application/drafts/draftRepositories';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { BundleWarning } from '#engine/persistence/bundles/elementBundleRepository';
 import type { CardFactReader } from '#engine/persistence/bundles/cardFactReader';
 import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';

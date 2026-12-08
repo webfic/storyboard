@@ -1,6 +1,8 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { ISceneContextReader } from '#engine/application/drafts/draftRepositories';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type {
+  ISceneContextReader,
+  ISceneRepository,
+} from '#engine/application/drafts/draftRepositories';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import type { ContinuityIssue, GrammarIssue } from '@storyboard/story-ai';
 import {
@@ -52,7 +54,7 @@ export type CheckDraftResult =
 
 export interface CheckDraftUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly sceneContext: ISceneContextReader;
   readonly aiGateway: AiGateway;
 }

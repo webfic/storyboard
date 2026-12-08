@@ -46,7 +46,7 @@ interface LoadedWorkingModel {
 export interface DescribeInterviewCoverageUseCaseDependencies {
   readonly fileSystem: IFileSystem;
   readonly configBridge: ConfigBridge;
-  readonly sceneRepository: ISceneRepository;
+  readonly scenes: ISceneRepository;
   readonly sceneSidebar: ISceneSidebarRepository;
   readonly cardSidebar: ICardSidebarRepository;
   readonly noteAbsorb: INoteAbsorbRepository;
@@ -175,7 +175,7 @@ export class DescribeInterviewCoverageUseCase {
     for (const item of chosen) {
       try {
         scenes.push(
-          await this.dependencies.sceneRepository.read(
+          await this.dependencies.scenes.readByUri(
             scenePath(request.workspaceRoot, item.stem)),
         );
       } catch {

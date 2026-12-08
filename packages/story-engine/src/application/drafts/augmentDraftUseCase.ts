@@ -3,8 +3,8 @@ import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHisto
 import type {
   IProjectRepository,
   ISceneContextReader,
+  ISceneRepository,
 } from '#engine/application/drafts/draftRepositories';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 import type {
   StoryUri,
@@ -57,7 +57,7 @@ export type ApplyAugmentedDraftRequest = {
 
 export interface AugmentDraftUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly project: IProjectRepository;
   readonly sceneContext: ISceneContextReader;
   readonly aiGateway: AiGateway;

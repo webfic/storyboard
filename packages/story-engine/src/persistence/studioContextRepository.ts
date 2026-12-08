@@ -49,7 +49,8 @@ import type {
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
 import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { WorkspaceScenes, WrittenScene } from '#engine/persistence/bundles/workspaceScenes';
+import type { WrittenScene } from '#engine/application/drafts/draftRepositories';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 
 export interface StudioEntityContext {
   readonly agentEntityKind: StudioAgentEntityKind;

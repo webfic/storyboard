@@ -68,10 +68,9 @@ function createOptions(
       } as never,
       traceRecorder: createSwitchedOffTraceRecorder(),
       drafts: {} as never,
-      sceneRepository: {
-        read: (...args: unknown[]): unknown => readSceneFileMock(...args),
-        writeGrounding: async (): Promise<void> => undefined,
-        writeBeats: async (): Promise<void> => undefined
+      scenes: {
+        readByUri: (...args: unknown[]): unknown => readSceneFileMock(...args),
+        writeBeatsByUri: async (): Promise<void> => undefined
       } as never,
       sceneCache: {} as never,
       project: {

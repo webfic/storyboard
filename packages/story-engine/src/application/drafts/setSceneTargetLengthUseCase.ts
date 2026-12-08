@@ -2,9 +2,9 @@ import type { StoryUri } from '@storyboard/story-model';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
 import type {
+  ISceneRepository,
   SceneRosterEntry,
-  WorkspaceScenes,
-} from '#engine/persistence/bundles/workspaceScenes';
+} from '#engine/application/drafts/draftRepositories';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 export type SceneTargetLengthScenes = readonly string[] | 'all';
@@ -27,7 +27,7 @@ export type SetSceneTargetLengthResult =
 
 export interface SetSceneTargetLengthUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
 }
 
 export class SetSceneTargetLengthUseCase

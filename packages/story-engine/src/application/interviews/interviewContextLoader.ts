@@ -93,7 +93,7 @@ export interface InterviewContextLoaderDependencies {
   readonly logger: IStoryboardLogger;
   readonly configBridge: ConfigBridge;
   readonly aiGateway: AiGateway;
-  readonly sceneRepository: ISceneRepository;
+  readonly scenes: ISceneRepository;
   readonly sceneSidebar: ISceneSidebarRepository;
   readonly project: IProjectRepository;
   readonly outline: IOutlineRepository;
@@ -257,7 +257,7 @@ export class InterviewContextLoader {
 
     for (const item of chosen) {
       scenes.push(
-        await this.dependencies.sceneRepository.read(scenePath(workspaceRoot, item.stem)),
+        await this.dependencies.scenes.readByUri(scenePath(workspaceRoot, item.stem)),
       );
     }
 

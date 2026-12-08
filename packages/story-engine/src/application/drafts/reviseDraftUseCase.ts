@@ -47,12 +47,12 @@ import {
   FinalBeatCoverageTracer,
   type FinalBeatCoverageRequest,
 } from '#engine/application/drafts/finalBeatCoverageTracer';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type {
   IProjectRepository,
   ISceneCacheRepository,
   ISceneContextReader,
+  ISceneRepository,
   IStoryLedger,
 } from '#engine/application/drafts/draftRepositories';
 import type {
@@ -293,7 +293,7 @@ interface ReviseSceneSources {
 async function prepareReviseDraftContext(
   fs: IFileSystem,
   projectRepository: IProjectRepository,
-  scenes: WorkspaceScenes,
+  scenes: ISceneRepository,
   sceneContext: ISceneContextReader,
   storyLedger: IStoryLedger,
   narrationResolver: SceneNarrationResolver,
@@ -330,7 +330,7 @@ async function prepareReviseDraftContext(
 
 async function loadReviseSceneSources(
   projectRepository: IProjectRepository,
-  scenes: WorkspaceScenes,
+  scenes: ISceneRepository,
   sceneContext: ISceneContextReader,
   narrationResolver: SceneNarrationResolver,
   paths: StoryboardProjectPaths,
@@ -420,7 +420,7 @@ export interface ReviseDraftUseCaseDependencies {
   readonly configBridge: ConfigBridge;
   readonly generator: string;
   readonly project: IProjectRepository;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly sceneContext: ISceneContextReader;
   readonly storyLedger: IStoryLedger;
   readonly sceneNarration: SceneNarrationResolver;

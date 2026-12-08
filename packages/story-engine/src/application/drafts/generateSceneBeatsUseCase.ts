@@ -41,7 +41,7 @@ export interface GenerateSceneBeatsUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly configBridge: ConfigBridge;
   readonly aiGateway: AiGateway;
-  readonly sceneRepository: ISceneRepository;
+  readonly scenes: ISceneRepository;
   readonly sceneContext: ISceneContextReader;
 }
 
@@ -53,10 +53,10 @@ export class GenerateSceneBeatsUseCase {
   }
 
   public async execute(request: GenerateSceneBeatsRequest): Promise<GenerateSceneBeatsResult> {
-    const { logger, sceneRepository, sceneContext } = this.dependencies;
+    const { logger, scenes, sceneContext } = this.dependencies;
     let scene: SceneFile;
     try {
-      scene = await sceneRepository.read(request.sceneUri);
+      scene = await scenes.readByUri(request.sceneUri);
     } catch (error) {
       if (error instanceof SceneParseError) {
         return {
@@ -95,7 +95,7 @@ export class GenerateSceneBeatsUseCase {
       return { ok: true, kind: 'proposed', beats, written: false };
     }
 
-    await sceneRepository.writeBeats(request.sceneUri, beats);
+    await scenes.writeBeatsByUri(request.sceneUri, beats);
 
     return { ok: true, kind: 'proposed', beats, written: true };
   }

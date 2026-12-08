@@ -84,7 +84,7 @@ export interface ReactionInterviewStrategyDependencies {
   readonly configBridge: ConfigBridge;
   readonly cards: WorkspaceCards;
   readonly aiGateway: AiGateway;
-  readonly sceneRepository: ISceneRepository;
+  readonly scenes: ISceneRepository;
   readonly sceneSidebar: ISceneSidebarRepository;
   readonly project: IProjectRepository;
   readonly outline: IOutlineRepository;

@@ -1,8 +1,8 @@
-import type { ISceneRenumberer } from '#engine/application/drafts/draftRepositories';
 import type {
+  ISceneRenumberer,
+  ISceneRepository,
   SceneRosterEntry,
-  WorkspaceScenes,
-} from '#engine/persistence/bundles/workspaceScenes';
+} from '#engine/application/drafts/draftRepositories';
 import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
 import type { IFileSystem } from '#engine/ports/fileSystem';
 import type { IStoryboardLogger } from '#engine/ports/logger';
@@ -74,7 +74,7 @@ function resolveRenameTarget(
 export interface RenameSceneUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly fileSystem: IFileSystem;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly sceneRenumberer: ISceneRenumberer;
   readonly revisionPlanRecorder: RevisionPlanRecorder;
 }

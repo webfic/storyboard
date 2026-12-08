@@ -24,8 +24,8 @@ import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/wor
 import type {
   SceneRoster,
   SceneRosterEntry,
-  WorkspaceScenes,
-} from '#engine/persistence/bundles/workspaceScenes';
+} from '#engine/application/drafts/draftRepositories';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type {
   IBackgroundMemoryStore,
   IPersonaMemoryStore,

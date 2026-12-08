@@ -214,14 +214,18 @@ interface DependencyOverrides {
   readonly logger?: LoggerSpy
   readonly sceneCacheRepository?: SceneCacheRepositoryStub
   readonly writeBeats?: ReturnType<typeof vi.fn>
-  readonly sceneRepository?: unknown
+  readonly readScene?: ReturnType<typeof vi.fn>
   readonly sceneStates?: StubSceneStates
   readonly caches?: ReturnType<typeof createMemoryCaches>
 }
 
 function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftUseCaseDependencies {
   const fileSystem = overrides.fileSystem ?? { ...stubFileSystem, exists: uriExistsMock }
-  const scenes = stubScenes([fakeScene], undefined, overrides.sceneStates)
+  const scenes = {
+    ...stubScenes([fakeScene], undefined, overrides.sceneStates),
+    readByUri: overrides.readScene ?? vi.fn(async () => fakeScene),
+    writeBeatsByUri: overrides.writeBeats ?? vi.fn(async () => undefined)
+  } as never
   const cards = stubCards()
   const caches = overrides.caches ?? createMemoryCaches()
   const chapterOutlines = new ChapterOutlineStore({ fileSystem, scenes, caches })
@@ -257,10 +261,6 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
     },
     traceRecorder: createSwitchedOffTraceRecorder(),
     drafts: draftsReadingExcerptsFrom(fileSystem, overrides.draftRepository ?? createDraftRepository()),
-    sceneRepository: overrides.sceneRepository ?? {
-      read: vi.fn(async () => fakeScene),
-      writeBeats: overrides.writeBeats ?? vi.fn(async () => undefined)
-    },
     sceneCache,
     project: { read: vi.fn(async () => fakeProject) },
     draftHistoryArchiver: new DraftHistoryArchiver({
@@ -676,7 +676,7 @@ describe("GenerateDraftUseCase", () => {
         frontmatter: { title: "첫 만남" }
       }
       const dependencies = createDependencies({
-        sceneRepository: { read: vi.fn(async () => titledScene), writeBeats: vi.fn(async () => undefined) }
+        readScene: vi.fn(async () => titledScene)
       })
 
       await execute(dependencies, createRequest({ force: true }))
@@ -707,12 +707,11 @@ describe("GenerateDraftUseCase", () => {
     ): GenerateDraftUseCaseDependencies {
       const scene = overrides.scene ?? beatScene
       buildSceneContextMock.mockReset().mockResolvedValue(sceneContext({ scene }))
-      const dependencies = createDependencies({
+      return createDependencies({
         configBridge: createConfigBridge({ isAutoBeatsEnabled: () => true }),
-        ...overrides
+        ...overrides,
+        readScene: vi.fn(async () => scene)
       })
-      dependencies.sceneRepository.read = vi.fn(async () => scene) as never
-      return dependencies
     }
 
     it("proposes beats from the card and the summary, writes them, and feeds the beat body to the pipeline", async () => {

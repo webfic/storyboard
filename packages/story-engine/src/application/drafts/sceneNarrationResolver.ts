@@ -16,10 +16,10 @@ import type {
   StoryboardProjectPaths,
   StoryThread,
 } from '@storyboard/story-model';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
 
 export interface SceneNarrationResolverDependencies {
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly chapterOutlines: IChapterOutlineStore;
   readonly narratorCards: INarratorCardRepository;
 }

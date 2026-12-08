@@ -7,14 +7,12 @@ import {
 import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
 import type {
   ISceneRenumberer,
-  SceneStemChange,
-} from '#engine/application/drafts/draftRepositories';
-import type {
+  ISceneRepository,
   SceneRoster,
   SceneRosterEntry,
-  WorkspaceScenes,
+  SceneStemChange,
   WrittenScene,
-} from '#engine/persistence/bundles/workspaceScenes';
+} from '#engine/application/drafts/draftRepositories';
 import type { IStoryboardLogger } from '#engine/ports/logger';
 
 const authorSource: StatementSource = { origin: 'author' };
@@ -31,7 +29,7 @@ export type CreateSceneResult =
 
 export interface CreateSceneUseCaseDependencies {
   readonly logger: IStoryboardLogger;
-  readonly scenes: WorkspaceScenes;
+  readonly scenes: ISceneRepository;
   readonly sceneRenumberer: ISceneRenumberer;
 }
 

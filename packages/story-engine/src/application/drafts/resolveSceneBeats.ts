@@ -16,7 +16,7 @@ export interface SceneBeatsResolverDependencies {
   readonly logger: IStoryboardLogger;
   readonly configBridge: ConfigBridge;
   readonly aiGateway: AiGateway;
-  readonly sceneRepository: ISceneRepository;
+  readonly scenes: ISceneRepository;
 }
 
 export function hasSceneBeats(scene: SceneFile): boolean {
@@ -42,7 +42,7 @@ export class SceneBeatsResolver {
     scene: SceneFile,
     characters: readonly SceneBeatCastCard[],
   ): Promise<SceneFile> {
-    const { logger, configBridge, sceneRepository } = this.dependencies;
+    const { logger, configBridge, scenes } = this.dependencies;
 
     if (!configBridge.isAutoBeatsEnabled() || hasSceneBeats(scene)) {
       return scene;
@@ -62,7 +62,7 @@ export class SceneBeatsResolver {
     }
 
     try {
-      await sceneRepository.writeBeats(target.sceneUri, beats);
+      await scenes.writeBeatsByUri(target.sceneUri, beats);
     } catch (error) {
       logger.warn(`씬 비트를 저장하지 못했습니다: ${String(error)}`);
     }

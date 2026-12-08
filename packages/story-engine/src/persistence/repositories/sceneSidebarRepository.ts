@@ -16,13 +16,13 @@ import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSid
 import type { ISceneCacheRepository } from '#engine/application/drafts/draftRepositories';
 import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import { DraftInputRecord } from '#engine/persistence/draftInputRecord';
 import type {
+  SceneInputHashSettings,
   SceneRoster,
   SceneRosterEntry,
-  WorkspaceScenes,
-} from '#engine/persistence/bundles/workspaceScenes';
-import { DraftInputRecord } from '#engine/persistence/draftInputRecord';
-import type { SceneInputHashSettings } from '#engine/application/drafts/draftRepositories';
+} from '#engine/application/drafts/draftRepositories';
 import { memoizeFileReads, SceneInputHasher } from '#engine/persistence/sceneInputHasher';
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
 import { sceneCacheFilePath } from '#engine/persistence/sceneCacheWorkspace';

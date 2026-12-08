@@ -22,7 +22,6 @@ import {
   SceneInputHasher,
   SceneMemoryStores,
   SceneRenumberer,
-  SceneRepository,
   SceneSeedRepository,
   SceneSidebarRepository,
   StoryFeatureRepository,
@@ -151,7 +150,7 @@ export function buildWorkspaceRepositories(
 
   return {
     drafts: new DraftRepository(fileSystem),
-    scenes: new SceneRepository(scenes),
+    scenes,
     sceneBatches: new SceneBatchRepository(fileSystem, workspaceLocator, scenes),
     sceneSeeds: new SceneSeedRepository(scenes),
     sceneCache,

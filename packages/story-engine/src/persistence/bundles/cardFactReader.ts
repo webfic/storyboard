@@ -1,7 +1,8 @@
 import { projectCardFacts, type StoryBible, type StoryUri } from '@storyboard/story-model';
 
 import type { CardRoster, WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { SceneRoster, WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { SceneRoster } from '#engine/application/drafts/draftRepositories';
+import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 
 export interface CardFactReaderDependencies {
   readonly cards: WorkspaceCards;

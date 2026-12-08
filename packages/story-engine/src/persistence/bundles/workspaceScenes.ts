@@ -25,20 +25,25 @@ import {
   type SceneProjectionLookup,
   type SceneDialogueRecord,
   type SceneStoryState,
-  type StatementSource,
   type StoryStructure,
   type StoryUri,
   type StructureSceneEntry,
 } from '@storyboard/story-model';
 
 import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
+import type {
+  ISceneRepository,
+  SceneRoster,
+  SceneRosterEntry,
+  WriteSceneCardOptions,
+  WrittenScene,
+} from '#engine/application/drafts/draftRepositories';
 import { ElementIndexStore } from '#engine/persistence/cache/elementIndexStore';
 import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
 import { BundleFileAccess } from '#engine/persistence/bundles/bundleFileAccess';
 import {
   ElementBundleRepository,
   type BundleListing,
-  type BundleWarning,
   type ElementBundle,
 } from '#engine/persistence/bundles/elementBundleRepository';
 import { SceneBundleFiles } from '#engine/persistence/bundles/sceneBundleFiles';
@@ -52,31 +57,6 @@ export interface WorkspaceScenesDependencies {
 }
 
 type SceneBundle = ElementBundle & { readonly header: SceneHeader };
-
-export interface SceneRosterEntry {
-  readonly file: SceneFile;
-  readonly content: SceneBundleContent;
-  readonly path: string;
-  readonly entry?: StructureSceneEntry;
-}
-
-export interface SceneRoster {
-  readonly entries: readonly SceneRosterEntry[];
-  readonly scenes: readonly SceneFile[];
-  readonly structure: StoryStructure;
-  readonly warnings: readonly BundleWarning[];
-}
-
-export interface WriteSceneCardOptions {
-  readonly source: StatementSource;
-  readonly slug?: string;
-}
-
-export interface WrittenScene {
-  readonly stem: string;
-  readonly uri: StoryUri;
-  readonly isNew: boolean;
-}
 
 interface CachedSceneRoster {
   readonly fingerprint: string;
@@ -113,7 +93,7 @@ function emptyStructure(): StoryStructure {
   return structureWithProjectThreads(undefined, undefined);
 }
 
-export class WorkspaceScenes {
+export class WorkspaceScenes implements ISceneRepository {
   private readonly rosters: Map<string, CachedSceneRoster> = new Map();
 
   public constructor(private readonly dependencies: WorkspaceScenesDependencies) {}

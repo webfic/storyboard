@@ -58,7 +58,7 @@ function createUseCase(sceneFile: unknown): {
         createService: () => ({ proposeSceneBeats }),
         getTaskProvider: (task: string) => `provider:${task}`
       } as never,
-      sceneRepository: { read, writeBeats } as never,
+      scenes: { readByUri: read, writeBeatsByUri: writeBeats } as never,
       sceneContext: { build: buildSceneContextMock, buildNarrative: vi.fn() }
     })
   }

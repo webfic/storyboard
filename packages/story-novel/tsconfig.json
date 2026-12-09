@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@storyboard/story-host": [
+        "../story-host/src/index.ts"
+      ],
+      "@storyboard/story-model": [
+        "../story-model/src/index.ts"
+      ],
+      "@storyboard/story-model/contracts": [
+        "../story-model/src/contracts.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}

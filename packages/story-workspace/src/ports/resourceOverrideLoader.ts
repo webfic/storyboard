@@ -24,3 +24,7 @@ export interface ResourceOverrideReport {
   readonly applied: readonly ResourceOverrideApplied[];
   readonly problems: readonly ResourceOverrideProblem[];
 }
+
+export interface IResourceOverrideLoader {
+  load(): Promise<ResourceOverrideReport>;
+}

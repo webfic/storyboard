@@ -23,10 +23,12 @@ let caches: WorkspaceCaches;
 
 function createManager(): WorkspaceManager {
   const fileSystem = new NodeFileSystem();
+  const runLocks = createWorkspaceRunLocks(caches);
 
   return new WorkspaceManager({
     fileSystem,
-    runGate: new RunGate({ runLocks: createWorkspaceRunLocks(caches), owner: 'cli' }),
+    runLocks,
+    runGate: new RunGate({ runLocks, owner: 'cli' }),
     logger: {
       info: () => undefined,
       warn: (message: string) => warnings.push(message),
@@ -34,7 +36,7 @@ function createManager(): WorkspaceManager {
       show: () => undefined,
     },
     memory: new MemoryManager({ fileSystem, project: new ProjectRepository(fileSystem) } as never),
-    resourceRoots: [],
+    resourceOverrides: { load: async () => ({ applied: [], problems: [] }) },
     caches,
     cards: createWorkspaceCards(caches),
     scenes: createWorkspaceScenes(caches),

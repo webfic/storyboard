@@ -8,15 +8,13 @@ import type { ChapterSummaryLedger, MemoryStores } from '@storyboard/story-memor
 import type { DraftStores, SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { ManuscriptStores } from '@storyboard/story-manuscript';
 import type { NoteStores } from '@storyboard/story-notes';
-import type { WorkspaceRunLocks } from '@storyboard/story-workspace';
 import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
 import type { PlanningStores } from '@storyboard/story-planning';
 import type { CardStores, WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
-import type { WorkspaceCaches } from '@storyboard/story-cache';
+import type { IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type { ConfigBridge, SecretStore, SettingsManager } from '@storyboard/story-settings';
-import type { WorkspaceRepositories } from '#app/composition/workspaceRepositories';
 
 export interface EngineFoundation {
   readonly fileSystem: IFileSystem;
@@ -40,9 +38,8 @@ export interface EngineFoundation {
   readonly aiGateway: AiGateway;
   readonly providerRegistry: AiProviderRegistry;
   readonly traceRecorder: GenerationTraceRecorder;
-  readonly repositories: WorkspaceRepositories;
+  readonly workspaceStores: IWorkspaceStores;
   readonly sceneNarration: SceneNarrationResolver;
-  readonly runLocks: WorkspaceRunLocks;
   readonly usageLedger: UsageLedgerRecorder;
   readonly usageMeter: UsageMeter;
 }

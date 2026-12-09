@@ -18,7 +18,6 @@ import {
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PACKAGES_ROOT = path.join(REPO_ROOT, 'packages');
 const SHARED_PACKAGES = [
-  'story-engine',
   'story-app',
   'story-model',
   'story-ai',
@@ -42,7 +41,6 @@ const SHARED_PACKAGES = [
 // The prefix is private to the package: reaching for another one's would bind two packages through
 // a path instead of through the entry point that is their actual contract.
 const PACKAGE_INTERNAL_PREFIXES = {
-  'story-engine': '#engine/',
   'story-app': '#app/',
   'story-model': '#model/',
   'story-ai': '#ai/',
@@ -64,8 +62,7 @@ const PACKAGE_INTERNAL_PREFIXES = {
 };
 
 // A package imports only the packages below it, so two packages never lean on each other. The
-// first entry is the top. A package still waiting to be split into modules stays outside the order
-// until it is gone, and an upward import that a later split removes is listed until then.
+// first entry is the top. An upward import that a later change removes is listed until then.
 const PACKAGE_ORDER = [
   'story-app',
   'story-novel',
@@ -86,7 +83,6 @@ const PACKAGE_ORDER = [
   'story-host',
   'story-model',
 ];
-const PACKAGES_OUTSIDE_ORDER = ['story-engine'];
 const UPWARD_IMPORTS_TO_REMOVE = [];
 
 function packageNameOf(importPath) {
@@ -99,17 +95,15 @@ function isListedUpwardImport(from, to) {
 }
 
 function checkPackageIsOrdered(name, failures) {
-  const isPlaced = PACKAGE_ORDER.includes(name) || PACKAGES_OUTSIDE_ORDER.includes(name);
-  if (!isPlaced) {
-    failures.push(`${name} is in neither PACKAGE_ORDER nor PACKAGES_OUTSIDE_ORDER`);
+  if (!PACKAGE_ORDER.includes(name)) {
+    failures.push(`${name} is not in PACKAGE_ORDER`);
   }
 }
 
 function checkImportOrder(name, importPath, relative, seenUpwardImports, failures) {
   const imported = packageNameOf(importPath);
-  const isOutsideOrder = PACKAGES_OUTSIDE_ORDER.includes(name) || PACKAGES_OUTSIDE_ORDER.includes(imported);
 
-  if (!imported || imported === name || isOutsideOrder) {
+  if (!imported || imported === name) {
     return;
   }
 
@@ -320,11 +314,90 @@ function checkWebviewAliases(failures) {
   }
 }
 
+// Another module is reached through its desk. A module package keeps its desk and its build file at
+// the top of `src/`, so its entry re-exports those two and nothing from a role folder. What the
+// entries still export beyond them is listed in nonDeskExportsToRemove.json, which only shrinks.
+// The composition root, the host ports with their Node adapters and the shared vocabulary have no desk.
+const PACKAGES_WITHOUT_DESK = ['story-app', 'story-host-node', 'story-host', 'story-model'];
+const DESK_ONLY_PACKAGES = PACKAGE_ORDER.filter((name) => !PACKAGES_WITHOUT_DESK.includes(name));
+const NON_DESK_EXPORTS_FILE = path.join(REPO_ROOT, 'scripts', 'architecture', 'nonDeskExportsToRemove.json');
+const NON_DESK_EXPORTS_TO_REMOVE = JSON.parse(fs.readFileSync(NON_DESK_EXPORTS_FILE, 'utf8'));
+
+function listEntryReExports(name) {
+  const entryPath = path.join(PACKAGES_ROOT, name, 'src', 'index.ts');
+  const reExports = [];
+
+  for (const statement of parseSourceFile(entryPath).statements) {
+    if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier) {
+      continue;
+    }
+
+    const names = statement.exportClause
+      ? statement.exportClause.elements.map((element) => element.name.text)
+      : ['*'];
+    reExports.push({ specifier: statement.moduleSpecifier.text, names });
+  }
+
+  return reExports;
+}
+
+function checkEntryExportsOnlyDesk(name, failures) {
+  const prefix = PACKAGE_INTERNAL_PREFIXES[name];
+  const listed = NON_DESK_EXPORTS_TO_REMOVE[name] ?? {};
+  const seen = new Set();
+
+  for (const { specifier, names } of listEntryReExports(name)) {
+    const subpath = specifier.startsWith(prefix) ? specifier.slice(prefix.length) : specifier;
+    const isDeskOrBuildFile = specifier.startsWith(prefix) && !subpath.includes('/');
+
+    if (isDeskOrBuildFile) {
+      continue;
+    }
+
+    for (const exported of names) {
+      if ((listed[subpath] ?? []).includes(exported)) {
+        seen.add(`${subpath}:${exported}`);
+      } else {
+        failures.push(
+          `${name} exports ${exported} from ${specifier}; its entry exports only the desk and the build file`,
+        );
+      }
+    }
+  }
+
+  for (const [subpath, names] of Object.entries(listed)) {
+    for (const exported of names.filter((listedName) => !seen.has(`${subpath}:${listedName}`))) {
+      failures.push(
+        `${name} no longer exports ${exported} from ${subpath}; remove it from nonDeskExportsToRemove.json`,
+      );
+    }
+  }
+}
+
+function checkDeskOnlyEntries(failures) {
+  for (const name of DESK_ONLY_PACKAGES) {
+    checkEntryExportsOnlyDesk(name, failures);
+  }
+
+  for (const name of Object.keys(NON_DESK_EXPORTS_TO_REMOVE)) {
+    if (!DESK_ONLY_PACKAGES.includes(name)) {
+      failures.push(`nonDeskExportsToRemove.json lists ${name}, which has no desk to check`);
+    }
+  }
+}
+
+function countNonDeskExportsToRemove() {
+  return Object.values(NON_DESK_EXPORTS_TO_REMOVE)
+    .flatMap((byModule) => Object.values(byModule))
+    .reduce((sum, names) => sum + names.length, 0);
+}
+
 const failures = [];
 
 checkSharedPackages(failures);
 checkWebviewAliases(failures);
 checkOwnedLiterals(failures);
+checkDeskOnlyEntries(failures);
 
 if (failures.length > 0) {
   for (const failure of failures) {
@@ -333,6 +406,6 @@ if (failures.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `Workspace architecture check passed: ${summary.join(', ')}, ${OWNED_LITERALS.length} owned literals.`,
+    `Workspace architecture check passed: ${summary.join(', ')}, ${OWNED_LITERALS.length} owned literals, ${countNonDeskExportsToRemove()} non-desk exports still to remove.`,
   );
 }

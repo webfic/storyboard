@@ -62,13 +62,13 @@ describe('impact map', () => {
 
   it('gives a file to the first matching area and merges shared checks', () => {
     const result = plan([
-      'packages/story-engine/src/application/novel/stages/outline.ts',
-      'packages/story-engine/src/application/drafts/generateDraftUseCase.ts',
-      'packages/story-engine/src/index.ts',
+      'packages/story-novel/src/stages/outline.ts',
+      'packages/story-drafts/src/pipeline/scene/sceneGenerationPipeline.ts',
+      'packages/story-drafts/src/index.ts',
       'README.md',
     ]);
 
-    expect(result.areas.map((area) => area.id)).toEqual(['engine-novel', 'engine-application', 'engine-package']);
+    expect(result.areas.map((area) => area.id)).toEqual(['drafts-pipeline', 'story-novel', 'story-drafts']);
     expect(result.ignored).toEqual(['README.md']);
     expect(result.unmapped).toEqual([]);
 
@@ -76,7 +76,7 @@ describe('impact map', () => {
     expect(vscodeRuns).toHaveLength(1);
     expect(vscodeRuns[0]!.run).toContain('test/unit/core');
     expect(vscodeRuns[0]!.run).toContain('test/unit/infrastructure');
-    expect(vscodeRuns[0]!.areas).toEqual(['engine-novel', 'engine-application', 'engine-package']);
+    expect(vscodeRuns[0]!.areas).toEqual(['drafts-pipeline', 'story-novel', 'story-drafts']);
   });
 
   it('lets a whole-workspace test run subsume the filtered ones', () => {

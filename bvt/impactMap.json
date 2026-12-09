@@ -125,50 +125,6 @@
       ]
     },
     {
-      "id": "engine-novel",
-      "paths": [
-        "packages/story-engine/src/application/novel/**"
-      ],
-      "checks": [
-        "npm run test --workspace storyboard-vscode -- test/unit/core test/unit/application/novel test/unit/domain/novelRunPlan.spec.ts test/unit/domain/pipelineSpec.spec.ts",
-        "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/pauseRequests.test.ts",
-        "npm run bvt:golden"
-      ]
-    },
-    {
-      "id": "engine-application",
-      "paths": [
-        "packages/story-engine/src/application/**"
-      ],
-      "checks": [
-        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/core",
-        "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/saveDraftEdit.test.ts test/renameScene.test.ts",
-        "npm run bvt:golden"
-      ]
-    },
-    {
-      "id": "engine-persistence",
-      "paths": [
-        "packages/story-engine/src/persistence/**"
-      ],
-      "checks": [
-        "npm run test --workspace storyboard-vscode -- test/unit/infrastructure/persistence test/unit/infrastructure/persistenceRepositories.spec.ts test/unit/persistence test/unit/domain/files",
-        "npm run test --workspace @storyboard/cli -- test/cache test/bundle",
-        "npm run bvt:golden"
-      ]
-    },
-    {
-      "id": "engine-package",
-      "paths": [
-        "packages/story-engine/**"
-      ],
-      "checks": [
-        "npm run lint --workspace @storyboard/story-engine",
-        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/core test/unit/infrastructure",
-        "npm run bvt:golden"
-      ]
-    },
-    {
       "id": "story-app",
       "paths": [
         "packages/story-app/**"
@@ -186,7 +142,7 @@
       "checks": [
         "npm run lint --workspace @storyboard/story-novel",
         "npm run test --workspace storyboard-vscode -- test/unit/core test/unit/application/novel test/unit/domain/novelRunPlan.spec.ts test/unit/domain/pipelineSpec.spec.ts",
-        "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/pauseRequests.test.ts",
+        "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/pauseRequests.test.ts test/resourceOverrides.test.ts",
         "npm run bvt:golden"
       ]
     },
@@ -197,7 +153,8 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-workspace",
-        "npm run test --workspace @storyboard/cli -- test/workspaceManager.test.ts test/workspaceCreation.test.ts test/runLock.test.ts test/cacheRunLock.test.ts",
+        "npm run test --workspace storyboard-vscode -- test/unit/presentation/commands/workspaceRunLock.spec.ts",
+        "npm run test --workspace @storyboard/cli -- test/workspaceManager.test.ts test/workspaceCreation.test.ts test/runLock.test.ts test/runGate.test.ts test/cacheRunLock.test.ts",
         "npm run bvt:golden"
       ]
     },
@@ -389,8 +346,7 @@
         "npm run check:architecture",
         "npm run check:architecture --workspace storyboard-vscode",
         "npm run check:architecture --workspace @storyboard/cli",
-        "npm run check:architecture --workspace @storyboard/story-model",
-        "npm run check:architecture --workspace @storyboard/story-engine"
+        "npm run check:architecture --workspace @storyboard/story-model"
       ]
     },
     {

@@ -24,6 +24,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 import type {
+  IResourceOverrideLoader,
   ResourceOverrideKind,
   ResourceOverrideApplied,
   ResourceOverrideProblem,
@@ -47,6 +48,19 @@ export const resourceLayout: ResourceLayout = {
   scenePipelineFile: 'pipelines/scene.yaml',
   novelPipelineFile: 'pipelines/novel.yaml',
 };
+
+export interface ResourceOverrideLoaderDependencies {
+  readonly fileSystem: IFileSystem;
+  readonly roots: readonly StoryUri[];
+}
+
+export class ResourceOverrideLoader implements IResourceOverrideLoader {
+  public constructor(private readonly deps: ResourceOverrideLoaderDependencies) {}
+
+  public load(): Promise<ResourceOverrideReport> {
+    return loadResourceOverrides(this.deps.fileSystem, this.deps.roots);
+  }
+}
 
 export async function loadResourceOverrides(
   fileSystem: IFileSystem,

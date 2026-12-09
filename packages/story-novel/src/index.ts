@@ -5,6 +5,7 @@ export {
   type NovelRunResult,
   type NovelRunSpending,
 } from '#novel/novelManager';
+export { buildNovelModule, type NovelModuleDependencies } from '#novel/novelModule';
 export {
   novelStageLabel,
   overrideNovelPipelinePlan,
@@ -18,9 +19,3 @@ export type {
   NovelPipelineRunOptions,
 } from '#novel/ports/novelPipelineContract';
 export { NovelPipeline } from '#novel/useCases/novelPipeline';
-export { NovelReviewRepository } from '#novel/stores/novelReviewRepository';
-export { NovelRunStateRepository } from '#novel/stores/novelRunStateRepository';
-export type {
-  INovelReviewRepository,
-  INovelRunStateRepository,
-} from '#novel/ports/novelPipelinePorts';

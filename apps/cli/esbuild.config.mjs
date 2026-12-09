@@ -22,7 +22,7 @@ function readBuildIdentity() {
   }
 }
 
-// Bundling (rather than tsc emit) lets every consumer of @storyboard/story-engine read the package
+// Bundling (rather than tsc emit) lets every consumer of a @storyboard/* package read the package
 // SOURCE, so there is no build ordering between packages and no stale dist to drift out of sync.
 //
 // The output is ESM because Ink (the TUI) and yoga-layout use top-level await, which a CommonJS

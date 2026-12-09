@@ -18,15 +18,19 @@ import {
   type StoryboardProjectPaths,
   type StoryUri,
 } from '@storyboard/story-model';
-import { loadResourceOverrides } from '@storyboard/story-app';
-import { type ResourceOverrideReport } from '#workspace/ports/resourceOverrideLoader';
+import {
+  type IResourceOverrideLoader,
+  type ResourceOverrideReport,
+} from '#workspace/ports/resourceOverrideLoader';
 import type { RunGate } from '#workspace/useCases/runGate';
+import type { WorkspaceRunLocks } from '#workspace/stores/workspaceRunLock';
 import { WorkspaceFormatGuard, type WorkspaceFormatCheck } from '@storyboard/story-planning';
 
 export interface WorkspaceManagerDependencies {
   readonly fileSystem: IFileSystem;
-  readonly resourceRoots: readonly StoryUri[];
-  readonly runGate: Pick<RunGate, 'describeHolder'>;
+  readonly resourceOverrides: IResourceOverrideLoader;
+  readonly runLocks: WorkspaceRunLocks;
+  readonly runGate: RunGate;
   readonly logger: IStoryboardLogger;
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
@@ -43,6 +47,14 @@ export interface WorkspaceRepairResult {
 
 export class WorkspaceManager {
   public constructor(private readonly deps: WorkspaceManagerDependencies) {}
+
+  public get runLocks(): WorkspaceRunLocks {
+    return this.deps.runLocks;
+  }
+
+  public get runGate(): RunGate {
+    return this.deps.runGate;
+  }
 
   public create(request: CreateWorkspaceRequest): Promise<CreateWorkspaceResult> {
     return this.createInitializer().createWorkspace(request);
@@ -93,7 +105,7 @@ export class WorkspaceManager {
 
   public async prepare(workspaceRoot: StoryUri): Promise<ResourceOverrideReport> {
     await this.refuseUnsupportedFormat(workspaceRoot);
-    return await loadResourceOverrides(this.deps.fileSystem, this.deps.resourceRoots);
+    return await this.deps.resourceOverrides.load();
   }
 
   public checkFormat(workspaceRoot: StoryUri): Promise<WorkspaceFormatCheck> {

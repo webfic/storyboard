@@ -26,7 +26,6 @@ export class WorkbenchModule implements IApplicationModule {
   public initialize(context: vscode.ExtensionContext): void {
     const {
       aiGateway,
-      aiProviderRegistry,
       cards,
       drafts,
       homeStores,
@@ -45,11 +44,11 @@ export class WorkbenchModule implements IApplicationModule {
         : { workspace: homeStores.workspaceConfigFile }),
     });
     const relationGraphPanel: RelationGraphProvider = new RelationGraphProvider({
-      aiProviderRegistry,
+      aiGateway,
       cards,
     });
     const settingsPanel: SettingsPanelProvider = new SettingsPanelProvider({
-      aiProviderRegistry,
+      aiGateway,
       settings,
       configFiles,
       contract: { project, cards },
@@ -73,7 +72,7 @@ export class WorkbenchModule implements IApplicationModule {
       new CommandRegistrar().register([
         new OpenRelationGraphCommand(context, relationGraphPanel),
         new OpenSettingsCommand(context, settingsPanel),
-        new ChooseProviderCommand({ settings, registry: aiProviderRegistry }),
+        new ChooseProviderCommand({ settings, aiGateway }),
       ]),
       new ProviderStatusBarItem({ settings, configFiles }).register(),
       relationGraphPanel,
@@ -82,7 +81,7 @@ export class WorkbenchModule implements IApplicationModule {
 
     void resolveStoryboardWorkspaceRoot().then((root) => {
       if (root !== undefined) {
-        return new ProviderChooser({ settings, registry: aiProviderRegistry }).nudge();
+        return new ProviderChooser({ settings, aiGateway }).nudge();
       }
 
       return undefined;

@@ -12,7 +12,7 @@ import {
   type StoryboardWebviewBridge,
 } from '@/presentation/messaging/bridge';
 import { AiRpc, UsageRpc } from '@/presentation/messaging/aiRpcHandlers';
-import type { AiProviderRegistry } from '@storyboard/story-ai';
+import type { AiGateway } from '@storyboard/story-ai';
 import type {
   UsageSummaryByEntity,
   SidebarCardSummary,
@@ -32,7 +32,7 @@ interface SidebarCardsProviderOptions {
 }
 
 export interface SidebarCardsProvidersDependencies {
-  readonly aiProviderRegistry: AiProviderRegistry;
+  readonly aiGateway: AiGateway;
   readonly cardSidebarRepository: ICardSidebarRepository;
   readonly usageRecorder: UsageLedgerRecorder;
   readonly removalPrompt: CardRemovalPrompt;
@@ -104,7 +104,7 @@ export class SidebarCardsProvider implements vscode.WebviewViewProvider, vscode.
 
   private createHandlers(): StoryboardRpcHandlers {
     return {
-      ...new AiRpc(this.dependencies.aiProviderRegistry).handlers(),
+      ...new AiRpc(this.dependencies.aiGateway).handlers(),
       ...new UsageRpc(this.dependencies.usageRecorder).handlers(),
       ...new RunCommandRpc().handlers(),
       'cards.list': async (): Promise<StoryboardResponsePayload<'cards.list'>> => ({

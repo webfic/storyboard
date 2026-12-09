@@ -15,7 +15,7 @@ import type {
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
-import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import type { ConfigBridge, SecretStore, SettingsManager } from '@storyboard/story-settings';
 import type { WorkspaceRepositories } from '#app/composition/workspaceRepositories';
 
 export interface EngineFoundation {
@@ -24,6 +24,7 @@ export interface EngineFoundation {
   readonly logger: IStoryboardLogger;
   readonly configBridge: ConfigBridge;
   readonly secretStore: SecretStore;
+  readonly settings: SettingsManager;
   readonly generator: string;
   readonly caches: WorkspaceCaches;
   readonly cards: WorkspaceCards;

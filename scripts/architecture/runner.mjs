@@ -73,7 +73,7 @@ export function refusePipelineAssembly(appName) {
 // An app reaches the engine through the managers StoryboardApplication builds. Constructing an engine
 // class itself is how an app starts its own copy of a flow another app already has, so it fails.
 // The engine and every module package split out of it: an app builds none of their classes.
-const ENGINE_PACKAGES = ['@storyboard/story-engine', '@storyboard/story-cache'];
+const ENGINE_PACKAGES = ['@storyboard/story-engine', '@storyboard/story-cache', '@storyboard/story-ai'];
 
 export function refuseEngineConstruction(appName) {
   return (filePath, importPath, statement, report) => {

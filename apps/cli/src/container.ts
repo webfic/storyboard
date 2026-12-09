@@ -53,7 +53,6 @@ export interface CliContainer extends Pick<
   | 'workspace'
   | 'runGate'
   | 'aiGateway'
-  | 'aiProviderRegistry'
   | 'settings'
   | 'logger'
   | 'usageMeter'
@@ -171,7 +170,6 @@ export function createCliContainer(options: CliContainerOptions): CliContainer {
     workspace: application.workspace,
     runGate: application.runGate,
     aiGateway: application.aiGateway,
-    aiProviderRegistry: application.aiProviderRegistry,
     settings: application.settings,
     logger: application.logger,
     usageMeter: application.usageMeter,

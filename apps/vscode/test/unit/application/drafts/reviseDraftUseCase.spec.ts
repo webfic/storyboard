@@ -120,7 +120,16 @@ function reviseDependencies(
     sceneContext: sceneContextWithOneHero as SceneContextReader,
     storyLedger: new StoryLedger({ scenes, cards }),
     sceneNarration: {} as never,
-    aiGateway: new AiGateway(providerRegistry, { record: async (): Promise<void> => undefined }, {} as never, traceRecorder),
+    aiGateway: new AiGateway({
+      providerRegistry,
+      usageSink: { record: async (): Promise<void> => undefined },
+      logger: {} as never,
+      traceRecorder,
+      usageMeter: {} as never,
+      usageLedger: {} as never,
+      configBridge: {} as never,
+      secretStore: {} as never
+    }),
     providerRegistry,
     traceRecorder,
     sceneCache: sceneCache as never,

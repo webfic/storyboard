@@ -5,13 +5,12 @@ import {
   LoginDependencies,
   LoginFlowFactory,
   LoginProviderResolution,
-  createChatGptProvider,
   defaultLoginDependencies,
   describeLoginFailure,
   loginFlows,
   resolveLoginProvider,
 } from '@/commands/loginProviders';
-import { ChatGptLoginFlow } from '@storyboard/story-ai';
+import type { ChatGptLoginFlow } from '@storyboard/story-ai';
 import {
   extractErrorMessage,
   getProviderDisplayName,
@@ -52,8 +51,7 @@ export class LoginCommand implements ICommandHandler {
     }
 
     const displayName: string = getProviderDisplayName(providerId);
-    const flow: ChatGptLoginFlow = createFlow({
-      secretStore: container.settings.secrets,
+    const flow: ChatGptLoginFlow = createFlow(container.aiGateway, {
       ...(deps.fetch === undefined ? {} : { fetch: deps.fetch }),
       ...(deps.timeoutMs === undefined ? {} : { timeoutMs: deps.timeoutMs }),
       ...(deps.preferredPort === undefined ? {} : { preferredPort: deps.preferredPort }),
@@ -84,7 +82,7 @@ export class LoginCommand implements ICommandHandler {
     const saved: string = `${providerId} 에 로그인했습니다${account}: ${container.homePaths.secretsFile}`;
 
     try {
-      await (await createChatGptProvider(container.settings, deps.fetch)).checkConnection();
+      await (await container.aiGateway.createChatGptProvider(deps.fetch)).checkConnection();
       return success(`${saved}\n연결을 확인했습니다.`, {
         providerId,
         accountLabel: accountLabel ?? null,

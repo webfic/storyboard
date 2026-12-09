@@ -39,7 +39,12 @@ import {
   createAiProviderRegistry,
   type AiProviderRegistry,
 } from '@storyboard/story-ai';
-import { type ConfigBridge, type SecretStore } from '@storyboard/story-settings';
+import {
+  buildSettingsModule,
+  type ConfigBridge,
+  type SecretStore,
+  type SettingsManager,
+} from '@storyboard/story-settings';
 import { CardManager } from '#app/managers/cardManager';
 import { DraftManager } from '#app/managers/draftManager';
 import { ManuscriptManager } from '#app/managers/manuscriptManager';
@@ -138,8 +143,7 @@ export class StoryboardApplication {
   private readonly runParameters: RunParameters;
   public readonly aiGateway: AiGateway;
   public readonly aiProviderRegistry: AiProviderRegistry;
-  public readonly configBridge: ConfigBridge;
-  public readonly secretStore: SecretStore;
+  public readonly settings: SettingsManager;
   public readonly logger: IStoryboardLogger;
   public readonly fileSystem: IFileSystem;
   public readonly usageMeter: UsageMeter;
@@ -181,8 +185,10 @@ export class StoryboardApplication {
     });
     this.aiGateway = services.aiGateway;
     this.aiProviderRegistry = services.aiProviderRegistry;
-    this.configBridge = services.configBridge;
-    this.secretStore = services.secretStore;
+    this.settings = buildSettingsModule({
+      configBridge: services.configBridge,
+      secretStore: services.secretStore,
+    });
     this.logger = services.logger;
     this.fileSystem = services.fileSystem;
     this.usageMeter = services.usageMeter;
@@ -198,7 +204,7 @@ export class StoryboardApplication {
     const resources: ResourceOverrideReport = await this.loadResourceOverrides();
 
     return describeParameters({
-      configBridge: this.configBridge,
+      configBridge: this.settings.reader,
       resources,
       roots: this.resourceRoots,
       runParameters: this.runParameters,

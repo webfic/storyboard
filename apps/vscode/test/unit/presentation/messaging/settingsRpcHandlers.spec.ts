@@ -12,7 +12,7 @@ import {
   aiTaskNames,
   storyboardModelCatalog,
 } from "@storyboard/story-model"
-import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import { ConfigBridge, SecretStore, SettingsManager } from '@storyboard/story-settings';
 import { createAiProviderRegistry } from '@storyboard/story-ai';
 import type {
   AiProviderRegistry,
@@ -164,7 +164,7 @@ describe("createSettingsRpcHandlers", () => {
     const configBridge = new ConfigBridge({
       getConfiguration: (): StoryboardConfigurationLike => new MutableFakeConfiguration(configuration)
     })
-    const handlers = new SettingsRpc({ configBridge, secretStore, registry, configFiles }).handlers()
+    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), registry, configFiles }).handlers()
 
     const snapshot = await handlers["settings.read"]!({}, {} as never)
 
@@ -196,7 +196,7 @@ describe("createSettingsRpcHandlers", () => {
     const configBridge = new ConfigBridge({
       getConfiguration: (): StoryboardConfigurationLike => new MutableFakeConfiguration(configuration)
     })
-    const handlers = new SettingsRpc({ configBridge, secretStore, registry, configFiles }).handlers()
+    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), registry, configFiles }).handlers()
 
     const snapshot = await handlers["settings.read"]!({}, {} as never)
 
@@ -218,7 +218,7 @@ describe("createSettingsRpcHandlers", () => {
     const configBridge = new ConfigBridge({
       getConfiguration: (): StoryboardConfigurationLike => new MutableFakeConfiguration(configuration)
     })
-    const handlers = new SettingsRpc({ configBridge, secretStore, registry, configFiles }).handlers()
+    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), registry, configFiles }).handlers()
 
     await handlers["settings.updateDefaultProvider"]!({ providerId: "openai" }, {} as never)
     expect(configuration.get("ai.provider.default")).toBe("openai")
@@ -261,7 +261,7 @@ describe("createSettingsRpcHandlers", () => {
         }
       })
     })
-    const handlers = new SettingsRpc({ configBridge, secretStore, registry, configFiles }).handlers()
+    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), registry, configFiles }).handlers()
 
     const snapshot = await handlers["settings.read"]!({}, {} as never)
 
@@ -300,7 +300,7 @@ describe("createSettingsRpcHandlers", () => {
     const configBridge = new ConfigBridge({
       getConfiguration: (): StoryboardConfigurationLike => new MutableFakeConfiguration(configuration)
     })
-    const handlers = new SettingsRpc({ configBridge, secretStore, registry, configFiles }).handlers()
+    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), registry, configFiles }).handlers()
 
     const writeResult = await handlers["secrets.writeApiKey"]!({ providerId: "openai", apiKey: "new-secret" }, {} as never)
     expect(writeResult).toEqual({ hasApiKey: true })
@@ -399,7 +399,7 @@ describe("settings RPC via webview bridge", () => {
     })
     const webview = new FakeWebview()
 
-    createWebviewBridge(webview, new SettingsRpc({ configBridge, secretStore, registry, configFiles }).handlers())
+    createWebviewBridge(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), registry, configFiles }).handlers())
 
     await webview.receive({
       protocolVersion: storyboardMessageProtocolVersion,
@@ -428,7 +428,7 @@ describe("settings RPC via webview bridge", () => {
     })
     const webview = new FakeWebview()
 
-    createWebviewBridge(webview, new SettingsRpc({ configBridge, secretStore, registry, configFiles }).handlers())
+    createWebviewBridge(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), registry, configFiles }).handlers())
 
     await webview.receive({
       protocolVersion: storyboardMessageProtocolVersion,
@@ -457,7 +457,7 @@ describe("settings RPC via webview bridge", () => {
     })
     const webview = new FakeWebview()
 
-    createWebviewBridge(webview, new SettingsRpc({ configBridge, secretStore, registry, configFiles }).handlers())
+    createWebviewBridge(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), registry, configFiles }).handlers())
 
     await webview.receive({
       protocolVersion: storyboardMessageProtocolVersion,

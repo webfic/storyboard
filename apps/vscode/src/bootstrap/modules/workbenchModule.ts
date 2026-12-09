@@ -28,14 +28,13 @@ export class WorkbenchModule implements IApplicationModule {
       aiGateway,
       aiProviderRegistry,
       cards,
-      configBridge,
       drafts,
       homeStores,
       interviews,
       logger,
       project,
       proposalReviewService,
-      secretStore,
+      settings,
       studio,
       studioLauncher,
     } = this.platform;
@@ -51,8 +50,7 @@ export class WorkbenchModule implements IApplicationModule {
     });
     const settingsPanel: SettingsPanelProvider = new SettingsPanelProvider({
       aiProviderRegistry,
-      secretStore,
-      configBridge,
+      settings,
       configFiles,
       contract: { project, cards },
     });
@@ -75,20 +73,16 @@ export class WorkbenchModule implements IApplicationModule {
       new CommandRegistrar().register([
         new OpenRelationGraphCommand(context, relationGraphPanel),
         new OpenSettingsCommand(context, settingsPanel),
-        new ChooseProviderCommand({ configBridge, registry: aiProviderRegistry, secretStore }),
+        new ChooseProviderCommand({ settings, registry: aiProviderRegistry }),
       ]),
-      new ProviderStatusBarItem({ configBridge, configFiles }).register(),
+      new ProviderStatusBarItem({ settings, configFiles }).register(),
       relationGraphPanel,
       settingsPanel,
     );
 
     void resolveStoryboardWorkspaceRoot().then((root) => {
       if (root !== undefined) {
-        return new ProviderChooser({
-          configBridge,
-          registry: aiProviderRegistry,
-          secretStore,
-        }).nudge();
+        return new ProviderChooser({ settings, registry: aiProviderRegistry }).nudge();
       }
 
       return undefined;

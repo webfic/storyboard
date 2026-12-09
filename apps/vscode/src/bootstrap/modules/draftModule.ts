@@ -40,10 +40,10 @@ export class DraftModule implements IApplicationModule {
       aiProviderRegistry,
       aiGateway,
       cards,
-      configBridge,
       drafts,
       runGate,
       logger,
+      settings,
       studioLauncher,
       usageRecorder,
       workspace,
@@ -52,17 +52,17 @@ export class DraftModule implements IApplicationModule {
     const condensePreview: PreviewDocuments = new PreviewDocuments(CONDENSE_PREVIEW_SCHEME);
     const grammar: GrammarDiagnosticsProvider = new GrammarDiagnosticsProvider({
       drafts,
-      configBridge,
+      settings,
       logger,
     });
     const continuity: ContinuityDiagnosticsProvider = new ContinuityDiagnosticsProvider({
       drafts,
-      configBridge,
+      settings,
       logger,
     });
     const slop: SlopDiagnosticsProvider = new SlopDiagnosticsProvider({
       drafts,
-      configBridge,
+      settings,
       logger,
     });
 
@@ -75,7 +75,7 @@ export class DraftModule implements IApplicationModule {
         new GenerateAllDraftsCommand({ drafts, logger, runGate }),
         new GenerateSceneBeatsCommand({ drafts }),
         new ApplyDraftFormatCommand({ drafts, logger }),
-        new ReviseDraftCommand({ configBridge, drafts, logger }),
+        new ReviseDraftCommand({ drafts, logger }),
         new ExpandDraftCommand({ drafts, logger }),
         new CondenseDraftCommand({ drafts, logger }, condensePreview.store),
         new AugmentDraftCommand({ drafts, logger }, augmentPreview.store),
@@ -90,7 +90,7 @@ export class DraftModule implements IApplicationModule {
         ...slop.commands,
       ]),
       new CharacterHoverProvider({ cards }).register(),
-      new DraftInlineCompletionProvider({ aiGateway, configBridge, drafts }).register(),
+      new DraftInlineCompletionProvider({ aiGateway, settings, drafts }).register(),
       grammar.register(),
       continuity.register(),
       slop.register(),

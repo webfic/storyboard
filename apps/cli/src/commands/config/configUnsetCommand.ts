@@ -23,7 +23,7 @@ export class ConfigUnsetCommand implements ICommandHandler {
   };
 
   public async execute({ container, args }: CommandContext): Promise<CommandOutcome> {
-    const { configBridge } = container;
+    const { settings } = container;
     const editor: ConfigEditor = new ConfigEditor(container);
     const key: string | undefined = flagString(args.flags, 'key') ?? args.positionals[0];
 
@@ -42,14 +42,14 @@ export class ConfigUnsetCommand implements ICommandHandler {
     const isTaskProviderKey: boolean = taskMatch?.[2] === 'provider';
 
     if (isTaskProviderKey && taskName !== undefined && isTaskName(taskName)) {
-      await configBridge.clearTaskAiConfig(taskName);
+      await settings.clearTaskAiConfig(taskName);
     } else {
-      await configBridge.clearValue(key);
+      await settings.clearValue(key);
     }
 
     const file: string = container.configWriteFile;
-    const origin: ConfigValueOrigin = configBridge.getValueOrigin(key);
-    const value: unknown = configBridge.getConfiguredValue(key);
+    const origin: ConfigValueOrigin = settings.getValueOrigin(key);
+    const value: unknown = settings.getConfiguredValue(key);
 
     return success(
       [

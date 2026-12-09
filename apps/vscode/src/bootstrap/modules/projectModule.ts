@@ -25,7 +25,7 @@ export class ProjectModule implements IApplicationModule {
           notes: this.platform.notes,
           runGate: this.platform.runGate,
         }),
-        new SetApiKeyCommand({ secretStore: this.platform.secretStore }),
+        new SetApiKeyCommand({ settings: this.platform.settings }),
       ]),
     );
   }

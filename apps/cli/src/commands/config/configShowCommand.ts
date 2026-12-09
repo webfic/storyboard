@@ -46,11 +46,11 @@ export class ConfigShowCommand implements ICommandHandler {
   }
 
   private describeDefaultProviderRow(container: CliContainer, editor: ConfigEditor): ConfigRow {
-    const { configBridge } = container;
+    const { settings } = container;
 
     return {
       key: 'ai.provider.default',
-      value: configBridge.isDefaultProviderConfigured() ? configBridge.getDefaultProvider() : null,
+      value: settings.isDefaultProviderConfigured() ? settings.getDefaultProvider() : null,
       origin: editor.describeOrigin('ai.provider.default'),
     };
   }
@@ -59,7 +59,7 @@ export class ConfigShowCommand implements ICommandHandler {
     const rows: ConfigRow[] = [];
 
     for (const providerId of availableProviderIds()) {
-      const runtime: ProviderModelConfig = container.configBridge.getProviderConfig(providerId);
+      const runtime: ProviderModelConfig = container.settings.getProviderConfig(providerId);
       for (const key of providerKeys) {
         const value: string | number | undefined = runtime[key];
         if (value !== undefined) {
@@ -77,7 +77,7 @@ export class ConfigShowCommand implements ICommandHandler {
 
     for (const taskName of aiTaskNames) {
       const route: TaskAiConfigOverride | null =
-        container.configBridge.getTaskAiConfigOverride(taskName);
+        container.settings.getTaskAiConfigOverride(taskName);
       if (route === null) {
         continue;
       }
@@ -100,7 +100,7 @@ export class ConfigShowCommand implements ICommandHandler {
   private describeSettingRows(container: CliContainer, editor: ConfigEditor): ConfigRow[] {
     return storyboardSettingCatalog.map((definition) => ({
       key: definition.key,
-      value: container.configBridge.getSettingValue(definition.key),
+      value: container.settings.getSettingValue(definition.key),
       origin: editor.describeOrigin(definition.key),
     }));
   }

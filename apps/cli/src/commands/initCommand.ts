@@ -259,7 +259,7 @@ export class InitCommand implements ICommandHandler {
         ...(createdNarrators.length > 0
           ? [`서술자 카드를 만들었습니다: ${createdNarrators.join(', ')}`]
           : []),
-        ...(container.configBridge.isDefaultProviderConfigured()
+        ...(container.settings.isDefaultProviderConfigured()
           ? []
           : ['AI 프로바이더가 아직 없습니다: `storyboard setup`']),
       ].join('\n'),

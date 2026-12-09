@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { ConfigBridge } from '@storyboard/story-settings';
+import { ConfigBridge, SecretStore, SettingsManager } from '@storyboard/story-settings';
 import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
 
 import { ProviderStatusBarItem, describeProviderStatus } from "@/presentation/statusBar/providerStatusBarItem"
@@ -16,6 +16,15 @@ function createConfiguration(values: Map<string, unknown>, workspaceKeys: readon
   }
 }
 
+function settingsWith(configBridge: ConfigBridge): SettingsManager {
+  const secretStore = new SecretStore({
+    get: async (): Promise<undefined> => undefined,
+    store: async (): Promise<void> => undefined,
+    delete: async (): Promise<void> => undefined
+  })
+  return new SettingsManager({ configBridge, secretStore })
+}
+
 const configFiles = (): { user: string; workspace?: string } => ({
   user: "/home/me/.storyboard/config.json",
   workspace: "/work/novel/.storyboard/config.json"
@@ -28,7 +37,7 @@ describe("providerStatusBarItem", () => {
         createConfiguration(new Map<string, unknown>([["ai.provider.default", "claude"]]), ["ai.provider.default"])
     })
 
-    const status = describeProviderStatus({ configBridge, configFiles })
+    const status = describeProviderStatus({ settings: settingsWith(configBridge), configFiles })
 
     expect(status.text).toBe("$(sparkle) claude · claude-sonnet-5")
     expect(status.tooltip).toContain("이 작품 설정 (/work/novel/.storyboard/config.json)")
@@ -39,7 +48,7 @@ describe("providerStatusBarItem", () => {
       getConfiguration: (): StoryboardConfigurationLike => createConfiguration(new Map())
     })
 
-    const status = describeProviderStatus({ configBridge, configFiles })
+    const status = describeProviderStatus({ settings: settingsWith(configBridge), configFiles })
 
     expect(status.text).toBe("$(warning) AI 제공자 선택")
     expect(status.command).toBe("storyboard.provider.choose")
@@ -56,7 +65,7 @@ describe("providerStatusBarItem", () => {
       }
     })
 
-    const disposable = new ProviderStatusBarItem({ configBridge, configFiles }).register()
+    const disposable = new ProviderStatusBarItem({ settings: settingsWith(configBridge), configFiles }).register()
     const item = createdStatusBarItems.at(-1)
 
     expect(item?.isVisible).toBe(true)

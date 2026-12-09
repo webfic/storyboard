@@ -21,20 +21,20 @@ export class ConfigEditor {
   public constructor(private readonly container: CliContainer) {}
 
   public describeOrigin(key: string): string {
-    const { configBridge } = this.container;
-    switch (configBridge.getValueOrigin(key)) {
+    const { settings } = this.container;
+    switch (settings.getValueOrigin(key)) {
       case 'workspace':
         return '이 작품';
       case 'user':
         return '공통';
       default:
-        return configBridge.getModelProfileDefault(key) === undefined ? '기본값' : '모델 실측';
+        return settings.getModelProfileDefault(key) === undefined ? '기본값' : '모델 실측';
     }
   }
 
   public describeSaved(key: string, value: unknown, notes: readonly string[] = []): CommandOutcome {
     const file: string = this.container.configWriteFile;
-    const origin: ConfigValueOrigin = this.container.configBridge.getValueOrigin(key);
+    const origin: ConfigValueOrigin = this.container.settings.getValueOrigin(key);
     const isShadowed: boolean =
       file === this.container.homePaths.configFile && origin === 'workspace';
 
@@ -55,19 +55,19 @@ export class ConfigEditor {
     field: ProviderKey,
     raw: string,
   ): Promise<CommandOutcome> {
-    const { configBridge } = this.container;
+    const { settings } = this.container;
 
     if (field === 'model') {
       const modelProblem: string | undefined = findProviderModelProblem(providerId, raw);
       if (modelProblem !== undefined) {
         return failure(modelProblem);
       }
-      await configBridge.setProviderModel(providerId, raw);
+      await settings.setProviderModel(providerId, raw);
     } else if (field === 'baseUrl') {
       if (providerId !== 'ollama') {
         return failure('baseUrl 은 ollama 에만 있습니다.');
       }
-      await configBridge.setProviderBaseUrl(raw);
+      await settings.setProviderBaseUrl(raw);
     } else {
       if (providerId !== 'ollama') {
         return failure('contextTokens 는 ollama 에만 있습니다.');
@@ -78,7 +78,7 @@ export class ConfigEditor {
         return failure(`contextTokens 는 양의 정수여야 합니다: ${raw}`);
       }
 
-      await configBridge.setProviderContextTokens(tokens);
+      await settings.setProviderContextTokens(tokens);
     }
 
     return this.describeSaved(`providers.${providerId}.${field}`, raw);
@@ -95,7 +95,7 @@ export class ConfigEditor {
     }
 
     const current: TaskAiConfigOverride | null =
-      this.container.configBridge.getTaskAiConfigOverride(taskName);
+      this.container.settings.getTaskAiConfigOverride(taskName);
 
     return field === 'model'
       ? this.setTaskModel(taskName, raw, modelFlag, current)
@@ -108,7 +108,7 @@ export class ConfigEditor {
     modelFlag: string | undefined,
     current: TaskAiConfigOverride | null,
   ): Promise<CommandOutcome> {
-    const { configBridge } = this.container;
+    const { settings } = this.container;
 
     if (modelFlag !== undefined) {
       return failure(
@@ -118,20 +118,20 @@ export class ConfigEditor {
 
     const isFilledFromDefault: boolean = current === null;
 
-    if (isFilledFromDefault && !configBridge.isDefaultProviderConfigured()) {
+    if (isFilledFromDefault && !settings.isDefaultProviderConfigured()) {
       return failure(
         `기본 프로바이더가 없어 ${raw} 가 어느 프로바이더의 모델인지 알 수 없습니다.\n` +
           `  storyboard config set tasks.${taskName}.provider <프로바이더> --model ${raw}`,
       );
     }
 
-    const providerId: AiProviderId = current?.providerId ?? configBridge.getDefaultProvider();
+    const providerId: AiProviderId = current?.providerId ?? settings.getDefaultProvider();
 
     if (!isModelInCatalogForProvider(providerId, raw)) {
       return failure(describeModelOutsideCatalog(providerId, raw));
     }
 
-    await configBridge.setTaskAiConfig(taskName, { providerId, model: raw });
+    await settings.setTaskAiConfig(taskName, { providerId, model: raw });
     return this.describeSaved(
       `tasks.${taskName}.model`,
       raw,
@@ -159,7 +159,7 @@ export class ConfigEditor {
 
     const model: string | null = modelFlag ?? this.keepTaskModelFor(taskName, raw, current);
 
-    await this.container.configBridge.setTaskAiConfig(taskName, { providerId: raw, model });
+    await this.container.settings.setTaskAiConfig(taskName, { providerId: raw, model });
     return this.describeSaved(
       `tasks.${taskName}.provider`,
       raw,

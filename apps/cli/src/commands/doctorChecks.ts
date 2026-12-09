@@ -360,9 +360,9 @@ export class DoctorChecks {
   public constructor(private readonly container: CliContainer) {}
 
   public async provider(): Promise<DoctorCheck[]> {
-    const { configBridge, secretStore } = this.container;
+    const { settings } = this.container;
 
-    if (!configBridge.isDefaultProviderConfigured()) {
+    if (!settings.isDefaultProviderConfigured()) {
       return [
         {
           status: 'fail',
@@ -373,10 +373,10 @@ export class DoctorChecks {
       ];
     }
 
-    const providerId: AiProviderId = configBridge.getDefaultProvider();
-    const runtime: ProviderModelConfig = configBridge.getProviderConfig(providerId);
+    const providerId: AiProviderId = settings.getDefaultProvider();
+    const runtime: ProviderModelConfig = settings.getProviderConfig(providerId);
     const origin: '이 작품' | '공통' =
-      configBridge.getValueOrigin('ai.provider.default') === 'workspace' ? '이 작품' : '공통';
+      settings.getValueOrigin('ai.provider.default') === 'workspace' ? '이 작품' : '공통';
     const checks: DoctorCheck[] = [
       {
         status: 'ok',
@@ -387,7 +387,7 @@ export class DoctorChecks {
 
     if (requiresApiKey(providerId)) {
       checks.push(
-        (await secretStore.hasApiKey(providerId))
+        (await settings.hasApiKey(providerId))
           ? { status: 'ok', label: 'API 키', detail: `${providerId} 키가 있습니다.` }
           : {
               status: 'fail',
@@ -406,15 +406,15 @@ export class DoctorChecks {
   }
 
   private sceneLengthReach(largestSceneTarget: number): DoctorCheck[] {
-    const { configBridge } = this.container;
+    const { settings } = this.container;
 
-    if (largestSceneTarget < largeSceneTarget || !configBridge.isDefaultProviderConfigured()) {
+    if (largestSceneTarget < largeSceneTarget || !settings.isDefaultProviderConfigured()) {
       return [];
     }
 
-    const providerId: AiProviderId = configBridge.getDefaultProvider();
-    const model: string | undefined = configBridge.getProviderConfig(providerId).model;
-    const measured: ModelMeasurement | undefined = configBridge.getModelProfile()?.measured;
+    const providerId: AiProviderId = settings.getDefaultProvider();
+    const model: string | undefined = settings.getProviderConfig(providerId).model;
+    const measured: ModelMeasurement | undefined = settings.getModelProfile()?.measured;
 
     if (measured === undefined || measured.reach >= acceptableReach) {
       return [];

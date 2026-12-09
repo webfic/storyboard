@@ -5,12 +5,11 @@ import * as vscode from 'vscode';
 import { listSelectableProviderIds, requiresApiKey } from '@storyboard/story-model';
 import type { AiProviderId, AiProviderStatus } from '@storyboard/story-model';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
-import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-settings';
 
 export interface ChooseProviderDependencies {
-  readonly configBridge: ConfigBridge;
+  readonly settings: SettingsManager;
   readonly registry: AiProviderRegistry;
-  readonly secretStore: SecretStore;
 }
 
 interface ProviderPickItem extends vscode.QuickPickItem {
@@ -33,11 +32,11 @@ export class ProviderChooser {
       return undefined;
     }
 
-    await this.deps.configBridge.setDefaultProvider(picked.providerId);
+    await this.deps.settings.setDefaultProvider(picked.providerId);
 
     if (
       requiresApiKey(picked.providerId) &&
-      !(await this.deps.secretStore.hasApiKey(picked.providerId))
+      !(await this.deps.settings.hasApiKey(picked.providerId))
     ) {
       await this.askForApiKey(picked);
     }
@@ -49,7 +48,7 @@ export class ProviderChooser {
   }
 
   public async nudge(): Promise<void> {
-    if (this.deps.configBridge.isDefaultProviderConfigured()) {
+    if (this.deps.settings.isDefaultProviderConfigured()) {
       return;
     }
 
@@ -66,25 +65,24 @@ export class ProviderChooser {
 
   private async createProviderPicks(): Promise<ProviderPickItem[]> {
     const statuses: AiProviderStatus[] = await this.deps.registry.listProviders();
-    const current: AiProviderId | undefined = this.deps.configBridge.isDefaultProviderConfigured()
-      ? this.deps.configBridge.getDefaultProvider()
+    const current: AiProviderId | undefined = this.deps.settings.isDefaultProviderConfigured()
+      ? this.deps.settings.getDefaultProvider()
       : undefined;
 
-    return listSelectableProviderIds(
-      current,
-      this.deps.configBridge.getEnabledHiddenProviderIds(),
-    ).map((providerId) => {
-      const status: AiProviderStatus | undefined = statuses.find(
-        (entry) => entry.providerId === providerId,
-      );
+    return listSelectableProviderIds(current, this.deps.settings.getEnabledHiddenProviderIds()).map(
+      (providerId) => {
+        const status: AiProviderStatus | undefined = statuses.find(
+          (entry) => entry.providerId === providerId,
+        );
 
-      return {
-        providerId,
-        label: status?.displayName ?? providerId,
-        description: describeProviderNotes(providerId, current, status).join(' · '),
-        ...(status?.model ? { detail: `모델: ${status.model}` } : {}),
-      };
-    });
+        return {
+          providerId,
+          label: status?.displayName ?? providerId,
+          description: describeProviderNotes(providerId, current, status).join(' · '),
+          ...(status?.model ? { detail: `모델: ${status.model}` } : {}),
+        };
+      },
+    );
   }
 
   private async askForApiKey(picked: ProviderPickItem): Promise<void> {
@@ -97,7 +95,7 @@ export class ProviderChooser {
     });
 
     if (apiKey !== undefined && apiKey.trim().length > 0) {
-      await this.deps.secretStore.setApiKey(picked.providerId, apiKey);
+      await this.deps.settings.setApiKey(picked.providerId, apiKey);
     }
   }
 }

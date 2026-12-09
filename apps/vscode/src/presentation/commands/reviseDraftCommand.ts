@@ -12,11 +12,9 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 import { hasStoryboardProject, uriExists } from '@/infrastructure/vscode/workspace';
-import type { ConfigBridge } from '@storyboard/story-settings';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';
 
 export interface ReviseDraftCommandDependencies {
-  readonly configBridge: ConfigBridge;
   readonly logger: IStoryboardLogger;
   readonly drafts: Pick<DraftManager, 'reviseScene'>;
 }

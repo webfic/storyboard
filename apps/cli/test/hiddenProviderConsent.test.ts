@@ -176,7 +176,7 @@ describe('switching the hidden subscription provider on', () => {
     expect(homeConfig()).toEqual({
       providers: { 'claude-code': { enabled: false, riskAcknowledged: true } },
     });
-    expect(container().configBridge.isDefaultProviderConfigured()).toBe(false);
+    expect(container().settings.isDefaultProviderConfigured()).toBe(false);
 
     warnings = [];
     const on = await new ConfigSetCommand().execute({ container: container(), args: args([enabledKey, 'true']) });
@@ -214,7 +214,7 @@ describe('switching the hidden subscription provider on', () => {
     expect(JSON.parse(readFileSync(join(workspace, '.storyboard', 'config.json'), 'utf8'))).toEqual(
       { 'budget.run.limitUsd': 3 },
     );
-    expect(container().configBridge.getDefaultProvider()).toBe('claude');
+    expect(container().settings.getDefaultProvider()).toBe('claude');
   });
 
   it('writes its keys to the home file even inside a workspace', async () => {
@@ -236,7 +236,7 @@ describe('switching the hidden subscription provider on', () => {
     expect(command.ok).toBe(true);
     expect(timeout.ok).toBe(true);
     expect(badTimeout.ok).toBe(false);
-    expect(container().configBridge.getCliProviderConfig('claude-code')).toEqual({
+    expect(container().settings.reader.getCliProviderConfig('claude-code')).toEqual({
       command: '/opt/bin/claude',
       timeoutMs: 900000,
     });

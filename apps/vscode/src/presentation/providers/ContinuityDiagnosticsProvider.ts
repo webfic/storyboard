@@ -56,7 +56,7 @@ class ContinuityDiagnosticsController {
 
   public async runForDocument(document: vscode.TextDocument): Promise<void> {
     if (
-      !isTaskProviderReady(this.dependencies.configBridge, 'continuityCheck') ||
+      !isTaskProviderReady(this.dependencies.settings, 'continuityCheck') ||
       !(await this.canRun(document))
     ) {
       this.collection.delete(document.uri);

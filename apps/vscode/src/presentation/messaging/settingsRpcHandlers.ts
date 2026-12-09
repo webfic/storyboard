@@ -17,15 +17,13 @@ import {
 } from '@storyboard/story-model';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type {
-  ConfigBridge,
   ProviderModelConfig,
-  SecretStore,
+  SettingsManager,
   TaskAiConfigOverride,
 } from '@storyboard/story-settings';
 
 export interface SettingsRpcHandlersDependencies {
-  readonly configBridge: ConfigBridge;
-  readonly secretStore: SecretStore;
+  readonly settings: SettingsManager;
   readonly registry: AiProviderRegistry;
   readonly configFiles: () => SettingsConfigFiles;
 }
@@ -38,7 +36,7 @@ export class SettingsRpc {
   }
 
   public handlers(): StoryboardRpcHandlers {
-    const { configBridge, secretStore } = this.deps;
+    const { settings } = this.deps;
     const savedTo = (key: string): StoryboardResponsePayload<'settings.updateDefaultProvider'> =>
       this.describeSaveTarget(key);
 
@@ -49,28 +47,28 @@ export class SettingsRpc {
       'settings.updateDefaultProvider': async (
         payload,
       ): Promise<StoryboardResponsePayload<'settings.updateDefaultProvider'>> => {
-        await configBridge.setDefaultProvider(payload.providerId);
+        await settings.setDefaultProvider(payload.providerId);
         return savedTo('ai.provider.default');
       },
 
       'settings.updateProviderModel': async (
         payload,
       ): Promise<StoryboardResponsePayload<'settings.updateProviderModel'>> => {
-        await configBridge.setProviderModel(payload.providerId, payload.model);
+        await settings.setProviderModel(payload.providerId, payload.model);
         return savedTo(`providers.${payload.providerId}.model`);
       },
 
       'settings.updateProviderBaseUrl': async (
         payload,
       ): Promise<StoryboardResponsePayload<'settings.updateProviderBaseUrl'>> => {
-        await configBridge.setProviderBaseUrl(payload.baseUrl);
+        await settings.setProviderBaseUrl(payload.baseUrl);
         return savedTo('providers.ollama.baseUrl');
       },
 
       'settings.updateTaskAiConfig': async (
         payload,
       ): Promise<StoryboardResponsePayload<'settings.updateTaskAiConfig'>> => {
-        await configBridge.setTaskAiConfig(payload.taskName, {
+        await settings.setTaskAiConfig(payload.taskName, {
           providerId: payload.providerId,
           model: payload.model,
         });
@@ -80,21 +78,21 @@ export class SettingsRpc {
       'settings.updateSettingValue': async (
         payload,
       ): Promise<StoryboardResponsePayload<'settings.updateSettingValue'>> => {
-        await configBridge.setSettingValue(payload.key, payload.value);
+        await settings.setSettingValue(payload.key, payload.value);
         return savedTo(payload.key);
       },
 
       'secrets.writeApiKey': async (
         payload,
       ): Promise<StoryboardResponsePayload<'secrets.writeApiKey'>> => {
-        await secretStore.setApiKey(payload.providerId, payload.apiKey);
+        await settings.setApiKey(payload.providerId, payload.apiKey);
         return { hasApiKey: true };
       },
 
       'secrets.deleteApiKey': async (
         payload,
       ): Promise<StoryboardResponsePayload<'secrets.deleteApiKey'>> => {
-        await secretStore.deleteApiKey(payload.providerId);
+        await settings.deleteApiKey(payload.providerId);
         return { hasApiKey: false };
       },
     };
@@ -103,7 +101,7 @@ export class SettingsRpc {
   private describeSaveTarget(
     key: string,
   ): StoryboardResponsePayload<'settings.updateDefaultProvider'> {
-    const origin: ConfigValueOrigin = this.deps.configBridge.getValueOrigin(key);
+    const origin: ConfigValueOrigin = this.deps.settings.getValueOrigin(key);
     const files: SettingsConfigFiles = this.deps.configFiles();
     const file: string | undefined = origin === 'workspace' ? files.workspace : files.user;
 
@@ -111,9 +109,9 @@ export class SettingsRpc {
   }
 
   private async buildSettingsReadSnapshot(): Promise<StoryboardResponsePayload<'settings.read'>> {
-    const { configBridge, registry } = this.deps;
+    const { settings, registry } = this.deps;
     const providers: AiProviderStatus[] = await registry.listProviders();
-    const defaultProvider: AiProviderId = configBridge.getDefaultProvider();
+    const defaultProvider: AiProviderId = settings.getDefaultProvider();
 
     const providerConfigs: StoryboardResponsePayload<'settings.read'>['providerConfigs'] =
       this.buildProviderConfigsPayload();
@@ -127,7 +125,7 @@ export class SettingsRpc {
 
     return {
       defaultProvider,
-      isDefaultProviderConfigured: configBridge.isDefaultProviderConfigured(),
+      isDefaultProviderConfigured: settings.isDefaultProviderConfigured(),
       providers,
       providerConfigs,
       taskAssignments,
@@ -137,15 +135,12 @@ export class SettingsRpc {
         label: task.label,
       })),
       origins: Object.fromEntries(
-        originTrackedKeys.map((key) => [key, configBridge.getValueOrigin(key)]),
+        originTrackedKeys.map((key) => [key, settings.getValueOrigin(key)]),
       ),
       configFiles: this.deps.configFiles(),
       settingCatalog: storyboardSettingCatalog.map((entry) => ({ ...entry })),
       settingValues: Object.fromEntries(
-        storyboardSettingCatalog.map((entry) => [
-          entry.key,
-          configBridge.getSettingValue(entry.key),
-        ]),
+        storyboardSettingCatalog.map((entry) => [entry.key, settings.getSettingValue(entry.key)]),
       ),
     };
   }
@@ -155,7 +150,7 @@ export class SettingsRpc {
       {} as StoryboardResponsePayload<'settings.read'>['providerConfigs'];
 
     for (const id of aiProviderIds) {
-      const runtime: ProviderModelConfig = this.deps.configBridge.getProviderConfig(id);
+      const runtime: ProviderModelConfig = this.deps.settings.getProviderConfig(id);
       const catalog: ProviderModelOptions = storyboardModelCatalog[id];
       const model: string = resolveConfiguredModel(runtime.model, catalog[0].id);
 
@@ -175,7 +170,7 @@ export class SettingsRpc {
     return Object.fromEntries(
       aiTaskNames.map((taskName: AiTaskName) => {
         const override: TaskAiConfigOverride | null =
-          this.deps.configBridge.getTaskAiConfigOverride(taskName);
+          this.deps.settings.getTaskAiConfigOverride(taskName);
         const entry: StoryboardResponsePayload<'settings.read'>['taskAssignments'][AiTaskName] =
           override === null
             ? { providerId: null, model: null }

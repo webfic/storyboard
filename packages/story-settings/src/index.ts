@@ -1,4 +1,10 @@
 export {
+  SettingsManager,
+  type SettingsManagerDependencies,
+  type TaskAiConfigUpdate,
+} from '#settings/settingsManager';
+export { buildSettingsModule, type SettingsModuleDependencies } from '#settings/settingsModule';
+export {
   type ConfigurationTarget,
   type FileConfiguration,
   configurationTargets,

@@ -626,12 +626,12 @@ describe('notes connect notion', () => {
     const real = container();
     await real.notes.connectNotion('  secret_abc  ');
 
-    expect(await real.secretStore.getNotionToken()).toBe('secret_abc');
+    expect(await real.settings.secrets.getNotionToken()).toBe('secret_abc');
     expect(readFileSync(join(home, 'secrets.json'), 'utf8')).toContain(
       'storyboard.integration.notion',
     );
 
     await real.notes.connectNotion('');
-    expect(await real.secretStore.getNotionToken()).toBeUndefined();
+    expect(await real.settings.secrets.getNotionToken()).toBeUndefined();
   });
 });

@@ -45,11 +45,11 @@ export class ApikeySetCommand implements ICommandHandler {
     ).trim();
 
     if (key.length === 0) {
-      await container.secretStore.deleteApiKey(providerId);
+      await container.settings.deleteApiKey(providerId);
       return success(`${providerId} API 키를 지웠습니다.`);
     }
 
-    await container.secretStore.setApiKey(providerId, key);
+    await container.settings.setApiKey(providerId, key);
 
     try {
       await container.aiProviderRegistry.checkConnection(providerId);

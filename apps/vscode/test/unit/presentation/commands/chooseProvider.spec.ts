@@ -1,7 +1,7 @@
 import * as vscode from "vscode"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import { ConfigBridge, SecretStore, SettingsManager } from '@storyboard/story-settings';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type {
   StoryboardConfigurationLike,
@@ -34,6 +34,10 @@ function createSecretStore(): SecretStore & { values: Map<string, string> } {
   return Object.assign(new SecretStore(storage), { values })
 }
 
+function chooserWith(configBridge: ConfigBridge, secretStore: SecretStore): ProviderChooser {
+  return new ProviderChooser({ settings: new SettingsManager({ configBridge, secretStore }), registry })
+}
+
 const registry = {
   listProviders: async () => [
     { providerId: "openai", displayName: "OpenAI", hasApiKey: false, isAvailable: true },
@@ -59,7 +63,7 @@ describe("ProviderChooser.choose", () => {
     })
     vi.spyOn(vscode.window, "showInputBox").mockResolvedValue("sk-new")
 
-    const picked = await new ProviderChooser({ configBridge, registry, secretStore }).choose()
+    const picked = await chooserWith(configBridge, secretStore).choose()
 
     expect(picked).toBe("openai")
     expect(values.get("ai.provider.default")).toBe("openai")
@@ -74,13 +78,13 @@ describe("ProviderChooser.choose", () => {
       (items as Array<{ providerId: string }>).find((item) => item.providerId === "ollama")
     )
 
-    await new ProviderChooser({ configBridge: createConfigBridge(values), registry, secretStore }).choose()
+    await chooserWith(createConfigBridge(values), secretStore).choose()
     expect(values.get("ai.provider.default")).toBe("ollama")
     expect(inputBox).not.toHaveBeenCalled()
 
     vi.spyOn(vscode.window, "showQuickPick").mockResolvedValue(undefined)
     const untouched = new Map<string, unknown>()
-    const cancelled = await new ProviderChooser({ configBridge: createConfigBridge(untouched), registry, secretStore }).choose()
+    const cancelled = await chooserWith(createConfigBridge(untouched), secretStore).choose()
     expect(cancelled).toBeUndefined()
     expect(untouched.size).toBe(0)
   })
@@ -93,12 +97,8 @@ describe("ProviderChooser.choose", () => {
     })
     const secretStore = createSecretStore()
 
-    await new ProviderChooser({ configBridge: createConfigBridge(new Map()), registry, secretStore }).choose()
-    await new ProviderChooser({
-      configBridge: createConfigBridge(new Map([["ai.provider.default", "mock"]])),
-      registry,
-      secretStore
-    }).choose()
+    await chooserWith(createConfigBridge(new Map()), secretStore).choose()
+    await chooserWith(createConfigBridge(new Map([["ai.provider.default", "mock"]])), secretStore).choose()
 
     expect(offeredIds[0]).not.toContain("mock")
     expect(offeredIds[0]).toContain("openai")
@@ -110,11 +110,7 @@ describe("ProviderChooser.nudge", () => {
   it("stays silent once a provider is configured", async () => {
     const info = vi.spyOn(vscode.window, "showInformationMessage")
 
-    await new ProviderChooser({
-      configBridge: createConfigBridge(new Map([["ai.provider.default", "mock"]])),
-      registry,
-      secretStore: createSecretStore()
-    }).nudge()
+    await chooserWith(createConfigBridge(new Map([["ai.provider.default", "mock"]])), createSecretStore()).nudge()
 
     expect(info).not.toHaveBeenCalled()
   })
@@ -126,7 +122,7 @@ describe("ProviderChooser.nudge", () => {
       (items as Array<{ providerId: string }>).find((item) => item.providerId === "ollama")
     )
 
-    await new ProviderChooser({ configBridge: createConfigBridge(values), registry, secretStore: createSecretStore() }).nudge()
+    await chooserWith(createConfigBridge(values), createSecretStore()).nudge()
 
     expect(values.get("ai.provider.default")).toBe("ollama")
   })

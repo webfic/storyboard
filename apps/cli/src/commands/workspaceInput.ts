@@ -260,9 +260,9 @@ export class WorkspaceInput {
   }
 
   private describeModel(): string {
-    const { configBridge } = this.container;
-    const provider: AiProviderId = configBridge.getDefaultProvider();
-    const model: string | undefined = configBridge.getProviderConfig(provider).model;
+    const { settings } = this.container;
+    const provider: AiProviderId = settings.getDefaultProvider();
+    const model: string | undefined = settings.getProviderConfig(provider).model;
     return model === undefined ? provider : `${provider} · ${model}`;
   }
 }

@@ -10,7 +10,7 @@ import {
   listOpenAxes,
   otherPlaceTokens,
   unseenValueIds,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-interviews';
 import type {
   CharacterCard,
   InterviewAxis,

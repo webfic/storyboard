@@ -13,7 +13,7 @@ import type {
   NoteAbsorbEstimate,
   NoteLocation,
   PlanNoteAbsorbResult,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-notes';
 import { flagBoolean, type ParsedArguments } from '@/cliArguments';
 import type { IPrompter } from '@/adapters/prompter';
 import type { CliContainer } from '@/container';

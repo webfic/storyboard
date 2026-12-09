@@ -6,7 +6,7 @@ import {
   NarratorInterviewStrategy,
   type IInterviewRepository,
   type ReactionInterviewStrategyDependencies,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-interviews';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 
 export interface InterviewServices {

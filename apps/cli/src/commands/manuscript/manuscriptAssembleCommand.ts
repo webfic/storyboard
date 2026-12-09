@@ -1,7 +1,7 @@
 import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
-import type { AssembleManuscriptResult } from '@storyboard/story-engine';
+import type { AssembleManuscriptResult } from '@storyboard/story-manuscript';
 
 function describeAssembly(assembly: AssembleManuscriptResult): string {
   switch (assembly.kind) {

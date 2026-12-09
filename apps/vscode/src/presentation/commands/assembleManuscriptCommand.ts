@@ -2,8 +2,8 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { AssembleManuscriptResult } from '@storyboard/story-engine';
-import type { ManuscriptManager } from '@storyboard/story-app';
+import type { AssembleManuscriptResult } from '@storyboard/story-manuscript';
+import type { ManuscriptManager } from '@storyboard/story-manuscript';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';

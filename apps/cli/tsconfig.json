@@ -50,6 +50,18 @@
       ],
       "@storyboard/story-drafts": [
         "../../packages/story-drafts/src/index.ts"
+      ],
+      "@storyboard/story-manuscript": [
+        "../../packages/story-manuscript/src/index.ts"
+      ],
+      "@storyboard/story-interviews": [
+        "../../packages/story-interviews/src/index.ts"
+      ],
+      "@storyboard/story-notes": [
+        "../../packages/story-notes/src/index.ts"
+      ],
+      "@storyboard/story-studio": [
+        "../../packages/story-studio/src/index.ts"
       ]
     }
   },

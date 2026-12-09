@@ -4,25 +4,17 @@ export {
   type StoryboardApplicationOptions,
 } from '#app/storyboardApplication';
 export {
-  ManuscriptManager,
-  type ManuscriptManagerDependencies,
-} from '#app/managers/manuscriptManager';
-export {
   NovelManager,
   type NovelManagerDependencies,
   type NovelRunRequest,
   type NovelRunResult,
   type NovelRunSpending,
 } from '#app/managers/novelManager';
-export { NoteManager, type NoteManagerDependencies } from '#app/managers/noteManager';
-export { InterviewManager, type InterviewManagerDependencies } from '#app/managers/interviewManager';
 export {
   WorkspaceManager,
   type WorkspaceManagerDependencies,
   type WorkspaceRepairResult,
 } from '#app/managers/workspaceManager';
-export { StudioManager, type StudioManagerDependencies } from '#app/managers/studioManager';
-export { WorkspaceFormatGuard, type WorkspaceFormatCheck } from '#app/workspaceFormatGuard';
 export { RunGate, type RunGateDependencies, type WorkspaceHoldResult } from '#app/runGate';
 export {
   describeParameters,

@@ -9,7 +9,7 @@ import type {
   ContinuityIssueLike,
   DraftCritiqueIssue,
 } from '@storyboard/story-model';
-import { reviewChapterWindows } from '#engine/application/manuscript/reviewChapterWindows';
+import { reviewChapterWindows } from '@storyboard/story-manuscript';
 import type { INovelReviewRepository } from '#engine/application/novel/novelPipelinePorts';
 import type { NovelRun } from '#engine/application/novel/novelRun';
 import type {

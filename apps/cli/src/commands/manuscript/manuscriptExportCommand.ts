@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { ExportManuscriptResult, LoadExportSourceResult } from '@storyboard/story-engine';
+import type { ExportManuscriptResult, LoadExportSourceResult } from '@storyboard/story-manuscript';
 import { NodeUri, type ManuscriptExportFormat } from '@storyboard/story-model';
 import { resolve } from 'node:path';
 

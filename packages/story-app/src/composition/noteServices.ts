@@ -3,7 +3,7 @@ import {
   CollectNotesUseCase,
   ExportNotesUseCase,
   PlanNoteAbsorbUseCase,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-notes';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 
 export interface NoteServices {

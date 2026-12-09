@@ -17,16 +17,16 @@ import {
   StudioContextRepository,
   StudioChatUseCase,
   type StudioChatRequest,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-studio';
 import type { AiGateway } from '@storyboard/story-ai';
 import { RevisionPlanRecorder } from '@storyboard/story-drafts';
-import { StudioFollowUpRepository } from '@storyboard/story-engine';
+import { StudioFollowUpRepository } from '@storyboard/story-studio';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 import { StudioProposalRpc } from '@/presentation/messaging/studioProposalRpcHandlers';
 import { StudioInvokeResolver } from '@/presentation/messaging/studioToolResolver';
 import type { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
-import type { StudioSceneFocus } from '@storyboard/story-engine';
+import type { StudioSceneFocus } from '@storyboard/story-studio';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 import { createUsageSummary } from './usageSummary';

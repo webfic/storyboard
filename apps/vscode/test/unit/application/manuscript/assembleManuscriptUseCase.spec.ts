@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest"
 
 import {
   AssembleManuscriptUseCase,
-  type IManuscriptAssemblyRepository
-} from "@storyboard/story-engine"
+  type IManuscriptAssemblyRepository,
+} from '@storyboard/story-manuscript';
 import type { ChapterPlan } from '@storyboard/story-model';
 
 const plan: ChapterPlan = {

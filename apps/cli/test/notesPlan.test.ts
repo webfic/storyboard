@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { NoteCardConsolidationPrompt, NoteExtractionPrompt } from '@storyboard/story-ai';
-import { PlanNoteAbsorbUseCase, type INoteAbsorbRepository } from '@storyboard/story-engine';
+import { PlanNoteAbsorbUseCase, type INoteAbsorbRepository } from '@storyboard/story-notes';
 import { type IStoryFeatureRepository } from '@storyboard/story-planning';
 import { type AiGateway } from '@storyboard/story-ai';
 import { type IStoryboardLogger } from '@storyboard/story-host';

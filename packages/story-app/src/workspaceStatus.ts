@@ -1,4 +1,4 @@
-import { manuscriptReviewFileName } from '@storyboard/story-engine';
+import { manuscriptReviewFileName } from '@storyboard/story-manuscript';
 import { type IFileSystem } from '@storyboard/story-host';
 import {
   getStoryboardProjectPaths,
@@ -15,8 +15,8 @@ import {
 import type { CardManager } from '@storyboard/story-cards';
 import type { DraftManager, DraftReading } from '@storyboard/story-drafts';
 import type { ProjectManager } from '@storyboard/story-planning';
-import type { InterviewManager } from '#app/managers/interviewManager';
-import type { NoteManager } from '#app/managers/noteManager';
+import type { InterviewManager } from '@storyboard/story-interviews';
+import type { NoteManager } from '@storyboard/story-notes';
 import type { MemoryManager } from '@storyboard/story-memory';
 
 export type WorkspaceNextStep =

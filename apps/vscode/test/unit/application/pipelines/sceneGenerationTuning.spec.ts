@@ -14,7 +14,7 @@ import {
   validateSceneSkeleton,
   type SceneGenerationPipelineAiService,
 } from '@storyboard/story-drafts';
-import { resolveInterviewTuning } from '@storyboard/story-engine';
+import { resolveInterviewTuning } from '@storyboard/story-interviews';
 import { selectRepresentativeDialogue } from "@storyboard/story-memory"
 import { sectionViolationKinds } from "@storyboard/story-model"
 

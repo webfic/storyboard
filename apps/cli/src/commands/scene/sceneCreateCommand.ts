@@ -5,7 +5,7 @@ import { describeLineDiff } from '@/commands/card/cardEditCommand';
 import { flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
-import type { StudioCreateResult } from '@storyboard/story-engine';
+import type { StudioCreateResult } from '@storyboard/story-studio';
 import { slugify, type StoryUri } from '@storyboard/story-model';
 
 function describeFill(edit: Extract<StudioCreateResult, { readonly ok: true }>['edit']): string[] {

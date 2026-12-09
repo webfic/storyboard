@@ -34,22 +34,25 @@ import type {
   ISceneBatchRepository,
   ISceneSidebarRepository,
 } from '@storyboard/story-drafts';
+import { InterviewRepository, type IInterviewRepository } from '@storyboard/story-interviews';
 import {
-  InterviewRepository,
   ManuscriptAssemblyRepository,
-  NoteAbsorbRepository,
-  NoteSourceProvider,
-  NovelReviewRepository,
-  NovelRunStateRepository,
-  type IInterviewRepository,
   type IManuscriptAssemblyRepository,
   type IManuscriptExportRepository,
   type IManuscriptReviewRepository,
+} from '@storyboard/story-manuscript';
+import {
+  NoteAbsorbRepository,
+  NoteSourceProvider,
   type INoteAbsorbRepository,
   type INoteSourceProvider,
+  type NoteHttpFetch,
+} from '@storyboard/story-notes';
+import {
+  NovelReviewRepository,
+  NovelRunStateRepository,
   type INovelReviewRepository,
   type INovelRunStateRepository,
-  type NoteHttpFetch,
 } from '@storyboard/story-engine';
 import type {
   INovelOutlineRepository,

@@ -11,7 +11,7 @@ import {
   type StudioContextRepository,
   type StudioEditResult,
   type StudioProposalApplier,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-studio';
 import { type CreateSceneUseCase, type WorkspaceScenes } from '@storyboard/story-scenes';
 import { type CreateCardUseCase, type WorkspaceCards } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';

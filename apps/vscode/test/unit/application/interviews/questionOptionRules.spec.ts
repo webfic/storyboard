@@ -5,7 +5,7 @@ import {
   EarlyAddressTermRule,
   PresentPeopleRule,
   type IQuestionOptionRule,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-interviews';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import type { InterviewQuestionDraft } from '@storyboard/story-ai';
 

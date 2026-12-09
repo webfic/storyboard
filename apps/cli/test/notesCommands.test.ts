@@ -18,7 +18,7 @@ import {
   NodeUri,
   type NoteAbsorbPlan,
 } from '@storyboard/story-model';
-import { type PlanNoteAbsorbRequest } from '@storyboard/story-engine';
+import { type PlanNoteAbsorbRequest } from '@storyboard/story-notes';
 
 import type { ParsedArguments } from '@/cliArguments';
 import { commands, findCommand } from '@/commands/index';

@@ -48,7 +48,7 @@ Verbs read and write the work through manager verbs, not the file system: reads
 `project.read`, and `describeWorkspace` for `status` (the engine names the open step as a
 `WorkspaceNextStep`; `nextStepCommands` in `apps/cli/src/commands/workspaceNextStep.ts` owns the command for
 each), `drafts.readScene`, `drafts.resolveSceneNarration`/`resolveSceneThread`/`resolveSceneTargetLength`; writes
-`novel.seedScenes`, `project.updateContract`, `workspace.resealStoryState`,
+`novel.seedScenes`, `project.updateContract`, `memory.resealStoryState`,
 `cards.create`, `cards.rename`, `cards.createNarrator`/`removeNarrator`,
 `cards.setStatement`/`unsetStatement`, `cards.remove`, `cards.applyPending`/`discardPending`,
 `studio.create`/`studio.edit`, `scenes.rename`/`move`/`remove`/`setTargetLength`/`editBeat`,
@@ -57,7 +57,7 @@ each), `drafts.readScene`, `drafts.resolveSceneNarration`/`resolveSceneThread`/`
 What stays in the CLI is the terminal's input form — flags turned into a request, `--lines`
 slicing, scene ranges — and the unattended policy of applying a whole proposal. `init` is no
 exception: it creates and repairs a work through `workspace.create`/`workspace.repair`, `doctor`
-audits through `workspace.auditStoryState`/`auditChapterMemory`, and the dispatcher opens a work
+audits through `memory.auditStoryState`/`auditChapterMemory`, and the dispatcher opens a work
 with `workspace.prepare`; only `git init` stays in the CLI's `gitRepository` adapter.
 
 ## Command files

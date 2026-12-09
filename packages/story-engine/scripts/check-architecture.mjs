@@ -62,7 +62,6 @@ function refusePersistenceObjectsInApplication(filePath, importPath, statement, 
 // — so there is no order to enforce between the two. Everything inward of them does have one.
 const ALLOWED_IMPORTS = {
   pipeline: ['pipeline'],
-  ports: ['ports'],
   ai: ['ai'],
 };
 

@@ -31,8 +31,9 @@ green too.
 |---|---|
 | `packages/story-model` | Workspace file format (schemas, codecs, paths, the round-trip fixtures), AI and shared contracts, pure policies |
 | `packages/story-ai` | Providers, prompts (`src/ai/prompts/resources/*.md`) |
-| `packages/story-engine` | Use cases, repositories, the ports a host implements, the scene and novel generation stages |
-| `packages/story-app` | `StoryboardApplication`: builds the object graph once for every app |
+| `packages/story-*` (cards, scenes, planning, memory, drafts, notes, interviews, manuscript, studio, workspace, novel) | One module each: its use cases, stores, the ports it declares, and the desk (`XManager`) other modules and the apps call; the scene pipeline is in `story-drafts`, the novel pipeline in `story-novel` |
+| `packages/story-cache`, `packages/story-host` | The cache database; the ports a host implements |
+| `packages/story-app` | `StoryboardApplication`: builds every module's desk once for every app |
 | `packages/story-settings` | `~/.storyboard`: config layers, the 0600 secrets file, watchers |
 | `packages/story-host-node` | Node adapters the CLI runs on |
 | `apps/cli` | The reference implementation. Every verb calls the engine; it owns no orchestration |

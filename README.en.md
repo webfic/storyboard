@@ -68,7 +68,7 @@ An npm-workspaces monorepo. Packages expose TypeScript source with no build step
 | [`apps/vscode`](apps/vscode/) | `storyboard-vscode` | The VS Code extension: a fiction-writing IDE |
 | [`apps/cli`](apps/cli/) | `@storyboard/cli` | The CLI (`storyboard`): the headline product and reference implementation |
 | [`packages/story-app`](packages/story-app/) | `@storyboard/story-app` | The composition root and manager facades every app shares |
-| [`packages/story-engine`](packages/story-engine/) | `@storyboard/story-engine` | Runtime-agnostic core: use cases, persistence, host ports, the scene and novel pipelines |
+| [`packages/story-*`](packages/) | `@storyboard/story-*` | Module packages: cards, scenes, planning, memory, drafts (the scene pipeline), notes, interviews, manuscript, studio, the workspace folder and the novel pipeline, plus the cache database and the host ports — one desk (manager) per module |
 | [`packages/story-model`](packages/story-model/) | `@storyboard/story-model` | File format (schemas, codecs, path conventions, shared fixtures), contracts, pure policies |
 | [`packages/story-ai`](packages/story-ai/) | `@storyboard/story-ai` | AI engine: provider registry, prompt catalog, ports |
 | [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | The shared home (`~/.storyboard`): config layers, the secrets file, watchers |

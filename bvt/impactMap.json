@@ -179,6 +179,30 @@
       ]
     },
     {
+      "id": "story-planning",
+      "paths": [
+        "packages/story-planning/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-planning",
+        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/infrastructure/persistence",
+        "npm run test --workspace @storyboard/cli -- test/commands.test.ts test/storyboardApplication.test.ts",
+        "npm run bvt:golden"
+      ]
+    },
+    {
+      "id": "story-scenes",
+      "paths": [
+        "packages/story-scenes/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-scenes",
+        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/infrastructure/persistence",
+        "npm run test --workspace @storyboard/cli -- test/renameScene.test.ts test/sceneSequence.test.ts test/storyboardApplication.test.ts",
+        "npm run bvt:golden"
+      ]
+    },
+    {
       "id": "story-cards",
       "paths": [
         "packages/story-cards/**"

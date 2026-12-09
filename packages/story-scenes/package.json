@@ -1,0 +1,32 @@
+{
+  "name": "@storyboard/story-scenes",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The scene module: scene cards and their bundles, the story structure and chapter plan, scene editing, and the SceneManager desk the apps and the other modules call",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "imports": {
+    "#scenes/*": "./src/*.ts"
+  },
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@storyboard/story-cache": "*",
+    "@storyboard/story-cards": "*",
+    "@storyboard/story-host": "*",
+    "@storyboard/story-model": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.12",
+    "typescript": "^5.6.3"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint \"src/**/*.ts\" && npm run typecheck"
+  }
+}

@@ -19,6 +19,7 @@ after the first public release.
 ### Changed
 
 - **The TUI header reports a config file it cannot read.** A broken `config.json` (invalid JSON, or a value the schema rejects) used to be skipped silently, so the header showed «AI 프로바이더 없음» or the provider from the other file. It now shows «설정 파일 오류» in the provider slot and one line naming the file and what is wrong with it. The screen still opens.
+- **The studio chat tools of the extension follow the same rules as the commands.** The «condense» tool the agent uses in a draft chat always shortened the chosen span to 70% of its length. It now shortens down to the `revise.length.maxCompressionPercent` setting (50% by default), as the «Condense Draft» command does, and drops an answer that is not shorter or is not prose, leaving the agent to rewrite the span itself. The «continuityCheck» tool compares against the same material as the editor's continuity diagnostics: the setting facts plus the profiles of the characters in the scene. What expand, augment and the grammar check return is unchanged.
 
 ## [0.17.5] - 2026-11-27
 

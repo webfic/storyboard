@@ -120,11 +120,29 @@ describe('selectVisibleWindow', () => {
 
 describe('describeHeader', () => {
   it('tells the author the folder is not a workspace and no provider is set', () => {
-    const header = describeHeader(cwd);
+    const header = describeHeader(cwd, '0');
 
     expect(header.workspaceLabel).toContain('워크스페이스 아님');
     expect(header.providerLabel).toBe('AI 프로바이더 없음');
     expect(header.hint).toContain('setup');
+  });
+
+  it('names the default provider and its model from the settings', () => {
+    writeFileSync(
+      join(home, 'config.json'),
+      JSON.stringify({ 'ai.provider.default': 'openai', 'providers.openai.model': 'gpt-test' }),
+    );
+
+    expect(describeHeader(cwd, '0').providerLabel).toBe('openai · gpt-test');
+  });
+
+  it('names an unreadable config file instead of a provider', () => {
+    writeFileSync(join(home, 'config.json'), '{');
+
+    const header = describeHeader(cwd, '0');
+
+    expect(header.providerLabel).toBe('설정 파일 오류');
+    expect(header.hint).toContain('올바른 JSON이 아닙니다');
   });
 });
 
@@ -290,7 +308,7 @@ describe('draft reader', () => {
   it('opens a shown draft in the reader instead of the log', async () => {
     await writeReadableDraft();
     const { lastFrame, stdin } = render(
-      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd)} />,
+      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd, '0')} />,
     );
     await wait(50);
 
@@ -306,7 +324,7 @@ describe('draft reader', () => {
   it('keeps every key when they arrive faster than a render', async () => {
     await writeReadableDraft();
     const { lastFrame, stdin } = render(
-      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd)} />,
+      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd, '0')} />,
     );
     await wait(50);
 
@@ -365,7 +383,7 @@ describe('Dashboard', () => {
 describe('StoryboardTui', () => {
   it('renders the header, runs a typed command, and shows its result in the log', async () => {
     const { lastFrame, stdin } = render(
-      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd)} />,
+      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd, '0')} />,
     );
 
     expect(lastFrame()).toContain(storyboardWordmark[0]);
@@ -383,7 +401,7 @@ describe('StoryboardTui', () => {
 
   it('shows suggestions while typing and completes one with Tab', async () => {
     const { lastFrame, stdin } = render(
-      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd)} />,
+      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd, '0')} />,
     );
     await wait(50);
 
@@ -399,7 +417,7 @@ describe('StoryboardTui', () => {
 
   it('closes the list with Esc, then clears the line with a second Esc', async () => {
     const { lastFrame, stdin } = render(
-      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd)} />,
+      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd, '0')} />,
     );
     await wait(50);
 
@@ -419,7 +437,7 @@ describe('StoryboardTui', () => {
 
   it('switches to the studio prompt with Tab and asks for a card to point at', async () => {
     const { lastFrame, stdin } = render(
-      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd)} />,
+      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd, '0')} />,
     );
     await wait(50);
 
@@ -447,7 +465,7 @@ describe('StoryboardTui', () => {
       <StoryboardTui
         version="1.2.3"
         cwd={cwd}
-        header={describeHeader(cwd)}
+        header={describeHeader(cwd, '0')}
         loadWorkspaceView={() => Promise.resolve(view)}
       />,
     );
@@ -490,7 +508,7 @@ describe('StoryboardTui', () => {
 
   it('puts a line found with Ctrl+R back at the prompt without running it', async () => {
     const { lastFrame, stdin } = render(
-      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd)} />,
+      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd, '0')} />,
     );
     await wait(50);
 
@@ -512,7 +530,7 @@ describe('StoryboardTui', () => {
 
   it('changes a setting through /config with the same write config set makes', async () => {
     const { lastFrame, stdin } = render(
-      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd)} />,
+      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd, '0')} />,
     );
     await wait(50);
 
@@ -532,7 +550,7 @@ describe('StoryboardTui', () => {
 
   it('runs a line that starts with ! in the shell and shows what it printed', async () => {
     const { lastFrame, stdin } = render(
-      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd)} />,
+      <StoryboardTui version="1.2.3" cwd={cwd} header={describeHeader(cwd, '0')} />,
     );
     await wait(50);
 

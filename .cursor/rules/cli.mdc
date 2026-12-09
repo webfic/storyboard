@@ -279,6 +279,9 @@ to start without a TTY so agents never end up inside it.
 Around the prompt it reads, on start and after every command, a `WorkspaceView` (`tui/workspaceView.ts`):
 the run-lock holder through `RunGate.describeHolder` for the status line, and `describeWorkspace` for
 the dashboard, whose next command comes from the same `nextStepCommands` the `status` verb uses.
+The header's provider comes from the settings desk of the same container, never from a
+`ConfigBridge` of the TUI's own; a config file the desk cannot read is shown there as «설정 파일
+오류» with the error's message as the hint, and the screen still opens.
 Completion at the prompt is `computeCompletions` — the shell's list — so a new flag or kind needs no TUI change.
 With no suggestion open, Tab switches the prompt between `storyboard>` (command mode) and
 `studio>` (chat mode): a plain line there is a studio proposal for the card `@slug` names

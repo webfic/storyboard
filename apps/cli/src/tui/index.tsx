@@ -15,7 +15,7 @@ export async function runTui(options: TuiSessionOptions): Promise<number> {
     return 1;
   }
 
-  const header: TuiHeaderInfo = describeHeader(options.cwd);
+  const header: TuiHeaderInfo = describeHeader(options.cwd, options.version);
   const instance: Instance = render(
     <StoryboardTui
       version={options.version}

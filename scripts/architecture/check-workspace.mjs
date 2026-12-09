@@ -27,6 +27,8 @@ const SHARED_PACKAGES = [
   'story-host',
   'story-host-node',
   'story-cards',
+  'story-scenes',
+  'story-planning',
 ];
 // Each package addresses its own files through a Node subpath import declared in its package.json.
 // The prefix is private to the package: reaching for another one's would bind two packages through
@@ -41,6 +43,8 @@ const PACKAGE_INTERNAL_PREFIXES = {
   'story-host': '#host/',
   'story-host-node': '#host-node/',
   'story-cards': '#cards/',
+  'story-scenes': '#scenes/',
+  'story-planning': '#planning/',
 };
 
 // A package imports only the packages below it, so two packages never lean on each other. The
@@ -48,6 +52,8 @@ const PACKAGE_INTERNAL_PREFIXES = {
 // until it is gone, and an upward import that a later split removes is listed until then.
 const PACKAGE_ORDER = [
   'story-app',
+  'story-planning',
+  'story-scenes',
   'story-cards',
   'story-ai',
   'story-settings',

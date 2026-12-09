@@ -4,7 +4,7 @@ import { type CommandSpec, cardCategories } from '@/commands/catalog';
 import { cardCategoryFrom, describeMissingCardCategory } from '@/commands/card/cardArguments';
 import { flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { RenameCardResult } from '@storyboard/story-engine';
+import type { RenameCardResult } from '@storyboard/story-cards';
 import type { BibleSubjectKind } from '@storyboard/story-model';
 
 export class CardRenameCommand implements ICommandHandler {

@@ -20,8 +20,8 @@ import {
 } from '@storyboard/story-model';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { CardRoster } from '#engine/application/cards/cardRepositories';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type {
   SceneRoster,
   SceneRosterEntry,

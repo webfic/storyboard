@@ -16,9 +16,9 @@ import {
   ChapterMemoryAuditor,
   ChapterOutlineStore,
   DraftRepository,
-  FindingStore,
   ProjectRepository,
 } from '@storyboard/story-engine';
+import { FindingStore } from '@storyboard/story-cards';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
 import {
   computeBackgroundFactConflictKey,

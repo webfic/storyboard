@@ -23,6 +23,7 @@
     "@storyboard/story-ai": "*",
     "@storyboard/story-app": "*",
     "@storyboard/story-cache": "*",
+    "@storyboard/story-cards": "*",
     "@storyboard/story-engine": "*",
     "@storyboard/story-host": "*",
     "@storyboard/story-host-node": "*",

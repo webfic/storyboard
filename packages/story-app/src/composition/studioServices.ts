@@ -1,6 +1,5 @@
+import { CardPendingChangesDesk, CreateCardUseCase } from '@storyboard/story-cards';
 import {
-  CardPendingChangesDesk,
-  CreateCardUseCase,
   CreateSceneUseCase,
   StudioChatUseCase,
   StudioContextRepository,

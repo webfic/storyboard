@@ -8,9 +8,9 @@ import {
   SceneContextReader,
   WorkspaceInitializer,
   type CondenseDraftUseCaseDependencies,
-  type WorkspaceCards,
   type WorkspaceScenes,
 } from '@storyboard/story-engine';
+import { type WorkspaceCards } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';

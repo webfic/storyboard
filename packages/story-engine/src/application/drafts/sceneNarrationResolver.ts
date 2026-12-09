@@ -1,4 +1,4 @@
-import type { INarratorCardRepository } from '#engine/application/cards/narratorCardRepository';
+import type { INarratorCardRepository } from '@storyboard/story-cards';
 import type { IChapterOutlineStore } from '#engine/application/manuscript/manuscriptRepositories';
 import {
   flattenChapterPlan,

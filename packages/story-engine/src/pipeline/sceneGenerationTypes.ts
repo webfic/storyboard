@@ -12,8 +12,8 @@ import type {
   TraceEventKind,
   TraceSectionLengthName,
 } from '@storyboard/story-model';
+import type { IBackgroundFactConflictStore } from '@storyboard/story-cards';
 import type {
-  IBackgroundFactConflictStore,
   IBackgroundMemoryStore,
   IPersonaMemoryStore,
   ISceneDialogueCorpus,

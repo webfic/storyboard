@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import {
-  CollectCardProposalsUseCase,
-  type ICardCollectRepository
-} from "@storyboard/story-engine"
+import { CollectCardProposalsUseCase, type ICardCollectRepository } from '@storyboard/story-cards';
 
 describe("CollectCardProposalsUseCase", () => {
   it("collects drafts and roster before requesting card proposals", async () => {

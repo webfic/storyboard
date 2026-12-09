@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest"
 import {
   RecommendCardsUseCase,
   type ICardRecommendationAiGateway,
-  type ICardRecommendationRepository
-} from "@storyboard/story-engine"
+  type ICardRecommendationRepository,
+} from '@storyboard/story-cards';
 
 describe("RecommendCardsUseCase", () => {
   it("reports no sources without invoking the AI provider", async () => {

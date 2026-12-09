@@ -7,7 +7,7 @@ import {
   type ElementMemory,
 } from '@storyboard/story-model';
 
-import type { BundleFileAccess } from '#engine/persistence/bundles/bundleFileAccess';
+import type { BundleFileAccess } from '#cards/stores/bundleFileAccess';
 
 export class ElementMemoryRepository {
   public constructor(private readonly files: BundleFileAccess) {}

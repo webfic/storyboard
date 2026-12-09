@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   buildCardRecommendations,
   normalizeRecommendationKey,
-  type CardRecommendationAiService
-} from "@storyboard/story-engine"
+  type CardRecommendationAiService,
+} from '@storyboard/story-cards';
 import type { RecommendedEntity } from '@storyboard/story-ai';
 
 function aiServiceFor(responses: Record<string, readonly RecommendedEntity[]>): CardRecommendationAiService {

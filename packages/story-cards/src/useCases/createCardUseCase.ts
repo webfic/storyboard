@@ -1,4 +1,4 @@
-import type { ICardWriterRepository } from '#engine/application/cards/cardRepositories';
+import type { ICardWriterRepository } from '#cards/ports/cardRepositories';
 import type { IUseCase } from '@storyboard/story-host';
 import type { StoryUri, StoryboardCard } from '@storyboard/story-model';
 

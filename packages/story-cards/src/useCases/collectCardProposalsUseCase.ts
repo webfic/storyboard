@@ -1,7 +1,7 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { ICardCollectRepository } from '#engine/application/cards/cardRepositories';
+import type { ICardCollectRepository } from '#cards/ports/cardRepositories';
 import type { IUseCase } from '@storyboard/story-host';
-import { buildCardCollectProposals } from '#engine/ai/cardCollectBuilder';
+import { buildCardCollectProposals } from '#cards/rules/cardCollectBuilder';
 import type { StoryboardCard, StoryUri, CardCollectProposal } from '@storyboard/story-model';
 
 export interface CollectCardProposalsRequest {

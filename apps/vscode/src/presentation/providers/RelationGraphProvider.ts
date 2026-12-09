@@ -1,4 +1,4 @@
-import type { CardManager } from '@storyboard/story-app';
+import type { CardManager } from '@storyboard/story-cards';
 import type { DisposableHandle, RelationGraphInitialData } from '@storyboard/story-model';
 import * as vscode from 'vscode';
 

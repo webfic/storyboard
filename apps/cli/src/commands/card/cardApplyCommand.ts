@@ -11,7 +11,7 @@ import type {
   CardPendingResult,
   PendingCardChanges,
   PendingCardSummary,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-cards';
 
 const originLabels: Readonly<Record<PendingCardSummary['origins'][number], string>> = {
   absorb: '노트',

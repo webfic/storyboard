@@ -44,6 +44,9 @@
       ],
       "@storyboard/story-host": [
         "../../packages/story-host/src/index.ts"
+      ],
+      "@storyboard/story-cards": [
+        "../../packages/story-cards/src/index.ts"
       ]
     }
   },

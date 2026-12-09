@@ -1,6 +1,6 @@
-import type { ICardRepository } from '#engine/application/cards/cardRepositories';
+import type { ICardRepository } from '@storyboard/story-cards';
 import type { AiGateway } from '@storyboard/story-ai';
-import type { ICardSidebarRepository } from '#engine/application/cards/cardSidebarRepository';
+import type { ICardSidebarRepository } from '@storyboard/story-cards';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
 import type {
   IProjectRepository,

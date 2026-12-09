@@ -16,9 +16,9 @@ import {
 } from '@storyboard/story-model';
 
 import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
-import type { CardRoster } from '#engine/application/cards/cardRepositories';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
-import type { SessionRecord } from '#engine/application/workspaceStores';
+import type { CardRoster } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
+import type { SessionRecord } from '@storyboard/story-cache';
 import { SessionStore } from '#engine/persistence/cache/sessionStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 

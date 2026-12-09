@@ -16,7 +16,7 @@ import {
 } from '@storyboard/story-model';
 
 import type { AiGateway } from '@storyboard/story-ai';
-import type { CardManager } from '@storyboard/story-app';
+import type { CardManager } from '@storyboard/story-cards';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface StudioCardToolResolverDependencies {

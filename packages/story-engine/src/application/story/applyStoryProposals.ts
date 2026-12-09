@@ -12,13 +12,10 @@ import {
 
 import { applyStoryCardChanges, type StoryCardTarget } from '#engine/application/story/buildStoryCardsUseCase';
 import type { CompletedStoryScene } from '#engine/application/story/completeStoryScenesUseCase';
-import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
-import type {
-  ICardRepository,
-  PlannedCardChanges,
-} from '#engine/application/cards/cardRepositories';
+import type { ElementBundle } from '@storyboard/story-cards';
+import type { ICardRepository, PlannedCardChanges } from '@storyboard/story-cards';
 import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
-import type { ISessionStore, IWorkspaceStores } from '#engine/application/workspaceStores';
+import type { ISessionStore, IWorkspaceStores } from '@storyboard/story-cache';
 
 export interface ApplyStoryCardTargetsResult {
   readonly writtenIds: readonly string[];

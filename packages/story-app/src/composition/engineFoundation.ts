@@ -8,10 +8,10 @@ import type {
   ChapterSummaryLedger,
   SceneNarrationResolver,
   SceneRunReporter,
-  WorkspaceCards,
   WorkspaceRunLocks,
   WorkspaceScenes,
 } from '@storyboard/story-engine';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { AiProviderRegistry } from '@storyboard/story-ai';

@@ -3,8 +3,8 @@ import {
   overrideScenePipelinePlan,
   resetNovelPipelinePlan,
   resetScenePipelinePlan,
-  WorkspaceFiles,
 } from '@storyboard/story-engine';
+import { WorkspaceFiles } from '@storyboard/story-host';
 import { type IFileSystem } from '@storyboard/story-host';
 import {
   PromptResourceError,

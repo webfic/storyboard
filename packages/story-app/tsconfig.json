@@ -25,6 +25,9 @@
       ],
       "@storyboard/story-settings": [
         "../story-settings/src/index.ts"
+      ],
+      "@storyboard/story-cards": [
+        "../story-cards/src/index.ts"
       ]
     }
   },

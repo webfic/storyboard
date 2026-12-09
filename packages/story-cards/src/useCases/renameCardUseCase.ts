@@ -1,4 +1,4 @@
-import type { ICardRepository } from '#engine/application/cards/cardRepositories';
+import type { ICardRepository } from '#cards/ports/cardRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { cardIdPattern, type BibleSubjectKind, type StoryUri } from '@storyboard/story-model';
 

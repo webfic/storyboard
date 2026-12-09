@@ -11,7 +11,7 @@ import {
   type SceneStoryState,
 } from '@storyboard/story-model';
 
-import type { BundleFileAccess } from '#engine/persistence/bundles/bundleFileAccess';
+import type { BundleFileAccess } from '@storyboard/story-cards';
 
 export class SceneBundleFiles {
   public constructor(private readonly files: BundleFileAccess) {}

@@ -12,11 +12,11 @@ import type {
   RelationListCharacter,
   StoryUri,
 } from '@storyboard/story-model';
-import type { CollectDraft } from '#engine/ai/cardCollectBuilder';
-import type { ICardCollectRepository } from '#engine/application/cards/cardRepositories';
-import { WorkspaceFiles } from '#engine/persistence/workspaceFiles';
+import type { CollectDraft } from '#cards/rules/cardCollectBuilder';
+import type { ICardCollectRepository } from '#cards/ports/cardRepositories';
+import { WorkspaceFiles } from '@storyboard/story-host';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceCards } from '#cards/stores/workspaceCards';
 
 export class CardCollectRepository implements ICardCollectRepository {
   public constructor(

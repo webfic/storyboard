@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   ChapterSummaryStore,
-  FindingStore,
   RevisionPlanRecorder,
   RevisionPlanStore,
 } from '@storyboard/story-engine';
+import { FindingStore } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import {
   createEmptyRevisionPlan,

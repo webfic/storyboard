@@ -19,7 +19,7 @@ import {
 } from '@storyboard/story-model';
 
 import type { IFileSystem } from '@storyboard/story-host';
-import type { SessionRecord } from '#engine/application/workspaceStores';
+import type { SessionRecord } from '@storyboard/story-cache';
 import { SessionStore } from '#engine/persistence/cache/sessionStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type {

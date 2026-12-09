@@ -7,15 +7,14 @@ import {
   StudioCreateUseCase,
   StudioEditUseCase,
   StudioSessionRepository,
-  type CreateCardUseCase,
   type CreateSceneUseCase,
   type StudioChatUseCase,
   type StudioContextRepository,
   type StudioEditResult,
   type StudioProposalApplier,
-  type WorkspaceCards,
   type WorkspaceScenes,
 } from '@storyboard/story-engine';
+import { type CreateCardUseCase, type WorkspaceCards } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import type { StudioChatTurn, StudioEntity, StudioSessionSnapshot } from "@storyboard/story-model"
 

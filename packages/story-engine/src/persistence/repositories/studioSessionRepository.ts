@@ -4,17 +4,17 @@ import {
   serializeStudioSession,
   studioSessionVersion,
   type StoryUri,
-  type StudioChatTurn,
   type StudioEntity,
   type StudioSession,
   type StudioSessionSaveRequestPayload,
   type StudioSessionSnapshot,
   type StudioSessionSummary,
 } from '@storyboard/story-model';
+import { countPendingProposals } from '@storyboard/story-cards';
 
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { SessionRecord } from '#engine/application/workspaceStores';
+import type { SessionRecord } from '@storyboard/story-cache';
 import { SessionStore } from '#engine/persistence/cache/sessionStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 
@@ -39,12 +39,6 @@ export interface StudioSessionRepositoryDependencies {
 }
 
 const projectSessionElementId: string = 'project';
-
-export function countPendingProposals(turns: readonly StudioChatTurn[]): number {
-  return turns.filter(
-    (turn) => turn.role === 'assistant' && turn.kind === 'proposal' && turn.status === 'pending',
-  ).length;
-}
 
 function readStudioSession(record: SessionRecord): StudioSession | undefined {
   if (record.kind !== 'studio') {

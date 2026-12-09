@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { RunCommandRpc } from '@/presentation/messaging/runCommandRpcHandlers';
 import type { CardRemovalPrompt } from '@/presentation/providers/cardRemovalPrompt';
 
-import type { ICardSidebarRepository } from '@storyboard/story-engine';
+import type { ICardSidebarRepository } from '@storyboard/story-cards';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { emptyUsageSummary, STORYBOARD_GLOBS } from '@storyboard/story-model';
 import {

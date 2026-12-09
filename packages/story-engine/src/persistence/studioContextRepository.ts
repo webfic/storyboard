@@ -48,8 +48,8 @@ import type {
 } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
-import type { CardRoster } from '#engine/application/cards/cardRepositories';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WrittenScene } from '#engine/application/drafts/draftRepositories';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 

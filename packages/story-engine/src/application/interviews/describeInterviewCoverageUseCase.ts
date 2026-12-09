@@ -1,6 +1,6 @@
 import { describeInterviewSessionLocation } from '#engine/persistence/repositories/interviewRepository';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { ICardSidebarRepository } from '#engine/application/cards/cardSidebarRepository';
+import type { ICardSidebarRepository } from '@storyboard/story-cards';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
 import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
 import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';

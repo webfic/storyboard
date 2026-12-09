@@ -8,7 +8,7 @@ import {
   type BuildStoryCardsProposal,
   type StoryCardTarget,
 } from '@storyboard/story-engine';
-import type { CardManager } from '@storyboard/story-app';
+import type { CardManager } from '@storyboard/story-cards';
 import { serializeCard, extractErrorMessage } from '@storyboard/story-model';
 import type { StoryboardCard, CardCollectProposal } from '@storyboard/story-model';
 import type { ProposalReviewService } from '@/presentation/providers/proposalReviewService';

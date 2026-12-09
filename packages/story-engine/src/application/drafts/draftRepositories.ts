@@ -15,9 +15,9 @@ import type {
   StructureSceneEntry,
   SceneCacheRecord,
 } from '@storyboard/story-model';
-import type { BundleWarning } from '#engine/persistence/bundles/elementBundleRepository';
+import type { BundleWarning } from '@storyboard/story-cards';
+import type { IBackgroundFactConflictStore } from '@storyboard/story-cards';
 import type {
-  IBackgroundFactConflictStore,
   IBackgroundMemoryStore,
   IPersonaMemoryStore,
   ISceneDialogueStore,

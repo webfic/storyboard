@@ -1,6 +1,5 @@
 import type {
   BackgroundCard,
-  BackgroundFactConflict,
   CharacterCard,
   SceneDialogueRecord,
   VoiceSeeds,
@@ -14,11 +13,6 @@ export interface IPersonaMemoryStore {
 export interface IBackgroundMemoryStore {
   load(card: BackgroundCard): Promise<string | undefined>;
   save(card: BackgroundCard, atmosphere: string): Promise<void>;
-}
-
-export interface IBackgroundFactConflictStore {
-  load(card: BackgroundCard): Promise<readonly BackgroundFactConflict[] | undefined>;
-  save(card: BackgroundCard, conflicts: readonly BackgroundFactConflict[]): Promise<void>;
 }
 
 export interface ISceneDialogueCorpus {

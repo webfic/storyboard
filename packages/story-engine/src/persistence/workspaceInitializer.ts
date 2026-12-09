@@ -9,7 +9,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import { createDefaultProjectJson } from '#engine/persistence/projectJson';
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
 import {

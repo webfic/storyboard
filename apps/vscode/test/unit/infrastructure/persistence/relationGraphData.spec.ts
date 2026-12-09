@@ -3,7 +3,7 @@ import { stubCards } from '../../../stubs/cards';
 
 import { describe, expect, it } from 'vitest';
 
-import { CardCollectRepository } from '@storyboard/story-engine';
+import { CardCollectRepository } from '@storyboard/story-cards';
 import { parseCard, type CharacterCard } from '@storyboard/story-model';
 import { Uri } from '../../../stubs/vscode';
 

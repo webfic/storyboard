@@ -1,4 +1,4 @@
-import type { ICardWriterRepository } from '#engine/application/cards/cardRepositories';
+import type { ICardWriterRepository } from '@storyboard/story-cards';
 import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
@@ -22,11 +22,8 @@ import {
   describeNoteSource,
   mergeStatements,
 } from '@storyboard/story-model';
-import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
-import type {
-  ICardRepository,
-  PlannedCardChanges,
-} from '#engine/application/cards/cardRepositories';
+import type { ElementBundle } from '@storyboard/story-cards';
+import type { ICardRepository, PlannedCardChanges } from '@storyboard/story-cards';
 
 export function toFactStatements(
   facts: readonly NoteCardFact[],

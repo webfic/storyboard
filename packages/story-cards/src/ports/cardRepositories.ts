@@ -1,5 +1,5 @@
-import type { CollectDraft } from '#engine/ai/cardCollectBuilder';
-import type { RecommendationSource } from '#engine/ai/cardRecommendationBuilder';
+import type { CollectDraft } from '#cards/rules/cardCollectBuilder';
+import type { RecommendationSource } from '#cards/rules/cardRecommendationBuilder';
 import type {
   BibleSubjectKind,
   CharacterCard,
@@ -13,10 +13,7 @@ import type {
   StoryboardCard,
   StoryUri,
 } from '@storyboard/story-model';
-import type {
-  BundleWarning,
-  ElementBundle,
-} from '#engine/persistence/bundles/elementBundleRepository';
+import type { BundleWarning, ElementBundle } from '#cards/stores/elementBundleRepository';
 
 export type CardBundleKind = 'character' | 'background' | 'narrator';
 

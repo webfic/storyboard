@@ -8,8 +8,8 @@ import {
   BundleFileAccess,
   ElementIndexStore,
   ElementMemoryRepository,
-  SceneBundleFiles,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-cards';
+import { SceneBundleFiles } from '@storyboard/story-engine';
 import { NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 

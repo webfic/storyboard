@@ -6,11 +6,11 @@ import {
   buildCardRecommendations,
   type CardRecommendationAiService,
   type RecommendedCard,
-} from '#engine/ai/cardRecommendationBuilder';
+} from '#cards/rules/cardRecommendationBuilder';
 import type {
   CardRecommendationInput,
   ICardRecommendationRepository,
-} from '#engine/application/cards/cardRepositories';
+} from '#cards/ports/cardRepositories';
 
 export interface ICardRecommendationAiGateway {
   createService(workspaceRoot: StoryUri): CardRecommendationAiService;

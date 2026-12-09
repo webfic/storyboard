@@ -4,8 +4,8 @@ import type {
   CreateNarratorCardResult,
   INarratorCardRepository,
   RemoveNarratorCardResult,
-} from '#engine/application/cards/narratorCardRepository';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+} from '#cards/ports/narratorCardRepository';
+import type { WorkspaceCards } from '#cards/stores/workspaceCards';
 
 export class NarratorCardRepository implements INarratorCardRepository {
   public constructor(private readonly cards: WorkspaceCards) {}

@@ -1,11 +1,11 @@
 import {
   ChapterOutlineStore,
   ChapterSummaryLedger,
-  WorkspaceCards,
   WorkspaceRunLocks,
   WorkspaceScenes,
   WorkspaceStores,
 } from '@storyboard/story-engine';
+import { WorkspaceCards } from '@storyboard/story-cards';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import {
   createWorkspaceRunLockRecord,

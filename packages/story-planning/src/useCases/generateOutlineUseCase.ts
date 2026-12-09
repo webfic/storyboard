@@ -3,7 +3,7 @@ import type { ICardWriterRepository } from '@storyboard/story-cards';
 import type {
   INovelOutlineRepository,
   IOutlineRepository,
-} from '#engine/application/novel/novelPipelinePorts';
+} from '#planning/ports/planningRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   StoryUri,
@@ -17,12 +17,9 @@ import type {
 } from '@storyboard/story-model';
 import { runUseCase, type IUseCase } from '@storyboard/story-host';
 import { validateGenerationContract, toOutlineBrief } from '@storyboard/story-model';
-import { refuseChapterCountMismatch } from '#engine/application/novel/chapterPlanContract';
+import { refuseChapterCountMismatch } from '#planning/rules/chapterPlanContract';
 import type { StoryboardAiService } from '@storyboard/story-ai';
-import {
-  PlanCastCardWriter,
-  type PlanCastCardReport,
-} from '#engine/application/novel/planCastCardWriter';
+import { PlanCastCardWriter, type PlanCastCardReport } from '#planning/useCases/planCastCardWriter';
 
 export type GenerateOutlineOptions = {
   readonly onProgress?: (message: string) => void;

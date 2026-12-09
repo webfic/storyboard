@@ -10,7 +10,7 @@ import type {
   EditSceneBeatResult,
   SceneTargetLengthScenes,
   SetSceneTargetLengthResult,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-scenes';
 
 export class SceneUnsetCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

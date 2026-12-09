@@ -12,8 +12,8 @@ import type {
   StoryUri,
 } from '@storyboard/story-model';
 import type { ICardWriterRepository } from '@storyboard/story-cards';
-import type { NovelAiService } from '#engine/application/novel/novelPipelineContract';
-import type { INovelOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
+import type { NovelAiService } from '@storyboard/story-engine';
+import type { INovelOutlineRepository } from '#planning/ports/planningRepositories';
 
 export interface PlanCastCardReport {
   readonly writtenCount: number;

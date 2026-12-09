@@ -19,7 +19,7 @@ import type { IInterviewRepository } from '#engine/application/interviews/interv
 import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { SessionRecord } from '@storyboard/story-cache';
-import { SessionStore } from '#engine/persistence/cache/sessionStore';
+import { SessionStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 
 export interface InterviewRepositoryDependencies {

@@ -38,10 +38,7 @@ import type {
   NoteConsolidationOutcome,
 } from '@storyboard/story-model';
 
-import type {
-  IStoryFeatureRepository,
-  StoryFeatureSource,
-} from '#engine/application/story/storyFeatureSource';
+import type { IStoryFeatureRepository, StoryFeatureSource } from '@storyboard/story-planning';
 import {
   failedResult,
   runUseCase,

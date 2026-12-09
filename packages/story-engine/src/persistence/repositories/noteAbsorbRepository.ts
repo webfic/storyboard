@@ -1,4 +1,4 @@
-import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
+import { ProjectRepository } from '@storyboard/story-planning';
 import {
   parseSceneFileName,
   serializeSynopsisMarkdown,
@@ -25,7 +25,7 @@ import type {
   NoteSynopsisCandidate,
 } from '#engine/application/notes/noteAbsorbRepository';
 import type { SessionRecord } from '@storyboard/story-cache';
-import { SessionStore } from '#engine/persistence/cache/sessionStore';
+import { SessionStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type {
   BibleSubjectKind,
@@ -37,7 +37,7 @@ import type {
 import type { IFileSystem } from '@storyboard/story-host';
 import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
 
 const absorbedSource: StatementSource = { origin: 'studio' };
 import { createHash } from 'node:crypto';

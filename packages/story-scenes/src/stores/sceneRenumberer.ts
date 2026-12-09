@@ -20,10 +20,10 @@ import type {
   SceneRoster,
   SceneRosterEntry,
   SceneStemChange,
-} from '#engine/application/drafts/draftRepositories';
-import { ChapterOutlineStore } from '#engine/persistence/bundles/chapterOutlineStore';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import { JournalStore, type SceneRenameJournal } from '#engine/persistence/cache/journalStore';
+} from '#scenes/ports/sceneRepositories';
+import { ChapterOutlineStore } from '#scenes/stores/chapterOutlineStore';
+import type { WorkspaceScenes } from '#scenes/stores/workspaceScenes';
+import { JournalStore, type SceneRenameJournal } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 
 export interface SceneRenumbererDependencies {

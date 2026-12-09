@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildCompositionPreset } from '@storyboard/story-engine';
+import { buildCompositionPreset } from '@storyboard/story-planning';
 import {
   validateGenerationContract,
   deriveNarrationFromPointOfView,

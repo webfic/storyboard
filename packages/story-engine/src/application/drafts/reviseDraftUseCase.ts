@@ -45,11 +45,9 @@ import {
   type FinalBeatCoverageRequest,
 } from '#engine/application/drafts/finalBeatCoverageTracer';
 import type { IFileSystem } from '@storyboard/story-host';
-import type {
-  IProjectRepository,
-  ISceneCacheRepository,
-  ISceneRepository,
-} from '#engine/application/drafts/draftRepositories';
+import type { IProjectRepository } from '@storyboard/story-planning';
+import type { ISceneCacheRepository } from '#engine/application/drafts/draftRepositories';
+import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
 import type { StoryLedger } from '#engine/application/drafts/storyLedger';
 import type {

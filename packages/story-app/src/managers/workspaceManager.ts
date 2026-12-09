@@ -1,25 +1,26 @@
 import {
   ChapterMemoryAuditor,
-  ProjectRepository,
   StoryMemoryAuditor,
   resolveSceneBreakJoiner,
   WorkspaceInitializer,
   type ChapterMemoryAudit,
   type CreateWorkspaceRequest,
   type CreateWorkspaceResult,
-  type IChapterOutlineStore,
   type IChapterSummaryLedger,
   type IDraftRepository,
-  type IProjectRepository,
   type SceneInputHasher,
   type StoryLedger,
   type StoryMemoryAudit,
-  type WorkspaceScenes,
-  SceneRenumberer,
   WorkspaceBundleAuditor,
   type WorkspaceBundleAudit,
-  type SceneRenameJournal,
 } from '@storyboard/story-engine';
+import { ProjectRepository, type IProjectRepository } from '@storyboard/story-planning';
+import {
+  type IChapterOutlineStore,
+  type WorkspaceScenes,
+  SceneRenumberer,
+} from '@storyboard/story-scenes';
+import { type SceneRenameJournal } from '@storyboard/story-cache';
 import { type WorkspaceCards } from '@storyboard/story-cards';
 import { type IFileSystem, type IStoryboardLogger } from '@storyboard/story-host';
 import { type WorkspaceCaches } from '@storyboard/story-cache';

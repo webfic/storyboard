@@ -28,6 +28,8 @@
     "@storyboard/story-host": "*",
     "@storyboard/story-host-node": "*",
     "@storyboard/story-model": "*",
+    "@storyboard/story-planning": "*",
+    "@storyboard/story-scenes": "*",
     "@storyboard/story-settings": "*",
     "ink": "^5.2.1",
     "react": "^18.3.1",

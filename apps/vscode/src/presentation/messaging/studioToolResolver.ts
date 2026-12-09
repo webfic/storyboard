@@ -1,4 +1,5 @@
-import type { DraftManager, ProjectManager } from '@storyboard/story-app';
+import type { DraftManager } from '@storyboard/story-app';
+import type { ProjectManager } from '@storyboard/story-planning';
 import type * as vscode from 'vscode';
 
 import { formatAugmentCards } from '@storyboard/story-ai';

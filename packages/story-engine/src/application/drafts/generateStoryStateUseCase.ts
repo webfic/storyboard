@@ -1,16 +1,12 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type {
-  IDraftRepository,
-  IProjectRepository,
-  ISceneRepository,
-} from '#engine/application/drafts/draftRepositories';
+import type { IDraftRepository } from '#engine/application/drafts/draftRepositories';
+import type { IProjectRepository } from '@storyboard/story-planning';
+import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
 import type { SceneInputHasher } from '#engine/application/drafts/sceneInputHasher';
 import type { StoryLedger } from '#engine/application/drafts/storyLedger';
-import type {
-  IChapterOutlineStore,
-  IChapterSummaryLedger,
-} from '#engine/application/manuscript/manuscriptRepositories';
+import type { IChapterOutlineStore } from '@storyboard/story-scenes';
+import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
 import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
 import type { GenerationTraceRecorder } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';

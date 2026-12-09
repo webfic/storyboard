@@ -25,7 +25,7 @@ import {
   serializeStoryStructure,
   type ElementKind,
 } from "@storyboard/story-model"
-import { parseProjectJson, serializeProjectJson } from "@storyboard/story-engine"
+import { parseProjectJson, serializeProjectJson } from '@storyboard/story-planning';
 
 const bundlesRoot = fileURLToPath(new URL("../../../../../../packages/story-model/test/fixtures/bundles/magicboy/", import.meta.url))
 

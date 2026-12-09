@@ -49,8 +49,8 @@ vi.mock('../../../../../../packages/story-engine/src/pipeline/scene/sceneGenerat
   }
 })
 
+import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import {
-  ChapterOutlineStore,
   ChapterSummaryRefresher,
   DraftHistoryArchiver,
   DraftInputRecord,

@@ -2,17 +2,21 @@ import type { IFileSystem } from '@storyboard/story-host';
 import type {
   ApplyStoryCardTargetsResult,
   ApplyStoryProposals,
+  ProposeStoryCardTargetsResult,
+} from '#planning/useCases/applyStoryProposals';
+import type {
   BuildStoryCardsProposal,
   BuildStoryCardsRequest,
   BuildStoryCardsUseCase,
-  ProposeStoryCardTargetsResult,
   StoryCardTarget,
-  StoryFileSnapshot,
+} from '#planning/useCases/buildStoryCardsUseCase';
+import type { StoryFileSnapshot } from '#planning/ports/storyFeatureSource';
+import type {
   UpdateProjectContractRequest,
   UpdateProjectContractResult,
   UpdateProjectContractUseCase,
-} from '@storyboard/story-engine';
-import { ProjectRepository } from '@storyboard/story-engine';
+} from '#planning/useCases/updateProjectContractUseCase';
+import { ProjectRepository } from '#planning/stores/projectRepository';
 import {
   getStoryboardProjectPaths,
   type StoryboardProject,

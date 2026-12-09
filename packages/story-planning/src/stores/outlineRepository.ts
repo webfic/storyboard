@@ -1,5 +1,5 @@
-import type { ChapterOutlineStore } from '#engine/persistence/bundles/chapterOutlineStore';
-import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
+import type { ChapterOutlineStore } from '@storyboard/story-scenes';
+import { ProjectRepository } from '#planning/stores/projectRepository';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type {
   StoryUri,
@@ -18,7 +18,7 @@ import {
   writeSynopsisFile,
 } from '@storyboard/story-model';
 import { NarratorCardRepository } from '@storyboard/story-cards';
-import type { IOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
+import type { IOutlineRepository } from '#planning/ports/planningRepositories';
 export class OutlineRepository implements IOutlineRepository {
   public constructor(
     private readonly fileSystem: IFileSystem,

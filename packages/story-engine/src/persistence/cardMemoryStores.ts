@@ -22,11 +22,8 @@ import { promptResourceFingerprint } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
-import type {
-  SceneRoster,
-  SceneRosterEntry,
-} from '#engine/application/drafts/draftRepositories';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { SceneRoster, SceneRosterEntry } from '@storyboard/story-scenes';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type {
   IBackgroundMemoryStore,
   IPersonaMemoryStore,

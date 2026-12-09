@@ -1,11 +1,7 @@
-import type {
-  IDraftRepository,
-  IProjectRepository,
-} from '#engine/application/drafts/draftRepositories';
-import type {
-  IChapterOutlineStore,
-  IChapterSummaryLedger,
-} from '#engine/application/manuscript/manuscriptRepositories';
+import type { IDraftRepository } from '#engine/application/drafts/draftRepositories';
+import type { IProjectRepository } from '@storyboard/story-planning';
+import type { IChapterOutlineStore } from '@storyboard/story-scenes';
+import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
 import {
   assembleManuscript,
   auditChapterSummaries,

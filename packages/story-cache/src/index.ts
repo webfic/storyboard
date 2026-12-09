@@ -13,3 +13,5 @@ export type {
   SessionRecord,
   UpdateSessionRequest,
 } from '#cache/ports/workspaceStores';
+export { JournalStore, type SceneRenameJournal } from '#cache/stores/journalStore';
+export { SessionStore } from '#cache/stores/sessionStore';

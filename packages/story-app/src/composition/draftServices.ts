@@ -4,21 +4,23 @@ import {
   CheckDraftUseCase,
   CondenseDraftUseCase,
   DraftHistoryArchiver,
-  EditSceneBeatUseCase,
   ExpandDraftUseCase,
   GenerateAllDraftsUseCase,
   GenerateDraftUseCase,
   GenerateSceneBeatsUseCase,
   GenerateStoryStateUseCase,
-  MoveSceneUseCase,
-  RemoveSceneUseCase,
-  RenameSceneUseCase,
   ReviseAfterGenerateGate,
   ReviseDraftUseCase,
   RevisionPlanRecorder,
   SaveDraftEditUseCase,
-  SetSceneTargetLengthUseCase,
 } from '@storyboard/story-engine';
+import {
+  EditSceneBeatUseCase,
+  MoveSceneUseCase,
+  RemoveSceneUseCase,
+  RenameSceneUseCase,
+  SetSceneTargetLengthUseCase,
+} from '@storyboard/story-scenes';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 import type { ManuscriptServices } from '#app/composition/manuscriptServices';
 

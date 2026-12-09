@@ -13,9 +13,9 @@ import {
 import { countPendingProposals } from '@storyboard/story-cards';
 
 import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { SessionRecord } from '@storyboard/story-cache';
-import { SessionStore } from '#engine/persistence/cache/sessionStore';
+import { SessionStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 
 export interface IStudioSessionRepository {

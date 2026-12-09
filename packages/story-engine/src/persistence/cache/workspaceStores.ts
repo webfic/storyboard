@@ -8,7 +8,7 @@ import type {
 } from '@storyboard/story-cache';
 import { DraftRevisionStore } from '#engine/persistence/cache/draftRevisionStore';
 import { RunStore } from '#engine/persistence/cache/runStore';
-import { SessionStore } from '#engine/persistence/cache/sessionStore';
+import { SessionStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';
 

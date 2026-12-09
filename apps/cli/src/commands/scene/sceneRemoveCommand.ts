@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { describeRenumbering } from '@/commands/scene/sceneMoveCommand';
 import { failure, success } from '@/commands/outcomes';
-import type { RemoveSceneResult } from '@storyboard/story-engine';
+import type { RemoveSceneResult } from '@storyboard/story-scenes';
 
 export class SceneRemoveCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

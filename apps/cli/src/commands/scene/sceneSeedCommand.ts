@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { SeedScenesResult } from '@storyboard/story-engine';
+import type { SeedScenesResult } from '@storyboard/story-planning';
 
 export class SceneSeedCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

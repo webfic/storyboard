@@ -47,14 +47,14 @@ vi.mock('../../../../../../packages/story-ai/src/ai/AiService', async (importOri
 import { AiGateway } from '@storyboard/story-ai';
 import {
   DraftHistoryArchiver,
-  ChapterOutlineStore,
-  ProjectRepository,
   ReviseDraftUseCase,
   RevisionPlanRecorder,
   SceneContextReader,
   SceneNarrationResolver,
   StoryLedger,
 } from '@storyboard/story-engine';
+import { ChapterOutlineStore } from '@storyboard/story-scenes';
+import { ProjectRepository } from '@storyboard/story-planning';
 import { NarratorCardRepository } from '@storyboard/story-cards';
 import { type IFileSystem } from '@storyboard/story-host';
 

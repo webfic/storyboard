@@ -28,10 +28,8 @@ import {
 import type { AiGateway } from '@storyboard/story-ai';
 import type { ICardSidebarRepository } from '@storyboard/story-cards';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
-import type {
-  IProjectRepository,
-  ISceneRepository,
-} from '#engine/application/drafts/draftRepositories';
+import type { IProjectRepository } from '@storyboard/story-planning';
+import type { ISceneRepository } from '@storyboard/story-scenes';
 import { withValue } from '#engine/application/interviews/interviewAxisValues';
 import {
   chooseUpcomingScenes,
@@ -50,7 +48,7 @@ import {
 } from '#engine/application/interviews/interviewTuning';
 import type { InterviewSceneRequest } from '#engine/application/interviews/questionStrategy';
 import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
-import type { IOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
+import type { IOutlineRepository } from '@storyboard/story-planning';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface InterviewContext {

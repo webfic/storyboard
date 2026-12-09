@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import { WorkspaceCards } from '@storyboard/story-cards';
-import { WorkspaceScenes } from '@storyboard/story-engine';
+import { WorkspaceScenes } from '@storyboard/story-scenes';
 import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 import {
   NodeUri,

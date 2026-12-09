@@ -13,7 +13,7 @@ import {
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { WorkspaceScenes } from '#scenes/stores/workspaceScenes';
 import type { RecommendationSource } from '@storyboard/story-cards';
 import type {
   CardRecommendationInput,

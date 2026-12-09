@@ -16,15 +16,15 @@ import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSid
 import type { ISceneCacheRepository } from '#engine/application/drafts/draftRepositories';
 import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
 import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import { DraftInputRecord } from '#engine/application/drafts/draftInputRecord';
-import type { SceneRoster, SceneRosterEntry } from '#engine/application/drafts/draftRepositories';
+import type { SceneRoster, SceneRosterEntry } from '@storyboard/story-scenes';
 import {
   memoizeFileReads,
   SceneInputHasher,
   type SceneInputHashSettings,
 } from '#engine/application/drafts/sceneInputHasher';
-import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
+import { ProjectRepository } from '@storyboard/story-planning';
 import { sceneCacheFilePath } from '#engine/persistence/sceneCacheWorkspace';
 import { resolveSceneBreakJoiner } from '#engine/pipeline/sceneGenerationPolicies';
 

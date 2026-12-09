@@ -2,13 +2,11 @@ import type { ICardRepository } from '@storyboard/story-cards';
 import type { AiGateway } from '@storyboard/story-ai';
 import type { ICardSidebarRepository } from '@storyboard/story-cards';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
-import type {
-  IProjectRepository,
-  ISceneRepository,
-} from '#engine/application/drafts/draftRepositories';
+import type { IProjectRepository } from '@storyboard/story-planning';
+import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
 import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
-import type { IOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
+import type { IOutlineRepository } from '@storyboard/story-planning';
 import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {

@@ -45,7 +45,6 @@ import { AiGateway } from '@storyboard/story-ai';
 import {
   describeReviseOutcome,
   DraftHistoryArchiver,
-  ProjectRepository,
   ReviseDraftUseCase,
   RevisionPlanRecorder,
   StoryLedger,
@@ -54,6 +53,7 @@ import {
   type ReviseDraftUseCaseDependencies,
   type ReviseDraftWorkflowResult,
 } from '@storyboard/story-engine';
+import { ProjectRepository } from '@storyboard/story-planning';
 import { type IFileSystem } from '@storyboard/story-host';
 
 const sceneContextWithOneHero: Pick<SceneContextReader, "build" | "buildNarrative"> = {

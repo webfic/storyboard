@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
 import { success } from '@/commands/outcomes';
-import type { CompleteStoryScenesProposal } from '@storyboard/story-engine';
+import type { CompleteStoryScenesProposal } from '@storyboard/story-planning';
 
 export class SceneCompleteCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

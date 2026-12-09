@@ -9,15 +9,17 @@ import {
   type GenerateOutlineRequest,
   type GenerateOutlineResult,
   type GenerateOutlineUseCase,
-  type INovelRunStateRepository,
   type INovelOutlineRepository,
-  type NovelPipeline,
-  type NovelPipelineResult,
-  type NovelPipelineRunOptions,
   type SeedScenesRequest,
   type SeedScenesResult,
   type SeedScenesUseCase,
   type StoryFileSnapshot,
+} from '@storyboard/story-planning';
+import {
+  type INovelRunStateRepository,
+  type NovelPipeline,
+  type NovelPipelineResult,
+  type NovelPipelineRunOptions,
   type WorkspaceRunLocks,
 } from '@storyboard/story-engine';
 import type { ConfigBridge } from '@storyboard/story-settings';

@@ -5,7 +5,7 @@ import type {
   NovelStageName,
   StoryboardProjectPaths,
 } from '@storyboard/story-model';
-import { groupChapterStems, type ChapterGroup } from '#engine/application/novel/chapterGrouping';
+import { groupChapterStems, type ChapterGroup } from '@storyboard/story-planning';
 import type {
   NovelAiService,
   NovelApprovalKind,

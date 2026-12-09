@@ -16,7 +16,7 @@ import type {
 } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { ICardRepository } from '@storyboard/story-cards';
-import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
+import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
 
 export interface SceneInputHasherDependencies {

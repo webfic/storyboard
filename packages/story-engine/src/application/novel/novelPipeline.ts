@@ -18,10 +18,8 @@ import { SeedsStage } from '#engine/application/novel/stages/seeds';
 import { SummariesStage } from '#engine/application/novel/stages/summaries';
 
 export type {
-  INovelOutlineRepository,
   INovelReviewRepository,
   INovelRunStateRepository,
-  ISceneSeedRepository,
   NovelReviewSource,
 } from '#engine/application/novel/novelPipelinePorts';
 export type {

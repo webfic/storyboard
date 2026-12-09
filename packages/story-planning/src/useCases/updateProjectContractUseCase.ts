@@ -1,5 +1,5 @@
 import type { CreateNarratorCardResult, INarratorCardRepository } from '@storyboard/story-cards';
-import type { IProjectRepository } from '#engine/application/drafts/draftRepositories';
+import type { IProjectRepository } from '#planning/ports/planningRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   getStoryboardProjectPaths,

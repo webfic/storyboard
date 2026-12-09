@@ -4,7 +4,7 @@ import type { CardManager } from '@storyboard/story-cards';
 import type { DraftManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { RenameCardResult } from '@storyboard/story-cards';
-import type { RenameSceneResult } from '@storyboard/story-engine';
+import type { RenameSceneResult } from '@storyboard/story-scenes';
 import {
   parseBundleFolderRename,
   type BundleFolderRename,

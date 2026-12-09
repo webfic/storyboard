@@ -38,6 +38,12 @@
       ],
       "@storyboard/story-cards": [
         "../../packages/story-cards/src/index.ts"
+      ],
+      "@storyboard/story-planning": [
+        "../../packages/story-planning/src/index.ts"
+      ],
+      "@storyboard/story-scenes": [
+        "../../packages/story-scenes/src/index.ts"
       ]
     }
   },

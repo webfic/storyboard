@@ -4,8 +4,8 @@ import {
   type StatementSource,
   type StoryUri,
 } from '@storyboard/story-model';
-import type { ISceneSeedRepository } from '#engine/application/novel/novelPipeline';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { ISceneSeedRepository } from '#planning/ports/planningRepositories';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
 
 const seedSource: StatementSource = { origin: 'studio' };
 

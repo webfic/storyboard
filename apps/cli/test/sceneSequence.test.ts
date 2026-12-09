@@ -4,14 +4,14 @@ import { dirname, join } from 'node:path';
 
 import {
   CreateSceneUseCase,
-  JournalStore,
   MoveSceneUseCase,
   RemoveSceneUseCase,
   SceneRenumberer,
   WorkspaceScenes,
   type RemoveSceneUseCaseDependencies,
   type SceneRenumbererDependencies,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-scenes';
+import { JournalStore } from '@storyboard/story-cache';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import {

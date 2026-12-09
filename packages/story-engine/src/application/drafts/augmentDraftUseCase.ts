@@ -1,9 +1,7 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
-import type {
-  IProjectRepository,
-  ISceneRepository,
-} from '#engine/application/drafts/draftRepositories';
+import type { IProjectRepository } from '@storyboard/story-planning';
+import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {

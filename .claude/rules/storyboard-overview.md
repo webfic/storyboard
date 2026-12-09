@@ -6,7 +6,7 @@ The current implementation is still smaller than that target. Treat `scene/NNN-s
 
 The repository is an npm-workspaces monorepo (`workspaces: ["apps/*", "packages/*"]`) with a single root `package-lock.json` and **one version for the whole repo**, held in the root manifest and mirrored into the apps by `npm run version:sync`.
 
-The apps share `packages/story-engine` and know nothing about each other. Only the host adapters differ: file system, workspace locator, logger, secrets, configuration, usage sink. `packages/story-app` takes those adapters and builds the engine's object graph once (`StoryboardApplication`), so no app assembles a use case itself.
+The apps share the module packages (`packages/story-*`, one per domain, each fronted by a desk) and know nothing about each other. Only the host adapters differ: file system, workspace locator, logger, secrets, configuration, usage sink. `packages/story-app` takes those adapters and builds every module's desk once (`StoryboardApplication`), so no app assembles a use case itself.
 
 ## Monorepo Layout
 
@@ -14,13 +14,14 @@ The apps share `packages/story-engine` and know nothing about each other. Only t
 |---|---|---|
 | `apps/vscode` | `storyboard-vscode` | The VSCode extension. Ships in the VSIX; its version is mirrored from the root manifest. |
 | `apps/cli` | `@storyboard/cli` | Command line app (`storyboard`). The headline product and reference implementation; other AI agents drive Storyboard through it. |
-| `packages/story-engine` | `@storyboard/story-engine` | What is left of the runtime-agnostic core until it is split into module packages: the workspace folder (creation, repair, run locks, bundle audit, the session/run store openers) and the novel pipeline (`application/novel`, `persistence/`). |
+| `packages/story-novel` | `@storyboard/story-novel` | The novel module: the novel pipeline and its run (`useCases/`), its contract and ports (`ports/`), the stages and the stage port `INovelStage` (`stages/`), the stage catalog and its plan override (`rules/novelStageCatalog.ts`), the run state and the review stores (`stores/`). `buildNovelModule` takes what the planning, manuscript, draft, memory and workspace desks hand out and builds the desk `NovelManager` (`StoryboardApplication.novel`). |
+| `packages/story-workspace` | `@storyboard/story-workspace` | The workspace module: creating a work, the bundle audit and `RunGate` (`useCases/`), the run lock (`stores/`), the `AGENTS.md` guide text (`rules/`). It declares `IResourceOverrideLoader` (`ports/`) for the author resources a work loads before a verb runs, which `story-app` implements. `buildWorkspaceModule` builds the run locks, the gate and the desk `WorkspaceManager` (`StoryboardApplication.workspace`), which hands `runLocks` to the novel desk and `runGate` to the apps. |
 | `packages/story-studio` | `@storyboard/story-studio` | The studio module: the studio chat, edit and create flows, proposal application (`useCases/`), the studio context, session and follow-up stores (`stores/`). `buildStudioStores` builds what the card desk needs first (the proposal applier); `buildStudioModule` builds the desk `StudioManager` (`StoryboardApplication.studio`), which checks the work's format through the planning desk and creates cards and scenes through their desks' `creator`. |
 | `packages/story-manuscript` | `@storyboard/story-manuscript` | The manuscript module: assembling, exporting and reviewing the manuscript (`useCases/`) over the manuscript assembly store (`stores/`), which also implements the memory module's chapter-body port. `buildManuscriptStores` → `buildManuscriptModule` builds the desk `ManuscriptManager` (`StoryboardApplication.manuscript`), which hands `assembler` to the novel pipeline. |
 | `packages/story-interviews` | `@storyboard/story-interviews` | The interview module: the character, background and narrator strategies, the session protocol and coverage (`useCases/`), pure interview rules and the option rules (`rules/`), the interview store (`stores/`). `buildInterviewsModule` builds the desk `InterviewManager` (`StoryboardApplication.interviews`). |
 | `packages/story-notes` | `@storyboard/story-notes` | The notes module: reading Obsidian and Notion notes (`stores/`), collecting, planning, applying and exporting an absorb, and the synopsis candidates (`useCases/`). `buildNoteStores` builds the absorb store the interviews also read; `buildNotesModule` builds the desk `NoteManager` (`StoryboardApplication.notes`). |
 | `packages/story-drafts` | `@storyboard/story-drafts` | The draft module: draft generation, revision, checks and edits (`useCases/`), the scene generation pipeline (`pipeline/`, with `pipelineDefaults.params.json`; its own `scripts/check-architecture.mjs` keeps `pipeline/` importing only itself), the draft, batch and sidebar stores, scene narration, revision plans and draft history (`stores/`). `buildDraftStores` builds the stores other modules take (the memory desk's draft reader and scene-break format, the scene desk's revision-plan follower, the studio's revision plans and history); `buildDraftsModule` builds the desk `DraftManager` (`StoryboardApplication.drafts`), which hands `draftGenerator` and `draftReviser` to the novel pipeline. |
-| `packages/story-app` | `@storyboard/story-app` | The shared composition root: `StoryboardApplication` takes a host's six adapters and builds every repository, use case and the novel pipeline once. It exposes one manager per domain — `drafts`, `manuscript`, `cards`, `scenes`, `memory`, `novel`, `project`, `workspace`, `studio`, `notes`, `settings`, `aiGateway` — and the apps speak only to those; `ConfigBridge` and `SecretStore` are known only to the apps' composition roots (`createCliContainer`, `PlatformModule`) and to the settings desk. |
+| `packages/story-app` | `@storyboard/story-app` | The shared composition root: `StoryboardApplication` takes a host's six adapters and calls every module's build functions once, stores first and desks after. It also owns the author resource loader (`resourceOverrides.ts`), the parameter registry and the workspace status that reads several desks. It exposes one manager per domain — `drafts`, `manuscript`, `cards`, `scenes`, `memory`, `novel`, `project`, `workspace`, `studio`, `notes`, `settings`, `aiGateway` — and the apps speak only to those; `ConfigBridge` and `SecretStore` are known only to the apps' composition roots (`createCliContainer`, `PlatformModule`) and to the settings desk. |
 | `packages/story-model` | `@storyboard/story-model` | Everything the other packages agree on, with no I/O: the element vocabulary (`element/`: the four element kinds, their statement facets and sections, the statement schema and its merge rule), the workspace file format (`format/`: schemas, codecs, path conventions, the shared round-trip fixtures), the AI contracts and catalogs (`contracts/`), the RPC and card contracts (`shared/`), pure policies and file records (`domain/`) and project path rules (`paths/`). Its `/contracts` entry is the one browser-safe entry. |
 | `packages/story-ai` | `@storyboard/story-ai` | AI engine: provider registry and prompt catalog, the usage meter and ledger and the generation trace (`rules/`, `stores/`). Its desk `AiGateway` (built by `buildAiModule` over the settings desk and the cache, exposed as `StoryboardApplication.aiGateway`) creates the AI service for a workspace, holds the verbs the apps call (provider list, connection check, the webview's direct calls, the login flow) and hands `registry`, `traces`, `usage` and `ledger` to the other modules. |
 | `packages/story-settings` | `@storyboard/story-settings` | The shared home `~/.storyboard`: `config.json` layers (home ← workspace `.storyboard/config.json`), the 0600 `secrets.json`, and file watchers (`stores/`), with `ConfigBridge` and `SecretStore` over them. Its desk `SettingsManager` (built by `buildSettingsModule`, exposed as `StoryboardApplication.settings`) holds every verb the apps call for keys, logins, providers, task models, setting values and their origin, hidden providers and change events; other modules read through its `reader` (`ConfigBridge`), and the AI login flow through `secrets`. |
@@ -28,7 +29,7 @@ The apps share `packages/story-engine` and know nothing about each other. Only t
 | `packages/story-planning` | `@storyboard/story-planning` | The planning module: the project contract (`rules/projectJson.ts`, `stores/projectRepository.ts`), the outline and scene seeds, the composition presets and chapter grouping (`rules/`), and building cards and completing scenes from the scenes on disk (`useCases/`, `stores/storyFeatureRepository.ts`). `buildPlanningStores` builds the stores the other modules take; `buildPlanningModule` builds the desk `ProjectManager` (`StoryboardApplication.project`), which also hands the outline, seed and scene-completion use cases to the novel desk (`outlineGenerator`, `sceneSeeder`, `sceneCompleter`, `storyProposals`). |
 | `packages/story-scenes` | `@storyboard/story-scenes` | The scene module: scene bundles and the story structure (`stores/workspaceScenes.ts`, `stores/structureRepository.ts`), the chapter plan, scene numbering, scene editing (`useCases/`), and the implementations of the card ports that read scenes (`SceneCardReferences`, `CardRecommendationRepository`) and the card fact reader. It declares `ISceneRenameFollower` for data keyed by a scene stem that must follow a rename (the revision plan). `buildSceneStores` builds the stores; `buildScenesModule` builds the desk `SceneManager` (`StoryboardApplication.scenes`: `rename`, `move`, `remove`, `setTargetLength`, `editBeat`, and `creator` for the studio). |
 | `packages/story-cards` | `@storyboard/story-cards` | The card module: character, background and narrator card bundles and what is stored with them (`stores/`: `WorkspaceCards`, the card memory files, the background fact conflicts in the cache database), the card use cases and the pending proposals (`useCases/`), pure rules (`rules/`), and the ports it declares for the modules above it (`ports/`: `ICardReferenceHolder` for what points at a card being removed, `IStudioProposalApplier` for a pending studio proposal, `ICardRecommendationRepository`). `buildCardStores` builds the stores the other modules take; `buildCardsModule`, given those stores and the ports' implementations, builds the desk `CardManager` (`StoryboardApplication.cards`), which hands the create use case to the studio as `creator`. |
-| `packages/story-cache` | `@storyboard/story-cache` | The workspace cache database `.storyboard/cache/storyboard.db`: its schema (`stores/cacheDatabaseSchema.ts`), opening and rebuilding it (`stores/cacheDatabase.ts`), the session store ports (`ports/workspaceStores.ts`: `IWorkspaceStores`, `ISessionStore`, …) and the session and journal tables (`stores/sessionStore.ts`, `stores/journalStore.ts`), and the desk `WorkspaceCaches` that opens one database per workspace, built by `buildCacheModule`. |
+| `packages/story-cache` | `@storyboard/story-cache` | The workspace cache database `.storyboard/cache/storyboard.db`: its schema (`stores/cacheDatabaseSchema.ts`), opening and rebuilding it (`stores/cacheDatabase.ts`), the session store ports (`ports/workspaceStores.ts`: `IWorkspaceStores`, `ISessionStore`, …) and the session, run, draft revision and journal tables (`stores/sessionStore.ts`, `stores/runStore.ts`, `stores/draftRevisionStore.ts`, `stores/journalStore.ts`) with `WorkspaceStores` opening them per work, and the desk `WorkspaceCaches` that opens one database per workspace, built by `buildCacheModule`. |
 | `packages/story-host` | `@storyboard/story-host` | The host ports every app implements — `IFileSystem`, `IWorkspaceLocator`, `IStoryboardLogger`, `ISqlDatabaseHost`, `IUsageSink` (`ports/`) — the use case contract `IUseCase` with `runUseCase`/`failedResult` (`useCase.ts`), and `WorkspaceFiles`, which reads every file under a folder through `IFileSystem` (`workspaceFiles.ts`). |
 | `packages/story-host-node` | `@storyboard/story-host-node` | Node implementations of the `story-host` ports, shared by every app that runs on Node: `NodeFileSystem` (temp-file-then-rename writes), `NodeWorkspaceLocator` (one workspace, containment test) and `NodeSqlDatabaseHost` (the cache database `.storyboard/cache/storyboard.db` through the WebAssembly SQLite `node-sqlite3-wasm`, loaded on first open so neither bundle needs a native module). |
 
@@ -45,15 +46,18 @@ writes serialize to identical bytes — the shared fixtures in
 
 ```mermaid
 graph TB
-    subgraph Engine[packages/story-engine]
-        Application[application: use cases and the novel pipeline]
-        Pipeline[pipeline: the scene generation stages]
-        Persistence[persistence: repositories over IFileSystem]
+    subgraph Modules[module packages, each behind a desk]
+        Novel[story-novel: the novel pipeline]
+        Workspace[story-workspace: creating a work, run locks]
+        Upper[story-studio, story-manuscript, story-interviews, story-notes]
+        Drafts[story-drafts: draft use cases, the scene generation pipeline]
+        Lower[story-memory, story-planning, story-scenes, story-cards]
     end
 
     Host[packages/story-host: IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger, ISqlDatabaseHost, IUseCase]
     Cache[packages/story-cache: the cache database]
     Ai[packages/story-ai: providers, prompts]
+    Settings[packages/story-settings: config and secrets]
 
     subgraph Model[packages/story-model]
         Domain[domain, paths: policies, file records, path rules]
@@ -66,28 +70,31 @@ graph TB
         CliApp[apps/cli: verbs, Node adapters]
     end
 
-    StoryApp[packages/story-app: StoryboardApplication builds the graph once]
+    StoryApp[packages/story-app: StoryboardApplication builds every desk once]
 
     VscodeApp --> StoryApp
     CliApp --> StoryApp
-    StoryApp --> Application
+    StoryApp --> Modules
     VscodeApp -.implements.-> Host
     CliApp -.implements.-> Host
-    Application --> Persistence
-    Application --> Pipeline
-    Persistence --> Host
-    Persistence --> Cache
+    Novel --> Workspace
+    Workspace --> Upper
+    Upper --> Drafts
+    Drafts --> Lower
+    Modules --> Ai
+    Modules --> Cache
+    Ai --> Settings
     Cache --> Host
-    Engine --> Ai
-    Engine --> Model
+    Modules --> Model
     Ai --> Model
     Domain --> SharedContracts
     SharedContracts --> Format
 ```
 
-The package order, top first, is `story-app`, `story-studio`, `story-manuscript`, `story-interviews`, `story-notes`, `story-drafts`, `story-memory`, `story-planning`, `story-scenes`, `story-cards`, `story-ai`, `story-settings`, `story-cache`,
+The package order, top first, is `story-app`, `story-novel`, `story-workspace`, `story-studio`, `story-manuscript`, `story-interviews`, `story-notes`, `story-drafts`, `story-memory`, `story-planning`, `story-scenes`, `story-cards`, `story-ai`, `story-settings`, `story-cache`,
 `story-host-node`, `story-host`, `story-model`; a package imports only packages after it
-(`PACKAGE_ORDER`). `story-engine` sits outside the order until it is split into module packages.
+(`PACKAGE_ORDER`). Where a lower module needs something an upper module owns, the lower one
+declares a port and `story-app` hands it the upper module's implementation.
 
 What each check actually enforces, so a green run is not read as more than it is:
 
@@ -98,31 +105,31 @@ What each check actually enforces, so a green run is not read as more than it is
   re-export whole layers (an entry file or barrel gathering barrels, and an import with no bindings,
   are exempt); every package addresses its own modules through its prefix and the webview through
   `@webview/`, never by a relative path; a package imports only the packages below it in
-  `PACKAGE_ORDER` (`story-engine` is outside the order until it is split, and the upward imports
-  still to remove are listed in `UPWARD_IMPORTS_TO_REMOVE`); and an owned literal (`OWNED_LITERALS`)
-  appears only in its owner file across every app and package.
+  `PACKAGE_ORDER` (an upward import still to remove would be listed in `UPWARD_IMPORTS_TO_REMOVE`,
+  empty now); an owned literal (`OWNED_LITERALS`) appears only in its owner file across every app
+  and package; and a module package's entry re-exports only the two modules at the top of its
+  `src/` — the desk and the build file — while what the entries still export from a role folder is
+  listed in `scripts/architecture/nonDeskExportsToRemove.json`, which fails on a new export and on a
+  listed one that is gone, so it only shrinks (`story-app`, `story-host`, `story-host-node` and
+  `story-model` have no desk and are not checked).
 - `apps/vscode/scripts/check-architecture.mjs` — the extension entry may import only `vscode` and
   `@/bootstrap/*`; `infrastructure` may not import `presentation` or `bootstrap`; no import cycles.
   The inner layers left for the engine, so nothing here validates them any more.
 - `apps/cli` enforces its own ordered layer direction and rejects cycles, and additionally fails
-  if it imports the pipeline assembly symbols from `story-engine` or `story-drafts`
+  if it imports the pipeline assembly symbols from `story-drafts`
   (`refusePipelineAssembly` in `scripts/architecture/runner.mjs`), which would be a second copy of
   the generation loop. Both
-  apps fail when they construct an engine class (`refuseEngineConstruction`), which covers
-  `story-engine` and every module package split out of it (`ENGINE_PACKAGES` in `runner.mjs`:
-  `story-cache`, `story-ai`, `story-cards`, `story-scenes`, `story-planning`, `story-memory`,
-  `story-drafts`, `story-notes`, `story-interviews`, `story-manuscript` and `story-studio` so far).
+  apps fail when they construct a class of a module package (`refuseEngineConstruction`;
+  `ENGINE_PACKAGES` in `runner.mjs`: `story-cache`, `story-ai`, `story-cards`, `story-scenes`,
+  `story-planning`, `story-memory`, `story-drafts`, `story-notes`, `story-interviews`,
+  `story-manuscript`, `story-studio`, `story-workspace` and `story-novel`).
 - `packages/story-model` — its own layer direction: `element` may import only itself, `format` only
   `format`/`element`, `contracts` only `contracts`/`format`/`element`, then `shared`, `domain` and
   `paths` each only what is before them; plus no cycles.
 - `packages/story-drafts` — `pipeline` may import only itself (and other packages), every own
   import goes through `#drafts/`; plus no cycles (`packages/story-drafts/scripts/check-architecture.mjs`).
-- `packages/story-engine` — no cycles. `persistence` and `application` are a mutually dependent pair by design
-  (application declares the repository ports, persistence implements them), so no order is imposed
-  between those two. `application` takes persistence only through those ports: it fails when it
-  names a bundle class (`WorkspaceScenes`, `WorkspaceCards`, `WorkspaceCaches`,
-  `ChapterSummaryLedger`) or constructs a persistence class, which the composition root builds once
-  (`refusePersistenceObjectsInApplication` in `packages/story-engine/scripts/check-architecture.mjs`).
+- The other module packages have no layer check of their own: their role folders (`useCases/`,
+  `ports/`, `stores/`, `stages/`, `rules/`) are a convention, not an enforced direction.
 
 ## Narration and Composition
 

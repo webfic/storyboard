@@ -47,7 +47,7 @@ All harness and test commands below run from `apps/vscode` (the harness include 
    Read `coveredRatio` + `missing` / `outOfOrder` beat indices (the `checkSceneCoverage` feature).
 3. **Qualitative eval:** hand the draft + gt + source to `scenario-analyst`; it scores with `./rubric.md` (gate A, 4 axes, 6-dim /30).
 4. **Diagnose** the single highest-leverage gap (gate-A failures first: truncation/order).
-5. **Fix** in `packages/story-engine/` or `packages/story-ai/` (pipeline/prompts) and/or workspace cards. Tester adds tests for any engine change. For cards, only `voice`/`aliases`/`traits`/`description` (+`name`/`role`) actually affect generation — see `apps/vscode/docs/card-parameter-impact.md`.
+5. **Fix** in `packages/story-drafts/` or `packages/story-ai/` (pipeline/prompts) and/or workspace cards. Tester adds tests for any engine change. For cards, only `voice`/`aliases`/`traits`/`description` (+`name`/`role`) actually affect generation — see `apps/vscode/docs/card-parameter-impact.md`.
 6. **Regenerate → re-score.** Loop until all four axes ≥4 and coveredRatio → 1.0. Then commit per feature.
 
 Useful knobs: `SCENE_PROVIDER=openai|google` (switch provider), `SCENE_REVISE=0` (skip the post-gen revise loop), `SCENE_MODEL=<id>`. Legacy `GUERRILA_*` env names still work as a fallback.
@@ -65,4 +65,4 @@ Useful knobs: `SCENE_PROVIDER=openai|google` (switch provider), `SCENE_REVISE=0`
 - Generation: the CLI (`apps/cli`), which runs the same engine as the extension. Coverage probe: `apps/vscode/scripts/harness/coverageCheck.harness.ts`, `apps/vscode/vitest.harness.config.ts`
 - Coverage feature: `AiService.checkSceneCoverage`, `packages/story-model/src/contracts/sceneCoverage.ts`, task `sceneCoverage`
 - Parameter impact: `apps/vscode/docs/card-parameter-impact.md`
-- Pipeline: `packages/story-engine/src/pipeline/sceneGenerationPipeline.ts`, `packages/story-ai/src/ai/prompts/`
+- Pipeline: `packages/story-drafts/src/pipeline/scene/sceneGenerationPipeline.ts`, `packages/story-ai/src/ai/prompts/`

@@ -115,9 +115,9 @@
       ]
     },
     {
-      "id": "engine-pipeline",
+      "id": "drafts-pipeline",
       "paths": [
-        "packages/story-engine/src/pipeline/**"
+        "packages/story-drafts/src/pipeline/**"
       ],
       "checks": [
         "npm run test --workspace storyboard-vscode -- test/unit/application/pipelines test/unit/application/drafts",
@@ -175,6 +175,18 @@
       ],
       "checks": [
         "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/parameters.test.ts test/resourceOverrides.test.ts test/runGate.test.ts test/runLock.test.ts",
+        "npm run bvt:golden"
+      ]
+    },
+    {
+      "id": "story-drafts",
+      "paths": [
+        "packages/story-drafts/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-drafts",
+        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/infrastructure/persistence",
+        "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/draftResume.test.ts",
         "npm run bvt:golden"
       ]
     },

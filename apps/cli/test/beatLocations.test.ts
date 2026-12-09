@@ -4,7 +4,7 @@ import {
   placeBeatsByParagraph,
   splitDraftParagraphs,
   type ParagraphSpan,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import { coerceBeatParagraphs, type BeatLocation } from '@storyboard/story-model';
 import { describe, expect, it } from 'vitest';
 

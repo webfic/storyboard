@@ -6,11 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { loadResourceOverrides } from '@storyboard/story-app';
 import { buildCompositionPreset } from '@storyboard/story-planning';
-import {
-  resolveNovelPipelinePlan,
-  resolveScenePipelinePlan,
-  sceneDefaultStageIds,
-} from '@storyboard/story-engine';
+import { resolveNovelPipelinePlan } from '@storyboard/story-engine';
+import { resolveScenePipelinePlan, sceneDefaultStageIds } from '@storyboard/story-drafts';
 import {
   novelStageNames,
   NodeUri,

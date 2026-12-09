@@ -1,6 +1,6 @@
 import type { GenerationKnobs } from '@storyboard/story-model';
 
-import { generationParameterDefault } from '#engine/pipeline/sceneGenerationTuning';
+import { generationParameterDefault } from '@storyboard/story-drafts';
 
 export interface InterviewTuning {
   readonly optionCount: number;

@@ -1,4 +1,4 @@
-import type { CondenseDraftResult } from '@storyboard/story-engine';
+import type { CondenseDraftResult } from '@storyboard/story-drafts';
 
 export const CONDENSE_PREVIEW_SCHEME: string = 'storyboard-condense';
 

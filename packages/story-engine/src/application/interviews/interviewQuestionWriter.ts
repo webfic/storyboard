@@ -19,7 +19,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
+import type { SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { InterviewContext } from '#engine/application/interviews/interviewContextLoader';
 import {
   describeBeatSituation,
@@ -47,7 +47,7 @@ import {
   extractQuotedAddressTerms,
   findBeatCoinedAddresses,
   listAddressTermsCoinedAfter,
-} from '#engine/pipeline/addressTerms';
+} from '@storyboard/story-drafts';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface RelationSpeechQuestionDraft {

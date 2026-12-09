@@ -10,17 +10,17 @@ import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { ICardWriterRepository } from '@storyboard/story-cards';
 import type { AssembleManuscriptUseCase } from '#engine/application/manuscript/assembleManuscriptUseCase';
-import type { GenerateDraftUseCase } from '#engine/application/drafts/generateDraftUseCase';
-import type { ReviseDraftUseCase } from '#engine/application/drafts/reviseDraftUseCase';
+import type { GenerateDraftUseCase } from '@storyboard/story-drafts';
+import type { ReviseDraftUseCase } from '@storyboard/story-drafts';
 import type { SummarizeChaptersUseCase } from '@storyboard/story-memory';
 import type { INovelOutlineRepository, ISceneSeedRepository } from '@storyboard/story-planning';
 import type {
   INovelReviewRepository,
   INovelRunStateRepository,
 } from '#engine/application/novel/novelPipelinePorts';
-import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
+import type { RevisionPlanRecorder } from '@storyboard/story-drafts';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { ReviseSeedIssues } from '#engine/pipeline/reviseLoop';
+import type { ReviseSeedIssues } from '@storyboard/story-drafts';
 
 export type NovelAiService = ReturnType<AiGateway['createService']>;
 

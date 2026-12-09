@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 
 import { isTaskProviderReady } from '@/infrastructure/ai/providerReadiness';
 
-import type { CheckDraftResult } from '@storyboard/story-engine';
+import type { CheckDraftResult } from '@storyboard/story-drafts';
 import { isDraftMarkdownFile, parseDraft } from '@storyboard/story-model';
 import {
   createDiagnostic,

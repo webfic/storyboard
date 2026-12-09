@@ -27,7 +27,7 @@ import {
 
 import type { AiGateway } from '@storyboard/story-ai';
 import type { ICardSidebarRepository } from '@storyboard/story-cards';
-import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
+import type { ISceneSidebarRepository } from '@storyboard/story-drafts';
 import type { IProjectRepository } from '@storyboard/story-planning';
 import type { ISceneRepository } from '@storyboard/story-scenes';
 import { withValue } from '#engine/application/interviews/interviewAxisValues';

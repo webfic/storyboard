@@ -1,7 +1,7 @@
 import { draftPath, integerSettingDefault, scenePath } from '@storyboard/story-model';
 import type { NovelStageName, StoryUri } from '@storyboard/story-model';
-import type { GenerateDraftResult } from '#engine/application/drafts/draftGenerationContract';
-import type { ReviseDraftWorkflowResult } from '#engine/application/drafts/reviseDraftUseCase';
+import type { GenerateDraftResult } from '@storyboard/story-drafts';
+import type { ReviseDraftWorkflowResult } from '@storyboard/story-drafts';
 import type { SummarizeChaptersResult } from '@storyboard/story-memory';
 import type { ChapterGroup } from '@storyboard/story-planning';
 import type { INovelStage } from '#engine/application/novel/novelStage';

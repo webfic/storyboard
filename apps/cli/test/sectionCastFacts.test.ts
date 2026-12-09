@@ -1,4 +1,4 @@
-import { selectSectionCastFacts } from '@storyboard/story-engine';
+import { selectSectionCastFacts } from '@storyboard/story-drafts';
 import { SceneSectionExpansionPrompt, type PromptArtifact } from '@storyboard/story-ai';
 import { formatCharacterProfileLines, type CharacterCard, type SceneBeat } from '@storyboard/story-model';
 import { describe, expect, it } from 'vitest';

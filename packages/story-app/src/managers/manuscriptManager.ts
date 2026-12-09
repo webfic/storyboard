@@ -8,9 +8,8 @@ import type {
   ReviewManuscriptRequest,
   ReviewManuscriptResult,
   ReviewManuscriptUseCase,
-  RevisionPlanRecorder,
-  StoredRevisionPlan,
 } from '@storyboard/story-engine';
+import type { RevisionPlanRecorder, StoredRevisionPlan } from '@storyboard/story-drafts';
 import type { ManuscriptExportFormat, StoryUri } from '@storyboard/story-model';
 
 export interface ManuscriptManagerDependencies {

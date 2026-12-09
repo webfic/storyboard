@@ -11,7 +11,7 @@ vi.mock('@storyboard/story-model', async (importOriginal) => ({
   SceneParseError: class SceneParseError extends Error {},
   formatBibleFactLines: (): string[] => []
 }))
-import { AugmentDraftUseCase } from '@storyboard/story-engine';
+import { AugmentDraftUseCase } from '@storyboard/story-drafts';
 import { SceneParseError } from '@storyboard/story-model';
 
 function createUseCase(): {

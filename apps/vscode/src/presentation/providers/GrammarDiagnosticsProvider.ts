@@ -3,7 +3,7 @@ import { DiagnosticsCheckCommand } from '@/presentation/providers/diagnosticsChe
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { CheckDraftResult } from '@storyboard/story-engine';
+import type { CheckDraftResult } from '@storyboard/story-drafts';
 import { isDraftMarkdownFile, STORYBOARD_GLOBS, parseDraft } from '@storyboard/story-model';
 import {
   createWarningDiagnostic,

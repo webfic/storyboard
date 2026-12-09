@@ -56,6 +56,9 @@
       ],
       "@storyboard/story-memory": [
         "../../packages/story-memory/src/index.ts"
+      ],
+      "@storyboard/story-drafts": [
+        "../../packages/story-drafts/src/index.ts"
       ]
     }
   },

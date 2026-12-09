@@ -5,8 +5,8 @@ import {
   describeSentenceFrameBudget,
   findOverusedSentenceFrames,
   planSectionSentenceFrameBudgets,
-  validateExpandedSection
-} from "@storyboard/story-engine"
+  validateExpandedSection,
+} from '@storyboard/story-drafts';
 import { defaultCraftContract } from "@storyboard/story-model"
 
 describe("countNarrationSentenceFrames", () => {

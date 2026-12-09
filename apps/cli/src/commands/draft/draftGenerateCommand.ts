@@ -27,7 +27,7 @@ import {
   type DraftRunReuse,
   type GenerateDraftResult,
   addBeatSpansToWarnings,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import { type StageUsage } from '@storyboard/story-ai';
 import type { GenerateAndReviseDraftResult, ReadyDraft, WorkspaceStatus } from '@storyboard/story-app';
 import type { BeatLocation, DraftGenerationStepId, StoryUri } from '@storyboard/story-model';

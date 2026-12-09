@@ -5,7 +5,7 @@ import { LineRange, rangeFrom } from '@/commands/draft/draftLines';
 import { DraftRewriter } from '@/commands/draft/draftRewriting';
 import { failure } from '@/commands/outcomes';
 import { resolveSceneStemFrom } from '@/commands/sceneArguments';
-import type { CondenseDraftResult } from '@storyboard/story-engine';
+import type { CondenseDraftResult } from '@storyboard/story-drafts';
 import type { StoryboardProject } from '@storyboard/story-model';
 
 export class DraftCondenseCommand implements ICommandHandler {

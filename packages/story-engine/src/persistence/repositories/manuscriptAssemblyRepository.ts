@@ -14,7 +14,7 @@ import type {
   AssembledManuscript,
   StoryboardProjectPaths,
 } from '@storyboard/story-model';
-import { DraftRepository } from '#engine/persistence/repositories/draftRepository';
+import { DraftRepository } from '@storyboard/story-drafts';
 import type { CardFactReader } from '@storyboard/story-scenes';
 import type { IChapterSummaryRepository, ManuscriptAssemblySource } from '@storyboard/story-memory';
 import type {

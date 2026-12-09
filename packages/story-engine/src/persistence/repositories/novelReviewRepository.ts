@@ -13,7 +13,7 @@ import type {
   INovelReviewRepository,
   NovelReviewSource,
 } from '#engine/application/novel/novelPipeline';
-import { DraftRepository } from '#engine/persistence/repositories/draftRepository';
+import { DraftRepository } from '@storyboard/story-drafts';
 import type { CardFactReader } from '@storyboard/story-scenes';
 export class NovelReviewRepository implements INovelReviewRepository {
   public constructor(

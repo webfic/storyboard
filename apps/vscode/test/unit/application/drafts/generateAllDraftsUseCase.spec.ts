@@ -6,7 +6,7 @@ import {
   SceneRunReporter,
   type GenerateAllDraftsUseCaseDependencies,
   type ISceneBatchRepository,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import { UsageMeter } from '@storyboard/story-ai';
 
 const firstScene = vscode.Uri.file("/workspace/.storyboard/scene/01-opening.txt")

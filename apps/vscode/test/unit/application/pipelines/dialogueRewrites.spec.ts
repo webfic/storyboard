@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   mergeDialogueRewrites,
   numberSkeletonDialogue,
-  resolveSceneGenerationTuning
-} from "@storyboard/story-engine"
+  resolveSceneGenerationTuning,
+} from '@storyboard/story-drafts';
 
 const tuning = resolveSceneGenerationTuning(undefined)
 const skeleton = "하나가 말했다. “가자, 지금.” 준이 웃었다. “싫은데.” 하나가 돌아섰다."

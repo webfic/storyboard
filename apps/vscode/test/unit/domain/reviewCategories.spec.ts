@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { critiqueCategories, critiqueCategoryLabels, critiqueScoring } from "@storyboard/story-model"
-import { resolveAgent, reviewCategories } from "@storyboard/story-engine"
+import { resolveAgent, reviewCategories } from '@storyboard/story-drafts';
 
 describe("review categories", () => {
   it("carries every critique category into the review list", () => {

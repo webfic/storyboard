@@ -6,7 +6,6 @@ import {
   findRepeatedDialogueRun,
   findRepeatedDialogueRunBetween,
   pipelineDefaults,
-  resolveInterviewTuning,
   resolveSceneGenerationTuning,
   pipelineDefaults,
   runSceneGenerationPipeline,
@@ -14,7 +13,8 @@ import {
   validatePolishedSkeleton,
   validateSceneSkeleton,
   type SceneGenerationPipelineAiService,
-} from "@storyboard/story-engine"
+} from '@storyboard/story-drafts';
+import { resolveInterviewTuning } from '@storyboard/story-engine';
 import { selectRepresentativeDialogue } from "@storyboard/story-memory"
 import { sectionViolationKinds } from "@storyboard/story-model"
 

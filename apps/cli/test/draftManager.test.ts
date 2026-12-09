@@ -5,7 +5,7 @@ import {
   SceneRunReporter,
   type GenerateDraftRequest,
   type GenerateDraftResult,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import { UsageMeter } from '@storyboard/story-ai';
 import { NodeUri, type StoryUri } from '@storyboard/story-model';
 

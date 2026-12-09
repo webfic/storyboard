@@ -13,7 +13,7 @@ import {
   ReviseDraftUseCase,
   RevisionPlanRecorder,
   SaveDraftEditUseCase,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 import type { ManuscriptServices } from '#app/composition/manuscriptServices';
 import type { MemoryManager } from '@storyboard/story-memory';

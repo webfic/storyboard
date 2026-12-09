@@ -30,16 +30,20 @@ import type {
 } from '@storyboard/story-memory';
 import {
   DraftRepository,
+  SceneBatchRepository,
+  SceneSidebarRepository,
+  type IDraftRepository,
+  type ISceneBatchRepository,
+  type ISceneSidebarRepository,
+} from '@storyboard/story-drafts';
+import {
   InterviewRepository,
   ManuscriptAssemblyRepository,
   NoteAbsorbRepository,
   NoteSourceProvider,
   NovelReviewRepository,
   NovelRunStateRepository,
-  SceneBatchRepository,
-  SceneSidebarRepository,
   WorkspaceStores,
-  type IDraftRepository,
   type IInterviewRepository,
   type IManuscriptAssemblyRepository,
   type IManuscriptExportRepository,
@@ -48,8 +52,6 @@ import {
   type INoteSourceProvider,
   type INovelReviewRepository,
   type INovelRunStateRepository,
-  type ISceneBatchRepository,
-  type ISceneSidebarRepository,
   type NoteHttpFetch,
 } from '@storyboard/story-engine';
 import type {

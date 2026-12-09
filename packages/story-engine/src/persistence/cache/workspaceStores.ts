@@ -6,7 +6,7 @@ import type {
   ISessionStore,
   IWorkspaceStores,
 } from '@storyboard/story-cache';
-import { DraftRevisionStore } from '#engine/persistence/cache/draftRevisionStore';
+import { DraftRevisionStore } from '@storyboard/story-drafts';
 import { RunStore } from '#engine/persistence/cache/runStore';
 import { SessionStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';

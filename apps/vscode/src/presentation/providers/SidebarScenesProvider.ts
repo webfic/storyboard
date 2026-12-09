@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 
 import { RunCommandRpc } from '@/presentation/messaging/runCommandRpcHandlers';
 
-import type { ISceneSidebarRepository } from '@storyboard/story-engine';
+import type { ISceneSidebarRepository } from '@storyboard/story-drafts';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import {
   emptyUsageSummary,

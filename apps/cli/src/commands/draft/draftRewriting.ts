@@ -2,7 +2,7 @@ import type { CommandOutcome } from '@/commands/outcome';
 import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
 import type { DraftAugmentScope } from '@storyboard/story-ai';
-import type { AugmentDraftResult, SaveDraftEditResult } from '@storyboard/story-engine';
+import type { AugmentDraftResult, SaveDraftEditResult } from '@storyboard/story-drafts';
 import { draftPath, scenePath, type StoryUri } from '@storyboard/story-model';
 import { LineRange, replaceLines, sliceLines } from '@/commands/draft/draftLines';
 

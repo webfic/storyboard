@@ -5,11 +5,8 @@ import type {
   UsageMeter,
 } from '@storyboard/story-ai';
 import type { ChapterSummaryLedger, MemoryStores } from '@storyboard/story-memory';
-import type {
-  SceneNarrationResolver,
-  SceneRunReporter,
-  WorkspaceRunLocks,
-} from '@storyboard/story-engine';
+import type { SceneNarrationResolver, SceneRunReporter } from '@storyboard/story-drafts';
+import type { WorkspaceRunLocks } from '@storyboard/story-engine';
 import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
 import type { PlanningStores } from '@storyboard/story-planning';
 import type { CardStores, WorkspaceCards } from '@storyboard/story-cards';

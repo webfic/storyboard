@@ -37,6 +37,9 @@
       ],
       "@storyboard/story-memory": [
         "../story-memory/src/index.ts"
+      ],
+      "@storyboard/story-drafts": [
+        "../story-drafts/src/index.ts"
       ]
     }
   },

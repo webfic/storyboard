@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { failure, success } from '@/commands/outcomes';
 import { resolveSceneStemFrom } from '@/commands/sceneArguments';
-import { describeReviseOutcome, type ReviseDraftWorkflowResult } from '@storyboard/story-engine';
+import { describeReviseOutcome, type ReviseDraftWorkflowResult } from '@storyboard/story-drafts';
 
 export class DraftReviseCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

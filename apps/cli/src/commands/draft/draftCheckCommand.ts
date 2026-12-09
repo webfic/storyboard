@@ -4,7 +4,7 @@ import { type CommandSpec, draftCheckKinds } from '@/commands/catalog';
 import { DraftRewriter } from '@/commands/draft/draftRewriting';
 import { failure, success } from '@/commands/outcomes';
 import { resolveSceneStemFrom } from '@/commands/sceneArguments';
-import type { CheckDraftResult, DraftCheckKind } from '@storyboard/story-engine';
+import type { CheckDraftResult, DraftCheckKind } from '@storyboard/story-drafts';
 
 export class DraftCheckCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

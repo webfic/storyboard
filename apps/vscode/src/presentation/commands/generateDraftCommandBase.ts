@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import { stageProgressLabel } from '@/presentation/commands/sceneStageLabels';
 
-import { describeReviseOutcome, type ReviseDraftWorkflowResult } from '@storyboard/story-engine';
+import { describeReviseOutcome, type ReviseDraftWorkflowResult } from '@storyboard/story-drafts';
 import type {
   DraftManager,
   GenerateAndReviseDraftResult,

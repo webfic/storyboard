@@ -43,7 +43,7 @@ import type {
   BeatRange,
   MeasuredSceneRun,
   SceneRunReporter,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import type { WorkspaceScenes, SceneRoster } from '@storyboard/story-scenes';
 import type { StageUsage } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
@@ -53,7 +53,7 @@ import {
   type SceneNarrationResolver,
   type ChapterNarrationDefaults,
   type SceneThreadContext,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import { ProjectRepository } from '@storyboard/story-planning';
 import {
   draftPath,

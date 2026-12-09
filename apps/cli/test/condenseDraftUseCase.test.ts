@@ -5,9 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   CondenseDraftUseCase,
-  WorkspaceInitializer,
   type CondenseDraftUseCaseDependencies,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
+import { WorkspaceInitializer } from '@storyboard/story-engine';
 import { SceneContextReader } from '@storyboard/story-memory';
 import { type WorkspaceScenes } from '@storyboard/story-scenes';
 import { type WorkspaceCards } from '@storyboard/story-cards';

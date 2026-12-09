@@ -179,6 +179,50 @@
       ]
     },
     {
+      "id": "story-studio",
+      "paths": [
+        "packages/story-studio/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-studio",
+        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/infrastructure test/unit/presentation/messaging",
+        "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/cardStatements.test.ts"
+      ]
+    },
+    {
+      "id": "story-manuscript",
+      "paths": [
+        "packages/story-manuscript/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-manuscript",
+        "npm run test --workspace storyboard-vscode -- test/unit/application/manuscript test/unit/infrastructure",
+        "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/commands.test.ts",
+        "npm run bvt:golden"
+      ]
+    },
+    {
+      "id": "story-interviews",
+      "paths": [
+        "packages/story-interviews/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-interviews",
+        "npm run test --workspace storyboard-vscode -- test/unit/application/interviews",
+        "npm run test --workspace @storyboard/cli -- test/interviewCommand.test.ts test/interviewSession.test.ts test/interviewStep.test.ts test/narratorInterview.test.ts"
+      ]
+    },
+    {
+      "id": "story-notes",
+      "paths": [
+        "packages/story-notes/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-notes",
+        "npm run test --workspace @storyboard/cli -- test/notesCollect.test.ts test/notesCommands.test.ts test/notesPlan.test.ts"
+      ]
+    },
+    {
       "id": "story-drafts",
       "paths": [
         "packages/story-drafts/**"

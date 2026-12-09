@@ -31,6 +31,10 @@ const SHARED_PACKAGES = [
   'story-planning',
   'story-memory',
   'story-drafts',
+  'story-notes',
+  'story-interviews',
+  'story-manuscript',
+  'story-studio',
 ];
 // Each package addresses its own files through a Node subpath import declared in its package.json.
 // The prefix is private to the package: reaching for another one's would bind two packages through
@@ -49,6 +53,10 @@ const PACKAGE_INTERNAL_PREFIXES = {
   'story-planning': '#planning/',
   'story-memory': '#memory/',
   'story-drafts': '#drafts/',
+  'story-notes': '#notes/',
+  'story-interviews': '#interviews/',
+  'story-manuscript': '#manuscript/',
+  'story-studio': '#studio/',
 };
 
 // A package imports only the packages below it, so two packages never lean on each other. The
@@ -56,6 +64,10 @@ const PACKAGE_INTERNAL_PREFIXES = {
 // until it is gone, and an upward import that a later split removes is listed until then.
 const PACKAGE_ORDER = [
   'story-app',
+  'story-studio',
+  'story-manuscript',
+  'story-interviews',
+  'story-notes',
   'story-drafts',
   'story-memory',
   'story-planning',

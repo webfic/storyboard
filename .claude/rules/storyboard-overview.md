@@ -14,7 +14,8 @@ The apps share `packages/story-engine` and know nothing about each other. Only t
 |---|---|---|
 | `apps/vscode` | `storyboard-vscode` | The VSCode extension. Ships in the VSIX; its version is mirrored from the root manifest. |
 | `apps/cli` | `@storyboard/cli` | Command line app (`storyboard`). The headline product and reference implementation; other AI agents drive Storyboard through it. |
-| `packages/story-engine` | `@storyboard/story-engine` | Runtime-agnostic core: use cases, repositories over the host ports, post-generation updaters, and both pipelines (`application/novel`, `pipeline/`). |
+| `packages/story-engine` | `@storyboard/story-engine` | What is left of the runtime-agnostic core until it is split into module packages: manuscript, notes, interviews, studio, the workspace folder and the novel pipeline (`application/`, `persistence/`). |
+| `packages/story-drafts` | `@storyboard/story-drafts` | The draft module: draft generation, revision, checks and edits (`useCases/`), the scene generation pipeline (`pipeline/`, with `pipelineDefaults.params.json`; its own `scripts/check-architecture.mjs` keeps `pipeline/` importing only itself), the draft, batch and sidebar stores, scene narration, revision plans and draft history (`stores/`). `buildDraftStores` builds the stores other modules take (the memory desk's draft reader and scene-break format, the scene desk's revision-plan follower, the studio's revision plans and history); `buildDraftsModule` builds the desk `DraftManager` (`StoryboardApplication.drafts`), which hands `draftGenerator` and `draftReviser` to the novel pipeline. |
 | `packages/story-app` | `@storyboard/story-app` | The shared composition root: `StoryboardApplication` takes a host's six adapters and builds every repository, use case and the novel pipeline once. It exposes one manager per domain — `drafts`, `manuscript`, `cards`, `scenes`, `memory`, `novel`, `project`, `workspace`, `studio`, `notes`, `settings`, `aiGateway` — and the apps speak only to those; `ConfigBridge` and `SecretStore` are known only to the apps' composition roots (`createCliContainer`, `PlatformModule`) and to the settings desk. |
 | `packages/story-model` | `@storyboard/story-model` | Everything the other packages agree on, with no I/O: the element vocabulary (`element/`: the four element kinds, their statement facets and sections, the statement schema and its merge rule), the workspace file format (`format/`: schemas, codecs, path conventions, the shared round-trip fixtures), the AI contracts and catalogs (`contracts/`), the RPC and card contracts (`shared/`), pure policies and file records (`domain/`) and project path rules (`paths/`). Its `/contracts` entry is the one browser-safe entry. |
 | `packages/story-ai` | `@storyboard/story-ai` | AI engine: provider registry and prompt catalog, the usage meter and ledger and the generation trace (`rules/`, `stores/`). Its desk `AiGateway` (built by `buildAiModule` over the settings desk and the cache, exposed as `StoryboardApplication.aiGateway`) creates the AI service for a workspace, holds the verbs the apps call (provider list, connection check, the webview's direct calls, the login flow) and hands `registry`, `traces`, `usage` and `ledger` to the other modules. |
@@ -80,7 +81,7 @@ graph TB
     SharedContracts --> Format
 ```
 
-The package order, top first, is `story-app`, `story-memory`, `story-planning`, `story-scenes`, `story-cards`, `story-ai`, `story-settings`, `story-cache`,
+The package order, top first, is `story-app`, `story-drafts`, `story-memory`, `story-planning`, `story-scenes`, `story-cards`, `story-ai`, `story-settings`, `story-cache`,
 `story-host-node`, `story-host`, `story-model`; a package imports only packages after it
 (`PACKAGE_ORDER`). `story-engine` sits outside the order until it is split into module packages.
 
@@ -100,16 +101,19 @@ What each check actually enforces, so a green run is not read as more than it is
   `@/bootstrap/*`; `infrastructure` may not import `presentation` or `bootstrap`; no import cycles.
   The inner layers left for the engine, so nothing here validates them any more.
 - `apps/cli` enforces its own ordered layer direction and rejects cycles, and additionally fails
-  if it imports the engine's pipeline assembly symbols (`refusePipelineAssembly` in
-  `scripts/architecture/runner.mjs`), which would be a second copy of the generation loop. Both
+  if it imports the pipeline assembly symbols from `story-engine` or `story-drafts`
+  (`refusePipelineAssembly` in `scripts/architecture/runner.mjs`), which would be a second copy of
+  the generation loop. Both
   apps fail when they construct an engine class (`refuseEngineConstruction`), which covers
   `story-engine` and every module package split out of it (`ENGINE_PACKAGES` in `runner.mjs`:
-  `story-cache`, `story-ai`, `story-cards`, `story-scenes`, `story-planning` and `story-memory` so far).
+  `story-cache`, `story-ai`, `story-cards`, `story-scenes`, `story-planning`, `story-memory` and
+  `story-drafts` so far).
 - `packages/story-model` — its own layer direction: `element` may import only itself, `format` only
   `format`/`element`, `contracts` only `contracts`/`format`/`element`, then `shared`, `domain` and
   `paths` each only what is before them; plus no cycles.
-- `packages/story-engine` — `pipeline` and `ai` may each import only themselves (and other
-  packages); plus no cycles. `persistence` and `application` are a mutually dependent pair by design
+- `packages/story-drafts` — `pipeline` may import only itself (and other packages), every own
+  import goes through `#drafts/`; plus no cycles (`packages/story-drafts/scripts/check-architecture.mjs`).
+- `packages/story-engine` — no cycles. `persistence` and `application` are a mutually dependent pair by design
   (application declares the repository ports, persistence implements them), so no order is imposed
   between those two. `application` takes persistence only through those ports: it fails when it
   names a bundle class (`WorkspaceScenes`, `WorkspaceCards`, `WorkspaceCaches`,

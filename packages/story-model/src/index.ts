@@ -26,6 +26,7 @@ export * from '#model/contracts/modelProfiles';
 export * from '#model/contracts/noteConsolidation';
 export * from '#model/contracts/noteExtraction';
 export * from '#model/contracts/noteSynthesis';
+export * from '#model/contracts/promptVariantIds';
 export * from '#model/contracts/providerCatalog';
 export * from '#model/contracts/sceneCoverage';
 export * from '#model/contracts/beatLocation';

@@ -26,6 +26,10 @@ export interface ManuscriptManagerDependencies {
 export class ManuscriptManager {
   public constructor(private readonly deps: ManuscriptManagerDependencies) {}
 
+  public get assembler(): AssembleManuscriptUseCase {
+    return this.deps.assembleManuscriptUseCase;
+  }
+
   public assemble(request: AssembleManuscriptRequest): Promise<AssembleManuscriptResult> {
     return this.deps.assembleManuscriptUseCase.execute(request);
   }

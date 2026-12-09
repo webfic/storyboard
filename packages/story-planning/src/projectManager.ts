@@ -21,6 +21,10 @@ import type {
 } from '#planning/useCases/updateProjectContractUseCase';
 import { ProjectRepository } from '#planning/stores/projectRepository';
 import {
+  WorkspaceFormatGuard,
+  type WorkspaceFormatCheck,
+} from '#planning/stores/workspaceFormatGuard';
+import {
   getStoryboardProjectPaths,
   type StoryboardProject,
   type StoryUri,
@@ -59,6 +63,10 @@ export class ProjectManager {
     return new ProjectRepository(this.deps.fileSystem).read(
       getStoryboardProjectPaths(workspaceRoot).projectJson,
     );
+  }
+
+  public checkFormat(workspaceRoot: StoryUri): Promise<WorkspaceFormatCheck> {
+    return new WorkspaceFormatGuard(this.deps.fileSystem).check(workspaceRoot);
   }
 
   public updateContract(

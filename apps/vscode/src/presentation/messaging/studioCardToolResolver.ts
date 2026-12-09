@@ -15,12 +15,12 @@ import {
   isSafeStudioEntityKey,
 } from '@storyboard/story-model';
 
-import type { AiGateway } from '@storyboard/story-ai';
 import type { CardManager } from '@storyboard/story-cards';
 import type { IStoryboardLogger } from '@storyboard/story-host';
+import type { StudioManager } from '@storyboard/story-studio';
 
 export interface StudioCardToolResolverDependencies {
-  readonly aiGateway: AiGateway;
+  readonly studio: Pick<StudioManager, 'auditCard'>;
   readonly cards: Pick<CardManager, 'collectProposals' | 'read'>;
   readonly logger: IStoryboardLogger;
 }
@@ -207,16 +207,12 @@ export class StudioCardInvokeResolver {
   }
 
   private async runAudit(): Promise<string> {
-    const verdict: StudioValidationVerdict = await this.deps.aiGateway
-      .createService(this.input.workspaceRoot)
-      .auditStudioEntity(
-        {
-          entityLabel: this.input.entityLabel,
-          cardText: this.input.baseline,
-          context: this.input.context,
-        },
-        { providerId: this.deps.aiGateway.getTaskProvider('studioValidation') },
-      );
+    const verdict: StudioValidationVerdict = await this.deps.studio.auditCard({
+      workspaceRoot: this.input.workspaceRoot,
+      entityLabel: this.input.entityLabel,
+      cardText: this.input.baseline,
+      context: this.input.context,
+    });
 
     if (verdict.state === 'skipped') {
       return '[도구 결과: cardAudit] 판정을 읽지 못해 검사를 건너뛰었다.';

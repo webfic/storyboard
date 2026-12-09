@@ -16,9 +16,15 @@ import type {
   StudioProposalApplier,
   StudioProposalPreparation,
 } from '#studio/useCases/studioProposalApplier';
+import type { StudioCardAuditor, StudioCardAuditRequest } from '#studio/useCases/studioCardAuditor';
 import type { StudioProposalApplyResult } from '@storyboard/story-cards';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { StoryUri, StudioChatTurn, StudioEntity } from '@storyboard/story-model';
+import type {
+  StoryUri,
+  StudioChatTurn,
+  StudioEntity,
+  StudioValidationVerdict,
+} from '@storyboard/story-model';
 import type { ProjectManager, WorkspaceFormatCheck } from '@storyboard/story-planning';
 
 export interface StudioManagerDependencies {
@@ -29,6 +35,7 @@ export interface StudioManagerDependencies {
   readonly studioProposalApplier: StudioProposalApplier;
   readonly studioEditUseCase: StudioEditUseCase;
   readonly studioCreateUseCase: StudioCreateUseCase;
+  readonly studioCardAuditor: StudioCardAuditor;
   readonly configBridge: ConfigBridge;
   readonly project: Pick<ProjectManager, 'checkFormat'>;
 }
@@ -90,5 +97,9 @@ export class StudioManager {
     turn: StudioChatTurn,
   ): Promise<StudioProposalApplyResult> {
     return this.deps.studioProposalApplier.apply(workspaceRoot, entity, turn);
+  }
+
+  public auditCard(request: StudioCardAuditRequest): Promise<StudioValidationVerdict> {
+    return this.deps.studioCardAuditor.audit(request);
   }
 }

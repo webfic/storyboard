@@ -11,6 +11,7 @@ import { StudioManager } from '#studio/studioManager';
 import { StudioContextRepository } from '#studio/stores/studioContextRepository';
 import { StudioFollowUpRepository } from '#studio/stores/studioFollowUpRepository';
 import { StudioSessionRepository } from '#studio/stores/studioSessionRepository';
+import { StudioCardAuditor } from '#studio/useCases/studioCardAuditor';
 import { StudioChatUseCase } from '#studio/useCases/studioChatUseCase';
 import { StudioCreateUseCase } from '#studio/useCases/studioCreateUseCase';
 import { StudioEditUseCase } from '#studio/useCases/studioEditUseCase';
@@ -99,6 +100,7 @@ export function buildStudioModule(dependencies: StudioModuleDependencies): Studi
       aiGateway,
       logger,
     }),
+    studioCardAuditor: new StudioCardAuditor({ aiGateway }),
     configBridge,
     project: dependencies.project,
   });

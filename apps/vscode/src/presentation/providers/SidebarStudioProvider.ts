@@ -51,7 +51,7 @@ export class SidebarStudioProvider implements vscode.WebviewViewProvider, vscode
     private readonly sessionRepository: IStudioSessionRepository,
     private readonly studio: Pick<
       StudioManager,
-      'chat' | 'context' | 'prepareProposal' | 'applyProposal' | 'create'
+      'chat' | 'context' | 'prepareProposal' | 'applyProposal' | 'create' | 'auditCard'
     >,
     private readonly aiGateway: AiGateway,
     private readonly cards: Pick<
@@ -171,7 +171,6 @@ export class SidebarStudioProvider implements vscode.WebviewViewProvider, vscode
       },
       ...new StudioChatRpc({
         studio: this.studio,
-        aiGateway: this.aiGateway,
         cards: this.cards,
         logger: this.logger,
         toolDiagnostics: this.toolDiagnostics,

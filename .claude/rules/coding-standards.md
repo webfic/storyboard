@@ -110,7 +110,7 @@ for schema-first types and the error-class template. Generic readability and ver
   the exit code). A deliberately swallowed side-effect failure says why in a name
   (usageSink: accounting must never fail a paid generation). No silent mid-layer
   catches — a corrupt config file must fail loudly as a typed `ConfigError`, never fall back to
-  `{}`. `config.json` is validated against `story-settings/src/configSchema.ts` on every read: a value
+  `{}`. `config.json` is validated against `story-settings/src/rules/configSchema.ts` on every read: a value
   its schema rejects is `ConfigFileError('invalid-value')`, a key nothing reads is reported through
   `onUnknownKey` and kept.
 - Prefer explicit refusal over silent fallback: an unknown provider is rejected pre-flight, not

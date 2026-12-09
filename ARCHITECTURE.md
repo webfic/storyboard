@@ -707,7 +707,7 @@ Storyboard 워크스페이스는 git 저장소 그 자체이며, 교환용 아�
 설정은 VSCode `contributes.configuration`이 아니라 두 앱이 함께 쓰는 파일에 있다. 공통값은
 `~/.storyboard/config.json`, 작품별 재정의는 `<워크스페이스>/.storyboard/config.json`이며, 키 이름은 아래에서
 `영역.대상.속성` 세 단이다(예: `ai.provider.default`, `providers.claude.model`, `revise.loop.maxIterations`).
-두 파일은 읽을 때마다 `packages/story-settings/src/configSchema.ts`의 스키마로 검증한다 — 스키마가 거부하는 값은
+두 파일은 읽을 때마다 `packages/story-settings/src/rules/configSchema.ts`의 스키마로 검증한다 — 스키마가 거부하는 값은
 `ConfigFileError('invalid-value')`로 실행이 멈추고, 아무도 읽지 않는 키(옛 이름 포함)는 경고만 남기고 무시된다.
 옛 이름을 대신 읽어 주는 표는 두지 않는다.
 
@@ -750,8 +750,8 @@ OpenAI 프로바이더는 노력을 보내는 호출에는 온도를 싣지 않�
 | `craftContract.json` | 모든 생성 프롬프트에 붙는 작법 계약 기본값(적은 항목만 덮임; `project.json`의 `setting.craftContract`가 그 위에 마지막으로 적용) | `packages/story-model/src/format/craftContract.params.json` |
 | `promptVariants.json` | xs·rich 변형 선택 규칙(압축 프로바이더·모델 패턴·작업, 출력 하한·장문 작업·상위 모델 키워드) | `packages/story-ai/src/ai/prompts/promptVariants.params.json` |
 | `compositionPresets.json` | 구성 프리셋이 만드는 줄기 이름·편 수 | `packages/story-model/src/format/compositionPresets.params.json` |
-| `pipelines/scene.yaml` | 씬 초안 파이프라인의 단계 순서(`version: 1` + `stages` 목록, `{id, enabled: false}` 로 끄기) — 필수 단계는 뺄 수 없고 앞선 단계가 있어야 하는 단계는 순서를 검사. 카탈로그 행이 `replaces`로 가리키는 필수 단계는 그 행이 켜져 있으면 빠져도 되며(둘을 함께 켜면 거부), `isOptIn` 행은 명세가 이름할 때만 돈다 | `sceneStageCatalog`(`packages/story-engine/src/pipeline/sceneStageCatalog.ts`)의 순서(opt-in 행 제외) |
-| `pipelines/novel.yaml` | 장편 파이프라인의 단계 순서 | `novelStageCatalog`(`packages/story-engine/src/application/novel/novelStageCatalog.ts`)의 순서 |
+| `pipelines/scene.yaml` | 씬 초안 파이프라인의 단계 순서(`version: 1` + `stages` 목록, `{id, enabled: false}` 로 끄기) — 필수 단계는 뺄 수 없고 앞선 단계가 있어야 하는 단계는 순서를 검사. 카탈로그 행이 `replaces`로 가리키는 필수 단계는 그 행이 켜져 있으면 빠져도 되며(둘을 함께 켜면 거부), `isOptIn` 행은 명세가 이름할 때만 돈다 | `sceneStageCatalog`(`packages/story-drafts/src/pipeline/sceneStageCatalog.ts`)의 순서(opt-in 행 제외) |
+| `pipelines/novel.yaml` | 장편 파이프라인의 단계 순서 | `novelStageCatalog`(`packages/story-novel/src/rules/novelStageCatalog.ts`)의 순서 |
 
 프롬프트 문구는 Mustache 부분집합(`{{name}}`·`{{#name}}…{{/name}}`·`{{^name}}`·`{{> partial}}`·`{{! }}`)으로 쓰고,
 복합 블록(작법 계약·목소리·시점 지시)은 TS partial로 넘긴다. 번들 문구는 `scripts/build-prompt-resources.mjs`가
@@ -956,7 +956,7 @@ ReviewIssue {
 
 - `category → target.agent` 매핑은 **결정적 규칙**이다(감독이 LLM으로 추론하지 않음): voice→persona(cardId), continuity→canon, repetition·purpose→narrator, grammar→copy-editor(검수자 직접 수정).
 - 감독은 타깃별로 그룹핑해 해당 에이전트만 재호출하고, 다른 단계는 씬 캐시(4.6)·카드 메모리(4.9)에서 재사용한다. 타깃이 없는 전역 이슈일 때만 전체 재작성으로 폴백한다.
-- 구현됨(Phase G-3). `packages/story-engine/src/pipeline/reviewRouting.ts`가 `category→agent` 결정 매핑과 `routeReviewIssues`(canon→persona→narrator 고정 순서)를 제공하고, `reviseDraftWorkflow`가 그룹별로 스코프된 지시를 만들어 `reviseDraft`를 순차 호출한다. `voice.cardId`는 `excerpt`를 등장인물 name·alias와 대조해 best-effort로 채우며(단일 매칭일 때만), 매칭 실패 시 persona 그룹을 등장 캐릭터 전체 대상으로 처리한다. grammar는 현 revise 루프에 검사 경로가 없어 라우팅 대상에서 제외하고 타입에만 둔다. setting 라우팅은 G-4 전까지 비활성이다.
+- 구현됨(Phase G-3). `packages/story-drafts/src/pipeline/reviewRouting.ts`가 `category→agent` 결정 매핑과 `routeReviewIssues`(canon→persona→narrator 고정 순서)를 제공하고, `reviseDraftWorkflow`가 그룹별로 스코프된 지시를 만들어 `reviseDraft`를 순차 호출한다. `voice.cardId`는 `excerpt`를 등장인물 name·alias와 대조해 best-effort로 채우며(단일 매칭일 때만), 매칭 실패 시 persona 그룹을 등장 캐릭터 전체 대상으로 처리한다. grammar는 현 revise 루프에 검사 경로가 없어 라우팅 대상에서 제외하고 타입에만 둔다. setting 라우팅은 G-4 전까지 비활성이다.
 
 ### 8.4 비목표
 
@@ -1054,7 +1054,7 @@ ReviewIssue {
 
 저장소 루트는 `apps/*`·`packages/*`를 워크스페이스로 두는 private npm workspaces 매니페스트(`storyboard-monorepo`)이고, 패키지 잠금 파일(`package-lock.json`)은 루트 하나만 둔다. **버전도 루트 하나**이며 `npm run version:sync`가 두 앱에 복제한다.
 
-앱은 둘이고 서로를 모른다. 모두 `packages/story-engine`(유즈케이스·저장 계층·파이프라인)과 그 아래 `packages/story-model`(파일 포맷·계약·도메인 정책·경로 규칙)을 소비하며, 다른 것은 호스트 어댑터뿐이다 — 파일시스템, 워크스페이스 탐색, 로거, 비밀 저장소, 설정, 사용량 기록. Node 위에서 도는 앱이 똑같이 쓰는 파일시스템(`NodeFileSystem`)과 워크스페이스 탐색(`NodeWorkspaceLocator`)은 `packages/story-host-node`에 한 벌만 둔다. 어댑터를 받아 엔진의 객체 그래프(리포지토리·유즈케이스·NovelPipeline)를 한 번 조립하는 컴포지션 루트는 `packages/story-app`의 `StoryboardApplication`이고, 각 앱의 컨테이너는 자기 어댑터만 만들어 넘긴다. 앱은 그 위의 매니저(`drafts`·`manuscript`·`cards`·`novel`·`studio`)의 동사만 부르고, 유즈케이스는 `IUseCase<Request, Result>` 한 형태(`execute(request)`)를 구현한다.
+앱은 둘이고 서로를 모른다. 모두 모듈 패키지(`packages/story-*`: 도메인마다 하나, 각자 창구를 둔다)와 그 아래 `packages/story-model`(파일 포맷·계약·도메인 정책·경로 규칙)을 소비하며, 다른 것은 호스트 어댑터뿐이다 — 파일시스템, 워크스페이스 탐색, 로거, 비밀 저장소, 설정, 사용량 기록. Node 위에서 도는 앱이 똑같이 쓰는 파일시스템(`NodeFileSystem`)과 워크스페이스 탐색(`NodeWorkspaceLocator`)은 `packages/story-host-node`에 한 벌만 둔다. 어댑터를 받아 모듈마다 조립 함수(`buildXStores` → `buildXModule`)를 한 번씩 불러 창구를 만드는 컴포지션 루트는 `packages/story-app`의 `StoryboardApplication`이고, 각 앱의 컨테이너는 자기 어댑터만 만들어 넘긴다. 앱은 그 창구(매니저: `drafts`·`manuscript`·`cards`·`scenes`·`memory`·`novel`·`project`·`workspace`·`studio`·`notes`·`interviews`·`settings`·`aiGateway`)의 동사만 부르고, 유즈케이스는 `IUseCase<Request, Result>` 한 형태(`execute(request)`)를 구현한다.
 
 | 앱 | 워크스페이스 | 실행 이름 |
 |---|---|---|
@@ -1067,9 +1067,12 @@ CLI에 없는 기능이 확장에 생기지 않도록 `apps/cli/test/parity.test
 
 ### 12.1 계층 구조
 
-내부 계층은 `packages/story-model`과 `packages/story-engine`에 있고 모든 앱이 공유한다. 패키지 방향은
-`story-model ← story-ai ← story-engine ← story-app` 한 줄이다. 앱에 남은 것은 호스트 어댑터와 그
-호스트의 입출력뿐이다.
+내부 계층은 `packages/story-model`과 모듈 패키지에 있고 모든 앱이 공유한다. 패키지는 위에서 아래로만
+의존한다 — `story-app` ← `story-novel` ← `story-workspace` ← `story-studio` ← `story-manuscript` ←
+`story-interviews` ← `story-notes` ← `story-drafts` ← `story-memory` ← `story-planning` ← `story-scenes` ←
+`story-cards` ← `story-ai` ← `story-settings` ← `story-cache` ← `story-host-node` ← `story-host` ←
+`story-model`. 아래 모듈이 위 모듈의 일을 불러야 하면 아래 모듈이 포트를 선언하고 `story-app`이 위 모듈의
+구현을 넣어 준다. 다른 모듈은 창구(매니저)로만 부른다. 앱에 남은 것은 호스트 어댑터와 그 호스트의 입출력뿐이다.
 
 ```text
 packages/story-model/src/
@@ -1080,18 +1083,23 @@ packages/story-model/src/
   domain/         # runtime-agnostic policies·file records
   paths/          # 프로젝트 경로 규칙
 
-packages/story-engine/src/
-  application/    # use cases, NovelPipeline, ports 소비
-  pipeline/       # 씬 생성 단계
-  persistence/    # repository 구현 (IFileSystem 위)
-  ports/          # IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger
+packages/story-<모듈>/src/    # cards·scenes·planning·memory·drafts·notes·interviews·manuscript·studio·workspace·novel
+  <모듈>Manager.ts  # 창구: 앱과 다른 모듈이 부르는 동사, 다른 모듈에 건네는 객체
+  <모듈>Module.ts   # 조립: buildXStores(다른 모듈이 먼저 받는 저장소) → buildXModule(창구)
+  useCases/       # 일 하나씩
+  ports/          # 이 모듈이 선언하는 포트와 그 기록
+  stores/         # 포트 구현: 번들, 리포지터리, 캐시 표
+  stages/         # 파이프라인 단계(drafts 의 씬 파이프라인은 pipeline/, novel 의 장편 단계)
+  rules/          # 순수 계산
+
+packages/story-host/src/        # IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger, ISqlDatabaseHost, IUseCase
+packages/story-cache/src/       # 캐시 DB(.storyboard/cache/storyboard.db)와 그 표, WorkspaceCaches 창구
 
 packages/story-app/src/
-  storyboardApplication.ts   # 호스트 어댑터 6개 → 엔진 객체 그래프를 한 번 조립하는 컴포지션 루트
-  managers/                  # drafts·manuscript·cards·novel·project·workspace·studio·notes 파사드 — 앱이 부르는 동사
-  runGate.ts                 # 작품 실행 잠금
-  resourceOverrides.ts       # 작가 리소스 계층(prompts/·craftContract·promptVariants·compositionPresets) 로더
+  storyboardApplication.ts   # 호스트 어댑터 6개 → 모듈마다 조립 함수를 한 번 불러 창구를 만드는 컴포지션 루트
+  resourceOverrides.ts       # 작가 리소스 계층(prompts/·craftContract·promptVariants·compositionPresets·pipelines) 로더 — 작품 폴더 창구의 포트 구현
   parameterRegistry.ts       # 설정·생성 손잡이·프롬프트 온도를 출처와 함께 한 목록으로
+  workspaceStatus.ts         # 여러 창구를 읽어 작품 상태와 다음 단계를 알려 준다
 
 apps/vscode/src/extension.ts
   -> bootstrap/                 # StoryboardApplication, lifecycle, DI 그래프
@@ -1099,7 +1107,7 @@ apps/vscode/src/extension.ts
        -> infrastructure/       # VSCode 어댑터: fs·settings·secrets·usage
 ```
 
-- 앱 의존 방향: `bootstrap → {presentation, infrastructure} → @storyboard/story-engine`.
+- 앱 의존 방향: `bootstrap → {presentation, infrastructure} → @storyboard/story-app`(과 모듈 패키지의 타입).
 - `extension.ts`는 `vscode`와 `bootstrap` 외에는 import하지 않는다(fan-out 1).
 - `StoryboardApplication`은 Platform·Project·Card·Draft·Novel·Workbench module의 초기화와 역순 종료를 소유한다.
 - 상태·I/O·수명주기를 가진 협력자는 생성자 주입으로 연결하고, `DisposableStore`가 feature module의 reverse dispose를 담당한다.
@@ -1113,8 +1121,10 @@ apps/vscode/src/extension.ts
   (`scripts/architecture/runner.mjs`의 `refusePipelineAssembly`) import도 거부한다(생성 루프의 두 번째 사본 방지).
 - `packages/story-model`: 자체 레이어 방향 — `element` 는 자기만, `format` 은 `format`/`element` 만,
   `contracts` 는 `contracts`/`format`/`element` 만, 이어서 `shared`·`domain`·`paths` 는 각각 자기보다 앞선 것만 import 한다. 순환도 막는다.
-- `packages/story-engine`: `pipeline`·`ports`·`ai` 는 자기 폴더(와 다른 패키지)만 import 한다. 순환도 막는다.
-  `persistence` 와 `application` 은 설계상 상호 의존이라(application 이 리포지터리 포트를 선언하고
-  persistence 가 구현한다) 둘 사이에는 순서를 두지 않는다.
+- `packages/story-drafts`: `pipeline` 은 자기 폴더(와 다른 패키지)만 import 한다. 순환도 막는다.
+- 저장소 루트의 `scripts/architecture/check-workspace.mjs`: 패키지는 순서표(`PACKAGE_ORDER`)의 아래쪽만
+  import 하고, 모듈 패키지의 entry 는 창구와 조립 파일만 내놓는다. 지금 그 밖으로 내놓는 이름은
+  `scripts/architecture/nonDeskExportsToRemove.json`에 적혀 있고, 이 목록은 줄어들기만 한다.
+- 앱은 모듈 패키지의 클래스를 직접 만들지 않는다(`refuseEngineConstruction`).
 
-- 350 LOC 초과 예외(근거 있는 유지): `packages/story-ai/src/ports/ConfigBridge.ts`(cohesive 어댑터, 함수 복잡도 낮음 — 길이만으로 분해하지 않음).
+- 350 LOC 초과 예외(근거 있는 유지): `packages/story-settings/src/stores/ConfigBridge.ts`(cohesive 어댑터, 함수 복잡도 낮음 — 길이만으로 분해하지 않음).

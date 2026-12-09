@@ -213,7 +213,7 @@ dropped, every answer marked confirmed), so a closed session is never found open
 are the writer's: the workspace `AGENTS.md` tells an agent to pass only what the writer chose or
 wrote.
 
-## Note import (`apps/cli/src/commands/notes.ts`)
+## Note import (`apps/cli/src/commands/notes/notesAbsorbCommand.ts`)
 
 `notes absorb <path|url>` reads an Obsidian folder or note (every note under it, in name order) or a
 Notion page or full-page database (sub-pages in page order, database rows in title order, since

@@ -80,6 +80,7 @@ const ENGINE_PACKAGES = [
   '@storyboard/story-cards',
   '@storyboard/story-scenes',
   '@storyboard/story-planning',
+  '@storyboard/story-memory',
 ];
 
 export function refuseEngineConstruction(appName) {

@@ -61,7 +61,7 @@ of a class builds an instance).
 
 ## Pipelines Are Data
 
-- Both generation loops are stage lists: the scene pipeline (`packages/story-engine/src/pipeline/scene`,
+- Both generation loops are stage lists: the scene pipeline (`packages/story-drafts/src/pipeline/scene`,
   one `ISceneStage` class per file under `stages/` over a `SceneGenerationRun`) and the novel pipeline (`packages/story-engine`,
   `INovelStage` over the run context). A runner walks the plan in force and calls each stage.
 - The plan is the stage catalog's order until an author's `pipelines/{scene,novel}.yaml` is laid

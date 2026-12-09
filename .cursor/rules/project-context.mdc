@@ -84,8 +84,7 @@ packages/story-model/src/     # model ← ai ← engine ← app
   paths/          # Project path rules
 
 packages/story-engine/src/
-  application/    # Use cases and the novel pipeline
-  pipeline/       # The scene generation stages
+  application/    # Use cases of the modules not split yet and the novel pipeline
   persistence/    # Repositories over the IFileSystem port
 packages/story-host/src/           # ports/: IFileSystem, WorkspaceLocator, UsageSink, StoryboardLogger, SqlDatabaseHost; useCase.ts; workspaceFiles.ts
 packages/story-cache/src/          # The cache database (.storyboard/cache/storyboard.db), the session store ports and tables, and its WorkspaceCaches desk
@@ -102,6 +101,7 @@ packages/story-cards/src/          # CardManager (the card desk), card bundles a
 packages/story-scenes/src/         # SceneManager (the scene desk), scene bundles, structure, chapter plan, scene editing
 packages/story-planning/src/       # ProjectManager (the planning desk), project contract, outline, scene seeds, composition presets, cards from scenes
 packages/story-memory/src/         # MemoryManager (the memory desk), story-state ledger, scene context, chapter summaries, card and scene memory
+packages/story-drafts/src/         # DraftManager (the draft desk), draft use cases, the scene generation pipeline (pipeline/), revision plans, draft history
 packages/story-host-node/src/      # Node fs, workspace locator, SQLite host for the cache database
 ```
 

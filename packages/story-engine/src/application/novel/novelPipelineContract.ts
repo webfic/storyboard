@@ -6,7 +6,8 @@ import type {
   NovelRunState,
   NovelStageName,
 } from '@storyboard/story-model';
-import type { AiProviderRegistry, ConfigBridge } from '@storyboard/story-ai';
+import type { AiProviderRegistry } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 import type { ICardWriterRepository } from '#engine/application/cards/cardRepositories';
 import type { AssembleManuscriptUseCase } from '#engine/application/manuscript/assembleManuscriptUseCase';
 import type { GenerateDraftUseCase } from '#engine/application/drafts/generateDraftUseCase';

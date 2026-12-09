@@ -20,7 +20,7 @@ import {
   ConfigBridge,
   type ConfigBridgeDependencies,
   SecretStore,
-} from '@storyboard/story-ai';
+} from '@storyboard/story-settings';
 
 import type { IStoryboardLogger } from '@storyboard/story-host';
 

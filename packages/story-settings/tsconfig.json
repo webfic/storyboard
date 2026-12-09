@@ -10,6 +10,9 @@
       ],
       "@storyboard/story-model": [
         "../story-model/src/index.ts"
+      ],
+      "@storyboard/story-settings": [
+        "../story-settings/src/index.ts"
       ]
     }
   },

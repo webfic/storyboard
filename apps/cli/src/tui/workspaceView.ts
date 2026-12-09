@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
-import { ConfigBridge } from '@storyboard/story-ai';
+import { ConfigBridge } from '@storyboard/story-settings';
 import {
   createFileConfiguration,
   resolveStoryboardHomePaths,

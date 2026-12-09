@@ -10,11 +10,10 @@ import {
   promptResourceKeys,
   promptResources,
   promptTuning,
-  type ConfigBridge,
   type PromptConfig,
-  type PromptVariantId,
-  type TaskAiConfigResolved,
 } from '@storyboard/story-ai';
+import { type ConfigBridge, type TaskAiConfigResolved } from '@storyboard/story-settings';
+import { type PromptVariantId } from '@storyboard/story-model';
 import { generationParameterDefault } from '@storyboard/story-engine';
 import type {
   AiProviderId,

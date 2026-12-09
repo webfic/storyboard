@@ -2,7 +2,8 @@ import type { BibleSubjectKind, InterviewAxis } from '@storyboard/story-model';
 
 import { renderPrompt } from '#ai/ai/prompts/promptResource';
 import { promptTuning } from '#ai/ai/prompts/promptTuning';
-import { type PromptArtifact, type PromptModule, type PromptVariantId } from '#ai/ai/prompts/types';
+import { type PromptArtifact, type PromptModule } from '#ai/ai/prompts/types';
+import { type PromptVariantId } from '@storyboard/story-model';
 
 export interface InterviewQuestionPartner {
   readonly name: string;

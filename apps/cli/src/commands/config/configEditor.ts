@@ -8,7 +8,7 @@ import type { ProviderKey } from '@/commands/catalog';
 import type { CommandOutcome } from '@/commands/outcome';
 import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
-import type { TaskAiConfigOverride } from '@storyboard/story-ai';
+import type { TaskAiConfigOverride } from '@storyboard/story-settings';
 import {
   aiTaskNames,
   type AiTaskName,

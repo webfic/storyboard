@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import { type CommandSpec, providerKeys } from '@/commands/catalog';
 import { ConfigEditor } from '@/commands/config/configEditor';
 import { availableProviderIds } from '@/adapters/availableProviders';
-import type { ProviderModelConfig, TaskAiConfigOverride } from '@storyboard/story-ai';
+import type { ProviderModelConfig, TaskAiConfigOverride } from '@storyboard/story-settings';
 import { aiTaskNames, storyboardSettingCatalog } from '@storyboard/story-model';
 import { success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';

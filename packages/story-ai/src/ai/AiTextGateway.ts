@@ -15,14 +15,14 @@ import {
 } from '@storyboard/story-model';
 import { isAttributed } from '#ai/ai/aiResponseCoercion';
 import { selectPromptVariant } from '#ai/ai/prompts/promptVariants';
-import type { PromptVariantId } from '#ai/ai/prompts/types';
+import type { PromptVariantId } from '@storyboard/story-model';
 import type {
   AiCallObservation,
   GenerateTextOptions,
   OnUsageRecordCallback,
   StoryboardAiServiceOptions,
 } from '#ai/ai/aiServiceTypes';
-import type { TaskAiConfigResolved } from '#ai/ports/ConfigBridge';
+import type { TaskAiConfigResolved } from '@storyboard/story-settings';
 
 const retryableCallAttemptLimit: number = 2;
 

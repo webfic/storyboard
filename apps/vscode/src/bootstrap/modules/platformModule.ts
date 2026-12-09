@@ -5,13 +5,9 @@ import { type IStoryboardLogger } from '@storyboard/story-host';
 import { type UsageLedgerRecorder } from '@storyboard/story-engine';
 import { StoryboardApplication, type WorkspaceFormatCheck } from '@storyboard/story-app';
 import { NodeSqlDatabaseHost } from '@storyboard/story-host-node';
-import {
-  ConfigBridge,
-  killRunningCliChildren,
-  requestHiddenProviderConsent,
-  SecretStore,
-} from '@storyboard/story-ai';
-import type { StoryboardConfigurationLike } from '@storyboard/story-ai';
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import { killRunningCliChildren, requestHiddenProviderConsent } from '@storyboard/story-ai';
+import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
 import {
   migrateVscodeSettingsToHome,
   type MigrateVscodeSettingsResult,

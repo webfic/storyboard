@@ -9,15 +9,18 @@ import {
 } from 'node:fs';
 import { dirname } from 'node:path';
 
-import type { ConfigurationInspection, StoryboardConfigurationLike } from '@storyboard/story-ai';
+import type {
+  ConfigurationInspection,
+  StoryboardConfigurationLike,
+} from '#settings/stores/ConfigBridge';
 import {
   hiddenProviderEnabledKey,
   hiddenProviderIds,
   type AiProviderId,
 } from '@storyboard/story-model';
 
-import { ConfigFileError } from '#settings/configFileError';
-import { validateConfigSettings, type ConfigKeyWarning } from '#settings/configSchema';
+import { ConfigFileError } from '#settings/stores/configFileError';
+import { validateConfigSettings, type ConfigKeyWarning } from '#settings/rules/configSchema';
 
 interface ConfigurationTargets {
   readonly user: 1;

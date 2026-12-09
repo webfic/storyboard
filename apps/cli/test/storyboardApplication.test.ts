@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { StoryboardApplication } from '@storyboard/story-app';
-import { ConfigBridge, SecretStore } from '@storyboard/story-ai';
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { NodeUri } from '@storyboard/story-model';
 import { MemorySqlDatabaseHost, NodeFileSystem, NodeWorkspaceLocator } from '@storyboard/story-host-node';
 

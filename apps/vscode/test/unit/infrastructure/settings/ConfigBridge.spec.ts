@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { ConfigBridge } from '@storyboard/story-ai';
-import type { StoryboardConfigurationChangeEventLike, StoryboardConfigurationLike } from '@storyboard/story-ai';
+import { ConfigBridge } from '@storyboard/story-settings';
+import type {
+  StoryboardConfigurationChangeEventLike,
+  StoryboardConfigurationLike,
+} from '@storyboard/story-settings';
 
 class FakeConfiguration implements StoryboardConfigurationLike {
   public constructor(private readonly values: ReadonlyMap<string, unknown>) {}

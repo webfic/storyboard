@@ -14,7 +14,8 @@ import {
   type SceneFile,
   type StoryUri,
 } from '@storyboard/story-model';
-import { formatAugmentCards, type ConfigBridge } from '@storyboard/story-ai';
+import { formatAugmentCards } from '@storyboard/story-ai';
+import { type ConfigBridge } from '@storyboard/story-settings';
 import { runUseCase, type IUseCase } from '@storyboard/story-host';
 import {
   resolveMinimumDraftLength,

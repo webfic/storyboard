@@ -3,7 +3,7 @@ import { HiddenProviderSwitch } from '@/commands/hiddenProviderSwitch';
 import { WorkspaceInput } from '@/commands/workspaceInput';
 import { isGitRepository } from '@/adapters/gitRepository';
 import type { CliContainer } from '@/container';
-import type { ProviderModelConfig } from '@storyboard/story-ai';
+import type { ProviderModelConfig } from '@storyboard/story-settings';
 import type {
   BackgroundFactConflictReport,
   CardReading,

@@ -11,7 +11,8 @@ import {
   readInterviewWorkingModel,
 } from './fixtures/interviewSessions';
 import type { InterviewStartResult } from '@storyboard/story-engine';
-import { ConfigBridge, MockAiProvider } from '@storyboard/story-ai';
+import { ConfigBridge } from '@storyboard/story-settings';
+import { MockAiProvider } from '@storyboard/story-ai';
 
 import type { ParsedArguments } from '@/cliArguments';
 import { findCommand } from '@/commands/index';

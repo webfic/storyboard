@@ -23,7 +23,8 @@ import { InlineCompletionPrompt } from '#ai/ai/prompts/inlineCompletion';
 import { SceneCoveragePrompt } from '#ai/ai/prompts/sceneCoverage';
 import { BeatLocationPrompt } from '#ai/ai/prompts/beatLocation';
 import { StoryStateUpdatePrompt, type StoryStateUpdateInput } from '#ai/ai/prompts/storyStateUpdate';
-import type { PromptArtifact, PromptConfig, PromptVariantId } from '#ai/ai/prompts/types';
+import type { PromptArtifact, PromptConfig } from '#ai/ai/prompts/types';
+import type { PromptVariantId } from '@storyboard/story-model';
 import type { AiGenerateResponse, AiTaskName } from '@storyboard/story-model';
 import {
   AiProviderError,

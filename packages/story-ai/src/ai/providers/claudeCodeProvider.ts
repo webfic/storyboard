@@ -19,7 +19,7 @@ import {
   isJsonRecord,
 } from '@storyboard/story-model';
 import { NodeCliRunner } from '#ai/ai/providers/nodeCliRunner';
-import type { CliProviderConfig, ProviderModelConfig } from '#ai/ports/ConfigBridge';
+import type { CliProviderConfig, ProviderModelConfig } from '@storyboard/story-settings';
 
 const providerId: AiProviderId = 'claude-code';
 const defaultCommand: string = 'claude';

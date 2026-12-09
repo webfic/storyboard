@@ -1,4 +1,4 @@
-import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 import type {
   ApplyAugmentedDraftRequest,
   ApplyDraftFormatRequest,

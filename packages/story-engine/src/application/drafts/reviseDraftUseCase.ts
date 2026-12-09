@@ -61,11 +61,8 @@ import type {
   SceneThreadContext,
 } from '#engine/application/drafts/sceneNarrationResolver';
 import { formatAugmentCards, type StoryboardAiService } from '@storyboard/story-ai';
-import type {
-  AiProviderRegistry,
-  ConfigBridge,
-  TaskAiConfigResolved,
-} from '@storyboard/story-ai';
+import type { AiProviderRegistry } from '@storyboard/story-ai';
+import type { ConfigBridge, TaskAiConfigResolved } from '@storyboard/story-settings';
 import { findBeatCoinedAddressTerms } from '#engine/pipeline/addressTerms';
 import { type DraftCandidateRejectionReason } from '#engine/pipeline/draftCandidateValidation';
 import { listSceneCoordinates, sceneCoordinatesFromBeats } from '#engine/pipeline/sceneCoordinates';

@@ -6,7 +6,8 @@ import {
   type StyleDirective,
 } from '@storyboard/story-model';
 import { renderPrompt } from '#ai/ai/prompts/promptResource';
-import { type PromptArtifact, type PromptModule, type PromptVariantId } from '#ai/ai/prompts/types';
+import { type PromptArtifact, type PromptModule } from '#ai/ai/prompts/types';
+import { type PromptVariantId } from '@storyboard/story-model';
 import { promptTuning } from '#ai/ai/prompts/promptTuning';
 
 export const PersonaGenerationPrompt: PromptModule<

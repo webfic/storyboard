@@ -4,7 +4,8 @@ import { cacheTtls, reasoningEfforts, type CacheTtl } from '@storyboard/story-mo
 
 import { promptResourceSources } from '#ai/ai/prompts/resources.generated';
 import { renderTemplate, type TemplatePartials, type TemplateView } from '#ai/ai/prompts/template';
-import type { PromptArtifact, PromptConfig, PromptVariantId } from '#ai/ai/prompts/types';
+import type { PromptArtifact, PromptConfig } from '#ai/ai/prompts/types';
+import type { PromptVariantId } from '@storyboard/story-model';
 
 export type PromptSectionName = 'system' | 'prefix' | 'user';
 

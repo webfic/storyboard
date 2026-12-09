@@ -17,9 +17,9 @@ import {
   storyboardSettingCatalog,
   type StoryboardSettingDefinition,
 } from '@storyboard/story-model';
-import { promptVariantIds } from '@storyboard/story-ai';
+import { promptVariantIds } from '@storyboard/story-model';
 
-import { ConfigFileError } from '#settings/configFileError';
+import { ConfigFileError } from '#settings/stores/configFileError';
 
 export interface ConfigKeyWarning {
   readonly file: string;

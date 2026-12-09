@@ -1,4 +1,4 @@
-import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 import { parseDraft, type BeatLocation, type UsageRecord } from '@storyboard/story-model';
 import type { BeatLocator } from '#engine/application/drafts/beatLocator';
 import type { GenerateDraftResult } from '#engine/application/drafts/generateDraftUseCase';

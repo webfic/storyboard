@@ -17,7 +17,7 @@ import {
   readDraftFile,
   writeDraftFile,
 } from '@storyboard/story-model';
-import type { TaskAiConfigResolved } from '@storyboard/story-ai';
+import type { TaskAiConfigResolved } from '@storyboard/story-settings';
 
 export type ApplyDraftFormatRequest = {
   readonly workspaceRoot: StoryUri;

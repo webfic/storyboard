@@ -4,7 +4,8 @@ import * as vscode from 'vscode';
 import { createWebviewBridge, type StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { AiRpc } from '@/presentation/messaging/aiRpcHandlers';
 import { aiProviderIds } from '@storyboard/story-model';
-import type { AiProviderRegistry, ConfigBridge, SecretStore } from '@storyboard/story-ai';
+import type { AiProviderRegistry } from '@storyboard/story-ai';
+import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import {
   ContractRpc,
   type ContractRpcDependencies,

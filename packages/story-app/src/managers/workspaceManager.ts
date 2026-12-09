@@ -23,7 +23,7 @@ import {
 } from '@storyboard/story-engine';
 import { type IFileSystem, type IStoryboardLogger } from '@storyboard/story-host';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 import {
   getStoryboardProjectPaths,
   type StoryboardProject,

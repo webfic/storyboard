@@ -58,7 +58,8 @@ import {
   type NarratorInterviewQuestionDraft,
   type NarratorInterviewQuestionInput,
 } from '#ai/ai/prompts/narratorInterviewQuestion';
-import type { PromptArtifact, PromptConfig, PromptVariantId } from '#ai/ai/prompts/types';
+import type { PromptArtifact, PromptConfig } from '#ai/ai/prompts/types';
+import type { PromptVariantId } from '@storyboard/story-model';
 
 export class InterviewAiService {
   public constructor(private readonly gateway: AiTextGateway) {}

@@ -1,4 +1,4 @@
-import type { SecretStore } from '@storyboard/story-ai';
+import type { SecretStore } from '@storyboard/story-settings';
 
 import {
   NoteSourceError,

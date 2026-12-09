@@ -5,7 +5,7 @@ import {
   subscriptionRiskNoticeTitle,
   type AiProviderId,
 } from '@storyboard/story-model';
-import type { ConfigBridge } from '#ai/ports/ConfigBridge';
+import type { ConfigBridge } from '@storyboard/story-settings';
 
 export interface HiddenProviderConsentQuestion {
   readonly providerId: AiProviderId;

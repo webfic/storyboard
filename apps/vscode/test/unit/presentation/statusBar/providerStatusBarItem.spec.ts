@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { ConfigBridge } from "@storyboard/story-ai"
-import type { StoryboardConfigurationLike } from "@storyboard/story-ai"
+import { ConfigBridge } from '@storyboard/story-settings';
+import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
 
 import { ProviderStatusBarItem, describeProviderStatus } from "@/presentation/statusBar/providerStatusBarItem"
 import { createdStatusBarItems } from "../../../stubs/vscode"

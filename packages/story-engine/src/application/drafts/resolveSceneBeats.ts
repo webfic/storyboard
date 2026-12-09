@@ -1,7 +1,7 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 import type { SceneCard, StoryUri } from '@storyboard/story-model';
 import {
   planSceneBeatCount,

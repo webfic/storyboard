@@ -40,7 +40,7 @@ import type { GenerationTraceRecorder } from '#engine/persistence/generationTrac
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceLocator } from '@storyboard/story-host';
-import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 
 import type {
   ChapterNarrationDefaults,

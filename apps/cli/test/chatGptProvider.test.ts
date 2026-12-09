@@ -19,8 +19,6 @@ import {
   ChatGptOAuthClient,
   ChatGptOAuthError,
   ChatGptProvider,
-  ConfigBridge,
-  SecretStore,
   chatGptTokenUrl,
   computeCostUsd,
   createAiProviderRegistry,
@@ -31,8 +29,8 @@ import {
   tokensFromResponse,
   validateIdToken,
   type FetchLike,
-  type OAuthConnection,
 } from '@storyboard/story-ai';
+import { ConfigBridge, SecretStore, type OAuthConnection } from '@storyboard/story-settings';
 import { createFileConfiguration } from '@storyboard/story-settings';
 
 import { commandCatalog } from '@/commands/index';

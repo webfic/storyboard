@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { ConfigBridge, type StoryboardConfigurationLike } from "@storyboard/story-ai"
+import { ConfigBridge, type StoryboardConfigurationLike } from '@storyboard/story-settings';
 import { storyboardSettingCatalog, type StoryboardSettingDefinition } from "@storyboard/story-model"
 
 const readers: Readonly<Record<string, (bridge: ConfigBridge) => boolean | number | string | undefined>> = {

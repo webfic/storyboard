@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { ConfigBridge, createAiProviderRegistry, SecretStore } from '@storyboard/story-ai';
-import type {
-  AiProviderRegistry,
-  ClaudeClientLike,
-  OpenAiClientLike,
-  StoryboardConfigurationLike,
-} from '@storyboard/story-ai';
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import { createAiProviderRegistry } from '@storyboard/story-ai';
+import type { AiProviderRegistry, ClaudeClientLike, OpenAiClientLike } from '@storyboard/story-ai';
+import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
 
 interface SentRequests {
   readonly openai: unknown[];

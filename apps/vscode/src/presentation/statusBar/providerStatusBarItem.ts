@@ -6,7 +6,7 @@ import type {
 } from '@storyboard/story-model';
 import * as vscode from 'vscode';
 
-import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 
 import type { AiProviderId } from '@storyboard/story-model';
 

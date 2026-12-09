@@ -1,7 +1,7 @@
 import { aiGenerateResponseWithUsage } from '#ai/ai/cost';
 import { requestOptionsOf } from '#ai/ai/requestDeadline';
 import { registerProviderFactory } from '#ai/ai/providerFactory';
-import type { OAuthConnection, OAuthRegistration, OAuthTokens } from '#ai/ports/SecretStore';
+import type { OAuthConnection, OAuthRegistration, OAuthTokens } from '@storyboard/story-settings';
 import {
   AiProviderError,
   type AiGenerateRequest,
@@ -31,7 +31,7 @@ import {
   type FetchLike,
   type TokenResponse,
 } from '#ai/ai/providers/chatGptOAuth';
-import type { ProviderModelConfig } from '#ai/ports/ConfigBridge';
+import type { ProviderModelConfig } from '@storyboard/story-settings';
 
 const providerId: AiProviderId = 'chatgpt';
 const baseUrl: string = providerCatalog.chatgpt.defaultBaseUrl;

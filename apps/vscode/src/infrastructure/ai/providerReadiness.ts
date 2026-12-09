@@ -1,5 +1,5 @@
 import type { AiTaskName } from '@storyboard/story-model';
-import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 
 export function isTaskProviderReady(configBridge: ConfigBridge, taskName: AiTaskName): boolean {
   return (

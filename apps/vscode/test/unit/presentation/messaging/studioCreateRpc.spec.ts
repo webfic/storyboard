@@ -11,32 +11,33 @@ const appliedEdit = { ok: true, kind: "applied", sessionId: "s", summary: "설�
 interface Harness {
   readonly rpc: StudioCreateRpc
   readonly create: ReturnType<typeof vi.fn>
-  readonly extractStudioCardSeed: ReturnType<typeof vi.fn>
   readonly mounted: ReturnType<typeof vi.fn>
 }
 
-function harness(seed: unknown, launcher = { takePendingKind: vi.fn(() => undefined) }): Harness {
-  const create = vi.fn(async (request: { kind: string; slug?: string }) => ({
+function madeFromDescription(elementKind: string, key: string): () => Promise<unknown> {
+  return async () => ({ ok: true, kind: "created", elementKind, key, uri: workspaceRoot, edit: appliedEdit })
+}
+
+function harness(
+  studioCreate: (request: { kind?: string }) => Promise<unknown> = async (request) => ({
     ok: true,
     kind: "created",
-    key: request.slug ?? `new-${request.kind}`,
+    elementKind: request.kind,
+    key: `new-${request.kind}`,
     uri: workspaceRoot,
     edit: appliedEdit
-  }))
-  const extractStudioCardSeed = vi.fn(async () => seed)
+  }),
+  launcher = { takePendingKind: vi.fn(() => undefined) }
+): Harness {
+  const create = vi.fn(studioCreate)
   const mounted = vi.fn()
   const rpc = new StudioCreateRpc({
-    aiGateway: {
-      createService: () => ({ extractStudioCardSeed }),
-      getTaskProvider: () => "mock"
-    } as never,
     studio: { create } as never,
     launcher,
-    logger: { warn: vi.fn() } as never,
     getProjectRoot: async (): Promise<vscode.Uri> => workspaceRoot,
     onWebviewMounted: mounted
   })
-  return { rpc, create, extractStudioCardSeed, mounted }
+  return { rpc, create, mounted }
 }
 
 let opened: unknown[] = []
@@ -51,12 +52,11 @@ beforeEach(() => {
 
 describe("studio create rpc", () => {
   it("leaves the name of an asked kind to the engine and opens the viewer it made", async () => {
-    const { rpc, create, extractStudioCardSeed } = harness({ kind: "character", name: "엘리아", id: "elia" })
+    const { rpc, create } = harness()
 
     const result = await rpc.handlers()["studio.create"]({ kind: "character", description: "엘리아. 열일곱 전학생." })
 
     const request = create.mock.calls[0]?.[0] as Record<string, unknown>
-    expect(extractStudioCardSeed).not.toHaveBeenCalled()
     expect(request).toMatchObject({
       workspaceRoot,
       kind: "character",
@@ -73,37 +73,38 @@ describe("studio create rpc", () => {
     ])
   })
 
-  it("reads the kind and the name from the description when no kind was asked", async () => {
-    const { rpc, create } = harness({ kind: "background", name: "야시장", id: "night-market" })
+  it("leaves the kind to the engine when none was asked and opens the kind it made", async () => {
+    const { rpc, create } = harness(madeFromDescription("background", "night-market"))
 
-    await rpc.handlers()["studio.create"]({ description: "자정에 닫는 항구 야시장" })
+    const result = await rpc.handlers()["studio.create"]({ description: "자정에 닫는 항구 야시장" })
 
-    expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        kind: "background",
-        name: "야시장",
-        slug: "night-market",
-        whenSlugIsTaken: "number-it"
-      })
-    )
+    const request = create.mock.calls[0]?.[0] as Record<string, unknown>
+    expect(request).toMatchObject({ workspaceRoot, description: "자정에 닫는 항구 야시장", shouldPropose: false })
+    expect("kind" in request).toBe(false)
+    expect(result).toEqual({ ok: true, message: "배경 night-market 를 만들었어요. 설명으로 채움" })
+    expect(opened[0]).toEqual([
+      "vscode.openWith",
+      vscode.Uri.file("/ws/background/night-market.card/card.yaml"),
+      "storyboard.card"
+    ])
   })
 
-  it("does not ask for a card name when making a scene", async () => {
-    const { rpc, create, extractStudioCardSeed } = harness({ kind: "character", name: "x", id: "x" })
+  it("passes a scene on as a scene", async () => {
+    const { rpc, create } = harness()
 
     await rpc.handlers()["studio.create"]({ kind: "scene", description: "옥상에서 처음 마주친다" })
 
-    expect(extractStudioCardSeed).not.toHaveBeenCalled()
     expect(create.mock.calls[0]?.[0]).toMatchObject({ kind: "scene" })
   })
 
-  it("refuses a description whose kind it cannot read when no kind was asked", async () => {
-    const { rpc, create } = harness(undefined)
+  it("answers with the engine's refusal when it could not read the kind", async () => {
+    const refusal = "설명에서 인물인지 배경인지 읽지 못했어요. 이름과 함께 다시 적어 주시겠어요?"
+    const { rpc } = harness(async () => ({ ok: false, kind: "failed", message: refusal }))
 
     const result = await rpc.handlers()["studio.create"]({ description: "무언가" })
 
-    expect(result.ok).toBe(false)
-    expect(create).not.toHaveBeenCalled()
+    expect(result).toEqual({ ok: false, message: refusal })
+    expect(opened).toEqual([])
   })
 
   it("hands the pending + request to the studio once it is mounted", async () => {

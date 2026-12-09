@@ -23,7 +23,6 @@ import type { StudioChatStage } from '@storyboard/story-studio';
 import type { CardManager } from '@storyboard/story-cards';
 import type { InterviewManager } from '@storyboard/story-interviews';
 import type { StudioManager } from '@storyboard/story-studio';
-import type { AiGateway } from '@storyboard/story-ai';
 import { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
 import { StudioCreateRpc } from '@/presentation/messaging/studioCreateRpcHandlers';
 import type { StudioLauncher } from '@/presentation/providers/studioLauncher';
@@ -53,7 +52,6 @@ export class SidebarStudioProvider implements vscode.WebviewViewProvider, vscode
       StudioManager,
       'chat' | 'context' | 'prepareProposal' | 'applyProposal' | 'create' | 'auditCard'
     >,
-    private readonly aiGateway: AiGateway,
     private readonly cards: Pick<
       CardManager,
       'collectProposals' | 'read' | 'readPendingView' | 'applyPending' | 'discardPending'
@@ -180,10 +178,8 @@ export class SidebarStudioProvider implements vscode.WebviewViewProvider, vscode
         postProgress: (stage) => this.postChatProgress(stage),
       }).handlers(),
       ...new StudioCreateRpc({
-        aiGateway: this.aiGateway,
         studio: this.studio,
         launcher: this.launcher,
-        logger: this.logger,
         getProjectRoot: () => resolveStoryboardWorkspaceRoot(),
         onWebviewMounted: (): void => {
           this.isWebviewMounted = true;

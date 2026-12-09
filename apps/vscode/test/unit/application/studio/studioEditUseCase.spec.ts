@@ -267,4 +267,62 @@ describe("StudioCreateUseCase", () => {
     expect(createRequests[0]).toMatchObject({ id: "new-character", whenIdIsTaken: "number-it" })
     expect(builtNames).toEqual(["새 인물"])
   })
+
+  it("reads the kind and the name from the description when no kind is given", async () => {
+    const createRequests: unknown[] = []
+    const builtNames: string[] = []
+    const editCalls: unknown[] = []
+    const create = new StudioCreateUseCase({
+      createCard: {
+        execute: async (request: { id: string; buildCard: (id: string) => { name: string } }) => {
+          createRequests.push(request)
+          builtNames.push(request.buildCard(request.id).name)
+          return { ok: true, kind: "created", id: "night-market", uri: vscode.Uri.file("/workspace/background/night-market.card") }
+        }
+      } as unknown as CreateCardUseCase,
+      createScene: {} as unknown as CreateSceneUseCase,
+      cards: {} as unknown as WorkspaceCards,
+      ...seedAi({ kind: "background", name: "야시장", id: "night-market" }),
+      edit: {
+        execute: async (request: unknown) => {
+          editCalls.push(request)
+          return { ok: true, kind: "applied", sessionId: "s", summary: "", message: "" }
+        }
+      } as unknown as StudioEditUseCase
+    })
+
+    const result = await create.execute({
+      workspaceRoot,
+      description: "자정에 닫는 항구 야시장",
+      shouldPropose: false,
+      isValidationEnabled: false
+    })
+
+    expect(result).toMatchObject({ ok: true, key: "night-market", elementKind: "background" })
+    expect(createRequests[0]).toMatchObject({ cardType: "location", id: "night-market", whenIdIsTaken: "number-it" })
+    expect(builtNames).toEqual(["야시장"])
+    expect(editCalls[0]).toMatchObject({ entity: { kind: "background", key: "night-market" } })
+  })
+
+  it("refuses a description whose kind it cannot read when no kind is given", async () => {
+    const createCard = vi.fn()
+    const create = new StudioCreateUseCase({
+      createCard: { execute: createCard } as unknown as CreateCardUseCase,
+      createScene: {} as unknown as CreateSceneUseCase,
+      cards: {} as unknown as WorkspaceCards,
+      ...seedAi(undefined),
+      edit: {} as unknown as StudioEditUseCase
+    })
+
+    const result = await create.execute({
+      workspaceRoot,
+      description: "무언가",
+      shouldPropose: false,
+      isValidationEnabled: false
+    })
+
+    expect(result).toMatchObject({ ok: false, kind: "failed" })
+    expect((result as { message: string }).message).toContain("인물인지 배경인지")
+    expect(createCard).not.toHaveBeenCalled()
+  })
 })

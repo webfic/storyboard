@@ -47,7 +47,7 @@ function reportsFor(source: string, rule: ImportRule): string[] {
 describe('refuseEngineConstruction', () => {
   it('refuses an app that constructs an engine class', () => {
     const reports: string[] = reportsFor(
-      "import { ProjectRepository } from '@storyboard/story-engine';\nnew ProjectRepository(fs);\n",
+      "import { ProjectRepository } from '@storyboard/story-planning';\nnew ProjectRepository(fs);\n",
       refuseEngineConstruction('CLI'),
     );
 
@@ -59,8 +59,8 @@ describe('refuseEngineConstruction', () => {
   it('lets an engine import through when it is only a type or a function', () => {
     const reports: string[] = reportsFor(
       [
-        "import { describeReviseOutcome, type ProjectRepository } from '@storyboard/story-engine';",
-        "import type { WorkspaceInitializer } from '@storyboard/story-engine';",
+        "import { describeReviseOutcome, type ProjectRepository } from '@storyboard/story-planning';",
+        "import type { WorkspaceInitializer } from '@storyboard/story-workspace';",
         'describeReviseOutcome(result);',
         '',
       ].join('\n'),

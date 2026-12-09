@@ -43,18 +43,6 @@
       ],
       "@storyboard/story-workspace": [
         "../story-workspace/src/index.ts"
-      ],
-      "@storyboard/story-app": [
-        "../story-app/src/index.ts"
-      ],
-      "@storyboard/story-interviews": [
-        "../story-interviews/src/index.ts"
-      ],
-      "@storyboard/story-notes": [
-        "../story-notes/src/index.ts"
-      ],
-      "@storyboard/story-studio": [
-        "../story-studio/src/index.ts"
       ]
     }
   },

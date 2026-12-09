@@ -10,6 +10,7 @@ import {
   PersonaMemoryStore,
   SceneDialogueStore,
 } from '#memory/stores/cardMemoryStores';
+import type { VoiceSampleSettings } from '#memory/rules/dialogueCorpus';
 import type { IFileSystem } from '@storyboard/story-host';
 
 export interface SceneMemoryStoresDependencies {
@@ -17,6 +18,7 @@ export interface SceneMemoryStoresDependencies {
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
   readonly caches: WorkspaceCaches;
+  readonly voiceSamples: VoiceSampleSettings;
 }
 
 export class SceneMemoryStores implements ISceneMemoryStores {

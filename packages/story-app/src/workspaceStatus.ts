@@ -17,7 +17,7 @@ import type { DraftManager, DraftReading } from '#app/managers/draftManager';
 import type { ProjectManager } from '@storyboard/story-planning';
 import type { InterviewManager } from '#app/managers/interviewManager';
 import type { NoteManager } from '#app/managers/noteManager';
-import type { ManuscriptManager } from '#app/managers/manuscriptManager';
+import type { MemoryManager } from '@storyboard/story-memory';
 
 export type WorkspaceNextStep =
   | 'fill-contract'
@@ -88,7 +88,7 @@ export interface DescribeWorkspaceStatusInput {
   readonly cards: CardManager;
   readonly project: ProjectManager;
   readonly interviews?: InterviewManager;
-  readonly manuscript?: ManuscriptManager;
+  readonly memory?: Pick<MemoryManager, 'listMissingChapterSummaries'>;
   readonly notes?: NoteManager;
 }
 
@@ -103,19 +103,19 @@ async function describeOutline(
 }
 
 export async function countSummariesToRebuild(
-  manuscripts: ManuscriptManager | undefined,
+  memory: Pick<MemoryManager, 'listMissingChapterSummaries'> | undefined,
   workspaceRoot: StoryUri,
   scenes: readonly SceneListItem[],
 ): Promise<number> {
   const pendingOrders: readonly number[] = scenes
     .filter((scene) => scene.status !== 'ready')
     .map((scene) => scene.order);
-  if (manuscripts === undefined || pendingOrders.length === 0) {
+  if (memory === undefined || pendingOrders.length === 0) {
     return 0;
   }
 
   const lastPendingOrder: number = Math.max(...pendingOrders);
-  return (await manuscripts.listMissingChapterSummaries(workspaceRoot, lastPendingOrder)).length;
+  return (await memory.listMissingChapterSummaries(workspaceRoot, lastPendingOrder)).length;
 }
 
 async function countDrafts(
@@ -166,7 +166,7 @@ async function countCards(
 export async function describeWorkspaceStatus(
   input: DescribeWorkspaceStatusInput,
 ): Promise<WorkspaceStatus> {
-  const { workspaceRoot, fileSystem, drafts, cards, project: projects, interviews, manuscript: manuscripts } = input;
+  const { workspaceRoot, fileSystem, drafts, cards, project: projects, interviews, memory } = input;
   const paths: StoryboardProjectPaths = getStoryboardProjectPaths(workspaceRoot);
 
   const project: StoryboardProject = await projects.read(workspaceRoot);
@@ -185,7 +185,7 @@ export async function describeWorkspaceStatus(
     drafts: draftCounts,
     manuscript,
     chapterSummaries: {
-      missing: await countSummariesToRebuild(manuscripts, workspaceRoot, scenes),
+      missing: await countSummariesToRebuild(memory, workspaceRoot, scenes),
     },
     pending: await describePending(cards, input.notes, workspaceRoot),
     interviews: await suggestInterviews(interviews, workspaceRoot, draftCounts),

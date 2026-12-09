@@ -27,7 +27,7 @@ export class StateResealCommand implements ICommandHandler {
       );
     }
 
-    const resealed: readonly number[] = await container.workspace.resealStoryState(
+    const resealed: readonly number[] = await container.memory.resealStoryState(
       container.workspaceRoot,
       sceneOrders,
     );

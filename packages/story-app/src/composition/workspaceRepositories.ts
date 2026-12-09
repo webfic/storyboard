@@ -15,18 +15,18 @@ import type {
   SceneStores,
   WorkspaceScenes,
 } from '@storyboard/story-scenes';
-import {
+import type {
+  ChapterSummaryLedger,
   DraftInputRecord,
+  IChapterSummaryLedger,
+  IChapterSummaryRepository,
+  ISceneCacheRepository,
+  ISceneMemoryStores,
+  MemoryStores,
   SceneCacheRepository,
   SceneContextReader,
   SceneInputHasher,
-  SceneMemoryStores,
   StoryLedger,
-  type ChapterSummaryLedger,
-  type IChapterSummaryLedger,
-  type IChapterSummaryRepository,
-  type ISceneCacheRepository,
-  type ISceneMemoryStores,
 } from '@storyboard/story-memory';
 import {
   DraftRepository,
@@ -109,7 +109,7 @@ export interface WorkspaceRepositoryDependencies {
   readonly cardStores: CardStores;
   readonly sceneStores: SceneStores;
   readonly planningStores: PlanningStores;
-  readonly summaries: ChapterSummaryLedger;
+  readonly memoryStores: MemoryStores;
   readonly fetch: NoteHttpFetch;
 }
 
@@ -125,13 +125,14 @@ export function buildWorkspaceRepositories(
     cardStores,
     sceneStores,
     planningStores,
-    summaries,
+    memoryStores,
     fetch,
   } = dependencies;
   const cards: WorkspaceCards = cardStores.bundles;
   const scenes: WorkspaceScenes = sceneStores.bundles;
   const chapters: ChapterOutlineStore = sceneStores.chapters;
   const cardFacts: CardFactReader = sceneStores.cardFacts;
+  const summaries: ChapterSummaryLedger = memoryStores.summaries;
   const manuscriptAssembly: ManuscriptAssemblyRepository = new ManuscriptAssemblyRepository(
     fileSystem,
     cardFacts,
@@ -139,7 +140,7 @@ export function buildWorkspaceRepositories(
     summaries,
   );
 
-  const sceneCache: SceneCacheRepository = new SceneCacheRepository(fileSystem);
+  const sceneCache: SceneCacheRepository = memoryStores.sceneCache;
 
   return {
     drafts: new DraftRepository(fileSystem),
@@ -155,14 +156,14 @@ export function buildWorkspaceRepositories(
       sceneCache,
       configBridge,
     }),
-    sceneContext: new SceneContextReader(fileSystem, cards, scenes, summaries),
-    storyLedger: new StoryLedger({ scenes, cards }),
-    sceneInputHasher: new SceneInputHasher({ fileSystem, cards, scenes, summaries }),
+    sceneContext: memoryStores.sceneContext,
+    storyLedger: memoryStores.storyLedger,
+    sceneInputHasher: memoryStores.sceneInputHasher,
     sceneRenumberer: sceneStores.renumberer,
     chapterOutlines: chapters,
     chapterSummaryLedger: summaries,
-    draftInputRecord: new DraftInputRecord({ fileSystem, scenes, sceneCache }),
-    sceneMemory: new SceneMemoryStores({ fileSystem, cards, scenes, caches }),
+    draftInputRecord: memoryStores.draftInputRecord,
+    sceneMemory: memoryStores.sceneMemory,
     workspaceStores: new WorkspaceStores({ fileSystem, caches }),
     project: planningStores.project,
     outline: planningStores.outline,

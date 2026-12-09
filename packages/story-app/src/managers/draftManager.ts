@@ -44,7 +44,6 @@ import type {
   MeasuredSceneRun,
   SceneRunReporter,
 } from '@storyboard/story-engine';
-import type { SceneContextReader } from '@storyboard/story-memory';
 import type { WorkspaceScenes, SceneRoster } from '@storyboard/story-scenes';
 import type { StageUsage } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
@@ -63,10 +62,7 @@ import {
   resolveCraftContract,
   resolveSceneTargetLengthWithOrigin,
   type Draft,
-  sceneContextPaths,
-  type NarrativeContext,
   type NarrationDirective,
-  type SceneContext,
   type SceneFile,
   type StoryboardProject,
   type StoryboardProjectPaths,
@@ -118,7 +114,6 @@ export interface DraftManagerDependencies {
   readonly sceneSidebarRepository: ISceneSidebarRepository;
   readonly fileSystem: IFileSystem;
   readonly scenes: WorkspaceScenes;
-  readonly sceneContext: SceneContextReader;
   readonly sceneNarration: SceneNarrationResolver;
   readonly sceneRunReporter: SceneRunReporter;
 }
@@ -264,23 +259,6 @@ export class DraftManager {
 
   public generateStoryState(request: GenerateStoryStateRequest): Promise<GenerateStoryStateResult> {
     return this.deps.generateStoryStateUseCase.execute(request);
-  }
-
-  public readSceneContext(workspaceRoot: StoryUri, scene: SceneFile): Promise<SceneContext> {
-    return this.deps.sceneContext.build(
-      sceneContextPaths(getStoryboardProjectPaths(workspaceRoot)),
-      scene,
-    );
-  }
-
-  public readSceneNarrative(
-    workspaceRoot: StoryUri,
-    context: SceneContext,
-  ): Promise<NarrativeContext> {
-    return this.deps.sceneContext.buildNarrative(
-      sceneContextPaths(getStoryboardProjectPaths(workspaceRoot)),
-      context,
-    );
   }
 
   public async resolveSceneNarration(

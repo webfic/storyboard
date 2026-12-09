@@ -3,7 +3,6 @@ export * from '#engine/pipeline/beatActors';
 export * from '#engine/pipeline/beatRanges';
 export * from '#engine/pipeline/beatLocations';
 export * from '#engine/pipeline/catchphrases';
-export * from '#engine/pipeline/dialogueCorpus';
 export * from '#engine/pipeline/dialogueRewrites';
 export * from '#engine/pipeline/draftCandidateValidation';
 export * from '#engine/pipeline/pipelineDefaults';

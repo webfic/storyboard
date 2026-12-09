@@ -13,7 +13,7 @@ export class ManuscriptSummarizeCommand implements ICommandHandler {
   };
 
   public async execute({ container }: CommandContext): Promise<CommandOutcome> {
-    const chapterSummaries: SummarizeChaptersResult = await container.manuscript.summarizeChapters({
+    const chapterSummaries: SummarizeChaptersResult = await container.memory.summarizeChapters({
       workspaceRoot: container.workspaceRoot,
     });
     return {

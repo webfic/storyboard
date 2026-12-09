@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { RunGate, WorkspaceManager } from '@storyboard/story-app';
-import { ConfigBridge } from '@storyboard/story-settings';
+import { MemoryManager } from '@storyboard/story-memory';
+import { ProjectRepository } from '@storyboard/story-planning';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';
@@ -32,9 +33,7 @@ function createManager(): WorkspaceManager {
       error: () => undefined,
       show: () => undefined,
     },
-    configBridge: new ConfigBridge({
-      getConfiguration: () => ({ get: <T>(_section: string, defaultValue: T): T => defaultValue }),
-    }),
+    memory: new MemoryManager({ fileSystem, project: new ProjectRepository(fileSystem) } as never),
     resourceRoots: [],
     caches,
     cards: createWorkspaceCards(caches),

@@ -1,4 +1,5 @@
 import type { DraftManager } from '@storyboard/story-app';
+import type { MemoryManager } from '@storyboard/story-memory';
 import * as vscode from 'vscode';
 
 import type { AiGateway } from '@storyboard/story-ai';
@@ -26,7 +27,8 @@ const inlineMaxActiveCharacters: number = 3;
 export interface DraftInlineCompletionProviderDependencies {
   readonly aiGateway: AiGateway;
   readonly settings: SettingsManager;
-  readonly drafts: Pick<DraftManager, 'readSceneContext' | 'readScene'>;
+  readonly drafts: Pick<DraftManager, 'readScene'>;
+  readonly memory: Pick<MemoryManager, 'readSceneContext'>;
 }
 
 interface InlineCompletionCacheValue {
@@ -205,7 +207,7 @@ export class DraftInlineCompletionProvider implements vscode.InlineCompletionIte
         return {};
       }
 
-      const sceneContext: SceneContext = await this.dependencies.drafts.readSceneContext(
+      const sceneContext: SceneContext = await this.dependencies.memory.readSceneContext(
         workspaceFolder.uri,
         scene,
       );

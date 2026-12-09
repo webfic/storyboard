@@ -1,4 +1,4 @@
-import type { IDraftRepository } from '@storyboard/story-engine';
+import type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
 import type { IProjectRepository } from '@storyboard/story-planning';
 import type { IChapterOutlineStore } from '@storyboard/story-scenes';
 import type { IChapterSummaryLedger } from '#memory/ports/memoryRepositories';
@@ -23,7 +23,7 @@ export interface ChapterSummaryAuditRequest {
   readonly chapterOutlines: IChapterOutlineStore;
   readonly chapterSummaryLedger: IChapterSummaryLedger;
   readonly project: IProjectRepository;
-  readonly drafts: IDraftRepository;
+  readonly drafts: IChapterDraftSource;
   readonly paths: StoryboardProjectPaths;
 }
 

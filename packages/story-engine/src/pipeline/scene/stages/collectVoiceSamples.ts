@@ -1,7 +1,4 @@
-import {
-  selectRepresentativeDialogue,
-  type VoiceSampleBounds,
-} from '#engine/pipeline/dialogueCorpus';
+import { selectRepresentativeDialogue, type VoiceSampleBounds } from '@storyboard/story-memory';
 import type { SceneGenerationRun } from '#engine/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#engine/pipeline/scene/sceneStage';
 import type { ResolvedSceneGenerationTuning } from '#engine/pipeline/sceneGenerationTuning';

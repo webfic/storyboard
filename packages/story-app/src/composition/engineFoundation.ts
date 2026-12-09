@@ -4,7 +4,7 @@ import type {
   UsageLedgerRecorder,
   UsageMeter,
 } from '@storyboard/story-ai';
-import type { ChapterSummaryLedger } from '@storyboard/story-memory';
+import type { ChapterSummaryLedger, MemoryStores } from '@storyboard/story-memory';
 import type {
   SceneNarrationResolver,
   SceneRunReporter,
@@ -33,6 +33,7 @@ export interface EngineFoundation {
   readonly sceneStores: SceneStores;
   readonly scenes: WorkspaceScenes;
   readonly planningStores: PlanningStores;
+  readonly memoryStores: MemoryStores;
   readonly summaries: ChapterSummaryLedger;
   readonly aiGateway: AiGateway;
   readonly providerRegistry: AiProviderRegistry;

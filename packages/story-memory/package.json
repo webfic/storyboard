@@ -19,7 +19,6 @@
     "@storyboard/story-ai": "*",
     "@storyboard/story-cache": "*",
     "@storyboard/story-cards": "*",
-    "@storyboard/story-engine": "*",
     "@storyboard/story-host": "*",
     "@storyboard/story-model": "*",
     "@storyboard/story-planning": "*",

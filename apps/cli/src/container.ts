@@ -46,6 +46,7 @@ export interface CliContainer extends Pick<
   | 'manuscript'
   | 'cards'
   | 'scenes'
+  | 'memory'
   | 'novel'
   | 'studio'
   | 'notes'
@@ -164,6 +165,7 @@ export function createCliContainer(options: CliContainerOptions): CliContainer {
     manuscript: application.manuscript,
     cards: application.cards,
     scenes: application.scenes,
+    memory: application.memory,
     novel: application.novel,
     studio: application.studio,
     notes: application.notes,

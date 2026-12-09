@@ -38,18 +38,18 @@ import type {
   WriteSceneCardOptions,
   WrittenScene,
 } from '#engine/application/drafts/draftRepositories';
-import { ElementIndexStore } from '#engine/persistence/cache/elementIndexStore';
+import { ElementIndexStore } from '@storyboard/story-cards';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import { BundleFileAccess } from '#engine/persistence/bundles/bundleFileAccess';
+import { BundleFileAccess } from '@storyboard/story-cards';
 import {
   ElementBundleRepository,
   type BundleListing,
   type ElementBundle,
-} from '#engine/persistence/bundles/elementBundleRepository';
+} from '@storyboard/story-cards';
 import { SceneBundleFiles } from '#engine/persistence/bundles/sceneBundleFiles';
 import { StructureRepository } from '#engine/persistence/bundles/structureRepository';
-import type { CardRoster } from '#engine/application/cards/cardRepositories';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 
 export interface WorkspaceScenesDependencies {
   readonly fileSystem: IFileSystem;

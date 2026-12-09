@@ -1,6 +1,6 @@
 import type { ChapterOutlineStore } from '#engine/persistence/bundles/chapterOutlineStore';
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type {
   StoryUri,
   ChapterPlan,
@@ -17,7 +17,7 @@ import {
   parseSynopsisMarkdown,
   writeSynopsisFile,
 } from '@storyboard/story-model';
-import { NarratorCardRepository } from '#engine/persistence/repositories/narratorCardRepository';
+import { NarratorCardRepository } from '@storyboard/story-cards';
 import type { IOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
 export class OutlineRepository implements IOutlineRepository {
   public constructor(

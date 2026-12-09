@@ -4,13 +4,6 @@ export {
   type StoryboardApplicationOptions,
 } from '#app/storyboardApplication';
 export {
-  CardManager,
-  type CardManagerDependencies,
-  type BackgroundFactConflictReport,
-  type CardReading,
-  type CardViewReading,
-} from '#app/managers/cardManager';
-export {
   DraftManager,
   type DraftManagerDependencies,
   type DraftReading,

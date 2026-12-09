@@ -1,7 +1,4 @@
-import type {
-  CreateNarratorCardResult,
-  INarratorCardRepository,
-} from '#engine/application/cards/narratorCardRepository';
+import type { CreateNarratorCardResult, INarratorCardRepository } from '@storyboard/story-cards';
 import type { IProjectRepository } from '#engine/application/drafts/draftRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {

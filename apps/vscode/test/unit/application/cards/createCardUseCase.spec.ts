@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import {
-  CreateCardUseCase,
-  type ICardWriterRepository
-} from "@storyboard/story-engine"
+import { CreateCardUseCase, type ICardWriterRepository } from '@storyboard/story-cards';
 
 function createUseCase(takenIds: readonly string[]): {
   readonly useCase: CreateCardUseCase

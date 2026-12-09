@@ -6,11 +6,11 @@ import {
   getStoryboardProjectPaths,
   extractErrorMessage,
 } from '@storyboard/story-model';
-import type { CardRoster } from '#engine/application/cards/cardRepositories';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { SceneRoster } from '#engine/application/drafts/draftRepositories';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { BundleWarning } from '#engine/persistence/bundles/elementBundleRepository';
+import type { BundleWarning } from '@storyboard/story-cards';
 import type { CardFactReader } from '#engine/application/cards/cardFactReader';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import { createHash } from 'node:crypto';

@@ -5,9 +5,9 @@ import { beforeEach, describe, expect, it } from "vitest"
 import {
   SessionStore,
   StudioSessionRepository,
-  type WorkspaceCards,
   type WorkspaceScenes,
 } from '@storyboard/story-engine';
+import { type WorkspaceCards } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import type { StudioChatTurn, StudioEntity } from "@storyboard/story-model"
 

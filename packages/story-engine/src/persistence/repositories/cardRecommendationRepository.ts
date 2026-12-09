@@ -11,14 +11,14 @@ import {
   type BibleSubjectKind,
 } from '@storyboard/story-model';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
-import type { CardRoster } from '#engine/application/cards/cardRepositories';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { RecommendationSource } from '#engine/ai/cardRecommendationBuilder';
+import type { RecommendationSource } from '@storyboard/story-cards';
 import type {
   CardRecommendationInput,
   ICardRecommendationRepository,
-} from '#engine/application/cards/cardRepositories';
+} from '@storyboard/story-cards';
 
 export class CardRecommendationRepository implements ICardRecommendationRepository {
   public constructor(

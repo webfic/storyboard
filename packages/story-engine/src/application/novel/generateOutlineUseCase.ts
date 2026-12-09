@@ -1,5 +1,5 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { ICardWriterRepository } from '#engine/application/cards/cardRepositories';
+import type { ICardWriterRepository } from '@storyboard/story-cards';
 import type {
   INovelOutlineRepository,
   IOutlineRepository,

@@ -14,13 +14,13 @@ import {
   type SceneInputHasher,
   type StoryLedger,
   type StoryMemoryAudit,
-  type WorkspaceCards,
   type WorkspaceScenes,
   SceneRenumberer,
   WorkspaceBundleAuditor,
   type WorkspaceBundleAudit,
   type SceneRenameJournal,
 } from '@storyboard/story-engine';
+import { type WorkspaceCards } from '@storyboard/story-cards';
 import { type IFileSystem, type IStoryboardLogger } from '@storyboard/story-host';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import type { ConfigBridge } from '@storyboard/story-settings';

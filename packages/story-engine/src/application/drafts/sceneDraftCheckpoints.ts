@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { StoryUri } from '@storyboard/story-model';
 import { z } from 'zod';
 
-import type { IRunStore, IWorkspaceStores } from '#engine/application/workspaceStores';
+import type { IRunStore, IWorkspaceStores } from '@storyboard/story-cache';
 import type { SceneRunCheckpoint } from '#engine/pipeline/sceneGenerationTypes';
 import type { SceneStageId } from '#engine/pipeline/sceneStageCatalog';
 import type { DraftRunReuse, DraftRunStop } from '#engine/application/drafts/draftGenerationContract';

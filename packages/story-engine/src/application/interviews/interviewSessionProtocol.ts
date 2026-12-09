@@ -16,7 +16,7 @@ import type {
   InterviewStartResult,
   IQuestionStrategy,
 } from '#engine/application/interviews/questionStrategy';
-import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
+import type { CardRoster, ICardRepository } from '@storyboard/story-cards';
 
 export interface InterviewSessionProtocolDependencies {
   readonly cards: ICardRepository;

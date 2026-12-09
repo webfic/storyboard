@@ -58,7 +58,7 @@ import type {
   IQuestionStrategy,
 } from '#engine/application/interviews/questionStrategy';
 import { failedResult } from '@storyboard/story-host';
-import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
+import type { CardRoster, ICardRepository } from '@storyboard/story-cards';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 const narrationAxisId: string = 'narration';

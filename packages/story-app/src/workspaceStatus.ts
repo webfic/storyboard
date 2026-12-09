@@ -12,7 +12,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { CardManager } from '#app/managers/cardManager';
+import type { CardManager } from '@storyboard/story-cards';
 import type { DraftManager, DraftReading } from '#app/managers/draftManager';
 import type { ProjectManager } from '#app/managers/projectManager';
 import type { InterviewManager } from '#app/managers/interviewManager';

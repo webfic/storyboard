@@ -8,7 +8,7 @@ import type {
 } from '@storyboard/story-model';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { ICardWriterRepository } from '#engine/application/cards/cardRepositories';
+import type { ICardWriterRepository } from '@storyboard/story-cards';
 import type { AssembleManuscriptUseCase } from '#engine/application/manuscript/assembleManuscriptUseCase';
 import type { GenerateDraftUseCase } from '#engine/application/drafts/generateDraftUseCase';
 import type { ReviseDraftUseCase } from '#engine/application/drafts/reviseDraftUseCase';

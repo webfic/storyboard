@@ -5,8 +5,8 @@ import {
   BackgroundMemoryStore,
   PersonaMemoryStore,
   type CardMemoryStoreDependencies,
-  type WorkspaceCards,
 } from '@storyboard/story-engine';
+import { type WorkspaceCards } from '@storyboard/story-cards';
 import { promptResourceFingerprint, promptResources } from '@storyboard/story-ai';
 import {
   getStoryboardProjectPaths,

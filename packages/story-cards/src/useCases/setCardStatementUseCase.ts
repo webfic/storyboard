@@ -12,8 +12,8 @@ import {
 import type { z } from 'zod';
 
 import type { IUseCase } from '@storyboard/story-host';
-import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
-import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
+import type { ElementBundle } from '#cards/stores/elementBundleRepository';
+import type { CardRoster, ICardRepository } from '#cards/ports/cardRepositories';
 
 export type CardStatementOrigin = Extract<StatementOrigin, 'author' | 'agent'>;
 

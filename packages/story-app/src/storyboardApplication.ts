@@ -11,12 +11,9 @@ import {
   SceneRunReporter,
   BeatLocator,
   SceneNarrationResolver,
-  WorkspaceCards,
   WorkspaceRunLocks,
   WorkspaceScenes,
   type NoteHttpFetch,
-  type ICardSidebarRepository,
-  type INarratorCardRepository,
   type INovelRunStateRepository,
   type INovelOutlineRepository,
   type IChapterOutlineStore,
@@ -28,6 +25,11 @@ import {
   type ISceneSidebarRepository,
   type StoryLedger,
 } from '@storyboard/story-engine';
+import {
+  WorkspaceCards,
+  type ICardSidebarRepository,
+  type INarratorCardRepository,
+} from '@storyboard/story-cards';
 import { buildCacheModule, type WorkspaceCaches } from '@storyboard/story-cache';
 import {
   type IFileSystem,
@@ -44,7 +46,7 @@ import {
   type SecretStore,
   type SettingsManager,
 } from '@storyboard/story-settings';
-import { CardManager } from '#app/managers/cardManager';
+import { CardManager } from '@storyboard/story-cards';
 import { DraftManager } from '#app/managers/draftManager';
 import { ManuscriptManager } from '#app/managers/manuscriptManager';
 import { NoteManager } from '#app/managers/noteManager';

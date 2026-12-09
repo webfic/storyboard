@@ -57,7 +57,6 @@ import {
   DraftRepository,
   GenerateDraftUseCase,
   type IDraftRepository,
-  NarratorCardRepository,
   type GenerateDraftRequest,
   type GenerateDraftResult,
   type GenerateDraftUseCaseDependencies,
@@ -66,7 +65,8 @@ import {
   SceneMemoryStores,
   SceneNarrationResolver,
   StoryLedger,
-} from "@storyboard/story-engine"
+} from '@storyboard/story-engine';
+import { NarratorCardRepository } from '@storyboard/story-cards';
 
 const workspaceRoot = vscode.Uri.file("/ws")
 

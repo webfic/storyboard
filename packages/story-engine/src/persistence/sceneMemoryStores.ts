@@ -4,8 +4,8 @@ import type {
   ISceneMemoryStores,
   SceneMemory,
 } from '#engine/application/drafts/draftRepositories';
-import { BackgroundFactConflictStore } from '#engine/persistence/backgroundFactConflictStore';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import { BackgroundFactConflictStore } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import {

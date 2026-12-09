@@ -15,19 +15,11 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type {
-  ISceneRepository,
-  SceneRoster,
-  SceneRosterEntry,
-} from '#engine/application/drafts/draftRepositories';
+import type { ISceneRepository, SceneRoster, SceneRosterEntry } from '@storyboard/story-engine';
 import type { IUseCase } from '@storyboard/story-host';
-import type { ISessionStore, IWorkspaceStores } from '#engine/application/workspaceStores';
-import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
-import type {
-  CardBundleKind,
-  CardRoster,
-  ICardRepository,
-} from '#engine/application/cards/cardRepositories';
+import type { ISessionStore, IWorkspaceStores } from '@storyboard/story-cache';
+import type { ElementBundle } from '#cards/stores/elementBundleRepository';
+import type { CardBundleKind, CardRoster, ICardRepository } from '#cards/ports/cardRepositories';
 
 export interface RemoveCardUseCaseDependencies {
   readonly cards: ICardRepository;

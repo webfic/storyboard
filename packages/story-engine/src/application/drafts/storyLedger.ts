@@ -14,7 +14,7 @@ import type {
   SceneRoster,
   SceneRosterEntry,
 } from '#engine/application/drafts/draftRepositories';
-import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
+import type { CardRoster, ICardRepository } from '@storyboard/story-cards';
 
 export interface StoryLedgerDependencies {
   readonly scenes: ISceneRepository;

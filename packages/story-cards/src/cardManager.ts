@@ -4,48 +4,65 @@ import type {
   BuildStoryCardsProposal,
   BuildStoryCardsRequest,
   BuildStoryCardsUseCase,
+  StoryCardTarget,
+  StoryFileSnapshot,
+  ProposeStoryCardTargetsResult,
+} from '@storyboard/story-engine';
+import type {
   CollectCardProposalsRequest,
   CollectCardProposalsUseCase,
+} from '#cards/useCases/collectCardProposalsUseCase';
+import type {
   CreateCardUseCase,
   CreateCardRequest,
   CreateCardResult,
+} from '#cards/useCases/createCardUseCase';
+import type {
   CreateNarratorCardResult,
-  ICardSidebarRepository,
   INarratorCardRepository,
   RemoveNarratorCardResult,
+} from '#cards/ports/narratorCardRepository';
+import type { ICardSidebarRepository } from '#cards/ports/cardSidebarRepository';
+import type {
   RecommendCardsRequest,
   RecommendCardsResult,
   RecommendCardsUseCase,
+} from '#cards/useCases/recommendCardsUseCase';
+import type {
   RenameCardRequest,
   RenameCardResult,
   RenameCardUseCase,
-  StoryCardTarget,
-  StoryFileSnapshot,
-  IBackgroundFactConflictStore,
-  CardCollectRepository,
-  WorkspaceCards,
+} from '#cards/useCases/renameCardUseCase';
+import type { IBackgroundFactConflictStore } from '#cards/ports/backgroundFactConflicts';
+import type { CardCollectRepository } from '#cards/stores/cardCollectRepository';
+import type { WorkspaceCards } from '#cards/stores/workspaceCards';
+import type {
   SetCardStatementRequest,
   SetCardStatementResult,
   SetCardStatementUseCase,
+} from '#cards/useCases/setCardStatementUseCase';
+import type {
   UnsetCardStatementRequest,
   UnsetCardStatementResult,
   UnsetCardStatementUseCase,
+} from '#cards/useCases/unsetCardStatementUseCase';
+import type {
   RemoveCardRequest,
   RemoveCardResult,
   RemoveCardUseCase,
+} from '#cards/useCases/removeCardUseCase';
+import type {
   CardPendingChangesDesk,
   CardPendingResult,
   CardPendingApplyReport,
   PendingCardChanges,
   PendingCardSummary,
-  ProposeStoryCardTargetsResult,
   CardSessionSummary,
-  ElementBundle,
-  BundleReading,
-} from '@storyboard/story-engine';
+} from '#cards/useCases/cardPendingChanges';
+import type { ElementBundle, BundleReading } from '#cards/stores/elementBundleRepository';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import { BackgroundFactConflictStore } from '@storyboard/story-engine';
+import { BackgroundFactConflictStore } from '#cards/stores/backgroundFactConflictStore';
 import {
   BundleFileError,
   backgroundCardPath,

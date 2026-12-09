@@ -16,7 +16,7 @@ import type {
   SceneRosterEntry,
   SceneStemChange,
 } from '#engine/application/drafts/draftRepositories';
-import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
+import type { CardRoster, ICardRepository } from '@storyboard/story-cards';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 

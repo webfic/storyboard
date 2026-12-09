@@ -11,7 +11,7 @@ import type {
   StoryboardProject,
   StoryUri,
 } from '@storyboard/story-model';
-import type { ICardWriterRepository } from '#engine/application/cards/cardRepositories';
+import type { ICardWriterRepository } from '@storyboard/story-cards';
 import type { NovelAiService } from '#engine/application/novel/novelPipelineContract';
 import type { INovelOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
 

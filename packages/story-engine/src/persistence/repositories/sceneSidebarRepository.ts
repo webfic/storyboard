@@ -15,7 +15,7 @@ import type { IFileSystem } from '@storyboard/story-host';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
 import type { ISceneCacheRepository } from '#engine/application/drafts/draftRepositories';
 import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import { DraftInputRecord } from '#engine/application/drafts/draftInputRecord';
 import type { SceneRoster, SceneRosterEntry } from '#engine/application/drafts/draftRepositories';

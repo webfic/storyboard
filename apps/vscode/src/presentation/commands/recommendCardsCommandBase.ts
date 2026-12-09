@@ -1,12 +1,12 @@
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import { type RecommendCardsResult } from '@storyboard/story-engine';
-import type { CardManager } from '@storyboard/story-app';
+import { type RecommendCardsResult } from '@storyboard/story-cards';
+import type { CardManager } from '@storyboard/story-cards';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { createEmptyBackground, createEmptyCharacter } from '@storyboard/story-model';
 import type { BibleSubjectKind, StoryboardCard } from '@storyboard/story-model';
-import type { RecommendedCard } from '@storyboard/story-engine';
+import type { RecommendedCard } from '@storyboard/story-cards';
 import {
   needsCardIdPrompt,
   suggestCardId,

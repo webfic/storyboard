@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import { type CommandSpec, cardCategories } from '@/commands/catalog';
 import { cardCategoryFrom, describeMissingCardCategory } from '@/commands/card/cardArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { RecommendCardsResult } from '@storyboard/story-engine';
+import type { RecommendCardsResult } from '@storyboard/story-cards';
 import type { BibleSubjectKind } from '@storyboard/story-model';
 
 export class CardRecommendCommand implements ICommandHandler {

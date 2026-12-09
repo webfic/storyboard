@@ -1,10 +1,7 @@
 import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
 import { draftPath, type StoryUri } from '@storyboard/story-model';
 
-import type {
-  IDraftRevisionStore,
-  IWorkspaceStores,
-} from '#engine/application/workspaceStores';
+import type { IDraftRevisionStore, IWorkspaceStores } from '@storyboard/story-cache';
 
 function relativePathOf(workspaceRoot: StoryUri, uri: StoryUri): string {
   return uri.path.startsWith(`${workspaceRoot.path}/`)

@@ -5,10 +5,12 @@ import { join } from 'node:path';
 import {
   CardPendingChangesDesk,
   RemoveCardUseCase,
-  SessionStore,
   SetCardStatementUseCase,
   UnsetCardStatementUseCase,
   WorkspaceCards,
+} from '@storyboard/story-cards';
+import {
+  SessionStore,
   WorkspaceScenes,
   type StudioProposalApplier,
 } from '@storyboard/story-engine';

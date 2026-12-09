@@ -17,7 +17,8 @@ import {
   type CompositionPreset,
   type UpdateProjectContractResult,
 } from '@storyboard/story-engine';
-import type { CardManager, ProjectManager } from '@storyboard/story-app';
+import type { CardManager } from '@storyboard/story-cards';
+import type { ProjectManager } from '@storyboard/story-app';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 
 type ProjectContractSnapshot = StoryboardResponsePayload<'project.readContract'>;

@@ -1,9 +1,9 @@
 import { normalizeCardListText, type StoryUri } from '@storyboard/story-model';
 
-import type { BundleWarning, ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
+import type { BundleWarning, ElementBundle } from '@storyboard/story-cards';
 import { SceneRenumberer } from '#engine/persistence/bundles/sceneRenumberer';
-import type { CardRoster } from '#engine/application/cards/cardRepositories';
-import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
+import type { CardRoster } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { SceneRoster } from '#engine/application/drafts/draftRepositories';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { WorkspaceCaches } from '@storyboard/story-cache';

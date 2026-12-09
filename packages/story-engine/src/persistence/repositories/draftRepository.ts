@@ -15,7 +15,7 @@ import type {
   StoryUri,
 } from '@storyboard/story-model';
 import type { IDraftRepository } from '#engine/application/drafts/draftRepositories';
-import { WorkspaceFiles } from '#engine/persistence/workspaceFiles';
+import { WorkspaceFiles } from '@storyboard/story-host';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 

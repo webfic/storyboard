@@ -1,16 +1,18 @@
 import {
   ApplyStoryProposals,
   BuildStoryCardsUseCase,
+  CompleteStoryScenesUseCase,
+} from '@storyboard/story-engine';
+import {
   CardCollectRepository,
   CollectCardProposalsUseCase,
-  CompleteStoryScenesUseCase,
   CreateCardUseCase,
   RecommendCardsUseCase,
   RemoveCardUseCase,
   RenameCardUseCase,
   SetCardStatementUseCase,
   UnsetCardStatementUseCase,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-cards';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 
 export interface CardServices {

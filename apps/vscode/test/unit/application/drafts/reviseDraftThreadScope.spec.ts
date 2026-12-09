@@ -48,7 +48,6 @@ import { AiGateway } from '@storyboard/story-ai';
 import {
   DraftHistoryArchiver,
   ChapterOutlineStore,
-  NarratorCardRepository,
   ProjectRepository,
   ReviseDraftUseCase,
   RevisionPlanRecorder,
@@ -56,6 +55,7 @@ import {
   SceneNarrationResolver,
   StoryLedger,
 } from '@storyboard/story-engine';
+import { NarratorCardRepository } from '@storyboard/story-cards';
 import { type IFileSystem } from '@storyboard/story-host';
 
 class InMemoryFileSystem implements IFileSystem {

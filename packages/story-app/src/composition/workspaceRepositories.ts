@@ -1,15 +1,23 @@
 import {
   CardCollectRepository,
-  CardFactReader,
-  CardRecommendationRepository,
   CardSidebarRepository,
   CardWriterRepository,
+  NarratorCardRepository,
+  type ICardCollectRepository,
+  type ICardRecommendationRepository,
+  type ICardSidebarRepository,
+  type ICardWriterRepository,
+  type INarratorCardRepository,
+  type WorkspaceCards,
+} from '@storyboard/story-cards';
+import {
+  CardFactReader,
+  CardRecommendationRepository,
   ChapterOutlineStore,
   DraftInputRecord,
   DraftRepository,
   InterviewRepository,
   ManuscriptAssemblyRepository,
-  NarratorCardRepository,
   NoteAbsorbRepository,
   NoteSourceProvider,
   NovelReviewRepository,
@@ -28,10 +36,6 @@ import {
   StoryLedger,
   WorkspaceStores,
   type ChapterSummaryLedger,
-  type ICardCollectRepository,
-  type ICardRecommendationRepository,
-  type ICardSidebarRepository,
-  type ICardWriterRepository,
   type IChapterOutlineStore,
   type IChapterSummaryLedger,
   type IChapterSummaryRepository,
@@ -40,7 +44,6 @@ import {
   type IManuscriptAssemblyRepository,
   type IManuscriptExportRepository,
   type IManuscriptReviewRepository,
-  type INarratorCardRepository,
   type INoteAbsorbRepository,
   type INoteSourceProvider,
   type INovelOutlineRepository,
@@ -56,11 +59,10 @@ import {
   type ISceneSeedRepository,
   type ISceneSidebarRepository,
   type IStoryFeatureRepository,
-  type IWorkspaceStores,
   type NoteHttpFetch,
-  type WorkspaceCards,
   type WorkspaceScenes,
 } from '@storyboard/story-engine';
+import { type IWorkspaceStores } from '@storyboard/story-cache';
 import { type IFileSystem, type IWorkspaceLocator } from '@storyboard/story-host';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';

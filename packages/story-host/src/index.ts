@@ -4,3 +4,4 @@ export type { FileSystemDirectoryEntry, IFileSystem } from '#host/ports/fileSyst
 export type { IWorkspaceLocator } from '#host/ports/workspaceLocator';
 export type { ISqlDatabase, ISqlDatabaseHost, SqlRow, SqlValue } from '#host/ports/sqlDatabase';
 export { type IUseCase, type UseCaseFailure, failedResult, runUseCase } from '#host/useCase';
+export { WorkspaceFiles } from '#host/workspaceFiles';

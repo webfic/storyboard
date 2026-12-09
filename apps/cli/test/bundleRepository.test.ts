@@ -8,10 +8,10 @@ import {
   BundleWriteError,
   ElementBundleRepository,
   ElementIndexStore,
-  StructureRepository,
   WorkspaceCards,
   type ElementBundle,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-cards';
+import { StructureRepository } from '@storyboard/story-engine';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { BundleFileError, NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';

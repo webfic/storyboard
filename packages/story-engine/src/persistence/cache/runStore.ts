@@ -5,7 +5,7 @@ import {
 } from '@storyboard/story-model';
 
 import type { SqlRow } from '@storyboard/story-host';
-import type { IRunStore, SceneDraftCheckpointRow } from '#engine/application/workspaceStores';
+import type { IRunStore, SceneDraftCheckpointRow } from '@storyboard/story-cache';
 import type { CacheDatabase } from '@storyboard/story-cache';
 
 export type RunKind = 'novel' | 'scene-draft';

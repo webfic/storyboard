@@ -15,8 +15,8 @@ import type {
   CardIdCollisionPolicy,
   CreateCardResult,
   CreateCardUseCase,
-} from '#engine/application/cards/createCardUseCase';
-import type { ICardRepository } from '#engine/application/cards/cardRepositories';
+} from '@storyboard/story-cards';
+import type { ICardRepository } from '@storyboard/story-cards';
 import type {
   CreateSceneResult,
   CreateSceneUseCase,

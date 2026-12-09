@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { CardRemovalPlan, RemoveCardResult } from '@storyboard/story-engine';
+import type { CardRemovalPlan, RemoveCardResult } from '@storyboard/story-cards';
 
 function describePlan(plan: CardRemovalPlan): string[] {
   return [

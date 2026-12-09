@@ -21,10 +21,7 @@ import { closeSessionRecords } from '#engine/application/interviews/interviewRec
 import { collectAnsweredRelationSpeech } from '#engine/application/interviews/interviewRelationSpeech';
 import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
 import type { InterviewSessionRequest } from '#engine/application/interviews/questionStrategy';
-import type {
-  ICardRepository,
-  PlannedCardChanges,
-} from '#engine/application/cards/cardRepositories';
+import type { ICardRepository, PlannedCardChanges } from '@storyboard/story-cards';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 type ProposalOutcome = Pick<InterviewSessionSummary, 'candidateCount' | 'excluded'>;

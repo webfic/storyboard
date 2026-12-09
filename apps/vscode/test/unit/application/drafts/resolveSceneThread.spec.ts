@@ -3,11 +3,8 @@ import { stubCards } from '../../../stubs/cards';
 import { stubScenes } from '../../../stubs/scenes';
 
 import { getStoryboardProjectPaths, NodeUri, parseScene } from '@storyboard/story-model';
-import {
-  ChapterOutlineStore,
-  NarratorCardRepository,
-  SceneNarrationResolver,
-} from '@storyboard/story-engine';
+import { ChapterOutlineStore, SceneNarrationResolver } from '@storyboard/story-engine';
+import { NarratorCardRepository } from '@storyboard/story-cards';
 import { type IFileSystem } from '@storyboard/story-host';
 import type { SceneFile, StoryboardProject, StoryUri } from '@storyboard/story-model';
 import { createMemoryCaches } from '../../../stubs/caches';

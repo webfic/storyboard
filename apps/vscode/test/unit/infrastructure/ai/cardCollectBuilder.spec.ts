@@ -4,8 +4,8 @@ import {
   buildCardCollectProposals,
   filterDraftsForCard,
   type CardCollectAiService,
-  type CollectDraft
-} from "@storyboard/story-engine"
+  type CollectDraft,
+} from '@storyboard/story-cards';
 import type { CharacterCard, LocationBackgroundCard } from '@storyboard/story-model';
 
 const roster = [

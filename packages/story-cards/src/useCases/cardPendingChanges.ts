@@ -19,18 +19,11 @@ import {
   type StudioSession,
 } from '@storyboard/story-model';
 
-import type {
-  StudioProposalApplier,
-  StudioProposalApplyResult,
-} from '#engine/application/studio/studioProposalApplier';
-import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
-import type {
-  ISessionStore,
-  IWorkspaceStores,
-  SessionRecord,
-} from '#engine/application/workspaceStores';
-import type { ICardRepository } from '#engine/application/cards/cardRepositories';
-import { countPendingProposals } from '#engine/persistence/repositories/studioSessionRepository';
+import type { StudioProposalApplier, StudioProposalApplyResult } from '@storyboard/story-engine';
+import type { ElementBundle } from '#cards/stores/elementBundleRepository';
+import type { ISessionStore, IWorkspaceStores, SessionRecord } from '@storyboard/story-cache';
+import type { ICardRepository } from '#cards/ports/cardRepositories';
+import { countPendingProposals } from '#cards/rules/pendingProposals';
 
 export interface CardPendingChangesDependencies {
   readonly cards: ICardRepository;

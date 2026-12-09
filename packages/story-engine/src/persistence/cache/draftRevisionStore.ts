@@ -6,7 +6,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { IDraftRevisionStore } from '#engine/application/workspaceStores';
+import type { IDraftRevisionStore } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';
 
 export const keptDraftRevisionCount: number = 10;

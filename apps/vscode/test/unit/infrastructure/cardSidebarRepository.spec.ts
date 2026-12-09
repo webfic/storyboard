@@ -1,7 +1,7 @@
 import * as vscode from "vscode"
 import { describe, expect, it } from "vitest"
 
-import { CardSidebarRepository, type WorkspaceCards } from "@storyboard/story-engine"
+import { CardSidebarRepository, type WorkspaceCards } from '@storyboard/story-cards';
 
 import { stubCards } from "../../stubs/cards"
 

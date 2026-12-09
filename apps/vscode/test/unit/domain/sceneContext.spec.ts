@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest"
 import { formatBibleFactLines, serializeCard } from '@storyboard/story-model';
 import {
   SceneContextReader,
-  type WorkspaceCards,
   type WorkspaceScenes,
   type ChapterSummaryLedger,
 } from '@storyboard/story-engine';
+import { type WorkspaceCards } from '@storyboard/story-cards';
 import { type IFileSystem } from '@storyboard/story-host';
 import { legacyCards, stubCardFacts, type StubCardFact } from "../../stubs/cards"
 import { stubScenes } from "../../stubs/scenes"

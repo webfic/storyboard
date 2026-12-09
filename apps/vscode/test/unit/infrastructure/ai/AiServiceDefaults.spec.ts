@@ -1,12 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { AiProviderRegistry, ConfigBridge, createAiProviderRegistry, DraftRevisionPrompt, GrammarCheckPrompt, InlineCompletionPrompt, OutlineSynopsisPrompt, SecretStore, StoryboardAiService } from '@storyboard/story-ai';
+import {
+  AiProviderRegistry,
+  createAiProviderRegistry,
+  DraftRevisionPrompt,
+  GrammarCheckPrompt,
+  InlineCompletionPrompt,
+  OutlineSynopsisPrompt,
+  StoryboardAiService,
+} from '@storyboard/story-ai';
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import type { AiGenerateRequest, AiGenerateResponse } from '@storyboard/story-model';
+import type { OpenAiClientLike } from '@storyboard/story-ai';
 import type {
-  OpenAiClientLike,
   StoryboardConfigurationLike,
   StoryboardSecretStorageLike,
-} from '@storyboard/story-ai';
+} from '@storyboard/story-settings';
 const stubResponse: AiGenerateResponse = { text: "[]", providerId: "openai" }
 
 function createRegistry(): AiProviderRegistry {

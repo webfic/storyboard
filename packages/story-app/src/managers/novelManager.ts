@@ -22,7 +22,7 @@ import {
   type UsageMeterSession,
   type WorkspaceRunLocks,
 } from '@storyboard/story-engine';
-import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 import {
   isResumable,
   type NovelRunState,

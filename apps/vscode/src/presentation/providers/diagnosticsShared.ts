@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
 import type { DraftManager } from '@storyboard/story-app';
-import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export function toRange(

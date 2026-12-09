@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { availableProviderIds } from '@/adapters/availableProviders';
 import { success } from '@/commands/outcomes';
-import type { OAuthConnection } from '@storyboard/story-ai';
+import type { OAuthConnection } from '@storyboard/story-settings';
 import { getProviderTransport, requiresApiKey, type AiProviderId } from '@storyboard/story-model';
 
 export class ApikeyShowCommand implements ICommandHandler {

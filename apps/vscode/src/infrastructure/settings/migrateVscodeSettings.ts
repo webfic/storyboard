@@ -1,10 +1,10 @@
 import { aiProviderIds, type AiProviderId } from '@storyboard/story-model';
-import { createApiKeySecretKey } from '@storyboard/story-ai';
+import { createApiKeySecretKey } from '@storyboard/story-settings';
 import type {
   ConfigurationInspection,
   StoryboardConfigurationLike,
   StoryboardSecretStorageLike,
-} from '@storyboard/story-ai';
+} from '@storyboard/story-settings';
 import { configurationTargets } from '@storyboard/story-settings';
 
 interface LegacySettingMigration {

@@ -1,7 +1,7 @@
 import type { AiProvider, AiProviderId } from '@storyboard/story-model';
-import type { ConfigBridge, ProviderModelConfig } from '#ai/ports/ConfigBridge';
+import type { ConfigBridge, ProviderModelConfig } from '@storyboard/story-settings';
 import type { ICliRunner } from '#ai/ports/cliRunner';
-import type { SecretStore } from '#ai/ports/SecretStore';
+import type { SecretStore } from '@storyboard/story-settings';
 import type { FetchLike } from '#ai/ai/providers/chatGptOAuth';
 import type { ClaudeClientLike } from '#ai/ai/providers/ClaudeProvider';
 import type { GoogleClientLike } from '#ai/ai/providers/GoogleProvider';

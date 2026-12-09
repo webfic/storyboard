@@ -51,11 +51,10 @@ import {
   promptResourceFingerprint,
   promptTuning,
   promptTuningKeys,
-  type ConfigBridge,
   type PromptConfig,
   type StoryboardAiService,
-  type TaskAiConfigResolved,
 } from '@storyboard/story-ai';
+import { type ConfigBridge, type TaskAiConfigResolved } from '@storyboard/story-settings';
 import { SceneGenerationPipeline } from '#engine/pipeline/scene/sceneGenerationPipeline';
 import {
   SceneGenerationPipelineCancelledError,

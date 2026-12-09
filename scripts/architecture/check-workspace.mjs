@@ -54,7 +54,7 @@ const PACKAGE_ORDER = [
   'story-model',
 ];
 const PACKAGES_OUTSIDE_ORDER = ['story-engine'];
-const UPWARD_IMPORTS_TO_REMOVE = [{ from: 'story-settings', to: 'story-ai' }];
+const UPWARD_IMPORTS_TO_REMOVE = [];
 
 function packageNameOf(importPath) {
   const match = /^@storyboard\/([^/]+)/.exec(importPath);

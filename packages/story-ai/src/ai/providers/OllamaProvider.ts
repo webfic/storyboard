@@ -16,7 +16,7 @@ import {
 import { requestOptionsOf, type AiRequestOptions } from '#ai/ai/requestDeadline';
 import { generationFailureCodeOf } from '#ai/ai/providers/transportFailure';
 import { registerProviderFactory } from '#ai/ai/providerFactory';
-import type { ProviderModelConfig } from '#ai/ports/ConfigBridge';
+import type { ProviderModelConfig } from '@storyboard/story-settings';
 
 export interface OllamaClientLike {
   readonly get: (path: string) => Promise<unknown>;

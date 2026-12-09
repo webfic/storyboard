@@ -63,7 +63,7 @@ import {
 } from '@storyboard/story-engine';
 import { type IFileSystem, type IWorkspaceLocator } from '@storyboard/story-host';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import type { ConfigBridge, SecretStore } from '@storyboard/story-ai';
+import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 
 export interface WorkspaceRepositories {
   readonly drafts: IDraftRepository;

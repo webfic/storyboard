@@ -1,4 +1,5 @@
-import type { ConfigBridge, StoryboardAiService } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
+import type { StoryboardAiService } from '@storyboard/story-ai';
 import {
   computeInterviewContractHash,
   computeInterviewSceneHash,

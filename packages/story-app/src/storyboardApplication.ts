@@ -38,9 +38,8 @@ import {
   applyPromptTuningOverrides,
   createAiProviderRegistry,
   type AiProviderRegistry,
-  type ConfigBridge,
-  type SecretStore,
 } from '@storyboard/story-ai';
+import { type ConfigBridge, type SecretStore } from '@storyboard/story-settings';
 import { CardManager } from '#app/managers/cardManager';
 import { DraftManager } from '#app/managers/draftManager';
 import { ManuscriptManager } from '#app/managers/manuscriptManager';

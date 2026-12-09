@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest"
 
 import { AiProviderError } from '@storyboard/story-model';
-import {
-  AiProviderRegistry,
-  ConfigBridge,
-  createAiProviderRegistry,
-  SecretStore,
+import { AiProviderRegistry, createAiProviderRegistry } from '@storyboard/story-ai';
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import type {
+  ClaudeClientLike,
+  GoogleClientLike,
+  OllamaClientLike,
+  OpenAiClientLike,
 } from '@storyboard/story-ai';
-import type { ClaudeClientLike, GoogleClientLike, OllamaClientLike, OpenAiClientLike, StoryboardConfigurationLike, StoryboardSecretStorageLike } from '@storyboard/story-ai';
+import type {
+  StoryboardConfigurationLike,
+  StoryboardSecretStorageLike,
+} from '@storyboard/story-settings';
 describe("AiProviderRegistry", () => {
   it("lists all provider statuses and marks every Phase 3 provider as available", async () => {
     const registry = createRegistry()

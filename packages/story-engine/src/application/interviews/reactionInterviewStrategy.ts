@@ -39,7 +39,8 @@ import {
 } from '#engine/application/interviews/interviewQuestionWriter';
 import { closeSessionRecords, isRelationRecord } from '#engine/application/interviews/interviewRecords';
 import { failedResult } from '@storyboard/story-host';
-import type { ConfigBridge, InterviewDistillDraft, InterviewQuestionDraft } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
+import type { InterviewDistillDraft, InterviewQuestionDraft } from '@storyboard/story-ai';
 import type {
   BibleSubjectKind,
   CardCollectProposalDraft,

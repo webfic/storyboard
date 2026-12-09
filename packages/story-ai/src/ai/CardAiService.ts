@@ -27,7 +27,8 @@ import {
   type NoteSynthesis,
 } from '@storyboard/story-model';
 import { TraitsExtractionPrompt } from '#ai/ai/prompts/traitsExtraction';
-import type { PromptArtifact, PromptConfig, PromptVariantId } from '#ai/ai/prompts/types';
+import type { PromptArtifact, PromptConfig } from '#ai/ai/prompts/types';
+import type { PromptVariantId } from '@storyboard/story-model';
 import type {
   AiGenerateResponse,
   UsageAttribution,

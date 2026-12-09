@@ -1,4 +1,4 @@
-import { promptVariantIds, type PromptVariantId } from '#ai/ai/prompts/types';
+import { promptVariantIds, type PromptVariantId } from '@storyboard/story-model';
 import {
   aiProviderIds,
   aiTaskNames,

@@ -25,6 +25,7 @@
     "@storyboard/story-cache": "*",
     "@storyboard/story-host": "*",
     "@storyboard/story-model": "*",
+    "@storyboard/story-settings": "*",
     "zod": "^4.4.2"
   },
   "devDependencies": {

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import type { ConfigBridge } from '@storyboard/story-settings';
 import type {
-  ConfigBridge,
   NarratorInterviewAnswer,
   NarratorInterviewQuestionDraft,
   NarratorInterviewVoice,

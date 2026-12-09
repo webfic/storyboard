@@ -15,9 +15,7 @@ import {
 } from '@storyboard/story-model';
 import {
   ClaudeCodeProvider,
-  ConfigBridge,
   NodeCliRunner,
-  SecretStore,
   computeCostUsd,
   createAiProviderRegistry,
   splitCliPrompt,
@@ -25,6 +23,7 @@ import {
   type CliRunResult,
   type ICliRunner,
 } from '@storyboard/story-ai';
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { ConfigFileError, createFileConfiguration } from '@storyboard/story-settings';
 
 import { availableProviderIds } from '@/adapters/availableProviders';

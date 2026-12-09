@@ -12,8 +12,19 @@ import {
   aiTaskNames,
   storyboardModelCatalog,
 } from "@storyboard/story-model"
-import { ConfigBridge, createAiProviderRegistry, SecretStore } from '@storyboard/story-ai';
-import type { AiProviderRegistry, ClaudeClientLike, GoogleClientLike, OllamaClientLike, OpenAiClientLike, StoryboardConfigurationLike, StoryboardSecretStorageLike } from '@storyboard/story-ai';
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import { createAiProviderRegistry } from '@storyboard/story-ai';
+import type {
+  AiProviderRegistry,
+  ClaudeClientLike,
+  GoogleClientLike,
+  OllamaClientLike,
+  OpenAiClientLike,
+} from '@storyboard/story-ai';
+import type {
+  StoryboardConfigurationLike,
+  StoryboardSecretStorageLike,
+} from '@storyboard/story-settings';
 import { SettingsRpc } from "@/presentation/messaging/settingsRpcHandlers"
 
 const configFiles = (): { user: string; workspace?: string } => ({

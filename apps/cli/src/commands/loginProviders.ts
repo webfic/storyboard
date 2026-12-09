@@ -3,10 +3,9 @@ import {
   ChatGptOAuthError,
   ChatGptProvider,
   type ChatGptLoginFlowDependencies,
-  type ConfigBridge,
   type FetchLike,
-  type SecretStore,
 } from '@storyboard/story-ai';
+import { type ConfigBridge, type SecretStore } from '@storyboard/story-settings';
 import { extractErrorMessage, requiresApiKey, type AiProviderId } from '@storyboard/story-model';
 import { availableProviderIds } from '@/adapters/availableProviders';
 import { openBrowser } from '@/adapters/openBrowser';

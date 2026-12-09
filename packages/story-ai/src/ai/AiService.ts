@@ -86,7 +86,8 @@ import {
   type NoteConsolidationTarget,
   type NoteSynthesis,
 } from '@storyboard/story-model';
-import { type PromptArtifact, type PromptConfig, type PromptVariantId } from '#ai/ai/prompts/types';
+import { type PromptArtifact, type PromptConfig } from '#ai/ai/prompts/types';
+import { type PromptVariantId } from '@storyboard/story-model';
 import type { StoryStateUpdateInput } from '#ai/ai/prompts/storyStateUpdate';
 import {
   toPromptMessages,

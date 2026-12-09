@@ -5,7 +5,7 @@ import type {
   StoryboardConfigurationChangeEventLike,
   StoryboardConfigurationLike,
   StoryboardSecretStorageLike,
-} from '@storyboard/story-ai';
+} from '@storyboard/story-settings';
 import {
   createFileConfiguration,
   createFileSecretStorage,

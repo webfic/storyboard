@@ -9,7 +9,7 @@ import {
   getStoryboardProjectPaths,
   parseSceneFileName,
 } from '@storyboard/story-model';
-import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';

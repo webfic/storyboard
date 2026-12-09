@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { readFileSync } from 'node:fs';
 
-import { ConfigBridge } from '@storyboard/story-ai';
+import { ConfigBridge } from '@storyboard/story-settings';
 import {
   ConfigFileError,
   configurationTargets,

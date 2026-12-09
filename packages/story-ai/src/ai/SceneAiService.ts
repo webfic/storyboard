@@ -68,7 +68,8 @@ import {
   type SceneSectionExpansionInput,
 } from '#ai/ai/prompts/sceneSectionExpansion';
 import { SituationExtractionPrompt } from '#ai/ai/prompts/situationExtraction';
-import type { PromptArtifact, PromptVariantId } from '#ai/ai/prompts/types';
+import type { PromptArtifact } from '#ai/ai/prompts/types';
+import type { PromptVariantId } from '@storyboard/story-model';
 
 export class SceneAiService {
   public constructor(private readonly gateway: AiTextGateway) {}

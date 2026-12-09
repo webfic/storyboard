@@ -20,14 +20,14 @@ import {
 } from '@storyboard/story-model';
 import '#ai/ai/providers/index';
 import { createRegisteredProvider, type ProviderClientFactories } from '#ai/ai/providerFactory';
-import { SecretStore } from '#ai/ports/SecretStore';
+import { SecretStore } from '@storyboard/story-settings';
 import { RequestDeadline, runWithinDeadline } from '#ai/ai/requestDeadline';
 import {
   ConfigBridge,
   type ProviderModelConfig,
   type TaskAiConfigResolved,
-} from '#ai/ports/ConfigBridge';
-import type { PromptVariantId } from '#ai/ai/prompts/types';
+} from '@storyboard/story-settings';
+import type { PromptVariantId } from '@storyboard/story-model';
 
 export interface AiProviderRegistryOptions extends ProviderClientFactories {
   readonly secretStore: SecretStore;

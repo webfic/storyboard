@@ -10,7 +10,7 @@ import {
   mainThreadId,
   bundleFileNames,
 } from '@storyboard/story-model';
-import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
 import type { ISceneCacheRepository } from '#engine/application/drafts/draftRepositories';

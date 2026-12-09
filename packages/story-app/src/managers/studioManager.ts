@@ -15,7 +15,7 @@ import type {
   StudioProposalApplyResult,
   StudioProposalPreparation,
 } from '@storyboard/story-engine';
-import type { ConfigBridge } from '@storyboard/story-ai';
+import type { ConfigBridge } from '@storyboard/story-settings';
 import type { StoryUri, StudioChatTurn, StudioEntity } from '@storyboard/story-model';
 import { WorkspaceFormatGuard, type WorkspaceFormatCheck } from '#app/workspaceFormatGuard';
 

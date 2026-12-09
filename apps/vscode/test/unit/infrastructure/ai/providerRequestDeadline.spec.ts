@@ -1,11 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ConfigBridge, createAiProviderRegistry, SecretStore } from '@storyboard/story-ai';
-import type {
-  AiProviderRegistry,
-  ClaudeClientLike,
-  StoryboardConfigurationLike,
-} from '@storyboard/story-ai';
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import { createAiProviderRegistry } from '@storyboard/story-ai';
+import type { AiProviderRegistry, ClaudeClientLike } from '@storyboard/story-ai';
+import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
 import { AiProviderError, type AiGenerateResponse } from '@storyboard/story-model';
 
 interface ClaudeCall {

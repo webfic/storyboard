@@ -17,7 +17,7 @@ import type {
   SynopsisCandidateDesk,
 } from '@storyboard/story-engine';
 import type { NoteBundle, StoryUri } from '@storyboard/story-model';
-import type { SecretStore } from '@storyboard/story-ai';
+import type { SecretStore } from '@storyboard/story-settings';
 
 export interface NoteManagerDependencies {
   readonly collectNotesUseCase: CollectNotesUseCase;

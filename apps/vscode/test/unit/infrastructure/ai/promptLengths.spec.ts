@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import { DraftExpansionPrompt, GenreFormattingPrompt, GrammarCheckPrompt, InlineCompletionPrompt, PersonaGenerationPrompt, SituationExtractionPrompt, TraitsExtractionPrompt } from '@storyboard/story-ai';
-import type { PromptArtifact, PromptVariantId } from '@storyboard/story-ai';
+import type { PromptArtifact } from '@storyboard/story-ai';
+import type { PromptVariantId } from '@storyboard/story-model';
 import type { Character, ProjectFormat } from '@storyboard/story-model';
 
 interface PromptLengthSample {

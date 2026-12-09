@@ -1,8 +1,8 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import type { OAuthRegistration, SecretStore } from '#ai/ports/SecretStore';
-import type { OAuthConnection } from '#ai/ports/SecretStore';
+import type { OAuthRegistration, SecretStore } from '@storyboard/story-settings';
+import type { OAuthConnection } from '@storyboard/story-settings';
 import type { AiProviderId } from '@storyboard/story-model';
 import {
   ChatGptOAuthClient,

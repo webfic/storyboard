@@ -3,7 +3,7 @@ import type { IExtensionCommand } from '@/presentation/commands/extensionCommand
 import * as vscode from 'vscode';
 
 import { aiProviderIds, requiresApiKey } from '@storyboard/story-model';
-import { SecretStore } from '@storyboard/story-ai';
+import { SecretStore } from '@storyboard/story-settings';
 import type { AiProviderId } from '@storyboard/story-model';
 const apiKeyProviderIds: AiProviderId[] = aiProviderIds.filter(requiresApiKey);
 

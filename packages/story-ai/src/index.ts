@@ -84,5 +84,3 @@ export * from '#ai/ai/providers/OllamaProvider';
 export * from '#ai/ai/providers/OpenAiProvider';
 export * from '#ai/ai/providers/transportFailure';
 export * from '#ai/ports/cliRunner';
-export * from '#ai/ports/ConfigBridge';
-export * from '#ai/ports/SecretStore';

@@ -12,7 +12,8 @@ import type {
 } from '@storyboard/story-engine';
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type { AiProviderRegistry, ConfigBridge, SecretStore } from '@storyboard/story-ai';
+import type { AiProviderRegistry } from '@storyboard/story-ai';
+import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import type { WorkspaceRepositories } from '#app/composition/workspaceRepositories';
 
 export interface EngineFoundation {

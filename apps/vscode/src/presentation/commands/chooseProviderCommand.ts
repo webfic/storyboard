@@ -4,7 +4,8 @@ import * as vscode from 'vscode';
 
 import { listSelectableProviderIds, requiresApiKey } from '@storyboard/story-model';
 import type { AiProviderId, AiProviderStatus } from '@storyboard/story-model';
-import type { AiProviderRegistry, ConfigBridge, SecretStore } from '@storyboard/story-ai';
+import type { AiProviderRegistry } from '@storyboard/story-ai';
+import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 
 export interface ChooseProviderDependencies {
   readonly configBridge: ConfigBridge;

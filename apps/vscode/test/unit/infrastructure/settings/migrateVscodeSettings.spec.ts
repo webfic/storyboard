@@ -5,7 +5,10 @@ import {
   migrateVscodeSettingsToHome,
   type LegacyVscodeConfigurationLike
 } from "@/infrastructure/settings/migrateVscodeSettings"
-import type { StoryboardConfigurationLike, StoryboardSecretStorageLike } from "@storyboard/story-ai"
+import type {
+  StoryboardConfigurationLike,
+  StoryboardSecretStorageLike,
+} from '@storyboard/story-settings';
 import { validateConfigSettings } from "@storyboard/story-settings"
 
 interface Layers {

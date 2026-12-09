@@ -8,7 +8,7 @@ import {
 } from '@storyboard/story-model';
 
 import promptVariantRulesData from './promptVariants.params.json';
-import { type PromptVariantId } from '#ai/ai/prompts/types';
+import { type PromptVariantId } from '@storyboard/story-model';
 
 export interface XsVariantRule {
   readonly providers: readonly AiProviderId[];

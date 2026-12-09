@@ -1,8 +1,12 @@
 import * as vscode from "vscode"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { ConfigBridge, SecretStore } from "@storyboard/story-ai"
-import type { AiProviderRegistry, StoryboardConfigurationLike, StoryboardSecretStorageLike } from "@storyboard/story-ai"
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import type { AiProviderRegistry } from '@storyboard/story-ai';
+import type {
+  StoryboardConfigurationLike,
+  StoryboardSecretStorageLike,
+} from '@storyboard/story-settings';
 
 import { ProviderChooser } from "@/presentation/commands/chooseProviderCommand"
 

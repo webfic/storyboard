@@ -19,6 +19,9 @@
       ],
       "@storyboard/story-host": [
         "../story-host/src/index.ts"
+      ],
+      "@storyboard/story-settings": [
+        "../story-settings/src/index.ts"
       ]
     }
   },

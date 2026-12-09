@@ -15,13 +15,13 @@ import {
   storyboardModelCatalog,
   storyboardSettingCatalog,
 } from '@storyboard/story-model';
+import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type {
-  AiProviderRegistry,
   ConfigBridge,
   ProviderModelConfig,
   SecretStore,
   TaskAiConfigOverride,
-} from '@storyboard/story-ai';
+} from '@storyboard/story-settings';
 
 export interface SettingsRpcHandlersDependencies {
   readonly configBridge: ConfigBridge;

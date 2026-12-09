@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest"
 
-import { ConfigBridge, createAiProviderRegistry, SecretStore, StoryboardAiService } from '@storyboard/story-ai';
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import { createAiProviderRegistry, StoryboardAiService } from '@storyboard/story-ai';
 import type { AiMessage } from '@storyboard/story-model';
+import type { OpenAiClientLike } from '@storyboard/story-ai';
 import type {
-  OpenAiClientLike,
   StoryboardConfigurationLike,
   StoryboardSecretStorageLike,
-} from '@storyboard/story-ai';
+} from '@storyboard/story-settings';
 describe("StoryboardAiService", () => {
   it("extracts situations from JSON-shaped model output", async () => {
     const service = createAiService({

@@ -111,7 +111,6 @@ export class StudioChatRpc {
       return {
         resolveInvoke: new StudioInvokeResolver(
           {
-            aiGateway: this.deps.aiGateway,
             logger: this.deps.logger,
             diagnostics: this.deps.toolDiagnostics,
             documents: this.deps.documents,

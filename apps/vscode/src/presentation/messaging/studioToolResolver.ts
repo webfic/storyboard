@@ -1,36 +1,33 @@
-import type { DraftManager } from '@storyboard/story-drafts';
-import type { MemoryManager } from '@storyboard/story-memory';
+import type {
+  AugmentDraftResult,
+  CheckDraftResult,
+  CondenseDraftResult,
+  DraftManager,
+  ExpandDraftResult,
+} from '@storyboard/story-drafts';
 import type { ProjectManager } from '@storyboard/story-planning';
 import type * as vscode from 'vscode';
 
-import { formatAugmentCards } from '@storyboard/story-ai';
-import type { ContinuityIssue, GrammarIssue, StoryboardAiService } from '@storyboard/story-ai';
+import type { ContinuityIssue, GrammarIssue } from '@storyboard/story-ai';
 import type {
   StudioAgentInvokeRequest,
   StudioAgentToolSpan,
   ProjectFormat,
-  SceneContext,
-  SceneFile,
-  NarrativeContext,
   StoryboardProject,
-  UsageAttribution,
 } from '@storyboard/story-model';
-import { extractDraftBody, formatBibleFactLines } from '@storyboard/story-model';
+import { extractDraftBody, scenePath } from '@storyboard/story-model';
 
-import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
 
 export interface StudioInvokeResolverDependencies {
-  readonly aiGateway: AiGateway;
   readonly logger: IStoryboardLogger;
   readonly diagnostics: StudioToolDiagnostics;
   readonly documents: StudioDocumentManagers;
 }
 
 export interface StudioDocumentManagers {
-  readonly drafts: Pick<DraftManager, 'archiveDraft' | 'readScene'>;
-  readonly memory: Pick<MemoryManager, 'readSceneContext' | 'readSceneNarrative'>;
+  readonly drafts: Pick<DraftManager, 'check' | 'expand' | 'condense' | 'prepareAugmentation'>;
   readonly project: Pick<ProjectManager, 'read'>;
 }
 
@@ -42,13 +39,7 @@ export interface StudioInvokeResolverInput {
 }
 
 const maxReportedIssues: number = 10;
-const condenseTargetRatio: number = 0.7;
-
-interface LoadedSceneContext {
-  readonly sceneContext: SceneContext;
-  readonly bibleFacts: NarrativeContext['bibleFacts'];
-  readonly format: ProjectFormat;
-}
+const formatWhenTheProjectCannotBeRead: ProjectFormat = 'novel';
 
 function describeContinuityIssue(issue: ContinuityIssue): string {
   return `- (${issue.severity}) ${issue.reason} — 해당 구간: "${excerpt(issue.original)}"`;
@@ -56,6 +47,10 @@ function describeContinuityIssue(issue: ContinuityIssue): string {
 
 function describeGrammarIssue(issue: GrammarIssue): string {
   return `- ${issue.reason} → 제안: ${issue.suggestion} — "${excerpt(issue.original)}"`;
+}
+
+function describeToolFailure(tool: string): string {
+  return `[도구 실패: ${tool}] 실행 중 오류가 나서 결과를 얻지 못했다. 도구 없이 판단하라.`;
 }
 
 function overflowLine(total: number): string[] {
@@ -87,84 +82,61 @@ export class StudioInvokeResolver {
       }
     } catch (error) {
       this.deps.logger.warn(`Studio 도구 실행 실패(${request.tool}): ${String(error)}`);
-      return `[도구 실패: ${request.tool}] 실행 중 오류가 나서 결과를 얻지 못했다. 도구 없이 판단하라.`;
+      return describeToolFailure(request.tool);
     }
   };
 
-  private async loadSceneContext(): Promise<LoadedSceneContext | undefined> {
-    const { drafts, memory, project } = this.deps.documents;
-    const { workspaceRoot, sceneStem } = this.input;
-
-    try {
-      const scene: SceneFile | undefined = await drafts.readScene(workspaceRoot, sceneStem);
-      if (scene === undefined) {
-        return undefined;
-      }
-
-      const sceneContext: SceneContext = await memory.readSceneContext(workspaceRoot, scene);
-      const narrative: NarrativeContext = await memory.readSceneNarrative(
-        workspaceRoot,
-        sceneContext,
-      );
-      const { format }: StoryboardProject = await project.read(workspaceRoot);
-
-      return { sceneContext, bibleFacts: narrative.bibleFacts, format };
-    } catch {
-      return undefined;
-    }
-  }
-
   private async runContinuityCheck(): Promise<string> {
-    const scene: LoadedSceneContext | undefined = await this.loadSceneContext();
+    const check: CheckDraftResult = await this.deps.documents.drafts.check({
+      workspaceRoot: this.input.workspaceRoot,
+      sceneStem: this.input.sceneStem,
+      kind: 'continuity',
+      text: this.input.baseline,
+    });
 
-    if (!scene) {
-      return '[도구 결과: continuityCheck] 씬 자료를 읽지 못해 검사를 건너뛰었다.';
+    if (check.kind !== 'continuity') {
+      return describeToolFailure('continuityCheck');
     }
 
-    const factLines: string[] = formatBibleFactLines(scene.sceneContext, scene.bibleFacts);
-
-    if (factLines.length === 0) {
+    if (!check.hasFacts) {
       return '[도구 결과: continuityCheck] 대조할 설정 자료(canon)가 없어 검사할 수 없었다.';
     }
 
-    const issues: ContinuityIssue[] = await this.deps.aiGateway
-      .createService(this.input.workspaceRoot)
-      .checkContinuity(this.input.baseline, factLines, {
-        providerId: this.deps.aiGateway.getTaskProvider('continuityCheck'),
-        attribution: { primary: { kind: 'scene', id: this.input.sceneStem } },
-      });
+    await this.deps.diagnostics.publishContinuity(this.input.draftUri, check.issues);
 
-    await this.deps.diagnostics.publishContinuity(this.input.draftUri, issues);
-
-    if (issues.length === 0) {
+    if (check.issues.length === 0) {
       return '[도구 결과: continuityCheck] 설정과 어긋나는 구간이 없다.';
     }
 
     return [
-      `[도구 결과: continuityCheck] 불일치 ${issues.length}건 (에디터에도 표시됨)`,
-      ...issues.slice(0, maxReportedIssues).map(describeContinuityIssue),
-      ...overflowLine(issues.length),
+      `[도구 결과: continuityCheck] 불일치 ${check.issues.length}건 (에디터에도 표시됨)`,
+      ...check.issues.slice(0, maxReportedIssues).map(describeContinuityIssue),
+      ...overflowLine(check.issues.length),
     ].join('\n');
   }
 
   private async runGrammarCheck(): Promise<string> {
-    const issues: GrammarIssue[] = await this.deps.aiGateway
-      .createService(this.input.workspaceRoot)
-      .checkGrammar(this.input.baseline, {
-        providerId: this.deps.aiGateway.getTaskProvider('grammarCheck'),
-        attribution: { primary: { kind: 'scene', id: this.input.sceneStem } },
-      });
+    const check: CheckDraftResult = await this.deps.documents.drafts.check({
+      workspaceRoot: this.input.workspaceRoot,
+      sceneStem: this.input.sceneStem,
+      kind: 'grammar',
+      text: this.input.baseline,
+    });
 
-    await this.deps.diagnostics.publishGrammar(this.input.draftUri, issues);
+    if (check.kind !== 'grammar') {
+      return describeToolFailure('grammarCheck');
+    }
 
-    if (issues.length === 0) {
+    await this.deps.diagnostics.publishGrammar(this.input.draftUri, check.issues);
+
+    if (check.issues.length === 0) {
       return '[도구 결과: grammarCheck] 문법·맞춤법 문제가 없다.';
     }
 
     return [
-      `[도구 결과: grammarCheck] 문제 ${issues.length}건 (에디터에도 표시됨)`,
-      ...issues.slice(0, maxReportedIssues).map(describeGrammarIssue),
-      ...overflowLine(issues.length),
+      `[도구 결과: grammarCheck] 문제 ${check.issues.length}건 (에디터에도 표시됨)`,
+      ...check.issues.slice(0, maxReportedIssues).map(describeGrammarIssue),
+      ...overflowLine(check.issues.length),
     ].join('\n');
   }
 
@@ -181,67 +153,91 @@ export class StudioInvokeResolver {
       return `[도구 실패: ${request.tool}] span이 본문과 일치하지 않아 실행하지 못했다. 오프셋과 oldText를 본문 그대로 다시 맞춰라.`;
     }
 
-    const text: string = await this.transformSpan(request, span);
+    const roughDraft: string | undefined = await this.transformSpan(request, span);
 
-    if (text.trim().length === 0) {
+    if (roughDraft === undefined) {
+      return describeToolFailure(request.tool);
+    }
+
+    if (roughDraft.trim().length === 0) {
       return `[도구 실패: ${request.tool}] 빈 결과가 돌아왔다. 도구 없이 직접 고쳐 propose하라.`;
     }
 
     return [
       `[도구 결과: ${request.tool}] 아래는 초벌이다. 문맥에 맞게 다듬어 propose의 newText로 써라.`,
-      text.trim(),
+      roughDraft.trim(),
     ].join('\n');
   }
 
-  private async transformSpan(
+  private transformSpan(
     request: StudioAgentInvokeRequest,
     span: StudioAgentToolSpan,
-  ): Promise<string> {
-    const service: StoryboardAiService = this.deps.aiGateway.createService(
-      this.input.workspaceRoot,
-    );
-    const attribution: UsageAttribution = { primary: { kind: 'scene', id: this.input.sceneStem } };
-
+  ): Promise<string | undefined> {
     if (request.tool === 'expand') {
-      return service.expandDraft(
-        span.oldText,
-        {},
-        {
-          providerId: this.deps.aiGateway.getTaskProvider('draftExpansion'),
-          attribution,
-        },
-      );
+      return this.expandSpan(span);
     }
-
-    const scene: LoadedSceneContext | undefined = await this.loadSceneContext();
 
     if (request.tool === 'condense') {
-      return service.condenseDraft(
-        {
-          body: span.oldText,
-          format: scene?.format ?? 'novel',
-          targetLength: Math.round(span.oldText.length * condenseTargetRatio),
-          ...(scene === undefined ? {} : { intent: scene.sceneContext.scene.body }),
-        },
-        { providerId: this.deps.aiGateway.getTaskProvider('draftRevision'), attribution },
+      return this.condenseSpan(span);
+    }
+
+    return this.augmentSpan(span, request.instruction);
+  }
+
+  private async expandSpan(span: StudioAgentToolSpan): Promise<string | undefined> {
+    const expansion: ExpandDraftResult = await this.deps.documents.drafts.expand({
+      workspaceRoot: this.input.workspaceRoot,
+      selectedText: span.oldText,
+      sceneStem: this.input.sceneStem,
+    });
+
+    if (expansion.kind === 'expanded') {
+      return expansion.text;
+    }
+
+    return expansion.kind === 'empty' ? '' : undefined;
+  }
+
+  private async condenseSpan(span: StudioAgentToolSpan): Promise<string | undefined> {
+    const condensation: CondenseDraftResult = await this.deps.documents.drafts.condense({
+      workspaceRoot: this.input.workspaceRoot,
+      sceneStem: this.input.sceneStem,
+      format: await this.readProjectFormat(),
+      body: span.oldText,
+    });
+
+    return condensation.ok ? condensation.text : undefined;
+  }
+
+  private async augmentSpan(
+    span: StudioAgentToolSpan,
+    instruction: string | undefined,
+  ): Promise<string | undefined> {
+    const { workspaceRoot, sceneStem } = this.input;
+    const augmentation: AugmentDraftResult = await this.deps.documents.drafts.prepareAugmentation({
+      workspaceRoot,
+      draftSceneStem: sceneStem,
+      sceneUri: scenePath(workspaceRoot, sceneStem),
+      scope: 'selection',
+      target: span.oldText,
+      ...(instruction === undefined ? {} : { instruction }),
+    });
+
+    if (augmentation.kind === 'augmented') {
+      return augmentation.text;
+    }
+
+    return augmentation.kind === 'empty' ? '' : undefined;
+  }
+
+  private async readProjectFormat(): Promise<ProjectFormat> {
+    try {
+      const project: StoryboardProject = await this.deps.documents.project.read(
+        this.input.workspaceRoot,
       );
+      return project.format;
+    } catch {
+      return formatWhenTheProjectCannotBeRead;
     }
-
-    if (!scene) {
-      throw new Error('씬 자료를 읽지 못해 보충할 수 없습니다.');
-    }
-
-    return service.augmentDraft(
-      {
-        target: span.oldText,
-        scope: 'selection',
-        format: scene.format,
-        cards: formatAugmentCards(scene.sceneContext.characters, scene.sceneContext.background),
-        facts: formatBibleFactLines(scene.sceneContext, scene.bibleFacts),
-        intent: scene.sceneContext.scene.body,
-        ...(request.instruction === undefined ? {} : { instruction: request.instruction }),
-      },
-      { providerId: this.deps.aiGateway.getTaskProvider('draftAugment'), attribution },
-    );
   }
 }

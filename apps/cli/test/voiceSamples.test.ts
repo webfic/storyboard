@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { SceneDialogueStore, type WorkspaceCaches } from '@storyboard/story-engine';
-import { NodeFileSystem } from '@storyboard/story-node';
+import { NodeFileSystem } from '@storyboard/story-host-node';
 import { getStoryboardProjectPaths, NodeUri, type SceneDialogueRecord } from '@storyboard/story-model';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 

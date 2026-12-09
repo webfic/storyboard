@@ -1,5 +1,5 @@
 import { RevisionPlanRecorder, WorkspaceCaches, WorkspaceStores, type IFileSystem } from "@storyboard/story-engine"
-import { MemorySqlDatabaseHost } from "@storyboard/story-node"
+import { MemorySqlDatabaseHost } from "@storyboard/story-host-node"
 
 const fileSystemThatOnlyMakesDirectories: IFileSystem = {
   createDirectory: async (): Promise<void> => undefined

@@ -11,7 +11,7 @@ import {
   ConfigFileError,
   configurationTargets,
   createFileConfiguration,
-} from '@storyboard/story-config';
+} from '@storyboard/story-settings';
 
 let home: string;
 

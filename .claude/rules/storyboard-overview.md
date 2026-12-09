@@ -18,8 +18,8 @@ The apps share `packages/story-engine` and know nothing about each other. Only t
 | `packages/story-app` | `@storyboard/story-app` | The shared composition root: `StoryboardApplication` takes a host's six adapters and builds every repository, use case and the novel pipeline once. It exposes one manager per domain — `drafts`, `manuscript`, `cards`, `novel`, `project`, `workspace`, `studio`, `notes` — and the apps speak only to those. |
 | `packages/story-model` | `@storyboard/story-model` | Everything the other packages agree on, with no I/O: the element vocabulary (`element/`: the four element kinds, their statement facets and sections, the statement schema and its merge rule), the workspace file format (`format/`: schemas, codecs, path conventions, the shared round-trip fixtures), the AI contracts and catalogs (`contracts/`), the RPC and card contracts (`shared/`), pure policies and file records (`domain/`) and project path rules (`paths/`). Its `/contracts` entry is the one browser-safe entry. |
 | `packages/story-ai` | `@storyboard/story-ai` | AI engine: provider registry, prompt catalog, and the `SecretStore`/`ConfigBridge` ports. |
-| `packages/story-config` | `@storyboard/story-config` | The shared home `~/.storyboard`: `config.json` layers (home ← workspace `.storyboard/config.json`), the 0600 `secrets.json`, and file watchers. Every app reads settings through it. |
-| `packages/story-node` | `@storyboard/story-node` | Node host adapters shared by every app that runs on Node: `NodeFileSystem` (temp-file-then-rename writes), `NodeWorkspaceLocator` (one workspace, containment test) and `NodeSqlDatabaseHost` (the cache database `.storyboard/cache/storyboard.db` through the WebAssembly SQLite `node-sqlite3-wasm`, loaded on first open so neither bundle needs a native module). |
+| `packages/story-settings` | `@storyboard/story-settings` | The shared home `~/.storyboard`: `config.json` layers (home ← workspace `.storyboard/config.json`), the 0600 `secrets.json`, and file watchers. Every app reads settings through it. |
+| `packages/story-host-node` | `@storyboard/story-host-node` | Node host adapters shared by every app that runs on Node: `NodeFileSystem` (temp-file-then-rename writes), `NodeWorkspaceLocator` (one workspace, containment test) and `NodeSqlDatabaseHost` (the cache database `.storyboard/cache/storyboard.db` through the WebAssembly SQLite `node-sqlite3-wasm`, loaded on first open so neither bundle needs a native module). |
 
 Packages expose TypeScript **source** (no build step); each app resolves them through its own
 tsconfig `paths`, esbuild `alias`, and vitest `alias` — three places, all of which must agree.
@@ -133,7 +133,7 @@ What each check actually enforces, so a green run is not read as more than it is
 
 ## State Strategy
 
-- Settings live in `~/.storyboard/config.json` (all workspaces) and `<workspace>/.storyboard/config.json` (one workspace), read and written through `ConfigBridge` over `@storyboard/story-config`; the extension contributes no VSCode `configuration`.
+- Settings live in `~/.storyboard/config.json` (all workspaces) and `<workspace>/.storyboard/config.json` (one workspace), read and written through `ConfigBridge` over `@storyboard/story-settings`; the extension contributes no VSCode `configuration`.
 - Credentials live in `~/.storyboard/secrets.json` (0600) through `SecretStore`, shared with the CLI.
 - Use `context.workspaceState` only for transient editor state that no other app needs.
 - Avoid duplicating persistent state in the webview; treat extension host state as the source of truth.

@@ -6,7 +6,7 @@ import type {
   StoryboardSecretStorageLike,
 } from '@storyboard/story-ai';
 
-import { watchFiles } from '#config/fileWatch';
+import { watchFiles } from '#settings/fileWatch';
 import type { DisposableHandle } from '@storyboard/story-model';
 
 type SecretChangeListener = (event: StoryboardSecretStorageChangeEvent) => void;

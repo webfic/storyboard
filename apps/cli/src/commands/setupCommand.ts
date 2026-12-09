@@ -12,7 +12,7 @@ import type { CliContainer } from '@/container';
 import { LoginCommand } from '@/commands/loginCommand';
 import { askLine, askSecret } from '@/commands/prompt';
 import { enabledHiddenProviderIds } from '@/adapters/availableProviders';
-import type { StoryboardHomePaths } from '@storyboard/story-config';
+import type { StoryboardHomePaths } from '@storyboard/story-settings';
 import { failure, success } from '@/commands/outcomes';
 
 function describeProvider(providerId: AiProviderId): string {

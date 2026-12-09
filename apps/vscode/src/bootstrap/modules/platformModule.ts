@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { getStoryboardProjectPaths } from '@storyboard/story-model';
 import { type IStoryboardLogger, type UsageLedgerRecorder } from '@storyboard/story-engine';
 import { StoryboardApplication, type WorkspaceFormatCheck } from '@storyboard/story-app';
-import { NodeSqlDatabaseHost } from '@storyboard/story-node';
+import { NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 import {
   ConfigBridge,
   killRunningCliChildren,

@@ -11,7 +11,7 @@ import {
   SceneBundleFiles,
 } from '@storyboard/story-engine';
 import { NodeUri } from '@storyboard/story-model';
-import { NodeFileSystem } from '@storyboard/story-node';
+import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';
 

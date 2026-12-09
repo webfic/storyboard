@@ -83,7 +83,7 @@ describe('diff contracts', () => {
   });
 
   it('requires a settings test beside a config schema or setting catalog change', () => {
-    const schema = 'packages/story-config/src/configSchema.ts';
+    const schema = 'packages/story-settings/src/configSchema.ts';
     expect(statusOf({ changed: [schema] }, 'config-schema-test')).toBe('failed');
     expect(statusOf({ changed: [schema, 'apps/cli/test/configuration.test.ts'] }, 'config-schema-test')).toBe('passed');
     expect(

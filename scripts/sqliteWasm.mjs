@@ -10,7 +10,7 @@ const sqliteWasmFileName = 'node-sqlite3-wasm.wasm';
 // Once the package is inlined into a bundle that directory is the bundle's, so each app copies the
 // binary next to its bundle.
 export function copySqliteWasm(outDirectory) {
-  const requireFromNodePackage = createRequire(path.join(repoRoot, 'packages/story-node/package.json'));
+  const requireFromNodePackage = createRequire(path.join(repoRoot, 'packages/story-host-node/package.json'));
   const moduleEntry = requireFromNodePackage.resolve('node-sqlite3-wasm');
   const source = path.join(path.dirname(moduleEntry), sqliteWasmFileName);
 

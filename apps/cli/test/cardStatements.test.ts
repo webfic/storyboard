@@ -14,7 +14,7 @@ import {
   type WorkspaceCaches,
 } from '@storyboard/story-engine';
 import { NodeUri, type Statement } from '@storyboard/story-model';
-import { NodeFileSystem } from '@storyboard/story-node';
+import { NodeFileSystem } from '@storyboard/story-host-node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { readBundleText, testElementId, writeCardBundleFromYaml } from './fixtures/cardBundles';

@@ -24,7 +24,7 @@ import {
   StudioFollowUpRepository,
   WorkspaceCaches,
 } from '@storyboard/story-engine';
-import { NodeSqlDatabaseHost } from '@storyboard/story-node';
+import { NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 import { StudioProposalRpc } from '@/presentation/messaging/studioProposalRpcHandlers';
 import { StudioInvokeResolver } from '@/presentation/messaging/studioToolResolver';
 import type { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';

@@ -120,7 +120,7 @@ boundary: `NodeFileSystem` (temp-file-then-rename writes), `NodeUri` (posix `pat
 `NodeWorkspaceLocator` (one workspace, containment test), `ConsoleLogger` (stderr), the
 file-backed `SecretStore`/`ConfigBridge`, and `gitRepository` (probe and `git init` through
 `execFileSync`, used by `init` and `doctor` only). `NodeFileSystem` and `NodeWorkspaceLocator` live
-in `@storyboard/story-node` because every Node host needs the same two.
+in `@storyboard/story-host-node` because every Node host needs the same two.
 
 ## Config
 
@@ -128,7 +128,7 @@ in `@storyboard/story-node` because every Node host needs the same two.
 `.storyboard/config.json`, overridable wholesale
 with `STORYBOARD_HOME`. Keys are the `storyboard.*` setting names minus the prefix, so a config file
 reads like the extension's settings UI. Secrets live in `~/.storyboard/secrets.json` at 0600. Both
-files come from `@storyboard/story-config` and are validated against its config schema when read: a
+files come from `@storyboard/story-settings` and are validated against its config schema when read: a
 value the schema rejects fails the run with `ConfigFileError('invalid-value')`, a key nothing reads is
 logged as a warning and kept; the pre-0.8 `cli.json`/`cli-secrets.json` are no longer
 read at all. **Writes follow git's rule**: `setup`, `config set` and `config unset` write the

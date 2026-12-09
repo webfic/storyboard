@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 import * as vscode from "vscode"
 
 import { UsageLedgerRecorder, UsageStore, WorkspaceCaches, type IFileSystem } from "@storyboard/story-engine"
-import { MemorySqlDatabaseHost } from "@storyboard/story-node"
+import { MemorySqlDatabaseHost } from "@storyboard/story-host-node"
 
 function createCaches(): WorkspaceCaches {
   const fileSystem = { createDirectory: async (): Promise<void> => undefined } as unknown as IFileSystem

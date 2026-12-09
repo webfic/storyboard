@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { resolveStoryboardHomePaths } from '@storyboard/story-config';
+import { resolveStoryboardHomePaths } from '@storyboard/story-settings';
 import { createContext, useContext } from 'react';
 
 export type TuiThemeName = 'default' | 'light' | 'mono';

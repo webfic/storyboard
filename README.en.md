@@ -71,8 +71,8 @@ An npm-workspaces monorepo. Packages expose TypeScript source with no build step
 | [`packages/story-engine`](packages/story-engine/) | `@storyboard/story-engine` | Runtime-agnostic core: use cases, persistence, host ports, the scene and novel pipelines |
 | [`packages/story-model`](packages/story-model/) | `@storyboard/story-model` | File format (schemas, codecs, path conventions, shared fixtures), contracts, pure policies |
 | [`packages/story-ai`](packages/story-ai/) | `@storyboard/story-ai` | AI engine: provider registry, prompt catalog, ports |
-| [`packages/story-config`](packages/story-config/) | `@storyboard/story-config` | The shared home (`~/.storyboard`): config layers, the secrets file, watchers |
-| [`packages/story-node`](packages/story-node/) | `@storyboard/story-node` | Node host adapters: file system, workspace locator |
+| [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | The shared home (`~/.storyboard`): config layers, the secrets file, watchers |
+| [`packages/story-host-node`](packages/story-host-node/) | `@storyboard/story-host-node` | Node host adapters: file system, workspace locator |
 
 ## Development
 

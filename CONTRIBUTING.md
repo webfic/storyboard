@@ -33,8 +33,8 @@ green too.
 | `packages/story-ai` | Providers, prompts (`src/ai/prompts/resources/*.md`) |
 | `packages/story-engine` | Use cases, repositories, the ports a host implements, the scene and novel generation stages |
 | `packages/story-app` | `StoryboardApplication`: builds the object graph once for every app |
-| `packages/story-config` | `~/.storyboard`: config layers, the 0600 secrets file, watchers |
-| `packages/story-node` | Node adapters the CLI runs on |
+| `packages/story-settings` | `~/.storyboard`: config layers, the 0600 secrets file, watchers |
+| `packages/story-host-node` | Node adapters the CLI runs on |
 | `apps/cli` | The reference implementation. Every verb calls the engine; it owns no orchestration |
 | `apps/vscode` | The extension: VS Code adapters, commands, the webview |
 

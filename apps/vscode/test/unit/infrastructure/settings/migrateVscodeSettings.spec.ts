@@ -6,7 +6,7 @@ import {
   type LegacyVscodeConfigurationLike
 } from "@/infrastructure/settings/migrateVscodeSettings"
 import type { StoryboardConfigurationLike, StoryboardSecretStorageLike } from "@storyboard/story-ai"
-import { validateConfigSettings } from "@storyboard/story-config"
+import { validateConfigSettings } from "@storyboard/story-settings"
 
 interface Layers {
   user: Map<string, unknown>

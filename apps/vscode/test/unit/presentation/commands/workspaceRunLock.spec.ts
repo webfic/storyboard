@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { WorkspaceCaches, WorkspaceRunLocks, type IFileSystem } from "@storyboard/story-engine"
 import { RunGate } from "@storyboard/story-app"
-import { MemorySqlDatabaseHost } from "@storyboard/story-node"
+import { MemorySqlDatabaseHost } from "@storyboard/story-host-node"
 import { runHoldingWorkspaceLock } from "@/presentation/commands/workspaceRunLock"
 
 const workspaceRoot = vscode.Uri.file("/ws")

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 import { RunParametersError, splitRunParameters, type RunParameters } from '@storyboard/story-app';
-import { ConfigFileError, validateConfigSettings, type ConfigKeyWarning } from '@storyboard/story-config';
+import { ConfigFileError, validateConfigSettings, type ConfigKeyWarning } from '@storyboard/story-settings';
 
 export type RunParametersRead =
   | { readonly ok: true; readonly parameters: RunParameters }

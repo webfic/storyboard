@@ -23,7 +23,7 @@ import {
   promptResources,
   selectPromptVariant,
 } from '@storyboard/story-ai';
-import { NodeFileSystem } from '@storyboard/story-node';
+import { NodeFileSystem } from '@storyboard/story-host-node';
 
 let root: string;
 

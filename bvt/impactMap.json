@@ -107,7 +107,7 @@
     {
       "id": "config",
       "paths": [
-        "packages/story-config/**"
+        "packages/story-settings/**"
       ],
       "checks": [
         "npm run test --workspace @storyboard/cli -- test/configuration.test.ts test/setupCommands.test.ts test/apikey.test.ts",
@@ -179,9 +179,9 @@
       ]
     },
     {
-      "id": "story-node",
+      "id": "story-host-node",
       "paths": [
-        "packages/story-node/**"
+        "packages/story-host-node/**"
       ],
       "checks": [
         "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/dispatch.test.ts test/cache test/bundle",

@@ -10,17 +10,13 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SOURCE_ROOTS = [
-  'apps/cli/src',
-  'apps/vscode/src',
-  'apps/vscode/webview-ui/src',
-  'packages/story-model/src',
-  'packages/story-ai/src',
-  'packages/story-engine/src',
-  'packages/story-app/src',
-  'packages/story-settings/src',
-  'packages/story-host-node/src',
-];
+const APP_SOURCE_ROOTS = ['apps/cli/src', 'apps/vscode/src', 'apps/vscode/webview-ui/src'];
+const PACKAGE_SOURCE_ROOTS = fs
+  .readdirSync(path.join(REPO_ROOT, 'packages'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `packages/${entry.name}/src`)
+  .sort();
+const SOURCE_ROOTS = [...APP_SOURCE_ROOTS, ...PACKAGE_SOURCE_ROOTS];
 const BAG_PARAMETER_NAMES = new Set(['input', 'options', 'deps', 'request', 'args']);
 const LARGE_FILE_LINES = 1000;
 

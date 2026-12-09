@@ -19,8 +19,9 @@ The apps share `packages/story-engine` and know nothing about each other. Only t
 | `packages/story-model` | `@storyboard/story-model` | Everything the other packages agree on, with no I/O: the element vocabulary (`element/`: the four element kinds, their statement facets and sections, the statement schema and its merge rule), the workspace file format (`format/`: schemas, codecs, path conventions, the shared round-trip fixtures), the AI contracts and catalogs (`contracts/`), the RPC and card contracts (`shared/`), pure policies and file records (`domain/`) and project path rules (`paths/`). Its `/contracts` entry is the one browser-safe entry. |
 | `packages/story-ai` | `@storyboard/story-ai` | AI engine: provider registry and prompt catalog, the usage meter and ledger and the generation trace (`rules/`, `stores/`). Its desk `AiGateway` (built by `buildAiModule` over the settings desk and the cache, exposed as `StoryboardApplication.aiGateway`) creates the AI service for a workspace, holds the verbs the apps call (provider list, connection check, the webview's direct calls, the login flow) and hands `registry`, `traces`, `usage` and `ledger` to the other modules. |
 | `packages/story-settings` | `@storyboard/story-settings` | The shared home `~/.storyboard`: `config.json` layers (home ← workspace `.storyboard/config.json`), the 0600 `secrets.json`, and file watchers (`stores/`), with `ConfigBridge` and `SecretStore` over them. Its desk `SettingsManager` (built by `buildSettingsModule`, exposed as `StoryboardApplication.settings`) holds every verb the apps call for keys, logins, providers, task models, setting values and their origin, hidden providers and change events; other modules read through its `reader` (`ConfigBridge`), and the AI login flow through `secrets`. |
-| `packages/story-cache` | `@storyboard/story-cache` | The workspace cache database `.storyboard/cache/storyboard.db`: its schema (`stores/cacheDatabaseSchema.ts`), opening and rebuilding it (`stores/cacheDatabase.ts`), and the desk `WorkspaceCaches` that opens one database per workspace, built by `buildCacheModule`. |
-| `packages/story-host` | `@storyboard/story-host` | The host ports every app implements — `IFileSystem`, `IWorkspaceLocator`, `IStoryboardLogger`, `ISqlDatabaseHost`, `IUsageSink` (`ports/`) — and the use case contract `IUseCase` with `runUseCase`/`failedResult` (`useCase.ts`). |
+| `packages/story-cards` | `@storyboard/story-cards` | The card module: character, background and narrator card bundles and what is stored with them (`stores/`: `WorkspaceCards`, the card memory files, the background fact conflicts in the cache database), the card use cases and the pending proposals (`useCases/`), pure rules (`rules/`), and the ports it declares for the modules above it (`ports/`: `ICardReferenceHolder` for what points at a card being removed, `IStudioProposalApplier` for a pending studio proposal, `ICardRecommendationRepository`). `buildCardStores` builds the stores the other modules take; `buildCardsModule`, given those stores and the ports' implementations, builds the desk `CardManager` (`StoryboardApplication.cards`), which hands the create use case to the studio as `creator`. |
+| `packages/story-cache` | `@storyboard/story-cache` | The workspace cache database `.storyboard/cache/storyboard.db`: its schema (`stores/cacheDatabaseSchema.ts`), opening and rebuilding it (`stores/cacheDatabase.ts`), the session store ports (`ports/workspaceStores.ts`: `IWorkspaceStores`, `ISessionStore`, …), and the desk `WorkspaceCaches` that opens one database per workspace, built by `buildCacheModule`. |
+| `packages/story-host` | `@storyboard/story-host` | The host ports every app implements — `IFileSystem`, `IWorkspaceLocator`, `IStoryboardLogger`, `ISqlDatabaseHost`, `IUsageSink` (`ports/`) — the use case contract `IUseCase` with `runUseCase`/`failedResult` (`useCase.ts`), and `WorkspaceFiles`, which reads every file under a folder through `IFileSystem` (`workspaceFiles.ts`). |
 | `packages/story-host-node` | `@storyboard/story-host-node` | Node implementations of the `story-host` ports, shared by every app that runs on Node: `NodeFileSystem` (temp-file-then-rename writes), `NodeWorkspaceLocator` (one workspace, containment test) and `NodeSqlDatabaseHost` (the cache database `.storyboard/cache/storyboard.db` through the WebAssembly SQLite `node-sqlite3-wasm`, loaded on first open so neither bundle needs a native module). |
 
 Packages expose TypeScript **source** (no build step); each app resolves them through its own
@@ -76,7 +77,7 @@ graph TB
     SharedContracts --> Format
 ```
 
-The package order, top first, is `story-app`, `story-ai`, `story-settings`, `story-cache`,
+The package order, top first, is `story-app`, `story-cards`, `story-ai`, `story-settings`, `story-cache`,
 `story-host-node`, `story-host`, `story-model`; a package imports only packages after it
 (`PACKAGE_ORDER`). `story-engine` sits outside the order until it is split into module packages.
 
@@ -100,7 +101,7 @@ What each check actually enforces, so a green run is not read as more than it is
   `scripts/architecture/runner.mjs`), which would be a second copy of the generation loop. Both
   apps fail when they construct an engine class (`refuseEngineConstruction`), which covers
   `story-engine` and every module package split out of it (`ENGINE_PACKAGES` in `runner.mjs`:
-  `story-cache` and `story-ai` so far).
+  `story-cache`, `story-ai` and `story-cards` so far).
 - `packages/story-model` — its own layer direction: `element` may import only itself, `format` only
   `format`/`element`, `contracts` only `contracts`/`format`/`element`, then `shared`, `domain` and
   `paths` each only what is before them; plus no cycles.

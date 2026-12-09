@@ -52,7 +52,7 @@ each), `drafts.readScene`, `drafts.resolveSceneNarration`/`resolveSceneThread`/`
 `cards.create`, `cards.rename`, `cards.createNarrator`/`removeNarrator`,
 `cards.setStatement`/`unsetStatement`, `cards.remove`, `cards.applyPending`/`discardPending`,
 `studio.create`/`studio.edit`, `drafts.moveScene`/`removeScene`/`setSceneTargetLength`,
-`cards.applyBuildTargets`, `novel.applyCompletedScenes`, `drafts.saveEdit` and
+`project.applyCardTargets`, `novel.applyCompletedScenes`, `drafts.saveEdit` and
 `manuscript.writeExport`; checks `drafts.check` (the extension's diagnostics call the same one).
 What stays in the CLI is the terminal's input form — flags turned into a request, `--lines`
 slicing, scene ranges — and the unattended policy of applying a whole proposal. `init` is no

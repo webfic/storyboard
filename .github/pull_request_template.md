@@ -6,7 +6,7 @@
 
 ## 반영 내용
 
-<!-- 변경을 영역별로 한 줄씩. 영역: vscode / cli / story-engine / story-model / story-ai / docs / rules / ci -->
+<!-- 변경을 영역별로 한 줄씩. 영역: vscode / cli / story-* 패키지 / story-model / story-ai / docs / rules / ci -->
 
 | 영역 | 변경 | 주요 파일 |
 |---|---|---|

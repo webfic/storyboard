@@ -219,13 +219,17 @@ Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a 
 
 - Direction: apps import `@storyboard/*` entry points only; packages import other packages (declared
   ones only) and Node builtins — never `vscode`, app code, or browser APIs. Current graph:
-  `model ← host ← cache ← cards ← scenes ← planning ← memory ← drafts ← notes ← interviews ← manuscript ← studio ← engine ← app`, `model ← ai ← cards`,
+  `model ← host ← cache ← cards ← scenes ← planning ← memory ← drafts ← notes ← interviews ← manuscript ← studio ← workspace ← novel ← app`, `model ← ai ← cards`,
   `ai ← planning`, `host ← host-node`,
   `ai ← settings`. A package imports only the
-  packages below it in `PACKAGE_ORDER` (`scripts/architecture/check-workspace.mjs`); `story-engine`
-  stays outside the order until it is split into module packages, and an upward import a later
-  split removes waits in `UPWARD_IMPORTS_TO_REMOVE` (the check fails once the pair is gone, so the
-  list only shrinks).
+  packages below it in `PACKAGE_ORDER` (`scripts/architecture/check-workspace.mjs`); an upward
+  import that a later change removes would wait in `UPWARD_IMPORTS_TO_REMOVE` (the check fails once
+  the pair is gone, so the list only shrinks).
+- **Another module is reached through its desk.** A module package's entry re-exports its desk
+  and its build file, the two modules at the top of `src/`, and nothing from a role folder. What
+  the entries still export beyond that is listed in `scripts/architecture/nonDeskExportsToRemove.json`;
+  the check fails on an export the list lacks and on a listed one that is gone, so the list only
+  shrinks. Do not add to it: give the desk a verb, or hand the object out from the desk.
 - **Every imported workspace package must be declared in that consumer's `package.json`** — do not
   rely on app-level aliases happening to resolve it.
 - App-specific bans are build failures: the CLI must not import the engine's pipeline assembly
@@ -244,13 +248,13 @@ Two kinds of reference, two mechanisms. The architecture checks enforce both.
   alias reaches it. Tests import what they test through `@/` as well. The webview keeps its own
   `@webview/` so the host and the browser bundle never share one prefix.
 - **Inside a package**: a Node subpath import declared in the package's own `package.json`
-  (`#engine/`, `#model/`, `#ai/`, `#git/`). It is **not** a bundler alias, and that is
+  (`#novel/`, `#model/`, `#ai/`, `#git/`). It is **not** a bundler alias, and that is
   the point: apps bundle package source, and a bundler's alias table is global, so a package using
   `@/` would silently resolve to the *app's* `src/` — a wrong file, no error, in a green build.
   Every import of the package's own modules uses its prefix, `./sibling` included. A package must
   never use another package's prefix.
 - **Inside a package, name the defining module**: never the package's own entry file
-  (`#model/contracts`, `#engine/index`) or a folder barrel (`#ai/ai/index`); those re-export whole
+  (`#model/contracts`, `#novel/index`) or a folder barrel (`#ai/ai/index`); those re-export whole
   layers and hide where a name lives. `scripts/architecture/check-workspace.mjs` fails on one. An
   entry file or a folder `index` may itself gather barrels, and an import with no bindings (the
   provider registrations, `import '#ai/ai/providers/index'`) names nothing, so both are allowed.

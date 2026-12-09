@@ -64,7 +64,7 @@ them as follows:
 > with placeholders before posting (`.claude/rules/public-posts.md`).
 
 - **요약**: one or two sentences on what changed and why, replacing the HTML comment.
-- **반영 내용**: one table row per change, grouped by workspace (`vscode`, `cli`, `story-engine`, `story-model`,
+- **반영 내용**: one table row per change, grouped by workspace (`vscode`, `cli`, the `story-*` package, `story-model`,
   `story-ai`, `docs`, `rules`, `ci`). Derive rows from `git diff origin/main..HEAD --stat`
   and the commit subjects; list the main files in backticks, not every file.
 - **배경**: fill `[Problem]` and `[Cause & Measure]` from the commit bodies (same labels as the commit

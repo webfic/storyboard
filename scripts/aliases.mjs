@@ -4,7 +4,7 @@ import path from 'node:path';
 // One source of truth for module aliases: a project's own tsconfig. esbuild, Vite and Vitest all
 // take the same table from here, so `paths` can never drift from what the bundlers actually do.
 //
-// NOTE: package-internal aliases are NOT here. Those are Node subpath imports (`#engine/*`) declared
+// NOTE: package-internal aliases are NOT here. Those are Node subpath imports (`#novel/*`) declared
 // in each package's own package.json, which resolve per package and so cannot collide with an app's
 // `@/`. Adding them to a bundler's global alias table is what would reintroduce that collision.
 

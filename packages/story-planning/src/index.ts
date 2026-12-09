@@ -40,6 +40,13 @@ export type {
 export { ProjectRepository } from '#planning/stores/projectRepository';
 export { ProjectManager, type ProjectManagerDependencies } from '#planning/projectManager';
 export {
+  buildPlanningModule,
+  buildPlanningStores,
+  type PlanningModuleDependencies,
+  type PlanningStores,
+  type PlanningStoresDependencies,
+} from '#planning/planningModule';
+export {
   createDefaultProjectJson,
   parseProjectJson,
   serializeProjectJson,

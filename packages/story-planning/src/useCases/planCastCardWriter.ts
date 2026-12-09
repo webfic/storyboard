@@ -12,7 +12,7 @@ import type {
   StoryUri,
 } from '@storyboard/story-model';
 import type { ICardWriterRepository } from '@storyboard/story-cards';
-import type { NovelAiService } from '@storyboard/story-engine';
+import type { StoryboardAiService } from '@storyboard/story-ai';
 import type { INovelOutlineRepository } from '#planning/ports/planningRepositories';
 
 export interface PlanCastCardReport {
@@ -30,7 +30,7 @@ export interface WritePlanCastRequest {
   readonly workspaceRoot: StoryUri;
   readonly project: StoryboardProject;
   readonly plan: ChapterPlan;
-  readonly aiService: NovelAiService;
+  readonly aiService: StoryboardAiService;
 }
 
 export class PlanCastCardWriter {

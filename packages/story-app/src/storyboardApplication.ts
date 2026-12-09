@@ -28,7 +28,18 @@ import {
   type ISceneSidebarRepository,
   type StoryLedger,
 } from '@storyboard/story-engine';
-import { type INovelOutlineRepository, type IProjectRepository } from '@storyboard/story-planning';
+import {
+  buildPlanningModule,
+  buildPlanningStores,
+  type ApplyStoryProposals,
+  type CompleteStoryScenesUseCase,
+  type GenerateOutlineUseCase,
+  type INovelOutlineRepository,
+  type IProjectRepository,
+  type PlanningStores,
+  type ProjectManager,
+  type SeedScenesUseCase,
+} from '@storyboard/story-planning';
 import {
   buildCardStores,
   buildCardsModule,
@@ -56,7 +67,6 @@ import { DraftManager } from '#app/managers/draftManager';
 import { ManuscriptManager } from '#app/managers/manuscriptManager';
 import { NoteManager } from '#app/managers/noteManager';
 import { InterviewManager } from '#app/managers/interviewManager';
-import { ProjectManager } from '@storyboard/story-planning';
 import { WorkspaceManager } from '#app/managers/workspaceManager';
 import { NovelManager } from '#app/managers/novelManager';
 import { StudioManager } from '#app/managers/studioManager';
@@ -71,10 +81,6 @@ import { buildInterviewServices, type InterviewServices } from '#app/composition
 import { buildManuscriptServices, type ManuscriptServices } from '#app/composition/manuscriptServices';
 import { buildNoteServices, type NoteServices } from '#app/composition/noteServices';
 import { buildNovelServices, type NovelServices } from '#app/composition/novelServices';
-import {
-  buildStoryFeatureServices,
-  type StoryFeatureServices,
-} from '#app/composition/storyFeatureServices';
 import {
   buildStudioProposalServices,
   buildStudioServices,
@@ -109,10 +115,14 @@ interface EngineGraph
   extends ManuscriptServices,
     DraftServices,
     NovelServices,
-    StoryFeatureServices,
     NoteServices,
     InterviewServices,
     StudioServices {
+  readonly projectDesk: ProjectManager;
+  readonly generateOutlineUseCase: GenerateOutlineUseCase;
+  readonly seedScenesUseCase: SeedScenesUseCase;
+  readonly completeStoryScenesUseCase: CompleteStoryScenesUseCase;
+  readonly applyStoryProposals: ApplyStoryProposals;
   readonly aiGateway: AiGateway;
   readonly settings: SettingsManager;
   readonly configBridge: ConfigBridge;
@@ -177,7 +187,7 @@ export class StoryboardApplication {
     this.studio = new StudioManager(services);
     this.notes = new NoteManager(services);
     this.interviews = new InterviewManager(services);
-    this.project = new ProjectManager(services);
+    this.project = services.projectDesk;
     this.runGate = new RunGate({ runLocks: services.runLocks, owner: options.lockOwner });
     this.resourceRoots = dependencies.resourceRoots ?? [];
     this.runParameters = dependencies.runParameters ?? emptyRunParameters;
@@ -270,8 +280,24 @@ function buildServices(
     cards: foundation.cards,
     renameFollowers: [drafts.revisionPlanRecorder],
   });
+  const projectDesk: ProjectManager = buildPlanningModule({
+    stores: foundation.planningStores,
+    fileSystem: foundation.fileSystem,
+    logger: foundation.logger,
+    aiGateway: foundation.aiGateway,
+    cards: foundation.cards,
+    scenes: foundation.scenes,
+    cardWriter: foundation.cardStores.writer,
+    narratorCards: foundation.cardStores.narrators,
+    workspaceStores: repositories.workspaceStores,
+  });
 
   return {
+    projectDesk,
+    generateOutlineUseCase: projectDesk.outlineGenerator,
+    seedScenesUseCase: projectDesk.sceneSeeder,
+    completeStoryScenesUseCase: projectDesk.sceneCompleter,
+    applyStoryProposals: projectDesk.storyProposals,
     aiGateway: foundation.aiGateway,
     settings: foundation.settings,
     configBridge: foundation.configBridge,
@@ -302,7 +328,6 @@ function buildServices(
     ...manuscript,
     ...drafts,
     ...buildNovelServices(foundation, { manuscript, drafts }),
-    ...buildStoryFeatureServices(foundation),
     ...buildNoteServices(foundation),
     ...buildInterviewServices(foundation),
     ...buildStudioServices(foundation, { proposals: studioProposals, cardDesk, sceneDesk }),
@@ -326,6 +351,11 @@ function buildEngineFoundation(
   const cards: WorkspaceCards = cardStores.bundles;
   const sceneStores: SceneStores = buildSceneStores({ fileSystem, caches, cards });
   const scenes: WorkspaceScenes = sceneStores.bundles;
+  const planningStores: PlanningStores = buildPlanningStores({
+    fileSystem,
+    cards,
+    scenes: sceneStores,
+  });
   const summaries: ChapterSummaryLedger = new ChapterSummaryLedger({
     fileSystem,
     caches,
@@ -356,6 +386,7 @@ function buildEngineFoundation(
     caches,
     cardStores,
     sceneStores,
+    planningStores,
     summaries,
     fetch: dependencies.fetch ?? globalThis.fetch,
   });
@@ -378,6 +409,7 @@ function buildEngineFoundation(
     cards,
     sceneStores,
     scenes,
+    planningStores,
     summaries,
     aiGateway,
     providerRegistry: aiGateway.registry,

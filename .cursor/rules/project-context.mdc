@@ -87,8 +87,8 @@ packages/story-engine/src/
   application/    # Use cases and the novel pipeline
   pipeline/       # The scene generation stages
   persistence/    # Repositories over the IFileSystem port
-packages/story-host/src/           # ports/: IFileSystem, WorkspaceLocator, UsageSink, StoryboardLogger, SqlDatabaseHost; useCase.ts
-packages/story-cache/src/          # The cache database (.storyboard/cache/storyboard.db) and its WorkspaceCaches desk
+packages/story-host/src/           # ports/: IFileSystem, WorkspaceLocator, UsageSink, StoryboardLogger, SqlDatabaseHost; useCase.ts; workspaceFiles.ts
+packages/story-cache/src/          # The cache database (.storyboard/cache/storyboard.db), the session store ports and its WorkspaceCaches desk
 
 apps/vscode/src/extension.ts       # Thin entry point
 apps/vscode/src/bootstrap/         # Lifecycle and feature modules; the DI graph
@@ -98,6 +98,7 @@ apps/cli/src/                      # adapters/ then commands/ (verb definitions)
 packages/story-app/src/            # StoryboardApplication and one manager per domain
 packages/story-settings/src/       # SettingsManager (the apps' settings desk), ConfigBridge, SecretStore, config files
 packages/story-ai/src/             # AiGateway (the AI desk), providers, prompts, usage meter and ledger, generation trace
+packages/story-cards/src/          # CardManager (the card desk), card bundles and stores, card use cases, pending proposals, ports the upper modules implement
 packages/story-host-node/src/      # Node fs, workspace locator, SQLite host for the cache database
 ```
 

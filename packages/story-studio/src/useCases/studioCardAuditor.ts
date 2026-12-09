@@ -1,0 +1,30 @@
+import type { AiGateway } from '@storyboard/story-ai';
+import type { StoryUri, StudioValidationVerdict } from '@storyboard/story-model';
+
+export interface StudioCardAuditRequest {
+  readonly workspaceRoot: StoryUri;
+  readonly entityLabel: string;
+  readonly cardText: string;
+  readonly context: string;
+}
+
+export interface StudioCardAuditorDependencies {
+  readonly aiGateway: AiGateway;
+}
+
+export class StudioCardAuditor {
+  public constructor(private readonly dependencies: StudioCardAuditorDependencies) {}
+
+  public audit(request: StudioCardAuditRequest): Promise<StudioValidationVerdict> {
+    const { aiGateway } = this.dependencies;
+
+    return aiGateway.createService(request.workspaceRoot).auditStudioEntity(
+      {
+        entityLabel: request.entityLabel,
+        cardText: request.cardText,
+        context: request.context,
+      },
+      { providerId: aiGateway.getTaskProvider('studioValidation') },
+    );
+  }
+}

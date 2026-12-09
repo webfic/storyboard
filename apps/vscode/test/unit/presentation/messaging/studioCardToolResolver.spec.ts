@@ -77,10 +77,7 @@ function fakeDeps(): FakeDeps {
   const collect = vi.fn(async () => []);
 
   const deps = {
-    aiGateway: {
-      createService: () => ({ auditStudioEntity: audit }),
-      getTaskProvider: () => 'mock',
-    },
+    studio: { auditCard: audit },
     cards: {
       collectProposals: collect,
       read: async (_root: unknown, id: string) => {
@@ -186,6 +183,13 @@ describe('createStudioCardInvokeResolver cardAudit', () => {
     expect(report).toContain('어긋남 1건');
     expect(report).toContain('유리병 색이 씬1과 다르다');
     expect(report).toContain('근거: scene/01-intro');
+    expect(audit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        entityLabel: 'seorin',
+        cardText: seorinCard,
+        context: 'id: seorin',
+      }),
+    );
   });
 
   it('says the card is clean on a pass', async () => {

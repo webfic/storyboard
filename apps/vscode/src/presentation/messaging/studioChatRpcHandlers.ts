@@ -7,7 +7,6 @@ import type { StudioManager } from '@storyboard/story-studio';
 import { extractDraftBody } from '@storyboard/story-model';
 
 import { type StudioEntityContext, type StudioSceneFocus } from '@storyboard/story-studio';
-import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { StudioCardInvokeResolver } from '@/presentation/messaging/studioCardToolResolver';
@@ -21,8 +20,7 @@ import type {
 } from '@storyboard/story-model';
 
 export interface StudioChatRpcHandlersDependencies {
-  readonly studio: Pick<StudioManager, 'chat' | 'context'>;
-  readonly aiGateway: AiGateway;
+  readonly studio: Pick<StudioManager, 'chat' | 'context' | 'auditCard'>;
   readonly cards: Pick<CardManager, 'collectProposals' | 'read'>;
   readonly logger: IStoryboardLogger;
   readonly toolDiagnostics: StudioToolDiagnostics;
@@ -128,7 +126,7 @@ export class StudioChatRpc {
     return {
       resolveInvoke: new StudioCardInvokeResolver(
         {
-          aiGateway: this.deps.aiGateway,
+          studio: this.deps.studio,
           cards: this.deps.cards,
           logger: this.deps.logger,
         },

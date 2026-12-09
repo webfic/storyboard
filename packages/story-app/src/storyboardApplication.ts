@@ -73,7 +73,7 @@ import {
   type SecretStore,
   type SettingsManager,
 } from '@storyboard/story-settings';
-import { DraftManager } from '#app/managers/draftManager';
+import { DraftManager } from '@storyboard/story-drafts';
 import { ManuscriptManager } from '#app/managers/manuscriptManager';
 import { NoteManager } from '#app/managers/noteManager';
 import { InterviewManager } from '#app/managers/interviewManager';

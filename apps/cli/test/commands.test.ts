@@ -25,7 +25,7 @@ import {
 } from '@storyboard/story-model';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import type { GenerateAndReviseDraftRequest } from '@storyboard/story-app';
+import type { GenerateAndReviseDraftRequest } from '@storyboard/story-drafts';
 
 import type { ParsedArguments } from '@/cliArguments';
 import { commands, findCommand } from '@/commands/index';

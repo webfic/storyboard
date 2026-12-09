@@ -61,7 +61,6 @@ function refusePersistenceObjectsInApplication(filePath, importPath, statement, 
 // mutually dependent pair — application declares the repository ports, persistence implements them
 // — so there is no order to enforce between the two. Everything inward of them does have one.
 const ALLOWED_IMPORTS = {
-  pipeline: ['pipeline'],
   ai: ['ai'],
 };
 

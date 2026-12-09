@@ -28,13 +28,11 @@ import type {
   SceneInputHasher,
   StoryLedger,
 } from '@storyboard/story-memory';
-import {
-  DraftRepository,
-  SceneBatchRepository,
-  SceneSidebarRepository,
-  type IDraftRepository,
-  type ISceneBatchRepository,
-  type ISceneSidebarRepository,
+import type {
+  DraftStores,
+  IDraftRepository,
+  ISceneBatchRepository,
+  ISceneSidebarRepository,
 } from '@storyboard/story-drafts';
 import {
   InterviewRepository,
@@ -43,7 +41,6 @@ import {
   NoteSourceProvider,
   NovelReviewRepository,
   NovelRunStateRepository,
-  WorkspaceStores,
   type IInterviewRepository,
   type IManuscriptAssemblyRepository,
   type IManuscriptExportRepository,
@@ -63,9 +60,9 @@ import type {
   PlanningStores,
 } from '@storyboard/story-planning';
 import { type IWorkspaceStores } from '@storyboard/story-cache';
-import { type IFileSystem, type IWorkspaceLocator } from '@storyboard/story-host';
+import { type IFileSystem } from '@storyboard/story-host';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import type { SecretStore } from '@storyboard/story-settings';
 
 export interface WorkspaceRepositories {
   readonly drafts: IDraftRepository;
@@ -104,14 +101,14 @@ export interface WorkspaceRepositories {
 
 export interface WorkspaceRepositoryDependencies {
   readonly fileSystem: IFileSystem;
-  readonly workspaceLocator: IWorkspaceLocator;
-  readonly configBridge: ConfigBridge;
   readonly secretStore: SecretStore;
   readonly caches: WorkspaceCaches;
   readonly cardStores: CardStores;
   readonly sceneStores: SceneStores;
   readonly planningStores: PlanningStores;
   readonly memoryStores: MemoryStores;
+  readonly draftStores: DraftStores;
+  readonly workspaceStores: IWorkspaceStores;
   readonly fetch: NoteHttpFetch;
 }
 
@@ -120,14 +117,13 @@ export function buildWorkspaceRepositories(
 ): WorkspaceRepositories {
   const {
     fileSystem,
-    workspaceLocator,
-    configBridge,
     secretStore,
     caches,
     cardStores,
     sceneStores,
     planningStores,
     memoryStores,
+    draftStores,
     fetch,
   } = dependencies;
   const cards: WorkspaceCards = cardStores.bundles;
@@ -145,19 +141,12 @@ export function buildWorkspaceRepositories(
   const sceneCache: SceneCacheRepository = memoryStores.sceneCache;
 
   return {
-    drafts: new DraftRepository(fileSystem),
+    drafts: draftStores.drafts,
     scenes,
-    sceneBatches: new SceneBatchRepository(fileSystem, workspaceLocator, scenes),
+    sceneBatches: draftStores.sceneBatches,
     sceneSeeds: planningStores.sceneSeeds,
     sceneCache,
-    sceneSidebar: new SceneSidebarRepository({
-      fileSystem,
-      scenes,
-      cards,
-      summaries,
-      sceneCache,
-      configBridge,
-    }),
+    sceneSidebar: draftStores.sceneSidebar,
     sceneContext: memoryStores.sceneContext,
     storyLedger: memoryStores.storyLedger,
     sceneInputHasher: memoryStores.sceneInputHasher,
@@ -166,7 +155,7 @@ export function buildWorkspaceRepositories(
     chapterSummaryLedger: summaries,
     draftInputRecord: memoryStores.draftInputRecord,
     sceneMemory: memoryStores.sceneMemory,
-    workspaceStores: new WorkspaceStores({ fileSystem, caches }),
+    workspaceStores: dependencies.workspaceStores,
     project: planningStores.project,
     outline: planningStores.outline,
     novelOutline: planningStores.outline,

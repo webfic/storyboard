@@ -8,7 +8,6 @@ import {
 import {
   buildSceneStores,
   buildScenesModule,
-  type IChapterOutlineStore,
   type SceneManager,
   type SceneStores,
   type WorkspaceScenes,
@@ -17,24 +16,21 @@ import {
   buildMemoryModule,
   buildMemoryStores,
   type ChapterSummaryLedger,
-  type IChapterSummaryLedger,
   type MemoryManager,
   type MemoryStores,
-  type SceneContextReader,
-  type SceneInputHasher,
-  type StoryLedger,
 } from '@storyboard/story-memory';
 import {
-  SceneRunReporter,
-  BeatLocator,
-  SceneBreakFormat,
-  SceneNarrationResolver,
+  buildDraftStores,
+  buildDraftsModule,
   pipelineDefaults,
-  type IDraftRepository,
-  type ISceneSidebarRepository,
+  type DraftManager,
+  type DraftStores,
+  type RevisionPlanRecorder,
+  type SceneNarrationResolver,
 } from '@storyboard/story-drafts';
 import {
   WorkspaceRunLocks,
+  WorkspaceStores,
   type NoteHttpFetch,
   type INovelRunStateRepository,
 } from '@storyboard/story-engine';
@@ -45,7 +41,6 @@ import {
   type CompleteStoryScenesUseCase,
   type GenerateOutlineUseCase,
   type INovelOutlineRepository,
-  type IProjectRepository,
   type PlanningStores,
   type ProjectManager,
   type SeedScenesUseCase,
@@ -57,7 +52,11 @@ import {
   type CardStores,
   type WorkspaceCards,
 } from '@storyboard/story-cards';
-import { buildCacheModule, type WorkspaceCaches } from '@storyboard/story-cache';
+import {
+  buildCacheModule,
+  type IWorkspaceStores,
+  type WorkspaceCaches,
+} from '@storyboard/story-cache';
 import {
   type IFileSystem,
   type ISqlDatabaseHost,
@@ -73,7 +72,6 @@ import {
   type SecretStore,
   type SettingsManager,
 } from '@storyboard/story-settings';
-import { DraftManager } from '@storyboard/story-drafts';
 import { ManuscriptManager } from '#app/managers/manuscriptManager';
 import { NoteManager } from '#app/managers/noteManager';
 import { InterviewManager } from '#app/managers/interviewManager';
@@ -85,7 +83,6 @@ import { describeParameters, type ParameterReport } from '#app/parameterRegistry
 import { emptyRunParameters, type RunParameters } from '#app/runParameters';
 import { loadResourceOverrides, type ResourceOverrideReport } from '#app/resourceOverrides';
 import { describeWorkspaceStatus, type WorkspaceStatus } from '#app/workspaceStatus';
-import { buildDraftServices, type DraftServices } from '#app/composition/draftServices';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 import { buildInterviewServices, type InterviewServices } from '#app/composition/interviewServices';
 import { buildManuscriptServices, type ManuscriptServices } from '#app/composition/manuscriptServices';
@@ -123,7 +120,6 @@ export interface StoryboardApplicationOptions {
 
 interface EngineGraph
   extends ManuscriptServices,
-    DraftServices,
     NovelServices,
     NoteServices,
     InterviewServices,
@@ -145,22 +141,13 @@ interface EngineGraph
   readonly scenes: WorkspaceScenes;
   readonly sceneDesk: SceneManager;
   readonly memoryDesk: MemoryManager;
-  readonly summaries: ChapterSummaryLedger;
+  readonly draftDesk: DraftManager;
+  readonly revisionPlanRecorder: RevisionPlanRecorder;
   readonly runLocks: WorkspaceRunLocks;
   readonly usageLedger: UsageLedgerRecorder;
   readonly usageMeter: UsageMeter;
-  readonly sceneRunReporter: SceneRunReporter;
   readonly novelRunStateRepository: INovelRunStateRepository;
   readonly novelOutline: INovelOutlineRepository;
-  readonly sceneSidebarRepository: ISceneSidebarRepository;
-  readonly sceneContext: SceneContextReader;
-  readonly storyLedger: StoryLedger;
-  readonly sceneInputHasher: SceneInputHasher;
-  readonly sceneNarration: SceneNarrationResolver;
-  readonly chapterOutlines: IChapterOutlineStore;
-  readonly chapterSummaryLedger: IChapterSummaryLedger;
-  readonly projectRepository: IProjectRepository;
-  readonly draftRepository: IDraftRepository;
 }
 
 export class StoryboardApplication {
@@ -191,7 +178,7 @@ export class StoryboardApplication {
   ) {
     const services: EngineGraph = buildServices(dependencies, options);
 
-    this.drafts = new DraftManager(services);
+    this.drafts = services.draftDesk;
     this.manuscript = new ManuscriptManager(services);
     this.cards = services.cardDesk;
     this.scenes = services.sceneDesk;
@@ -272,13 +259,26 @@ function buildServices(
     scenes: foundation.sceneStores,
     project: repositories.project,
     chapterSummaries: repositories.chapterSummaries,
-    chapterDrafts: repositories.drafts,
-    sceneBreakFormat: new SceneBreakFormat({ configBridge: foundation.configBridge }),
+    chapterDrafts: foundation.draftStores.drafts,
+    sceneBreakFormat: foundation.draftStores.sceneBreakFormat,
   });
   const manuscript: ManuscriptServices = buildManuscriptServices(foundation);
-  const drafts: DraftServices = buildDraftServices(foundation, { manuscript, memory: memoryDesk });
+  const draftDesk: DraftManager = buildDraftsModule({
+    stores: foundation.draftStores,
+    fileSystem: foundation.fileSystem,
+    logger: foundation.logger,
+    workspaceLocator: foundation.workspaceLocator,
+    configBridge: foundation.configBridge,
+    generator: foundation.generator,
+    aiGateway: foundation.aiGateway,
+    scenes: foundation.sceneStores,
+    project: repositories.project,
+    memoryStores: foundation.memoryStores,
+    memory: memoryDesk,
+    workspaceStores: repositories.workspaceStores,
+  });
   const studioProposals: StudioProposalServices = buildStudioProposalServices(foundation, {
-    drafts,
+    drafts: foundation.draftStores,
   });
   const cardDesk: CardManager = buildCardsModule({
     stores: foundation.cardStores,
@@ -296,7 +296,7 @@ function buildServices(
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,
     cards: foundation.cards,
-    renameFollowers: [drafts.revisionPlanRecorder],
+    renameFollowers: [foundation.draftStores.revisionPlanRecorder],
   });
   const projectDesk: ProjectManager = buildPlanningModule({
     stores: foundation.planningStores,
@@ -328,25 +328,20 @@ function buildServices(
     scenes: foundation.scenes,
     sceneDesk,
     memoryDesk,
-    summaries: foundation.summaries,
+    draftDesk,
+    revisionPlanRecorder: foundation.draftStores.revisionPlanRecorder,
     runLocks: foundation.runLocks,
     usageLedger: foundation.usageLedger,
     usageMeter: foundation.usageMeter,
-    sceneRunReporter: foundation.sceneRunReporter,
     novelRunStateRepository: repositories.novelRunState,
     novelOutline: repositories.novelOutline,
-    sceneSidebarRepository: repositories.sceneSidebar,
-    sceneContext: repositories.sceneContext,
-    storyLedger: repositories.storyLedger,
-    sceneInputHasher: repositories.sceneInputHasher,
-    sceneNarration: foundation.sceneNarration,
-    chapterOutlines: repositories.chapterOutlines,
-    chapterSummaryLedger: repositories.chapterSummaryLedger,
-    projectRepository: repositories.project,
-    draftRepository: repositories.drafts,
     ...manuscript,
-    ...drafts,
-    ...buildNovelServices(foundation, { manuscript, drafts, memory: memoryDesk }),
+    ...buildNovelServices(foundation, {
+      manuscript,
+      drafts: draftDesk,
+      draftStores: foundation.draftStores,
+      memory: memoryDesk,
+    }),
     ...buildNoteServices(foundation),
     ...buildInterviewServices(foundation),
     ...buildStudioServices(foundation, { proposals: studioProposals, cardDesk, sceneDesk }),
@@ -393,30 +388,31 @@ function buildEngineFoundation(
       : { usageObserver: dependencies.usageObserver }),
   });
   const traceRecorder: GenerationTraceRecorder = aiGateway.traces;
-
-  const sceneRunReporter: SceneRunReporter = new SceneRunReporter({
-    usageMeter: aiGateway.usage,
+  const workspaceStores: IWorkspaceStores = new WorkspaceStores({ fileSystem, caches });
+  const draftStores: DraftStores = buildDraftStores({
     fileSystem,
+    workspaceLocator,
+    caches,
     configBridge,
-    beatLocator: new BeatLocator({ logger, aiGateway, traceRecorder }),
+    cards,
+    narratorCards: cardStores.narrators,
+    scenes: sceneStores,
+    memory: memoryStores,
+    workspaceStores,
   });
   const repositories: WorkspaceRepositories = buildWorkspaceRepositories({
     fileSystem,
-    workspaceLocator,
-    configBridge,
     secretStore,
     caches,
     cardStores,
     sceneStores,
     planningStores,
     memoryStores,
+    draftStores,
+    workspaceStores,
     fetch: dependencies.fetch ?? globalThis.fetch,
   });
-  const sceneNarration: SceneNarrationResolver = new SceneNarrationResolver({
-    scenes,
-    chapterOutlines: repositories.chapterOutlines,
-    narratorCards: repositories.narratorCards,
-  });
+  const sceneNarration: SceneNarrationResolver = draftStores.sceneNarration;
 
   return {
     fileSystem,
@@ -433,6 +429,7 @@ function buildEngineFoundation(
     scenes,
     planningStores,
     memoryStores,
+    draftStores,
     summaries,
     aiGateway,
     providerRegistry: aiGateway.registry,
@@ -442,6 +439,5 @@ function buildEngineFoundation(
     runLocks,
     usageLedger: aiGateway.ledger,
     usageMeter: aiGateway.usage,
-    sceneRunReporter,
   };
 }

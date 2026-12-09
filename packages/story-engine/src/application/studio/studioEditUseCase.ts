@@ -12,9 +12,9 @@ import type { IUseCase } from '@storyboard/story-host';
 import type { StudioChatUseCase } from '#engine/application/studio/studioChatUseCase';
 import type {
   StudioProposalApplier,
-  StudioProposalApplyResult,
   StudioProposalPreparation,
 } from '#engine/application/studio/studioProposalApplier';
+import type { StudioProposalApplyResult } from '@storyboard/story-cards';
 import type {
   StudioContextRepository,
   StudioEntityContext,

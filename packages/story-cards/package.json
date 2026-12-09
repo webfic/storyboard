@@ -18,10 +18,8 @@
   "dependencies": {
     "@storyboard/story-ai": "*",
     "@storyboard/story-cache": "*",
-    "@storyboard/story-engine": "*",
     "@storyboard/story-host": "*",
-    "@storyboard/story-model": "*",
-    "@storyboard/story-settings": "*"
+    "@storyboard/story-model": "*"
   },
   "devDependencies": {
     "@types/node": "^20.12.12",

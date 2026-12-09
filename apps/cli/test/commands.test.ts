@@ -438,8 +438,8 @@ describe('card build', () => {
     const real = container();
     return {
       ...real,
-      cards: stubManager(real.cards, {
-        buildFromScenes: async () => ({ targets, snapshots: [] }),
+      project: stubManager(real.project, {
+        buildCardsFromScenes: async () => ({ targets, snapshots: [] }),
       }),
     } as unknown as Parameters<(typeof commands)['card build']>[0]['container'];
   }

@@ -8,12 +8,9 @@ import {
   SetCardStatementUseCase,
   UnsetCardStatementUseCase,
   WorkspaceCards,
+  type IStudioProposalApplier,
 } from '@storyboard/story-cards';
-import {
-  SessionStore,
-  WorkspaceScenes,
-  type StudioProposalApplier,
-} from '@storyboard/story-engine';
+import { SceneCardReferences, SessionStore, WorkspaceScenes } from '@storyboard/story-engine';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeUri, type Statement } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';
@@ -142,7 +139,11 @@ describe('RemoveCardUseCase', () => {
   });
 
   it('refuses while something refers to the card, naming the lines it would drop', async () => {
-    const result = await new RemoveCardUseCase({ cards, scenes, workspaceStores: createWorkspaceStores(caches) }).execute({
+    const result = await new RemoveCardUseCase({
+      cards,
+      referenceHolders: [new SceneCardReferences({ scenes })],
+      workspaceStores: createWorkspaceStores(caches),
+    }).execute({
       workspaceRoot: root(),
       slug: 'sera',
       shouldForce: false,
@@ -156,7 +157,11 @@ describe('RemoveCardUseCase', () => {
   });
 
   it('only plans the removal when previewing, even with nothing referring to the card', async () => {
-    const result = await new RemoveCardUseCase({ cards, scenes, workspaceStores: createWorkspaceStores(caches) }).execute({
+    const result = await new RemoveCardUseCase({
+      cards,
+      referenceHolders: [new SceneCardReferences({ scenes })],
+      workspaceStores: createWorkspaceStores(caches),
+    }).execute({
       workspaceRoot: root(),
       slug: 'sera',
       shouldForce: true,
@@ -169,7 +174,11 @@ describe('RemoveCardUseCase', () => {
   });
 
   it('removes the card and cleans its cast, relations and witnesses when forced', async () => {
-    const result = await new RemoveCardUseCase({ cards, scenes, workspaceStores: createWorkspaceStores(caches) }).execute({
+    const result = await new RemoveCardUseCase({
+      cards,
+      referenceHolders: [new SceneCardReferences({ scenes })],
+      workspaceStores: createWorkspaceStores(caches),
+    }).execute({
       workspaceRoot: root(),
       slug: 'sera',
       shouldForce: true,
@@ -189,7 +198,7 @@ describe('RemoveCardUseCase', () => {
 });
 
 describe('CardPendingChangesDesk', () => {
-  const unusedApplier = {} as StudioProposalApplier;
+  const unusedApplier = {} as IStudioProposalApplier;
 
   async function leavePending(statements: readonly Statement[]): Promise<void> {
     new SessionStore(await caches.open(root())).open({
@@ -271,7 +280,7 @@ describe('CardPendingChangesDesk', () => {
         applied.push(`${entity.key}:${turn.id}`);
         return { status: 'applied', message: '적용됨' };
       },
-    } as unknown as StudioProposalApplier;
+    } as unknown as IStudioProposalApplier;
     const store = new SessionStore(await caches.open(root()));
     store.save({
       id: 'studio-1',

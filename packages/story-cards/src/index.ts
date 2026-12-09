@@ -41,6 +41,23 @@ export {
   type CardViewReading,
 } from '#cards/cardManager';
 export {
+  buildCardStores,
+  buildCardsModule,
+  type CardStores,
+  type CardStoresDependencies,
+  type CardsModuleDependencies,
+} from '#cards/cardsModule';
+export type {
+  CardReferenceRemoval,
+  CardRemovalLine,
+  ICardReferenceHolder,
+  PlannedWrite,
+} from '#cards/ports/cardReferenceHolder';
+export type {
+  IStudioProposalApplier,
+  StudioProposalApplyResult,
+} from '#cards/ports/studioProposalApplier';
+export {
   type UnsetCardStatementResult,
   UnsetCardStatementUseCase,
 } from '#cards/useCases/unsetCardStatementUseCase';

@@ -1,14 +1,10 @@
-import {
-  CardCollectRepository,
-  CardSidebarRepository,
-  CardWriterRepository,
-  NarratorCardRepository,
-  type ICardCollectRepository,
-  type ICardRecommendationRepository,
-  type ICardSidebarRepository,
-  type ICardWriterRepository,
-  type INarratorCardRepository,
-  type WorkspaceCards,
+import type {
+  CardStores,
+  ICardRecommendationRepository,
+  ICardSidebarRepository,
+  ICardWriterRepository,
+  INarratorCardRepository,
+  WorkspaceCards,
 } from '@storyboard/story-cards';
 import {
   CardFactReader,
@@ -93,7 +89,6 @@ export interface WorkspaceRepositories {
   readonly manuscriptExport: IManuscriptExportRepository;
   readonly manuscriptReview: IManuscriptReviewRepository;
   readonly cardWriter: ICardWriterRepository;
-  readonly cardCollect: ICardCollectRepository;
   readonly cardRecommendations: ICardRecommendationRepository;
   readonly cardSidebar: ICardSidebarRepository;
   readonly narratorCards: INarratorCardRepository;
@@ -109,7 +104,7 @@ export interface WorkspaceRepositoryDependencies {
   readonly configBridge: ConfigBridge;
   readonly secretStore: SecretStore;
   readonly caches: WorkspaceCaches;
-  readonly cards: WorkspaceCards;
+  readonly cardStores: CardStores;
   readonly scenes: WorkspaceScenes;
   readonly summaries: ChapterSummaryLedger;
   readonly fetch: NoteHttpFetch;
@@ -124,11 +119,12 @@ export function buildWorkspaceRepositories(
     configBridge,
     secretStore,
     caches,
-    cards,
+    cardStores,
     scenes,
     summaries,
     fetch,
   } = dependencies;
+  const cards: WorkspaceCards = cardStores.bundles;
   const chapters: ChapterOutlineStore = new ChapterOutlineStore({
     fileSystem,
     scenes,
@@ -177,11 +173,10 @@ export function buildWorkspaceRepositories(
     chapterSummaries: manuscriptAssembly,
     manuscriptExport: manuscriptAssembly,
     manuscriptReview: manuscriptAssembly,
-    cardWriter: new CardWriterRepository(fileSystem, cards),
-    cardCollect: new CardCollectRepository(fileSystem, cards),
+    cardWriter: cardStores.writer,
     cardRecommendations: new CardRecommendationRepository(fileSystem, cards, scenes),
-    cardSidebar: new CardSidebarRepository(cards),
-    narratorCards: new NarratorCardRepository(cards),
+    cardSidebar: cardStores.sidebar,
+    narratorCards: cardStores.narrators,
     storyFeatures: new StoryFeatureRepository(fileSystem, cards, scenes, cardFacts),
     noteAbsorb: new NoteAbsorbRepository(fileSystem, cards, scenes, caches),
     noteSources: new NoteSourceProvider({ fileSystem, secretStore, fetch }),

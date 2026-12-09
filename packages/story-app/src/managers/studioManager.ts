@@ -12,9 +12,9 @@ import type {
   StudioEditResult,
   StudioEditUseCase,
   StudioProposalApplier,
-  StudioProposalApplyResult,
   StudioProposalPreparation,
 } from '@storyboard/story-engine';
+import type { StudioProposalApplyResult } from '@storyboard/story-cards';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { StoryUri, StudioChatTurn, StudioEntity } from '@storyboard/story-model';
 import { WorkspaceFormatGuard, type WorkspaceFormatCheck } from '#app/workspaceFormatGuard';

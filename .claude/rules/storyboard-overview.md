@@ -19,7 +19,9 @@ The apps share `packages/story-engine` and know nothing about each other. Only t
 | `packages/story-model` | `@storyboard/story-model` | Everything the other packages agree on, with no I/O: the element vocabulary (`element/`: the four element kinds, their statement facets and sections, the statement schema and its merge rule), the workspace file format (`format/`: schemas, codecs, path conventions, the shared round-trip fixtures), the AI contracts and catalogs (`contracts/`), the RPC and card contracts (`shared/`), pure policies and file records (`domain/`) and project path rules (`paths/`). Its `/contracts` entry is the one browser-safe entry. |
 | `packages/story-ai` | `@storyboard/story-ai` | AI engine: provider registry, prompt catalog, and the `SecretStore`/`ConfigBridge` ports. |
 | `packages/story-settings` | `@storyboard/story-settings` | The shared home `~/.storyboard`: `config.json` layers (home ← workspace `.storyboard/config.json`), the 0600 `secrets.json`, and file watchers. Every app reads settings through it. |
-| `packages/story-host-node` | `@storyboard/story-host-node` | Node host adapters shared by every app that runs on Node: `NodeFileSystem` (temp-file-then-rename writes), `NodeWorkspaceLocator` (one workspace, containment test) and `NodeSqlDatabaseHost` (the cache database `.storyboard/cache/storyboard.db` through the WebAssembly SQLite `node-sqlite3-wasm`, loaded on first open so neither bundle needs a native module). |
+| `packages/story-cache` | `@storyboard/story-cache` | The workspace cache database `.storyboard/cache/storyboard.db`: its schema (`stores/cacheDatabaseSchema.ts`), opening and rebuilding it (`stores/cacheDatabase.ts`), and the desk `WorkspaceCaches` that opens one database per workspace, built by `buildCacheModule`. |
+| `packages/story-host` | `@storyboard/story-host` | The host ports every app implements — `IFileSystem`, `IWorkspaceLocator`, `IStoryboardLogger`, `ISqlDatabaseHost`, `IUsageSink` (`ports/`) — and the use case contract `IUseCase` with `runUseCase`/`failedResult` (`useCase.ts`). |
+| `packages/story-host-node` | `@storyboard/story-host-node` | Node implementations of the `story-host` ports, shared by every app that runs on Node: `NodeFileSystem` (temp-file-then-rename writes), `NodeWorkspaceLocator` (one workspace, containment test) and `NodeSqlDatabaseHost` (the cache database `.storyboard/cache/storyboard.db` through the WebAssembly SQLite `node-sqlite3-wasm`, loaded on first open so neither bundle needs a native module). |
 
 Packages expose TypeScript **source** (no build step); each app resolves them through its own
 tsconfig `paths`, esbuild `alias`, and vitest `alias` — three places, all of which must agree.
@@ -38,9 +40,10 @@ graph TB
         Application[application: use cases and the novel pipeline]
         Pipeline[pipeline: the scene generation stages]
         Persistence[persistence: repositories over IFileSystem]
-        Ports[ports: IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger]
     end
 
+    Host[packages/story-host: IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger, ISqlDatabaseHost, IUseCase]
+    Cache[packages/story-cache: the cache database]
     Ai[packages/story-ai: providers, prompts]
 
     subgraph Model[packages/story-model]
@@ -59,11 +62,13 @@ graph TB
     VscodeApp --> StoryApp
     CliApp --> StoryApp
     StoryApp --> Application
-    VscodeApp -.implements.-> Ports
-    CliApp -.implements.-> Ports
+    VscodeApp -.implements.-> Host
+    CliApp -.implements.-> Host
     Application --> Persistence
     Application --> Pipeline
-    Persistence --> Ports
+    Persistence --> Host
+    Persistence --> Cache
+    Cache --> Host
     Engine --> Ai
     Engine --> Model
     Ai --> Model
@@ -71,7 +76,9 @@ graph TB
     SharedContracts --> Format
 ```
 
-The package direction is one line: `story-model ← story-ai ← story-engine ← story-app`.
+The package order, top first, is `story-app`, `story-ai`, `story-settings`, `story-cache`,
+`story-host-node`, `story-host`, `story-model`; a package imports only packages after it
+(`PACKAGE_ORDER`). `story-engine` sits outside the order until it is split into module packages.
 
 What each check actually enforces, so a green run is not read as more than it is:
 
@@ -91,11 +98,12 @@ What each check actually enforces, so a green run is not read as more than it is
 - `apps/cli` enforces its own ordered layer direction and rejects cycles, and additionally fails
   if it imports the engine's pipeline assembly symbols (`refusePipelineAssembly` in
   `scripts/architecture/runner.mjs`), which would be a second copy of the generation loop. Both
-  apps fail when they construct an engine class (`refuseEngineConstruction`).
+  apps fail when they construct an engine class (`refuseEngineConstruction`), which covers
+  `story-engine` and every module package split out of it (`ENGINE_PACKAGES` in `runner.mjs`).
 - `packages/story-model` — its own layer direction: `element` may import only itself, `format` only
   `format`/`element`, `contracts` only `contracts`/`format`/`element`, then `shared`, `domain` and
   `paths` each only what is before them; plus no cycles.
-- `packages/story-engine` — `pipeline`, `ports` and `ai` may each import only themselves (and other
+- `packages/story-engine` — `pipeline` and `ai` may each import only themselves (and other
   packages); plus no cycles. `persistence` and `application` are a mutually dependent pair by design
   (application declares the repository ports, persistence implements them), so no order is imposed
   between those two. `application` takes persistence only through those ports: it fails when it

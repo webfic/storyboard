@@ -25,7 +25,7 @@ import {
   type ISceneSidebarRepository,
   type StoryLedger,
 } from '@storyboard/story-engine';
-import { WorkspaceCaches } from '@storyboard/story-cache';
+import { buildCacheModule, type WorkspaceCaches } from '@storyboard/story-cache';
 import {
   type IFileSystem,
   type ISqlDatabaseHost,
@@ -285,8 +285,8 @@ function buildEngineFoundation(
     requireConfiguredProvider: true,
     onRiskWarning: (message) => logger.warn(message),
   });
-  const caches: WorkspaceCaches = new WorkspaceCaches({
-    host: dependencies.sqlDatabaseHost,
+  const caches: WorkspaceCaches = buildCacheModule({
+    sqlDatabaseHost: dependencies.sqlDatabaseHost,
     fileSystem,
   });
   const runLocks: WorkspaceRunLocks = new WorkspaceRunLocks({ caches });

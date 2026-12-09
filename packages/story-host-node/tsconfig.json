@@ -5,23 +5,14 @@
       "node"
     ],
     "paths": {
-      "@storyboard/story-engine": [
-        "../story-engine/src/index.ts"
+      "@storyboard/story-host": [
+        "../story-host/src/index.ts"
       ],
       "@storyboard/story-model": [
         "../story-model/src/index.ts"
       ],
-      "@storyboard/story-ai": [
-        "../story-ai/src/index.ts"
-      ],
       "@storyboard/story-model/contracts": [
         "../story-model/src/contracts.ts"
-      ],
-      "@storyboard/story-cache": [
-        "../../packages/story-cache/src/index.ts"
-      ],
-      "@storyboard/story-host": [
-        "../../packages/story-host/src/index.ts"
       ]
     }
   },

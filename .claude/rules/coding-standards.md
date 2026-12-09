@@ -69,7 +69,7 @@ for schema-first types and the error-class template. Generic readability and ver
   (`GenerateDraftUseCaseDependencies` pattern). Repository ports are declared next to the use case
   that consumes them (`application/drafts/draftRepositories.ts` is the shared one for the draft
   use cases), together with the records they hand over (`SceneRoster`, `CardRoster`), since the
-  engine's cycle check counts type imports; `ports/` holds only host ports. A port marks where the
+  engine's cycle check counts type imports; host ports live in `story-host`. A port marks where the
   workspace is stored — a bundle (`WorkspaceScenes implements ISceneRepository`), a cache table, a
   store opened per workspace (`IWorkspaceStores`); it is built once in `story-app`'s composition and
   injected. Logic that only computes over those ports (`StoryLedger`, `SceneContextReader`) is an
@@ -87,7 +87,7 @@ for schema-first types and the error-class template. Generic readability and ver
   (`scripts/lint/functionSizeRules.cjs`). React/Ink components and hooks, tests and the
   composition roots (`buildServices`, `createCliContainer`, the bootstrap modules) are exempt by
   file in each `.eslintrc.cjs`.
-- **Use cases implement `IUseCase<Request, Result>`** (`story-engine/src/application/useCase.ts`):
+- **Use cases implement `IUseCase<Request, Result>`** (`story-host/src/useCase.ts`):
   one `execute(request)` taking a single request object, expected failures returned through
   `runUseCase` / `failedResult`, never positional arguments. Apps do not call a use case: they call
   a manager verb on `StoryboardApplication` (`app.drafts.generate(…)`, `app.cards.promoteCandidates(…)`,
@@ -215,7 +215,8 @@ Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a 
 
 - Direction: apps import `@storyboard/*` entry points only; packages import other packages (declared
   ones only) and Node builtins — never `vscode`, app code, or browser APIs. Current graph:
-  `model ← ai ← engine ← app`, `engine ← host-node`, `ai ← settings`. A package imports only the
+  `model ← host ← cache ← engine ← app`, `model ← ai ← engine`, `host ← host-node`,
+  `ai ← settings`. A package imports only the
   packages below it in `PACKAGE_ORDER` (`scripts/architecture/check-workspace.mjs`); `story-engine`
   stays outside the order until it is split into module packages, and an upward import a later
   split removes waits in `UPWARD_IMPORTS_TO_REMOVE` (the check fails once the pair is gone, so the

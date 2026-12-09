@@ -102,7 +102,7 @@ packages/story-drafts/src/         # DraftManager (the draft desk), draft use ca
 packages/story-notes/src/          # NoteManager (the notes desk), note sources, absorb, synopsis candidates
 packages/story-interviews/src/     # InterviewManager (the interview desk), interview strategies, sessions, coverage
 packages/story-manuscript/src/     # ManuscriptManager (the manuscript desk), assemble, export, review
-packages/story-studio/src/         # StudioManager (the studio desk), studio chat, edit, create, proposals
+packages/story-studio/src/         # StudioManager (the studio desk), studio chat, edit, create, proposals, card audit
 packages/story-workspace/src/      # WorkspaceManager (the workspace desk), creating a work, run locks and RunGate, bundle audit
 packages/story-novel/src/          # NovelManager (the novel desk), the novel pipeline and its stages, run state, review
 packages/story-host-node/src/      # Node fs, workspace locator, SQLite host for the cache database

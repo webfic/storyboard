@@ -179,6 +179,29 @@
       ]
     },
     {
+      "id": "story-novel",
+      "paths": [
+        "packages/story-novel/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-novel",
+        "npm run test --workspace storyboard-vscode -- test/unit/core test/unit/application/novel test/unit/domain/novelRunPlan.spec.ts test/unit/domain/pipelineSpec.spec.ts",
+        "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/pauseRequests.test.ts",
+        "npm run bvt:golden"
+      ]
+    },
+    {
+      "id": "story-workspace",
+      "paths": [
+        "packages/story-workspace/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-workspace",
+        "npm run test --workspace @storyboard/cli -- test/workspaceManager.test.ts test/workspaceCreation.test.ts test/runLock.test.ts test/cacheRunLock.test.ts",
+        "npm run bvt:golden"
+      ]
+    },
+    {
       "id": "story-studio",
       "paths": [
         "packages/story-studio/**"

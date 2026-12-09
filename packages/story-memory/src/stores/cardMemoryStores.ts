@@ -28,8 +28,8 @@ import type {
   IBackgroundMemoryStore,
   IPersonaMemoryStore,
   ISceneDialogueStore,
-} from '#engine/pipeline/memoryStore';
-import { selectRepresentativeDialogue } from '#engine/pipeline/dialogueCorpus';
+} from '#memory/ports/memoryStores';
+import { selectRepresentativeDialogue } from '@storyboard/story-engine';
 
 const noteVoiceSourcePrefix: string = 'note:';
 

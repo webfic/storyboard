@@ -10,8 +10,8 @@ import {
 } from '@storyboard/story-model';
 import type {
   IManuscriptAssemblyRepository,
-  ManuscriptAssemblySource,
 } from '#engine/application/manuscript/manuscriptRepositories';
+import type { ManuscriptAssemblySource } from '@storyboard/story-memory';
 
 export interface AssembleManuscriptUseCaseDependencies {
   readonly logger: IStoryboardLogger;

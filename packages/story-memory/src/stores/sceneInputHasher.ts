@@ -1,4 +1,4 @@
-import { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
+import { SceneContextReader } from '#memory/stores/sceneContextReader';
 import {
   computeSceneInputHash,
   deriveSceneGrounding,
@@ -17,7 +17,7 @@ import type {
 import type { IFileSystem } from '@storyboard/story-host';
 import type { ICardRepository } from '@storyboard/story-cards';
 import type { ISceneRepository } from '@storyboard/story-scenes';
-import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
+import type { IChapterSummaryLedger } from '#memory/ports/memoryRepositories';
 
 export interface SceneInputHasherDependencies {
   readonly fileSystem: IFileSystem;

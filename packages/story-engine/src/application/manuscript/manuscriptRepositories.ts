@@ -1,17 +1,10 @@
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   AssembledManuscript,
-  ChapterPlan,
   ChapterSummary,
-  ManuscriptDraftEntry,
   StoryUri,
 } from '@storyboard/story-model';
-
-export type ManuscriptAssemblySource = {
-  readonly draftsByOrder: ReadonlyMap<number, ManuscriptDraftEntry>;
-  readonly plan: ChapterPlan;
-  readonly projectName: string;
-};
+import type { ManuscriptAssemblySource } from '@storyboard/story-memory';
 
 export interface IManuscriptAssemblyRepository {
   hasChapterPlan(workspaceRoot: StoryUri): Promise<boolean>;
@@ -54,19 +47,3 @@ export interface IManuscriptReviewRepository {
   saveReview(workspaceRoot: StoryUri, markdown: string): Promise<StoryUri>;
 }
 
-export interface IChapterSummaryRepository {
-  hasChapterPlan(workspaceRoot: StoryUri): Promise<boolean>;
-  loadAssemblySource(workspaceRoot: StoryUri): Promise<ManuscriptAssemblySource>;
-  readChapterSummaries(workspaceRoot: StoryUri): Promise<ChapterSummary[]>;
-  saveChapterSummaries(workspaceRoot: StoryUri, summaries: readonly ChapterSummary[]): Promise<void>;
-}
-
-export interface IChapterSummaryLedger {
-  read(workspaceRoot: StoryUri, threadId: string): Promise<ChapterSummary[]>;
-  readMarkdown(workspaceRoot: StoryUri, threadId: string): Promise<string | undefined>;
-  write(
-    workspaceRoot: StoryUri,
-    threadId: string,
-    summaries: readonly ChapterSummary[],
-  ): Promise<void>;
-}

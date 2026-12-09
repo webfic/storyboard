@@ -1,21 +1,21 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
-import type { DraftInputRecord } from '#engine/application/drafts/draftInputRecord';
+import type { DraftInputRecord } from '@storyboard/story-memory';
+import type { IDraftRepository } from '#engine/application/drafts/draftRepositories';
 import type {
-  IDraftRepository,
   ISceneCacheRepository,
   ISceneMemoryStores,
   SceneMemory,
-} from '#engine/application/drafts/draftRepositories';
+} from '@storyboard/story-memory';
 import type { IProjectRepository } from '@storyboard/story-planning';
 import type { ISceneRepository } from '@storyboard/story-scenes';
-import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
-import type { SceneInputHasher } from '#engine/application/drafts/sceneInputHasher';
-import type { StoryLedger } from '#engine/application/drafts/storyLedger';
+import type { SceneContextReader } from '@storyboard/story-memory';
+import type { SceneInputHasher } from '@storyboard/story-memory';
+import type { StoryLedger } from '@storyboard/story-memory';
 import { FinalBeatCoverageTracer } from '#engine/application/drafts/finalBeatCoverageTracer';
-import type { ChapterSummaryRefresher } from '#engine/application/manuscript/chapterSummaryRefresher';
+import type { ChapterSummaryRefresher } from '@storyboard/story-memory';
 import type { IChapterOutlineStore } from '@storyboard/story-scenes';
-import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
+import type { IChapterSummaryLedger } from '@storyboard/story-memory';
 import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
 import type { IWorkspaceStores } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';
@@ -75,7 +75,7 @@ import {
   type SceneGenerationInputs,
   type SceneGenerationInputsResult,
 } from '#engine/application/drafts/sceneGenerationInputs';
-import { sceneCacheDirectoryPath } from '#engine/persistence/sceneCacheWorkspace';
+import { sceneCacheDirectoryPath } from '@storyboard/story-memory';
 import type { IUseCase } from '@storyboard/story-host';
 import { StoryStateRecorder } from '#engine/application/drafts/updateStoryState';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';

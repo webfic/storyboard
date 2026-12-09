@@ -1,16 +1,18 @@
 import {
   ChapterMemoryAuditor,
   StoryMemoryAuditor,
-  resolveSceneBreakJoiner,
-  WorkspaceInitializer,
   type ChapterMemoryAudit,
-  type CreateWorkspaceRequest,
-  type CreateWorkspaceResult,
   type IChapterSummaryLedger,
-  type IDraftRepository,
   type SceneInputHasher,
   type StoryLedger,
   type StoryMemoryAudit,
+} from '@storyboard/story-memory';
+import {
+  resolveSceneBreakJoiner,
+  WorkspaceInitializer,
+  type CreateWorkspaceRequest,
+  type CreateWorkspaceResult,
+  type IDraftRepository,
   WorkspaceBundleAuditor,
   type WorkspaceBundleAudit,
 } from '@storyboard/story-engine';

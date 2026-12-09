@@ -31,6 +31,9 @@
       ],
       "@storyboard/story-scenes": [
         "../story-scenes/src/index.ts"
+      ],
+      "@storyboard/story-memory": [
+        "../story-memory/src/index.ts"
       ]
     }
   },

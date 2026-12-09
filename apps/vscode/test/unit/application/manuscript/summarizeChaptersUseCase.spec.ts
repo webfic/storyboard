@@ -1,10 +1,7 @@
 import * as vscode from "vscode"
 import { describe, expect, it, vi } from "vitest"
 
-import {
-  SummarizeChaptersUseCase,
-  type IChapterSummaryRepository
-} from "@storyboard/story-engine"
+import { SummarizeChaptersUseCase, type IChapterSummaryRepository } from '@storyboard/story-memory';
 import type { ChapterPlan } from '@storyboard/story-model';
 
 const plan: ChapterPlan = {

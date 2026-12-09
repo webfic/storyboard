@@ -4,8 +4,8 @@ import type {
   UsageLedgerRecorder,
   UsageMeter,
 } from '@storyboard/story-ai';
+import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import type {
-  ChapterSummaryLedger,
   SceneNarrationResolver,
   SceneRunReporter,
   WorkspaceRunLocks,

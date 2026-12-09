@@ -1,6 +1,6 @@
 import type { ISceneRepository, SceneRoster } from '@storyboard/story-scenes';
-import type { SceneInputHasher } from '#engine/application/drafts/sceneInputHasher';
-import type { StoryLedger } from '#engine/application/drafts/storyLedger';
+import type { SceneInputHasher } from '#memory/stores/sceneInputHasher';
+import type { StoryLedger } from '#memory/stores/storyLedger';
 import {
   auditStoryState,
   formatStoryStateStaleWarning,

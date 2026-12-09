@@ -52,8 +52,13 @@ vi.mock('../../../../../../packages/story-engine/src/pipeline/scene/sceneGenerat
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import {
   ChapterSummaryRefresher,
-  DraftHistoryArchiver,
   DraftInputRecord,
+  SceneInputHasher,
+  SceneMemoryStores,
+  StoryLedger,
+} from '@storyboard/story-memory';
+import {
+  DraftHistoryArchiver,
   DraftRepository,
   GenerateDraftUseCase,
   type IDraftRepository,
@@ -61,10 +66,7 @@ import {
   type GenerateDraftResult,
   type GenerateDraftUseCaseDependencies,
   SceneGenerationPipelineCancelledError,
-  SceneInputHasher,
-  SceneMemoryStores,
   SceneNarrationResolver,
-  StoryLedger,
 } from '@storyboard/story-engine';
 import { NarratorCardRepository } from '@storyboard/story-cards';
 

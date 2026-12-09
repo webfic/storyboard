@@ -10,8 +10,8 @@ import {
 import type {
   IChapterSummaryRepository,
   ManuscriptAssemblySource,
-} from '#engine/application/manuscript/manuscriptRepositories';
-import type { SummarizeChaptersUseCase } from '#engine/application/manuscript/summarizeChaptersUseCase';
+} from '#memory/ports/memoryRepositories';
+import type { SummarizeChaptersUseCase } from '#memory/useCases/summarizeChaptersUseCase';
 
 export interface ChapterSummaryRefresherDependencies {
   readonly chapterSummaries: IChapterSummaryRepository;

@@ -1,4 +1,4 @@
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
+import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import type { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ProjectRepository } from '@storyboard/story-planning';
 import {
@@ -16,12 +16,11 @@ import type {
 } from '@storyboard/story-model';
 import { DraftRepository } from '#engine/persistence/repositories/draftRepository';
 import type { CardFactReader } from '@storyboard/story-scenes';
+import type { IChapterSummaryRepository, ManuscriptAssemblySource } from '@storyboard/story-memory';
 import type {
-  IChapterSummaryRepository,
   IManuscriptAssemblyRepository,
   IManuscriptExportRepository,
   IManuscriptReviewRepository,
-  ManuscriptAssemblySource,
   ManuscriptExportSource,
   ManuscriptReviewSource,
 } from '#engine/application/manuscript/manuscriptRepositories';

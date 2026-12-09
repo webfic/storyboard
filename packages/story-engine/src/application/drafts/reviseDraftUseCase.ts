@@ -37,7 +37,7 @@ import {
   extractErrorMessage,
 } from '@storyboard/story-model';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
-import { sceneCacheFilePath, type SceneCacheKey } from '#engine/persistence/sceneCacheWorkspace';
+import { sceneCacheFilePath, type SceneCacheKey } from '@storyboard/story-memory';
 import { resolveSceneGenerationTuning } from '#engine/pipeline/sceneGenerationTuning';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
 import {
@@ -46,10 +46,10 @@ import {
 } from '#engine/application/drafts/finalBeatCoverageTracer';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IProjectRepository } from '@storyboard/story-planning';
-import type { ISceneCacheRepository } from '#engine/application/drafts/draftRepositories';
+import type { ISceneCacheRepository } from '@storyboard/story-memory';
 import type { ISceneRepository } from '@storyboard/story-scenes';
-import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
-import type { StoryLedger } from '#engine/application/drafts/storyLedger';
+import type { SceneContextReader } from '@storyboard/story-memory';
+import type { StoryLedger } from '@storyboard/story-memory';
 import type {
   ChapterNarrationDefaults,
   SceneNarrationResolver,

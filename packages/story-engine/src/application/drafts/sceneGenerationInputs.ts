@@ -26,11 +26,11 @@ import type {
 import type { IDraftRepository } from '#engine/application/drafts/draftRepositories';
 import type { IProjectRepository } from '@storyboard/story-planning';
 import type { ISceneRepository } from '@storyboard/story-scenes';
-import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
-import type { SceneInputHasher } from '#engine/application/drafts/sceneInputHasher';
-import type { StoryLedger } from '#engine/application/drafts/storyLedger';
+import type { SceneContextReader } from '@storyboard/story-memory';
+import type { SceneInputHasher } from '@storyboard/story-memory';
+import type { StoryLedger } from '@storyboard/story-memory';
 import type { IChapterOutlineStore } from '@storyboard/story-scenes';
-import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
+import type { IChapterSummaryLedger } from '@storyboard/story-memory';
 import type { AiGateway } from '@storyboard/story-ai';
 import type { GenerationTraceRecorder } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
@@ -43,15 +43,12 @@ import type {
   SceneNarrationResolver,
   SceneThreadContext,
 } from '#engine/application/drafts/sceneNarrationResolver';
-import { sceneCacheFilePath } from '#engine/persistence/sceneCacheWorkspace';
+import { sceneCacheFilePath } from '@storyboard/story-memory';
 import { resolveSceneBreakJoiner } from '#engine/pipeline/sceneGenerationPolicies';
 import type { GenerateDraftRequest, GenerateDraftResult } from '#engine/application/drafts/draftGenerationContract';
 import { SceneBeatsResolver } from '#engine/application/drafts/resolveSceneBeats';
-import { StoryMemoryAuditor, type StoryMemoryAudit } from '#engine/application/drafts/storyMemoryAuditor';
-import {
-  ChapterMemoryAuditor,
-  type ChapterMemoryAudit,
-} from '#engine/application/manuscript/chapterMemoryAuditor';
+import { StoryMemoryAuditor, type StoryMemoryAudit } from '@storyboard/story-memory';
+import { ChapterMemoryAuditor, type ChapterMemoryAudit } from '@storyboard/story-memory';
 
 export interface SceneGenerationInputs {
   readonly workspaceFolder: StoryWorkspaceFolder;

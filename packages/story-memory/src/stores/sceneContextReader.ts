@@ -1,4 +1,4 @@
-import { StoryLedger } from '#engine/application/drafts/storyLedger';
+import { StoryLedger } from '#memory/stores/storyLedger';
 import {
   extractDraftBody,
   formatBibleFactLines,
@@ -29,7 +29,7 @@ import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-ho
 import type { CardRoster, ICardRepository } from '@storyboard/story-cards';
 import { CardFactReader } from '@storyboard/story-scenes';
 import type { ISceneRepository } from '@storyboard/story-scenes';
-import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
+import type { IChapterSummaryLedger } from '#memory/ports/memoryRepositories';
 
 const summaryContextBudget: number = 8000;
 const previousDraftTailLength: number = 1000;

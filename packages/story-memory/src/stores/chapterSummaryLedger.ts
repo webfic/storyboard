@@ -9,12 +9,9 @@ import {
 } from '@storyboard/story-model';
 
 import type { IFileSystem } from '@storyboard/story-host';
-import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
+import type { IChapterSummaryLedger } from '#memory/ports/memoryRepositories';
 import type { ChapterOutlineStore } from '@storyboard/story-scenes';
-import {
-  ChapterSummaryStore,
-  type CachedChapterSummary,
-} from '#engine/persistence/cache/chapterSummaryStore';
+import { ChapterSummaryStore, type CachedChapterSummary } from '#memory/stores/chapterSummaryStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { ProjectRepository } from '@storyboard/story-planning';
 

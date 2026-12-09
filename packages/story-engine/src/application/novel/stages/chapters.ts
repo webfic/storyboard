@@ -2,7 +2,7 @@ import { draftPath, integerSettingDefault, scenePath } from '@storyboard/story-m
 import type { NovelStageName, StoryUri } from '@storyboard/story-model';
 import type { GenerateDraftResult } from '#engine/application/drafts/draftGenerationContract';
 import type { ReviseDraftWorkflowResult } from '#engine/application/drafts/reviseDraftUseCase';
-import type { SummarizeChaptersResult } from '#engine/application/manuscript/summarizeChaptersUseCase';
+import type { SummarizeChaptersResult } from '@storyboard/story-memory';
 import type { ChapterGroup } from '@storyboard/story-planning';
 import type { INovelStage } from '#engine/application/novel/novelStage';
 import type { NovelPipelineResult } from '#engine/application/novel/novelPipelineContract';

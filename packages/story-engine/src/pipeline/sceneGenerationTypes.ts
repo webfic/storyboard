@@ -17,7 +17,7 @@ import type {
   IBackgroundMemoryStore,
   IPersonaMemoryStore,
   ISceneDialogueCorpus,
-} from '#engine/pipeline/memoryStore';
+} from '@storyboard/story-memory';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import type { SceneGenerationTuning } from '#engine/pipeline/sceneGenerationTuning';
 import type { SceneStageId } from '#engine/pipeline/sceneStageCatalog';

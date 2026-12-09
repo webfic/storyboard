@@ -5,7 +5,7 @@ import {
   BackgroundMemoryStore,
   PersonaMemoryStore,
   type CardMemoryStoreDependencies,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-memory';
 import { type WorkspaceCards } from '@storyboard/story-cards';
 import { promptResourceFingerprint, promptResources } from '@storyboard/story-ai';
 import {

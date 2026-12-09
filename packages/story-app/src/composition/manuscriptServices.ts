@@ -1,10 +1,9 @@
 import {
   AssembleManuscriptUseCase,
-  ChapterSummaryRefresher,
   ExportManuscriptUseCase,
   ReviewManuscriptUseCase,
-  SummarizeChaptersUseCase,
 } from '@storyboard/story-engine';
+import { ChapterSummaryRefresher, SummarizeChaptersUseCase } from '@storyboard/story-memory';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 
 export interface ManuscriptServices {

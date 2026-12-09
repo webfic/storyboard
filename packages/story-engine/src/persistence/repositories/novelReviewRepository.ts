@@ -1,4 +1,4 @@
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
+import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import {
   joinStoryPath,
   type StoryUri,

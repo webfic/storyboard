@@ -1,4 +1,4 @@
-import type { ChapterSummaryLedger } from "@storyboard/story-engine"
+import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import type { ChapterSummary } from "@storyboard/story-model"
 
 export function stubSummaries(markdown?: string): ChapterSummaryLedger {

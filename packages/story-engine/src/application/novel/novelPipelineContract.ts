@@ -12,7 +12,7 @@ import type { ICardWriterRepository } from '@storyboard/story-cards';
 import type { AssembleManuscriptUseCase } from '#engine/application/manuscript/assembleManuscriptUseCase';
 import type { GenerateDraftUseCase } from '#engine/application/drafts/generateDraftUseCase';
 import type { ReviseDraftUseCase } from '#engine/application/drafts/reviseDraftUseCase';
-import type { SummarizeChaptersUseCase } from '#engine/application/manuscript/summarizeChaptersUseCase';
+import type { SummarizeChaptersUseCase } from '@storyboard/story-memory';
 import type { INovelOutlineRepository, ISceneSeedRepository } from '@storyboard/story-planning';
 import type {
   INovelReviewRepository,

@@ -25,6 +25,7 @@
     "@storyboard/story-cache": "*",
     "@storyboard/story-cards": "*",
     "@storyboard/story-host": "*",
+    "@storyboard/story-memory": "*",
     "@storyboard/story-model": "*",
     "@storyboard/story-planning": "*",
     "@storyboard/story-scenes": "*",

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { ChapterSummaryRefresher, SummarizeChaptersUseCase } from "@storyboard/story-engine"
+import { ChapterSummaryRefresher, SummarizeChaptersUseCase } from '@storyboard/story-memory';
 import type { ChapterSummary } from "@storyboard/story-model"
 
 const plan = {

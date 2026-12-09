@@ -49,10 +49,9 @@ import {
   DraftHistoryArchiver,
   ReviseDraftUseCase,
   RevisionPlanRecorder,
-  SceneContextReader,
   SceneNarrationResolver,
-  StoryLedger,
 } from '@storyboard/story-engine';
+import { SceneContextReader, StoryLedger } from '@storyboard/story-memory';
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { NarratorCardRepository } from '@storyboard/story-cards';

@@ -45,25 +45,7 @@ import type {
   MeasuredSceneRun,
   SceneRunReporter,
 } from '@storyboard/story-engine';
-import type {
-  RenameSceneRequest,
-  RenameSceneResult,
-  RenameSceneUseCase,
-  MoveSceneRequest,
-  MoveSceneResult,
-  MoveSceneUseCase,
-  RemoveSceneRequest,
-  RemoveSceneResult,
-  RemoveSceneUseCase,
-  SetSceneTargetLengthRequest,
-  SetSceneTargetLengthResult,
-  SetSceneTargetLengthUseCase,
-  EditSceneBeatRequest,
-  EditSceneBeatResult,
-  EditSceneBeatUseCase,
-  WorkspaceScenes,
-  SceneRoster,
-} from '@storyboard/story-scenes';
+import type { WorkspaceScenes, SceneRoster } from '@storyboard/story-scenes';
 import type { StageUsage } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
 import {
@@ -132,11 +114,6 @@ export interface DraftManagerDependencies {
   readonly condenseDraftUseCase: CondenseDraftUseCase;
   readonly expandDraftUseCase: ExpandDraftUseCase;
   readonly saveDraftEditUseCase: SaveDraftEditUseCase;
-  readonly renameSceneUseCase: RenameSceneUseCase;
-  readonly moveSceneUseCase: MoveSceneUseCase;
-  readonly removeSceneUseCase: RemoveSceneUseCase;
-  readonly setSceneTargetLengthUseCase: SetSceneTargetLengthUseCase;
-  readonly editSceneBeatUseCase: EditSceneBeatUseCase;
   readonly configBridge: ConfigBridge;
   readonly sceneSidebarRepository: ISceneSidebarRepository;
   readonly fileSystem: IFileSystem;
@@ -348,25 +325,6 @@ export class DraftManager {
     return new ProjectRepository(this.deps.fileSystem).read(paths.projectJson);
   }
 
-  public renameScene(request: RenameSceneRequest): Promise<RenameSceneResult> {
-    return this.deps.renameSceneUseCase.execute(request);
-  }
-
-  public moveScene(request: MoveSceneRequest): Promise<MoveSceneResult> {
-    return this.deps.moveSceneUseCase.execute(request);
-  }
-
-  public removeScene(request: RemoveSceneRequest): Promise<RemoveSceneResult> {
-    return this.deps.removeSceneUseCase.execute(request);
-  }
-
-  public setSceneTargetLength(request: SetSceneTargetLengthRequest): Promise<SetSceneTargetLengthResult> {
-    return this.deps.setSceneTargetLengthUseCase.execute(request);
-  }
-
-  public editSceneBeat(request: EditSceneBeatRequest): Promise<EditSceneBeatResult> {
-    return this.deps.editSceneBeatUseCase.execute(request);
-  }
 
   public planScenePassages(scene: SceneFile): readonly ScenePassage[] | undefined {
     const tuning: ResolvedSceneGenerationTuning = resolveSceneGenerationTuning(

@@ -2,7 +2,7 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { DraftManager, RunGate } from '@storyboard/story-app';
+import type { RunGate } from '@storyboard/story-app';
 import {
   getStoryboardProjectPaths,
   sceneCardPath,
@@ -21,10 +21,10 @@ import {
   resolveSceneUriFromInvocation,
 } from '@/presentation/commands/sceneInvocation';
 import { cardEditorViewType } from '@/contributionIds';
-import type { RenameSceneResult } from '@storyboard/story-scenes';
+import type { RenameSceneResult, SceneManager } from '@storyboard/story-scenes';
 
 export interface RenameSceneCommandDependencies {
-  readonly drafts: Pick<DraftManager, 'renameScene'>;
+  readonly scenes: Pick<SceneManager, 'rename'>;
   readonly runGate: Pick<RunGate, 'hold'>;
 }
 
@@ -59,7 +59,7 @@ export class RenameSceneCommand implements IExtensionCommand {
     { workspaceRoot, fromStem }: TargetScene,
     toSlug: string,
   ): Promise<void> {
-    const sceneRename: RenameSceneResult = await this.dependencies.drafts.renameScene({
+    const sceneRename: RenameSceneResult = await this.dependencies.scenes.rename({
       workspaceRoot,
       scene: fromStem,
       to: toSlug,

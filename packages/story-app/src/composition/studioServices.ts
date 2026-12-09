@@ -1,5 +1,5 @@
 import type { CardManager } from '@storyboard/story-cards';
-import { CreateSceneUseCase } from '@storyboard/story-scenes';
+import type { SceneManager } from '@storyboard/story-scenes';
 import {
   StudioChatUseCase,
   StudioContextRepository,
@@ -32,6 +32,7 @@ export interface StudioProposalInputs {
 export interface StudioServiceInputs {
   readonly proposals: StudioProposalServices;
   readonly cardDesk: CardManager;
+  readonly sceneDesk: SceneManager;
 }
 
 export function buildStudioProposalServices(
@@ -68,7 +69,7 @@ export function buildStudioServices(
   foundation: EngineFoundation,
   inputs: StudioServiceInputs,
 ): StudioServices {
-  const { logger, caches, cards, scenes, aiGateway, repositories } = foundation;
+  const { logger, caches, cards, scenes, aiGateway } = foundation;
   const { studioContextRepository, studioProposalApplier } = inputs.proposals;
   const studioChatUseCase: StudioChatUseCase = new StudioChatUseCase({
     logger,
@@ -93,11 +94,7 @@ export function buildStudioServices(
     studioEditUseCase,
     studioCreateUseCase: new StudioCreateUseCase({
       createCard: inputs.cardDesk.creator,
-      createScene: new CreateSceneUseCase({
-        logger,
-        scenes,
-        sceneRenumberer: repositories.sceneRenumberer,
-      }),
+      createScene: inputs.sceneDesk.creator,
       edit: studioEditUseCase,
       cards,
       aiGateway,

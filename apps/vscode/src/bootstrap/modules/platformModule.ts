@@ -30,6 +30,7 @@ export interface IPlatformServices extends Pick<
   | 'drafts'
   | 'manuscript'
   | 'cards'
+  | 'scenes'
   | 'notes'
   | 'interviews'
   | 'novel'
@@ -122,6 +123,7 @@ export class PlatformModule implements IApplicationModule {
       drafts: application.drafts,
       manuscript: application.manuscript,
       cards: application.cards,
+      scenes: application.scenes,
       notes: application.notes,
       interviews: application.interviews,
       novel: application.novel,

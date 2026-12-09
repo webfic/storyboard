@@ -6,15 +6,14 @@ import type {
   INarratorCardRepository,
   WorkspaceCards,
 } from '@storyboard/story-cards';
-import {
+import type {
   CardFactReader,
-  CardRecommendationRepository,
   ChapterOutlineStore,
-  SceneRenumberer,
-  type IChapterOutlineStore,
-  type ISceneRenumberer,
-  type ISceneRepository,
-  type WorkspaceScenes,
+  IChapterOutlineStore,
+  ISceneRenumberer,
+  ISceneRepository,
+  SceneStores,
+  WorkspaceScenes,
 } from '@storyboard/story-scenes';
 import {
   DraftInputRecord,
@@ -109,7 +108,7 @@ export interface WorkspaceRepositoryDependencies {
   readonly secretStore: SecretStore;
   readonly caches: WorkspaceCaches;
   readonly cardStores: CardStores;
-  readonly scenes: WorkspaceScenes;
+  readonly sceneStores: SceneStores;
   readonly summaries: ChapterSummaryLedger;
   readonly fetch: NoteHttpFetch;
 }
@@ -124,18 +123,15 @@ export function buildWorkspaceRepositories(
     secretStore,
     caches,
     cardStores,
-    scenes,
+    sceneStores,
     summaries,
     fetch,
   } = dependencies;
   const cards: WorkspaceCards = cardStores.bundles;
-  const chapters: ChapterOutlineStore = new ChapterOutlineStore({
-    fileSystem,
-    scenes,
-    caches,
-  });
+  const scenes: WorkspaceScenes = sceneStores.bundles;
+  const chapters: ChapterOutlineStore = sceneStores.chapters;
   const outline: OutlineRepository = new OutlineRepository(fileSystem, cards, chapters);
-  const cardFacts: CardFactReader = new CardFactReader({ cards, scenes });
+  const cardFacts: CardFactReader = sceneStores.cardFacts;
   const manuscriptAssembly: ManuscriptAssemblyRepository = new ManuscriptAssemblyRepository(
     fileSystem,
     cardFacts,
@@ -162,7 +158,7 @@ export function buildWorkspaceRepositories(
     sceneContext: new SceneContextReader(fileSystem, cards, scenes, summaries),
     storyLedger: new StoryLedger({ scenes, cards }),
     sceneInputHasher: new SceneInputHasher({ fileSystem, cards, scenes, summaries }),
-    sceneRenumberer: new SceneRenumberer({ fileSystem, caches, scenes }),
+    sceneRenumberer: sceneStores.renumberer,
     chapterOutlines: chapters,
     chapterSummaryLedger: summaries,
     draftInputRecord: new DraftInputRecord({ fileSystem, scenes, sceneCache }),
@@ -178,7 +174,7 @@ export function buildWorkspaceRepositories(
     manuscriptExport: manuscriptAssembly,
     manuscriptReview: manuscriptAssembly,
     cardWriter: cardStores.writer,
-    cardRecommendations: new CardRecommendationRepository(fileSystem, cards, scenes),
+    cardRecommendations: sceneStores.cardRecommendations,
     cardSidebar: cardStores.sidebar,
     narratorCards: cardStores.narrators,
     storyFeatures: new StoryFeatureRepository(fileSystem, cards, scenes, cardFacts),

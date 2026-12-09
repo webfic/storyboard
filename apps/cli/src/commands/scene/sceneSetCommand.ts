@@ -50,7 +50,7 @@ export class SceneSetCommand implements ICommandHandler {
       return failure(reading.problem);
     }
 
-    const edited: EditSceneBeatResult = await container.drafts.editSceneBeat({
+    const edited: EditSceneBeatResult = await container.scenes.editBeat({
       workspaceRoot: container.workspaceRoot,
       scene: stem,
       beatNumber,
@@ -80,7 +80,7 @@ export class SceneSetCommand implements ICommandHandler {
       return failure(`--target-words 는 양의 정수여야 합니다: ${rawTargetWords}`);
     }
 
-    const written: SetSceneTargetLengthResult = await container.drafts.setSceneTargetLength({
+    const written: SetSceneTargetLengthResult = await container.scenes.setTargetLength({
       workspaceRoot: container.workspaceRoot,
       scenes,
       targetWordCount,

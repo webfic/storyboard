@@ -3,7 +3,7 @@ import type {
   ISceneRepository,
   SceneRosterEntry,
 } from '#scenes/ports/sceneRepositories';
-import type { RevisionPlanRecorder } from '@storyboard/story-engine';
+import type { ISceneRenameFollower } from '#scenes/ports/sceneRenameFollower';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
@@ -17,8 +17,6 @@ import {
   joinUri,
   type StoryboardProjectPaths,
   type SceneFileNameParts,
-  type RevisionPlan,
-  type RevisionPlanEntry,
 } from '@storyboard/story-model';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
@@ -76,7 +74,7 @@ export interface RenameSceneUseCaseDependencies {
   readonly fileSystem: IFileSystem;
   readonly scenes: ISceneRepository;
   readonly sceneRenumberer: ISceneRenumberer;
-  readonly revisionPlanRecorder: RevisionPlanRecorder;
+  readonly renameFollowers: readonly ISceneRenameFollower[];
 }
 
 export class RenameSceneUseCase implements IUseCase<RenameSceneRequest, RenameSceneResult> {
@@ -139,7 +137,7 @@ export class RenameSceneUseCase implements IUseCase<RenameSceneRequest, RenameSc
     const rewrites: PlannedWrite[] = await this.planRewrites(paths, rename);
 
     await this.applyPlannedWrites(paths, rename, rewrites);
-    await this.renameRevisionPlanScene(root, rename);
+    await this.notifyRenameFollowers(root, rename);
 
     return {
       ok: true,
@@ -164,7 +162,7 @@ export class RenameSceneUseCase implements IUseCase<RenameSceneRequest, RenameSc
       return { ok: false, kind: 'missing', message: `씬이 없습니다: ${rename.from.stem}` };
     }
 
-    await this.renameRevisionPlanScene(root, rename);
+    await this.notifyRenameFollowers(root, rename);
     return {
       ok: true,
       kind: 'renamed',
@@ -175,21 +173,10 @@ export class RenameSceneUseCase implements IUseCase<RenameSceneRequest, RenameSc
     };
   }
 
-  private async renameRevisionPlanScene(root: StoryUri, rename: SceneRename): Promise<void> {
-    const revisionPlans: RevisionPlanRecorder = this.dependencies.revisionPlanRecorder;
-    const plan: RevisionPlan | undefined = (await revisionPlans.readLatest(root))?.plan;
-    const isMentioned: boolean =
-      plan?.entries.some((entry) => entry.sceneStem === rename.from.stem) ?? false;
-    if (plan === undefined || !isMentioned) {
-      return;
+  private async notifyRenameFollowers(root: StoryUri, rename: SceneRename): Promise<void> {
+    for (const follower of this.dependencies.renameFollowers) {
+      await follower.followSceneRename(root, rename);
     }
-
-    const entries: RevisionPlanEntry[] = plan.entries
-      .map((entry) =>
-        entry.sceneStem === rename.from.stem ? { ...entry, sceneStem: rename.to.stem } : entry,
-      )
-      .sort((left, right) => left.sceneStem.localeCompare(right.sceneStem));
-    await revisionPlans.replaceLatest(root, { ...plan, entries });
   }
 
   private async applyPlannedWrites(

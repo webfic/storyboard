@@ -56,7 +56,7 @@ describe("renameScene command", () => {
       rewrittenFiles: [],
     })
 
-    new CommandRegistrar().register([new RenameSceneCommand({ drafts: { renameScene }, runGate: { hold } })])
+    new CommandRegistrar().register([new RenameSceneCommand({ scenes: { rename: renameScene }, runGate: { hold } })])
     await renameHandler!(sceneUri)
 
     expect(hold).toHaveBeenCalledOnce()
@@ -72,14 +72,14 @@ describe("renameScene command", () => {
   it("shows the engine's refusal", async () => {
     renameScene.mockResolvedValue({ ok: false, kind: "order-changed", message: "이름 바꾸기는 번호를 그대로 둡니다." })
 
-    new CommandRegistrar().register([new RenameSceneCommand({ drafts: { renameScene }, runGate: { hold } })])
+    new CommandRegistrar().register([new RenameSceneCommand({ scenes: { rename: renameScene }, runGate: { hold } })])
     await renameHandler!(sceneUri)
 
     expect(window.showWarningMessage).toHaveBeenCalledWith("이름 바꾸기는 번호를 그대로 둡니다.")
   })
 
   it("refuses a card outside the scene folder without asking for a name", async () => {
-    new CommandRegistrar().register([new RenameSceneCommand({ drafts: { renameScene }, runGate: { hold } })])
+    new CommandRegistrar().register([new RenameSceneCommand({ scenes: { rename: renameScene }, runGate: { hold } })])
     await renameHandler!(vscode.Uri.file("/ws/project/character/03-night-market.card"))
 
     expect(window.showInputBox).not.toHaveBeenCalled()

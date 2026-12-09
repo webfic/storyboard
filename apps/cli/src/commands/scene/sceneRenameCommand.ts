@@ -24,7 +24,7 @@ export class SceneRenameCommand implements ICommandHandler {
       return failure('바꿀 씬과 --to <새 slug> 를 지정해 주세요.');
     }
 
-    const sceneRename: RenameSceneResult = await container.drafts.renameScene({
+    const sceneRename: RenameSceneResult = await container.scenes.rename({
       workspaceRoot: container.workspaceRoot,
       scene,
       to,

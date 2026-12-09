@@ -6,10 +6,12 @@ import {
   type UsageMeter,
 } from '@storyboard/story-ai';
 import {
-  ChapterOutlineStore,
-  SceneCardReferences,
-  WorkspaceScenes,
+  buildSceneStores,
+  buildScenesModule,
   type IChapterOutlineStore,
+  type SceneManager,
+  type SceneStores,
+  type WorkspaceScenes,
 } from '@storyboard/story-scenes';
 import {
   ChapterSummaryLedger,
@@ -121,6 +123,7 @@ interface EngineGraph
   readonly cards: WorkspaceCards;
   readonly cardDesk: CardManager;
   readonly scenes: WorkspaceScenes;
+  readonly sceneDesk: SceneManager;
   readonly summaries: ChapterSummaryLedger;
   readonly runLocks: WorkspaceRunLocks;
   readonly usageLedger: UsageLedgerRecorder;
@@ -143,6 +146,7 @@ export class StoryboardApplication {
   public readonly drafts: DraftManager;
   public readonly manuscript: ManuscriptManager;
   public readonly cards: CardManager;
+  public readonly scenes: SceneManager;
   public readonly novel: NovelManager;
   public readonly studio: StudioManager;
   public readonly notes: NoteManager;
@@ -168,6 +172,7 @@ export class StoryboardApplication {
     this.drafts = new DraftManager(services);
     this.manuscript = new ManuscriptManager(services);
     this.cards = services.cardDesk;
+    this.scenes = services.sceneDesk;
     this.novel = new NovelManager(services);
     this.studio = new StudioManager(services);
     this.notes = new NoteManager(services);
@@ -254,9 +259,16 @@ function buildServices(
     logger: foundation.logger,
     aiGateway: foundation.aiGateway,
     workspaceStores: repositories.workspaceStores,
-    referenceHolders: [new SceneCardReferences({ scenes: foundation.scenes })],
+    referenceHolders: [foundation.sceneStores.cardReferences],
     studioProposals: studioProposals.studioProposalApplier,
-    recommendations: repositories.cardRecommendations,
+    recommendations: foundation.sceneStores.cardRecommendations,
+  });
+  const sceneDesk: SceneManager = buildScenesModule({
+    stores: foundation.sceneStores,
+    fileSystem: foundation.fileSystem,
+    logger: foundation.logger,
+    cards: foundation.cards,
+    renameFollowers: [drafts.revisionPlanRecorder],
   });
 
   return {
@@ -270,6 +282,7 @@ function buildServices(
     cards: foundation.cards,
     cardDesk,
     scenes: foundation.scenes,
+    sceneDesk,
     summaries: foundation.summaries,
     runLocks: foundation.runLocks,
     usageLedger: foundation.usageLedger,
@@ -292,7 +305,7 @@ function buildServices(
     ...buildStoryFeatureServices(foundation),
     ...buildNoteServices(foundation),
     ...buildInterviewServices(foundation),
-    ...buildStudioServices(foundation, { proposals: studioProposals, cardDesk }),
+    ...buildStudioServices(foundation, { proposals: studioProposals, cardDesk, sceneDesk }),
   };
 }
 
@@ -311,11 +324,12 @@ function buildEngineFoundation(
   const runLocks: WorkspaceRunLocks = new WorkspaceRunLocks({ caches });
   const cardStores: CardStores = buildCardStores({ fileSystem, caches, logger });
   const cards: WorkspaceCards = cardStores.bundles;
-  const scenes: WorkspaceScenes = new WorkspaceScenes({ fileSystem, caches, cards });
+  const sceneStores: SceneStores = buildSceneStores({ fileSystem, caches, cards });
+  const scenes: WorkspaceScenes = sceneStores.bundles;
   const summaries: ChapterSummaryLedger = new ChapterSummaryLedger({
     fileSystem,
     caches,
-    chapters: new ChapterOutlineStore({ fileSystem, scenes, caches }),
+    chapters: sceneStores.chapters,
   });
   const aiGateway: AiGateway = buildAiModule({
     settings,
@@ -341,7 +355,7 @@ function buildEngineFoundation(
     secretStore,
     caches,
     cardStores,
-    scenes,
+    sceneStores,
     summaries,
     fetch: dependencies.fetch ?? globalThis.fetch,
   });
@@ -362,6 +376,7 @@ function buildEngineFoundation(
     caches,
     cardStores,
     cards,
+    sceneStores,
     scenes,
     summaries,
     aiGateway,

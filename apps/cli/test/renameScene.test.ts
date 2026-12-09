@@ -53,7 +53,7 @@ function rename(
     fileSystem,
     scenes,
     sceneRenumberer: new SceneRenumberer({ fileSystem, caches, scenes }),
-    revisionPlanRecorder: new RevisionPlanRecorder({ fileSystem, caches }),
+    renameFollowers: [new RevisionPlanRecorder({ fileSystem, caches })],
   }).execute({
     workspaceRoot: NodeUri.file(workspace),
     scene,

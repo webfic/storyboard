@@ -83,20 +83,20 @@ describe("parseBundleFolderRename", () => {
 interface ParticipantFixture {
   readonly participant: CardRenameParticipant
   readonly cards: { readonly rename: ReturnType<typeof vi.fn> }
-  readonly drafts: { readonly renameScene: ReturnType<typeof vi.fn> }
+  readonly scenes: { readonly rename: ReturnType<typeof vi.fn> }
 }
 
 describe("CardRenameParticipant", () => {
   function createParticipant(renameResult: { ok: boolean; message?: string }): ParticipantFixture {
     const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() }
     const cards = { rename: vi.fn(async () => renameResult) }
-    const drafts = { renameScene: vi.fn(async () => renameResult) }
+    const scenes = { rename: vi.fn(async () => renameResult) }
     const participant = new CardRenameParticipant({
       cards: cards as never,
-      drafts: drafts as never,
+      scenes: scenes as never,
       logger: logger as unknown as IStoryboardLogger
     })
-    return { participant, cards, drafts }
+    return { participant, cards, scenes }
   }
 
   it("moves the folder back and renames the card through the engine", async () => {
@@ -121,7 +121,7 @@ describe("CardRenameParticipant", () => {
   })
 
   it("renames a scene through the scene verb and warns when the engine refuses", async () => {
-    const { participant, drafts } = createParticipant({ ok: false, message: "번호는 바꿀 수 없습니다." })
+    const { participant, scenes } = createParticipant({ ok: false, message: "번호는 바꿀 수 없습니다." })
     workspace.fs.rename = vi.fn(async () => undefined)
     const warn = vi.spyOn(window, "showWarningMessage")
     const disposable = participant.register()
@@ -136,7 +136,7 @@ describe("CardRenameParticipant", () => {
     })
     await vi.waitFor(() => expect(warn).toHaveBeenCalled())
 
-    expect(drafts.renameScene).toHaveBeenCalledWith({
+    expect(scenes.rename).toHaveBeenCalledWith({
       workspaceRoot,
       scene: "003-rooftop",
       to: "005-rooftop"

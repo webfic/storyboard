@@ -14,13 +14,6 @@ import {
   RevisionPlanRecorder,
   SaveDraftEditUseCase,
 } from '@storyboard/story-engine';
-import {
-  EditSceneBeatUseCase,
-  MoveSceneUseCase,
-  RemoveSceneUseCase,
-  RenameSceneUseCase,
-  SetSceneTargetLengthUseCase,
-} from '@storyboard/story-scenes';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 import type { ManuscriptServices } from '#app/composition/manuscriptServices';
 
@@ -34,11 +27,6 @@ export interface DraftServices {
   readonly generateDraftUseCase: GenerateDraftUseCase;
   readonly generateSceneBeatsUseCase: GenerateSceneBeatsUseCase;
   readonly generateStoryStateUseCase: GenerateStoryStateUseCase;
-  readonly renameSceneUseCase: RenameSceneUseCase;
-  readonly moveSceneUseCase: MoveSceneUseCase;
-  readonly removeSceneUseCase: RemoveSceneUseCase;
-  readonly setSceneTargetLengthUseCase: SetSceneTargetLengthUseCase;
-  readonly editSceneBeatUseCase: EditSceneBeatUseCase;
   readonly revisionPlanRecorder: RevisionPlanRecorder;
   readonly reviseAfterGenerateGate: ReviseAfterGenerateGate;
   readonly draftHistoryArchiver: DraftHistoryArchiver;
@@ -61,7 +49,6 @@ export function buildDraftServices(
     configBridge,
     generator,
     caches,
-    cards,
     scenes,
     aiGateway,
     providerRegistry,
@@ -192,27 +179,6 @@ export function buildDraftServices(
       chapterOutlines: repositories.chapterOutlines,
       chapterSummaryLedger: repositories.chapterSummaryLedger,
     }),
-    renameSceneUseCase: new RenameSceneUseCase({
-      logger,
-      fileSystem,
-      scenes,
-      sceneRenumberer: repositories.sceneRenumberer,
-      revisionPlanRecorder,
-    }),
-    moveSceneUseCase: new MoveSceneUseCase({
-      logger,
-      scenes,
-      sceneRenumberer: repositories.sceneRenumberer,
-    }),
-    removeSceneUseCase: new RemoveSceneUseCase({
-      logger,
-      fileSystem,
-      cards,
-      scenes,
-      sceneRenumberer: repositories.sceneRenumberer,
-    }),
-    setSceneTargetLengthUseCase: new SetSceneTargetLengthUseCase({ logger, scenes }),
-    editSceneBeatUseCase: new EditSceneBeatUseCase({ logger, scenes }),
     revisionPlanRecorder,
     reviseAfterGenerateGate,
     draftHistoryArchiver,

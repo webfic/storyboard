@@ -1,10 +1,9 @@
 import * as vscode from 'vscode';
 
 import type { CardManager } from '@storyboard/story-cards';
-import type { DraftManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { RenameCardResult } from '@storyboard/story-cards';
-import type { RenameSceneResult } from '@storyboard/story-scenes';
+import type { RenameSceneResult, SceneManager } from '@storyboard/story-scenes';
 import {
   parseBundleFolderRename,
   type BundleFolderRename,
@@ -12,7 +11,7 @@ import {
 
 export interface CardRenameParticipantDependencies {
   readonly cards: Pick<CardManager, 'rename'>;
-  readonly drafts: Pick<DraftManager, 'renameScene'>;
+  readonly scenes: Pick<SceneManager, 'rename'>;
   readonly logger: IStoryboardLogger;
 }
 
@@ -51,7 +50,7 @@ export class CardRenameParticipant {
 
   private async renameThroughEngine(rename: BundleFolderRename): Promise<EngineRenameOutcome> {
     if (rename.kind === 'scene') {
-      const renamed: RenameSceneResult = await this.dependencies.drafts.renameScene({
+      const renamed: RenameSceneResult = await this.dependencies.scenes.rename({
         workspaceRoot: rename.workspaceRoot,
         scene: rename.fromKey,
         to: rename.toKey,

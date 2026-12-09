@@ -27,7 +27,7 @@ export class SceneMoveCommand implements ICommandHandler {
     }
 
     const after: string | undefined = flagString(args.flags, 'after');
-    const moved: MoveSceneResult = await container.drafts.moveScene({
+    const moved: MoveSceneResult = await container.scenes.move({
       workspaceRoot: container.workspaceRoot,
       scene,
       ...(after === undefined ? {} : { after }),

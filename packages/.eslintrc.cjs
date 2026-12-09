@@ -22,6 +22,7 @@ module.exports = {
         'story-app/src/storyboardApplication.ts',
         'story-app/src/composition/*.ts',
         'story-app/src/resourceOverrides.ts',
+        'story-*/src/*Module.ts',
       ],
       rules: functionSizeExemption,
     },

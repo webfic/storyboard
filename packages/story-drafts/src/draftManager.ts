@@ -125,6 +125,14 @@ export class DraftManager {
     this.scenes = deps.sceneSidebarRepository;
   }
 
+  public get draftGenerator(): GenerateDraftUseCase {
+    return this.deps.generateDraftUseCase;
+  }
+
+  public get draftReviser(): ReviseDraftUseCase {
+    return this.deps.reviseDraftUseCase;
+  }
+
   public async listScenes(workspaceRoot: StoryUri): Promise<SceneListItem[]> {
     return await this.scenes.list(workspaceRoot);
   }

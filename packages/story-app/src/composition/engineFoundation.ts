@@ -5,7 +5,7 @@ import type {
   UsageMeter,
 } from '@storyboard/story-ai';
 import type { ChapterSummaryLedger, MemoryStores } from '@storyboard/story-memory';
-import type { SceneNarrationResolver, SceneRunReporter } from '@storyboard/story-drafts';
+import type { DraftStores, SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { WorkspaceRunLocks } from '@storyboard/story-engine';
 import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
 import type { PlanningStores } from '@storyboard/story-planning';
@@ -31,6 +31,7 @@ export interface EngineFoundation {
   readonly scenes: WorkspaceScenes;
   readonly planningStores: PlanningStores;
   readonly memoryStores: MemoryStores;
+  readonly draftStores: DraftStores;
   readonly summaries: ChapterSummaryLedger;
   readonly aiGateway: AiGateway;
   readonly providerRegistry: AiProviderRegistry;
@@ -40,5 +41,4 @@ export interface EngineFoundation {
   readonly runLocks: WorkspaceRunLocks;
   readonly usageLedger: UsageLedgerRecorder;
   readonly usageMeter: UsageMeter;
-  readonly sceneRunReporter: SceneRunReporter;
 }

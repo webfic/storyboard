@@ -9,7 +9,7 @@ import {
   StudioProposalApplier,
   StudioSessionRepository,
 } from '@storyboard/story-engine';
-import type { DraftServices } from '#app/composition/draftServices';
+import type { DraftStores } from '@storyboard/story-drafts';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 
 export interface StudioProposalServices {
@@ -26,7 +26,7 @@ export interface StudioServices extends StudioProposalServices {
 }
 
 export interface StudioProposalInputs {
-  readonly drafts: DraftServices;
+  readonly drafts: DraftStores;
 }
 
 export interface StudioServiceInputs {

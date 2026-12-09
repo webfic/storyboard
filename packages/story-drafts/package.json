@@ -32,6 +32,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint \"src/**/*.ts\" && npm run typecheck"
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "lint": "eslint \"src/**/*.ts\" && npm run typecheck && npm run check:architecture"
   }
 }

@@ -253,3 +253,10 @@ export {
   type GenerateAndReviseDraftResult,
   type ReadyDraft,
 } from '#drafts/draftManager';
+export {
+  buildDraftStores,
+  buildDraftsModule,
+  type DraftStores,
+  type DraftStoresDependencies,
+  type DraftsModuleDependencies,
+} from '#drafts/draftsModule';

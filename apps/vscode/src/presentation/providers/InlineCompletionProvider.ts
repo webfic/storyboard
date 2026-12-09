@@ -2,7 +2,6 @@ import type { DraftManager } from '@storyboard/story-drafts';
 import type { MemoryManager } from '@storyboard/story-memory';
 import * as vscode from 'vscode';
 
-import type { AiGateway } from '@storyboard/story-ai';
 import { isDraftMarkdownFile, STORYBOARD_GLOBS, parseDraft } from '@storyboard/story-model';
 import type {
   BackgroundCard,
@@ -25,9 +24,8 @@ const inlineSceneIntentChars: number = 300;
 const inlineMaxActiveCharacters: number = 3;
 
 export interface DraftInlineCompletionProviderDependencies {
-  readonly aiGateway: AiGateway;
   readonly settings: SettingsManager;
-  readonly drafts: Pick<DraftManager, 'readScene'>;
+  readonly drafts: Pick<DraftManager, 'readScene' | 'completeInline'>;
   readonly memory: Pick<MemoryManager, 'readSceneContext'>;
 }
 
@@ -277,12 +275,12 @@ export class DraftInlineCompletionProvider implements vscode.InlineCompletionIte
       return undefined;
     }
 
-    const completion: string = await this.dependencies.aiGateway
-      .createService(workspaceFolder.uri)
-      .completeInline(prefix, sceneContext, {
-        providerId: this.dependencies.aiGateway.getTaskProvider('inlineCompletion'),
-        attribution: { primary: { kind: 'scene', id: sceneStem } },
-      });
+    const completion: string = await this.dependencies.drafts.completeInline({
+      workspaceRoot: workspaceFolder.uri,
+      sceneStem,
+      prefix,
+      context: sceneContext,
+    });
 
     if (token.isCancellationRequested || completion.trim().length === 0) {
       return undefined;

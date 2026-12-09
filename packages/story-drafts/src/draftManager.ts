@@ -44,6 +44,7 @@ import type {
   MeasuredSceneRun,
   SceneRunReporter,
 } from '@storyboard/story-drafts';
+import type { InlineCompleter, InlineCompletionRequest } from '#drafts/useCases/inlineCompleter';
 import type { WorkspaceScenes, SceneRoster } from '@storyboard/story-scenes';
 import type { StageUsage } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
@@ -109,6 +110,7 @@ export interface DraftManagerDependencies {
   readonly augmentDraftUseCase: AugmentDraftUseCase;
   readonly condenseDraftUseCase: CondenseDraftUseCase;
   readonly expandDraftUseCase: ExpandDraftUseCase;
+  readonly inlineCompleter: InlineCompleter;
   readonly saveDraftEditUseCase: SaveDraftEditUseCase;
   readonly configBridge: ConfigBridge;
   readonly sceneSidebarRepository: ISceneSidebarRepository;
@@ -259,6 +261,10 @@ export class DraftManager {
 
   public expand(request: ExpandDraftRequest): Promise<ExpandDraftResult> {
     return this.deps.expandDraftUseCase.execute(request);
+  }
+
+  public completeInline(request: InlineCompletionRequest): Promise<string> {
+    return this.deps.inlineCompleter.complete(request);
   }
 
   public saveEdit(request: SaveDraftEditRequest): Promise<SaveDraftEditResult> {

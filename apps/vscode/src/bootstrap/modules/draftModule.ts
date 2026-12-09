@@ -90,7 +90,7 @@ export class DraftModule implements IApplicationModule {
         ...slop.commands,
       ]),
       new CharacterHoverProvider({ cards }).register(),
-      new DraftInlineCompletionProvider({ aiGateway, settings, drafts, memory }).register(),
+      new DraftInlineCompletionProvider({ settings, drafts, memory }).register(),
       grammar.register(),
       continuity.register(),
       slop.register(),

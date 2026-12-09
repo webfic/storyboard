@@ -23,6 +23,8 @@ const SHARED_PACKAGES = [
   'story-model',
   'story-ai',
   'story-settings',
+  'story-cache',
+  'story-host',
   'story-host-node',
 ];
 // Each package addresses its own files through a Node subpath import declared in its package.json.
@@ -34,13 +36,23 @@ const PACKAGE_INTERNAL_PREFIXES = {
   'story-model': '#model/',
   'story-ai': '#ai/',
   'story-settings': '#settings/',
+  'story-cache': '#cache/',
+  'story-host': '#host/',
   'story-host-node': '#host-node/',
 };
 
 // A package imports only the packages below it, so two packages never lean on each other. The
 // first entry is the top. A package still waiting to be split into modules stays outside the order
 // until it is gone, and an upward import that a later split removes is listed until then.
-const PACKAGE_ORDER = ['story-app', 'story-ai', 'story-settings', 'story-host-node', 'story-model'];
+const PACKAGE_ORDER = [
+  'story-app',
+  'story-ai',
+  'story-settings',
+  'story-cache',
+  'story-host-node',
+  'story-host',
+  'story-model',
+];
 const PACKAGES_OUTSIDE_ORDER = ['story-engine'];
 const UPWARD_IMPORTS_TO_REMOVE = [{ from: 'story-settings', to: 'story-ai' }];
 

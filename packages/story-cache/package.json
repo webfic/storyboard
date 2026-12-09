@@ -1,0 +1,30 @@
+{
+  "name": "@storyboard/story-cache",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The workspace cache database (.storyboard/cache/storyboard.db): its schema, opening and rebuilding it, and the desk the modules open it through",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "imports": {
+    "#cache/*": "./src/*.ts"
+  },
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@storyboard/story-host": "*",
+    "@storyboard/story-model": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.12",
+    "typescript": "^5.6.3"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint \"src/**/*.ts\" && npm run typecheck"
+  }
+}

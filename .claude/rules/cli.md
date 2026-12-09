@@ -51,7 +51,7 @@ each), `drafts.readScene`, `drafts.resolveSceneNarration`/`resolveSceneThread`/`
 `novel.seedScenes`, `project.updateContract`, `workspace.resealStoryState`,
 `cards.create`, `cards.rename`, `cards.createNarrator`/`removeNarrator`,
 `cards.setStatement`/`unsetStatement`, `cards.remove`, `cards.applyPending`/`discardPending`,
-`studio.create`/`studio.edit`, `drafts.moveScene`/`removeScene`/`setSceneTargetLength`,
+`studio.create`/`studio.edit`, `scenes.rename`/`move`/`remove`/`setTargetLength`/`editBeat`,
 `project.applyCardTargets`, `novel.applyCompletedScenes`, `drafts.saveEdit` and
 `manuscript.writeExport`; checks `drafts.check` (the extension's diagnostics call the same one).
 What stays in the CLI is the terminal's input form — flags turned into a request, `--lines`

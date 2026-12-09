@@ -29,7 +29,7 @@ beforeEach(() => {
 
 describe("build story cards from scenes", () => {
   it("applies only the picked changes of a new card through the engine", async () => {
-    const applyBuildTargets = vi.fn(async () => ({ writtenIds: ["elia"], needsIdNames: [] }))
+    const applyCardTargets = vi.fn(async () => ({ writtenIds: ["elia"], needsIdNames: [] }))
     const showDiffs = vi.fn(async () => undefined)
     window.showQuickPick = vi.fn(async (items: unknown) => [
       { ...(items as { target: unknown }[])[0], proposal: traitProposal }
@@ -37,16 +37,16 @@ describe("build story cards from scenes", () => {
     window.showWarningMessage = vi.fn(async () => "적용") as never
     const command = new BuildStoryCardsFromScenesCommand(
       {
-        buildFromScenes: vi.fn(async () => ({ targets: [target], snapshots: [] })),
-        hasCurrentBuildSources: vi.fn(async () => true),
-        applyBuildTargets
+        buildCardsFromScenes: vi.fn(async () => ({ targets: [target], snapshots: [] })),
+        hasCurrentCardSources: vi.fn(async () => true),
+        applyCardTargets
       } as never,
       { showDiffs } as never
     )
 
     await command.run()
 
-    const [, applied] = applyBuildTargets.mock.calls[0] as unknown as [unknown, { changes: unknown[] }[]]
+    const [, applied] = applyCardTargets.mock.calls[0] as unknown as [unknown, { changes: unknown[] }[]]
     expect(applied).toHaveLength(1)
     expect(applied[0]?.changes).toEqual([{ label: "특성", proposal: traitProposal }])
     const [review] = showDiffs.mock.calls[0] as unknown as [{ original: unknown; originalText?: string; proposedText: string }[]]
@@ -57,7 +57,7 @@ describe("build story cards from scenes", () => {
 
   it("improves an existing card under its own id without asking for one", async () => {
     const existingTarget = { ...target, isNew: false, uriId: "character/sera" }
-    const applyBuildTargets = vi.fn(async () => ({ writtenIds: ["sera"], needsIdNames: [] }))
+    const applyCardTargets = vi.fn(async () => ({ writtenIds: ["sera"], needsIdNames: [] }))
     const showInputBox = vi.fn(async () => undefined)
     window.showInputBox = showInputBox as never
     window.showQuickPick = vi.fn(async (items: unknown) => [
@@ -66,9 +66,9 @@ describe("build story cards from scenes", () => {
     window.showWarningMessage = vi.fn(async () => "적용") as never
     const command = new BuildStoryCardsFromScenesCommand(
       {
-        buildFromScenes: vi.fn(async () => ({ targets: [existingTarget], snapshots: [] })),
-        hasCurrentBuildSources: vi.fn(async () => true),
-        applyBuildTargets
+        buildCardsFromScenes: vi.fn(async () => ({ targets: [existingTarget], snapshots: [] })),
+        hasCurrentCardSources: vi.fn(async () => true),
+        applyCardTargets
       } as never,
       { showDiffs: vi.fn(async () => undefined) } as never
     )
@@ -76,7 +76,7 @@ describe("build story cards from scenes", () => {
     await command.run()
 
     expect(showInputBox).not.toHaveBeenCalled()
-    const [, applied] = applyBuildTargets.mock.calls[0] as unknown as [unknown, { card: { id: string } }[]]
+    const [, applied] = applyCardTargets.mock.calls[0] as unknown as [unknown, { card: { id: string } }[]]
     expect(applied[0]?.card.id).toBe("sera")
   })
 })

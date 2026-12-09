@@ -23,6 +23,7 @@ import type {
   StudioSceneFocus,
 } from '#engine/persistence/studioContextRepository';
 import type { IStudioFollowUpRepository } from '#engine/persistence/repositories/studioFollowUpRepository';
+import type { IStudioProposalApplier, StudioProposalApplyResult } from '@storyboard/story-cards';
 
 export interface StudioProposalApplierDependencies {
   readonly fileSystem: IFileSystem;
@@ -51,10 +52,6 @@ export interface StudioProposalRefusal {
 }
 
 export type StudioProposalPreparation = PreparedStudioProposal | StudioProposalRefusal;
-
-export type StudioProposalApplyResult =
-  | { readonly status: 'applied'; readonly message: string }
-  | { readonly status: 'failed'; readonly message: string };
 
 interface PatchableContext {
   readonly ok: true;
@@ -95,7 +92,7 @@ function describeAppliedProposal(prepared: PreparedStudioProposal): string {
   return `${prepared.targetFile} 적용됨${fields} · ${delta}`;
 }
 
-export class StudioProposalApplier {
+export class StudioProposalApplier implements IStudioProposalApplier {
   public constructor(private readonly dependencies: StudioProposalApplierDependencies) {}
 
   public async prepare(

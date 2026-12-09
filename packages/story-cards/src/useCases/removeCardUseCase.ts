@@ -5,25 +5,25 @@ import {
   studioSessionVersion,
   type StudioSession,
   removeCardFromLines,
-  removeCardFromScene,
   type CardLineRemoval,
-  type SceneCardRemoval,
-  type SceneStoryState,
   type Statement,
-  type StoryStateStatement,
-  type StoryStructure,
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { ISceneRepository, SceneRoster, SceneRosterEntry } from '@storyboard/story-engine';
 import type { IUseCase } from '@storyboard/story-host';
 import type { ISessionStore, IWorkspaceStores } from '@storyboard/story-cache';
 import type { ElementBundle } from '#cards/stores/elementBundleRepository';
 import type { CardBundleKind, CardRoster, ICardRepository } from '#cards/ports/cardRepositories';
+import type {
+  CardReferenceRemoval,
+  CardRemovalLine,
+  ICardReferenceHolder,
+  PlannedWrite,
+} from '#cards/ports/cardReferenceHolder';
 
 export interface RemoveCardUseCaseDependencies {
   readonly cards: ICardRepository;
-  readonly scenes: ISceneRepository;
+  readonly referenceHolders: readonly ICardReferenceHolder[];
   readonly workspaceStores: IWorkspaceStores;
 }
 
@@ -32,11 +32,6 @@ export interface RemoveCardRequest {
   readonly slug: string;
   readonly shouldForce: boolean;
   readonly isPreview?: boolean;
-}
-
-export interface CardRemovalLine {
-  readonly path: string;
-  readonly value: string;
 }
 
 export interface CardRemovalPlan {
@@ -55,8 +50,6 @@ export type RemoveCardResult =
       readonly message: string;
     }
   | { readonly ok: false; readonly kind: 'missing' | 'not-a-card'; readonly message: string };
-
-type PlannedWrite = () => Promise<void>;
 
 interface RemovalWork {
   readonly referencingPaths: string[];
@@ -163,12 +156,12 @@ export class RemoveCardUseCase implements IUseCase<RemoveCardRequest, RemoveCard
       this.planCardBundle(root, bundle, cardId, work);
     }
 
-    const scenes: SceneRoster = await this.dependencies.scenes.loadRoster(root);
-    for (const entry of scenes.entries) {
-      this.planSceneBundle(root, entry, cardId, work);
-      await this.planSceneState(root, entry, cardId, work);
+    for (const holder of this.dependencies.referenceHolders) {
+      const removal: CardReferenceRemoval = await holder.planCardRemoval(root, cardId);
+      work.referencingPaths.push(...removal.referencingPaths);
+      work.droppedLines.push(...removal.droppedLines);
+      work.writes.push(...removal.writes);
     }
-    this.planStructure(root, scenes.structure, cardId, work);
 
     return work;
   }
@@ -197,97 +190,6 @@ export class RemoveCardUseCase implements IUseCase<RemoveCardRequest, RemoveCard
       this.dependencies.cards.rewriteBundle(root, bundle, {
         header: isFocal ? (headerWithoutFocal as ElementBundle['header']) : header,
         statements: removal.lines,
-      }),
-    );
-  }
-
-  private planSceneBundle(
-    root: StoryUri,
-    entry: SceneRosterEntry,
-    cardId: string,
-    work: RemovalWork,
-  ): void {
-    const removal: SceneCardRemoval = removeCardFromScene(
-      entry.content.header,
-      entry.content.beats,
-      cardId,
-    );
-    const statements: CardLineRemoval<Statement> = removeCardFromLines(
-      entry.content.statements,
-      cardId,
-      { shouldDropAboutLines: true },
-    );
-    if (!removal.hasChanged && !statements.hasChanged) {
-      return;
-    }
-
-    work.referencingPaths.push(entry.path);
-    work.droppedLines.push(...statements.dropped.map((line) => ({ path: entry.path, value: line.value })));
-    work.writes.push(() =>
-      this.dependencies.scenes.rewriteContent(root, entry, {
-        ...entry.content,
-        header: removal.header,
-        beats: removal.beats,
-        statements: statements.lines,
-      }),
-    );
-  }
-
-  private async planSceneState(
-    root: StoryUri,
-    entry: SceneRosterEntry,
-    cardId: string,
-    work: RemovalWork,
-  ): Promise<void> {
-    const state: SceneStoryState | undefined = await this.dependencies.scenes.readState(
-      root,
-      entry.file.stem,
-    );
-    if (state === undefined) {
-      return;
-    }
-
-    const removal: CardLineRemoval<StoryStateStatement> = removeCardFromLines(
-      state.statements,
-      cardId,
-      { shouldDropAboutLines: false },
-    );
-    if (!removal.hasChanged) {
-      return;
-    }
-
-    const statePath: string = `${entry.path}/state.yaml`;
-    work.referencingPaths.push(statePath);
-    work.droppedLines.push(...removal.dropped.map((line) => ({ path: statePath, value: line.value })));
-    work.writes.push(() =>
-      this.dependencies.scenes.writeState(root, entry.file.stem, {
-        ...state,
-        statements: removal.lines,
-      }),
-    );
-  }
-
-  private planStructure(
-    root: StoryUri,
-    structure: StoryStructure,
-    cardId: string,
-    work: RemovalWork,
-  ): void {
-    if (!structure.scenes.some((entry) => entry.narrator === cardId)) {
-      return;
-    }
-
-    work.referencingPaths.push('.storyboard/structure.yaml');
-    work.writes.push(() =>
-      this.dependencies.scenes.writeStructure(root, {
-        ...structure,
-        scenes: structure.scenes.map((entry) => {
-          if (entry.narrator !== cardId) {
-            return entry;
-          }
-          const { narrator: _narrator, ...rest } = entry;
-          return rest;
-        }),
       }),
     );
   }

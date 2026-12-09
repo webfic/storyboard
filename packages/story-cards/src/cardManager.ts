@@ -1,14 +1,4 @@
 import type {
-  ApplyStoryCardTargetsResult,
-  ApplyStoryProposals,
-  BuildStoryCardsProposal,
-  BuildStoryCardsRequest,
-  BuildStoryCardsUseCase,
-  StoryCardTarget,
-  StoryFileSnapshot,
-  ProposeStoryCardTargetsResult,
-} from '@storyboard/story-engine';
-import type {
   CollectCardProposalsRequest,
   CollectCardProposalsUseCase,
 } from '#cards/useCases/collectCardProposalsUseCase';
@@ -112,8 +102,6 @@ export interface CardManagerDependencies {
   readonly recommendCardsUseCase: RecommendCardsUseCase;
   readonly renameCardUseCase: RenameCardUseCase;
   readonly collectCardProposalsUseCase: CollectCardProposalsUseCase;
-  readonly buildStoryCardsUseCase: BuildStoryCardsUseCase;
-  readonly applyStoryProposals: ApplyStoryProposals;
   readonly cardSidebarRepository: ICardSidebarRepository;
   readonly narratorCardRepository: INarratorCardRepository;
   readonly cardCollectRepository: CardCollectRepository;
@@ -131,6 +119,10 @@ export class CardManager {
 
   public constructor(private readonly deps: CardManagerDependencies) {
     this.sidebar = deps.cardSidebarRepository;
+  }
+
+  public get creator(): CreateCardUseCase {
+    return this.deps.createCardUseCase;
   }
 
   public list(workspaceRoot: StoryUri, category: BibleSubjectKind): Promise<SidebarCardSummary[]> {
@@ -328,27 +320,5 @@ export class CardManager {
 
   public collectProposals(request: CollectCardProposalsRequest): Promise<CardCollectProposal[]> {
     return this.deps.collectCardProposalsUseCase.execute(request);
-  }
-
-  public buildFromScenes(request: BuildStoryCardsRequest): Promise<BuildStoryCardsProposal> {
-    return this.deps.buildStoryCardsUseCase.execute(request);
-  }
-
-  public applyBuildTargets(
-    workspaceRoot: StoryUri,
-    targets: readonly StoryCardTarget[],
-  ): Promise<ApplyStoryCardTargetsResult> {
-    return this.deps.applyStoryProposals.applyCardTargets(workspaceRoot, targets);
-  }
-
-  public proposeBuildTargets(
-    workspaceRoot: StoryUri,
-    targets: readonly StoryCardTarget[],
-  ): Promise<ProposeStoryCardTargetsResult> {
-    return this.deps.applyStoryProposals.proposeCardTargets(workspaceRoot, targets);
-  }
-
-  public hasCurrentBuildSources(snapshots: readonly StoryFileSnapshot[]): Promise<boolean> {
-    return this.deps.buildStoryCardsUseCase.hasCurrentSources(snapshots);
   }
 }

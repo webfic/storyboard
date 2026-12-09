@@ -8,7 +8,7 @@ import {
   type BuildStoryCardsProposal,
   type StoryCardTarget,
 } from '@storyboard/story-engine';
-import type { CardManager } from '@storyboard/story-cards';
+import type { ProjectManager } from '@storyboard/story-app';
 import { serializeCard, extractErrorMessage } from '@storyboard/story-model';
 import type { StoryboardCard, CardCollectProposal } from '@storyboard/story-model';
 import type { ProposalReviewService } from '@/presentation/providers/proposalReviewService';
@@ -38,9 +38,9 @@ export class BuildStoryCardsFromScenesCommand implements IExtensionCommand {
   public readonly id: string = storyboardCommandIds.cardsBuildFromScenes;
 
   public constructor(
-    private readonly cards: Pick<
-      CardManager,
-      'buildFromScenes' | 'hasCurrentBuildSources' | 'applyBuildTargets'
+    private readonly project: Pick<
+      ProjectManager,
+      'buildCardsFromScenes' | 'hasCurrentCardSources' | 'applyCardTargets'
     >,
     private readonly reviewService: ProposalReviewService,
   ) {}
@@ -77,7 +77,7 @@ export class BuildStoryCardsFromScenesCommand implements IExtensionCommand {
     if (!(await this.confirmChanges(prepared))) {
       return;
     }
-    if (!(await this.cards.hasCurrentBuildSources(proposal.snapshots))) {
+    if (!(await this.project.hasCurrentCardSources(proposal.snapshots))) {
       await vscode.window.showWarningMessage(
         '검토 중 소스 또는 카드 구성이 변경되었습니다. Regenerate로 다시 제안해주세요.',
       );
@@ -90,7 +90,7 @@ export class BuildStoryCardsFromScenesCommand implements IExtensionCommand {
     workspaceRoot: vscode.Uri,
     prepared: readonly PreparedCardChange[],
   ): Promise<void> {
-    const applied: ApplyStoryCardTargetsResult = await this.cards.applyBuildTargets(
+    const applied: ApplyStoryCardTargetsResult = await this.project.applyCardTargets(
       workspaceRoot,
       prepared.map((change) => change.target),
     );
@@ -107,9 +107,11 @@ export class BuildStoryCardsFromScenesCommand implements IExtensionCommand {
         cancellable: true,
       },
       async (_progress, token) => {
-        const storyCardsProposal: BuildStoryCardsProposal = await this.cards.buildFromScenes({
-          workspaceRoot,
-        });
+        const storyCardsProposal: BuildStoryCardsProposal = await this.project.buildCardsFromScenes(
+          {
+            workspaceRoot,
+          },
+        );
         if (token.isCancellationRequested) {
           throw new StoryCardBuildCancelledError();
         }

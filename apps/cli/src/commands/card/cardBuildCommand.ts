@@ -21,7 +21,7 @@ export class CardBuildCommand implements ICommandHandler {
   };
 
   public async execute({ container, args }: CommandContext): Promise<CommandOutcome> {
-    const proposal: BuildStoryCardsProposal = await container.cards.buildFromScenes({
+    const proposal: BuildStoryCardsProposal = await container.project.buildCardsFromScenes({
       workspaceRoot: container.workspaceRoot,
     });
 
@@ -30,7 +30,7 @@ export class CardBuildCommand implements ICommandHandler {
     }
 
     if (flagBoolean(args.flags, 'propose')) {
-      const proposed: ProposeStoryCardTargetsResult = await container.cards.proposeBuildTargets(
+      const proposed: ProposeStoryCardTargetsResult = await container.project.proposeCardTargets(
         container.workspaceRoot,
         proposal.targets,
       );
@@ -45,7 +45,7 @@ export class CardBuildCommand implements ICommandHandler {
       );
     }
 
-    const { writtenIds: written, needsIdNames: needsId } = await container.cards.applyBuildTargets(
+    const { writtenIds: written, needsIdNames: needsId } = await container.project.applyCardTargets(
       container.workspaceRoot,
       proposal.targets,
     );

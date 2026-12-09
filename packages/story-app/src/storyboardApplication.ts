@@ -10,6 +10,7 @@ import {
   ChapterSummaryLedger,
   SceneRunReporter,
   BeatLocator,
+  SceneCardReferences,
   SceneNarrationResolver,
   WorkspaceRunLocks,
   WorkspaceScenes,
@@ -26,9 +27,11 @@ import {
   type StoryLedger,
 } from '@storyboard/story-engine';
 import {
-  WorkspaceCards,
-  type ICardSidebarRepository,
-  type INarratorCardRepository,
+  buildCardStores,
+  buildCardsModule,
+  type CardManager,
+  type CardStores,
+  type WorkspaceCards,
 } from '@storyboard/story-cards';
 import { buildCacheModule, type WorkspaceCaches } from '@storyboard/story-cache';
 import {
@@ -46,7 +49,6 @@ import {
   type SecretStore,
   type SettingsManager,
 } from '@storyboard/story-settings';
-import { CardManager } from '@storyboard/story-cards';
 import { DraftManager } from '#app/managers/draftManager';
 import { ManuscriptManager } from '#app/managers/manuscriptManager';
 import { NoteManager } from '#app/managers/noteManager';
@@ -60,14 +62,22 @@ import { describeParameters, type ParameterReport } from '#app/parameterRegistry
 import { emptyRunParameters, type RunParameters } from '#app/runParameters';
 import { loadResourceOverrides, type ResourceOverrideReport } from '#app/resourceOverrides';
 import { describeWorkspaceStatus, type WorkspaceStatus } from '#app/workspaceStatus';
-import { buildCardServices, type CardServices } from '#app/composition/cardServices';
 import { buildDraftServices, type DraftServices } from '#app/composition/draftServices';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 import { buildInterviewServices, type InterviewServices } from '#app/composition/interviewServices';
 import { buildManuscriptServices, type ManuscriptServices } from '#app/composition/manuscriptServices';
 import { buildNoteServices, type NoteServices } from '#app/composition/noteServices';
 import { buildNovelServices, type NovelServices } from '#app/composition/novelServices';
-import { buildStudioServices, type StudioServices } from '#app/composition/studioServices';
+import {
+  buildStoryFeatureServices,
+  type StoryFeatureServices,
+} from '#app/composition/storyFeatureServices';
+import {
+  buildStudioProposalServices,
+  buildStudioServices,
+  type StudioProposalServices,
+  type StudioServices,
+} from '#app/composition/studioServices';
 import {
   buildWorkspaceRepositories,
   type WorkspaceRepositories,
@@ -96,7 +106,7 @@ interface EngineGraph
   extends ManuscriptServices,
     DraftServices,
     NovelServices,
-    CardServices,
+    StoryFeatureServices,
     NoteServices,
     InterviewServices,
     StudioServices {
@@ -108,14 +118,13 @@ interface EngineGraph
   readonly logger: IStoryboardLogger;
   readonly caches: WorkspaceCaches;
   readonly cards: WorkspaceCards;
+  readonly cardDesk: CardManager;
   readonly scenes: WorkspaceScenes;
   readonly summaries: ChapterSummaryLedger;
   readonly runLocks: WorkspaceRunLocks;
   readonly usageLedger: UsageLedgerRecorder;
   readonly usageMeter: UsageMeter;
   readonly sceneRunReporter: SceneRunReporter;
-  readonly cardSidebarRepository: ICardSidebarRepository;
-  readonly narratorCardRepository: INarratorCardRepository;
   readonly novelRunStateRepository: INovelRunStateRepository;
   readonly novelOutline: INovelOutlineRepository;
   readonly sceneSidebarRepository: ISceneSidebarRepository;
@@ -157,7 +166,7 @@ export class StoryboardApplication {
 
     this.drafts = new DraftManager(services);
     this.manuscript = new ManuscriptManager(services);
-    this.cards = new CardManager(services);
+    this.cards = services.cardDesk;
     this.novel = new NovelManager(services);
     this.studio = new StudioManager(services);
     this.notes = new NoteManager(services);
@@ -234,6 +243,20 @@ function buildServices(
   const { repositories } = foundation;
   const manuscript: ManuscriptServices = buildManuscriptServices(foundation);
   const drafts: DraftServices = buildDraftServices(foundation, { manuscript });
+  const studioProposals: StudioProposalServices = buildStudioProposalServices(foundation, {
+    drafts,
+  });
+  const cardDesk: CardManager = buildCardsModule({
+    stores: foundation.cardStores,
+    fileSystem: foundation.fileSystem,
+    caches: foundation.caches,
+    logger: foundation.logger,
+    aiGateway: foundation.aiGateway,
+    workspaceStores: repositories.workspaceStores,
+    referenceHolders: [new SceneCardReferences({ scenes: foundation.scenes })],
+    studioProposals: studioProposals.studioProposalApplier,
+    recommendations: repositories.cardRecommendations,
+  });
 
   return {
     aiGateway: foundation.aiGateway,
@@ -244,14 +267,13 @@ function buildServices(
     logger: foundation.logger,
     caches: foundation.caches,
     cards: foundation.cards,
+    cardDesk,
     scenes: foundation.scenes,
     summaries: foundation.summaries,
     runLocks: foundation.runLocks,
     usageLedger: foundation.usageLedger,
     usageMeter: foundation.usageMeter,
     sceneRunReporter: foundation.sceneRunReporter,
-    cardSidebarRepository: repositories.cardSidebar,
-    narratorCardRepository: repositories.narratorCards,
     novelRunStateRepository: repositories.novelRunState,
     novelOutline: repositories.novelOutline,
     sceneSidebarRepository: repositories.sceneSidebar,
@@ -266,10 +288,10 @@ function buildServices(
     ...manuscript,
     ...drafts,
     ...buildNovelServices(foundation, { manuscript, drafts }),
-    ...buildCardServices(foundation),
+    ...buildStoryFeatureServices(foundation),
     ...buildNoteServices(foundation),
     ...buildInterviewServices(foundation),
-    ...buildStudioServices(foundation, { drafts }),
+    ...buildStudioServices(foundation, { proposals: studioProposals, cardDesk }),
   };
 }
 
@@ -286,7 +308,8 @@ function buildEngineFoundation(
     fileSystem,
   });
   const runLocks: WorkspaceRunLocks = new WorkspaceRunLocks({ caches });
-  const cards: WorkspaceCards = new WorkspaceCards({ fileSystem, caches, logger });
+  const cardStores: CardStores = buildCardStores({ fileSystem, caches, logger });
+  const cards: WorkspaceCards = cardStores.bundles;
   const scenes: WorkspaceScenes = new WorkspaceScenes({ fileSystem, caches, cards });
   const summaries: ChapterSummaryLedger = new ChapterSummaryLedger({
     fileSystem,
@@ -316,7 +339,7 @@ function buildEngineFoundation(
     configBridge,
     secretStore,
     caches,
-    cards,
+    cardStores,
     scenes,
     summaries,
     fetch: dependencies.fetch ?? globalThis.fetch,
@@ -336,6 +359,7 @@ function buildEngineFoundation(
     settings,
     generator,
     caches,
+    cardStores,
     cards,
     scenes,
     summaries,

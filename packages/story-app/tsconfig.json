@@ -40,6 +40,18 @@
       ],
       "@storyboard/story-drafts": [
         "../story-drafts/src/index.ts"
+      ],
+      "@storyboard/story-manuscript": [
+        "../story-manuscript/src/index.ts"
+      ],
+      "@storyboard/story-interviews": [
+        "../story-interviews/src/index.ts"
+      ],
+      "@storyboard/story-notes": [
+        "../story-notes/src/index.ts"
+      ],
+      "@storyboard/story-studio": [
+        "../story-studio/src/index.ts"
       ]
     }
   },

@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest"
 import {
   ExportManuscriptUseCase,
   type IManuscriptExportRepository,
-  type ManuscriptExportSource
-} from "@storyboard/story-engine"
+  type ManuscriptExportSource,
+} from '@storyboard/story-manuscript';
 import { renderManuscriptExport } from "@storyboard/story-model"
 
 const volumeMarkdown = ["# 제목", "", "> 인용", "**굵게** 그리고 `코드`", "- 항목"].join("\n")

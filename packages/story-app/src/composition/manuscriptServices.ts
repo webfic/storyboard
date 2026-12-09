@@ -2,7 +2,7 @@ import {
   AssembleManuscriptUseCase,
   ExportManuscriptUseCase,
   ReviewManuscriptUseCase,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-manuscript';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 
 export interface ManuscriptServices {

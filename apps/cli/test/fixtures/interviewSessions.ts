@@ -1,4 +1,4 @@
-import { InterviewRepository } from '@storyboard/story-engine';
+import { InterviewRepository } from '@storyboard/story-interviews';
 import { SessionStore } from '@storyboard/story-cache';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import {

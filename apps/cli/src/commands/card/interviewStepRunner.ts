@@ -15,7 +15,7 @@ import type {
   InterviewOpenSession,
   InterviewSessionRequest,
   InterviewStartResult,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-interviews';
 import { createCustomValueId } from '@storyboard/story-model';
 import type {
   InterviewAnswerInput,

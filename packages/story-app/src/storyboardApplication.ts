@@ -31,9 +31,9 @@ import {
 import {
   WorkspaceRunLocks,
   WorkspaceStores,
-  type NoteHttpFetch,
   type INovelRunStateRepository,
 } from '@storyboard/story-engine';
+import { type NoteHttpFetch } from '@storyboard/story-notes';
 import {
   buildPlanningModule,
   buildPlanningStores,
@@ -72,12 +72,12 @@ import {
   type SecretStore,
   type SettingsManager,
 } from '@storyboard/story-settings';
-import { ManuscriptManager } from '#app/managers/manuscriptManager';
-import { NoteManager } from '#app/managers/noteManager';
-import { InterviewManager } from '#app/managers/interviewManager';
+import { ManuscriptManager } from '@storyboard/story-manuscript';
+import { NoteManager } from '@storyboard/story-notes';
+import { InterviewManager } from '@storyboard/story-interviews';
 import { WorkspaceManager } from '#app/managers/workspaceManager';
 import { NovelManager } from '#app/managers/novelManager';
-import { StudioManager } from '#app/managers/studioManager';
+import { StudioManager } from '@storyboard/story-studio';
 import { RunGate } from '#app/runGate';
 import { describeParameters, type ParameterReport } from '#app/parameterRegistry';
 import { emptyRunParameters, type RunParameters } from '#app/runParameters';

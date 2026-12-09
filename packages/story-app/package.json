@@ -26,11 +26,15 @@
     "@storyboard/story-drafts": "*",
     "@storyboard/story-engine": "*",
     "@storyboard/story-host": "*",
+    "@storyboard/story-interviews": "*",
+    "@storyboard/story-manuscript": "*",
     "@storyboard/story-memory": "*",
     "@storyboard/story-model": "*",
+    "@storyboard/story-notes": "*",
     "@storyboard/story-planning": "*",
     "@storyboard/story-scenes": "*",
-    "@storyboard/story-settings": "*"
+    "@storyboard/story-settings": "*",
+    "@storyboard/story-studio": "*"
   },
   "devDependencies": {
     "@types/node": "^20.12.12",

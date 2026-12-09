@@ -1,4 +1,5 @@
-import { NovelPipeline, SynopsisCandidateDesk } from '@storyboard/story-engine';
+import { NovelPipeline } from '@storyboard/story-engine';
+import { SynopsisCandidateDesk } from '@storyboard/story-notes';
 import type { DraftManager, DraftStores } from '@storyboard/story-drafts';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 import type { ManuscriptServices } from '#app/composition/manuscriptServices';

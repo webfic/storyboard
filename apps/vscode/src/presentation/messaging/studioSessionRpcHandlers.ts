@@ -6,7 +6,7 @@ import type {
   StudioSessionSnapshot,
   StudioSessionSummary,
 } from '@storyboard/story-model';
-import type { IStudioSessionRepository } from '@storyboard/story-engine';
+import type { IStudioSessionRepository } from '@storyboard/story-studio';
 
 export interface StudioSessionRpcHandlersDependencies {
   readonly repository: IStudioSessionRepository;

@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest"
 import {
   ReviewManuscriptUseCase,
   type IManuscriptReviewRepository,
-  type ManuscriptReviewSource
-} from "@storyboard/story-engine"
+  type ManuscriptReviewSource,
+} from '@storyboard/story-manuscript';
 import type { ChapterPlan } from '@storyboard/story-model';
 
 const plan: ChapterPlan = {

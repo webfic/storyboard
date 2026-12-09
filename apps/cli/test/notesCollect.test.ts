@@ -11,7 +11,7 @@ import {
   NotionNoteSource,
   ObsidianNoteSource,
   type NoteHttpFetch,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-notes';
 import {
   canonicalNotionPageUrl,
   extractNoteLinkTargets,

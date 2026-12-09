@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { resolve } from 'node:path';
 import { NodeUri } from '@storyboard/story-model';
-import type { ExportNotesResult } from '@storyboard/story-engine';
+import type { ExportNotesResult } from '@storyboard/story-notes';
 import { failure, success } from '@/commands/outcomes';
 
 export class NotesExportCommand implements ICommandHandler {

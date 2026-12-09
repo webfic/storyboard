@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { StudioManager, type StudioManagerDependencies } from '@storyboard/story-app';
+import { StudioManager, type StudioManagerDependencies } from '@storyboard/story-studio';
 
 describe('StudioManager.chat', () => {
   it.each([true, false])(

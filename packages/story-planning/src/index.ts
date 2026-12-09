@@ -63,3 +63,7 @@ export type { IProjectRepository } from '#planning/ports/planningRepositories';
 export { type ChapterGroup, groupChapterStems } from '#planning/rules/chapterGrouping';
 export { type PlanCastCardReport, PlanCastCardWriter } from '#planning/useCases/planCastCardWriter';
 export { refuseChapterCountMismatch } from '#planning/rules/chapterPlanContract';
+export {
+  type WorkspaceFormatCheck,
+  WorkspaceFormatGuard,
+} from '#planning/stores/workspaceFormatGuard';

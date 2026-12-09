@@ -18,7 +18,7 @@ import {
 } from '@storyboard/story-model';
 import { loadResourceOverrides, type ResourceOverrideReport } from '#app/resourceOverrides';
 import type { RunGate } from '#app/runGate';
-import { WorkspaceFormatGuard, type WorkspaceFormatCheck } from '#app/workspaceFormatGuard';
+import { WorkspaceFormatGuard, type WorkspaceFormatCheck } from '@storyboard/story-planning';
 
 export interface WorkspaceManagerDependencies {
   readonly fileSystem: IFileSystem;

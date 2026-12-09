@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 
-import type { StudioManager } from '@storyboard/story-app';
+import type { StudioManager } from '@storyboard/story-studio';
 import type { AiGateway } from '@storyboard/story-ai';
-import type { StudioCreateResult, StudioEditResult } from '@storyboard/story-engine';
+import type { StudioCreateResult, StudioEditResult } from '@storyboard/story-studio';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   backgroundCardPath,

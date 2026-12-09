@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import type { IStudioFollowUpRepository } from '@storyboard/story-engine';
+import type { IStudioFollowUpRepository } from '@storyboard/story-studio';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { isSafeStudioEntityKey } from '@storyboard/story-model';
 import type {

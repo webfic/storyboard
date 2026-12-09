@@ -4,8 +4,8 @@ import * as vscode from 'vscode';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
-import type { IStudioSessionRepository } from '@storyboard/story-engine';
-import type { IStudioFollowUpRepository } from '@storyboard/story-engine';
+import type { IStudioSessionRepository } from '@storyboard/story-studio';
+import type { IStudioFollowUpRepository } from '@storyboard/story-studio';
 import type { ProposalReviewService } from '@/presentation/providers/proposalReviewService';
 import {
   createWebviewBridge,
@@ -19,9 +19,10 @@ import type {
   StudioSessionSnapshot,
   StudioTarget,
 } from '@storyboard/story-model';
-import type { StudioChatStage } from '@storyboard/story-engine';
+import type { StudioChatStage } from '@storyboard/story-studio';
 import type { CardManager } from '@storyboard/story-cards';
-import type { InterviewManager, StudioManager } from '@storyboard/story-app';
+import type { InterviewManager } from '@storyboard/story-interviews';
+import type { StudioManager } from '@storyboard/story-studio';
 import type { AiGateway } from '@storyboard/story-ai';
 import { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
 import { StudioCreateRpc } from '@/presentation/messaging/studioCreateRpcHandlers';

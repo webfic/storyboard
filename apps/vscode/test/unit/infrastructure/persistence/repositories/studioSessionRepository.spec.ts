@@ -3,7 +3,7 @@ import * as vscode from "vscode"
 import { beforeEach, describe, expect, it } from "vitest"
 
 import { SessionStore } from '@storyboard/story-cache';
-import { StudioSessionRepository } from '@storyboard/story-engine';
+import { StudioSessionRepository } from '@storyboard/story-studio';
 import { type WorkspaceScenes } from '@storyboard/story-scenes';
 import { type WorkspaceCards } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';

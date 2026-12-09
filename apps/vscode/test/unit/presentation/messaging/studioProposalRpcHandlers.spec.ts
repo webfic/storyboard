@@ -4,13 +4,13 @@ import * as vscode from "vscode"
 import { createMemoryRevisionPlans, createMemoryWorkspaceStores } from "../../../stubs/caches"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import type { StudioManager } from "@storyboard/story-app"
+import type { StudioManager } from '@storyboard/story-studio';
 import { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import {
   StudioContextRepository,
   StudioProposalApplier,
   hashBaseline,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-studio';
 import { vscodeFileSystem } from "@/infrastructure/vscode/vscodeFileSystem"
 import { createWebviewBridge, type StoryboardWebviewLike } from "@/presentation/messaging/bridge"
 import { StudioProposalRpc } from "@/presentation/messaging/studioProposalRpcHandlers"

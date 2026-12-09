@@ -8,7 +8,7 @@ import {
   StudioFollowUpRepository,
   StudioProposalApplier,
   StudioSessionRepository,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-studio';
 import type { DraftStores } from '@storyboard/story-drafts';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 

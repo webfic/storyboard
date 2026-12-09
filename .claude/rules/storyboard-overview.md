@@ -81,8 +81,10 @@ What each check actually enforces, so a green run is not read as more than it is
   own entry file (its package.json `exports`) or a folder `index` through its prefix, since those
   re-export whole layers (an entry file or barrel gathering barrels, and an import with no bindings,
   are exempt); every package addresses its own modules through its prefix and the webview through
-  `@webview/`, never by a relative path; and an owned literal (`OWNED_LITERALS`) appears only in its owner file
-  across every app and package.
+  `@webview/`, never by a relative path; a package imports only the packages below it in
+  `PACKAGE_ORDER` (`story-engine` is outside the order until it is split, and the upward imports
+  still to remove are listed in `UPWARD_IMPORTS_TO_REMOVE`); and an owned literal (`OWNED_LITERALS`)
+  appears only in its owner file across every app and package.
 - `apps/vscode/scripts/check-architecture.mjs` — the extension entry may import only `vscode` and
   `@/bootstrap/*`; `infrastructure` may not import `presentation` or `bootstrap`; no import cycles.
   The inner layers left for the engine, so nothing here validates them any more.

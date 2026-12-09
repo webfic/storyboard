@@ -59,7 +59,6 @@ export class WorkbenchModule implements IApplicationModule {
         context.extensionUri,
         studio.sessions,
         studio,
-        aiGateway,
         cards,
         new StudioToolDiagnostics(),
         proposalReviewService,

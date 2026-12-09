@@ -10,7 +10,7 @@ import {
   type IStoryboardLogger,
 } from '@storyboard/story-engine';
 import { createDraft, NodeUri, parseDraft, serializeDraft } from '@storyboard/story-model';
-import { NodeFileSystem } from '@storyboard/story-node';
+import { NodeFileSystem } from '@storyboard/story-host-node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { WorkspaceCaches } from '@storyboard/story-engine';
 

@@ -5,7 +5,7 @@ import { DoctorSection, renderDoctorLine, renderDoctorPanels } from '@/commands/
 import type { DoctorCheck } from '@/commands/doctorCheck';
 import { DoctorChecks } from '@/commands/doctorChecks';
 import { existsSync } from 'fs';
-import type { StoryboardHomePaths } from '@storyboard/story-config';
+import type { StoryboardHomePaths } from '@storyboard/story-settings';
 
 export class DoctorCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

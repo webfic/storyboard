@@ -22,8 +22,8 @@ const SHARED_PACKAGES = [
   'story-app',
   'story-model',
   'story-ai',
-  'story-config',
-  'story-node',
+  'story-settings',
+  'story-host-node',
 ];
 // Each package addresses its own files through a Node subpath import declared in its package.json.
 // The prefix is private to the package: reaching for another one's would bind two packages through
@@ -33,8 +33,8 @@ const PACKAGE_INTERNAL_PREFIXES = {
   'story-app': '#app/',
   'story-model': '#model/',
   'story-ai': '#ai/',
-  'story-config': '#config/',
-  'story-node': '#node/',
+  'story-settings': '#settings/',
+  'story-host-node': '#host-node/',
 };
 
 // The package's entry files (its package.json `exports`) and every folder `index.ts` re-export

@@ -542,7 +542,7 @@ describe('manuscript review --show', () => {
 
     const caches = createWorkspaceCaches();
     const { RevisionPlanRecorder } = await import('@storyboard/story-engine');
-    const { NodeFileSystem } = await import('@storyboard/story-node');
+    const { NodeFileSystem } = await import('@storyboard/story-host-node');
     await new RevisionPlanRecorder({ fileSystem: new NodeFileSystem(), caches }).replaceLatest(
       NodeUri.file(workspace),
       {

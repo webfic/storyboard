@@ -1,12 +1,12 @@
 {
-  "name": "@storyboard/story-config",
+  "name": "@storyboard/story-settings",
   "version": "0.0.0",
   "private": true,
   "description": "The shared Storyboard home (~/.storyboard): config layers, the secrets file, and their watchers",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "imports": {
-    "#config/*": "./src/*.ts"
+    "#settings/*": "./src/*.ts"
   },
   "types": "src/index.ts",
   "exports": {

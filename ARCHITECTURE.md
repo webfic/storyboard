@@ -707,7 +707,7 @@ Storyboard 워크스페이스는 git 저장소 그 자체이며, 교환용 아�
 설정은 VSCode `contributes.configuration`이 아니라 두 앱이 함께 쓰는 파일에 있다. 공통값은
 `~/.storyboard/config.json`, 작품별 재정의는 `<워크스페이스>/.storyboard/config.json`이며, 키 이름은 아래에서
 `영역.대상.속성` 세 단이다(예: `ai.provider.default`, `providers.claude.model`, `revise.loop.maxIterations`).
-두 파일은 읽을 때마다 `packages/story-config/src/configSchema.ts`의 스키마로 검증한다 — 스키마가 거부하는 값은
+두 파일은 읽을 때마다 `packages/story-settings/src/configSchema.ts`의 스키마로 검증한다 — 스키마가 거부하는 값은
 `ConfigFileError('invalid-value')`로 실행이 멈추고, 아무도 읽지 않는 키(옛 이름 포함)는 경고만 남기고 무시된다.
 옛 이름을 대신 읽어 주는 표는 두지 않는다.
 
@@ -1054,7 +1054,7 @@ ReviewIssue {
 
 저장소 루트는 `apps/*`·`packages/*`를 워크스페이스로 두는 private npm workspaces 매니페스트(`storyboard-monorepo`)이고, 패키지 잠금 파일(`package-lock.json`)은 루트 하나만 둔다. **버전도 루트 하나**이며 `npm run version:sync`가 두 앱에 복제한다.
 
-앱은 둘이고 서로를 모른다. 모두 `packages/story-engine`(유즈케이스·저장 계층·파이프라인)과 그 아래 `packages/story-model`(파일 포맷·계약·도메인 정책·경로 규칙)을 소비하며, 다른 것은 호스트 어댑터뿐이다 — 파일시스템, 워크스페이스 탐색, 로거, 비밀 저장소, 설정, 사용량 기록. Node 위에서 도는 앱이 똑같이 쓰는 파일시스템(`NodeFileSystem`)과 워크스페이스 탐색(`NodeWorkspaceLocator`)은 `packages/story-node`에 한 벌만 둔다. 어댑터를 받아 엔진의 객체 그래프(리포지토리·유즈케이스·NovelPipeline)를 한 번 조립하는 컴포지션 루트는 `packages/story-app`의 `StoryboardApplication`이고, 각 앱의 컨테이너는 자기 어댑터만 만들어 넘긴다. 앱은 그 위의 매니저(`drafts`·`manuscript`·`cards`·`novel`·`studio`)의 동사만 부르고, 유즈케이스는 `IUseCase<Request, Result>` 한 형태(`execute(request)`)를 구현한다.
+앱은 둘이고 서로를 모른다. 모두 `packages/story-engine`(유즈케이스·저장 계층·파이프라인)과 그 아래 `packages/story-model`(파일 포맷·계약·도메인 정책·경로 규칙)을 소비하며, 다른 것은 호스트 어댑터뿐이다 — 파일시스템, 워크스페이스 탐색, 로거, 비밀 저장소, 설정, 사용량 기록. Node 위에서 도는 앱이 똑같이 쓰는 파일시스템(`NodeFileSystem`)과 워크스페이스 탐색(`NodeWorkspaceLocator`)은 `packages/story-host-node`에 한 벌만 둔다. 어댑터를 받아 엔진의 객체 그래프(리포지토리·유즈케이스·NovelPipeline)를 한 번 조립하는 컴포지션 루트는 `packages/story-app`의 `StoryboardApplication`이고, 각 앱의 컨테이너는 자기 어댑터만 만들어 넘긴다. 앱은 그 위의 매니저(`drafts`·`manuscript`·`cards`·`novel`·`studio`)의 동사만 부르고, 유즈케이스는 `IUseCase<Request, Result>` 한 형태(`execute(request)`)를 구현한다.
 
 | 앱 | 워크스페이스 | 실행 이름 |
 |---|---|---|

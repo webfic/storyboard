@@ -18,8 +18,8 @@ const SOURCE_ROOTS = [
   'packages/story-ai/src',
   'packages/story-engine/src',
   'packages/story-app/src',
-  'packages/story-config/src',
-  'packages/story-node/src',
+  'packages/story-settings/src',
+  'packages/story-host-node/src',
 ];
 const BAG_PARAMETER_NAMES = new Set(['input', 'options', 'deps', 'request', 'args']);
 const LARGE_FILE_LINES = 1000;

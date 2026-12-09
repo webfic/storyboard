@@ -18,11 +18,11 @@
       "@storyboard/story-model": [
         "../../packages/story-model/src/index.ts"
       ],
-      "@storyboard/story-config": [
-        "../../packages/story-config/src/index.ts"
+      "@storyboard/story-settings": [
+        "../../packages/story-settings/src/index.ts"
       ],
-      "@storyboard/story-node": [
-        "../../packages/story-node/src/index.ts"
+      "@storyboard/story-host-node": [
+        "../../packages/story-host-node/src/index.ts"
       ],
       "@storyboard/story-ai": [
         "../../packages/story-ai/src/index.ts"

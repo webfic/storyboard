@@ -7,7 +7,7 @@ import { RunGate, WorkspaceManager } from '@storyboard/story-app';
 import { ConfigBridge } from '@storyboard/story-ai';
 import type { WorkspaceCaches } from '@storyboard/story-engine';
 import { NodeUri } from '@storyboard/story-model';
-import { NodeFileSystem } from '@storyboard/story-node';
+import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import {
   createWorkspaceCaches,

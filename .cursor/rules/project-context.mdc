@@ -95,7 +95,7 @@ apps/vscode/src/presentation/      # Commands, providers, webview RPC (VS Code I
 apps/vscode/src/infrastructure/    # VSCode adapters: fs, settings, secrets, usage
 apps/cli/src/                      # adapters/ then commands/ (verb definitions)
 packages/story-app/src/            # StoryboardApplication and one manager per domain
-packages/story-node/src/           # Node fs, workspace locator, cache database (.storyboard/cache/storyboard.db)
+packages/story-host-node/src/           # Node fs, workspace locator, cache database (.storyboard/cache/storyboard.db)
 ```
 
 Both apps write through the same codecs, so a card the extension writes and one the terminal writes serialize to identical bytes — the shared fixtures in `packages/story-model/test/fixtures/` are the round-trip guard for that claim.
@@ -108,7 +108,7 @@ The root `scripts/architecture/check-workspace.mjs` (first step of the root `npm
 - Split extension→webview vs webview→extension message types when it helps clarity.
 - **Validate** at extension boundaries for user input, paths, or external data.
 - Extension host is **source of truth** for persistence; avoid duplicating state in the webview without a deliberate sync strategy.
-- **State**: settings in `~/.storyboard/config.json` + `<workspace>/.storyboard/config.json` and keys in `~/.storyboard/secrets.json` via `@storyboard/story-config` (no VSCode `configuration`, no `globalState`, no `context.secrets`); `workspaceState` only for transient editor state.
+- **State**: settings in `~/.storyboard/config.json` + `<workspace>/.storyboard/config.json` and keys in `~/.storyboard/secrets.json` via `@storyboard/story-settings` (no VSCode `configuration`, no `globalState`, no `context.secrets`); `workspaceState` only for transient editor state.
 
 ## Security
 

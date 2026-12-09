@@ -24,7 +24,7 @@ import {
 
 import type { IStoryboardLogger } from '@storyboard/story-engine';
 
-import { NodeFileSystem, NodeSqlDatabaseHost, NodeWorkspaceLocator } from '@storyboard/story-node';
+import { NodeFileSystem, NodeSqlDatabaseHost, NodeWorkspaceLocator } from '@storyboard/story-host-node';
 import { PauseRequests } from '@/adapters/pauseRequests';
 import type { IPrompter } from '@/adapters/prompter';
 import { LineRunProgress, type IRunProgress } from '@/adapters/runProgress';
@@ -38,7 +38,7 @@ import {
   type ConfigurationTarget,
   type FileConfiguration,
   type StoryboardHomePaths,
-} from '@storyboard/story-config';
+} from '@storyboard/story-settings';
 
 export interface CliContainer extends Pick<
   StoryboardApplication,

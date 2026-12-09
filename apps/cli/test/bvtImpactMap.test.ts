@@ -80,7 +80,7 @@ describe('impact map', () => {
   });
 
   it('lets a whole-workspace test run subsume the filtered ones', () => {
-    const result = plan(['apps/cli/src/index.ts', 'packages/story-config/src/home.ts']);
+    const result = plan(['apps/cli/src/index.ts', 'packages/story-settings/src/home.ts']);
     const cliRuns = result.checks.filter((check) => check.run.startsWith('npm run test --workspace @storyboard/cli'));
 
     expect(cliRuns).toEqual([{ run: 'npm run test --workspace @storyboard/cli', areas: ['config', 'cli'] }]);

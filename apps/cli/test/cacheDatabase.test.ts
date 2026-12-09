@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { CacheDatabase, cacheDatabaseSchemaVersion, cacheTableNames } from '@storyboard/story-engine';
 import { NodeUri } from '@storyboard/story-model';
-import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-node';
+import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 
 const workspaces: string[] = [];
 

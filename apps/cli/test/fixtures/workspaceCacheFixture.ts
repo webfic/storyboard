@@ -16,7 +16,7 @@ import {
   type WorkspaceRunLockHolder,
   type WorkspaceRunLockRecord,
 } from '@storyboard/story-model';
-import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-node';
+import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 
 export function createWorkspaceCaches(): WorkspaceCaches {
   return new WorkspaceCaches({ host: new NodeSqlDatabaseHost(), fileSystem: new NodeFileSystem() });

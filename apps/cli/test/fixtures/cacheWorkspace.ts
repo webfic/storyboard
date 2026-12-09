@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { CacheDatabase } from '@storyboard/story-engine';
 import { NodeUri } from '@storyboard/story-model';
-import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-node';
+import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 
 export class TemporaryWorkspaces {
   private readonly directories: string[] = [];

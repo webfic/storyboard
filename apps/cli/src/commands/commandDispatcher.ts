@@ -6,7 +6,7 @@ import {
   STORYBOARD_RELATIVE_PATHS,
   type ProviderModelOptions,
 } from '@storyboard/story-model';
-import { configurationTargets, type ConfigurationTarget } from '@storyboard/story-config';
+import { configurationTargets, type ConfigurationTarget } from '@storyboard/story-settings';
 import {
   flagBoolean,
   flagString,

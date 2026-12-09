@@ -33,7 +33,7 @@ import {
   type FetchLike,
   type OAuthConnection,
 } from '@storyboard/story-ai';
-import { createFileConfiguration } from '@storyboard/story-config';
+import { createFileConfiguration } from '@storyboard/story-settings';
 
 import { commandCatalog } from '@/commands/index';
 

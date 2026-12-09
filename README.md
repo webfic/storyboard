@@ -68,8 +68,8 @@ npm workspaces 모노레포입니다. 패키지는 빌드 없이 TypeScript 소�
 | [`packages/story-engine`](packages/story-engine/) | `@storyboard/story-engine` | 런타임 무관 코어: 유즈케이스·저장 계층·호스트 포트·씬/장편 파이프라인          |
 | [`packages/story-model`](packages/story-model/)   | `@storyboard/story-model`  | 파일 포맷(스키마·코덱·경로 규약·공유 픽스처)·계약·도메인 정책              |
 | [`packages/story-ai`](packages/story-ai/)         | `@storyboard/story-ai`     | AI 엔진: 프로바이더 레지스트리·프롬프트 카탈로그·포트                   |
-| [`packages/story-config`](packages/story-config/) | `@storyboard/story-config` | 공용 홈(`~/.storyboard`): 설정 계층·시크릿 파일·변경 감시         |
-| [`packages/story-node`](packages/story-node/)     | `@storyboard/story-node`   | Node 호스트 어댑터: 파일 시스템·워크스페이스 로케이터                  |
+| [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | 공용 홈(`~/.storyboard`): 설정 계층·시크릿 파일·변경 감시         |
+| [`packages/story-host-node`](packages/story-host-node/)     | `@storyboard/story-host-node`   | Node 호스트 어댑터: 파일 시스템·워크스페이스 로케이터                  |
 
 
 ## 개발

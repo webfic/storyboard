@@ -19,7 +19,7 @@ import {
 } from '@storyboard/story-model';
 import { promptVariantIds } from '@storyboard/story-ai';
 
-import { ConfigFileError } from '#config/configFileError';
+import { ConfigFileError } from '#settings/configFileError';
 
 export interface ConfigKeyWarning {
   readonly file: string;

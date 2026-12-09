@@ -7,7 +7,7 @@ import {
   resolveStoryboardHomePaths,
   resolveWorkspaceConfigFile,
   type StoryboardHomePaths,
-} from '@storyboard/story-config';
+} from '@storyboard/story-settings';
 import type { WorkspaceStatus } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-engine';
 import { STORYBOARD_RELATIVE_PATHS } from '@storyboard/story-model';

@@ -1,4 +1,4 @@
-import { resolveStoryboardHomePaths, type StoryboardHomePaths } from '@storyboard/story-config';
+import { resolveStoryboardHomePaths, type StoryboardHomePaths } from '@storyboard/story-settings';
 
 export interface CliPaths {
   readonly home: string;

@@ -25,7 +25,7 @@ import {
   type CliRunResult,
   type ICliRunner,
 } from '@storyboard/story-ai';
-import { ConfigFileError, createFileConfiguration } from '@storyboard/story-config';
+import { ConfigFileError, createFileConfiguration } from '@storyboard/story-settings';
 
 import { availableProviderIds } from '@/adapters/availableProviders';
 import { commandCatalog } from '@/commands/index';

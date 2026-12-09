@@ -1,4 +1,4 @@
-import type { ConfigurationTarget } from '@storyboard/story-config';
+import type { ConfigurationTarget } from '@storyboard/story-settings';
 import type { IStoryboardLogger } from '@storyboard/story-engine';
 import type { ParsedArguments } from '@/cliArguments';
 import type { LiveArea } from '@/adapters/liveArea';

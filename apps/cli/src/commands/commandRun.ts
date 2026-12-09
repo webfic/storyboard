@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { usageCacheHitRate } from '@storyboard/story-model';
-import type { ConfigurationTarget } from '@storyboard/story-config';
+import type { ConfigurationTarget } from '@storyboard/story-settings';
 import { type IStoryboardLogger, type UsageMeterSession } from '@storyboard/story-engine';
 import type {
   ResourceOverrideReport,

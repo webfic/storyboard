@@ -16,8 +16,8 @@ import {
   type AiProviderId,
 } from '@storyboard/story-model';
 
-import { ConfigFileError } from '#config/configFileError';
-import { validateConfigSettings, type ConfigKeyWarning } from '#config/configSchema';
+import { ConfigFileError } from '#settings/configFileError';
+import { validateConfigSettings, type ConfigKeyWarning } from '#settings/configSchema';
 
 interface ConfigurationTargets {
   readonly user: 1;

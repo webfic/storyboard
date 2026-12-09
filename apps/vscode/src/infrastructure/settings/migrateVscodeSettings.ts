@@ -5,7 +5,7 @@ import type {
   StoryboardConfigurationLike,
   StoryboardSecretStorageLike,
 } from '@storyboard/story-ai';
-import { configurationTargets } from '@storyboard/story-config';
+import { configurationTargets } from '@storyboard/story-settings';
 
 interface LegacySettingMigration {
   readonly legacy: string;

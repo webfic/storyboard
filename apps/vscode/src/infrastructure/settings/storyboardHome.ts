@@ -16,7 +16,7 @@ import {
   type ConfigKeyWarning,
   type FileConfiguration,
   type StoryboardHomePaths,
-} from '@storyboard/story-config';
+} from '@storyboard/story-settings';
 
 export interface StoryboardHomeStores extends vscode.Disposable {
   readonly paths: StoryboardHomePaths;

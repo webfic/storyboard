@@ -21,7 +21,7 @@ import {
   resolveSceneUriFromInvocation,
 } from '@/presentation/commands/sceneInvocation';
 import { cardEditorViewType } from '@/contributionIds';
-import type { RenameSceneResult } from '@storyboard/story-engine';
+import type { RenameSceneResult } from '@storyboard/story-scenes';
 
 export interface RenameSceneCommandDependencies {
   readonly drafts: Pick<DraftManager, 'renameScene'>;

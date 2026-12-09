@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { ProjectRepository, WorkspaceInitializer } from '@storyboard/story-engine';
+import { ProjectRepository } from '@storyboard/story-planning';
+import { WorkspaceInitializer } from '@storyboard/story-engine';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';

@@ -2,11 +2,9 @@ import { createMemoryCaches } from "../../../../stubs/caches"
 import * as vscode from "vscode"
 import { beforeEach, describe, expect, it } from "vitest"
 
-import {
-  SessionStore,
-  StudioSessionRepository,
-  type WorkspaceScenes,
-} from '@storyboard/story-engine';
+import { SessionStore } from '@storyboard/story-cache';
+import { StudioSessionRepository } from '@storyboard/story-engine';
+import { type WorkspaceScenes } from '@storyboard/story-scenes';
 import { type WorkspaceCards } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import type { StudioChatTurn, StudioEntity } from "@storyboard/story-model"

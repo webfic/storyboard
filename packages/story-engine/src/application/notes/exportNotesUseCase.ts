@@ -1,4 +1,4 @@
-import type { IOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
+import type { IOutlineRepository } from '@storyboard/story-planning';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
@@ -14,10 +14,7 @@ import {
   type StoryboardCard,
 } from '@storyboard/story-model';
 
-import type {
-  IStoryFeatureRepository,
-  StoryFeatureSource,
-} from '#engine/application/story/storyFeatureSource';
+import type { IStoryFeatureRepository, StoryFeatureSource } from '@storyboard/story-planning';
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
 
 export interface ExportNotesRequest {

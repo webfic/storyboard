@@ -10,7 +10,8 @@ import {
   WorkspaceCards,
   type IStudioProposalApplier,
 } from '@storyboard/story-cards';
-import { SceneCardReferences, SessionStore, WorkspaceScenes } from '@storyboard/story-engine';
+import { SceneCardReferences, WorkspaceScenes } from '@storyboard/story-scenes';
+import { SessionStore } from '@storyboard/story-cache';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeUri, type Statement } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';

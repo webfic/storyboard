@@ -8,10 +8,10 @@ import {
 } from '@storyboard/story-model';
 import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { SceneRoster } from '#engine/application/drafts/draftRepositories';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { SceneRoster } from '@storyboard/story-scenes';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { BundleWarning } from '@storyboard/story-cards';
-import type { CardFactReader } from '#engine/application/cards/cardFactReader';
+import type { CardFactReader } from '@storyboard/story-scenes';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import { createHash } from 'node:crypto';
 
@@ -25,9 +25,9 @@ import type {
   IStoryFeatureRepository,
   StoryFeatureSource,
   StoryFileSnapshot,
-} from '#engine/application/story/storyFeatureSource';
-import { StoryFeatureSourceError } from '#engine/application/story/storyFeatureSource';
-import { parseProjectJson } from '#engine/persistence/projectJson';
+} from '#planning/ports/storyFeatureSource';
+import { StoryFeatureSourceError } from '#planning/ports/storyFeatureSource';
+import { parseProjectJson } from '#planning/rules/projectJson';
 const sceneSnapshotFileNames: readonly string[] = [
   bundleFileNames.card,
   bundleFileNames.statements,

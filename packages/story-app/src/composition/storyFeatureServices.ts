@@ -2,7 +2,7 @@ import {
   ApplyStoryProposals,
   BuildStoryCardsUseCase,
   CompleteStoryScenesUseCase,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-planning';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 
 export interface StoryFeatureServices {

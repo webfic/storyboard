@@ -14,7 +14,7 @@ import {
 
 import type { CardManager } from '@storyboard/story-cards';
 import type { DraftManager, DraftReading } from '#app/managers/draftManager';
-import type { ProjectManager } from '#app/managers/projectManager';
+import type { ProjectManager } from '@storyboard/story-planning';
 import type { InterviewManager } from '#app/managers/interviewManager';
 import type { NoteManager } from '#app/managers/noteManager';
 import type { ManuscriptManager } from '#app/managers/manuscriptManager';

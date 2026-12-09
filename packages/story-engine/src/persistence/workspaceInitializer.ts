@@ -10,8 +10,8 @@ import {
 } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceCards } from '@storyboard/story-cards';
-import { createDefaultProjectJson } from '#engine/persistence/projectJson';
-import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
+import { createDefaultProjectJson } from '@storyboard/story-planning';
+import { ProjectRepository } from '@storyboard/story-planning';
 import {
   createWorkspaceAgentGuide,
   workspaceClaudeGuide,

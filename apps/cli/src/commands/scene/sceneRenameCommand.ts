@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { RenameSceneResult } from '@storyboard/story-engine';
+import type { RenameSceneResult } from '@storyboard/story-scenes';
 
 export class SceneRenameCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

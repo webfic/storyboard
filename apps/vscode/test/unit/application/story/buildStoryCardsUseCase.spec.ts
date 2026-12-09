@@ -1,13 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  BuildStoryCardsUseCase,
-  applyStoryCardChanges,
-} from '@storyboard/story-engine';
-import type {
-  IStoryFeatureRepository,
-  StoryFeatureSource,
-} from '@storyboard/story-engine';
+import { BuildStoryCardsUseCase, applyStoryCardChanges } from '@storyboard/story-planning';
+import type { IStoryFeatureRepository, StoryFeatureSource } from '@storyboard/story-planning';
 
 const workspaceRoot = {} as never;
 

@@ -15,11 +15,8 @@ import type { CliContainer } from '@/container';
 import type { CommandOutcome } from '@/commands/outcome';
 import type { WorkspaceStatus } from '@storyboard/story-app';
 import { flagString, type ParsedArguments } from '@/cliArguments';
-import {
-  buildCompositionPreset,
-  type CompositionPreset,
-  type SceneRoster,
-} from '@storyboard/story-engine';
+import { buildCompositionPreset, type CompositionPreset } from '@storyboard/story-planning';
+import { type SceneRoster } from '@storyboard/story-scenes';
 import { resolve } from 'node:path';
 
 export interface ReadSceneCardsResult {

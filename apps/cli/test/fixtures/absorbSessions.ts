@@ -1,4 +1,4 @@
-import { SessionStore } from '@storyboard/story-engine';
+import { SessionStore } from '@storyboard/story-cache';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeUri, readPendingStatements, type Statement } from '@storyboard/story-model';
 

@@ -61,10 +61,6 @@ export interface IChapterSummaryRepository {
   saveChapterSummaries(workspaceRoot: StoryUri, summaries: readonly ChapterSummary[]): Promise<void>;
 }
 
-export interface IChapterOutlineStore {
-  load(workspaceRoot: StoryUri): Promise<ChapterPlan>;
-}
-
 export interface IChapterSummaryLedger {
   read(workspaceRoot: StoryUri, threadId: string): Promise<ChapterSummary[]>;
   readMarkdown(workspaceRoot: StoryUri, threadId: string): Promise<string | undefined>;

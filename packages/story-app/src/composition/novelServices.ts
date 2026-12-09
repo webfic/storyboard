@@ -1,10 +1,9 @@
 import {
   GenerateOutlineUseCase,
-  NovelPipeline,
   SeedScenesUseCase,
-  SynopsisCandidateDesk,
   UpdateProjectContractUseCase,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-planning';
+import { NovelPipeline, SynopsisCandidateDesk } from '@storyboard/story-engine';
 import type { DraftServices } from '#app/composition/draftServices';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 import type { ManuscriptServices } from '#app/composition/manuscriptServices';

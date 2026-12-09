@@ -20,14 +20,11 @@ import {
 
 import type { IFileSystem } from '@storyboard/story-host';
 import type { SessionRecord } from '@storyboard/story-cache';
-import { SessionStore } from '#engine/persistence/cache/sessionStore';
+import { SessionStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type {
-  SceneRoster,
-  SceneRosterEntry,
-} from '#engine/application/drafts/draftRepositories';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { IChapterOutlineStore } from '#engine/application/manuscript/manuscriptRepositories';
+import type { SceneRoster, SceneRosterEntry } from '#scenes/ports/sceneRepositories';
+import type { WorkspaceScenes } from '#scenes/stores/workspaceScenes';
+import type { IChapterOutlineStore } from '#scenes/ports/sceneRepositories';
 
 export interface ChapterOutlineStoreDependencies {
   readonly fileSystem: IFileSystem;

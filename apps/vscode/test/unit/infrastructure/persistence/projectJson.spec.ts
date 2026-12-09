@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   createDefaultProjectJson,
   parseProjectJson,
-  serializeProjectJson
-} from "@storyboard/story-engine"
+  serializeProjectJson,
+} from '@storyboard/story-planning';
 import type { StoryboardProject } from '@storyboard/story-model';
 
 function baseProject(): StoryboardProject {

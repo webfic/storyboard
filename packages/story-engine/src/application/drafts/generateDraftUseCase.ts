@@ -3,21 +3,19 @@ import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHisto
 import type { DraftInputRecord } from '#engine/application/drafts/draftInputRecord';
 import type {
   IDraftRepository,
-  IProjectRepository,
   ISceneCacheRepository,
   ISceneMemoryStores,
-  ISceneRepository,
   SceneMemory,
 } from '#engine/application/drafts/draftRepositories';
+import type { IProjectRepository } from '@storyboard/story-planning';
+import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
 import type { SceneInputHasher } from '#engine/application/drafts/sceneInputHasher';
 import type { StoryLedger } from '#engine/application/drafts/storyLedger';
 import { FinalBeatCoverageTracer } from '#engine/application/drafts/finalBeatCoverageTracer';
 import type { ChapterSummaryRefresher } from '#engine/application/manuscript/chapterSummaryRefresher';
-import type {
-  IChapterOutlineStore,
-  IChapterSummaryLedger,
-} from '#engine/application/manuscript/manuscriptRepositories';
+import type { IChapterOutlineStore } from '@storyboard/story-scenes';
+import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
 import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
 import type { IWorkspaceStores } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';

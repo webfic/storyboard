@@ -17,10 +17,7 @@ import type {
   CreateCardUseCase,
 } from '@storyboard/story-cards';
 import type { ICardRepository } from '@storyboard/story-cards';
-import type {
-  CreateSceneResult,
-  CreateSceneUseCase,
-} from '#engine/application/drafts/createSceneUseCase';
+import type { CreateSceneResult, CreateSceneUseCase } from '@storyboard/story-scenes';
 import type {
   StudioEditResult,
   StudioEditUseCase,

@@ -7,7 +7,7 @@ import { success } from '@/commands/outcomes';
 import type {
   BuildStoryCardsProposal,
   ProposeStoryCardTargetsResult,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-planning';
 
 export class CardBuildCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

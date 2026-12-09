@@ -1,6 +1,6 @@
 import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
-import type { ChapterOutlineStore } from '#engine/persistence/bundles/chapterOutlineStore';
-import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
+import type { ChapterOutlineStore } from '@storyboard/story-scenes';
+import { ProjectRepository } from '@storyboard/story-planning';
 import {
   joinStoryPath,
   type StoryUri,
@@ -15,7 +15,7 @@ import type {
   StoryboardProjectPaths,
 } from '@storyboard/story-model';
 import { DraftRepository } from '#engine/persistence/repositories/draftRepository';
-import type { CardFactReader } from '#engine/application/cards/cardFactReader';
+import type { CardFactReader } from '@storyboard/story-scenes';
 import type {
   IChapterSummaryRepository,
   IManuscriptAssemblyRepository,

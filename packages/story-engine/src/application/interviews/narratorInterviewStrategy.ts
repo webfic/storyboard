@@ -36,10 +36,8 @@ import {
 
 import type { AiGateway } from '@storyboard/story-ai';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
-import type {
-  IProjectRepository,
-  ISceneRepository,
-} from '#engine/application/drafts/draftRepositories';
+import type { IProjectRepository } from '@storyboard/story-planning';
+import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
 import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
 import { chooseUpcomingScenes } from '#engine/application/interviews/interviewCoverage';

@@ -3,13 +3,15 @@ import * as vscode from 'vscode';
 
 import {
   ChapterMemoryAuditor,
-  ChapterOutlineStore,
-  createDefaultProjectJson,
   DraftRepository,
-  ProjectRepository,
-  serializeProjectJson,
   type ChapterSummaryAuditRequest,
 } from '@storyboard/story-engine';
+import { ChapterOutlineStore } from '@storyboard/story-scenes';
+import {
+  createDefaultProjectJson,
+  ProjectRepository,
+  serializeProjectJson,
+} from '@storyboard/story-planning';
 import {
   getStoryboardProjectPaths,
   createDraft,

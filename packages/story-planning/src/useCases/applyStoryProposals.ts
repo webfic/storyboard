@@ -10,11 +10,14 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import { applyStoryCardChanges, type StoryCardTarget } from '#engine/application/story/buildStoryCardsUseCase';
-import type { CompletedStoryScene } from '#engine/application/story/completeStoryScenesUseCase';
+import {
+  applyStoryCardChanges,
+  type StoryCardTarget,
+} from '#planning/useCases/buildStoryCardsUseCase';
+import type { CompletedStoryScene } from '#planning/useCases/completeStoryScenesUseCase';
 import type { ElementBundle } from '@storyboard/story-cards';
 import type { ICardRepository, PlannedCardChanges } from '@storyboard/story-cards';
-import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
+import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { ISessionStore, IWorkspaceStores } from '@storyboard/story-cache';
 
 export interface ApplyStoryCardTargetsResult {

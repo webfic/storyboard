@@ -9,7 +9,7 @@ import {
   ElementIndexStore,
   ElementMemoryRepository,
 } from '@storyboard/story-cards';
-import { SceneBundleFiles } from '@storyboard/story-engine';
+import { SceneBundleFiles } from '@storyboard/story-scenes';
 import { NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 

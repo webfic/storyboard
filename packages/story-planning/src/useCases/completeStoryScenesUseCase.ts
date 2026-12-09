@@ -12,8 +12,8 @@ import type {
   IStoryFeatureRepository,
   StoryFeatureSource,
   StoryFileSnapshot,
-} from '#engine/application/story/storyFeatureSource';
-import { parseStoryResponse, StoryFeatureSourceError } from '#engine/application/story/storyFeatureSource';
+} from '#planning/ports/storyFeatureSource';
+import { parseStoryResponse, StoryFeatureSourceError } from '#planning/ports/storyFeatureSource';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 
 const MAX_COMPLETE_SCENES: number = 20;

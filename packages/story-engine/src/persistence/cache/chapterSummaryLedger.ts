@@ -10,13 +10,13 @@ import {
 
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
-import type { ChapterOutlineStore } from '#engine/persistence/bundles/chapterOutlineStore';
+import type { ChapterOutlineStore } from '@storyboard/story-scenes';
 import {
   ChapterSummaryStore,
   type CachedChapterSummary,
 } from '#engine/persistence/cache/chapterSummaryStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
+import { ProjectRepository } from '@storyboard/story-planning';
 
 export interface ChapterSummaryLedgerDependencies {
   readonly fileSystem: IFileSystem;

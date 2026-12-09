@@ -2,8 +2,8 @@ import type {
   ISceneRenumberer,
   ISceneRepository,
   SceneRosterEntry,
-} from '#engine/application/drafts/draftRepositories';
-import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
+} from '#scenes/ports/sceneRepositories';
+import type { RevisionPlanRecorder } from '@storyboard/story-engine';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {

@@ -6,7 +6,7 @@ import type {
   ISceneRepository,
   SceneRosterEntry,
   SceneStemChange,
-} from '#engine/application/drafts/draftRepositories';
+} from '#scenes/ports/sceneRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface MoveSceneRequest {

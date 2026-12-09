@@ -9,11 +9,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type {
-  ISceneRepository,
-  SceneRoster,
-  SceneRosterEntry,
-} from '#engine/application/drafts/draftRepositories';
+import type { ISceneRepository, SceneRoster, SceneRosterEntry } from '@storyboard/story-scenes';
 import type { CardRoster, ICardRepository } from '@storyboard/story-cards';
 
 export interface StoryLedgerDependencies {

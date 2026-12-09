@@ -12,12 +12,9 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { configurationTargets } from '@storyboard/story-settings';
-import {
-  ChapterMemoryAuditor,
-  ChapterOutlineStore,
-  DraftRepository,
-  ProjectRepository,
-} from '@storyboard/story-engine';
+import { ChapterMemoryAuditor, DraftRepository } from '@storyboard/story-engine';
+import { ChapterOutlineStore } from '@storyboard/story-scenes';
+import { ProjectRepository } from '@storyboard/story-planning';
 import { FindingStore } from '@storyboard/story-cards';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
 import {

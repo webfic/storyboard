@@ -7,7 +7,8 @@ import type { ProviderModelConfig } from '@storyboard/story-settings';
 import type { BackgroundFactConflictReport, CardReading } from '@storyboard/story-cards';
 import type { ResourceOverrideReport, WorkspaceFormatCheck } from '@storyboard/story-app';
 import type { BundleWarning } from '@storyboard/story-cards';
-import type { SceneRenameJournal, WorkspaceBundleAudit } from '@storyboard/story-engine';
+import type { SceneRenameJournal } from '@storyboard/story-cache';
+import type { WorkspaceBundleAudit } from '@storyboard/story-engine';
 import {
   backgroundCardRelativePath,
   computeInterviewContractHash,

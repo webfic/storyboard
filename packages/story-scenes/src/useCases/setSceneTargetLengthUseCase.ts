@@ -1,10 +1,7 @@
 import type { StoryUri } from '@storyboard/story-model';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
-import type {
-  ISceneRepository,
-  SceneRosterEntry,
-} from '#engine/application/drafts/draftRepositories';
+import type { ISceneRepository, SceneRosterEntry } from '#scenes/ports/sceneRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export type SceneTargetLengthScenes = readonly string[] | 'all';

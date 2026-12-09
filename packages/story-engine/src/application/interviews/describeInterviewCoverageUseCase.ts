@@ -2,7 +2,7 @@ import { describeInterviewSessionLocation } from '#engine/persistence/repositori
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { ICardSidebarRepository } from '@storyboard/story-cards';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
-import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
+import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
 import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
 import type { IFileSystem } from '@storyboard/story-host';

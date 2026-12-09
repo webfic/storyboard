@@ -32,7 +32,8 @@ import { commands, findCommand } from '@/commands/index';
 import { createCliContainer } from '@/container';
 
 import { createWorkspaceCaches, createWorkspaceRunLocks, writeUnseededChapterPlan } from './fixtures/workspaceCacheFixture';
-import { JournalStore, RunStore, SessionStore } from '@storyboard/story-engine';
+import { JournalStore, SessionStore } from '@storyboard/story-cache';
+import { RunStore } from '@storyboard/story-engine';
 import { readCardYaml, writeCardBundleFromYaml } from './fixtures/cardBundles';
 import {
   listSceneStems,

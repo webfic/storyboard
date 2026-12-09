@@ -1,6 +1,6 @@
 import type { CardManager } from '@storyboard/story-cards';
+import { CreateSceneUseCase } from '@storyboard/story-scenes';
 import {
-  CreateSceneUseCase,
   StudioChatUseCase,
   StudioContextRepository,
   StudioCreateUseCase,

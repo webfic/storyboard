@@ -1,7 +1,7 @@
 import { getStoryboardProjectPaths } from '@storyboard/story-model';
 import type { NovelRunState, StoryboardProject, StoryUri } from '@storyboard/story-model';
 
-import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
+import { ProjectRepository } from '@storyboard/story-planning';
 import { RunStore } from '#engine/persistence/cache/runStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';

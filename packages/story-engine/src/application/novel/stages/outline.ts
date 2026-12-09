@@ -6,13 +6,13 @@ import type {
   OutlineCharacterBrief,
   OutlineSynopsis,
 } from '@storyboard/story-model';
-import { refuseChapterCountMismatch } from '#engine/application/novel/chapterPlanContract';
+import { refuseChapterCountMismatch } from '@storyboard/story-planning';
 import type { INovelStage } from '#engine/application/novel/novelStage';
 import type {
   NovelAiService,
   NovelPipelineResult,
 } from '#engine/application/novel/novelPipelineContract';
-import type { INovelOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
+import type { INovelOutlineRepository } from '@storyboard/story-planning';
 import type { NovelRun } from '#engine/application/novel/novelRun';
 
 export class OutlineStage implements INovelStage {

@@ -1,4 +1,4 @@
-import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
+import type { ISceneRepository } from '@storyboard/story-scenes';
 import { draftPath, type StoryUri } from '@storyboard/story-model';
 
 import type { IDraftRevisionStore, IWorkspaceStores } from '@storyboard/story-cache';

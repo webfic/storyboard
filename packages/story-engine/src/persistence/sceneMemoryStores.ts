@@ -6,7 +6,7 @@ import type {
 } from '#engine/application/drafts/draftRepositories';
 import { BackgroundFactConflictStore } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import {
   BackgroundMemoryStore,

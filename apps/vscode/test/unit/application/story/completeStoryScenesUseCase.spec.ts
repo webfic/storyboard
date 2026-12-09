@@ -1,10 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { CompleteStoryScenesUseCase } from '@storyboard/story-engine';
-import type {
-  IStoryFeatureRepository,
-  StoryFeatureSource,
-} from '@storyboard/story-engine';
+import { CompleteStoryScenesUseCase } from '@storyboard/story-planning';
+import type { IStoryFeatureRepository, StoryFeatureSource } from '@storyboard/story-planning';
 
 const workspaceRoot = {} as never;
 

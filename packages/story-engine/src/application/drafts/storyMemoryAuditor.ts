@@ -1,4 +1,4 @@
-import type { ISceneRepository, SceneRoster } from '#engine/application/drafts/draftRepositories';
+import type { ISceneRepository, SceneRoster } from '@storyboard/story-scenes';
 import type { SceneInputHasher } from '#engine/application/drafts/sceneInputHasher';
 import type { StoryLedger } from '#engine/application/drafts/storyLedger';
 import {

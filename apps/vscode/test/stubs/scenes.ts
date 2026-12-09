@@ -1,5 +1,5 @@
 import type { IFileSystem } from '@storyboard/story-host';
-import type { SceneRoster, SceneRosterEntry, WorkspaceScenes } from '@storyboard/story-engine';
+import type { SceneRoster, SceneRosterEntry, WorkspaceScenes } from '@storyboard/story-scenes';
 import {
   getStoryboardProjectPaths,
   joinStoryPath,

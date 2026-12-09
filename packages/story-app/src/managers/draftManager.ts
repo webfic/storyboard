@@ -35,6 +35,17 @@ import type {
   ReviseDraftRequest,
   ReviseDraftUseCase,
   ReviseDraftWorkflowResult,
+  ReviseGateHooks,
+  ResolvedSceneGenerationTuning,
+  ScenePassage,
+  SaveDraftEditRequest,
+  SaveDraftEditResult,
+  SaveDraftEditUseCase,
+  BeatRange,
+  MeasuredSceneRun,
+  SceneRunReporter,
+} from '@storyboard/story-engine';
+import type {
   RenameSceneRequest,
   RenameSceneResult,
   RenameSceneUseCase,
@@ -44,34 +55,25 @@ import type {
   RemoveSceneRequest,
   RemoveSceneResult,
   RemoveSceneUseCase,
-  ReviseGateHooks,
   SetSceneTargetLengthRequest,
   SetSceneTargetLengthResult,
   SetSceneTargetLengthUseCase,
   EditSceneBeatRequest,
   EditSceneBeatResult,
   EditSceneBeatUseCase,
-  ResolvedSceneGenerationTuning,
-  ScenePassage,
-  SaveDraftEditRequest,
-  SaveDraftEditResult,
-  SaveDraftEditUseCase,
   WorkspaceScenes,
   SceneRoster,
-  BeatRange,
-  MeasuredSceneRun,
-  SceneRunReporter,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-scenes';
 import type { StageUsage } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
 import {
   planScenePassages,
-  ProjectRepository,
   resolveSceneGenerationTuning,
   type SceneNarrationResolver,
   type ChapterNarrationDefaults,
   type SceneThreadContext,
 } from '@storyboard/story-engine';
+import { ProjectRepository } from '@storyboard/story-planning';
 import {
   draftPath,
   getStoryboardProjectPaths,

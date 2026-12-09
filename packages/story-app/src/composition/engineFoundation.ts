@@ -9,8 +9,8 @@ import type {
   SceneNarrationResolver,
   SceneRunReporter,
   WorkspaceRunLocks,
-  WorkspaceScenes,
 } from '@storyboard/story-engine';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { CardStores, WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
 import type { WorkspaceCaches } from '@storyboard/story-cache';

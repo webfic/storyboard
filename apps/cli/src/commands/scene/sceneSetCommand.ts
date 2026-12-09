@@ -9,7 +9,7 @@ import type {
   EditSceneBeatResult,
   SceneTargetLengthScenes,
   SetSceneTargetLengthResult,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-scenes';
 
 export class SceneSetCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

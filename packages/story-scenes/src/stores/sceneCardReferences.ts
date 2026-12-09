@@ -20,7 +20,7 @@ import type {
   ISceneRepository,
   SceneRoster,
   SceneRosterEntry,
-} from '#engine/application/drafts/draftRepositories';
+} from '#scenes/ports/sceneRepositories';
 
 export interface SceneCardReferencesDependencies {
   readonly scenes: ISceneRepository;

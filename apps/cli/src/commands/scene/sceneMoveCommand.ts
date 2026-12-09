@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { MoveSceneResult, SceneStemChange } from '@storyboard/story-engine';
+import type { MoveSceneResult, SceneStemChange } from '@storyboard/story-scenes';
 
 export function describeRenumbering(renamed: readonly SceneStemChange[]): string[] {
   return renamed.map((change) => `  ${change.fromStem} → ${change.toStem}`);

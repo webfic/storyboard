@@ -1,6 +1,6 @@
 import { flagString } from '@/cliArguments';
 import type { RawArguments } from '@/cliArguments';
-import type { SceneBeatChanges } from '@storyboard/story-engine';
+import type { SceneBeatChanges } from '@storyboard/story-scenes';
 
 export type BeatNumberReading = { readonly beatNumber: number } | { readonly problem: string } | undefined;
 

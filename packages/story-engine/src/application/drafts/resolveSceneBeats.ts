@@ -1,5 +1,5 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
+import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { SceneCard, StoryUri } from '@storyboard/story-model';

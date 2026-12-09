@@ -12,7 +12,7 @@ import type {
   SceneRosterEntry,
   SceneStemChange,
   WrittenScene,
-} from '#engine/application/drafts/draftRepositories';
+} from '#scenes/ports/sceneRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 const authorSource: StatementSource = { origin: 'author' };

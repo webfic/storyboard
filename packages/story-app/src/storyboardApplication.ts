@@ -7,25 +7,26 @@ import {
 } from '@storyboard/story-ai';
 import {
   ChapterOutlineStore,
+  SceneCardReferences,
+  WorkspaceScenes,
+  type IChapterOutlineStore,
+} from '@storyboard/story-scenes';
+import {
   ChapterSummaryLedger,
   SceneRunReporter,
   BeatLocator,
-  SceneCardReferences,
   SceneNarrationResolver,
   WorkspaceRunLocks,
-  WorkspaceScenes,
   type NoteHttpFetch,
   type INovelRunStateRepository,
-  type INovelOutlineRepository,
-  type IChapterOutlineStore,
   type IChapterSummaryLedger,
   type IDraftRepository,
-  type IProjectRepository,
   type SceneContextReader,
   type SceneInputHasher,
   type ISceneSidebarRepository,
   type StoryLedger,
 } from '@storyboard/story-engine';
+import { type INovelOutlineRepository, type IProjectRepository } from '@storyboard/story-planning';
 import {
   buildCardStores,
   buildCardsModule,
@@ -53,7 +54,7 @@ import { DraftManager } from '#app/managers/draftManager';
 import { ManuscriptManager } from '#app/managers/manuscriptManager';
 import { NoteManager } from '#app/managers/noteManager';
 import { InterviewManager } from '#app/managers/interviewManager';
-import { ProjectManager } from '#app/managers/projectManager';
+import { ProjectManager } from '@storyboard/story-planning';
 import { WorkspaceManager } from '#app/managers/workspaceManager';
 import { NovelManager } from '#app/managers/novelManager';
 import { StudioManager } from '#app/managers/studioManager';

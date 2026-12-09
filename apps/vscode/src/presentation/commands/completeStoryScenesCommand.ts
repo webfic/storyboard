@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 import type { NovelManager } from '@storyboard/story-app';
 import { extractErrorMessage, parseScene } from '@storyboard/story-model';
 import type { ProposalReviewService } from '@/presentation/providers/proposalReviewService';
-import type { CompletedStoryScene, CompleteStoryScenesProposal } from '@storyboard/story-engine';
+import type { CompletedStoryScene, CompleteStoryScenesProposal } from '@storyboard/story-planning';
 
 export class CompleteStoryScenesCommand implements IExtensionCommand {
   public readonly id: string = storyboardCommandIds.sceneCompleteStory;

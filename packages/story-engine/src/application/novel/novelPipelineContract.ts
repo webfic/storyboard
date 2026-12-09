@@ -13,11 +13,10 @@ import type { AssembleManuscriptUseCase } from '#engine/application/manuscript/a
 import type { GenerateDraftUseCase } from '#engine/application/drafts/generateDraftUseCase';
 import type { ReviseDraftUseCase } from '#engine/application/drafts/reviseDraftUseCase';
 import type { SummarizeChaptersUseCase } from '#engine/application/manuscript/summarizeChaptersUseCase';
+import type { INovelOutlineRepository, ISceneSeedRepository } from '@storyboard/story-planning';
 import type {
-  INovelOutlineRepository,
   INovelReviewRepository,
   INovelRunStateRepository,
-  ISceneSeedRepository,
 } from '#engine/application/novel/novelPipelinePorts';
 import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
 import type { IStoryboardLogger } from '@storyboard/story-host';

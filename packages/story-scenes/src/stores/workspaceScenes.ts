@@ -37,7 +37,7 @@ import type {
   SceneRosterEntry,
   WriteSceneCardOptions,
   WrittenScene,
-} from '#engine/application/drafts/draftRepositories';
+} from '#scenes/ports/sceneRepositories';
 import { ElementIndexStore } from '@storyboard/story-cards';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { BundleFileAccess } from '@storyboard/story-cards';
@@ -46,8 +46,8 @@ import {
   type BundleListing,
   type ElementBundle,
 } from '@storyboard/story-cards';
-import { SceneBundleFiles } from '#engine/persistence/bundles/sceneBundleFiles';
-import { StructureRepository } from '#engine/persistence/bundles/structureRepository';
+import { SceneBundleFiles } from '#scenes/stores/sceneBundleFiles';
+import { StructureRepository } from '#scenes/stores/structureRepository';
 import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 

@@ -9,7 +9,7 @@ import { WorkspaceInput, type ContractInput } from '@/commands/workspaceInput';
 import { NoteAbsorber } from '@/commands/noteAbsorber';
 import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
-import { mergeProjectSetting } from '@storyboard/story-engine';
+import { mergeProjectSetting } from '@storyboard/story-planning';
 import {
   compositionCatalog,
   compositionKinds,

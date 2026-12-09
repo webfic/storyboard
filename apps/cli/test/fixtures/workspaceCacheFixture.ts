@@ -1,10 +1,5 @@
-import {
-  ChapterOutlineStore,
-  ChapterSummaryLedger,
-  WorkspaceRunLocks,
-  WorkspaceScenes,
-  WorkspaceStores,
-} from '@storyboard/story-engine';
+import { ChapterOutlineStore, WorkspaceScenes } from '@storyboard/story-scenes';
+import { ChapterSummaryLedger, WorkspaceRunLocks, WorkspaceStores } from '@storyboard/story-engine';
 import { WorkspaceCards } from '@storyboard/story-cards';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import {

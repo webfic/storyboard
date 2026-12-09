@@ -1,7 +1,7 @@
 import type {
   INovelOutlineRepository,
   ISceneSeedRepository,
-} from '#engine/application/novel/novelPipelinePorts';
+} from '#planning/ports/planningRepositories';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {

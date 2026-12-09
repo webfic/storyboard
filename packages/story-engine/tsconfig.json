@@ -25,6 +25,12 @@
       ],
       "@storyboard/story-cards": [
         "../story-cards/src/index.ts"
+      ],
+      "@storyboard/story-planning": [
+        "../story-planning/src/index.ts"
+      ],
+      "@storyboard/story-scenes": [
+        "../story-scenes/src/index.ts"
       ]
     }
   },

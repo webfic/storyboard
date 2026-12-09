@@ -97,6 +97,7 @@ apps/vscode/src/infrastructure/    # VSCode adapters: fs, settings, secrets, usa
 apps/cli/src/                      # adapters/ then commands/ (verb definitions)
 packages/story-app/src/            # StoryboardApplication and one manager per domain
 packages/story-settings/src/       # SettingsManager (the apps' settings desk), ConfigBridge, SecretStore, config files
+packages/story-ai/src/             # AiGateway (the AI desk), providers, prompts, usage meter and ledger, generation trace
 packages/story-host-node/src/      # Node fs, workspace locator, SQLite host for the cache database
 ```
 

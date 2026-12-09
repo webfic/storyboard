@@ -96,6 +96,7 @@ apps/vscode/src/presentation/      # Commands, providers, webview RPC (VS Code I
 apps/vscode/src/infrastructure/    # VSCode adapters: fs, settings, secrets, usage
 apps/cli/src/                      # adapters/ then commands/ (verb definitions)
 packages/story-app/src/            # StoryboardApplication and one manager per domain
+packages/story-settings/src/       # SettingsManager (the apps' settings desk), ConfigBridge, SecretStore, config files
 packages/story-host-node/src/      # Node fs, workspace locator, SQLite host for the cache database
 ```
 

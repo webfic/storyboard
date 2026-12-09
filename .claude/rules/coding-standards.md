@@ -16,8 +16,12 @@ for schema-first types and the error-class template. Generic readability and ver
   `PlatformModule.initialize()` (vscode) — that builds only its host adapters and hands them in. Do not construct engine use cases anywhere else — and do not
   construct ones no command or handler calls.
 - A package's public contract is its `index.ts` only; deep imports into `src/` are not part of the
-  contract. Inside a package, organize by role — `story-ai`'s `ai/` (services) and `ports/`
-  (host adapters) split is the model. `story-model` keeps one folder per origin: `element/`
+  contract. Inside a package, organize by role. A module package keeps its desk (`XManager`) and
+  its build function (`buildXModule`) at the top of `src/` and the rest in role folders: `useCases/`
+  (one job each), `ports/` (storage promises and the records they hand over), `stores/` (port
+  implementations: bundles, repositories, cache tables), `stages/` (pipeline stages) and `rules/`
+  (pure computation); a role the package lacks gets no folder (`story-settings` and `story-cache`
+  are the models). `story-model` keeps one folder per origin: `element/`
   (element kinds, statement facets and the statement schema), `format/` (file format), `contracts/`
   (AI contracts), `shared/` (app-to-app contracts), `domain/` (pure policies),
   `paths/` (path rules), each importing only the ones before it.

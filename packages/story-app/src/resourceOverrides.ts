@@ -1,9 +1,5 @@
-import {
-  overrideNovelPipelinePlan,
-  overrideScenePipelinePlan,
-  resetNovelPipelinePlan,
-  resetScenePipelinePlan,
-} from '@storyboard/story-engine';
+import { overrideNovelPipelinePlan, resetNovelPipelinePlan } from '@storyboard/story-engine';
+import { overrideScenePipelinePlan, resetScenePipelinePlan } from '@storyboard/story-drafts';
 import { WorkspaceFiles } from '@storyboard/story-host';
 import { type IFileSystem } from '@storyboard/story-host';
 import {

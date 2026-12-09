@@ -12,8 +12,8 @@ import {
   liveBeatNotes,
   observablePassage,
   planActedBeats,
-  witnessedPassages
-} from "@storyboard/story-engine"
+  witnessedPassages,
+} from '@storyboard/story-drafts';
 
 const manjae: CharacterCard = { type: "character", id: "jo-man-jae", name: "조만재", role: "main", aliases: ["만재"] }
 const eunha: CharacterCard = { type: "character", id: "jung-eun-ha", name: "정은하", role: "main" }

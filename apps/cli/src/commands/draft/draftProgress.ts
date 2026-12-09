@@ -1,4 +1,4 @@
-import { sceneStageCatalog, type GenerateAllDraftsProgress } from '@storyboard/story-engine';
+import { sceneStageCatalog, type GenerateAllDraftsProgress } from '@storyboard/story-drafts';
 
 export const sceneStageLabels: Record<string, string> = Object.fromEntries(
   sceneStageCatalog.map((definition) => [definition.id, definition.label]),

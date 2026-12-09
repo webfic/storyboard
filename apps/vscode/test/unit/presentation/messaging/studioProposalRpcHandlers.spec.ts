@@ -5,12 +5,12 @@ import { createMemoryRevisionPlans, createMemoryWorkspaceStores } from "../../..
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { StudioManager } from "@storyboard/story-app"
+import { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import {
-  DraftHistoryArchiver,
   StudioContextRepository,
   StudioProposalApplier,
-  hashBaseline
-} from "@storyboard/story-engine"
+  hashBaseline,
+} from '@storyboard/story-engine';
 import { vscodeFileSystem } from "@/infrastructure/vscode/vscodeFileSystem"
 import { createWebviewBridge, type StoryboardWebviewLike } from "@/presentation/messaging/bridge"
 import { StudioProposalRpc } from "@/presentation/messaging/studioProposalRpcHandlers"

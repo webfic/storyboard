@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 
 import type { DraftManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { ReviseDraftWorkflowResult } from '@storyboard/story-engine';
+import type { ReviseDraftWorkflowResult } from '@storyboard/story-drafts';
 import {
   draftPath,
   extractErrorMessage,

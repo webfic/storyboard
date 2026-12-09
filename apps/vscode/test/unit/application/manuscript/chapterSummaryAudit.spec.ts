@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import * as vscode from 'vscode';
 
 import { ChapterMemoryAuditor, type ChapterSummaryAuditRequest } from '@storyboard/story-memory';
-import { DraftRepository } from '@storyboard/story-engine';
+import { DraftRepository } from '@storyboard/story-drafts';
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import {
   createDefaultProjectJson,

@@ -4,7 +4,7 @@ import type { CommandSpec } from '@/commands/catalog';
 import { parseSceneOrders } from '@/commands/state/sceneOrderRanges';
 import { flagBoolean } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { GenerateStoryStateResult } from '@storyboard/story-engine';
+import type { GenerateStoryStateResult } from '@storyboard/story-drafts';
 
 export class StateGenerateCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

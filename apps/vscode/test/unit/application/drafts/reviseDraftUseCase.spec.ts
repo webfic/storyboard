@@ -50,7 +50,7 @@ import {
   type ReviseDraftRequest,
   type ReviseDraftUseCaseDependencies,
   type ReviseDraftWorkflowResult,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import { StoryLedger, type SceneContextReader } from '@storyboard/story-memory';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { type IFileSystem } from '@storyboard/story-host';

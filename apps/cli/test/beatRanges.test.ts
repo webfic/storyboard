@@ -1,4 +1,4 @@
-import { locateBeatRanges, type BeatRange } from '@storyboard/story-engine';
+import { locateBeatRanges, type BeatRange } from '@storyboard/story-drafts';
 import { describe, expect, it } from 'vitest';
 
 describe('locating beats in a finished draft', () => {

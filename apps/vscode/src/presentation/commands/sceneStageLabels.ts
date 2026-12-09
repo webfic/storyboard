@@ -1,4 +1,4 @@
-import type { SceneGenerationPipelineStage } from '@storyboard/story-engine';
+import type { SceneGenerationPipelineStage } from '@storyboard/story-drafts';
 
 export function stageProgressLabel(stage: SceneGenerationPipelineStage): string {
   switch (stage) {

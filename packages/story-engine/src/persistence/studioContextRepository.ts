@@ -1,4 +1,4 @@
-import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
+import type { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import { SceneContextReader } from '@storyboard/story-memory';
 import {
@@ -47,7 +47,7 @@ import type {
   StudioTarget,
 } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
+import type { RevisionPlanRecorder } from '@storyboard/story-drafts';
 import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WrittenScene } from '@storyboard/story-scenes';

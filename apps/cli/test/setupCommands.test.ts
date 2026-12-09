@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { configurationTargets } from '@storyboard/story-settings';
 import { ChapterMemoryAuditor } from '@storyboard/story-memory';
-import { DraftRepository } from '@storyboard/story-engine';
+import { DraftRepository } from '@storyboard/story-drafts';
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { FindingStore } from '@storyboard/story-cards';

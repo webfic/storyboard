@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ChapterSummaryStore } from '@storyboard/story-memory';
-import { RevisionPlanRecorder, RevisionPlanStore } from '@storyboard/story-engine';
+import { RevisionPlanRecorder, RevisionPlanStore } from '@storyboard/story-drafts';
 import { FindingStore } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import {

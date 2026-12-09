@@ -19,7 +19,8 @@ import {
   type StudioChatRequest,
 } from '@storyboard/story-engine';
 import type { AiGateway } from '@storyboard/story-ai';
-import { RevisionPlanRecorder, StudioFollowUpRepository } from '@storyboard/story-engine';
+import { RevisionPlanRecorder } from '@storyboard/story-drafts';
+import { StudioFollowUpRepository } from '@storyboard/story-engine';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 import { StudioProposalRpc } from '@/presentation/messaging/studioProposalRpcHandlers';

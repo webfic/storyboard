@@ -7,8 +7,8 @@ import {
   planSectionTargetLengths,
   resolveSceneGenerationTuning,
   splitSkeletonIntoSections,
-  trimRunAheadDialogue
-} from "@storyboard/story-engine"
+  trimRunAheadDialogue,
+} from '@storyboard/story-drafts';
 
 describe("splitSkeletonIntoSections — 고른 분할", () => {
   const paragraph = (n: number): string => `문단${n} ${"가".repeat(200)}`

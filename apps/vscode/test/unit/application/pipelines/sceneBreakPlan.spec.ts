@@ -13,8 +13,8 @@ import {
   planSceneBreaks,
   planSkeletonCalls,
   renderPlannedNarrative,
-  restoreSceneBreaks
-} from "@storyboard/story-engine"
+  restoreSceneBreaks,
+} from '@storyboard/story-drafts';
 
 const name = (ref: string): string => ref
 

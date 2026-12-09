@@ -6,7 +6,7 @@ import type {
   GenerateAllDraftsProgress,
   GenerateAllDraftsResult,
   GenerateAllDraftsSummary,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import type { DraftManager, RunGate } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';

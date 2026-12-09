@@ -1,7 +1,7 @@
 import { cardsFromFiles } from "../../stubs/cards"
 import { scenesFromFiles } from "../../stubs/scenes"
 import { stubSummaries } from "../../stubs/summaries"
-import type { DraftHistoryArchiver } from "@storyboard/story-engine"
+import type { DraftHistoryArchiver } from '@storyboard/story-drafts';
 
 let stubbedHistory: string[] = []
 

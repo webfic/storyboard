@@ -7,7 +7,7 @@ import {
   type SceneDialogueRecord,
   coerceDialogueAttribution,
 } from "@storyboard/story-model"
-import { pipelineDefaults } from "@storyboard/story-engine"
+import { pipelineDefaults } from '@storyboard/story-drafts';
 import { selectRepresentativeDialogue as selectWithSettings } from "@storyboard/story-memory"
 
 const { voiceSamples } = pipelineDefaults

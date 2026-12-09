@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CondenseDraftUseCase } from '@storyboard/story-engine';
+import { CondenseDraftUseCase } from '@storyboard/story-drafts';
 
 function createUseCase(result: string): {
   readonly condenseDraft: ReturnType<typeof vi.fn>;

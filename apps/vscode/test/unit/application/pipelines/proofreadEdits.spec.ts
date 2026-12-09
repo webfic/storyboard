@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { applyProofreadEdits, splitIntoProofreadChunks, type ProofreadLimits } from "@storyboard/story-engine"
+import {
+  applyProofreadEdits,
+  splitIntoProofreadChunks,
+  type ProofreadLimits,
+} from '@storyboard/story-drafts';
 import { coerceProofreadEdits } from "@storyboard/story-model"
 
 const limits: ProofreadLimits = { maxEditLength: 20, maxEditDistance: 3 }

@@ -8,7 +8,7 @@ import {
   sceneCoordinatesFromBeats,
   sectionPlaces,
   sectionSceneCoordinates,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import type { SceneBeat } from '@storyboard/story-model';
 
 const morning = '시각: 아침 / 장소: 거실 / 있는 사람: 나, 은하';

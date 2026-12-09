@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { IFileSystem } from '@storyboard/story-host';
-import { DraftRepository } from '@storyboard/story-engine';
+import { DraftRepository } from '@storyboard/story-drafts';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { SceneCacheRepository } from '@storyboard/story-memory';
 import { NodeUri, createDraft, parseDraft, parseSceneCache } from '@storyboard/story-model';

@@ -57,7 +57,7 @@ export type CardKind = BibleSubjectKind | 'narrator';
 
 export const cardKinds: readonly CardKind[] = [...bibleSubjectKinds, 'narrator'];
 
-export { draftCheckKinds, type DraftCheckKind } from '@storyboard/story-engine';
+export { draftCheckKinds, type DraftCheckKind } from '@storyboard/story-drafts';
 
 export { sceneBeatFields, type SceneBeatField } from '@storyboard/story-scenes';
 

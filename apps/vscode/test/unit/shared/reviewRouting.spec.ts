@@ -7,8 +7,8 @@ import {
   buildScopedInstructions,
   resolveAgent,
   routeReviewIssues,
-  type ReviewIssue
-} from "@storyboard/story-engine"
+  type ReviewIssue,
+} from '@storyboard/story-drafts';
 
 const characters = [
   { id: "elia", name: "엘리아", aliases: ["엘리"] },

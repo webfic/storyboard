@@ -50,7 +50,7 @@ import {
   ReviseDraftUseCase,
   RevisionPlanRecorder,
   SceneNarrationResolver,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import { SceneContextReader, StoryLedger } from '@storyboard/story-memory';
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ProjectRepository } from '@storyboard/story-planning';

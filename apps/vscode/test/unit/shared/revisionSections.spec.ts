@@ -10,8 +10,8 @@ import {
   ReviseLoop,
   splitDraftSections,
   type ReviseLoopResult,
-  type ReviseRound
-} from "@storyboard/story-engine"
+  type ReviseRound,
+} from '@storyboard/story-drafts';
 
 const body = [
   "아침 식탁에서 만재는 백과사전을 펼쳤다. 엄마가 손뼉을 짝 쳤다.",

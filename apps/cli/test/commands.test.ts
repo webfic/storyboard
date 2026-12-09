@@ -542,7 +542,7 @@ describe('manuscript review --show', () => {
     expect(none.message).toBe('수정 계획이 없습니다. storyboard manuscript review 로 검수하세요.');
 
     const caches = createWorkspaceCaches();
-    const { RevisionPlanRecorder } = await import('@storyboard/story-engine');
+    const { RevisionPlanRecorder } = await import('@storyboard/story-drafts');
     const { NodeFileSystem } = await import('@storyboard/story-host-node');
     await new RevisionPlanRecorder({ fileSystem: new NodeFileSystem(), caches }).replaceLatest(
       NodeUri.file(workspace),

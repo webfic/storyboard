@@ -2,7 +2,7 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { ExpandDraftResult } from '@storyboard/story-engine';
+import type { ExpandDraftResult } from '@storyboard/story-drafts';
 import type { DraftManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { extractErrorMessage, isDraftMarkdownFile, parseDraft } from '@storyboard/story-model';

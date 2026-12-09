@@ -35,10 +35,10 @@ import {
 } from '@storyboard/story-model';
 
 import type { AiGateway } from '@storyboard/story-ai';
-import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
+import type { ISceneSidebarRepository } from '@storyboard/story-drafts';
 import type { IProjectRepository } from '@storyboard/story-planning';
 import type { ISceneRepository } from '@storyboard/story-scenes';
-import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
+import type { SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
 import { chooseUpcomingScenes } from '#engine/application/interviews/interviewCoverage';
 import {

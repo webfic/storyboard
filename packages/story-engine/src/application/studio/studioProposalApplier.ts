@@ -14,7 +14,7 @@ import {
 } from '@storyboard/story-model';
 
 import { hashBaseline } from '#engine/application/studio/studioChatUseCase';
-import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
+import type { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {

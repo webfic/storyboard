@@ -4,8 +4,8 @@ import {
   DIALOGUE_PRESERVED_RATIO,
   PADDING_PARAGRAPH_RATIO,
   SECTION_OUTPUT_LIMIT,
-  pipelineDefaults
-} from "@storyboard/story-engine"
+  pipelineDefaults,
+} from '@storyboard/story-drafts';
 import { integerSettingDefault } from "@storyboard/story-model"
 
 describe("pipeline defaults data file", () => {

@@ -22,8 +22,8 @@ import {
   GenerateDraftUseCase,
   type GenerateDraftResult,
   type GenerateDraftRequest,
-  type GenerateDraftUseCaseDependencies
-} from "@storyboard/story-engine"
+  type GenerateDraftUseCaseDependencies,
+} from '@storyboard/story-drafts';
 
 const workspaceRoot = vscode.Uri.file("/ws")
 

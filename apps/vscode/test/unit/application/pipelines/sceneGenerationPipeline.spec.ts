@@ -31,7 +31,7 @@ import {
   type SceneGenerationPipelineStage,
   type SceneRunCheckpoint,
   SceneGenerationPipelineCancelledError,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import { type ISceneDialogueCorpus } from '@storyboard/story-memory';
 
 function longProse(prefix: string, length = 3000): string {

@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { pipelineDefaults } from '@storyboard/story-engine';
+import { pipelineDefaults } from '@storyboard/story-drafts';
 import { SceneDialogueStore } from '@storyboard/story-memory';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeFileSystem } from '@storyboard/story-host-node';

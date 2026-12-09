@@ -6,7 +6,7 @@ import type { DraftManager } from '@storyboard/story-app';
 import { isDirectSceneCardFile } from '@storyboard/story-model';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';
-import type { GenerateSceneBeatsRequest, GenerateSceneBeatsResult } from '@storyboard/story-engine';
+import type { GenerateSceneBeatsRequest, GenerateSceneBeatsResult } from '@storyboard/story-drafts';
 import { resolveSceneUriFromInvocation } from '@/presentation/commands/sceneInvocation';
 
 export interface GenerateSceneBeatsCommandDependencies {

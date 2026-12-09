@@ -8,8 +8,8 @@ import {
   findKinshipAddressSubstitutions,
   planRevisionWithheldAddressTerms,
   planSectionWithheldAddressTerms,
-  validateExpandedSection
-} from "@storyboard/story-engine"
+  validateExpandedSection,
+} from '@storyboard/story-drafts';
 import type { CharacterCard } from "@storyboard/story-model"
 
 const son: CharacterCard = {

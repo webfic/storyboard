@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubScenes } from '../../../stubs/scenes';
 import { createMemoryWorkspaceStores } from '../../../stubs/caches';
 
-import { DraftHistoryArchiver } from '@storyboard/story-engine';
+import { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import { vscodeFileSystem } from '@/infrastructure/vscode/vscodeFileSystem';
 import { CondenseDraftCommand } from '@/presentation/commands/condenseDraftCommand';
 import { VirtualDocumentStore } from '@/presentation/providers/virtualDocumentStore';

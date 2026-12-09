@@ -14,7 +14,7 @@ import {
 } from '@storyboard/story-ai';
 import { type ConfigBridge, type TaskAiConfigResolved } from '@storyboard/story-settings';
 import { type PromptVariantId } from '@storyboard/story-model';
-import { generationParameterDefault } from '@storyboard/story-engine';
+import { generationParameterDefault } from '@storyboard/story-drafts';
 import type {
   AiProviderId,
   AiTaskName,

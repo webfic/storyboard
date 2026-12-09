@@ -4,7 +4,7 @@ import {
   sectionOwnBeatNumbers,
   sectionPassageNumbers,
   splitDraftParagraphs,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-drafts';
 import { describe, expect, it } from 'vitest';
 
 const skeleton: string = ['하나가 항구에 섰다.', '바람이 불었다.', '---', '하나가 등대에 올랐다.', '불이 켜졌다.'].join('\n\n');

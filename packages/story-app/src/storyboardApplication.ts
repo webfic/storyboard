@@ -29,12 +29,14 @@ import {
   BeatLocator,
   SceneBreakFormat,
   SceneNarrationResolver,
-  WorkspaceRunLocks,
   pipelineDefaults,
-  type NoteHttpFetch,
-  type INovelRunStateRepository,
   type IDraftRepository,
   type ISceneSidebarRepository,
+} from '@storyboard/story-drafts';
+import {
+  WorkspaceRunLocks,
+  type NoteHttpFetch,
+  type INovelRunStateRepository,
 } from '@storyboard/story-engine';
 import {
   buildPlanningModule,

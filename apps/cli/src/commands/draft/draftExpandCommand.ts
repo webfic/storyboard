@@ -5,7 +5,7 @@ import { LineRange, rangeFrom } from '@/commands/draft/draftLines';
 import { DraftRewriter } from '@/commands/draft/draftRewriting';
 import { failure } from '@/commands/outcomes';
 import { resolveSceneStemFrom } from '@/commands/sceneArguments';
-import type { ExpandDraftResult } from '@storyboard/story-engine';
+import type { ExpandDraftResult } from '@storyboard/story-drafts';
 
 export class DraftExpandCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

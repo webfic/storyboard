@@ -4,8 +4,8 @@ import {
   findSeamRepeat,
   findSeamRepeatViolations,
   resolveSceneGenerationTuning,
-  validateExpandedSection
-} from "@storyboard/story-engine"
+  validateExpandedSection,
+} from '@storyboard/story-drafts';
 
 const options = { windowChars: 400, minimumRunWords: 3, ignoredPhrases: [] as string[] }
 const walkedHome: string =

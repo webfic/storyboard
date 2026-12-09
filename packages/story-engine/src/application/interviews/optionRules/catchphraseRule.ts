@@ -1,7 +1,7 @@
 import type { InterviewQuestionDraft } from '@storyboard/story-ai';
 
 import type { IQuestionOptionRule } from '#engine/application/interviews/optionRules/questionOptionRule';
-import { countCatchphrases } from '#engine/pipeline/catchphrases';
+import { countCatchphrases } from '@storyboard/story-drafts';
 
 const catchphraseOptionLimit: number = 1;
 

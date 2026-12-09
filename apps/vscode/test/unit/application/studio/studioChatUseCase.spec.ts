@@ -5,7 +5,7 @@ import {
   hashBaseline,
   type StudioChatRequest
 } from "@storyboard/story-engine"
-import type { AiGateway } from "@storyboard/story-engine"
+import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StudioChatTurn } from "@storyboard/story-model"
 

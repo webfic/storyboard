@@ -19,8 +19,8 @@ import {
   type DraftWarning,
 } from '#engine/application/drafts/draftGenerationContract';
 import type { SceneRunReport, SceneRunReporter } from '#engine/application/drafts/sceneRunReport';
-import { summarizeUsageByStage, type StageUsage } from '#engine/application/ai/stageUsage';
-import type { UsageMeter, UsageMeterSession } from '#engine/application/ai/usageMeter';
+import { summarizeUsageByStage, type StageUsage } from '@storyboard/story-ai';
+import type { UsageMeter, UsageMeterSession } from '@storyboard/story-ai';
 import type { BeatRange } from '#engine/pipeline/beatRanges';
 import { addBeatSpansToWarnings } from '#engine/pipeline/beatLocations';
 

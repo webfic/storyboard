@@ -1,4 +1,4 @@
-import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
 import type {
   IProjectRepository,

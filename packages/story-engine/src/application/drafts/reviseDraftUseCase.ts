@@ -1,4 +1,4 @@
-import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   StoryUri,
@@ -36,10 +36,7 @@ import {
   draftRevisionTraceKind,
   extractErrorMessage,
 } from '@storyboard/story-model';
-import type {
-  GenerationTraceRecorder,
-  TraceRunSession,
-} from '#engine/persistence/generationTraceRecorder';
+import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
 import { sceneCacheFilePath, type SceneCacheKey } from '#engine/persistence/sceneCacheWorkspace';
 import { resolveSceneGenerationTuning } from '#engine/pipeline/sceneGenerationTuning';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';

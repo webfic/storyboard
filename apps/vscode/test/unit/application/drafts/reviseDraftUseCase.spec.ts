@@ -21,8 +21,8 @@ const writeDraftFileMock = vi.fn(async () => undefined)
 const loggerInfoMock = vi.fn()
 const fileWriteMock = vi.fn<[unknown, Uint8Array], Promise<undefined>>(async () => undefined)
 
-vi.mock("@storyboard/story-ai", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@storyboard/story-ai")>()),
+vi.mock("../../../../../../packages/story-ai/src/ai/AiService", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../../../packages/story-ai/src/ai/AiService")>()),
   StoryboardAiService: class {
     checkContinuity = (): Promise<ContinuityIssueLike[]> => checkContinuityMock()
     checkConsistency = async (): Promise<ContinuityIssueLike[]> => []
@@ -41,8 +41,8 @@ vi.mock("@storyboard/story-model", async (importOriginal) => ({
   writeDraftFile: (...args: unknown[]): unknown => writeDraftFileMock(...args),
   formatBibleFactLines: (): unknown[] => []
 }))
+import { AiGateway } from '@storyboard/story-ai';
 import {
-  AiGateway,
   describeReviseOutcome,
   DraftHistoryArchiver,
   ProjectRepository,

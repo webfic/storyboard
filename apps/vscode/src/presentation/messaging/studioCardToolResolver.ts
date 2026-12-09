@@ -15,7 +15,7 @@ import {
   isSafeStudioEntityKey,
 } from '@storyboard/story-model';
 
-import type { AiGateway } from '@storyboard/story-engine';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { CardManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 

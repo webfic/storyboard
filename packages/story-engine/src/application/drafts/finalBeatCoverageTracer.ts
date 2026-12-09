@@ -1,5 +1,5 @@
-import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { GenerationTraceRecorder } from '#engine/persistence/generationTraceRecorder';
+import type { AiGateway } from '@storyboard/story-ai';
+import type { GenerationTraceRecorder } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import {

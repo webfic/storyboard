@@ -13,6 +13,12 @@
       ],
       "@storyboard/story-settings": [
         "../story-settings/src/index.ts"
+      ],
+      "@storyboard/story-cache": [
+        "../story-cache/src/index.ts"
+      ],
+      "@storyboard/story-host": [
+        "../story-host/src/index.ts"
       ]
     }
   },

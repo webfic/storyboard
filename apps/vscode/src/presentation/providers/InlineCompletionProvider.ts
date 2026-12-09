@@ -1,7 +1,7 @@
 import type { DraftManager } from '@storyboard/story-app';
 import * as vscode from 'vscode';
 
-import type { AiGateway } from '@storyboard/story-engine';
+import type { AiGateway } from '@storyboard/story-ai';
 import { isDraftMarkdownFile, STORYBOARD_GLOBS, parseDraft } from '@storyboard/story-model';
 import type {
   BackgroundCard,

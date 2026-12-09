@@ -20,7 +20,7 @@ import type {
   BibleSubjectKind,
   SidebarCardsInitialData,
 } from '@storyboard/story-model';
-import type { UsageLedgerRecorder } from '@storyboard/story-engine';
+import type { UsageLedgerRecorder } from '@storyboard/story-ai';
 import { createWebviewHtml, getWebviewDistRoot } from '@/presentation/providers/webviewHtml';
 import { cardEditorViewType, sidebarViewIds } from '@/contributionIds';
 

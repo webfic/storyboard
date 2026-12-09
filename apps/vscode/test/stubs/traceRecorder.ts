@@ -1,4 +1,4 @@
-import { GenerationTraceRecorder } from "@storyboard/story-engine"
+import { GenerationTraceRecorder } from '@storyboard/story-ai';
 
 export function createSwitchedOffTraceRecorder(): GenerationTraceRecorder {
   return new GenerationTraceRecorder({

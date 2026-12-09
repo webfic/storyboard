@@ -1,4 +1,4 @@
-import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { AiGateway } from '@storyboard/story-ai';
 import type {
   StoryUri,
   StoryboardProject,

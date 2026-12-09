@@ -18,6 +18,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.92.0",
     "@google/generative-ai": "^0.24.1",
+    "@storyboard/story-cache": "*",
+    "@storyboard/story-host": "*",
     "@storyboard/story-model": "*",
     "@storyboard/story-settings": "*",
     "axios": "^1.16.0",

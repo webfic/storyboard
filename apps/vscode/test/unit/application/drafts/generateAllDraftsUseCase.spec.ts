@@ -4,10 +4,10 @@ import { describe, expect, it, vi } from "vitest"
 import {
   GenerateAllDraftsUseCase,
   SceneRunReporter,
-  UsageMeter,
   type GenerateAllDraftsUseCaseDependencies,
-  type ISceneBatchRepository
-} from "@storyboard/story-engine"
+  type ISceneBatchRepository,
+} from '@storyboard/story-engine';
+import { UsageMeter } from '@storyboard/story-ai';
 
 const firstScene = vscode.Uri.file("/workspace/.storyboard/scene/01-opening.txt")
 const secondScene = vscode.Uri.file("/workspace/.storyboard/scene/02-conflict.txt")

@@ -15,7 +15,7 @@ import type {
 } from '@storyboard/story-model';
 import { extractDraftBody, formatBibleFactLines } from '@storyboard/story-model';
 
-import type { AiGateway } from '@storyboard/story-engine';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
 

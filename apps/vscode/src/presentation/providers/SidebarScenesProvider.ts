@@ -22,7 +22,7 @@ import type {
   SceneListItem,
   SidebarScenesInitialData,
 } from '@storyboard/story-model';
-import type { UsageLedgerRecorder } from '@storyboard/story-engine';
+import type { UsageLedgerRecorder } from '@storyboard/story-ai';
 import { createWebviewHtml, getWebviewDistRoot } from '@/presentation/providers/webviewHtml';
 import { sidebarViewIds, storyboardCommandIds } from '@/contributionIds';
 

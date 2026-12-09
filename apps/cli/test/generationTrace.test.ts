@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { AiCallObservation } from '@storyboard/story-ai';
-import { GenerationTraceRecorder, type TraceRunSession } from '@storyboard/story-engine';
+import { GenerationTraceRecorder, type TraceRunSession } from '@storyboard/story-ai';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import {
   NodeUri,

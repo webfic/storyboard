@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { RunStore, SessionStore, UsageStore } from '@storyboard/story-engine';
+import { RunStore, SessionStore } from '@storyboard/story-engine';
+import { UsageStore } from '@storyboard/story-ai';
 import type { NovelRunState, UsageLedgerEntry } from '@storyboard/story-model';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';

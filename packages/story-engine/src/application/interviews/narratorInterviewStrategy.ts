@@ -34,7 +34,7 @@ import {
   type UsageAttribution,
 } from '@storyboard/story-model';
 
-import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
 import type {
   IProjectRepository,

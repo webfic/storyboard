@@ -21,7 +21,7 @@ import type {
 } from '@storyboard/story-model';
 import type { StudioChatStage } from '@storyboard/story-engine';
 import type { CardManager, InterviewManager, StudioManager } from '@storyboard/story-app';
-import type { AiGateway } from '@storyboard/story-engine';
+import type { AiGateway } from '@storyboard/story-ai';
 import { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
 import { StudioCreateRpc } from '@/presentation/messaging/studioCreateRpcHandlers';
 import type { StudioLauncher } from '@/presentation/providers/studioLauncher';

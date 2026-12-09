@@ -23,12 +23,12 @@ import {
   type GenerateAllDraftsSummary,
   type ReviseDraftWorkflowResult,
   type ReviseOutcome,
-  type StageUsage,
   type BeatRange,
   type DraftRunReuse,
   type GenerateDraftResult,
   addBeatSpansToWarnings,
 } from '@storyboard/story-engine';
+import { type StageUsage } from '@storyboard/story-ai';
 import type { GenerateAndReviseDraftResult, ReadyDraft, WorkspaceStatus } from '@storyboard/story-app';
 import type { BeatLocation, DraftGenerationStepId, StoryUri } from '@storyboard/story-model';
 

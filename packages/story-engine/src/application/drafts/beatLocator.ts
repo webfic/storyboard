@@ -1,10 +1,7 @@
-import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { BeatLocationSource } from '#engine/application/drafts/draftGenerationContract';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type {
-  GenerationTraceRecorder,
-  TraceRunSession,
-} from '#engine/persistence/generationTraceRecorder';
+import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
 import {
   numberParagraphsForPrompt,
   placeBeatsByParagraph,

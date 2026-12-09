@@ -18,7 +18,7 @@ import {
   StudioChatUseCase,
   type StudioChatRequest,
 } from '@storyboard/story-engine';
-import type { AiGateway } from '@storyboard/story-engine';
+import type { AiGateway } from '@storyboard/story-ai';
 import { RevisionPlanRecorder, StudioFollowUpRepository } from '@storyboard/story-engine';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeSqlDatabaseHost } from '@storyboard/story-host-node';

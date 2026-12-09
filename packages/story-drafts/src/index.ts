@@ -245,3 +245,11 @@ export { SceneBatchRepository } from '#drafts/stores/sceneBatchRepository';
 export { SceneSidebarRepository } from '#drafts/stores/sceneSidebarRepository';
 export { BeatLocator } from '#drafts/useCases/beatLocator';
 export { SceneBreakFormat } from '#drafts/stores/sceneBreakFormat';
+export {
+  DraftManager,
+  type DraftManagerDependencies,
+  type DraftReading,
+  type GenerateAndReviseDraftRequest,
+  type GenerateAndReviseDraftResult,
+  type ReadyDraft,
+} from '#drafts/draftManager';

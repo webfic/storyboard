@@ -4,14 +4,6 @@ export {
   type StoryboardApplicationOptions,
 } from '#app/storyboardApplication';
 export {
-  DraftManager,
-  type DraftManagerDependencies,
-  type DraftReading,
-  type GenerateAndReviseDraftRequest,
-  type GenerateAndReviseDraftResult,
-  type ReadyDraft,
-} from '#app/managers/draftManager';
-export {
   ManuscriptManager,
   type ManuscriptManagerDependencies,
 } from '#app/managers/manuscriptManager';

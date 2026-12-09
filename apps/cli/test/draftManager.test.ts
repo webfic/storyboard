@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { DraftManager, type DraftManagerDependencies } from '@storyboard/story-app';
+import { DraftManager, type DraftManagerDependencies } from '@storyboard/story-drafts';
 import {
   SceneRunReporter,
   type GenerateDraftRequest,

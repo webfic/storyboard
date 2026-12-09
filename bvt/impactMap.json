@@ -179,6 +179,18 @@
       ]
     },
     {
+      "id": "story-cards",
+      "paths": [
+        "packages/story-cards/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-cards",
+        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/infrastructure/persistence",
+        "npm run test --workspace @storyboard/cli -- test/card test/storyboardApplication.test.ts",
+        "npm run bvt:golden"
+      ]
+    },
+    {
       "id": "story-cache",
       "paths": [
         "packages/story-cache/**"

@@ -179,6 +179,28 @@
       ]
     },
     {
+      "id": "story-cache",
+      "paths": [
+        "packages/story-cache/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-cache",
+        "npm run test --workspace @storyboard/cli -- test/cache test/storyboardApplication.test.ts",
+        "npm run bvt:golden"
+      ]
+    },
+    {
+      "id": "story-host",
+      "paths": [
+        "packages/story-host/**"
+      ],
+      "checks": [
+        "npm run lint",
+        "npm test",
+        "npm run bvt:golden"
+      ]
+    },
+    {
       "id": "story-host-node",
       "paths": [
         "packages/story-host-node/**"

@@ -2,7 +2,7 @@ import type { SceneGenerationRun } from '#engine/pipeline/scene/sceneGenerationR
 import type { ISceneStage } from '#engine/pipeline/scene/sceneStage';
 import { assertNotCancelled } from '#engine/pipeline/sceneGenerationStages';
 import type { SceneStageId } from '#engine/pipeline/sceneStageCatalog';
-import type { IBackgroundMemoryStore } from '#engine/pipeline/memoryStore';
+import type { IBackgroundMemoryStore } from '@storyboard/story-memory';
 import type { Background, BackgroundCard } from '@storyboard/story-model';
 
 export class DescribeBackgroundStage implements ISceneStage {

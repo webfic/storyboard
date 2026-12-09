@@ -27,12 +27,12 @@ import {
   planSectionCatchphraseBudgets,
   findRepeatedDialogueRun,
   draftWarningMessages,
-  type ISceneDialogueCorpus,
   type SceneGenerationPipelineAiService,
   type SceneGenerationPipelineStage,
   type SceneRunCheckpoint,
   SceneGenerationPipelineCancelledError,
 } from '@storyboard/story-engine';
+import { type ISceneDialogueCorpus } from '@storyboard/story-memory';
 
 function longProse(prefix: string, length = 3000): string {
   const syllables = '가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허';

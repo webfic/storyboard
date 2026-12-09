@@ -2,7 +2,7 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { SummarizeChaptersResult } from '@storyboard/story-engine';
+import type { SummarizeChaptersResult } from '@storyboard/story-memory';
 import type { ManuscriptManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';

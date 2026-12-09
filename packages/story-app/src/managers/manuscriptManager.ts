@@ -10,11 +10,13 @@ import type {
   ReviewManuscriptUseCase,
   RevisionPlanRecorder,
   StoredRevisionPlan,
+} from '@storyboard/story-engine';
+import type {
   SummarizeChaptersRequest,
   SummarizeChaptersResult,
   SummarizeChaptersUseCase,
   ChapterSummaryRefresher,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-memory';
 import type { ManuscriptExportFormat, StoryUri } from '@storyboard/story-model';
 
 export interface ManuscriptManagerDependencies {

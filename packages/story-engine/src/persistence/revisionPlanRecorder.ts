@@ -20,7 +20,7 @@ import {
   sceneCacheDirectoryPath,
   sceneReviseRoundsPath,
   type SceneCacheKey,
-} from '#engine/persistence/sceneCacheWorkspace';
+} from '@storyboard/story-memory';
 
 export interface RevisionPlanRecorderDependencies {
   readonly fileSystem: IFileSystem;

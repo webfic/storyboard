@@ -5,10 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   CondenseDraftUseCase,
-  SceneContextReader,
   WorkspaceInitializer,
   type CondenseDraftUseCaseDependencies,
 } from '@storyboard/story-engine';
+import { SceneContextReader } from '@storyboard/story-memory';
 import { type WorkspaceScenes } from '@storyboard/story-scenes';
 import { type WorkspaceCards } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';

@@ -1,5 +1,5 @@
 import type { NovelStageName } from '@storyboard/story-model';
-import type { SummarizeChaptersResult } from '#engine/application/manuscript/summarizeChaptersUseCase';
+import type { SummarizeChaptersResult } from '@storyboard/story-memory';
 import type { INovelStage } from '#engine/application/novel/novelStage';
 import type { NovelPipelineResult } from '#engine/application/novel/novelPipelineContract';
 import type { NovelRun } from '#engine/application/novel/novelRun';

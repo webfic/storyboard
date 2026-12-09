@@ -4,7 +4,7 @@ import path from 'node:path';
 import { test } from 'vitest';
 
 import { readSceneFile, summarizeSceneCoverage } from '@storyboard/story-model';
-import { SceneContextReader } from '@storyboard/story-engine';
+import { SceneContextReader } from '@storyboard/story-memory';
 import { StoryboardAiService } from '@storyboard/story-ai';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type { AiGenerateResponse, AiProvider } from '@storyboard/story-model';

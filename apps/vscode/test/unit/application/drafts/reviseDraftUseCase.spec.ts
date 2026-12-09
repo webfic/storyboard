@@ -47,12 +47,11 @@ import {
   DraftHistoryArchiver,
   ReviseDraftUseCase,
   RevisionPlanRecorder,
-  StoryLedger,
   type ReviseDraftRequest,
-  type SceneContextReader,
   type ReviseDraftUseCaseDependencies,
   type ReviseDraftWorkflowResult,
 } from '@storyboard/story-engine';
+import { StoryLedger, type SceneContextReader } from '@storyboard/story-memory';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { type IFileSystem } from '@storyboard/story-host';
 

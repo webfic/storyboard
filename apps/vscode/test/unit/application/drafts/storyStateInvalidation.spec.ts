@@ -10,11 +10,11 @@ import {
   type SceneFile,
   type StoryState
 } from "@storyboard/story-model"
-import { SceneInputHasher, StoryLedger } from '@storyboard/story-engine';
+import { SceneInputHasher, StoryLedger } from '@storyboard/story-memory';
 import { type FileSystemDirectoryEntry, type IFileSystem } from '@storyboard/story-host';
 import {
   StoryMemoryAuditor,
-} from "../../../../../../packages/story-engine/src/application/drafts/storyMemoryAuditor"
+} from "../../../../../../packages/story-memory/src/useCases/storyMemoryAuditor"
 import { StoryStateRecorder, toStoryStateEntries } from "../../../../../../packages/story-engine/src/application/drafts/updateStoryState"
 import { legacyCards, stubCards } from "../../../stubs/cards"
 import { legacyScenesUnder, stubScenes, type StubSceneStates } from "../../../stubs/scenes"

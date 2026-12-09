@@ -15,18 +15,20 @@ import {
 } from '@storyboard/story-scenes';
 import {
   ChapterSummaryLedger,
+  type IChapterSummaryLedger,
+  type SceneContextReader,
+  type SceneInputHasher,
+  type StoryLedger,
+} from '@storyboard/story-memory';
+import {
   SceneRunReporter,
   BeatLocator,
   SceneNarrationResolver,
   WorkspaceRunLocks,
   type NoteHttpFetch,
   type INovelRunStateRepository,
-  type IChapterSummaryLedger,
   type IDraftRepository,
-  type SceneContextReader,
-  type SceneInputHasher,
   type ISceneSidebarRepository,
-  type StoryLedger,
 } from '@storyboard/story-engine';
 import {
   buildPlanningModule,

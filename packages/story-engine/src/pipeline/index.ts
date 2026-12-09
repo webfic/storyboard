@@ -6,7 +6,6 @@ export * from '#engine/pipeline/catchphrases';
 export * from '#engine/pipeline/dialogueCorpus';
 export * from '#engine/pipeline/dialogueRewrites';
 export * from '#engine/pipeline/draftCandidateValidation';
-export * from '#engine/pipeline/memoryStore';
 export * from '#engine/pipeline/pipelineDefaults';
 export * from '#engine/pipeline/proofreadEdits';
 export * from '#engine/pipeline/reviewRouting';

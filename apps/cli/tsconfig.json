@@ -44,6 +44,9 @@
       ],
       "@storyboard/story-scenes": [
         "../../packages/story-scenes/src/index.ts"
+      ],
+      "@storyboard/story-memory": [
+        "../../packages/story-memory/src/index.ts"
       ]
     }
   },

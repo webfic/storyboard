@@ -28,7 +28,6 @@ import type {
   GenerateStoryStateRequest,
   GenerateStoryStateResult,
   GenerateStoryStateUseCase,
-  SceneContextReader,
   ISceneSidebarRepository,
   ReviseAfterGenerateGate,
   DraftHistoryArchiver,
@@ -45,6 +44,7 @@ import type {
   MeasuredSceneRun,
   SceneRunReporter,
 } from '@storyboard/story-engine';
+import type { SceneContextReader } from '@storyboard/story-memory';
 import type { WorkspaceScenes, SceneRoster } from '@storyboard/story-scenes';
 import type { StageUsage } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';

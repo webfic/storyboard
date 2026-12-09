@@ -1,9 +1,6 @@
 import type { StoryboardProjectPaths } from '@storyboard/story-model';
 
-import type {
-  ISceneMemoryStores,
-  SceneMemory,
-} from '#engine/application/drafts/draftRepositories';
+import type { ISceneMemoryStores, SceneMemory } from '#memory/ports/memoryRepositories';
 import { BackgroundFactConflictStore } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
@@ -12,7 +9,7 @@ import {
   BackgroundMemoryStore,
   PersonaMemoryStore,
   SceneDialogueStore,
-} from '#engine/persistence/cardMemoryStores';
+} from '#memory/stores/cardMemoryStores';
 import type { IFileSystem } from '@storyboard/story-host';
 
 export interface SceneMemoryStoresDependencies {

@@ -19,7 +19,7 @@ import type { StoryboardAiService } from '@storyboard/story-ai';
 import type {
   IChapterSummaryRepository,
   ManuscriptAssemblySource,
-} from '#engine/application/manuscript/manuscriptRepositories';
+} from '#memory/ports/memoryRepositories';
 
 export interface SummarizeChaptersUseCaseDependencies {
   readonly logger: IStoryboardLogger;

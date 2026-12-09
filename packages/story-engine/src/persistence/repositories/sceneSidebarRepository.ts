@@ -13,19 +13,19 @@ import {
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
-import type { ISceneCacheRepository } from '#engine/application/drafts/draftRepositories';
-import type { ChapterSummaryLedger } from '#engine/persistence/cache/chapterSummaryLedger';
+import type { ISceneCacheRepository } from '@storyboard/story-memory';
+import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
-import { DraftInputRecord } from '#engine/application/drafts/draftInputRecord';
+import { DraftInputRecord } from '@storyboard/story-memory';
 import type { SceneRoster, SceneRosterEntry } from '@storyboard/story-scenes';
 import {
   memoizeFileReads,
   SceneInputHasher,
   type SceneInputHashSettings,
-} from '#engine/application/drafts/sceneInputHasher';
+} from '@storyboard/story-memory';
 import { ProjectRepository } from '@storyboard/story-planning';
-import { sceneCacheFilePath } from '#engine/persistence/sceneCacheWorkspace';
+import { sceneCacheFilePath } from '@storyboard/story-memory';
 import { resolveSceneBreakJoiner } from '#engine/pipeline/sceneGenerationPolicies';
 
 export interface SceneSidebarRepositoryDependencies {

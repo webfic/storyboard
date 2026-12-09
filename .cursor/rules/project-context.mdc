@@ -101,6 +101,7 @@ packages/story-ai/src/             # AiGateway (the AI desk), providers, prompts
 packages/story-cards/src/          # CardManager (the card desk), card bundles and stores, card use cases, pending proposals, ports the upper modules implement
 packages/story-scenes/src/         # SceneManager (the scene desk), scene bundles, structure, chapter plan, scene editing
 packages/story-planning/src/       # ProjectManager (the planning desk), project contract, outline, scene seeds, composition presets, cards from scenes
+packages/story-memory/src/         # MemoryManager (the memory desk), story-state ledger, scene context, chapter summaries, card and scene memory
 packages/story-host-node/src/      # Node fs, workspace locator, SQLite host for the cache database
 ```
 

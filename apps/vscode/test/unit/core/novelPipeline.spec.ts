@@ -63,10 +63,6 @@ vi.mock('@storyboard/story-model', async (importOriginal) => ({
     includedCount: 0,
   }),
 }));
-vi.mock('@storyboard/story-novel', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@storyboard/story-novel')>()),
-  buildManuscriptReviewMarkdown: (): string => '',
-}));
 vi.mock('@storyboard/story-ai', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@storyboard/story-ai')>()),
   StoryboardAiService: class {

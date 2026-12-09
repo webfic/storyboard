@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { createWebviewBridge, type StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { AiRpc } from '@/presentation/messaging/aiRpcHandlers';
-import type { AiProviderRegistry } from '@storyboard/story-ai';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { RelationListCharacter, StoryboardResponsePayload } from '@storyboard/story-model';
 import { createWebviewHtml, getWebviewDistRoot } from '@/presentation/providers/webviewHtml';
 import { cardEditorViewType } from '@/contributionIds';
@@ -14,7 +14,7 @@ import { STORYBOARD_GLOBS } from '@storyboard/story-model';
 const panelViewType: string = 'storyboard.relationGraph';
 
 export interface RelationGraphPanelDependencies {
-  readonly aiProviderRegistry: AiProviderRegistry;
+  readonly aiGateway: AiGateway;
   readonly cards: Pick<CardManager, 'listRelationCharacters'>;
 }
 
@@ -105,7 +105,7 @@ export class RelationGraphProvider implements IRelationGraphPanel {
 
   private createHandlers(): StoryboardRpcHandlers {
     return {
-      ...new AiRpc(this.dependencies.aiProviderRegistry).handlers(),
+      ...new AiRpc(this.dependencies.aiGateway).handlers(),
       'relations.list': async (): Promise<StoryboardResponsePayload<'relations.list'>> => ({
         characters: await loadRelationListCharactersForRpc(this.dependencies.cards),
       }),

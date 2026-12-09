@@ -1,8 +1,9 @@
 import {
-  AiGateway,
-  GenerationTraceRecorder,
-  UsageLedgerRecorder,
-  UsageMeter,
+  buildAiModule,
+  type AiGateway,
+  type GenerationTraceRecorder,
+  type UsageLedgerRecorder,
+  type UsageMeter,
 } from '@storyboard/story-ai';
 import {
   ChapterOutlineStore,
@@ -36,11 +37,7 @@ import {
   type IWorkspaceLocator,
 } from '@storyboard/story-host';
 import { type WorkspaceRunLockOwner } from '@storyboard/story-model';
-import {
-  applyPromptTuningOverrides,
-  createAiProviderRegistry,
-  type AiProviderRegistry,
-} from '@storyboard/story-ai';
+import { applyPromptTuningOverrides } from '@storyboard/story-ai';
 import {
   buildSettingsModule,
   type ConfigBridge,
@@ -102,7 +99,7 @@ interface EngineGraph
     InterviewServices,
     StudioServices {
   readonly aiGateway: AiGateway;
-  readonly aiProviderRegistry: AiProviderRegistry;
+  readonly settings: SettingsManager;
   readonly configBridge: ConfigBridge;
   readonly secretStore: SecretStore;
   readonly fileSystem: IFileSystem;
@@ -144,7 +141,6 @@ export class StoryboardApplication {
   private readonly resourceRoots: readonly StoryUri[];
   private readonly runParameters: RunParameters;
   public readonly aiGateway: AiGateway;
-  public readonly aiProviderRegistry: AiProviderRegistry;
   public readonly settings: SettingsManager;
   public readonly logger: IStoryboardLogger;
   public readonly fileSystem: IFileSystem;
@@ -186,11 +182,7 @@ export class StoryboardApplication {
       logger: services.logger,
     });
     this.aiGateway = services.aiGateway;
-    this.aiProviderRegistry = services.aiProviderRegistry;
-    this.settings = buildSettingsModule({
-      configBridge: services.configBridge,
-      secretStore: services.secretStore,
-    });
+    this.settings = services.settings;
     this.logger = services.logger;
     this.fileSystem = services.fileSystem;
     this.usageMeter = services.usageMeter;
@@ -243,7 +235,7 @@ function buildServices(
 
   return {
     aiGateway: foundation.aiGateway,
-    aiProviderRegistry: foundation.providerRegistry,
+    settings: foundation.settings,
     configBridge: foundation.configBridge,
     secretStore: foundation.secretStore,
     fileSystem: foundation.fileSystem,
@@ -286,12 +278,7 @@ function buildEngineFoundation(
   const { fileSystem, workspaceLocator, logger, secretStore, configBridge } = dependencies;
   const { generator } = options;
 
-  const aiProviderRegistry: AiProviderRegistry = createAiProviderRegistry({
-    secretStore,
-    configBridge,
-    requireConfiguredProvider: true,
-    onRiskWarning: (message) => logger.warn(message),
-  });
+  const settings: SettingsManager = buildSettingsModule({ configBridge, secretStore });
   const caches: WorkspaceCaches = buildCacheModule({
     sqlDatabaseHost: dependencies.sqlDatabaseHost,
     fileSystem,
@@ -304,22 +291,19 @@ function buildEngineFoundation(
     caches,
     chapters: new ChapterOutlineStore({ fileSystem, scenes, caches }),
   });
-  const usageLedger: UsageLedgerRecorder = new UsageLedgerRecorder({ caches });
-  const usageMeter: UsageMeter = new UsageMeter();
-  const usageSink: IUsageSink = usageMeter.wrap(
-    recordUsageWithoutFailingPaidGeneration([usageLedger, dependencies.usageObserver], logger),
-  );
-  const traceRecorder: GenerationTraceRecorder = new GenerationTraceRecorder({
+  const aiGateway: AiGateway = buildAiModule({
+    settings,
+    caches,
     fileSystem,
     logger,
-    isEnabled: () => configBridge.isTraceEnabled(),
-    keepRunCount: () => configBridge.getTraceKeepRuns(),
-    isFinalBeatCheckEnabled: () => configBridge.isTraceFinalBeatCheckEnabled(),
+    ...(dependencies.usageObserver === undefined
+      ? {}
+      : { usageObserver: dependencies.usageObserver }),
   });
-  const aiGateway: AiGateway = new AiGateway(aiProviderRegistry, usageSink, logger, traceRecorder);
+  const traceRecorder: GenerationTraceRecorder = aiGateway.traces;
 
   const sceneRunReporter: SceneRunReporter = new SceneRunReporter({
-    usageMeter,
+    usageMeter: aiGateway.usage,
     fileSystem,
     configBridge,
     beatLocator: new BeatLocator({ logger, aiGateway, traceRecorder }),
@@ -347,40 +331,20 @@ function buildEngineFoundation(
     logger,
     configBridge,
     secretStore,
+    settings,
     generator,
     caches,
     cards,
     scenes,
     summaries,
     aiGateway,
-    providerRegistry: aiProviderRegistry,
+    providerRegistry: aiGateway.registry,
     traceRecorder,
     repositories,
     sceneNarration,
     runLocks,
-    usageLedger,
-    usageMeter,
+    usageLedger: aiGateway.ledger,
+    usageMeter: aiGateway.usage,
     sceneRunReporter,
-  };
-}
-
-function recordUsageWithoutFailingPaidGeneration(
-  sinks: readonly (IUsageSink | undefined)[],
-  logger: IStoryboardLogger,
-): IUsageSink {
-  const presentSinks: readonly IUsageSink[] = sinks.filter(
-    (sink): sink is IUsageSink => sink !== undefined,
-  );
-
-  return {
-    record: async (workspaceRoot, usage): Promise<void> => {
-      for (const sink of presentSinks) {
-        try {
-          await sink.record(workspaceRoot, usage);
-        } catch (error) {
-          logger.error('사용량 기록에 실패했습니다.', error);
-        }
-      }
-    },
   };
 }

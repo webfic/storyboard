@@ -15,7 +15,6 @@ import {
 import type { ChatGptProvider, FetchLike } from '@storyboard/story-ai';
 import type { OAuthConnection } from '@storyboard/story-settings';
 import type { CliContainer } from '@/container';
-import { createChatGptProvider } from '@/commands/loginProviders';
 import type { CommandOutcome } from '@/commands/outcome';
 import { success } from '@/commands/outcomes';
 import { failure } from '@/commands/outcomes';
@@ -222,7 +221,7 @@ export class HiddenProviderSwitch {
     }
 
     try {
-      await this.container.aiProviderRegistry.checkConnection(providerId);
+      await this.container.aiGateway.checkConnection(providerId);
       return [{ status: 'ok', label: '구독 로그인', detail: '실행 파일이 로그인돼 있습니다.' }];
     } catch (error) {
       return [
@@ -273,7 +272,7 @@ export class HiddenProviderSwitch {
     let provider: ChatGptProvider;
 
     try {
-      provider = await createChatGptProvider(this.container.settings, fetchImpl);
+      provider = await this.container.aiGateway.createChatGptProvider(fetchImpl);
     } catch (error) {
       return { ok: false, detail: describeLoginError(error) };
     }

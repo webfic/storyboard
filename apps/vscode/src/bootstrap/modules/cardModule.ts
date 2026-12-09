@@ -29,7 +29,7 @@ export class CardModule implements IApplicationModule {
 
   public initialize(context: vscode.ExtensionContext): void {
     const {
-      aiProviderRegistry,
+      aiGateway,
       cards,
       drafts,
       logger,
@@ -39,7 +39,7 @@ export class CardModule implements IApplicationModule {
       usageRecorder,
     } = this.platform;
     const sidebarDependencies: ConstructorParameters<typeof SidebarCardsProvider>[1] = {
-      aiProviderRegistry,
+      aiGateway,
       cardSidebarRepository: cards.sidebar,
       usageRecorder,
       removalPrompt: new CardRemovalPrompt({ cards, runGate }),

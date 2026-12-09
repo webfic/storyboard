@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { usageCacheHitRate } from '@storyboard/story-model';
 import type { ConfigurationTarget } from '@storyboard/story-settings';
 import { type IStoryboardLogger } from '@storyboard/story-host';
-import { type UsageMeterSession } from '@storyboard/story-engine';
+import { type UsageMeterSession } from '@storyboard/story-ai';
 import type {
   ResourceOverrideReport,
   RunParameters,

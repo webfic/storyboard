@@ -84,3 +84,13 @@ export * from '#ai/ai/providers/OllamaProvider';
 export * from '#ai/ai/providers/OpenAiProvider';
 export * from '#ai/ai/providers/transportFailure';
 export * from '#ai/ports/cliRunner';
+export { UsageMeter, type UsageMeterSession, isRunBudgetExceeded } from '#ai/rules/usageMeter';
+export {
+  type StageUsage,
+  isSeedHonouredByEveryCall,
+  summarizeUsageByStage,
+} from '#ai/rules/stageUsage';
+export { UsageStore } from '#ai/stores/usageStore';
+export { GenerationTraceRecorder, type TraceRunSession } from '#ai/stores/generationTraceRecorder';
+export { AiGateway } from '#ai/aiGateway';
+export { UsageLedgerRecorder } from '#ai/stores/usageLedgerRecorder';

@@ -1,5 +1,5 @@
 import type { ICardRepository } from '#engine/application/cards/cardRepositories';
-import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { ICardSidebarRepository } from '#engine/application/cards/cardSidebarRepository';
 import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSidebarRepository';
 import type {

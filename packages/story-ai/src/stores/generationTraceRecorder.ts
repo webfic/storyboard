@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 
-import type { AiCallObservation } from '@storyboard/story-ai';
+import type { AiCallObservation } from '#ai/ai/aiServiceTypes';
 import {
   STORYBOARD_RELATIVE_PATHS,
   generationTraceFormatVersion,

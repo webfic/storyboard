@@ -58,11 +58,11 @@ import type {
   SaveDraftEditUseCase,
   WorkspaceScenes,
   SceneRoster,
-  StageUsage,
   BeatRange,
   MeasuredSceneRun,
   SceneRunReporter,
 } from '@storyboard/story-engine';
+import type { StageUsage } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
 import {
   planScenePassages,

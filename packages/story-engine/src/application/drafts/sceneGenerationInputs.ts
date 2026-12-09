@@ -35,8 +35,8 @@ import type {
   IChapterOutlineStore,
   IChapterSummaryLedger,
 } from '#engine/application/manuscript/manuscriptRepositories';
-import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { GenerationTraceRecorder } from '#engine/persistence/generationTraceRecorder';
+import type { AiGateway } from '@storyboard/story-ai';
+import type { GenerationTraceRecorder } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceLocator } from '@storyboard/story-host';

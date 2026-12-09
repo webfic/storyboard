@@ -6,7 +6,7 @@ import type { CardManager, StudioManager } from '@storyboard/story-app';
 import { extractDraftBody } from '@storyboard/story-model';
 
 import { type StudioEntityContext, type StudioSceneFocus } from '@storyboard/story-engine';
-import type { AiGateway } from '@storyboard/story-engine';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { StudioCardInvokeResolver } from '@/presentation/messaging/studioCardToolResolver';

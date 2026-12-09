@@ -1,4 +1,4 @@
-import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { StoryUri, SceneCard, SceneFile, StoryboardCard, AiGenerateResponse } from '@storyboard/story-model';
 import type { IUseCase } from '@storyboard/story-host';
 import { z } from 'zod';

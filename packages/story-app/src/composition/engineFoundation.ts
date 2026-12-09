@@ -1,11 +1,13 @@
 import type {
   AiGateway,
-  ChapterSummaryLedger,
   GenerationTraceRecorder,
-  SceneNarrationResolver,
-  SceneRunReporter,
   UsageLedgerRecorder,
   UsageMeter,
+} from '@storyboard/story-ai';
+import type {
+  ChapterSummaryLedger,
+  SceneNarrationResolver,
+  SceneRunReporter,
   WorkspaceCards,
   WorkspaceRunLocks,
   WorkspaceScenes,

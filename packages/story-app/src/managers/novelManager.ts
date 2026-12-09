@@ -1,5 +1,5 @@
+import { isRunBudgetExceeded, type UsageMeter, type UsageMeterSession } from '@storyboard/story-ai';
 import {
-  isRunBudgetExceeded,
   type ApplyCompletedScenesResult,
   type ApplyStoryProposals,
   type CompletedStoryScene,
@@ -18,8 +18,6 @@ import {
   type SeedScenesResult,
   type SeedScenesUseCase,
   type StoryFileSnapshot,
-  type UsageMeter,
-  type UsageMeterSession,
   type WorkspaceRunLocks,
 } from '@storyboard/story-engine';
 import type { ConfigBridge } from '@storyboard/story-settings';

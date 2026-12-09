@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import * as vscode from "vscode"
 
-import { UsageLedgerRecorder, UsageStore } from '@storyboard/story-engine';
+import { UsageLedgerRecorder, UsageStore } from '@storyboard/story-ai';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import { type IFileSystem } from '@storyboard/story-host';
 import { MemorySqlDatabaseHost } from "@storyboard/story-host-node"

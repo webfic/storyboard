@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { DraftManager, type DraftManagerDependencies } from '@storyboard/story-app';
 import {
   SceneRunReporter,
-  UsageMeter,
   type GenerateDraftRequest,
   type GenerateDraftResult,
 } from '@storyboard/story-engine';
+import { UsageMeter } from '@storyboard/story-ai';
 import { NodeUri, type StoryUri } from '@storyboard/story-model';
 
 const sceneUri: StoryUri = NodeUri.file('/ws/scene/01-first.card');

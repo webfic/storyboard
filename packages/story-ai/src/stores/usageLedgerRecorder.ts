@@ -9,7 +9,7 @@ import type {
 } from '@storyboard/story-model';
 
 import type { IUsageSink } from '@storyboard/story-host';
-import { UsageStore } from '#engine/persistence/cache/usageStore';
+import { UsageStore } from '#ai/stores/usageStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 
 export interface UsageLedgerRecorderDependencies {

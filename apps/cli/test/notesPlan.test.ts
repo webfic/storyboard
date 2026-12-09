@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { NoteCardConsolidationPrompt, NoteExtractionPrompt } from '@storyboard/story-ai';
 import {
   PlanNoteAbsorbUseCase,
-  type AiGateway,
   type INoteAbsorbRepository,
   type IStoryFeatureRepository,
 } from '@storyboard/story-engine';
+import { type AiGateway } from '@storyboard/story-ai';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import {
   applyNoteConsolidation,

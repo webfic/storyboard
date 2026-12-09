@@ -3,7 +3,7 @@ import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspac
 import { emptyUsageSummary, type StoryboardResponsePayload } from '@storyboard/story-model';
 import { type StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { AiProviderRegistry } from '@storyboard/story-ai';
-import type { UsageLedgerRecorder } from '@storyboard/story-engine';
+import type { UsageLedgerRecorder } from '@storyboard/story-ai';
 
 export interface AiRpcHandlersOptions {
   readonly onStreamChunk?: (requestId: string, delta: string) => Promise<void>;

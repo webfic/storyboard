@@ -1,4 +1,4 @@
-import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { ICardCollectRepository } from '#engine/application/cards/cardRepositories';
 import type { IUseCase } from '@storyboard/story-host';
 import { buildCardCollectProposals } from '#engine/ai/cardCollectBuilder';

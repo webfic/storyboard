@@ -1,4 +1,4 @@
-import type { AiGateway } from '#engine/application/ai/aiGateway';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
 import type { DraftInputRecord } from '#engine/application/drafts/draftInputRecord';
 import type {
@@ -80,10 +80,7 @@ import {
 import { sceneCacheDirectoryPath } from '#engine/persistence/sceneCacheWorkspace';
 import type { IUseCase } from '@storyboard/story-host';
 import { StoryStateRecorder } from '#engine/application/drafts/updateStoryState';
-import type {
-  GenerationTraceRecorder,
-  TraceRunSession,
-} from '#engine/persistence/generationTraceRecorder';
+import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
 import { resolveScenePipelinePlan, sceneStageCatalog } from '#engine/pipeline/sceneStageCatalog';
 import {
   computeDraftRunFingerprint,

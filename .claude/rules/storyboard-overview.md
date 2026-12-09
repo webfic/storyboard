@@ -14,7 +14,11 @@ The apps share `packages/story-engine` and know nothing about each other. Only t
 |---|---|---|
 | `apps/vscode` | `storyboard-vscode` | The VSCode extension. Ships in the VSIX; its version is mirrored from the root manifest. |
 | `apps/cli` | `@storyboard/cli` | Command line app (`storyboard`). The headline product and reference implementation; other AI agents drive Storyboard through it. |
-| `packages/story-engine` | `@storyboard/story-engine` | What is left of the runtime-agnostic core until it is split into module packages: manuscript, notes, interviews, studio, the workspace folder and the novel pipeline (`application/`, `persistence/`). |
+| `packages/story-engine` | `@storyboard/story-engine` | What is left of the runtime-agnostic core until it is split into module packages: the workspace folder (creation, repair, run locks, bundle audit, the session/run store openers) and the novel pipeline (`application/novel`, `persistence/`). |
+| `packages/story-studio` | `@storyboard/story-studio` | The studio module: the studio chat, edit and create flows, proposal application (`useCases/`), the studio context, session and follow-up stores (`stores/`). `buildStudioStores` builds what the card desk needs first (the proposal applier); `buildStudioModule` builds the desk `StudioManager` (`StoryboardApplication.studio`), which checks the work's format through the planning desk and creates cards and scenes through their desks' `creator`. |
+| `packages/story-manuscript` | `@storyboard/story-manuscript` | The manuscript module: assembling, exporting and reviewing the manuscript (`useCases/`) over the manuscript assembly store (`stores/`), which also implements the memory module's chapter-body port. `buildManuscriptStores` → `buildManuscriptModule` builds the desk `ManuscriptManager` (`StoryboardApplication.manuscript`), which hands `assembler` to the novel pipeline. |
+| `packages/story-interviews` | `@storyboard/story-interviews` | The interview module: the character, background and narrator strategies, the session protocol and coverage (`useCases/`), pure interview rules and the option rules (`rules/`), the interview store (`stores/`). `buildInterviewsModule` builds the desk `InterviewManager` (`StoryboardApplication.interviews`). |
+| `packages/story-notes` | `@storyboard/story-notes` | The notes module: reading Obsidian and Notion notes (`stores/`), collecting, planning, applying and exporting an absorb, and the synopsis candidates (`useCases/`). `buildNoteStores` builds the absorb store the interviews also read; `buildNotesModule` builds the desk `NoteManager` (`StoryboardApplication.notes`). |
 | `packages/story-drafts` | `@storyboard/story-drafts` | The draft module: draft generation, revision, checks and edits (`useCases/`), the scene generation pipeline (`pipeline/`, with `pipelineDefaults.params.json`; its own `scripts/check-architecture.mjs` keeps `pipeline/` importing only itself), the draft, batch and sidebar stores, scene narration, revision plans and draft history (`stores/`). `buildDraftStores` builds the stores other modules take (the memory desk's draft reader and scene-break format, the scene desk's revision-plan follower, the studio's revision plans and history); `buildDraftsModule` builds the desk `DraftManager` (`StoryboardApplication.drafts`), which hands `draftGenerator` and `draftReviser` to the novel pipeline. |
 | `packages/story-app` | `@storyboard/story-app` | The shared composition root: `StoryboardApplication` takes a host's six adapters and builds every repository, use case and the novel pipeline once. It exposes one manager per domain — `drafts`, `manuscript`, `cards`, `scenes`, `memory`, `novel`, `project`, `workspace`, `studio`, `notes`, `settings`, `aiGateway` — and the apps speak only to those; `ConfigBridge` and `SecretStore` are known only to the apps' composition roots (`createCliContainer`, `PlatformModule`) and to the settings desk. |
 | `packages/story-model` | `@storyboard/story-model` | Everything the other packages agree on, with no I/O: the element vocabulary (`element/`: the four element kinds, their statement facets and sections, the statement schema and its merge rule), the workspace file format (`format/`: schemas, codecs, path conventions, the shared round-trip fixtures), the AI contracts and catalogs (`contracts/`), the RPC and card contracts (`shared/`), pure policies and file records (`domain/`) and project path rules (`paths/`). Its `/contracts` entry is the one browser-safe entry. |
@@ -81,7 +85,7 @@ graph TB
     SharedContracts --> Format
 ```
 
-The package order, top first, is `story-app`, `story-drafts`, `story-memory`, `story-planning`, `story-scenes`, `story-cards`, `story-ai`, `story-settings`, `story-cache`,
+The package order, top first, is `story-app`, `story-studio`, `story-manuscript`, `story-interviews`, `story-notes`, `story-drafts`, `story-memory`, `story-planning`, `story-scenes`, `story-cards`, `story-ai`, `story-settings`, `story-cache`,
 `story-host-node`, `story-host`, `story-model`; a package imports only packages after it
 (`PACKAGE_ORDER`). `story-engine` sits outside the order until it is split into module packages.
 
@@ -106,8 +110,8 @@ What each check actually enforces, so a green run is not read as more than it is
   the generation loop. Both
   apps fail when they construct an engine class (`refuseEngineConstruction`), which covers
   `story-engine` and every module package split out of it (`ENGINE_PACKAGES` in `runner.mjs`:
-  `story-cache`, `story-ai`, `story-cards`, `story-scenes`, `story-planning`, `story-memory` and
-  `story-drafts` so far).
+  `story-cache`, `story-ai`, `story-cards`, `story-scenes`, `story-planning`, `story-memory`,
+  `story-drafts`, `story-notes`, `story-interviews`, `story-manuscript` and `story-studio` so far).
 - `packages/story-model` — its own layer direction: `element` may import only itself, `format` only
   `format`/`element`, `contracts` only `contracts`/`format`/`element`, then `shared`, `domain` and
   `paths` each only what is before them; plus no cycles.

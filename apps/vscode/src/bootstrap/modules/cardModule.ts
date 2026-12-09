@@ -31,11 +31,11 @@ export class CardModule implements IApplicationModule {
     const {
       aiGateway,
       cards,
-      drafts,
       logger,
       project,
       proposalReviewService,
       runGate,
+      scenes,
       studioLauncher,
       usageRecorder,
     } = this.platform;
@@ -56,7 +56,7 @@ export class CardModule implements IApplicationModule {
         new RenameCharacterCardCommand({ cards }),
         new RenameBackgroundCardCommand({ cards }),
       ]),
-      new CardRenameParticipant({ cards, drafts, logger }).register(),
+      new CardRenameParticipant({ cards, scenes, logger }).register(),
       new CardDiagnosticsProvider({ logger }).register(),
       new CardCustomEditorProvider(context.extensionUri, { cards, logger }).register(),
       new SidebarCardsProvider(

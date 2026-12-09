@@ -21,7 +21,7 @@ export class SceneRemoveCommand implements ICommandHandler {
       return failure('지울 씬을 주세요: storyboard scene remove <씬>');
     }
 
-    const removed: RemoveSceneResult = await container.drafts.removeScene({
+    const removed: RemoveSceneResult = await container.scenes.remove({
       workspaceRoot: container.workspaceRoot,
       scene,
     });

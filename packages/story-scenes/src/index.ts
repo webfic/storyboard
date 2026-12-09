@@ -46,3 +46,12 @@ export { type CreateSceneResult, CreateSceneUseCase } from '#scenes/useCases/cre
 export { CardFactReader } from '#scenes/stores/cardFactReader';
 export { CardRecommendationRepository } from '#scenes/stores/cardRecommendationRepository';
 export type { IChapterOutlineStore } from '#scenes/ports/sceneRepositories';
+export type { ISceneRenameFollower } from '#scenes/ports/sceneRenameFollower';
+export { SceneManager, type SceneManagerDependencies } from '#scenes/sceneManager';
+export {
+  buildSceneStores,
+  buildScenesModule,
+  type SceneStores,
+  type SceneStoresDependencies,
+  type ScenesModuleDependencies,
+} from '#scenes/scenesModule';

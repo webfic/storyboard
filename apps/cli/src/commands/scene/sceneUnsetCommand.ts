@@ -48,7 +48,7 @@ export class SceneUnsetCommand implements ICommandHandler {
       return failure(`지울 씬과 비트 항목(${sceneBeatFields.join(', ')})을 지정해 주세요.`);
     }
 
-    const edited: EditSceneBeatResult = await container.drafts.editSceneBeat({
+    const edited: EditSceneBeatResult = await container.scenes.editBeat({
       workspaceRoot: container.workspaceRoot,
       scene: stem,
       beatNumber,
@@ -70,7 +70,7 @@ export class SceneUnsetCommand implements ICommandHandler {
       return failure(`지울 씬(또는 --all)과 항목(${sceneUnsetFields.join(', ')})을 지정해 주세요.`);
     }
 
-    const written: SetSceneTargetLengthResult = await container.drafts.setSceneTargetLength({
+    const written: SetSceneTargetLengthResult = await container.scenes.setTargetLength({
       workspaceRoot: container.workspaceRoot,
       scenes,
       targetWordCount: undefined,

@@ -25,12 +25,6 @@
       ],
       "@storyboard/story-settings": [
         "../story-settings/src/index.ts"
-      ],
-      "@storyboard/story-engine": [
-        "../story-engine/src/index.ts"
-      ],
-      "@storyboard/story-planning": [
-        "../story-planning/src/index.ts"
       ]
     }
   },

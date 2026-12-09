@@ -3,11 +3,13 @@ import {
   upsertRevisionEntry,
   type RevisionPlan,
   type RevisionPlanEntry,
+  type SceneRename,
   type StoryboardProjectPaths,
   type StoryUri,
 } from '@storyboard/story-model';
 
 import type { IFileSystem } from '@storyboard/story-host';
+import type { ISceneRenameFollower } from '@storyboard/story-scenes';
 import type { ReviseRound } from '#engine/pipeline/reviseLoop';
 import {
   RevisionPlanStore,
@@ -25,7 +27,7 @@ export interface RevisionPlanRecorderDependencies {
   readonly caches: WorkspaceCaches;
 }
 
-export class RevisionPlanRecorder {
+export class RevisionPlanRecorder implements ISceneRenameFollower {
   public constructor(private readonly dependencies: RevisionPlanRecorderDependencies) {}
 
   public async recordEntry(workspaceRoot: StoryUri, entry: RevisionPlanEntry): Promise<void> {
@@ -41,6 +43,22 @@ export class RevisionPlanRecorder {
 
   public async replaceLatest(workspaceRoot: StoryUri, plan: RevisionPlan): Promise<void> {
     (await this.openStore(workspaceRoot)).saveLatest(plan);
+  }
+
+  public async followSceneRename(workspaceRoot: StoryUri, rename: SceneRename): Promise<void> {
+    const plan: RevisionPlan | undefined = (await this.readLatest(workspaceRoot))?.plan;
+    const isMentioned: boolean =
+      plan?.entries.some((entry) => entry.sceneStem === rename.from.stem) ?? false;
+    if (plan === undefined || !isMentioned) {
+      return;
+    }
+
+    const entries: RevisionPlanEntry[] = plan.entries
+      .map((entry) =>
+        entry.sceneStem === rename.from.stem ? { ...entry, sceneStem: rename.to.stem } : entry,
+      )
+      .sort((left, right) => left.sceneStem.localeCompare(right.sceneStem));
+    await this.replaceLatest(workspaceRoot, { ...plan, entries });
   }
 
   public async recordRounds(

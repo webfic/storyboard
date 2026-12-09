@@ -37,7 +37,7 @@ describe('apikey show', () => {
       canPrompt: false,
       version: '9.9.9',
     });
-    await container.secretStore.setApiKey('claude', 'sk-secret-value');
+    await container.settings.setApiKey('claude', 'sk-secret-value');
 
     const outcome = await findCommand('apikey show')?.execute({ container, args: args(['apikey', 'show']) });
 

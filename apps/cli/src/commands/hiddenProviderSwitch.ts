@@ -70,11 +70,11 @@ export class HiddenProviderSwitch {
   public constructor(private readonly container: CliContainer) {}
 
   private async switchOn(providerId: AiProviderId): Promise<CommandOutcome> {
-    const { configBridge, prompter } = this.container;
+    const { settings, prompter } = this.container;
     const key: string = hiddenProviderEnabledKey(providerId);
 
     if (!requiresSubscriptionRiskNotice(providerId)) {
-      await configBridge.enableHiddenProvider(providerId);
+      await settings.enableHiddenProvider(providerId);
       this.container.logger.warn(hiddenProviderRunWarning(providerId));
 
       return success(
@@ -83,7 +83,7 @@ export class HiddenProviderSwitch {
       );
     }
 
-    if (!configBridge.isHiddenProviderRiskAcknowledged(providerId)) {
+    if (!settings.isHiddenProviderRiskAcknowledged(providerId)) {
       if (prompter === undefined) {
         return failure(
           '이 설정은 위험 고지를 읽고 직접 동의해야 켤 수 있습니다. 터미널에서 다시 실행하세요.',
@@ -103,10 +103,10 @@ export class HiddenProviderSwitch {
         return failure('켜지 않았습니다. 설정은 바뀌지 않았습니다.');
       }
 
-      await configBridge.acknowledgeHiddenProviderRisk(providerId);
+      await settings.acknowledgeHiddenProviderRisk(providerId);
     }
 
-    await configBridge.enableHiddenProvider(providerId);
+    await settings.enableHiddenProvider(providerId);
     this.container.logger.warn(hiddenProviderRunWarning(providerId));
 
     return success(`${key} = true 저장했습니다: ${this.container.homePaths.configFile}`, {
@@ -130,7 +130,7 @@ export class HiddenProviderSwitch {
       return this.setEnabled(key, providerId, raw);
     }
 
-    if (!this.container.configBridge.isHiddenProviderEnabled(providerId)) {
+    if (!this.container.settings.isHiddenProviderEnabled(providerId)) {
       return failure(unknownProviderMessage(providerId));
     }
 
@@ -157,7 +157,7 @@ export class HiddenProviderSwitch {
     }
 
     const clearedKeys: readonly string[] =
-      await this.container.configBridge.disableHiddenProvider(providerId);
+      await this.container.settings.disableHiddenProvider(providerId);
     return success(
       [
         `${key} = false 저장했습니다: ${this.container.homePaths.configFile}`,
@@ -177,7 +177,7 @@ export class HiddenProviderSwitch {
     field: string,
     raw: string,
   ): Promise<CommandOutcome | undefined> {
-    const { configBridge } = this.container;
+    const { settings } = this.container;
 
     if (field === 'command') {
       const command: string = raw.trim();
@@ -186,7 +186,7 @@ export class HiddenProviderSwitch {
         return failure(`${key} 는 비워 둘 수 없습니다. 실행 파일의 경로를 적으세요.`);
       }
 
-      await configBridge.setCliProviderConfig(providerId, { command });
+      await settings.setCliProviderConfig(providerId, { command });
     } else if (field === 'timeoutMs') {
       const timeoutMs: number = Number(raw);
 
@@ -194,7 +194,7 @@ export class HiddenProviderSwitch {
         return failure(`${key} 는 0보다 큰 정수(밀리초)여야 합니다.`);
       }
 
-      await configBridge.setCliProviderConfig(providerId, { timeoutMs });
+      await settings.setCliProviderConfig(providerId, { timeoutMs });
     } else {
       return undefined;
     }
@@ -210,7 +210,7 @@ export class HiddenProviderSwitch {
       return this.loginProviderChecks(providerId, fetchImpl);
     }
 
-    if (!this.container.configBridge.isHiddenProviderRiskAcknowledged(providerId)) {
+    if (!this.container.settings.isHiddenProviderRiskAcknowledged(providerId)) {
       return [
         {
           status: 'fail',
@@ -239,10 +239,9 @@ export class HiddenProviderSwitch {
     providerId: AiProviderId,
     fetchImpl: FetchLike | undefined,
   ): Promise<DoctorCheck[]> {
-    const { configBridge, secretStore } = this.container;
-    const connection: OAuthConnection | undefined =
-      await secretStore.getOAuthConnection(providerId);
-    const model: string | undefined = configBridge.getProviderConfig(providerId).model;
+    const { settings } = this.container;
+    const connection: OAuthConnection | undefined = await settings.getOAuthConnection(providerId);
+    const model: string | undefined = settings.getProviderConfig(providerId).model;
     const listing: AccountModelListing = await this.listAccountModels(fetchImpl);
 
     if (!listing.ok) {
@@ -271,11 +270,10 @@ export class HiddenProviderSwitch {
   }
 
   private async listAccountModels(fetchImpl: FetchLike | undefined): Promise<AccountModelListing> {
-    const { configBridge, secretStore } = this.container;
     let provider: ChatGptProvider;
 
     try {
-      provider = await createChatGptProvider(configBridge, secretStore, fetchImpl);
+      provider = await createChatGptProvider(this.container.settings, fetchImpl);
     } catch (error) {
       return { ok: false, detail: describeLoginError(error) };
     }

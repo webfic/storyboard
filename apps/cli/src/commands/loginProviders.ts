@@ -5,7 +5,7 @@ import {
   type ChatGptLoginFlowDependencies,
   type FetchLike,
 } from '@storyboard/story-ai';
-import { type ConfigBridge, type SecretStore } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-settings';
 import { extractErrorMessage, requiresApiKey, type AiProviderId } from '@storyboard/story-model';
 import { availableProviderIds } from '@/adapters/availableProviders';
 import { openBrowser } from '@/adapters/openBrowser';
@@ -26,15 +26,14 @@ export interface LoginDependencies {
 export const defaultLoginDependencies: LoginDependencies = { openBrowser };
 
 export async function createChatGptProvider(
-  configBridge: ConfigBridge,
-  secretStore: SecretStore,
+  settings: SettingsManager,
   fetchImpl?: FetchLike,
 ): Promise<ChatGptProvider> {
   return new ChatGptProvider({
-    model: configBridge.getProviderConfig('chatgpt').model,
-    connection: await secretStore.getOAuthConnection('chatgpt'),
-    loadConnection: () => secretStore.getOAuthConnection('chatgpt'),
-    saveConnection: (connection) => secretStore.setOAuthConnection('chatgpt', connection),
+    model: settings.getProviderConfig('chatgpt').model,
+    connection: await settings.getOAuthConnection('chatgpt'),
+    loadConnection: () => settings.getOAuthConnection('chatgpt'),
+    saveConnection: (connection) => settings.setOAuthConnection('chatgpt', connection),
     ...(fetchImpl === undefined ? {} : { fetch: fetchImpl }),
   });
 }

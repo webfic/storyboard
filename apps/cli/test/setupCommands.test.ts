@@ -397,7 +397,7 @@ describe('storyboard config', () => {
     expect(JSON.parse(readFileSync(join(home, 'config.json'), 'utf8'))).toEqual({
       budget: { run: { limitUsd: 0.25 } },
     });
-    expect(container().configBridge.getRunBudgetUsd()).toBe(0.25);
+    expect(container().settings.reader.getRunBudgetUsd()).toBe(0.25);
 
     const finer = await new ConfigSetCommand().execute({
       container: container(),

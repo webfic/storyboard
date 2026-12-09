@@ -3,12 +3,12 @@ import type { IExtensionCommand } from '@/presentation/commands/extensionCommand
 import * as vscode from 'vscode';
 
 import { aiProviderIds, requiresApiKey } from '@storyboard/story-model';
-import { SecretStore } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-settings';
 import type { AiProviderId } from '@storyboard/story-model';
 const apiKeyProviderIds: AiProviderId[] = aiProviderIds.filter(requiresApiKey);
 
 export interface SetApiKeyCommandDependencies {
-  readonly secretStore: SecretStore;
+  readonly settings: SettingsManager;
 }
 
 export class SetApiKeyCommand implements IExtensionCommand {
@@ -17,7 +17,7 @@ export class SetApiKeyCommand implements IExtensionCommand {
   public constructor(private readonly dependencies: SetApiKeyCommandDependencies) {}
 
   public async run(): Promise<void> {
-    const { secretStore } = this.dependencies;
+    const { settings } = this.dependencies;
     const providerId: AiProviderId | undefined = await this.pickProvider();
 
     if (!providerId) {
@@ -36,12 +36,12 @@ export class SetApiKeyCommand implements IExtensionCommand {
     }
 
     if (apiKey.trim().length === 0) {
-      await secretStore.deleteApiKey(providerId);
+      await settings.deleteApiKey(providerId);
       await vscode.window.showInformationMessage(`Storyboard ${providerId} API 키를 삭제했습니다.`);
       return;
     }
 
-    await secretStore.setApiKey(providerId, apiKey);
+    await settings.setApiKey(providerId, apiKey);
     await vscode.window.showInformationMessage(`Storyboard ${providerId} API 키를 저장했습니다.`);
   }
 

@@ -27,10 +27,10 @@ export class ApikeyShowCommand implements ICommandHandler {
 
     for (const providerId of availableProviderIds()) {
       if (requiresApiKey(providerId)) {
-        rows.push({ providerId, stored: await container.secretStore.hasApiKey(providerId) });
+        rows.push({ providerId, stored: await container.settings.hasApiKey(providerId) });
       } else if (getProviderTransport(providerId) === 'oauth') {
         const connection: OAuthConnection | undefined =
-          await container.secretStore.getOAuthConnection(providerId);
+          await container.settings.getOAuthConnection(providerId);
         logins.push({
           providerId,
           isLoggedIn: connection?.tokens !== undefined,

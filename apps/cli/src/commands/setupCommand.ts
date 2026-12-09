@@ -42,7 +42,7 @@ function describeSetupSaved(
       (loginNote === undefined ? '' : `\n${loginNote.message}`),
     {
       providerId,
-      model: container.configBridge.getProviderConfig(providerId).model,
+      model: container.settings.getProviderConfig(providerId).model,
       keyStored,
       file: container.configWriteFile,
     },
@@ -62,10 +62,10 @@ export class SetupCommand implements ICommandHandler {
   };
 
   public async execute({ container, args }: CommandContext): Promise<CommandOutcome> {
-    const { configBridge } = container;
+    const { settings } = container;
     const flagProvider: string | undefined = flagString(args.flags, 'provider');
-    const current: AiProviderId | undefined = configBridge.isDefaultProviderConfigured()
-      ? configBridge.getDefaultProvider()
+    const current: AiProviderId | undefined = settings.isDefaultProviderConfigured()
+      ? settings.getDefaultProvider()
       : undefined;
 
     if (flagProvider === undefined && !container.canPrompt) {
@@ -83,12 +83,12 @@ export class SetupCommand implements ICommandHandler {
       return failure('프로바이더를 고르지 않아 설정을 바꾸지 않았습니다.');
     }
 
-    await configBridge.setDefaultProvider(providerId);
+    await settings.setDefaultProvider(providerId);
 
     const model: string | undefined = flagString(args.flags, 'model');
 
     if (model !== undefined) {
-      await configBridge.setProviderModel(providerId, model);
+      await settings.setProviderModel(providerId, model);
     }
 
     const keyStored: boolean = await this.storeApiKeyIfMissing(container, providerId);
@@ -105,7 +105,7 @@ export class SetupCommand implements ICommandHandler {
     container: CliContainer,
     providerId: AiProviderId,
   ): Promise<boolean> {
-    if (!requiresApiKey(providerId) || (await container.secretStore.hasApiKey(providerId))) {
+    if (!requiresApiKey(providerId) || (await container.settings.hasApiKey(providerId))) {
       return false;
     }
 
@@ -124,7 +124,7 @@ export class SetupCommand implements ICommandHandler {
       return false;
     }
 
-    await container.secretStore.setApiKey(providerId, key);
+    await container.settings.setApiKey(providerId, key);
     return true;
   }
 
@@ -167,7 +167,7 @@ export class SetupCommand implements ICommandHandler {
       return undefined;
     }
 
-    if ((await container.secretStore.getOAuthConnection(providerId))?.tokens !== undefined) {
+    if ((await container.settings.getOAuthConnection(providerId))?.tokens !== undefined) {
       return undefined;
     }
 

@@ -1,9 +1,8 @@
 import type { AiTaskName } from '@storyboard/story-model';
-import type { ConfigBridge } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-settings';
 
-export function isTaskProviderReady(configBridge: ConfigBridge, taskName: AiTaskName): boolean {
+export function isTaskProviderReady(settings: SettingsManager, taskName: AiTaskName): boolean {
   return (
-    configBridge.getTaskProviderOverride(taskName) !== null ||
-    configBridge.isDefaultProviderConfigured()
+    settings.getTaskProviderOverride(taskName) !== null || settings.isDefaultProviderConfigured()
   );
 }

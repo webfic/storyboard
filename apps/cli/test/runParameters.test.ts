@@ -102,9 +102,9 @@ describe('--params', () => {
       runParameters: read.parameters,
     });
 
-    expect(container.configBridge.getSceneGenerationTuning()).toMatchObject({ 'generation.skeleton.lengthRatio': 0.8 });
-    expect(container.configBridge.getSectionOutputLimit()).toBe(1000);
-    expect(container.configBridge.getReviseMaxIterations()).toBe(2);
+    expect(container.settings.reader.getSceneGenerationTuning()).toMatchObject({ 'generation.skeleton.lengthRatio': 0.8 });
+    expect(container.settings.reader.getSectionOutputLimit()).toBe(1000);
+    expect(container.settings.reader.getReviseMaxIterations()).toBe(2);
   });
 
   it('writes nothing: the next run without the file is back on its defaults', async () => {

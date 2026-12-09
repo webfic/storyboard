@@ -161,7 +161,7 @@ describe('storyboard logout', () => {
     writeHome({ [enabledKey]: true });
     const server = createAuthorizationServer();
     const current = container();
-    await current.secretStore.setOAuthConnection('chatgpt', {
+    await current.settings.setOAuthConnection('chatgpt', {
       hostId: 'urn:uuid:host-1',
       registration: { clientId: 'oaiapp_1', subject: 'user-1' },
       tokens: {
@@ -176,7 +176,7 @@ describe('storyboard logout', () => {
 
     expect(outcome.ok).toBe(true);
     expect(outcome.message).toBe('chatgpt 에서 로그아웃했습니다.');
-    expect(await current.secretStore.getOAuthConnection('chatgpt')).toEqual({
+    expect(await current.settings.getOAuthConnection('chatgpt')).toEqual({
       hostId: 'urn:uuid:host-1',
       registration: { clientId: 'oaiapp_1', subject: 'user-1' },
     });
@@ -191,7 +191,7 @@ describe('apikey show with a login provider', () => {
   it('lists the login beside the keys, never the token', async () => {
     writeHome({ [enabledKey]: true });
     const current = container();
-    await current.secretStore.setOAuthConnection('chatgpt', {
+    await current.settings.setOAuthConnection('chatgpt', {
       hostId: 'urn:uuid:host-1',
       registration: { clientId: 'oaiapp_1', subject: 'user-1', email: 'writer@example.com' },
       tokens: {
@@ -283,7 +283,7 @@ describe('setup and doctor with the login provider', () => {
       'providers.chatgpt.model': 'gpt-6-sol',
     });
     const current = container();
-    await current.secretStore.setOAuthConnection('chatgpt', {
+    await current.settings.setOAuthConnection('chatgpt', {
       hostId: 'urn:uuid:host-1',
       registration: { clientId: 'oaiapp_1', subject: 'user-1', email: 'writer@example.com' },
       tokens: {

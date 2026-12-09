@@ -160,7 +160,7 @@ export class SlopDiagnosticsProvider {
   public register(): vscode.Disposable {
     const { controller, dependencies } = this;
     const saveListener: vscode.Disposable = vscode.workspace.onDidSaveTextDocument((document) => {
-      if (!dependencies.configBridge.isSlopRealtimeEnabled()) {
+      if (!dependencies.settings.isSlopRealtimeEnabled()) {
         return;
       }
 

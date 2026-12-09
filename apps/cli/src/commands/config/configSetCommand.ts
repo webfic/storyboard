@@ -94,12 +94,12 @@ export class ConfigSetCommand implements ICommandHandler {
       return failure(modelProblem);
     }
 
-    await container.configBridge.setDefaultProvider(raw);
+    await container.settings.setDefaultProvider(raw);
     if (modelFlag === undefined) {
       return editor.describeSaved(key, raw);
     }
 
-    await container.configBridge.setProviderModel(raw, modelFlag);
+    await container.settings.setProviderModel(raw, modelFlag);
     return editor.describeSaved(key, raw, [`providers.${raw}.model = ${modelFlag}`]);
   }
 
@@ -154,7 +154,7 @@ export class ConfigSetCommand implements ICommandHandler {
     }
 
     try {
-      await container.configBridge.setSettingValue(key, value);
+      await container.settings.setSettingValue(key, value);
     } catch (error) {
       return failure(extractErrorMessage(error));
     }

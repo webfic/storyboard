@@ -53,7 +53,7 @@ export class LoginCommand implements ICommandHandler {
 
     const displayName: string = getProviderDisplayName(providerId);
     const flow: ChatGptLoginFlow = createFlow({
-      secretStore: container.secretStore,
+      secretStore: container.settings.secrets,
       ...(deps.fetch === undefined ? {} : { fetch: deps.fetch }),
       ...(deps.timeoutMs === undefined ? {} : { timeoutMs: deps.timeoutMs }),
       ...(deps.preferredPort === undefined ? {} : { preferredPort: deps.preferredPort }),
@@ -84,9 +84,7 @@ export class LoginCommand implements ICommandHandler {
     const saved: string = `${providerId} 에 로그인했습니다${account}: ${container.homePaths.secretsFile}`;
 
     try {
-      await (
-        await createChatGptProvider(container.configBridge, container.secretStore, deps.fetch)
-      ).checkConnection();
+      await (await createChatGptProvider(container.settings, deps.fetch)).checkConnection();
       return success(`${saved}\n연결을 확인했습니다.`, {
         providerId,
         accountLabel: accountLabel ?? null,

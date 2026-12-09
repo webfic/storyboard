@@ -44,7 +44,7 @@ export class LogoutCommand implements ICommandHandler {
     }
 
     const logout: ChatGptLogoutResult = await createFlow({
-      secretStore: container.secretStore,
+      secretStore: container.settings.secrets,
       ...(deps.fetch === undefined ? {} : { fetch: deps.fetch }),
     }).logout();
 

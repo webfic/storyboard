@@ -11,7 +11,7 @@ import type {
   SceneFileNameParts,
 } from '@storyboard/story-model';
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';
-import type { ConfigBridge } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-settings';
 import { isTaskProviderReady } from '@/infrastructure/ai/providerReadiness';
 import type { InlineCompletionContext } from '@storyboard/story-ai';
 import { parseDraftSceneParts } from '@/infrastructure/vscode/draftSceneLink';
@@ -25,7 +25,7 @@ const inlineMaxActiveCharacters: number = 3;
 
 export interface DraftInlineCompletionProviderDependencies {
   readonly aiGateway: AiGateway;
-  readonly configBridge: ConfigBridge;
+  readonly settings: SettingsManager;
   readonly drafts: Pick<DraftManager, 'readSceneContext' | 'readScene'>;
 }
 
@@ -168,7 +168,7 @@ export class DraftInlineCompletionProvider implements vscode.InlineCompletionIte
   ): boolean {
     return (
       isDraftMarkdownFile(documentUri, workspaceFolder) &&
-      isTaskProviderReady(this.dependencies.configBridge, 'inlineCompletion')
+      isTaskProviderReady(this.dependencies.settings, 'inlineCompletion')
     );
   }
 

@@ -5,7 +5,7 @@ import { createWebviewBridge, type StoryboardRpcHandlers } from '@/presentation/
 import { AiRpc } from '@/presentation/messaging/aiRpcHandlers';
 import { aiProviderIds } from '@storyboard/story-model';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
-import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-settings';
 import {
   ContractRpc,
   type ContractRpcDependencies,
@@ -18,8 +18,7 @@ const panelViewType: string = 'storyboard.settings';
 
 export interface SettingsPanelDependencies {
   readonly aiProviderRegistry: AiProviderRegistry;
-  readonly secretStore: SecretStore;
-  readonly configBridge: ConfigBridge;
+  readonly settings: SettingsManager;
   readonly configFiles: () => SettingsConfigFiles;
   readonly contract: ContractRpcDependencies;
 }
@@ -36,8 +35,7 @@ export class SettingsPanelProvider implements ISettingsPanel {
 
   public constructor(private readonly dependencies: SettingsPanelDependencies) {
     this.settingsRpc = new SettingsRpc({
-      configBridge: dependencies.configBridge,
-      secretStore: dependencies.secretStore,
+      settings: dependencies.settings,
       registry: dependencies.aiProviderRegistry,
       configFiles: dependencies.configFiles,
     });
@@ -85,13 +83,13 @@ export class SettingsPanelProvider implements ISettingsPanel {
     this.bridge = createWebviewBridge(panel.webview, this.createHandlers());
 
     const secretDisposables: DisposableHandle[] = aiProviderIds.map((providerId) =>
-      this.dependencies.secretStore.onDidChangeApiKey(providerId, () => {
+      this.dependencies.settings.onDidChangeApiKey(providerId, () => {
         void this.postSettingsChanged();
       }),
     );
 
     this.hostSubscriptions = vscode.Disposable.from(
-      this.dependencies.configBridge.onDidChange(() => {
+      this.dependencies.settings.onDidChange(() => {
         void this.postSettingsChanged();
       }),
       ...secretDisposables,

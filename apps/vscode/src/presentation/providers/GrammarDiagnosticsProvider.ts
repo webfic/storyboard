@@ -91,7 +91,7 @@ class GrammarDiagnosticsController {
 
   public async runForDocument(document: vscode.TextDocument): Promise<void> {
     if (
-      !isTaskProviderReady(this.dependencies.configBridge, 'grammarCheck') ||
+      !isTaskProviderReady(this.dependencies.settings, 'grammarCheck') ||
       !(await this.canRun(document))
     ) {
       this.collection.delete(document.uri);
@@ -223,7 +223,7 @@ export class GrammarDiagnosticsProvider {
       void controller.runForDocument(document);
     });
     const changeListener: vscode.Disposable = vscode.workspace.onDidChangeTextDocument((event) => {
-      if (!dependencies.configBridge.isGrammarRealtimeEnabled()) {
+      if (!dependencies.settings.isGrammarRealtimeEnabled()) {
         return;
       }
 

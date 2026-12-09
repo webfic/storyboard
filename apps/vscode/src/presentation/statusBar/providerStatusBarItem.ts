@@ -6,12 +6,12 @@ import type {
 } from '@storyboard/story-model';
 import * as vscode from 'vscode';
 
-import type { ConfigBridge } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-settings';
 
 import type { AiProviderId } from '@storyboard/story-model';
 
 export interface ProviderStatusBarDependencies {
-  readonly configBridge: ConfigBridge;
+  readonly settings: SettingsManager;
   readonly configFiles: () => SettingsConfigFiles;
 }
 
@@ -28,7 +28,7 @@ export interface ProviderStatusText {
 }
 
 export function describeProviderStatus(deps: ProviderStatusBarDependencies): ProviderStatusText {
-  if (!deps.configBridge.isDefaultProviderConfigured()) {
+  if (!deps.settings.isDefaultProviderConfigured()) {
     return {
       text: '$(warning) AI 제공자 선택',
       tooltip: 'Storyboard 가 쓸 기본 AI 제공자를 아직 고르지 않았습니다. 클릭해서 고르세요.',
@@ -36,9 +36,9 @@ export function describeProviderStatus(deps: ProviderStatusBarDependencies): Pro
     };
   }
 
-  const providerId: AiProviderId = deps.configBridge.getDefaultProvider();
-  const model: string = deps.configBridge.getProviderConfig(providerId).model ?? '';
-  const origin: ConfigValueOrigin = deps.configBridge.getValueOrigin('ai.provider.default');
+  const providerId: AiProviderId = deps.settings.getDefaultProvider();
+  const model: string = deps.settings.getProviderConfig(providerId).model ?? '';
+  const origin: ConfigValueOrigin = deps.settings.getValueOrigin('ai.provider.default');
   const files: SettingsConfigFiles = deps.configFiles();
   const file: string = origin === 'workspace' ? (files.workspace ?? files.user) : files.user;
 
@@ -68,7 +68,7 @@ export class ProviderStatusBarItem {
     refresh();
     item.show();
 
-    const subscription: DisposableHandle = this.deps.configBridge.onDidChange(refresh);
+    const subscription: DisposableHandle = this.deps.settings.onDidChange(refresh);
 
     return vscode.Disposable.from(item, subscription);
   }

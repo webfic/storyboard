@@ -1,4 +1,4 @@
-import type { FileSystemDirectoryEntry, IFileSystem } from "@storyboard/story-engine"
+import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 
 import { FileType, workspace, type UriLike } from "./vscode"
 

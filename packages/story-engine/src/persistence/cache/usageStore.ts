@@ -6,7 +6,7 @@ import {
   type UsageSummaryByEntity,
 } from '@storyboard/story-model';
 
-import type { CacheDatabase } from '#engine/persistence/cache/cacheDatabase';
+import type { CacheDatabase } from '@storyboard/story-cache';
 
 export class UsageStore {
   public constructor(private readonly database: CacheDatabase) {}

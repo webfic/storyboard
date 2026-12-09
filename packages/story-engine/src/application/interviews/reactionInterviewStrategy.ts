@@ -10,7 +10,7 @@ import type { IInterviewRepository } from '#engine/application/interviews/interv
 import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
 import type { IOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
 import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   InterviewAnswerRequest,
   InterviewConfirmRequest,
@@ -38,7 +38,7 @@ import {
   type RelationSpeechQuestionDraft,
 } from '#engine/application/interviews/interviewQuestionWriter';
 import { closeSessionRecords, isRelationRecord } from '#engine/application/interviews/interviewRecords';
-import { failedResult } from '#engine/application/useCase';
+import { failedResult } from '@storyboard/story-host';
 import type { ConfigBridge, InterviewDistillDraft, InterviewQuestionDraft } from '@storyboard/story-ai';
 import type {
   BibleSubjectKind,

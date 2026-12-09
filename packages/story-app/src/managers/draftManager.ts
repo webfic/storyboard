@@ -28,7 +28,6 @@ import type {
   GenerateStoryStateRequest,
   GenerateStoryStateResult,
   GenerateStoryStateUseCase,
-  IFileSystem,
   SceneContextReader,
   ISceneSidebarRepository,
   ReviseAfterGenerateGate,
@@ -64,6 +63,7 @@ import type {
   MeasuredSceneRun,
   SceneRunReporter,
 } from '@storyboard/story-engine';
+import type { IFileSystem } from '@storyboard/story-host';
 import {
   planScenePassages,
   ProjectRepository,

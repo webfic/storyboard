@@ -1,14 +1,14 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { IProjectRepository } from '#engine/application/drafts/draftRepositories';
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   Draft,
   StoryboardProject,
   StoryboardProjectPaths,
   StoryUri,
 } from '@storyboard/story-model';
-import { failedResult, type IUseCase } from '#engine/application/useCase';
+import { failedResult, type IUseCase } from '@storyboard/story-host';
 import {
   draftPath,
   getStoryboardProjectPaths,

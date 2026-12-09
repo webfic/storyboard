@@ -9,7 +9,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
+import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
 import type {
   ISceneRenumberer,
   ISceneRepository,
@@ -17,8 +17,8 @@ import type {
   SceneStemChange,
 } from '#engine/application/drafts/draftRepositories';
 import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface RemoveSceneRequest {
   readonly workspaceRoot: StoryUri;

@@ -6,9 +6,9 @@ import {
   type Draft,
 } from '@storyboard/story-model';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 
-import type { IUseCase } from '#engine/application/useCase';
+import type { IUseCase } from '@storyboard/story-host';
 
 export interface SaveDraftEditRequest {
   readonly workspaceRoot: StoryUri;

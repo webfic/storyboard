@@ -1,7 +1,7 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
 import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { ContinuityIssue, GrammarIssue } from '@storyboard/story-ai';
 import {
   analyzeSlop,
@@ -20,7 +20,7 @@ import {
   type UsageAttribution,
 } from '@storyboard/story-model';
 
-import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
+import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
 
 export type DraftCheckKind = 'grammar' | 'continuity' | 'consistency' | 'slop';
 

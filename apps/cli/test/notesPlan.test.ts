@@ -6,8 +6,8 @@ import {
   type AiGateway,
   type INoteAbsorbRepository,
   type IStoryFeatureRepository,
-  type IStoryboardLogger,
 } from '@storyboard/story-engine';
+import { type IStoryboardLogger } from '@storyboard/story-host';
 import {
   applyNoteConsolidation,
   groupNoteConsolidationTargets,

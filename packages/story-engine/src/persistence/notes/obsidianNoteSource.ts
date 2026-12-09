@@ -13,7 +13,7 @@ import {
   type CollectedNotes,
   type INoteSource,
 } from '#engine/application/notes/noteSource';
-import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
+import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import type {
   NoteDocument,
   NoteOrigin,

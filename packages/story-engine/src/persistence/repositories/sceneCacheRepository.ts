@@ -1,5 +1,5 @@
 import type { StoryUri } from '@storyboard/story-model';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { ISceneCacheRepository } from '#engine/application/drafts/draftRepositories';
 import {
   readSceneCacheFile,

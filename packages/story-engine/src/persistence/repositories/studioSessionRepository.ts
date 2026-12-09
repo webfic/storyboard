@@ -16,7 +16,7 @@ import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards'
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { SessionRecord } from '#engine/application/workspaceStores';
 import { SessionStore } from '#engine/persistence/cache/sessionStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 
 export interface IStudioSessionRepository {
   save(workspaceRoot: StoryUri, input: StudioSessionSaveRequestPayload): Promise<void>;

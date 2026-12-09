@@ -1,5 +1,5 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   StoryUri,
   NarrationDirective,
@@ -47,7 +47,7 @@ import {
   FinalBeatCoverageTracer,
   type FinalBeatCoverageRequest,
 } from '#engine/application/drafts/finalBeatCoverageTracer';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type {
   IProjectRepository,
   ISceneCacheRepository,

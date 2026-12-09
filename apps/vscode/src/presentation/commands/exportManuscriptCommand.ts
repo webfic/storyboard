@@ -3,11 +3,8 @@ import type { IExtensionCommand } from '@/presentation/commands/extensionCommand
 import * as vscode from 'vscode';
 
 import type { ManuscriptManager } from '@storyboard/story-app';
-import type {
-  ExportManuscriptResult,
-  IStoryboardLogger,
-  LoadExportSourceResult,
-} from '@storyboard/story-engine';
+import type { ExportManuscriptResult, LoadExportSourceResult } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { ManuscriptExportFormat } from '@storyboard/story-model';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';

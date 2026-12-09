@@ -1,6 +1,6 @@
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StoryUri, ForeshadowingChapter } from '@storyboard/story-model';
-import { runUseCase, type IUseCase } from '#engine/application/useCase';
+import { runUseCase, type IUseCase } from '@storyboard/story-host';
 import {
   assembleManuscript,
   type AssembledManuscript,

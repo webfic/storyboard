@@ -8,9 +8,9 @@ import type {
   UsageSummaryByEntity,
 } from '@storyboard/story-model';
 
-import type { IUsageSink } from '#engine/ports/usageSink';
+import type { IUsageSink } from '@storyboard/story-host';
 import { UsageStore } from '#engine/persistence/cache/usageStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 
 export interface UsageLedgerRecorderDependencies {
   readonly caches: WorkspaceCaches;

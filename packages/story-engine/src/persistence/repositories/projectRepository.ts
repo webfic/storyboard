@@ -11,7 +11,7 @@ import {
   type StoryUri,
   type StoryboardProject,
 } from '@storyboard/story-model';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { IProjectRepository } from '#engine/application/drafts/draftRepositories';
 import { parseProjectJson, serializeProjectJson } from '#engine/persistence/projectJson';
 

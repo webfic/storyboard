@@ -3,9 +3,9 @@ import {
   overrideScenePipelinePlan,
   resetNovelPipelinePlan,
   resetScenePipelinePlan,
-  type IFileSystem,
   WorkspaceFiles,
 } from '@storyboard/story-engine';
+import { type IFileSystem } from '@storyboard/story-host';
 import {
   PromptResourceError,
   overridePromptVariantRules,

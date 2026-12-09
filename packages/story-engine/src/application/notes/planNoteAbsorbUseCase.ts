@@ -1,6 +1,6 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   NoteCardConsolidationPrompt,
   NoteExtractionPrompt,
@@ -47,7 +47,7 @@ import {
   runUseCase,
   type IUseCase,
   type UseCaseFailure,
-} from '#engine/application/useCase';
+} from '@storyboard/story-host';
 
 export interface NoteAbsorbEstimate extends NoteAbsorbWorkload {
   readonly providerId: AiProviderId;

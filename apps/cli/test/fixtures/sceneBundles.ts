@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { WorkspaceCaches, WorkspaceCards, WorkspaceScenes } from '@storyboard/story-engine';
+import { WorkspaceCaches } from '@storyboard/story-cache';
+import { WorkspaceCards, WorkspaceScenes } from '@storyboard/story-engine';
 import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 import {
   NodeUri,

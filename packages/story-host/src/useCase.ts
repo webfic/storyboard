@@ -1,4 +1,4 @@
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '#host/ports/logger';
 import { extractErrorMessage } from '@storyboard/story-model';
 
 export interface IUseCase<TRequest, TResult> {

@@ -1,7 +1,7 @@
 import type { StudioDocumentManagers } from '@/presentation/messaging/studioToolResolver';
 import * as vscode from 'vscode';
 
-import type { IStoryboardLogger } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import type { IStudioSessionRepository } from '@storyboard/story-engine';

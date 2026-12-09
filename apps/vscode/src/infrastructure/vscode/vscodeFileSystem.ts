@@ -4,7 +4,7 @@ import { isAbsolute, relative, sep } from 'node:path';
 import type { StoryUri } from '@storyboard/story-model';
 import * as vscode from 'vscode';
 
-import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-engine';
+import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import { writeFileAtomically } from '@/infrastructure/vscode/atomicWrite';
 
 export class VscodeFileSystem implements IFileSystem {

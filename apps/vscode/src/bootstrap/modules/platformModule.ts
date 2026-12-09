@@ -1,7 +1,8 @@
 import * as vscode from 'vscode';
 
 import { getStoryboardProjectPaths } from '@storyboard/story-model';
-import { type IStoryboardLogger, type UsageLedgerRecorder } from '@storyboard/story-engine';
+import { type IStoryboardLogger } from '@storyboard/story-host';
+import { type UsageLedgerRecorder } from '@storyboard/story-engine';
 import { StoryboardApplication, type WorkspaceFormatCheck } from '@storyboard/story-app';
 import { NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 import {

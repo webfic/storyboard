@@ -8,7 +8,7 @@ import {
 import { promptResourceFingerprint } from '@storyboard/story-ai';
 
 import { FindingStore, type Finding, type FindingKind } from '#engine/persistence/cache/findingStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { IBackgroundFactConflictStore } from '#engine/pipeline/memoryStore';
 
 const backgroundConflictKind: FindingKind = 'background-conflict';

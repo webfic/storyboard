@@ -9,8 +9,8 @@ import type {
 import { DraftRevisionStore } from '#engine/persistence/cache/draftRevisionStore';
 import { RunStore } from '#engine/persistence/cache/runStore';
 import { SessionStore } from '#engine/persistence/cache/sessionStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
+import type { IFileSystem } from '@storyboard/story-host';
 
 export interface WorkspaceStoresDependencies {
   readonly fileSystem: IFileSystem;

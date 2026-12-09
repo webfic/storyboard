@@ -5,8 +5,8 @@ import {
   FindingStore,
   RevisionPlanRecorder,
   RevisionPlanStore,
-  type WorkspaceCaches,
 } from '@storyboard/story-engine';
+import { type WorkspaceCaches } from '@storyboard/story-cache';
 import {
   createEmptyRevisionPlan,
   NodeUri,

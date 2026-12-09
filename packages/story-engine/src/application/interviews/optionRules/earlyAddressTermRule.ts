@@ -4,7 +4,7 @@ import {
   minimumQuestionOptions,
   type IQuestionOptionRule,
 } from '#engine/application/interviews/optionRules/questionOptionRule';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 function isOptionUsingTerm(optionText: string, terms: readonly string[]): boolean {
   return terms.some((term) => optionText.includes(term));

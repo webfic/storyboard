@@ -25,7 +25,7 @@ import type {
   ICardRepository,
   PlannedCardChanges,
 } from '#engine/application/cards/cardRepositories';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 type ProposalOutcome = Pick<InterviewSessionSummary, 'candidateCount' | 'excluded'>;
 

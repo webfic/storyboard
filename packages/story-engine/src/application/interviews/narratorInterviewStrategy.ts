@@ -57,9 +57,9 @@ import type {
   InterviewStartResult,
   IQuestionStrategy,
 } from '#engine/application/interviews/questionStrategy';
-import { failedResult } from '#engine/application/useCase';
+import { failedResult } from '@storyboard/story-host';
 import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 const narrationAxisId: string = 'narration';
 const narrationAxisLabel: string = '서술 방식';

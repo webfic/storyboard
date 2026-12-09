@@ -9,11 +9,11 @@ import {
   RemoveSceneUseCase,
   SceneRenumberer,
   WorkspaceScenes,
-  type IStoryboardLogger,
   type RemoveSceneUseCaseDependencies,
   type SceneRenumbererDependencies,
-  type WorkspaceCaches,
 } from '@storyboard/story-engine';
+import { type IStoryboardLogger } from '@storyboard/story-host';
+import { type WorkspaceCaches } from '@storyboard/story-cache';
 import {
   createDraft,
   NodeUri,

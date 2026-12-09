@@ -15,8 +15,8 @@ import {
 
 import { hashBaseline } from '#engine/application/studio/studioChatUseCase';
 import type { DraftHistoryArchiver } from '#engine/application/drafts/draftHistoryArchiver';
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   StudioContextRepository,
   StudioEntityContext,

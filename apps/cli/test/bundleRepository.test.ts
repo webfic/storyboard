@@ -11,8 +11,8 @@ import {
   StructureRepository,
   WorkspaceCards,
   type ElementBundle,
-  type WorkspaceCaches,
 } from '@storyboard/story-engine';
+import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { BundleFileError, NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 

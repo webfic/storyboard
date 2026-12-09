@@ -16,11 +16,8 @@ import {
   serializeDraft,
   type ChapterSummary,
 } from '@storyboard/story-model';
-import type {
-  FileSystemDirectoryEntry,
-  IFileSystem,
-  WorkspaceCaches,
-} from '@storyboard/story-engine';
+import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { memorySummaries } from '../../../stubs/summaries';
 import { stubScenes } from '../../../stubs/scenes';
 import { cachesWithPendingChapterPlan, unseededOutlineYaml } from '../../../stubs/chapterOutline';

@@ -5,7 +5,7 @@ import type {
   ISceneRepository,
 } from '#engine/application/drafts/draftRepositories';
 import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   StoryUri,
   BibleFact,
@@ -17,7 +17,7 @@ import type {
   SceneFile,
   StoryboardProject,
 } from '@storyboard/story-model';
-import { failedResult } from '#engine/application/useCase';
+import { failedResult } from '@storyboard/story-host';
 import {
   sceneContextPaths,
   getStoryboardProjectPaths,

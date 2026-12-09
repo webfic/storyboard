@@ -2,8 +2,8 @@ import type {
   INovelOutlineRepository,
   ISceneSeedRepository,
 } from '#engine/application/novel/novelPipelinePorts';
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   buildSceneSeeds,
   getStoryboardProjectPaths,
@@ -13,7 +13,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
+import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
 
 export interface SeedScenesRequest {
   readonly workspaceRoot: StoryUri;

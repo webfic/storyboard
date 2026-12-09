@@ -48,7 +48,7 @@ import {
   findBeatCoinedAddresses,
   listAddressTermsCoinedAfter,
 } from '#engine/pipeline/addressTerms';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface RelationSpeechQuestionDraft {
   readonly target: string;

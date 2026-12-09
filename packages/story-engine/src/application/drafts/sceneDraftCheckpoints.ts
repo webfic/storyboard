@@ -7,7 +7,7 @@ import type { IRunStore, IWorkspaceStores } from '#engine/application/workspaceS
 import type { SceneRunCheckpoint } from '#engine/pipeline/sceneGenerationTypes';
 import type { SceneStageId } from '#engine/pipeline/sceneStageCatalog';
 import type { DraftRunReuse, DraftRunStop } from '#engine/application/drafts/draftGenerationContract';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export type DraftRunFingerprintPart =
   | 'program'

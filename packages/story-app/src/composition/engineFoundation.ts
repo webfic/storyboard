@@ -2,18 +2,16 @@ import type {
   AiGateway,
   ChapterSummaryLedger,
   GenerationTraceRecorder,
-  IFileSystem,
-  IStoryboardLogger,
-  IWorkspaceLocator,
   SceneNarrationResolver,
   SceneRunReporter,
   UsageLedgerRecorder,
   UsageMeter,
-  WorkspaceCaches,
   WorkspaceCards,
   WorkspaceRunLocks,
   WorkspaceScenes,
 } from '@storyboard/story-engine';
+import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { AiProviderRegistry, ConfigBridge, SecretStore } from '@storyboard/story-ai';
 import type { WorkspaceRepositories } from '#app/composition/workspaceRepositories';
 

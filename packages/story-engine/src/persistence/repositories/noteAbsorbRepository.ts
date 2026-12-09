@@ -26,7 +26,7 @@ import type {
 } from '#engine/application/notes/noteAbsorbRepository';
 import type { SessionRecord } from '#engine/application/workspaceStores';
 import { SessionStore } from '#engine/persistence/cache/sessionStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type {
   BibleSubjectKind,
   NoteAbsorbPlan,
@@ -34,7 +34,7 @@ import type {
   ElementMemory,
   VoiceSampleLine,
 } from '@storyboard/story-model';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { CardRoster } from '#engine/application/cards/cardRepositories';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';

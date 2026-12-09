@@ -1,5 +1,5 @@
+import type { IFileSystem } from '@storyboard/story-host';
 import type {
-  IFileSystem,
   IStudioFollowUpRepository,
   IStudioSessionRepository,
   StudioChatRequest,

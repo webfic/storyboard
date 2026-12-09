@@ -13,10 +13,10 @@ import {
   type StudioContextRepository,
   type StudioEditResult,
   type StudioProposalApplier,
-  type WorkspaceCaches,
   type WorkspaceCards,
-  type WorkspaceScenes
-} from "@storyboard/story-engine"
+  type WorkspaceScenes,
+} from '@storyboard/story-engine';
+import { type WorkspaceCaches } from '@storyboard/story-cache';
 import type { StudioChatTurn, StudioEntity, StudioSessionSnapshot } from "@storyboard/story-model"
 
 const workspaceRoot = vscode.Uri.file("/workspace")

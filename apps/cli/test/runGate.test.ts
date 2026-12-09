@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { RunGate } from '@storyboard/story-app';
-import type { AcquireWorkspaceRunLockResult, WorkspaceCaches } from '@storyboard/story-engine';
+import type { AcquireWorkspaceRunLockResult } from '@storyboard/story-engine';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeUri } from '@storyboard/story-model';
 
 import {

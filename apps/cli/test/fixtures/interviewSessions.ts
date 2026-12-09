@@ -1,4 +1,5 @@
-import { InterviewRepository, SessionStore, type WorkspaceCaches } from '@storyboard/story-engine';
+import { InterviewRepository, SessionStore } from '@storyboard/story-engine';
+import { type WorkspaceCaches } from '@storyboard/story-cache';
 import {
   NodeUri,
   readPendingStatements,

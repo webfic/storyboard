@@ -1,6 +1,6 @@
 import type { ICardWriterRepository } from '#engine/application/cards/cardRepositories';
 import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   ProjectSetting,
   StoryUri,
@@ -16,7 +16,7 @@ import type {
   StoryboardCard,
 } from '@storyboard/story-model';
 
-import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
+import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
 import {
   applyCardCollectProposals,
   describeNoteSource,

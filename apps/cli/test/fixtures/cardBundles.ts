@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { WorkspaceCaches, WorkspaceCards } from '@storyboard/story-engine';
+import { WorkspaceCaches } from '@storyboard/story-cache';
+import { WorkspaceCards } from '@storyboard/story-engine';
 import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 import {
   NodeUri,

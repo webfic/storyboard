@@ -38,6 +38,12 @@
       ],
       "@storyboard/story-model/contracts": [
         "../../packages/story-model/src/contracts.ts"
+      ],
+      "@storyboard/story-cache": [
+        "../../packages/story-cache/src/index.ts"
+      ],
+      "@storyboard/story-host": [
+        "../../packages/story-host/src/index.ts"
       ]
     }
   },

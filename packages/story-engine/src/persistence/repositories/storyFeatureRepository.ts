@@ -12,7 +12,7 @@ import type { SceneRoster } from '#engine/application/drafts/draftRepositories';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type { BundleWarning } from '#engine/persistence/bundles/elementBundleRepository';
 import type { CardFactReader } from '#engine/application/cards/cardFactReader';
-import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
+import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import { createHash } from 'node:crypto';
 
 import type {

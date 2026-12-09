@@ -8,15 +8,9 @@ import {
   SceneRunReporter,
   BeatLocator,
   SceneNarrationResolver,
-  WorkspaceCaches,
   WorkspaceCards,
   WorkspaceRunLocks,
   WorkspaceScenes,
-  type IFileSystem,
-  type ISqlDatabaseHost,
-  type IStoryboardLogger,
-  type IUsageSink,
-  type IWorkspaceLocator,
   type NoteHttpFetch,
   type ICardSidebarRepository,
   type INarratorCardRepository,
@@ -31,6 +25,14 @@ import {
   type ISceneSidebarRepository,
   type StoryLedger,
 } from '@storyboard/story-engine';
+import { WorkspaceCaches } from '@storyboard/story-cache';
+import {
+  type IFileSystem,
+  type ISqlDatabaseHost,
+  type IStoryboardLogger,
+  type IUsageSink,
+  type IWorkspaceLocator,
+} from '@storyboard/story-host';
 import { type WorkspaceRunLockOwner } from '@storyboard/story-model';
 import {
   applyPromptTuningOverrides,

@@ -8,7 +8,7 @@ import {
 
 import type { AugmentDraftRequest, AugmentDraftResult } from '@storyboard/story-engine';
 import type { DraftManager } from '@storyboard/story-app';
-import type { IStoryboardLogger } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import { deriveSceneUri } from '@/infrastructure/vscode/draftSceneLink';
 import {
   isDraftMarkdownFile,

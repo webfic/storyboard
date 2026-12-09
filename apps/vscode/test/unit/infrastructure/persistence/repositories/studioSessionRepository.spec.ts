@@ -5,10 +5,10 @@ import { beforeEach, describe, expect, it } from "vitest"
 import {
   SessionStore,
   StudioSessionRepository,
-  type WorkspaceCaches,
   type WorkspaceCards,
-  type WorkspaceScenes
-} from "@storyboard/story-engine"
+  type WorkspaceScenes,
+} from '@storyboard/story-engine';
+import { type WorkspaceCaches } from '@storyboard/story-cache';
 import type { StudioChatTurn, StudioEntity } from "@storyboard/story-model"
 
 const workspaceRoot = vscode.Uri.file("/workspace")

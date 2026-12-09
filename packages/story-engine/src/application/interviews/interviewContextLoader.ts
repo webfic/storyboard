@@ -50,7 +50,7 @@ import {
 import type { InterviewSceneRequest } from '#engine/application/interviews/questionStrategy';
 import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
 import type { IOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface InterviewContext {
   readonly workspaceRoot: StoryUri;

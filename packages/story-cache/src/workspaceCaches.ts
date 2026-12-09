@@ -1,8 +1,8 @@
 import type { StoryUri } from '@storyboard/story-model';
 
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { ISqlDatabaseHost } from '#engine/ports/sqlDatabase';
-import { CacheDatabase, type CacheDatabaseOpening } from '#engine/persistence/cache/cacheDatabase';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { ISqlDatabaseHost } from '@storyboard/story-host';
+import { CacheDatabase, type CacheDatabaseOpening } from '#cache/stores/cacheDatabase';
 
 export interface WorkspaceCachesDependencies {
   readonly host: ISqlDatabaseHost;

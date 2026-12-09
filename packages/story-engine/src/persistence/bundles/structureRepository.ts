@@ -7,7 +7,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 
 export interface StructureRepositoryDependencies {
   readonly fileSystem: IFileSystem;

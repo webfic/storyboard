@@ -1,4 +1,4 @@
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   AssembledManuscript,
   ChapterPlan,

@@ -1,7 +1,7 @@
 import type { UsageAmount, UsageRecord } from '@storyboard/story-model';
 
 import { addUsageAmount, emptyUsageAmount, usageAmountOfEntry } from '@storyboard/story-model';
-import type { IUsageSink } from '#engine/ports/usageSink';
+import type { IUsageSink } from '@storyboard/story-host';
 
 export interface UsageMeterSession {
   reading(): UsageAmount;

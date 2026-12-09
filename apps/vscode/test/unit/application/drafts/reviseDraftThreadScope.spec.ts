@@ -55,8 +55,8 @@ import {
   SceneContextReader,
   SceneNarrationResolver,
   StoryLedger,
-  type IFileSystem,
 } from '@storyboard/story-engine';
+import { type IFileSystem } from '@storyboard/story-host';
 
 class InMemoryFileSystem implements IFileSystem {
   private readonly files = new Map<string, Uint8Array>();

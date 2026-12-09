@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import type { IStoryboardLogger } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export class OutputChannelLogger implements IStoryboardLogger, vscode.Disposable {
   private readonly outputChannel: vscode.OutputChannel =

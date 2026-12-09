@@ -4,12 +4,12 @@ import type {
   WorkspaceRunLockRecord,
 } from '@storyboard/story-model';
 
-import type { CacheDatabase } from '#engine/persistence/cache/cacheDatabase';
+import type { CacheDatabase } from '@storyboard/story-cache';
 import {
   RunLockStore,
   type AcquireWorkspaceRunLockResult,
 } from '#engine/persistence/cache/runLockStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 
 export interface WorkspaceRunLocksDependencies {
   readonly caches: WorkspaceCaches;

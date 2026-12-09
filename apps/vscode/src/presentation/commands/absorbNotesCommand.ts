@@ -7,11 +7,11 @@ import type {
   ApplyNoteAbsorbOutcome,
   ApplyNoteAbsorbResult,
   CollectNotesResult,
-  IStoryboardLogger,
   NoteAbsorbEstimate,
   NoteLocation,
   PlanNoteAbsorbResult,
 } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   formatUsd,
   isNotionUrl,

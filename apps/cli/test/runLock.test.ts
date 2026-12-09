@@ -2,7 +2,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { WorkspaceCaches, WorkspaceRunLocks } from '@storyboard/story-engine';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
+import type { WorkspaceRunLocks } from '@storyboard/story-engine';
 import {
   workspaceRunLockTiming,
   type WorkspaceRunLockHolder,

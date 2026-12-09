@@ -7,13 +7,13 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { ReviseRound } from '#engine/pipeline/reviseLoop';
 import {
   RevisionPlanStore,
   type StoredRevisionPlan,
 } from '#engine/persistence/cache/revisionPlanStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 import {
   sceneCacheDirectoryPath,
   sceneReviseRoundsPath,

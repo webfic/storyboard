@@ -7,13 +7,13 @@ import type {
 import { BackgroundFactConflictStore } from '#engine/persistence/backgroundFactConflictStore';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 import {
   BackgroundMemoryStore,
   PersonaMemoryStore,
   SceneDialogueStore,
 } from '#engine/persistence/cardMemoryStores';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 
 export interface SceneMemoryStoresDependencies {
   readonly fileSystem: IFileSystem;

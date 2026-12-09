@@ -4,7 +4,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
+import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
 import type {
   ISceneRenumberer,
   ISceneRepository,
@@ -13,7 +13,7 @@ import type {
   SceneStemChange,
   WrittenScene,
 } from '#engine/application/drafts/draftRepositories';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 const authorSource: StatementSource = { origin: 'author' };
 export interface CreateSceneRequest {

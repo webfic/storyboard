@@ -10,9 +10,7 @@ import {
   type IChapterOutlineStore,
   type IChapterSummaryLedger,
   type IDraftRepository,
-  type IFileSystem,
   type IProjectRepository,
-  type IStoryboardLogger,
   type SceneInputHasher,
   type StoryLedger,
   type StoryMemoryAudit,
@@ -22,8 +20,9 @@ import {
   WorkspaceBundleAuditor,
   type WorkspaceBundleAudit,
   type SceneRenameJournal,
-  type WorkspaceCaches,
 } from '@storyboard/story-engine';
+import { type IFileSystem, type IStoryboardLogger } from '@storyboard/story-host';
+import { type WorkspaceCaches } from '@storyboard/story-cache';
 import type { ConfigBridge } from '@storyboard/story-ai';
 import {
   getStoryboardProjectPaths,

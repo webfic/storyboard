@@ -25,7 +25,7 @@ import type {
   StoryState,
   StoryUri,
 } from '@storyboard/story-model';
-import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
+import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import type { CardRoster, ICardRepository } from '#engine/application/cards/cardRepositories';
 import { CardFactReader } from '#engine/application/cards/cardFactReader';
 import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';

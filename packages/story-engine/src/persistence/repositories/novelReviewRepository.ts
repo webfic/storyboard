@@ -8,7 +8,7 @@ import {
   type StoryboardProjectPaths,
   type ManuscriptDraftEntry,
 } from '@storyboard/story-model';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type {
   INovelReviewRepository,
   NovelReviewSource,

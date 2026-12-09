@@ -4,9 +4,9 @@ import {
   type NovelRunState,
 } from '@storyboard/story-model';
 
-import type { SqlRow } from '#engine/ports/sqlDatabase';
+import type { SqlRow } from '@storyboard/story-host';
 import type { IRunStore, SceneDraftCheckpointRow } from '#engine/application/workspaceStores';
-import type { CacheDatabase } from '#engine/persistence/cache/cacheDatabase';
+import type { CacheDatabase } from '@storyboard/story-cache';
 
 export type RunKind = 'novel' | 'scene-draft';
 

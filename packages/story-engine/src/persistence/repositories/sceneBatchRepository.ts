@@ -1,6 +1,6 @@
 import { hasStoryboardProjectAt, type StoryUri } from '@storyboard/story-model';
-import type { IWorkspaceLocator } from '#engine/ports/workspaceLocator';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IWorkspaceLocator } from '@storyboard/story-host';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import type {
   BatchSceneList,

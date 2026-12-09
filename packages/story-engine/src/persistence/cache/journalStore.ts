@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto';
 import type { SceneRenameStep } from '@storyboard/story-model';
 import { z } from 'zod';
 
-import type { SqlRow } from '#engine/ports/sqlDatabase';
-import type { CacheDatabase } from '#engine/persistence/cache/cacheDatabase';
+import type { SqlRow } from '@storyboard/story-host';
+import type { CacheDatabase } from '@storyboard/story-cache';
 
 export type JournalKind = 'scene-rename';
 

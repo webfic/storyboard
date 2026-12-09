@@ -5,7 +5,7 @@ import type { ISceneSidebarRepository } from '#engine/application/cards/sceneSid
 import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
 import type { IInterviewRepository } from '#engine/application/interviews/interviewRepository';
 import type { INoteAbsorbRepository } from '#engine/application/notes/noteAbsorbRepository';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import {
   chooseUpcomingScenes,
   collectBeatSituations,

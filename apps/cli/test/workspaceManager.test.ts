@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { RunGate, WorkspaceManager } from '@storyboard/story-app';
 import { ConfigBridge } from '@storyboard/story-ai';
-import type { WorkspaceCaches } from '@storyboard/story-engine';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 

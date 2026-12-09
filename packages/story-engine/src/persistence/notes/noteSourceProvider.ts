@@ -9,7 +9,7 @@ import {
 import { NotionExportNoteSource } from '#engine/persistence/notes/notionExportNoteSource';
 import { NotionNoteSource, type NoteHttpFetch } from '#engine/persistence/notes/notionNoteSource';
 import { ObsidianNoteSource } from '#engine/persistence/notes/obsidianNoteSource';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 
 export interface NoteSourceProviderDependencies {
   readonly fileSystem: IFileSystem;

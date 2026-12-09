@@ -28,8 +28,8 @@ import {
   type TraceTextRef,
 } from '@storyboard/story-model';
 
-import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface GenerationTraceRecorderDependencies {
   readonly fileSystem: IFileSystem;

@@ -9,7 +9,7 @@ import {
   type StoryboardHomePaths,
 } from '@storyboard/story-settings';
 import type { WorkspaceStatus } from '@storyboard/story-app';
-import type { IStoryboardLogger } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import { STORYBOARD_RELATIVE_PATHS } from '@storyboard/story-model';
 
 import { createCliContainer, type CliContainer } from '@/container';

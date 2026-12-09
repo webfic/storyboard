@@ -4,7 +4,7 @@ import type {
   INovelOutlineRepository,
   IOutlineRepository,
 } from '#engine/application/novel/novelPipelinePorts';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   StoryUri,
   ChapterPlan,
@@ -15,7 +15,7 @@ import type {
   GenerationContractReadiness,
   OutlineBrief,
 } from '@storyboard/story-model';
-import { runUseCase, type IUseCase } from '#engine/application/useCase';
+import { runUseCase, type IUseCase } from '@storyboard/story-host';
 import { validateGenerationContract, toOutlineBrief } from '@storyboard/story-model';
 import { refuseChapterCountMismatch } from '#engine/application/novel/chapterPlanContract';
 import type { StoryboardAiService } from '@storyboard/story-ai';

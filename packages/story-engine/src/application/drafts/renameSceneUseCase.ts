@@ -4,8 +4,8 @@ import type {
   SceneRosterEntry,
 } from '#engine/application/drafts/draftRepositories';
 import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   isSceneSlug,
   parseSceneStem,
@@ -21,7 +21,7 @@ import {
   type RevisionPlanEntry,
 } from '@storyboard/story-model';
 
-import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
+import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
 
 export interface RenameSceneRequest {
   readonly workspaceRoot: StoryUri;

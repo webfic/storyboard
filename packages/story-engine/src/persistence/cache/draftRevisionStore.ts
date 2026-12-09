@@ -7,7 +7,7 @@ import {
 } from '@storyboard/story-model';
 
 import type { IDraftRevisionStore } from '#engine/application/workspaceStores';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 
 export const keptDraftRevisionCount: number = 10;
 

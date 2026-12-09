@@ -1,4 +1,4 @@
-import type { IStoryboardLogger } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   extractErrorMessage,
   storyboardModelCatalog,

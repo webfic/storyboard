@@ -22,7 +22,7 @@ import type {
   IPersonaMemoryStore,
   ISceneDialogueStore,
 } from '#engine/pipeline/memoryStore';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface IProjectRepository {
   read(uri: StoryUri): Promise<StoryboardProject>;

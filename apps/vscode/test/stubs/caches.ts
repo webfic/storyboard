@@ -1,4 +1,6 @@
-import { RevisionPlanRecorder, WorkspaceCaches, WorkspaceStores, type IFileSystem } from "@storyboard/story-engine"
+import { RevisionPlanRecorder, WorkspaceStores } from '@storyboard/story-engine';
+import { WorkspaceCaches } from '@storyboard/story-cache';
+import { type IFileSystem } from '@storyboard/story-host';
 import { MemorySqlDatabaseHost } from "@storyboard/story-host-node"
 
 const fileSystemThatOnlyMakesDirectories: IFileSystem = {

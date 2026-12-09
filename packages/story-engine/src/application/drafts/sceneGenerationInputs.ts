@@ -37,9 +37,9 @@ import type {
 } from '#engine/application/manuscript/manuscriptRepositories';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { GenerationTraceRecorder } from '#engine/persistence/generationTraceRecorder';
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { IStoryboardLogger } from '#engine/ports/logger';
-import type { IWorkspaceLocator } from '#engine/ports/workspaceLocator';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { IStoryboardLogger } from '@storyboard/story-host';
+import type { IWorkspaceLocator } from '@storyboard/story-host';
 import type { ConfigBridge } from '@storyboard/story-ai';
 
 import type {

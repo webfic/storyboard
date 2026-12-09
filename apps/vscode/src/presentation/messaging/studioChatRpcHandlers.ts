@@ -7,7 +7,7 @@ import { extractDraftBody } from '@storyboard/story-model';
 
 import { type StudioEntityContext, type StudioSceneFocus } from '@storyboard/story-engine';
 import type { AiGateway } from '@storyboard/story-engine';
-import type { IStoryboardLogger } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { StudioCardInvokeResolver } from '@/presentation/messaging/studioCardToolResolver';
 import { StudioInvokeResolver } from '@/presentation/messaging/studioToolResolver';

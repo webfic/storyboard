@@ -20,7 +20,7 @@ import type {
   SceneRoster,
   SceneRosterEntry,
 } from '#engine/application/drafts/draftRepositories';
-import type { IUseCase } from '#engine/application/useCase';
+import type { IUseCase } from '@storyboard/story-host';
 import type { ISessionStore, IWorkspaceStores } from '#engine/application/workspaceStores';
 import type { ElementBundle } from '#engine/persistence/bundles/elementBundleRepository';
 import type {

@@ -1,6 +1,6 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { GenerationTraceRecorder } from '#engine/persistence/generationTraceRecorder';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import {
   extractErrorMessage,

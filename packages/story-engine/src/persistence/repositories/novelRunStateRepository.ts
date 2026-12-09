@@ -3,8 +3,8 @@ import type { NovelRunState, StoryboardProject, StoryUri } from '@storyboard/sto
 
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
 import { RunStore } from '#engine/persistence/cache/runStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { INovelRunStateRepository } from '#engine/application/novel/novelPipeline';
 
 export class NovelRunStateRepository implements INovelRunStateRepository {

@@ -8,14 +8,14 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';
 import type { ChapterOutlineStore } from '#engine/persistence/bundles/chapterOutlineStore';
 import {
   ChapterSummaryStore,
   type CachedChapterSummary,
 } from '#engine/persistence/cache/chapterSummaryStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';
 
 export interface ChapterSummaryLedgerDependencies {

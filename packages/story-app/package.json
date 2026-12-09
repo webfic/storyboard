@@ -21,7 +21,9 @@
   },
   "dependencies": {
     "@storyboard/story-ai": "*",
+    "@storyboard/story-cache": "*",
     "@storyboard/story-engine": "*",
+    "@storyboard/story-host": "*",
     "@storyboard/story-model": "*"
   },
   "devDependencies": {

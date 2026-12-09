@@ -1,6 +1,6 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { BeatLocationSource } from '#engine/application/drafts/draftGenerationContract';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   GenerationTraceRecorder,
   TraceRunSession,

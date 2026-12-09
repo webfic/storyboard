@@ -5,7 +5,7 @@ import type { GenerateDraftResult } from '#engine/application/drafts/generateDra
 import { isSeedHonouredByEveryCall, summarizeUsageByStage, type StageUsage } from '#engine/application/ai/stageUsage';
 import type { UsageMeter, UsageMeterSession } from '#engine/application/ai/usageMeter';
 import { locateBeatRanges, type BeatRange } from '#engine/pipeline/beatRanges';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 
 export interface SceneRunReport {
   readonly usage: readonly StageUsage[];

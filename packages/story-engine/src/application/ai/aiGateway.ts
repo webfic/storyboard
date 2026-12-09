@@ -1,8 +1,8 @@
 import type { StoryUri, AiProviderId, AiTaskName, UsageRecord } from '@storyboard/story-model';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import { StoryboardAiService } from '@storyboard/story-ai';
 import type { AiProviderRegistry, TaskAiConfigResolved } from '@storyboard/story-ai';
-import type { IUsageSink } from '#engine/ports/usageSink';
+import type { IUsageSink } from '@storyboard/story-host';
 import type { GenerationTraceRecorder } from '#engine/persistence/generationTraceRecorder';
 export class AiGateway {
   public constructor(

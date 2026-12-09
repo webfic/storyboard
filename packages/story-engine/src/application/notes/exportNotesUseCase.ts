@@ -1,6 +1,6 @@
 import type { IOutlineRepository } from '#engine/application/novel/novelPipelinePorts';
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   joinStoryPath,
   sceneBeatText,
@@ -18,7 +18,7 @@ import type {
   IStoryFeatureRepository,
   StoryFeatureSource,
 } from '#engine/application/story/storyFeatureSource';
-import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
+import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
 
 export interface ExportNotesRequest {
   readonly workspaceRoot: StoryUri;

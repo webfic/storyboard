@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import { dirname } from 'node:path';
 
-import type { ISqlDatabase, ISqlDatabaseHost, SqlRow, SqlValue } from '@storyboard/story-engine';
+import type { ISqlDatabase, ISqlDatabaseHost, SqlRow, SqlValue } from '@storyboard/story-host';
 import type { StoryUri } from '@storyboard/story-model';
 
 type SqliteModule = typeof import('node-sqlite3-wasm');

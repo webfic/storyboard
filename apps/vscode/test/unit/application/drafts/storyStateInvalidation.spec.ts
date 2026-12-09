@@ -10,12 +10,8 @@ import {
   type SceneFile,
   type StoryState
 } from "@storyboard/story-model"
-import {
-  SceneInputHasher,
-  StoryLedger,
-  type FileSystemDirectoryEntry,
-  type IFileSystem
-} from "@storyboard/story-engine"
+import { SceneInputHasher, StoryLedger } from '@storyboard/story-engine';
+import { type FileSystemDirectoryEntry, type IFileSystem } from '@storyboard/story-host';
 import {
   StoryMemoryAuditor,
 } from "../../../../../../packages/story-engine/src/application/drafts/storyMemoryAuditor"

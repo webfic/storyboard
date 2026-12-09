@@ -4,13 +4,13 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { ISqlDatabase, ISqlDatabaseHost, SqlRow, SqlValue } from '#engine/ports/sqlDatabase';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { ISqlDatabase, ISqlDatabaseHost, SqlRow, SqlValue } from '@storyboard/story-host';
 import {
   cacheDatabaseSchemaVersion,
   cacheTableDefinitions,
   cacheTableNames,
-} from '#engine/persistence/cache/cacheDatabaseSchema';
+} from '#cache/stores/cacheDatabaseSchema';
 
 export interface CacheDatabaseOpenRequest {
   readonly host: ISqlDatabaseHost;

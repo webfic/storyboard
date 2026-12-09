@@ -49,12 +49,12 @@ import {
   ReviseDraftUseCase,
   RevisionPlanRecorder,
   StoryLedger,
-  type IFileSystem,
   type ReviseDraftRequest,
   type SceneContextReader,
   type ReviseDraftUseCaseDependencies,
-  type ReviseDraftWorkflowResult
-} from "@storyboard/story-engine"
+  type ReviseDraftWorkflowResult,
+} from '@storyboard/story-engine';
+import { type IFileSystem } from '@storyboard/story-host';
 
 const sceneContextWithOneHero: Pick<SceneContextReader, "build" | "buildNarrative"> = {
   build: async () =>

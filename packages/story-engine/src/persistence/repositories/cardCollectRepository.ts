@@ -15,7 +15,7 @@ import type {
 import type { CollectDraft } from '#engine/ai/cardCollectBuilder';
 import type { ICardCollectRepository } from '#engine/application/cards/cardRepositories';
 import { WorkspaceFiles } from '#engine/persistence/workspaceFiles';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 
 export class CardCollectRepository implements ICardCollectRepository {

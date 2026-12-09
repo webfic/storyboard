@@ -20,7 +20,7 @@ import type { CardRoster } from '#engine/application/cards/cardRepositories';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { SessionRecord } from '#engine/application/workspaceStores';
 import { SessionStore } from '#engine/persistence/cache/sessionStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 
 export interface InterviewRepositoryDependencies {
   readonly caches: WorkspaceCaches;

@@ -12,7 +12,6 @@ import type {
   CreateNarratorCardResult,
   ICardSidebarRepository,
   INarratorCardRepository,
-  IFileSystem,
   RemoveNarratorCardResult,
   RecommendCardsRequest,
   RecommendCardsResult,
@@ -24,7 +23,6 @@ import type {
   StoryFileSnapshot,
   IBackgroundFactConflictStore,
   CardCollectRepository,
-  WorkspaceCaches,
   WorkspaceCards,
   SetCardStatementRequest,
   SetCardStatementResult,
@@ -45,6 +43,8 @@ import type {
   ElementBundle,
   BundleReading,
 } from '@storyboard/story-engine';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { BackgroundFactConflictStore } from '@storyboard/story-engine';
 import {
   BundleFileError,

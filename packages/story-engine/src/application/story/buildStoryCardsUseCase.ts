@@ -1,6 +1,6 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { StoryUri, SceneFile, StoryboardCard, AiGenerateResponse, CharacterRole, BibleSubjectKind } from '@storyboard/story-model';
-import type { IUseCase } from '#engine/application/useCase';
+import type { IUseCase } from '@storyboard/story-host';
 import { z } from 'zod';
 import { normalizeEntityName, slugify } from '@storyboard/story-model';
 

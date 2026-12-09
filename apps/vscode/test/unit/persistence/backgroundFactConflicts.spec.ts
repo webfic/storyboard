@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as vscode from 'vscode';
 
-import { BackgroundFactConflictStore, type WorkspaceCaches } from '@storyboard/story-engine';
+import { BackgroundFactConflictStore } from '@storyboard/story-engine';
+import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { readBackgroundFactConflictResponse, type BackgroundCard } from '@storyboard/story-model';
 
 import { createMemoryCaches } from '../../stubs/caches';

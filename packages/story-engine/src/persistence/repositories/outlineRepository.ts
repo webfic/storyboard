@@ -11,7 +11,7 @@ import type {
   StoryboardProjectPaths,
   NarratorCard,
 } from '@storyboard/story-model';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import {
   getStoryboardProjectPaths,
   parseSynopsisMarkdown,

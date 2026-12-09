@@ -8,7 +8,7 @@ import {
   type StoryUri,
   type StoryWorkspaceFolder,
 } from '@storyboard/story-model';
-import { type IUsageSink } from '@storyboard/story-engine';
+import { type IUsageSink } from '@storyboard/story-host';
 import {
   StoryboardApplication,
   type ParameterReport,
@@ -22,7 +22,7 @@ import {
   SecretStore,
 } from '@storyboard/story-ai';
 
-import type { IStoryboardLogger } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 import { NodeFileSystem, NodeSqlDatabaseHost, NodeWorkspaceLocator } from '@storyboard/story-host-node';
 import { PauseRequests } from '@/adapters/pauseRequests';

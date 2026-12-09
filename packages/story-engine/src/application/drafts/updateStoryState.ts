@@ -9,7 +9,7 @@ import type { StoryState, StoryStateUpdateItem } from '@storyboard/story-model';
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { StoryLedger } from '#engine/application/drafts/storyLedger';
 import type { SceneGenerationInputs } from '#engine/application/drafts/sceneGenerationInputs';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface StoryStateEntryMapping {
   readonly entries: StoryStateEntry[];

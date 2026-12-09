@@ -16,6 +16,12 @@
       ],
       "@storyboard/story-model/contracts": [
         "../story-model/src/contracts.ts"
+      ],
+      "@storyboard/story-cache": [
+        "../../packages/story-cache/src/index.ts"
+      ],
+      "@storyboard/story-host": [
+        "../../packages/story-host/src/index.ts"
       ]
     }
   },

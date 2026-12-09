@@ -30,7 +30,7 @@ import {
   type StructureSceneEntry,
 } from '@storyboard/story-model';
 
-import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
+import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import type {
   ISceneRepository,
   SceneRoster,
@@ -39,7 +39,7 @@ import type {
   WrittenScene,
 } from '#engine/application/drafts/draftRepositories';
 import { ElementIndexStore } from '#engine/persistence/cache/elementIndexStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { BundleFileAccess } from '#engine/persistence/bundles/bundleFileAccess';
 import {
   ElementBundleRepository,

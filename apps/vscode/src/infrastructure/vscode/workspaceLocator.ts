@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
 import type { StoryUri, StoryWorkspaceFolder } from '@storyboard/story-model';
-import type { IWorkspaceLocator } from '@storyboard/story-engine';
+import type { IWorkspaceLocator } from '@storyboard/story-host';
 
 export class VscodeWorkspaceLocator implements IWorkspaceLocator {
   public folders(): readonly StoryWorkspaceFolder[] {

@@ -5,8 +5,8 @@ import {
   EarlyAddressTermRule,
   PresentPeopleRule,
   type IQuestionOptionRule,
-  type IStoryboardLogger,
 } from '@storyboard/story-engine';
+import { type IStoryboardLogger } from '@storyboard/story-host';
 import type { InterviewQuestionDraft } from '@storyboard/story-ai';
 
 function createLogger(): IStoryboardLogger {

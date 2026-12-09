@@ -9,11 +9,11 @@ import {
   ChapterOutlineStore,
   NarratorCardRepository,
   SceneNarrationResolver,
-  type IFileSystem,
 } from '@storyboard/story-engine';
+import { type IFileSystem } from '@storyboard/story-host';
 import type { SceneFile, StoryboardProject, StoryUri } from '@storyboard/story-model';
 import { createMemoryCaches } from '../../../stubs/caches';
-import type { WorkspaceCaches } from '@storyboard/story-engine';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 
 const paths = getStoryboardProjectPaths(NodeUri.file('/w'));
 

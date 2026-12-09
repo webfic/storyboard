@@ -22,6 +22,8 @@
   },
   "dependencies": {
     "@storyboard/story-ai": "*",
+    "@storyboard/story-cache": "*",
+    "@storyboard/story-host": "*",
     "@storyboard/story-model": "*",
     "zod": "^4.4.2"
   },

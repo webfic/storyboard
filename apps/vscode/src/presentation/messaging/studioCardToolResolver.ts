@@ -17,7 +17,7 @@ import {
 
 import type { AiGateway } from '@storyboard/story-engine';
 import type { CardManager } from '@storyboard/story-app';
-import type { IStoryboardLogger } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface StudioCardToolResolverDependencies {
   readonly aiGateway: AiGateway;

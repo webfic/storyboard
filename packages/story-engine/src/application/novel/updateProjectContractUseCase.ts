@@ -3,7 +3,7 @@ import type {
   INarratorCardRepository,
 } from '#engine/application/cards/narratorCardRepository';
 import type { IProjectRepository } from '#engine/application/drafts/draftRepositories';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   getStoryboardProjectPaths,
   type NarratorCard,
@@ -13,7 +13,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import { runUseCase, type IUseCase, type UseCaseFailure } from '#engine/application/useCase';
+import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
 
 export interface UpdateProjectContractRequest {
   readonly workspaceRoot: StoryUri;

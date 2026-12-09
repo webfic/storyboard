@@ -46,7 +46,7 @@ import type {
   StudioStageCard,
   StudioTarget,
 } from '@storyboard/story-model';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
 import type { CardRoster } from '#engine/application/cards/cardRepositories';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';

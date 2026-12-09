@@ -36,7 +36,6 @@ import {
   type IChapterSummaryLedger,
   type IChapterSummaryRepository,
   type IDraftRepository,
-  type IFileSystem,
   type IInterviewRepository,
   type IManuscriptAssemblyRepository,
   type IManuscriptExportRepository,
@@ -57,13 +56,13 @@ import {
   type ISceneSeedRepository,
   type ISceneSidebarRepository,
   type IStoryFeatureRepository,
-  type IWorkspaceLocator,
   type IWorkspaceStores,
   type NoteHttpFetch,
-  type WorkspaceCaches,
   type WorkspaceCards,
   type WorkspaceScenes,
 } from '@storyboard/story-engine';
+import { type IFileSystem, type IWorkspaceLocator } from '@storyboard/story-host';
+import { type WorkspaceCaches } from '@storyboard/story-cache';
 import type { ConfigBridge, SecretStore } from '@storyboard/story-ai';
 
 export interface WorkspaceRepositories {

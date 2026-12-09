@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { SqlRow, SqlValue } from '#engine/ports/sqlDatabase';
+import type { SqlRow, SqlValue } from '@storyboard/story-host';
 import type {
   ISessionStore,
   SaveSessionRequest,
@@ -8,7 +8,7 @@ import type {
   SessionRecord,
   UpdateSessionRequest,
 } from '#engine/application/workspaceStores';
-import type { CacheDatabase } from '#engine/persistence/cache/cacheDatabase';
+import type { CacheDatabase } from '@storyboard/story-cache';
 
 export const sessionKinds: readonly SessionKind[] = ['studio', 'interview', 'absorb'];
 

@@ -1,5 +1,5 @@
-import type { SqlRow, SqlValue } from '#engine/ports/sqlDatabase';
-import type { CacheDatabase } from '#engine/persistence/cache/cacheDatabase';
+import type { SqlRow, SqlValue } from '@storyboard/story-host';
+import type { CacheDatabase } from '@storyboard/story-cache';
 
 export type FindingKind = 'background-conflict';
 

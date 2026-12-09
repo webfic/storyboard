@@ -11,9 +11,9 @@ import {
 } from '@storyboard/story-model';
 import type { ConfigBridge } from '@storyboard/story-ai';
 import type { RevisionPlanRecorder } from '#engine/persistence/revisionPlanRecorder';
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { IStoryboardLogger } from '#engine/ports/logger';
-import type { IWorkspaceLocator } from '#engine/ports/workspaceLocator';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { IStoryboardLogger } from '@storyboard/story-host';
+import type { IWorkspaceLocator } from '@storyboard/story-host';
 import type { ReviseDraftUseCase, ReviseDraftWorkflowResult } from '#engine/application/drafts/reviseDraftUseCase';
 
 export type ReviseGateHooks = {

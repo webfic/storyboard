@@ -1,5 +1,7 @@
 import { outlineOfChapterPlan, parseChapterPlan, serializeChapterOutline, type StoryUri } from "@storyboard/story-model"
-import { ChapterOutlineStore, type IFileSystem, type WorkspaceCaches, type WorkspaceScenes } from "@storyboard/story-engine"
+import { ChapterOutlineStore, type WorkspaceScenes } from '@storyboard/story-engine';
+import { type IFileSystem } from '@storyboard/story-host';
+import { type WorkspaceCaches } from '@storyboard/story-cache';
 
 import { createMemoryCaches } from "./caches"
 

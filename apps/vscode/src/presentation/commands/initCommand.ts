@@ -4,7 +4,7 @@ import type { CreateWorkspaceResult } from '@storyboard/story-engine';
 import type { WorkspaceManager } from '@storyboard/story-app';
 import * as vscode from 'vscode';
 
-import type { IStoryboardLogger } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import { refreshStoryboardWorkspaceContext } from '@/infrastructure/vscode/storyboardWorkspaceContext';
 import { getStoryboardProjectPaths, type StoryboardProjectPaths } from '@storyboard/story-model';
 import {

@@ -16,8 +16,8 @@ import type {
 } from '@storyboard/story-model';
 import type { IDraftRepository } from '#engine/application/drafts/draftRepositories';
 import { WorkspaceFiles } from '#engine/persistence/workspaceFiles';
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 const EXCERPT_LENGTH_LIMIT: number = 800;
 

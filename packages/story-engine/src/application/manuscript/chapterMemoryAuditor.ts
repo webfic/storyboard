@@ -20,7 +20,7 @@ import type {
   StoryboardProject,
   StoryboardProjectPaths,
 } from '@storyboard/story-model';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 
 export interface ChapterSummaryAuditRequest {
   readonly fileSystem: IFileSystem;

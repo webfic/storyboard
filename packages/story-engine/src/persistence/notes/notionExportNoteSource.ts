@@ -14,7 +14,7 @@ import {
   type CollectedNotes,
   type INoteSource,
 } from '#engine/application/notes/noteSource';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import { readZipEntries, ZipArchiveError, type ZipEntry } from '#engine/persistence/notes/zipArchive';
 
 interface ZipNoteFile {

@@ -20,9 +20,9 @@ import type {
 } from '#engine/application/manuscript/manuscriptRepositories';
 import type { SceneNarrationResolver } from '#engine/application/drafts/sceneNarrationResolver';
 import type { IWorkspaceStores } from '#engine/application/workspaceStores';
-import type { IFileSystem } from '#engine/ports/fileSystem';
-import type { IStoryboardLogger } from '#engine/ports/logger';
-import type { IWorkspaceLocator } from '#engine/ports/workspaceLocator';
+import type { IFileSystem } from '@storyboard/story-host';
+import type { IStoryboardLogger } from '@storyboard/story-host';
+import type { IWorkspaceLocator } from '@storyboard/story-host';
 import type {
   StoryUri,
   BackgroundCard,
@@ -79,7 +79,7 @@ import {
   type SceneGenerationInputsResult,
 } from '#engine/application/drafts/sceneGenerationInputs';
 import { sceneCacheDirectoryPath } from '#engine/persistence/sceneCacheWorkspace';
-import type { IUseCase } from '#engine/application/useCase';
+import type { IUseCase } from '@storyboard/story-host';
 import { StoryStateRecorder } from '#engine/application/drafts/updateStoryState';
 import type {
   GenerationTraceRecorder,

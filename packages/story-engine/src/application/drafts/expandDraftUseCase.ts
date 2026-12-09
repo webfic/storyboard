@@ -1,7 +1,7 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StoryUri } from '@storyboard/story-model';
-import { runUseCase, type IUseCase } from '#engine/application/useCase';
+import { runUseCase, type IUseCase } from '@storyboard/story-host';
 
 export type ExpandDraftRequest = {
   readonly workspaceRoot: StoryUri;

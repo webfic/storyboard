@@ -5,7 +5,7 @@ import {
   minimumQuestionOptions,
   type IQuestionOptionRule,
 } from '#engine/application/interviews/optionRules/questionOptionRule';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface PresentPeopleRuleDependencies {
   readonly logger: IStoryboardLogger;

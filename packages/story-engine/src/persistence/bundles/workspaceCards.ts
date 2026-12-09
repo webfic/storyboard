@@ -29,8 +29,8 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   CardBundleKind,
   CardRoster,
@@ -40,7 +40,7 @@ import type {
 import { ElementIndexStore } from '#engine/persistence/cache/elementIndexStore';
 import { BundleFileAccess } from '#engine/persistence/bundles/bundleFileAccess';
 import { ElementMemoryRepository } from '#engine/persistence/bundles/elementMemoryRepository';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 import {
   ElementBundleRepository,
   type BundleListing,

@@ -8,7 +8,7 @@ import {
   type StoryboardProjectPaths,
   type StoryUri,
 } from '@storyboard/story-model';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import { createDefaultProjectJson } from '#engine/persistence/projectJson';
 import { ProjectRepository } from '#engine/persistence/repositories/projectRepository';

@@ -17,6 +17,7 @@
   ],
   "dependencies": {
     "@storyboard/story-engine": "*",
+    "@storyboard/story-host": "*",
     "@storyboard/story-model": "*",
     "node-sqlite3-wasm": "0.8.61"
   },

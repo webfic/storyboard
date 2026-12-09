@@ -10,7 +10,7 @@ import {
   type StoryboardCard,
   type BibleSubjectKind,
 } from '@storyboard/story-model';
-import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
+import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import type { CardRoster } from '#engine/application/cards/cardRepositories';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';

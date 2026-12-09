@@ -10,7 +10,7 @@ import {
   type StudioFollowUp,
   getStoryboardProjectPaths,
 } from '@storyboard/story-model';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { StoryboardProjectPaths, StudioEntity } from '@storyboard/story-model';
 
 export interface IStudioFollowUpRepository {

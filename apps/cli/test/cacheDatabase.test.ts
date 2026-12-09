@@ -4,7 +4,11 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { CacheDatabase, cacheDatabaseSchemaVersion, cacheTableNames } from '@storyboard/story-engine';
+import {
+  CacheDatabase,
+  cacheDatabaseSchemaVersion,
+  cacheTableNames,
+} from '@storyboard/story-cache';
 import { NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 

@@ -1,7 +1,7 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
 import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { ConfigBridge } from '@storyboard/story-ai';
 import type {
   SceneContext,

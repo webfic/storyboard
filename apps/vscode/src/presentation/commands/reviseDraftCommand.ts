@@ -3,7 +3,8 @@ import type { IExtensionCommand } from '@/presentation/commands/extensionCommand
 import * as vscode from 'vscode';
 
 import type { DraftManager } from '@storyboard/story-app';
-import type { IStoryboardLogger, ReviseDraftWorkflowResult } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
+import type { ReviseDraftWorkflowResult } from '@storyboard/story-engine';
 import {
   draftPath,
   extractErrorMessage,

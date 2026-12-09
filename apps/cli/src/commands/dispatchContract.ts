@@ -1,5 +1,5 @@
 import type { ConfigurationTarget } from '@storyboard/story-settings';
-import type { IStoryboardLogger } from '@storyboard/story-engine';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { ParsedArguments } from '@/cliArguments';
 import type { LiveArea } from '@/adapters/liveArea';
 import type { PauseRequests } from '@/adapters/pauseRequests';

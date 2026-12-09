@@ -1,7 +1,7 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import { createHash } from 'node:crypto';
-import type { IUseCase } from '#engine/application/useCase';
+import type { IUseCase } from '@storyboard/story-host';
 
 import type {
   StudioAgentAction,

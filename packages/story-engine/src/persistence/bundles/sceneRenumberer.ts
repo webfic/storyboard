@@ -14,7 +14,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type {
   ISceneRenumberer,
   SceneRoster,
@@ -24,7 +24,7 @@ import type {
 import { ChapterOutlineStore } from '#engine/persistence/bundles/chapterOutlineStore';
 import type { WorkspaceScenes } from '#engine/persistence/bundles/workspaceScenes';
 import { JournalStore, type SceneRenameJournal } from '#engine/persistence/cache/journalStore';
-import type { WorkspaceCaches } from '#engine/persistence/cache/workspaceCaches';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
 
 export interface SceneRenumbererDependencies {
   readonly fileSystem: IFileSystem;

@@ -2,12 +2,12 @@ import type { SceneGenerationPipelineStage } from '#engine/pipeline/sceneGenerat
 import type { GenerateDraftResult, GenerateDraftUseCase } from '#engine/application/drafts/generateDraftUseCase';
 import type { ReviseAfterGenerateGate } from '#engine/application/drafts/reviseAfterGenerateGate';
 import { describeReviseOutcome, type ReviseDraftWorkflowResult } from '#engine/application/drafts/reviseDraftUseCase';
-import type { IUseCase } from '#engine/application/useCase';
+import type { IUseCase } from '@storyboard/story-host';
 import type {
   BatchSceneList,
   ISceneBatchRepository,
 } from '#engine/application/drafts/draftRepositories';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   STORYBOARD_FILE_EXTENSIONS,
   type BeatLocation,

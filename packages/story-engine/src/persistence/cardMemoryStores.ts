@@ -19,7 +19,7 @@ import {
   type VoiceSeeds,
 } from '@storyboard/story-model';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { CardRoster } from '#engine/application/cards/cardRepositories';
 import type { WorkspaceCards } from '#engine/persistence/bundles/workspaceCards';
 import type {

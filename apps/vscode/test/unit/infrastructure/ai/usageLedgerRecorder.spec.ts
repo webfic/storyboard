@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest"
 import * as vscode from "vscode"
 
-import { UsageLedgerRecorder, UsageStore, WorkspaceCaches, type IFileSystem } from "@storyboard/story-engine"
+import { UsageLedgerRecorder, UsageStore } from '@storyboard/story-engine';
+import { WorkspaceCaches } from '@storyboard/story-cache';
+import { type IFileSystem } from '@storyboard/story-host';
 import { MemorySqlDatabaseHost } from "@storyboard/story-host-node"
 
 function createCaches(): WorkspaceCaches {

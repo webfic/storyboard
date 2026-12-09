@@ -1,7 +1,7 @@
 import type { AiGateway } from '#engine/application/ai/aiGateway';
 import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
 import type { SceneContextReader } from '#engine/application/drafts/sceneContextReader';
-import type { IStoryboardLogger } from '#engine/ports/logger';
+import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   formatBibleFactLines,
   getStoryboardProjectPaths,
@@ -15,7 +15,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 import { formatAugmentCards, type ConfigBridge } from '@storyboard/story-ai';
-import { runUseCase, type IUseCase } from '#engine/application/useCase';
+import { runUseCase, type IUseCase } from '@storyboard/story-host';
 import {
   resolveMinimumDraftLength,
   validateDraftCandidate,

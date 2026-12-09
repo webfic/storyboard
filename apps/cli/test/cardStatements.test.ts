@@ -11,8 +11,8 @@ import {
   WorkspaceCards,
   WorkspaceScenes,
   type StudioProposalApplier,
-  type WorkspaceCaches,
 } from '@storyboard/story-engine';
+import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeUri, type Statement } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

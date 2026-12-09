@@ -1,7 +1,5 @@
-import {
-  manuscriptReviewFileName,
-  type IFileSystem,
-} from '@storyboard/story-engine';
+import { manuscriptReviewFileName } from '@storyboard/story-engine';
+import { type IFileSystem } from '@storyboard/story-host';
 import {
   getStoryboardProjectPaths,
   joinStoryPath,

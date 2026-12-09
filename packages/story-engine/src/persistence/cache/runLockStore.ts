@@ -11,8 +11,8 @@ import {
   type WorkspaceRunLockRecord,
 } from '@storyboard/story-model';
 
-import type { SqlRow } from '#engine/ports/sqlDatabase';
-import type { CacheDatabase } from '#engine/persistence/cache/cacheDatabase';
+import type { SqlRow } from '@storyboard/story-host';
+import type { CacheDatabase } from '@storyboard/story-cache';
 
 export interface WorkspaceRunLock {
   readonly record: WorkspaceRunLockRecord;

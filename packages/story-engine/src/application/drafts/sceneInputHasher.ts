@@ -14,7 +14,7 @@ import type {
   StoryboardProjectPaths,
   StoryUri,
 } from '@storyboard/story-model';
-import type { IFileSystem } from '#engine/ports/fileSystem';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { ICardRepository } from '#engine/application/cards/cardRepositories';
 import type { ISceneRepository } from '#engine/application/drafts/draftRepositories';
 import type { IChapterSummaryLedger } from '#engine/application/manuscript/manuscriptRepositories';

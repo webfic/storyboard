@@ -4,7 +4,7 @@ import {
 import type {
   StoryUri,
 } from '@storyboard/story-model';
-import type { FileSystemDirectoryEntry, IFileSystem } from '#engine/ports/fileSystem';
+import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 
 export interface ReadDirectoryFilesOptions<T> {
   readonly isEligible?: (name: string) => boolean;

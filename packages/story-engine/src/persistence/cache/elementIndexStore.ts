@@ -1,7 +1,7 @@
 import { isElementKind, type ElementKind } from '@storyboard/story-model';
 
-import type { SqlRow } from '#engine/ports/sqlDatabase';
-import type { CacheDatabase } from '#engine/persistence/cache/cacheDatabase';
+import type { SqlRow } from '@storyboard/story-host';
+import type { CacheDatabase } from '@storyboard/story-cache';
 
 export interface IndexedElement {
   readonly id: string;

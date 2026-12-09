@@ -4,7 +4,8 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CacheDatabase, RunLockStore } from '@storyboard/story-engine';
+import { CacheDatabase } from '@storyboard/story-cache';
+import { RunLockStore } from '@storyboard/story-engine';
 import { NodeUri, type WorkspaceRunLockHolder } from '@storyboard/story-model';
 import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 

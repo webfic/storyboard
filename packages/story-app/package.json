@@ -24,17 +24,18 @@
     "@storyboard/story-cache": "*",
     "@storyboard/story-cards": "*",
     "@storyboard/story-drafts": "*",
-    "@storyboard/story-engine": "*",
     "@storyboard/story-host": "*",
     "@storyboard/story-interviews": "*",
     "@storyboard/story-manuscript": "*",
     "@storyboard/story-memory": "*",
     "@storyboard/story-model": "*",
     "@storyboard/story-notes": "*",
+    "@storyboard/story-novel": "*",
     "@storyboard/story-planning": "*",
     "@storyboard/story-scenes": "*",
     "@storyboard/story-settings": "*",
-    "@storyboard/story-studio": "*"
+    "@storyboard/story-studio": "*",
+    "@storyboard/story-workspace": "*"
   },
   "devDependencies": {
     "@types/node": "^20.12.12",

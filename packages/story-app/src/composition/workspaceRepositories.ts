@@ -6,7 +6,7 @@ import {
   NovelRunStateRepository,
   type INovelReviewRepository,
   type INovelRunStateRepository,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-novel';
 import type {
   INovelOutlineRepository,
   IProjectRepository,

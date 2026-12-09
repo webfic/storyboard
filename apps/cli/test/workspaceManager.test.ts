@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { RunGate, WorkspaceManager } from '@storyboard/story-app';
+import { RunGate, WorkspaceManager } from '@storyboard/story-workspace';
 import { MemoryManager } from '@storyboard/story-memory';
 import { ProjectRepository } from '@storyboard/story-planning';
 import type { WorkspaceCaches } from '@storyboard/story-cache';

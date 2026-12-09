@@ -5,9 +5,6 @@
       "node"
     ],
     "paths": {
-      "@storyboard/story-engine": [
-        "../story-engine/src/index.ts"
-      ],
       "@storyboard/story-model": [
         "../story-model/src/index.ts"
       ],
@@ -52,6 +49,12 @@
       ],
       "@storyboard/story-studio": [
         "../story-studio/src/index.ts"
+      ],
+      "@storyboard/story-novel": [
+        "../story-novel/src/index.ts"
+      ],
+      "@storyboard/story-workspace": [
+        "../story-workspace/src/index.ts"
       ]
     }
   },

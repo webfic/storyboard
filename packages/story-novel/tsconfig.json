@@ -13,6 +13,48 @@
       ],
       "@storyboard/story-model/contracts": [
         "../story-model/src/contracts.ts"
+      ],
+      "@storyboard/story-ai": [
+        "../story-ai/src/index.ts"
+      ],
+      "@storyboard/story-cache": [
+        "../story-cache/src/index.ts"
+      ],
+      "@storyboard/story-settings": [
+        "../story-settings/src/index.ts"
+      ],
+      "@storyboard/story-cards": [
+        "../story-cards/src/index.ts"
+      ],
+      "@storyboard/story-drafts": [
+        "../story-drafts/src/index.ts"
+      ],
+      "@storyboard/story-memory": [
+        "../story-memory/src/index.ts"
+      ],
+      "@storyboard/story-planning": [
+        "../story-planning/src/index.ts"
+      ],
+      "@storyboard/story-scenes": [
+        "../story-scenes/src/index.ts"
+      ],
+      "@storyboard/story-manuscript": [
+        "../story-manuscript/src/index.ts"
+      ],
+      "@storyboard/story-workspace": [
+        "../story-workspace/src/index.ts"
+      ],
+      "@storyboard/story-app": [
+        "../story-app/src/index.ts"
+      ],
+      "@storyboard/story-interviews": [
+        "../story-interviews/src/index.ts"
+      ],
+      "@storyboard/story-notes": [
+        "../story-notes/src/index.ts"
+      ],
+      "@storyboard/story-studio": [
+        "../story-studio/src/index.ts"
       ]
     }
   },

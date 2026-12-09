@@ -1,5 +1,5 @@
 import { RevisionPlanRecorder } from '@storyboard/story-drafts';
-import { WorkspaceStores } from '@storyboard/story-engine';
+import { WorkspaceStores } from '@storyboard/story-cache';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import { type IFileSystem } from '@storyboard/story-host';
 import { MemorySqlDatabaseHost } from "@storyboard/story-host-node"

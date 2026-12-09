@@ -16,7 +16,7 @@ import {
   overrideNovelPipelinePlan,
   resetNovelPipelinePlan,
   resolveNovelPipelinePlan,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-novel';
 
 const generatedResult = {
   ok: true,
@@ -63,8 +63,8 @@ vi.mock('@storyboard/story-model', async (importOriginal) => ({
     includedCount: 0,
   }),
 }));
-vi.mock('@storyboard/story-engine', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@storyboard/story-engine')>()),
+vi.mock('@storyboard/story-novel', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@storyboard/story-novel')>()),
   buildManuscriptReviewMarkdown: (): string => '',
 }));
 vi.mock('@storyboard/story-ai', async (importOriginal) => ({
@@ -90,7 +90,7 @@ import {
   NovelPipeline,
   type NovelPipelineDependencies,
   type NovelPipelineRunOptions,
-} from '@storyboard/story-engine';
+} from '@storyboard/story-novel';
 
 const samplePlan: ChapterPlan = {
   version: '1.0.0',

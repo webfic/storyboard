@@ -4,19 +4,6 @@ export {
   type StoryboardApplicationOptions,
 } from '#app/storyboardApplication';
 export {
-  NovelManager,
-  type NovelManagerDependencies,
-  type NovelRunRequest,
-  type NovelRunResult,
-  type NovelRunSpending,
-} from '#app/managers/novelManager';
-export {
-  WorkspaceManager,
-  type WorkspaceManagerDependencies,
-  type WorkspaceRepairResult,
-} from '#app/managers/workspaceManager';
-export { RunGate, type RunGateDependencies, type WorkspaceHoldResult } from '#app/runGate';
-export {
   describeParameters,
   type DescribeParametersInput,
   type ParameterEntry,
@@ -46,11 +33,4 @@ export {
   type WorkspaceNextStep,
   type WorkspaceStatus,
 } from '#app/workspaceStatus';
-export {
-  loadResourceOverrides,
-  resourceLayout,
-  type ResourceOverrideApplied,
-  type ResourceOverrideKind,
-  type ResourceOverrideProblem,
-  type ResourceOverrideReport,
-} from '#app/resourceOverrides';
+export { loadResourceOverrides, resourceLayout } from '#app/resourceOverrides';

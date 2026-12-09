@@ -1,4 +1,4 @@
-import { NovelPipeline } from '@storyboard/story-engine';
+import { NovelPipeline } from '@storyboard/story-novel';
 import type { DraftManager, DraftStores } from '@storyboard/story-drafts';
 import type { ManuscriptManager } from '@storyboard/story-manuscript';
 import type { EngineFoundation } from '#app/composition/engineFoundation';

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { DraftRevisionStore, keptDraftRevisionCount } from '@storyboard/story-drafts';
+import { DraftRevisionStore, keptDraftRevisionCount } from '@storyboard/story-cache';
 import { NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 

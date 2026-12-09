@@ -33,7 +33,7 @@ import { createCliContainer } from '@/container';
 
 import { createWorkspaceCaches, createWorkspaceRunLocks, writeUnseededChapterPlan } from './fixtures/workspaceCacheFixture';
 import { JournalStore, SessionStore } from '@storyboard/story-cache';
-import { RunStore } from '@storyboard/story-engine';
+import { RunStore } from '@storyboard/story-cache';
 import { readCardYaml, writeCardBundleFromYaml } from './fixtures/cardBundles';
 import {
   listSceneStems,

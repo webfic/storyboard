@@ -28,7 +28,7 @@ import type {
   ResourceOverrideApplied,
   ResourceOverrideProblem,
   ResourceOverrideReport,
-} from '#app/resourceOverrides';
+} from '@storyboard/story-workspace';
 import { emptyRunParameters, listRunParameterKeys, type RunParameters } from '#app/runParameters';
 
 export type ParameterKind = 'setting' | 'generation' | 'prompt';

@@ -12,9 +12,6 @@
       "@storyboard/story-app": [
         "../../packages/story-app/src/index.ts"
       ],
-      "@storyboard/story-engine": [
-        "../../packages/story-engine/src/index.ts"
-      ],
       "@storyboard/story-model": [
         "../../packages/story-model/src/index.ts"
       ],
@@ -62,6 +59,12 @@
       ],
       "@storyboard/story-studio": [
         "../../packages/story-studio/src/index.ts"
+      ],
+      "@storyboard/story-novel": [
+        "../../packages/story-novel/src/index.ts"
+      ],
+      "@storyboard/story-workspace": [
+        "../../packages/story-workspace/src/index.ts"
       ]
     }
   },

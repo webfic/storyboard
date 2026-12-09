@@ -101,7 +101,6 @@ export {
   type GenerateStoryStateResult,
   GenerateStoryStateUseCase,
 } from '#drafts/useCases/generateStoryStateUseCase';
-export { DraftRevisionStore, keptDraftRevisionCount } from '#drafts/stores/draftRevisionStore';
 export { RevisionPlanRecorder } from '#drafts/stores/revisionPlanRecorder';
 export { type MeasuredSceneRun, SceneRunReporter } from '#drafts/useCases/sceneRunReport';
 export { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';

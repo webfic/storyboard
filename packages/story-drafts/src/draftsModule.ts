@@ -24,6 +24,7 @@ import { GenerateAllDraftsUseCase } from '#drafts/useCases/generateAllDraftsUseC
 import { GenerateDraftUseCase } from '#drafts/useCases/generateDraftUseCase';
 import { GenerateSceneBeatsUseCase } from '#drafts/useCases/generateSceneBeatsUseCase';
 import { GenerateStoryStateUseCase } from '#drafts/useCases/generateStoryStateUseCase';
+import { InlineCompleter } from '#drafts/useCases/inlineCompleter';
 import { ReviseAfterGenerateGate } from '#drafts/useCases/reviseAfterGenerateGate';
 import { ReviseDraftUseCase } from '#drafts/useCases/reviseDraftUseCase';
 import { SaveDraftEditUseCase } from '#drafts/useCases/saveDraftEditUseCase';
@@ -221,6 +222,7 @@ export function buildDraftsModule(dependencies: DraftsModuleDependencies): Draft
       aiGateway,
     }),
     expandDraftUseCase: new ExpandDraftUseCase({ logger, aiGateway }),
+    inlineCompleter: new InlineCompleter({ aiGateway }),
     saveDraftEditUseCase: new SaveDraftEditUseCase({ fileSystem, draftHistoryArchiver }),
     configBridge,
     sceneSidebarRepository: stores.sceneSidebar,

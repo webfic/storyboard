@@ -6,6 +6,8 @@ import type {
 } from '@storyboard/story-ai';
 import type { ChapterSummaryLedger, MemoryStores } from '@storyboard/story-memory';
 import type { DraftStores, SceneNarrationResolver } from '@storyboard/story-drafts';
+import type { ManuscriptStores } from '@storyboard/story-manuscript';
+import type { NoteStores } from '@storyboard/story-notes';
 import type { WorkspaceRunLocks } from '@storyboard/story-engine';
 import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
 import type { PlanningStores } from '@storyboard/story-planning';
@@ -32,6 +34,8 @@ export interface EngineFoundation {
   readonly planningStores: PlanningStores;
   readonly memoryStores: MemoryStores;
   readonly draftStores: DraftStores;
+  readonly manuscriptStores: ManuscriptStores;
+  readonly noteStores: NoteStores;
   readonly summaries: ChapterSummaryLedger;
   readonly aiGateway: AiGateway;
   readonly providerRegistry: AiProviderRegistry;

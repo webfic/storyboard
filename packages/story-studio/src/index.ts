@@ -6,6 +6,13 @@ export {
 } from '#studio/useCases/studioEditUseCase';
 export { StudioManager, type StudioManagerDependencies } from '#studio/studioManager';
 export {
+  buildStudioModule,
+  buildStudioStores,
+  type StudioModuleDependencies,
+  type StudioStores,
+  type StudioStoresDependencies,
+} from '#studio/studioModule';
+export {
   type StudioChatRequest,
   type StudioChatStage,
   StudioChatUseCase,

@@ -21,7 +21,6 @@
     "@storyboard/story-cards": "*",
     "@storyboard/story-drafts": "*",
     "@storyboard/story-host": "*",
-    "@storyboard/story-memory": "*",
     "@storyboard/story-model": "*",
     "@storyboard/story-notes": "*",
     "@storyboard/story-planning": "*",

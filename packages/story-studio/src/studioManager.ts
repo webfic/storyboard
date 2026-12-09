@@ -1,4 +1,3 @@
-import type { IFileSystem } from '@storyboard/story-host';
 import type { IStudioFollowUpRepository } from '#studio/stores/studioFollowUpRepository';
 import type { IStudioSessionRepository } from '#studio/stores/studioSessionRepository';
 import type { StudioChatRequest, StudioChatUseCase } from '#studio/useCases/studioChatUseCase';
@@ -20,7 +19,7 @@ import type {
 import type { StudioProposalApplyResult } from '@storyboard/story-cards';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { StoryUri, StudioChatTurn, StudioEntity } from '@storyboard/story-model';
-import { WorkspaceFormatGuard, type WorkspaceFormatCheck } from '@storyboard/story-planning';
+import type { ProjectManager, WorkspaceFormatCheck } from '@storyboard/story-planning';
 
 export interface StudioManagerDependencies {
   readonly studioChatUseCase: StudioChatUseCase;
@@ -31,7 +30,7 @@ export interface StudioManagerDependencies {
   readonly studioEditUseCase: StudioEditUseCase;
   readonly studioCreateUseCase: StudioCreateUseCase;
   readonly configBridge: ConfigBridge;
-  readonly fileSystem: IFileSystem;
+  readonly project: Pick<ProjectManager, 'checkFormat'>;
 }
 
 export type StudioEditVerbRequest = Omit<StudioEditRequest, 'isValidationEnabled'>;
@@ -66,9 +65,7 @@ export class StudioManager {
   }
 
   public async create(request: StudioCreateVerbRequest): Promise<StudioCreateResult> {
-    const format: WorkspaceFormatCheck = await new WorkspaceFormatGuard(this.deps.fileSystem).check(
-      request.workspaceRoot,
-    );
+    const format: WorkspaceFormatCheck = await this.deps.project.checkFormat(request.workspaceRoot);
     if (!format.ok) {
       return { ok: false, kind: 'failed', message: format.error.message };
     }

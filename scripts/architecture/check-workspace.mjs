@@ -37,6 +37,56 @@ const PACKAGE_INTERNAL_PREFIXES = {
   'story-host-node': '#host-node/',
 };
 
+// A package imports only the packages below it, so two packages never lean on each other. The
+// first entry is the top. A package still waiting to be split into modules stays outside the order
+// until it is gone, and an upward import that a later split removes is listed until then.
+const PACKAGE_ORDER = ['story-app', 'story-ai', 'story-settings', 'story-host-node', 'story-model'];
+const PACKAGES_OUTSIDE_ORDER = ['story-engine'];
+const UPWARD_IMPORTS_TO_REMOVE = [{ from: 'story-settings', to: 'story-ai' }];
+
+function packageNameOf(importPath) {
+  const match = /^@storyboard\/([^/]+)/.exec(importPath);
+  return match ? match[1] : null;
+}
+
+function isListedUpwardImport(from, to) {
+  return UPWARD_IMPORTS_TO_REMOVE.some((edge) => edge.from === from && edge.to === to);
+}
+
+function checkPackageIsOrdered(name, failures) {
+  const isPlaced = PACKAGE_ORDER.includes(name) || PACKAGES_OUTSIDE_ORDER.includes(name);
+  if (!isPlaced) {
+    failures.push(`${name} is in neither PACKAGE_ORDER nor PACKAGES_OUTSIDE_ORDER`);
+  }
+}
+
+function checkImportOrder(name, importPath, relative, seenUpwardImports, failures) {
+  const imported = packageNameOf(importPath);
+  const isOutsideOrder = PACKAGES_OUTSIDE_ORDER.includes(name) || PACKAGES_OUTSIDE_ORDER.includes(imported);
+
+  if (!imported || imported === name || isOutsideOrder) {
+    return;
+  }
+
+  if (isListedUpwardImport(name, imported)) {
+    seenUpwardImports.add(`${name}->${imported}`);
+    return;
+  }
+
+  const isImportedBelow = PACKAGE_ORDER.indexOf(imported) > PACKAGE_ORDER.indexOf(name);
+  if (!isImportedBelow) {
+    failures.push(`${name} imports ${imported}, which is not below it in PACKAGE_ORDER: ${relative}`);
+  }
+}
+
+function checkUpwardImportsStillExist(seenUpwardImports, failures) {
+  for (const { from, to } of UPWARD_IMPORTS_TO_REMOVE) {
+    if (!seenUpwardImports.has(`${from}->${to}`)) {
+      failures.push(`${from} no longer imports ${to}; remove the pair from UPWARD_IMPORTS_TO_REMOVE`);
+    }
+  }
+}
+
 // The package's entry files (its package.json `exports`) and every folder `index.ts` re-export
 // whole layers, so an import of one from inside the package hides where a name is defined and
 // slips past the package's own layer check. Inside a package an import names the defining module.
@@ -70,7 +120,10 @@ function isBarrelImportAllowed(statement, importerSubpath, entryModules) {
 const summary = [];
 
 function checkSharedPackages(failures) {
+  const seenUpwardImports = new Set();
+
   for (const name of SHARED_PACKAGES) {
+    checkPackageIsOrdered(name, failures);
     const packageRoot = path.join(PACKAGES_ROOT, name, 'src');
 
     if (!fs.existsSync(packageRoot)) {
@@ -106,6 +159,8 @@ function checkSharedPackages(failures) {
           failures.push(`${name} imports vscode: ${relative}`);
         }
 
+        checkImportOrder(name, importPath, relative, seenUpwardImports, failures);
+
         if (importPath.startsWith('@/') || importPath.startsWith('@webview/')) {
           failures.push(`${name} imports an app module: ${relative} -> ${importPath}`);
         }
@@ -133,6 +188,8 @@ function checkSharedPackages(failures) {
       }
     }
   }
+
+  checkUpwardImportsStillExist(seenUpwardImports, failures);
 }
 
 // 값 하나를 한 파일만 갖게 만들어 두어도, 다음 사람이 급할 때 리터럴을 다시 적으면 원래대로

@@ -44,9 +44,11 @@ const PIPELINE_ASSEMBLY_SYMBOLS = new Set([
   'ReviseLoop',
 ]);
 
+const PIPELINE_PACKAGES = new Set(['@storyboard/story-engine', '@storyboard/story-drafts']);
+
 export function refusePipelineAssembly(appName) {
   return (filePath, importPath, statement, report) => {
-    if (importPath !== '@storyboard/story-engine' || !ts.isImportDeclaration(statement)) {
+    if (!PIPELINE_PACKAGES.has(importPath) || !ts.isImportDeclaration(statement)) {
       return;
     }
 
@@ -81,6 +83,7 @@ const ENGINE_PACKAGES = [
   '@storyboard/story-scenes',
   '@storyboard/story-planning',
   '@storyboard/story-memory',
+  '@storyboard/story-drafts',
 ];
 
 export function refuseEngineConstruction(appName) {

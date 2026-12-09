@@ -1,0 +1,37 @@
+{
+  "name": "@storyboard/story-drafts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The draft module: draft generation, revision and checks, the scene generation pipeline, revision plans and draft history, and the DraftManager desk the apps and the other modules call",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "imports": {
+    "#drafts/*": "./src/*.ts"
+  },
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@storyboard/story-ai": "*",
+    "@storyboard/story-cache": "*",
+    "@storyboard/story-cards": "*",
+    "@storyboard/story-host": "*",
+    "@storyboard/story-memory": "*",
+    "@storyboard/story-model": "*",
+    "@storyboard/story-planning": "*",
+    "@storyboard/story-scenes": "*",
+    "@storyboard/story-settings": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.12",
+    "typescript": "^5.6.3"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint \"src/**/*.ts\" && npm run typecheck"
+  }
+}

@@ -219,7 +219,8 @@ Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a 
 
 - Direction: apps import `@storyboard/*` entry points only; packages import other packages (declared
   ones only) and Node builtins — never `vscode`, app code, or browser APIs. Current graph:
-  `model ← host ← cache ← cards ← engine ← app`, `model ← ai ← cards`, `host ← host-node`,
+  `model ← host ← cache ← cards ← scenes ← planning ← engine ← app`, `model ← ai ← cards`,
+  `ai ← planning`, `host ← host-node`,
   `ai ← settings`. A package imports only the
   packages below it in `PACKAGE_ORDER` (`scripts/architecture/check-workspace.mjs`); `story-engine`
   stays outside the order until it is split into module packages, and an upward import a later

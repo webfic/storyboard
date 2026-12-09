@@ -50,16 +50,13 @@ import {
   type ISceneSidebarRepository,
   type NoteHttpFetch,
 } from '@storyboard/story-engine';
-import {
-  OutlineRepository,
-  ProjectRepository,
-  SceneSeedRepository,
-  StoryFeatureRepository,
-  type INovelOutlineRepository,
-  type IOutlineRepository,
-  type IProjectRepository,
-  type ISceneSeedRepository,
-  type IStoryFeatureRepository,
+import type {
+  INovelOutlineRepository,
+  IOutlineRepository,
+  IProjectRepository,
+  ISceneSeedRepository,
+  IStoryFeatureRepository,
+  PlanningStores,
 } from '@storyboard/story-planning';
 import { type IWorkspaceStores } from '@storyboard/story-cache';
 import { type IFileSystem, type IWorkspaceLocator } from '@storyboard/story-host';
@@ -109,6 +106,7 @@ export interface WorkspaceRepositoryDependencies {
   readonly caches: WorkspaceCaches;
   readonly cardStores: CardStores;
   readonly sceneStores: SceneStores;
+  readonly planningStores: PlanningStores;
   readonly summaries: ChapterSummaryLedger;
   readonly fetch: NoteHttpFetch;
 }
@@ -124,13 +122,13 @@ export function buildWorkspaceRepositories(
     caches,
     cardStores,
     sceneStores,
+    planningStores,
     summaries,
     fetch,
   } = dependencies;
   const cards: WorkspaceCards = cardStores.bundles;
   const scenes: WorkspaceScenes = sceneStores.bundles;
   const chapters: ChapterOutlineStore = sceneStores.chapters;
-  const outline: OutlineRepository = new OutlineRepository(fileSystem, cards, chapters);
   const cardFacts: CardFactReader = sceneStores.cardFacts;
   const manuscriptAssembly: ManuscriptAssemblyRepository = new ManuscriptAssemblyRepository(
     fileSystem,
@@ -145,7 +143,7 @@ export function buildWorkspaceRepositories(
     drafts: new DraftRepository(fileSystem),
     scenes,
     sceneBatches: new SceneBatchRepository(fileSystem, workspaceLocator, scenes),
-    sceneSeeds: new SceneSeedRepository(scenes),
+    sceneSeeds: planningStores.sceneSeeds,
     sceneCache,
     sceneSidebar: new SceneSidebarRepository({
       fileSystem,
@@ -164,9 +162,9 @@ export function buildWorkspaceRepositories(
     draftInputRecord: new DraftInputRecord({ fileSystem, scenes, sceneCache }),
     sceneMemory: new SceneMemoryStores({ fileSystem, cards, scenes, caches }),
     workspaceStores: new WorkspaceStores({ fileSystem, caches }),
-    project: new ProjectRepository(fileSystem),
-    outline,
-    novelOutline: outline,
+    project: planningStores.project,
+    outline: planningStores.outline,
+    novelOutline: planningStores.outline,
     novelRunState: new NovelRunStateRepository(fileSystem, caches),
     novelReviews: new NovelReviewRepository(fileSystem, cardFacts, summaries),
     manuscriptAssembly,
@@ -177,7 +175,7 @@ export function buildWorkspaceRepositories(
     cardRecommendations: sceneStores.cardRecommendations,
     cardSidebar: cardStores.sidebar,
     narratorCards: cardStores.narrators,
-    storyFeatures: new StoryFeatureRepository(fileSystem, cards, scenes, cardFacts),
+    storyFeatures: planningStores.storyFeatures,
     noteAbsorb: new NoteAbsorbRepository(fileSystem, cards, scenes, caches),
     noteSources: new NoteSourceProvider({ fileSystem, secretStore, fetch }),
     interviews: new InterviewRepository({ caches, cards }),

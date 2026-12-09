@@ -11,6 +11,7 @@ import type {
   WorkspaceRunLocks,
 } from '@storyboard/story-engine';
 import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
+import type { PlanningStores } from '@storyboard/story-planning';
 import type { CardStores, WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
@@ -31,6 +32,7 @@ export interface EngineFoundation {
   readonly cards: WorkspaceCards;
   readonly sceneStores: SceneStores;
   readonly scenes: WorkspaceScenes;
+  readonly planningStores: PlanningStores;
   readonly summaries: ChapterSummaryLedger;
   readonly aiGateway: AiGateway;
   readonly providerRegistry: AiProviderRegistry;

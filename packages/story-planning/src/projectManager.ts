@@ -10,6 +10,9 @@ import type {
   BuildStoryCardsUseCase,
   StoryCardTarget,
 } from '#planning/useCases/buildStoryCardsUseCase';
+import type { CompleteStoryScenesUseCase } from '#planning/useCases/completeStoryScenesUseCase';
+import type { GenerateOutlineUseCase } from '#planning/useCases/generateOutlineUseCase';
+import type { SeedScenesUseCase } from '#planning/useCases/seedScenesUseCase';
 import type { StoryFileSnapshot } from '#planning/ports/storyFeatureSource';
 import type {
   UpdateProjectContractRequest,
@@ -28,10 +31,29 @@ export interface ProjectManagerDependencies {
   readonly updateProjectContractUseCase: UpdateProjectContractUseCase;
   readonly buildStoryCardsUseCase: BuildStoryCardsUseCase;
   readonly applyStoryProposals: ApplyStoryProposals;
+  readonly completeStoryScenesUseCase: CompleteStoryScenesUseCase;
+  readonly generateOutlineUseCase: GenerateOutlineUseCase;
+  readonly seedScenesUseCase: SeedScenesUseCase;
 }
 
 export class ProjectManager {
   public constructor(private readonly deps: ProjectManagerDependencies) {}
+
+  public get outlineGenerator(): GenerateOutlineUseCase {
+    return this.deps.generateOutlineUseCase;
+  }
+
+  public get sceneSeeder(): SeedScenesUseCase {
+    return this.deps.seedScenesUseCase;
+  }
+
+  public get sceneCompleter(): CompleteStoryScenesUseCase {
+    return this.deps.completeStoryScenesUseCase;
+  }
+
+  public get storyProposals(): ApplyStoryProposals {
+    return this.deps.applyStoryProposals;
+  }
 
   public read(workspaceRoot: StoryUri): Promise<StoryboardProject> {
     return new ProjectRepository(this.deps.fileSystem).read(

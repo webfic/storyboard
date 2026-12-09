@@ -8,7 +8,7 @@ import type { ChapterSummaryLedger, MemoryStores } from '@storyboard/story-memor
 import type { DraftStores, SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { ManuscriptStores } from '@storyboard/story-manuscript';
 import type { NoteStores } from '@storyboard/story-notes';
-import type { WorkspaceRunLocks } from '@storyboard/story-engine';
+import type { WorkspaceRunLocks } from '@storyboard/story-workspace';
 import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
 import type { PlanningStores } from '@storyboard/story-planning';
 import type { CardStores, WorkspaceCards } from '@storyboard/story-cards';

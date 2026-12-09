@@ -3,7 +3,7 @@ import { hostname, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type { WorkspaceRunLocks } from '@storyboard/story-engine';
+import type { WorkspaceRunLocks } from '@storyboard/story-workspace';
 import {
   workspaceRunLockTiming,
   type WorkspaceRunLockHolder,

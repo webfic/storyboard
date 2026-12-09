@@ -12,10 +12,10 @@ import { type IUsageSink } from '@storyboard/story-host';
 import {
   StoryboardApplication,
   type ParameterReport,
-  type ResourceOverrideReport,
   type RunParameters,
   type WorkspaceStatus,
 } from '@storyboard/story-app';
+import { type ResourceOverrideReport } from '@storyboard/story-workspace';
 import {
   ConfigBridge,
   type ConfigBridgeDependencies,

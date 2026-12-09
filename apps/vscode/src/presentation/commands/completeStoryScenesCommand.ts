@@ -2,7 +2,7 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { NovelManager } from '@storyboard/story-app';
+import type { NovelManager } from '@storyboard/story-novel';
 import { extractErrorMessage, parseScene } from '@storyboard/story-model';
 import type { ProposalReviewService } from '@/presentation/providers/proposalReviewService';
 import type { CompletedStoryScene, CompleteStoryScenesProposal } from '@storyboard/story-planning';

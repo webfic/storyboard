@@ -1,7 +1,7 @@
 import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
-import type { CreateWorkspaceResult } from '@storyboard/story-engine';
-import type { WorkspaceManager } from '@storyboard/story-app';
+import type { CreateWorkspaceResult } from '@storyboard/story-workspace';
+import type { WorkspaceManager } from '@storyboard/story-workspace';
 import * as vscode from 'vscode';
 
 import type { IStoryboardLogger } from '@storyboard/story-host';

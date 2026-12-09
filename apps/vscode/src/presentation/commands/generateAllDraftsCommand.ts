@@ -8,7 +8,7 @@ import type {
   GenerateAllDraftsSummary,
 } from '@storyboard/story-drafts';
 import type { DraftManager } from '@storyboard/story-drafts';
-import type { RunGate } from '@storyboard/story-app';
+import type { RunGate } from '@storyboard/story-workspace';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { stageProgressLabel } from '@/presentation/commands/sceneStageLabels';

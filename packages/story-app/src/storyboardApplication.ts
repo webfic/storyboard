@@ -27,11 +27,9 @@ import {
   type DraftStores,
   type SceneNarrationResolver,
 } from '@storyboard/story-drafts';
-import {
-  WorkspaceRunLocks,
-  WorkspaceStores,
-  type INovelRunStateRepository,
-} from '@storyboard/story-engine';
+import { WorkspaceRunLocks } from '@storyboard/story-workspace';
+import { WorkspaceStores } from '@storyboard/story-cache';
+import { type INovelRunStateRepository } from '@storyboard/story-novel';
 import { type NoteHttpFetch } from '@storyboard/story-notes';
 import {
   buildPlanningModule,
@@ -84,18 +82,19 @@ import {
   type NoteStores,
 } from '@storyboard/story-notes';
 import { buildInterviewsModule, type InterviewManager } from '@storyboard/story-interviews';
-import { WorkspaceManager } from '#app/managers/workspaceManager';
-import { NovelManager } from '#app/managers/novelManager';
+import { WorkspaceManager } from '@storyboard/story-workspace';
+import { NovelManager } from '@storyboard/story-novel';
 import {
   buildStudioModule,
   buildStudioStores,
   type StudioManager,
   type StudioStores,
 } from '@storyboard/story-studio';
-import { RunGate } from '#app/runGate';
+import { RunGate } from '@storyboard/story-workspace';
 import { describeParameters, type ParameterReport } from '#app/parameterRegistry';
 import { emptyRunParameters, type RunParameters } from '#app/runParameters';
-import { loadResourceOverrides, type ResourceOverrideReport } from '#app/resourceOverrides';
+import { loadResourceOverrides } from '#app/resourceOverrides';
+import { type ResourceOverrideReport } from '@storyboard/story-workspace';
 import { describeWorkspaceStatus, type WorkspaceStatus } from '#app/workspaceStatus';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 import { buildNovelServices, type NovelServices } from '#app/composition/novelServices';

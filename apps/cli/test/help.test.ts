@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { createWorkspaceAgentGuide } from '@storyboard/story-engine';
+import { createWorkspaceAgentGuide } from '@storyboard/story-workspace';
 import { describe, expect, it } from 'vitest';
 
 import { commandCatalog } from '@/commands/index';

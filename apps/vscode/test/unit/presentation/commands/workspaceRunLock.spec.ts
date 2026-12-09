@@ -2,9 +2,9 @@ import * as vscode from "vscode"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { WorkspaceCaches } from '@storyboard/story-cache';
-import { WorkspaceRunLocks } from '@storyboard/story-engine';
+import { WorkspaceRunLocks } from '@storyboard/story-workspace';
 import { type IFileSystem } from '@storyboard/story-host';
-import { RunGate } from "@storyboard/story-app"
+import { RunGate } from '@storyboard/story-workspace';
 import { MemorySqlDatabaseHost } from "@storyboard/story-host-node"
 import { runHoldingWorkspaceLock } from "@/presentation/commands/workspaceRunLock"
 

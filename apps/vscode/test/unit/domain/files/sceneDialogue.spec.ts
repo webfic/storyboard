@@ -7,7 +7,19 @@ import {
   type SceneDialogueRecord,
   coerceDialogueAttribution,
 } from "@storyboard/story-model"
-import { selectRepresentativeDialogue } from "@storyboard/story-engine"
+import { pipelineDefaults } from "@storyboard/story-engine"
+import { selectRepresentativeDialogue as selectWithSettings } from "@storyboard/story-memory"
+
+const { voiceSamples } = pipelineDefaults
+
+function selectRepresentativeDialogue(
+  records: readonly SceneDialogueRecord[],
+  characterId: string,
+  currentSceneStem: string,
+  limit: number = voiceSamples.limit
+): string[] {
+  return selectWithSettings(records, characterId, currentSceneStem, limit, voiceSamples)
+}
 
 function recordOf(sceneStem: string, turns: SceneDialogueRecord["turns"]): SceneDialogueRecord {
   return { sceneStem, bodyHash: computeDraftBodyHash(sceneStem), turns }

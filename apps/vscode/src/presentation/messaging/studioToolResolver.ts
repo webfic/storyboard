@@ -1,4 +1,5 @@
 import type { DraftManager } from '@storyboard/story-app';
+import type { MemoryManager } from '@storyboard/story-memory';
 import type { ProjectManager } from '@storyboard/story-planning';
 import type * as vscode from 'vscode';
 
@@ -28,10 +29,8 @@ export interface StudioInvokeResolverDependencies {
 }
 
 export interface StudioDocumentManagers {
-  readonly drafts: Pick<
-    DraftManager,
-    'readSceneContext' | 'readSceneNarrative' | 'archiveDraft' | 'readScene'
-  >;
+  readonly drafts: Pick<DraftManager, 'archiveDraft' | 'readScene'>;
+  readonly memory: Pick<MemoryManager, 'readSceneContext' | 'readSceneNarrative'>;
   readonly project: Pick<ProjectManager, 'read'>;
 }
 
@@ -93,7 +92,7 @@ export class StudioInvokeResolver {
   };
 
   private async loadSceneContext(): Promise<LoadedSceneContext | undefined> {
-    const { drafts, project } = this.deps.documents;
+    const { drafts, memory, project } = this.deps.documents;
     const { workspaceRoot, sceneStem } = this.input;
 
     try {
@@ -102,8 +101,8 @@ export class StudioInvokeResolver {
         return undefined;
       }
 
-      const sceneContext: SceneContext = await drafts.readSceneContext(workspaceRoot, scene);
-      const narrative: NarrativeContext = await drafts.readSceneNarrative(
+      const sceneContext: SceneContext = await memory.readSceneContext(workspaceRoot, scene);
+      const narrative: NarrativeContext = await memory.readSceneNarrative(
         workspaceRoot,
         sceneContext,
       );

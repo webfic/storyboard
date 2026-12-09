@@ -11,19 +11,11 @@ import type {
   RevisionPlanRecorder,
   StoredRevisionPlan,
 } from '@storyboard/story-engine';
-import type {
-  SummarizeChaptersRequest,
-  SummarizeChaptersResult,
-  SummarizeChaptersUseCase,
-  ChapterSummaryRefresher,
-} from '@storyboard/story-memory';
 import type { ManuscriptExportFormat, StoryUri } from '@storyboard/story-model';
 
 export interface ManuscriptManagerDependencies {
   readonly assembleManuscriptUseCase: AssembleManuscriptUseCase;
   readonly reviewManuscriptUseCase: ReviewManuscriptUseCase;
-  readonly summarizeChaptersUseCase: SummarizeChaptersUseCase;
-  readonly chapterSummaryRefresher: ChapterSummaryRefresher;
   readonly exportManuscriptUseCase: ExportManuscriptUseCase;
   readonly revisionPlanRecorder: RevisionPlanRecorder;
 }
@@ -41,17 +33,6 @@ export class ManuscriptManager {
 
   public readRevisionPlan(workspaceRoot: StoryUri): Promise<StoredRevisionPlan | undefined> {
     return this.deps.revisionPlanRecorder.readLatest(workspaceRoot);
-  }
-
-  public listMissingChapterSummaries(
-    workspaceRoot: StoryUri,
-    beforeSceneOrder?: number,
-  ): Promise<string[]> {
-    return this.deps.chapterSummaryRefresher.listMissing(workspaceRoot, beforeSceneOrder);
-  }
-
-  public summarizeChapters(request: SummarizeChaptersRequest): Promise<SummarizeChaptersResult> {
-    return this.deps.summarizeChaptersUseCase.execute(request);
   }
 
   public loadExportSource(workspaceRoot: StoryUri): Promise<LoadExportSourceResult> {

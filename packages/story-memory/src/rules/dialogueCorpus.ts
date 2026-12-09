@@ -4,21 +4,21 @@ import {
   type SceneDialogueTurn,
 } from '@storyboard/story-model';
 
-import { pipelineDefaults } from '#engine/pipeline/pipelineDefaults';
-
-export const VOICE_SAMPLE_LIMIT: number = pipelineDefaults.voiceSamples.limit;
-
 export interface VoiceSampleBounds {
   readonly minimumLength: number;
   readonly maximumLength: number;
+}
+
+export interface VoiceSampleSettings extends VoiceSampleBounds {
+  readonly limit: number;
 }
 
 export function selectRepresentativeDialogue(
   records: readonly SceneDialogueRecord[],
   characterId: string,
   currentSceneStem: string,
-  limit: number = VOICE_SAMPLE_LIMIT,
-  bounds: VoiceSampleBounds = pipelineDefaults.voiceSamples,
+  limit: number,
+  bounds: VoiceSampleBounds,
 ): string[] {
   const candidates: string[] = collectCandidates(records, characterId, currentSceneStem, bounds);
 

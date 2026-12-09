@@ -29,7 +29,10 @@ import type {
   IPersonaMemoryStore,
   ISceneDialogueStore,
 } from '#memory/ports/memoryStores';
-import { selectRepresentativeDialogue } from '@storyboard/story-engine';
+import {
+  selectRepresentativeDialogue,
+  type VoiceSampleSettings,
+} from '#memory/rules/dialogueCorpus';
 
 const noteVoiceSourcePrefix: string = 'note:';
 
@@ -46,6 +49,7 @@ export interface CardMemoryStoreDependencies {
   readonly fileSystem: IFileSystem;
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
+  readonly voiceSamples: VoiceSampleSettings;
 }
 
 class SceneOrderLookup {
@@ -245,7 +249,14 @@ export class SceneDialogueStore implements ISceneDialogueStore {
     const { workspaceRoot, threadId } = this.paths;
     const roster: CardRoster = await this.dependencies.cards.loadRoster(workspaceRoot);
     for (const character of roster.characters) {
-      const lines: readonly string[] = selectRepresentativeDialogue([record], character.id, '');
+      const voiceSamples: VoiceSampleSettings = this.dependencies.voiceSamples;
+      const lines: readonly string[] = selectRepresentativeDialogue(
+        [record],
+        character.id,
+        '',
+        voiceSamples.limit,
+        voiceSamples,
+      );
       const memory: ElementMemory = await this.dependencies.cards.readMemory(
         workspaceRoot,
         'character',

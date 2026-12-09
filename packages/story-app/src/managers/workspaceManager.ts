@@ -1,35 +1,18 @@
+import type { MemoryManager } from '@storyboard/story-memory';
 import {
-  ChapterMemoryAuditor,
-  StoryMemoryAuditor,
-  type ChapterMemoryAudit,
-  type IChapterSummaryLedger,
-  type SceneInputHasher,
-  type StoryLedger,
-  type StoryMemoryAudit,
-} from '@storyboard/story-memory';
-import {
-  resolveSceneBreakJoiner,
   WorkspaceInitializer,
   type CreateWorkspaceRequest,
   type CreateWorkspaceResult,
-  type IDraftRepository,
   WorkspaceBundleAuditor,
   type WorkspaceBundleAudit,
 } from '@storyboard/story-engine';
-import { ProjectRepository, type IProjectRepository } from '@storyboard/story-planning';
-import {
-  type IChapterOutlineStore,
-  type WorkspaceScenes,
-  SceneRenumberer,
-} from '@storyboard/story-scenes';
+import { type WorkspaceScenes, SceneRenumberer } from '@storyboard/story-scenes';
 import { type SceneRenameJournal } from '@storyboard/story-cache';
 import { type WorkspaceCards } from '@storyboard/story-cards';
 import { type IFileSystem, type IStoryboardLogger } from '@storyboard/story-host';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import type { ConfigBridge } from '@storyboard/story-settings';
 import {
   getStoryboardProjectPaths,
-  type StoryboardProject,
   type StoryboardProjectPaths,
   type StoryUri,
 } from '@storyboard/story-model';
@@ -39,19 +22,13 @@ import { WorkspaceFormatGuard, type WorkspaceFormatCheck } from '#app/workspaceF
 
 export interface WorkspaceManagerDependencies {
   readonly fileSystem: IFileSystem;
-  readonly configBridge: ConfigBridge;
   readonly resourceRoots: readonly StoryUri[];
   readonly runGate: Pick<RunGate, 'describeHolder'>;
   readonly logger: IStoryboardLogger;
   readonly cards: WorkspaceCards;
   readonly scenes: WorkspaceScenes;
   readonly caches: WorkspaceCaches;
-  readonly storyLedger: StoryLedger;
-  readonly sceneInputHasher: SceneInputHasher;
-  readonly chapterOutlines: IChapterOutlineStore;
-  readonly chapterSummaryLedger: IChapterSummaryLedger;
-  readonly projectRepository: IProjectRepository;
-  readonly draftRepository: IDraftRepository;
+  readonly memory: Pick<MemoryManager, 'sealStoryState'>;
 }
 
 export interface WorkspaceRepairResult {
@@ -60,8 +37,6 @@ export interface WorkspaceRepairResult {
   readonly hasResumedSceneRenumbering: boolean;
   readonly reassignedPaths: readonly string[];
 }
-
-const nothingSealedWhileTheProjectIsUnreadable: readonly number[] = [];
 
 export class WorkspaceManager {
   public constructor(private readonly deps: WorkspaceManagerDependencies) {}
@@ -83,13 +58,9 @@ export class WorkspaceManager {
     const reassignedPaths: readonly string[] = await this.deps.cards.reassignCopiedIds(workspaceRoot);
     await this.createSceneRenumberer().renumber(workspaceRoot);
     const addedAgentGuides: string[] = await initializer.writeAgentGuidesIfMissing(paths);
-    const project: StoryboardProject | undefined = await this.readProject(paths).catch(
-      () => undefined,
+    const sealedSceneOrders: readonly number[] = await this.deps.memory.sealStoryState(
+      workspaceRoot,
     );
-    const sealedSceneOrders: readonly number[] =
-      project === undefined
-        ? nothingSealedWhileTheProjectIsUnreadable
-        : await this.createStoryMemoryAuditor(paths, project).seal();
 
     return { addedAgentGuides, sealedSceneOrders, hasResumedSceneRenumbering, reassignedPaths };
   }
@@ -130,53 +101,7 @@ export class WorkspaceManager {
     return new WorkspaceFormatGuard(this.deps.fileSystem).refuse(workspaceRoot);
   }
 
-  public async auditStoryState(workspaceRoot: StoryUri): Promise<StoryMemoryAudit> {
-    const paths: StoryboardProjectPaths = getStoryboardProjectPaths(workspaceRoot);
-
-    return await this.createStoryMemoryAuditor(paths, await this.readProject(paths)).audit();
-  }
-
-  public async resealStoryState(
-    workspaceRoot: StoryUri,
-    sceneOrders?: readonly number[],
-  ): Promise<readonly number[]> {
-    const paths: StoryboardProjectPaths = getStoryboardProjectPaths(workspaceRoot);
-
-    return await this.createStoryMemoryAuditor(paths, await this.readProject(paths)).reseal(
-      sceneOrders,
-    );
-  }
-
-  public auditChapterMemory(workspaceRoot: StoryUri): Promise<ChapterMemoryAudit> {
-    return new ChapterMemoryAuditor({
-      fileSystem: this.deps.fileSystem,
-      chapterOutlines: this.deps.chapterOutlines,
-      chapterSummaryLedger: this.deps.chapterSummaryLedger,
-      project: this.deps.projectRepository,
-      drafts: this.deps.draftRepository,
-      paths: getStoryboardProjectPaths(workspaceRoot),
-    }).audit();
-  }
-
   private createInitializer(): WorkspaceInitializer {
     return new WorkspaceInitializer(this.deps.fileSystem, this.deps.cards);
-  }
-
-  private readProject(paths: StoryboardProjectPaths): Promise<StoryboardProject> {
-    return new ProjectRepository(this.deps.fileSystem).read(paths.projectJson);
-  }
-
-  private createStoryMemoryAuditor(
-    paths: StoryboardProjectPaths,
-    project: StoryboardProject,
-  ): StoryMemoryAuditor {
-    return new StoryMemoryAuditor({
-      scenes: this.deps.scenes,
-      storyLedger: this.deps.storyLedger,
-      sceneInputHasher: this.deps.sceneInputHasher,
-      paths,
-      format: project.format,
-      sceneBreakJoiner: resolveSceneBreakJoiner(this.deps.configBridge.getDraftSceneBreakSeparator()),
-    });
   }
 }

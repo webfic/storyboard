@@ -8,13 +8,14 @@ import {
   pipelineDefaults,
   resolveInterviewTuning,
   resolveSceneGenerationTuning,
+  pipelineDefaults,
   runSceneGenerationPipeline,
-  selectRepresentativeDialogue,
   validateExpandedSection,
   validatePolishedSkeleton,
   validateSceneSkeleton,
   type SceneGenerationPipelineAiService,
 } from "@storyboard/story-engine"
+import { selectRepresentativeDialogue } from "@storyboard/story-memory"
 import { sectionViolationKinds } from "@storyboard/story-model"
 
 const defaults = resolveSceneGenerationTuning()
@@ -192,7 +193,13 @@ describe("pure validators are unchanged by an explicit default", () => {
       }
     ]
 
-    const bare = selectRepresentativeDialogue(records, "elia", "09-late")
+    const bare = selectRepresentativeDialogue(
+      records,
+      "elia",
+      "09-late",
+      pipelineDefaults.voiceSamples.limit,
+      pipelineDefaults.voiceSamples
+    )
 
     expect(
       selectRepresentativeDialogue(records, "elia", "09-late", defaults.voiceSampleLimit, {

@@ -14,8 +14,12 @@ import {
   type WorkspaceScenes,
 } from '@storyboard/story-scenes';
 import {
-  ChapterSummaryLedger,
+  buildMemoryModule,
+  buildMemoryStores,
+  type ChapterSummaryLedger,
   type IChapterSummaryLedger,
+  type MemoryManager,
+  type MemoryStores,
   type SceneContextReader,
   type SceneInputHasher,
   type StoryLedger,
@@ -23,8 +27,10 @@ import {
 import {
   SceneRunReporter,
   BeatLocator,
+  SceneBreakFormat,
   SceneNarrationResolver,
   WorkspaceRunLocks,
+  pipelineDefaults,
   type NoteHttpFetch,
   type INovelRunStateRepository,
   type IDraftRepository,
@@ -136,6 +142,7 @@ interface EngineGraph
   readonly cardDesk: CardManager;
   readonly scenes: WorkspaceScenes;
   readonly sceneDesk: SceneManager;
+  readonly memoryDesk: MemoryManager;
   readonly summaries: ChapterSummaryLedger;
   readonly runLocks: WorkspaceRunLocks;
   readonly usageLedger: UsageLedgerRecorder;
@@ -159,6 +166,7 @@ export class StoryboardApplication {
   public readonly manuscript: ManuscriptManager;
   public readonly cards: CardManager;
   public readonly scenes: SceneManager;
+  public readonly memory: MemoryManager;
   public readonly novel: NovelManager;
   public readonly studio: StudioManager;
   public readonly notes: NoteManager;
@@ -185,6 +193,7 @@ export class StoryboardApplication {
     this.manuscript = new ManuscriptManager(services);
     this.cards = services.cardDesk;
     this.scenes = services.sceneDesk;
+    this.memory = services.memoryDesk;
     this.novel = new NovelManager(services);
     this.studio = new StudioManager(services);
     this.notes = new NoteManager(services);
@@ -199,13 +208,7 @@ export class StoryboardApplication {
       cards: services.cards,
       scenes: services.scenes,
       caches: services.caches,
-      storyLedger: services.storyLedger,
-      sceneInputHasher: services.sceneInputHasher,
-      chapterOutlines: services.chapterOutlines,
-      chapterSummaryLedger: services.chapterSummaryLedger,
-      projectRepository: services.projectRepository,
-      draftRepository: services.draftRepository,
-      configBridge: services.configBridge,
+      memory: services.memoryDesk,
       resourceRoots: this.resourceRoots,
       runGate: this.runGate,
       logger: services.logger,
@@ -242,7 +245,7 @@ export class StoryboardApplication {
       cards: this.cards,
       project: this.project,
       interviews: this.interviews,
-      manuscript: this.manuscript,
+      memory: this.memory,
       notes: this.notes,
     });
   }
@@ -259,8 +262,19 @@ function buildServices(
 ): EngineGraph {
   const foundation: EngineFoundation = buildEngineFoundation(dependencies, options);
   const { repositories } = foundation;
+  const memoryDesk: MemoryManager = buildMemoryModule({
+    stores: foundation.memoryStores,
+    fileSystem: foundation.fileSystem,
+    logger: foundation.logger,
+    aiGateway: foundation.aiGateway,
+    scenes: foundation.sceneStores,
+    project: repositories.project,
+    chapterSummaries: repositories.chapterSummaries,
+    chapterDrafts: repositories.drafts,
+    sceneBreakFormat: new SceneBreakFormat({ configBridge: foundation.configBridge }),
+  });
   const manuscript: ManuscriptServices = buildManuscriptServices(foundation);
-  const drafts: DraftServices = buildDraftServices(foundation, { manuscript });
+  const drafts: DraftServices = buildDraftServices(foundation, { manuscript, memory: memoryDesk });
   const studioProposals: StudioProposalServices = buildStudioProposalServices(foundation, {
     drafts,
   });
@@ -311,6 +325,7 @@ function buildServices(
     cardDesk,
     scenes: foundation.scenes,
     sceneDesk,
+    memoryDesk,
     summaries: foundation.summaries,
     runLocks: foundation.runLocks,
     usageLedger: foundation.usageLedger,
@@ -329,7 +344,7 @@ function buildServices(
     draftRepository: repositories.drafts,
     ...manuscript,
     ...drafts,
-    ...buildNovelServices(foundation, { manuscript, drafts }),
+    ...buildNovelServices(foundation, { manuscript, drafts, memory: memoryDesk }),
     ...buildNoteServices(foundation),
     ...buildInterviewServices(foundation),
     ...buildStudioServices(foundation, { proposals: studioProposals, cardDesk, sceneDesk }),
@@ -358,11 +373,14 @@ function buildEngineFoundation(
     cards,
     scenes: sceneStores,
   });
-  const summaries: ChapterSummaryLedger = new ChapterSummaryLedger({
+  const memoryStores: MemoryStores = buildMemoryStores({
     fileSystem,
     caches,
-    chapters: sceneStores.chapters,
+    cards,
+    scenes: sceneStores,
+    voiceSamples: pipelineDefaults.voiceSamples,
   });
+  const summaries: ChapterSummaryLedger = memoryStores.summaries;
   const aiGateway: AiGateway = buildAiModule({
     settings,
     caches,
@@ -389,7 +407,7 @@ function buildEngineFoundation(
     cardStores,
     sceneStores,
     planningStores,
-    summaries,
+    memoryStores,
     fetch: dependencies.fetch ?? globalThis.fetch,
   });
   const sceneNarration: SceneNarrationResolver = new SceneNarrationResolver({
@@ -412,6 +430,7 @@ function buildEngineFoundation(
     sceneStores,
     scenes,
     planningStores,
+    memoryStores,
     summaries,
     aiGateway,
     providerRegistry: aiGateway.registry,

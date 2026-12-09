@@ -2,8 +2,7 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { SummarizeChaptersResult } from '@storyboard/story-memory';
-import type { ManuscriptManager } from '@storyboard/story-app';
+import type { MemoryManager, SummarizeChaptersResult } from '@storyboard/story-memory';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';
@@ -11,7 +10,7 @@ import { storyboardMessages } from '@/presentation/notifications/storyboardMessa
 
 export type SummarizeChaptersCommandDependencies = {
   readonly logger: IStoryboardLogger;
-  readonly manuscript: Pick<ManuscriptManager, 'summarizeChapters'>;
+  readonly memory: Pick<MemoryManager, 'summarizeChapters'>;
 };
 
 export class SummarizeChaptersCommand implements IExtensionCommand {
@@ -33,7 +32,7 @@ export class SummarizeChaptersCommand implements IExtensionCommand {
         title: 'Storyboard 장별 요약',
       },
       async (progress, token) =>
-        await this.dependencies.manuscript.summarizeChapters({
+        await this.dependencies.memory.summarizeChapters({
           workspaceRoot,
           onProgress: (current, total) =>
             progress.report({ message: `요약 중 (${current}/${total})…` }),

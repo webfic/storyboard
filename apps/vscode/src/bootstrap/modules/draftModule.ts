@@ -42,11 +42,11 @@ export class DraftModule implements IApplicationModule {
       drafts,
       runGate,
       logger,
+      memory,
       scenes,
       settings,
       studioLauncher,
       usageRecorder,
-      workspace,
     } = this.platform;
     const augmentPreview: PreviewDocuments = new PreviewDocuments(augmentPreviewScheme);
     const condensePreview: PreviewDocuments = new PreviewDocuments(CONDENSE_PREVIEW_SCHEME);
@@ -84,13 +84,13 @@ export class DraftModule implements IApplicationModule {
         new CreateSceneCommand({ launcher: studioLauncher }),
         new OpenSceneDraftCommand(),
         new RenameSceneCommand({ scenes, runGate }),
-        new ResealStoryStateCommand({ workspace, logger }),
+        new ResealStoryStateCommand({ memory, logger }),
         ...grammar.commands,
         ...continuity.commands,
         ...slop.commands,
       ]),
       new CharacterHoverProvider({ cards }).register(),
-      new DraftInlineCompletionProvider({ aiGateway, settings, drafts }).register(),
+      new DraftInlineCompletionProvider({ aiGateway, settings, drafts, memory }).register(),
       grammar.register(),
       continuity.register(),
       slop.register(),

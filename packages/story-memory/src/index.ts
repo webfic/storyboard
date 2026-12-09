@@ -49,3 +49,18 @@ export {
   sceneCacheFilePath,
   sceneReviseRoundsPath,
 } from '#memory/rules/sceneCacheWorkspace';
+export {
+  type VoiceSampleBounds,
+  type VoiceSampleSettings,
+  selectRepresentativeDialogue,
+} from '#memory/rules/dialogueCorpus';
+export type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
+export type { ISceneBreakFormat } from '#memory/ports/sceneBreakFormat';
+export { MemoryManager, type MemoryManagerDependencies } from '#memory/memoryManager';
+export {
+  buildMemoryModule,
+  buildMemoryStores,
+  type MemoryModuleDependencies,
+  type MemoryStores,
+  type MemoryStoresDependencies,
+} from '#memory/memoryModule';

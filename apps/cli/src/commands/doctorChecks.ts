@@ -472,7 +472,7 @@ export class DoctorChecks {
       return [];
     }
 
-    const { audit } = await this.container.workspace.auditStoryState(this.container.workspaceRoot);
+    const { audit } = await this.container.memory.auditStoryState(this.container.workspaceRoot);
 
     if (audit.staleSceneOrders.length > 0) {
       return [
@@ -500,7 +500,7 @@ export class DoctorChecks {
   }
 
   private async chapterSummaries(): Promise<DoctorCheck[]> {
-    const { audit } = await this.container.workspace.auditChapterMemory(
+    const { audit } = await this.container.memory.auditChapterMemory(
       this.container.workspaceRoot,
     );
 

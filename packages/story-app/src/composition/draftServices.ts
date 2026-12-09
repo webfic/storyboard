@@ -16,6 +16,7 @@ import {
 } from '@storyboard/story-engine';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
 import type { ManuscriptServices } from '#app/composition/manuscriptServices';
+import type { MemoryManager } from '@storyboard/story-memory';
 
 export interface DraftServices {
   readonly applyDraftFormatUseCase: ApplyDraftFormatUseCase;
@@ -36,6 +37,7 @@ export interface DraftServices {
 
 export interface DraftServiceInputs {
   readonly manuscript: ManuscriptServices;
+  readonly memory: MemoryManager;
 }
 
 export function buildDraftServices(
@@ -88,7 +90,7 @@ export function buildDraftServices(
     draftInputRecord: repositories.draftInputRecord,
     sceneMemory: repositories.sceneMemory,
     draftHistoryArchiver,
-    chapterSummaryRefresher: inputs.manuscript.chapterSummaryRefresher,
+    chapterSummaryRefresher: inputs.memory.summaryRefresher,
   });
   const reviseDraftUseCase: ReviseDraftUseCase = new ReviseDraftUseCase({
     logger,

@@ -3,14 +3,13 @@ import type { IExtensionCommand } from '@/presentation/commands/extensionCommand
 import * as vscode from 'vscode';
 
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { StoryMemoryAudit } from '@storyboard/story-memory';
-import type { WorkspaceManager } from '@storyboard/story-app';
+import type { MemoryManager, StoryMemoryAudit } from '@storyboard/story-memory';
 import { formatSceneOrderRanges } from '@storyboard/story-model';
 import { getTargetWorkspaceFolder, hasStoryboardProject } from '@/infrastructure/vscode/workspace';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';
 
 export type ResealStoryStateCommandDependencies = {
-  readonly workspace: Pick<WorkspaceManager, 'auditStoryState' | 'resealStoryState'>;
+  readonly memory: Pick<MemoryManager, 'auditStoryState' | 'resealStoryState'>;
   readonly logger: IStoryboardLogger;
 };
 
@@ -31,10 +30,10 @@ export class ResealStoryStateCommand implements IExtensionCommand {
       return;
     }
 
-    const { workspace, logger } = this.dependencies;
+    const { memory, logger } = this.dependencies;
 
     try {
-      const { audit }: StoryMemoryAudit = await workspace.auditStoryState(workspaceFolder.uri);
+      const { audit }: StoryMemoryAudit = await memory.auditStoryState(workspaceFolder.uri);
 
       if (audit.staleSceneOrders.length === 0) {
         await vscode.window.showInformationMessage('다시 봉인할 낡은 항목이 없습니다.');
@@ -51,7 +50,7 @@ export class ResealStoryStateCommand implements IExtensionCommand {
         return;
       }
 
-      const resealed: readonly number[] = await workspace.resealStoryState(workspaceFolder.uri);
+      const resealed: readonly number[] = await memory.resealStoryState(workspaceFolder.uri);
 
       await vscode.window.showInformationMessage(
         `씬 ${formatSceneOrderRanges(resealed)}의 원장 항목을 다시 봉인했습니다.`,

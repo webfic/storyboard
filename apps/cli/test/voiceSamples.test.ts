@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { pipelineDefaults } from '@storyboard/story-engine';
 import { SceneDialogueStore } from '@storyboard/story-memory';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeFileSystem } from '@storyboard/story-host-node';
@@ -17,7 +18,12 @@ let caches: WorkspaceCaches;
 
 function store(): SceneDialogueStore {
   return new SceneDialogueStore(
-    { fileSystem: new NodeFileSystem(), cards: createWorkspaceCards(caches), scenes: createWorkspaceScenes(caches) },
+    {
+      fileSystem: new NodeFileSystem(),
+      cards: createWorkspaceCards(caches),
+      scenes: createWorkspaceScenes(caches),
+      voiceSamples: pipelineDefaults.voiceSamples,
+    },
     getStoryboardProjectPaths(NodeUri.file(workspace)),
   );
 }

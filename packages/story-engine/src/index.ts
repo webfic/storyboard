@@ -42,6 +42,7 @@ export * from '#engine/application/interviews/optionRules/catchphraseRule';
 export * from '#engine/application/drafts/sceneNarrationResolver';
 export * from '#engine/application/drafts/sceneGenerationInputs';
 export * from '#engine/application/drafts/updateStoryState';
+export * from '#engine/application/drafts/sceneBreakFormat';
 export * from '#engine/application/manuscript/assembleManuscriptUseCase';
 export * from '#engine/application/manuscript/reviewChapterWindows';
 export * from '#engine/application/manuscript/exportManuscriptUseCase';

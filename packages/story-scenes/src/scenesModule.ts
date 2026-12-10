@@ -1,9 +1,5 @@
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type {
-  ICardRecommendationRepository,
-  ICardReferenceHolder,
-  WorkspaceCards,
-} from '@storyboard/story-cards';
+import type { ICardReferenceHolder, WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { ISceneRenumberer } from '#scenes/ports/sceneRepositories';
 import type { ISceneRenameFollower } from '#scenes/ports/sceneRenameFollower';
@@ -20,6 +16,7 @@ import { MoveSceneUseCase } from '#scenes/useCases/moveSceneUseCase';
 import { RemoveSceneUseCase } from '#scenes/useCases/removeSceneUseCase';
 import { RenameSceneUseCase } from '#scenes/useCases/renameSceneUseCase';
 import { SetSceneTargetLengthUseCase } from '#scenes/useCases/setSceneTargetLengthUseCase';
+import type { ICardRecommendationRepository } from '@storyboard/story-model';
 
 export interface SceneStoresDependencies {
   readonly fileSystem: IFileSystem;

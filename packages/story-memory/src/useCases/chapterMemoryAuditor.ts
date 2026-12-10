@@ -1,13 +1,13 @@
 import type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
-import type { IProjectRepository } from '@storyboard/story-planning';
-import type { IChapterOutlineStore } from '@storyboard/story-scenes';
-import type { IChapterSummaryLedger } from '#memory/ports/memoryRepositories';
 import {
   assembleManuscript,
   auditChapterSummaries,
   buildChapterSummariesMarkdown,
   computeDraftBodyHash,
   formatChapterSummaryStaleWarning,
+  type IChapterOutlineStore,
+  type IChapterSummaryLedger,
+  type IProjectRepository,
 } from '@storyboard/story-model';
 import type {
   AssembledManuscript,

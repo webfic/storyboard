@@ -18,7 +18,6 @@
   "dependencies": {
     "@storyboard/story-ai": "*",
     "@storyboard/story-cache": "*",
-    "@storyboard/story-cards": "*",
     "@storyboard/story-drafts": "*",
     "@storyboard/story-host": "*",
     "@storyboard/story-manuscript": "*",

@@ -1,29 +1,6 @@
 import { ProjectRepository } from '@storyboard/story-planning';
-import {
-  parseSceneFileName,
-  serializeSynopsisMarkdown,
-  type OutlineSynopsis,
-  type SceneCard,
-  type StoryUri,
-  type StoryboardCard,
-  type StoryboardProject,
-  getStoryboardProjectPaths,
-  mainThreadId,
-  replacePendingHeader,
-  replacePendingStatements,
-  describeNoteSource,
-  type NoteBundle,
-  type NoteSourceKind,
-  type NoteVoiceSeed,
-  type NoteExtractionResponse,
-  type Statement,
-  type PendingHeaderChange,
-} from '@storyboard/story-model';
+import { type CardRoster, type INoteAbsorbRepository, type NoteSynopsisCandidate, parseSceneFileName, serializeSynopsisMarkdown, type OutlineSynopsis, type SceneCard, type StoryUri, type StoryboardCard, type StoryboardProject, getStoryboardProjectPaths, mainThreadId, replacePendingHeader, replacePendingStatements, describeNoteSource, type NoteBundle, type NoteSourceKind, type NoteVoiceSeed, type NoteExtractionResponse, type Statement, type PendingHeaderChange } from '@storyboard/story-model';
 
-import type {
-  INoteAbsorbRepository,
-  NoteSynopsisCandidate,
-} from '#notes/ports/noteAbsorbRepository';
 import type { SessionRecord } from '@storyboard/story-cache';
 import { SessionStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
@@ -35,7 +12,6 @@ import type {
   VoiceSampleLine,
 } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 

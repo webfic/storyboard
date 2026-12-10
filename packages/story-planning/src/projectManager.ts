@@ -13,7 +13,6 @@ import type {
 import type { CompleteStoryScenesUseCase } from '#planning/useCases/completeStoryScenesUseCase';
 import type { GenerateOutlineUseCase } from '#planning/useCases/generateOutlineUseCase';
 import type { SeedScenesUseCase } from '#planning/useCases/seedScenesUseCase';
-import type { StoryFileSnapshot } from '#planning/ports/storyFeatureSource';
 import type {
   UpdateProjectContractRequest,
   UpdateProjectContractResult,
@@ -27,6 +26,7 @@ import {
 import {
   getStoryboardProjectPaths,
   type StoryboardProject,
+  type StoryFileSnapshot,
   type StoryUri,
 } from '@storyboard/story-model';
 

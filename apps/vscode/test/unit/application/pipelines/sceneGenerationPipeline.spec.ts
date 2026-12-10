@@ -4,6 +4,7 @@ import type {
   BackgroundCard,
   BackgroundFactConflict,
   CharacterCard,
+  ISceneDialogueCorpus,
   SceneContext,
   SceneDialogueRecord,
   SceneFile,
@@ -32,7 +33,6 @@ import {
   type SceneRunCheckpoint,
   SceneGenerationPipelineCancelledError,
 } from '@storyboard/story-drafts';
-import { type ISceneDialogueCorpus } from '@storyboard/story-memory';
 
 function longProse(prefix: string, length = 3000): string {
   const syllables = '가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허';

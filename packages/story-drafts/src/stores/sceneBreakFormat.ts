@@ -1,6 +1,6 @@
-import type { ISceneBreakFormat } from '@storyboard/story-memory';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import { resolveSceneBreakJoiner } from '#drafts/pipeline/sceneGenerationPolicies';
+import type { ISceneBreakFormat } from '@storyboard/story-model';
 
 export interface SceneBreakFormatDependencies {
   readonly configBridge: Pick<ConfigBridge, 'getDraftSceneBreakSeparator'>;

@@ -1,20 +1,7 @@
-import type { IOutlineRepository } from '@storyboard/story-planning';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import {
-  joinStoryPath,
-  sceneBeatText,
-  serializeSynopsisMarkdown,
-  withCharactersAtPlace,
-  type BackgroundCard,
-  type CharacterCard,
-  type OutlineSynopsis,
-  type SceneFile,
-  type StoryUri,
-  type StoryboardCard,
-} from '@storyboard/story-model';
+import { type IOutlineRepository, type IStoryFeatureRepository, joinStoryPath, sceneBeatText, serializeSynopsisMarkdown, type StoryFeatureSource, withCharactersAtPlace, type BackgroundCard, type CharacterCard, type OutlineSynopsis, type SceneFile, type StoryUri, type StoryboardCard } from '@storyboard/story-model';
 
-import type { IStoryFeatureRepository, StoryFeatureSource } from '@storyboard/story-planning';
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 
 export interface ExportNotesRequest {

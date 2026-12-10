@@ -1,5 +1,8 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type {
+  ICardWriterRepository,
+  INovelOutlineRepository,
+  ISceneSeedRepository,
   StoryUri,
   StoryboardProject,
   NovelRunMode,
@@ -8,12 +11,10 @@ import type {
 } from '@storyboard/story-model';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { ICardWriterRepository } from '@storyboard/story-cards';
 import type { AssembleManuscriptUseCase } from '@storyboard/story-manuscript';
 import type { GenerateDraftUseCase } from '@storyboard/story-drafts';
 import type { ReviseDraftUseCase } from '@storyboard/story-drafts';
 import type { SummarizeChaptersUseCase } from '@storyboard/story-memory';
-import type { INovelOutlineRepository, ISceneSeedRepository } from '@storyboard/story-planning';
 import type {
   INovelReviewRepository,
   INovelRunStateRepository,

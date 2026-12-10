@@ -1,16 +1,5 @@
-import {
-  assembleManuscript,
-  flattenChapterPlan,
-  type AssembledManuscript,
-  type ChapterSummary,
-  type FlatChapterScene,
-  type StoryUri,
-} from '@storyboard/story-model';
+import { assembleManuscript, flattenChapterPlan, type AssembledManuscript, type ChapterSummary, type FlatChapterScene, type IChapterSummaryRepository, type ManuscriptAssemblySource, type StoryUri } from '@storyboard/story-model';
 
-import type {
-  IChapterSummaryRepository,
-  ManuscriptAssemblySource,
-} from '#memory/ports/memoryRepositories';
 import type { SummarizeChaptersUseCase } from '#memory/useCases/summarizeChaptersUseCase';
 
 export interface ChapterSummaryRefresherDependencies {

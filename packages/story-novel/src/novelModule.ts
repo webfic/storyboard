@@ -1,6 +1,5 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type { ICardWriterRepository } from '@storyboard/story-cards';
 import type { DraftManager, RevisionPlanRecorder } from '@storyboard/story-drafts';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { ManuscriptManager } from '@storyboard/story-manuscript';
@@ -13,6 +12,7 @@ import { NovelManager } from '#novel/novelManager';
 import { NovelReviewRepository } from '#novel/stores/novelReviewRepository';
 import { NovelRunStateRepository } from '#novel/stores/novelRunStateRepository';
 import { NovelPipeline } from '#novel/useCases/novelPipeline';
+import type { ICardWriterRepository } from '@storyboard/story-model';
 
 export interface NovelModuleDependencies {
   readonly fileSystem: IFileSystem;

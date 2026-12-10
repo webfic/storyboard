@@ -23,8 +23,7 @@ import type {
   ApplySynopsisCandidateResult,
   SynopsisCandidateDesk,
 } from '#notes/useCases/synopsisCandidateDesk';
-import type { NoteSynopsisCandidate } from '#notes/ports/noteAbsorbRepository';
-import type { NoteBundle, StoryUri } from '@storyboard/story-model';
+import type { NoteBundle, NoteSynopsisCandidate, StoryUri } from '@storyboard/story-model';
 import type { SecretStore } from '@storyboard/story-settings';
 
 export interface NoteManagerDependencies {

@@ -1,8 +1,12 @@
 import { projectCardFacts } from '#scenes/rules/cardFacts';
-import { type StoryBible, type StoryUri } from '@storyboard/story-model';
-
-import type { CardRoster, ICardRepository } from '@storyboard/story-cards';
-import type { ISceneRepository, SceneRoster } from '#scenes/ports/sceneRepositories';
+import type {
+  CardRoster,
+  ICardRepository,
+  ISceneRepository,
+  SceneRoster,
+  StoryBible,
+  StoryUri,
+} from '@storyboard/story-model';
 
 export interface CardFactReaderDependencies {
   readonly cards: ICardRepository;

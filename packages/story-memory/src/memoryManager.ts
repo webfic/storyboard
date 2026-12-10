@@ -1,8 +1,11 @@
 import type { IFileSystem } from '@storyboard/story-host';
-import type { IProjectRepository } from '@storyboard/story-planning';
-import type { IChapterOutlineStore, ISceneRepository } from '@storyboard/story-scenes';
 import {
   getStoryboardProjectPaths,
+  type IChapterOutlineStore,
+  type IChapterSummaryLedger,
+  type IProjectRepository,
+  type ISceneBreakFormat,
+  type ISceneRepository,
   sceneContextPaths,
   type NarrativeContext,
   type SceneContext,
@@ -12,8 +15,6 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 import type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
-import type { IChapterSummaryLedger } from '#memory/ports/memoryRepositories';
-import type { ISceneBreakFormat } from '#memory/ports/sceneBreakFormat';
 import type { SceneContextReader } from '#memory/stores/sceneContextReader';
 import type { SceneInputHasher } from '#memory/stores/sceneInputHasher';
 import type { StoryLedger } from '#memory/stores/storyLedger';

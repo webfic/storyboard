@@ -1,38 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { NoteCardConsolidationPrompt, NoteExtractionPrompt } from '@storyboard/story-ai';
-import { PlanNoteAbsorbUseCase, type INoteAbsorbRepository } from '@storyboard/story-notes';
-import { type IStoryFeatureRepository } from '@storyboard/story-planning';
+import { PlanNoteAbsorbUseCase } from '@storyboard/story-notes';
 import { type AiGateway } from '@storyboard/story-ai';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import { applyNoteConsolidation, groupNoteConsolidationTargets, selectNoteConsolidationTargets } from '../../../packages/story-notes/src/rules/noteCardConsolidation';
 import { groupNotesIntoChunks, measureNoteAbsorbWorkload, noteChunkCharacterLimit } from '../../../packages/story-notes/src/rules/noteChunks';
-import {
-  type NoteConsolidationTarget,
-  buildNoteAbsorbPlan,
-  describeNoteSource,
-  listCharactersAtPlace,
-  type NoteAbsorbPlan,
-  type NoteConsolidationResult,
-  readNoteConsolidationResponse,
-  listKnownNoteEntities,
-  type NoteDocument,
-  parseScene,
-  type SceneFile,
-  type StoryboardCard,
-  coerceNoteExtraction,
-  coerceNoteSynthesis,
-  emptyNoteSynthesis,
-  type NoteExtraction,
-  type NoteExtractionEntity,
-  type NoteExtractionKnownCard,
-  type NoteExtractionResponse,
-  type NoteExtractionResult,
-  type NoteBundle,
-  NodeUri,
-  parseJsonObject,
-  readNoteExtractionResponse,
-} from '@storyboard/story-model';
+import { type INoteAbsorbRepository, type IStoryFeatureRepository, type NoteConsolidationTarget, buildNoteAbsorbPlan, describeNoteSource, listCharactersAtPlace, type NoteAbsorbPlan, type NoteConsolidationResult, readNoteConsolidationResponse, listKnownNoteEntities, type NoteDocument, parseScene, type SceneFile, type StoryboardCard, coerceNoteExtraction, coerceNoteSynthesis, emptyNoteSynthesis, type NoteExtraction, type NoteExtractionEntity, type NoteExtractionKnownCard, type NoteExtractionResponse, type NoteExtractionResult, type NoteBundle, NodeUri, parseJsonObject, readNoteExtractionResponse } from '@storyboard/story-model';
 
 function note(id: string, body = '본문', origin: NoteDocument['origin'] = 'tree'): NoteDocument {
   return { id, title: id.replace(/\.md$/, ''), path: [], body, origin };

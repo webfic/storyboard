@@ -1,4 +1,8 @@
-import { flattenChapterPlan, toOutlineBrief } from '@storyboard/story-model';
+import {
+  flattenChapterPlan,
+  type INovelOutlineRepository,
+  toOutlineBrief,
+} from '@storyboard/story-model';
 import type {
   ChapterPlan,
   NovelStageName,
@@ -9,7 +13,6 @@ import type {
 import { refuseChapterCountMismatch } from '@storyboard/story-planning';
 import type { INovelStage } from '#novel/stages/novelStage';
 import type { NovelAiService, NovelPipelineResult } from '#novel/ports/novelPipelineContract';
-import type { INovelOutlineRepository } from '@storyboard/story-planning';
 import type { NovelRun } from '#novel/useCases/novelRun';
 
 export class OutlineStage implements INovelStage {

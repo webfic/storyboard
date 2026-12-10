@@ -1,11 +1,7 @@
-import type {
-  StoryUri,
-  StoryboardProject,
-  ChapterPlan,
-  OutlineCharacterBrief,
-  OutlineSynopsis,
-  GeneratedSceneSeed,
-} from '@storyboard/story-model';
+import type { StoryUri } from '#model/format/storyUri';
+import type { StoryboardProject } from '#model/format/project';
+import type { OutlineCharacterBrief, ChapterPlan, OutlineSynopsis } from '#model/format/outline';
+import type { GeneratedSceneSeed } from '#model/domain/sceneSeedFactory';
 
 export interface IProjectRepository {
   read(uri: StoryUri): Promise<StoryboardProject>;

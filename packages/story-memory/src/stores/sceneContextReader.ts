@@ -1,8 +1,12 @@
 import { StoryLedger } from '#memory/stores/storyLedger';
 import {
+  type CardRoster,
   extractDraftBody,
   formatBibleFactLines,
   formatStoryStateForPrompt,
+  type ICardRepository,
+  type IChapterSummaryLedger,
+  type ISceneRepository,
   isStaleChapterSection,
   resolveSceneBackground,
   resolveSceneCharacters,
@@ -26,10 +30,7 @@ import type {
   StoryUri,
 } from '@storyboard/story-model';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
-import type { CardRoster, ICardRepository } from '@storyboard/story-cards';
 import { CardFactReader } from '@storyboard/story-scenes';
-import type { ISceneRepository } from '@storyboard/story-scenes';
-import type { IChapterSummaryLedger } from '#memory/ports/memoryRepositories';
 
 const summaryContextBudget: number = 8000;
 const previousDraftTailLength: number = 1000;

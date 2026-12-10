@@ -1,5 +1,5 @@
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { StoryUri } from '@storyboard/story-model';
+import type { ManuscriptAssemblySource, StoryUri } from '@storyboard/story-model';
 import type { ForeshadowingChapter } from '#manuscript/rules/foreshadowingTracker';
 import { runUseCase, type IUseCase } from '@storyboard/story-model';
 import { assembleManuscript, type AssembledManuscript } from '@storyboard/story-model';
@@ -9,7 +9,6 @@ import {
   countForeshadowing,
 } from '#manuscript/rules/foreshadowingTracker';
 import type { IManuscriptAssemblyRepository } from '#manuscript/ports/manuscriptRepositories';
-import type { ManuscriptAssemblySource } from '@storyboard/story-memory';
 
 export interface AssembleManuscriptUseCaseDependencies {
   readonly logger: IStoryboardLogger;

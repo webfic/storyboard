@@ -1,5 +1,4 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { INoteAbsorbRepository } from '#notes/ports/noteAbsorbRepository';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   NoteCardConsolidationPrompt,
@@ -11,6 +10,8 @@ import {
 import {
   type AiProviderId,
   emptyNoteSynthesis,
+  type INoteAbsorbRepository,
+  type IStoryFeatureRepository,
   type NoteExtraction,
   type NoteResponseFailure,
   type NoteExtractionKnownCard,
@@ -19,6 +20,7 @@ import {
   type NoteAbsorbPlan,
   listKnownNoteEntities,
   type NoteConsolidatedLists,
+  type StoryFeatureSource,
 } from '@storyboard/story-model';
 import {
   applyNoteConsolidation,
@@ -42,7 +44,6 @@ import type {
 } from '@storyboard/story-model';
 import type { NoteConsolidationOutcome } from '#notes/rules/noteCardConsolidation';
 
-import type { IStoryFeatureRepository, StoryFeatureSource } from '@storyboard/story-planning';
 import {
   failedResult,
   runUseCase,

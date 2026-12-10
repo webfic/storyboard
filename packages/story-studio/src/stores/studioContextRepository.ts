@@ -1,29 +1,7 @@
 import type { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import { SceneContextReader } from '@storyboard/story-memory';
-import {
-  backgroundCardPath,
-  bundleRelativePath,
-  formatBundleDirectoryName,
-  characterCardPath,
-  characterMatchTokens,
-  detectCharactersInText,
-  draftPath,
-  extractDraftBody,
-  getStoryboardProjectPaths,
-  isSafeStudioEntityKey,
-  nextDraftHistoryRevision,
-  parseCard,
-  parseSceneCard,
-  parseDraft,
-  parseSceneFileName,
-  sceneContextPaths,
-  scenePath,
-  isBackgroundCard,
-  serializeCard,
-  withCharactersAtPlace,
-  serializeSceneCard,
-} from '@storyboard/story-model';
+import { backgroundCardPath, bundleRelativePath, type CardRoster, formatBundleDirectoryName, characterCardPath, characterMatchTokens, detectCharactersInText, draftPath, extractDraftBody, getStoryboardProjectPaths, isSafeStudioEntityKey, nextDraftHistoryRevision, parseCard, parseSceneCard, parseDraft, parseSceneFileName, sceneContextPaths, scenePath, isBackgroundCard, serializeCard, withCharactersAtPlace, serializeSceneCard, type WrittenScene } from '@storyboard/story-model';
 import type {
   BibleSubjectKind,
   RevisionPlan,
@@ -48,9 +26,7 @@ import type {
 } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { RevisionPlanRecorder } from '@storyboard/story-drafts';
-import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { WrittenScene } from '@storyboard/story-scenes';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 
 export interface StudioEntityContext {

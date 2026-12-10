@@ -1,19 +1,5 @@
 import type { InterviewDistillDraft } from '@storyboard/story-ai';
-import {
-  applyCardCollectProposals,
-  cardCollectProposalId,
-  serializeCard,
-  shouldProposeCardCollect,
-  type CardCollectProposal,
-  type CardCollectProposalDraft,
-  type InterviewAnswer,
-  type InterviewAxis,
-  type InterviewDistillExclusion,
-  type InterviewRecord,
-  type InterviewSessionSummary,
-  type InterviewWorkingModel,
-  type StoryboardCard,
-} from '@storyboard/story-model';
+import { applyCardCollectProposals, cardCollectProposalId, type ICardRepository, type PlannedCardChanges, serializeCard, shouldProposeCardCollect, type CardCollectProposal, type CardCollectProposalDraft, type InterviewAnswer, type InterviewAxis, type InterviewDistillExclusion, type InterviewRecord, type InterviewSessionSummary, type InterviewWorkingModel, type StoryboardCard } from '@storyboard/story-model';
 
 import type { InterviewContext } from '#interviews/useCases/interviewContextLoader';
 import type { InterviewQuestionPlanner } from '#interviews/useCases/interviewQuestionPlanner';
@@ -21,7 +7,6 @@ import { closeSessionRecords } from '#interviews/rules/interviewRecords';
 import { collectAnsweredRelationSpeech } from '#interviews/rules/interviewRelationSpeech';
 import type { IInterviewRepository } from '#interviews/ports/interviewRepository';
 import type { InterviewSessionRequest } from '#interviews/ports/questionStrategy';
-import type { ICardRepository, PlannedCardChanges } from '@storyboard/story-cards';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 type ProposalOutcome = Pick<InterviewSessionSummary, 'candidateCount' | 'excluded'>;

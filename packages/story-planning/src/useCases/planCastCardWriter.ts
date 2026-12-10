@@ -2,6 +2,8 @@ import {
   createEmptyCharacter,
   emptyOutlineSynopsis,
   findUncastCharacters,
+  type ICardWriterRepository,
+  type INovelOutlineRepository,
   toOutlineBrief,
 } from '@storyboard/story-model';
 import type {
@@ -11,9 +13,7 @@ import type {
   StoryboardProject,
   StoryUri,
 } from '@storyboard/story-model';
-import type { ICardWriterRepository } from '@storyboard/story-cards';
 import type { StoryboardAiService } from '@storyboard/story-ai';
-import type { INovelOutlineRepository } from '#planning/ports/planningRepositories';
 
 export interface PlanCastCardReport {
   readonly writtenCount: number;

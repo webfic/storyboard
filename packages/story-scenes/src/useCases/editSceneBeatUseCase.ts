@@ -1,7 +1,6 @@
-import { type SceneBeat, type SceneBeatDetail, type StoryUri } from '@storyboard/story-model';
+import type { ISceneRepository, SceneBeat, SceneBeatDetail, SceneRosterEntry, StoryUri } from '@storyboard/story-model';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
-import type { ISceneRepository, SceneRosterEntry } from '#scenes/ports/sceneRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export type SceneBeatField = 'cast' | 'place' | 'time' | 'break';

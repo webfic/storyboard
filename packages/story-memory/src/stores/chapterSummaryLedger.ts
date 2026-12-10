@@ -1,15 +1,6 @@
-import {
-  buildChapterSummariesMarkdown,
-  flattenChapterPlan,
-  getStoryboardProjectPaths,
-  type ChapterPlan,
-  type ChapterSummary,
-  type StoryboardProject,
-  type StoryUri,
-} from '@storyboard/story-model';
+import { buildChapterSummariesMarkdown, flattenChapterPlan, getStoryboardProjectPaths, type ChapterPlan, type ChapterSummary, type IChapterSummaryLedger, type StoryboardProject, type StoryUri } from '@storyboard/story-model';
 
 import type { IFileSystem } from '@storyboard/story-host';
-import type { IChapterSummaryLedger } from '#memory/ports/memoryRepositories';
 import type { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ChapterSummaryStore, type CachedChapterSummary } from '#memory/stores/chapterSummaryStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';

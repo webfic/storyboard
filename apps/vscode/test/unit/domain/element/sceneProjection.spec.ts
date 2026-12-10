@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { planSceneBundle, projectSceneFile, type SceneBundleContent, type SceneProjectionLookup } from '../../../../../../packages/story-scenes/src/rules/sceneProjection';
+import { planSceneBundle, projectSceneFile, type SceneProjectionLookup } from '../../../../../../packages/story-scenes/src/rules/sceneProjection';
+import type { SceneBundleContent } from '@storyboard/story-model';
 
 const elia = "3f9a2c1e-6b0d-4e7a-9c11-0d2f5a8b7e44"
 const sera = "7b1d0c2a-4e5f-4a6b-8c7d-9e0f1a2b3c4d"

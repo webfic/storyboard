@@ -1,10 +1,6 @@
 import { describeInterviewSessionLocation } from '#interviews/stores/interviewRepository';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { ICardSidebarRepository } from '@storyboard/story-cards';
-import type { ISceneSidebarRepository } from '@storyboard/story-drafts';
-import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { IInterviewRepository } from '#interviews/ports/interviewRepository';
-import type { INoteAbsorbRepository } from '@storyboard/story-notes';
 import type { IFileSystem } from '@storyboard/story-host';
 import {
   chooseUpcomingScenes,
@@ -15,20 +11,7 @@ import {
   otherPlaceTokens,
 } from '#interviews/rules/interviewCoverage';
 import { resolveInterviewTuning, type InterviewTuning } from '#interviews/rules/interviewTuning';
-import {
-  getStoryboardProjectPaths,
-  scenePath,
-  type BibleSubjectKind,
-  type InterviewAxesFile,
-  type InterviewBeatSituation,
-  type InterviewCardCoverage,
-  type InterviewUnreadableWorkingModel,
-  type InterviewWorkingModel,
-  type SceneFile,
-  type SceneListItem,
-  type StoryboardCard,
-  type StoryUri,
-} from '@storyboard/story-model';
+import { getStoryboardProjectPaths, type ICardSidebarRepository, type INoteAbsorbRepository, type ISceneRepository, type ISceneSidebarRepository, scenePath, type BibleSubjectKind, type InterviewAxesFile, type InterviewBeatSituation, type InterviewCardCoverage, type InterviewUnreadableWorkingModel, type InterviewWorkingModel, type SceneFile, type SceneListItem, type StoryboardCard, type StoryUri } from '@storyboard/story-model';
 
 export interface DescribeInterviewCoverageRequest {
   readonly workspaceRoot: StoryUri;

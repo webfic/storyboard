@@ -2,6 +2,7 @@ import type { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ProjectRepository } from '#planning/stores/projectRepository';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type {
+  IOutlineRepository,
   StoryUri,
   ChapterPlan,
   GeneratedSceneSeed,
@@ -18,7 +19,6 @@ import {
   writeSynopsisFile,
 } from '@storyboard/story-model';
 import { NarratorCardRepository } from '@storyboard/story-cards';
-import type { IOutlineRepository } from '#planning/ports/planningRepositories';
 export class OutlineRepository implements IOutlineRepository {
   public constructor(
     private readonly fileSystem: IFileSystem,

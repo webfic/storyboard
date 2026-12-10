@@ -1,8 +1,7 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type { ICardWriterRepository, WorkspaceCards } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
-import type { IOutlineRepository, IStoryFeatureRepository } from '@storyboard/story-planning';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { SecretStore } from '@storyboard/story-settings';
 import { NoteManager } from '#notes/noteManager';
@@ -14,6 +13,11 @@ import { CollectNotesUseCase } from '#notes/useCases/collectNotesUseCase';
 import { ExportNotesUseCase } from '#notes/useCases/exportNotesUseCase';
 import { PlanNoteAbsorbUseCase } from '#notes/useCases/planNoteAbsorbUseCase';
 import { SynopsisCandidateDesk } from '#notes/useCases/synopsisCandidateDesk';
+import type {
+  ICardWriterRepository,
+  IOutlineRepository,
+  IStoryFeatureRepository,
+} from '@storyboard/story-model';
 
 export interface NoteStoresDependencies {
   readonly fileSystem: IFileSystem;

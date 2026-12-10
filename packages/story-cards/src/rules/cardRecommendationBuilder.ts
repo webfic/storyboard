@@ -1,5 +1,9 @@
 import type { RecommendedEntity, StoryboardAiService } from '@storyboard/story-ai';
-import type { BibleSubjectKind, UsageAttribution } from '@storyboard/story-model';
+import type {
+  BibleSubjectKind,
+  RecommendationSource,
+  UsageAttribution,
+} from '@storyboard/story-model';
 
 interface EntityAccumulator {
   entity: RecommendedEntity;
@@ -9,11 +13,6 @@ interface EntityAccumulator {
 interface SourceEntities {
   readonly sceneStem: string;
   readonly entities: RecommendedEntity[];
-}
-
-export interface RecommendationSource {
-  readonly sceneStem: string;
-  readonly text: string;
 }
 
 export type CardRecommendationAiService = Pick<StoryboardAiService, 'extractCardRecommendations'>;

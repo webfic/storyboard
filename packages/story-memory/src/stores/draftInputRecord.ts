@@ -1,7 +1,11 @@
-import type { SceneCacheRecord, SceneStoryState, StoryUri } from '@storyboard/story-model';
+import type {
+  ISceneCacheRepository,
+  ISceneRepository,
+  SceneCacheRecord,
+  SceneStoryState,
+  StoryUri,
+} from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { ISceneCacheRepository } from '#memory/ports/memoryRepositories';
-import type { ISceneRepository } from '@storyboard/story-scenes';
 
 export interface DraftInputRecordDependencies {
   readonly fileSystem: IFileSystem;

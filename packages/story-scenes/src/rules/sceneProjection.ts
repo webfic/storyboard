@@ -1,4 +1,4 @@
-import type { Beat, SceneHeader } from '@storyboard/story-model';
+import type { Beat, SceneBundleContent, SceneHeader } from '@storyboard/story-model';
 import type { StatementFacetId } from '@storyboard/story-model';
 import { isAuthorStatement, type Statement, type StatementSource } from '@storyboard/story-model';
 import { mergeStatements } from '@storyboard/story-model';
@@ -15,13 +15,6 @@ import {
 } from '@storyboard/story-model';
 import type { StructureSceneEntry } from '@storyboard/story-model';
 import type { ElementSlugLookup } from '@storyboard/story-model';
-
-export interface SceneBundleContent {
-  readonly header: SceneHeader;
-  readonly statements: readonly Statement[];
-  readonly beats: readonly Beat[];
-  readonly summaryText?: string;
-}
 
 export interface ScenePlacement {
   readonly stem: string;

@@ -8,9 +8,8 @@ import { toNarratorData } from '@/commands/card/narratorViews';
 import { flagBoolean, flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
-import type { CreateNarratorCardResult } from '@storyboard/story-cards';
 import type { StudioCreateResult } from '@storyboard/story-studio';
-import { type ElementBundle, listStatementFacetsOf, type StoryUri } from '@storyboard/story-model';
+import { type CreateNarratorCardResult, type ElementBundle, listStatementFacetsOf, type StoryUri } from '@storyboard/story-model';
 
 type DescribedKind = Exclude<CardKind, 'narrator'>;
 

@@ -2,13 +2,7 @@ import type { AiGateway } from '@storyboard/story-ai';
 import type { IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import { CardManager } from '#cards/cardManager';
-import type {
-  ICardRecommendationRepository,
-  ICardWriterRepository,
-} from '#cards/ports/cardRepositories';
 import type { ICardReferenceHolder } from '#cards/ports/cardReferenceHolder';
-import type { ICardSidebarRepository } from '#cards/ports/cardSidebarRepository';
-import type { INarratorCardRepository } from '#cards/ports/narratorCardRepository';
 import type { IStudioProposalApplier } from '#cards/ports/studioProposalApplier';
 import { CardCollectRepository } from '#cards/stores/cardCollectRepository';
 import { CardSidebarRepository } from '#cards/stores/cardSidebarRepository';
@@ -23,6 +17,12 @@ import { RemoveCardUseCase } from '#cards/useCases/removeCardUseCase';
 import { RenameCardUseCase } from '#cards/useCases/renameCardUseCase';
 import { SetCardStatementUseCase } from '#cards/useCases/setCardStatementUseCase';
 import { UnsetCardStatementUseCase } from '#cards/useCases/unsetCardStatementUseCase';
+import type {
+  ICardRecommendationRepository,
+  ICardSidebarRepository,
+  ICardWriterRepository,
+  INarratorCardRepository,
+} from '@storyboard/story-model';
 
 export interface CardStoresDependencies {
   readonly fileSystem: IFileSystem;

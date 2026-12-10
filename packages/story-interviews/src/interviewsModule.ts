@@ -1,10 +1,8 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type { ICardSidebarRepository, WorkspaceCards } from '@storyboard/story-cards';
-import type { ISceneSidebarRepository, SceneNarrationResolver } from '@storyboard/story-drafts';
+import type { WorkspaceCards } from '@storyboard/story-cards';
+import type { SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
-import type { INoteAbsorbRepository } from '@storyboard/story-notes';
-import type { IOutlineRepository, IProjectRepository } from '@storyboard/story-planning';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import { InterviewManager } from '#interviews/interviewManager';
@@ -15,6 +13,7 @@ import { DescribeInterviewCoverageUseCase } from '#interviews/useCases/describeI
 import { InterviewSessionProtocol } from '#interviews/useCases/interviewSessionProtocol';
 import { NarratorInterviewStrategy } from '#interviews/useCases/narratorInterviewStrategy';
 import type { ReactionInterviewStrategyDependencies } from '#interviews/useCases/reactionInterviewStrategy';
+import type { ICardSidebarRepository, INoteAbsorbRepository, IOutlineRepository, IProjectRepository, ISceneSidebarRepository } from '@storyboard/story-model';
 
 export interface InterviewsModuleDependencies {
   readonly fileSystem: IFileSystem;

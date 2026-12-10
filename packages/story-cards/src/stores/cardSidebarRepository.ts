@@ -1,7 +1,9 @@
 import {
   backgroundCardPath,
+  type CardRoster,
   characterCardPath,
   getStoryboardProjectPaths,
+  type ICardSidebarRepository,
   isCharacterRole,
   joinCardText,
 } from '@storyboard/story-model';
@@ -12,8 +14,6 @@ import type {
   StoryboardCard,
   StoryUri,
 } from '@storyboard/story-model';
-import type { ICardSidebarRepository } from '#cards/ports/cardSidebarRepository';
-import type { CardRoster } from '#cards/ports/cardRepositories';
 import type { WorkspaceCards } from '#cards/stores/workspaceCards';
 
 export class CardSidebarRepository implements ICardSidebarRepository {

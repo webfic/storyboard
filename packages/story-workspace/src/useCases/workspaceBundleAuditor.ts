@@ -1,9 +1,7 @@
-import { type BundleWarning, type ElementBundle, normalizeCardListText, type StoryUri } from '@storyboard/story-model';
+import { type BundleWarning, type CardRoster, type ElementBundle, normalizeCardListText, type SceneRoster, type StoryUri } from '@storyboard/story-model';
 
 import { SceneRenumberer } from '@storyboard/story-scenes';
-import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { SceneRoster } from '@storyboard/story-scenes';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';

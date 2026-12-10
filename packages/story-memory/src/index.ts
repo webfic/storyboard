@@ -27,22 +27,7 @@ export {
 } from '#memory/stores/sceneInputHasher';
 export { SceneMemoryStores } from '#memory/stores/sceneMemoryStores';
 export { StoryLedger } from '#memory/stores/storyLedger';
-export type {
-  IChapterSummaryLedger,
-  IChapterSummaryRepository,
-  ManuscriptAssemblySource,
-} from '#memory/ports/memoryRepositories';
-export type {
-  IBackgroundMemoryStore,
-  IPersonaMemoryStore,
-  ISceneDialogueCorpus,
-} from '#memory/ports/memoryStores';
 export { SceneCacheRepository } from '#memory/stores/sceneCacheRepository';
-export type {
-  ISceneCacheRepository,
-  ISceneMemoryStores,
-  SceneMemory,
-} from '#memory/ports/memoryRepositories';
 export {
   type SceneCacheKey,
   sceneCacheDirectoryPath,
@@ -55,7 +40,6 @@ export {
   selectRepresentativeDialogue,
 } from '#memory/rules/dialogueCorpus';
 export type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
-export type { ISceneBreakFormat } from '#memory/ports/sceneBreakFormat';
 export { MemoryManager, type MemoryManagerDependencies } from '#memory/memoryManager';
 export {
   buildMemoryModule,

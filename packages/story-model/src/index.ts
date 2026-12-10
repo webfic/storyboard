@@ -87,6 +87,18 @@ export * from '#model/records/sceneList';
 export * from '#model/records/sidebarCards';
 export * from '#model/records/studioChat';
 export * from '#model/records/elementBundle';
+export * from '#model/ports/backgroundFactConflicts';
+export * from '#model/ports/cardRepositories';
+export * from '#model/ports/cardSidebarRepository';
+export * from '#model/ports/memoryRepositories';
+export * from '#model/ports/memoryStores';
+export * from '#model/ports/narratorCardRepository';
+export * from '#model/ports/noteAbsorbRepository';
+export * from '#model/ports/planningRepositories';
+export * from '#model/ports/sceneBreakFormat';
+export * from '#model/ports/sceneRepositories';
+export * from '#model/ports/sceneSidebarRepository';
+export * from '#model/ports/storyFeatureSource';
 export * from '#model/rpc/index';
 
 export { unknownDialogueSpeaker } from '#model/format/files/sceneDialogue';

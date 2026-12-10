@@ -1,5 +1,5 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { StoryUri, SceneCard, SceneFile, StoryboardCard, AiGenerateResponse } from '@storyboard/story-model';
+import type { IStoryFeatureRepository, StoryFeatureSource, StoryFileSnapshot, StoryUri, SceneCard, SceneFile, StoryboardCard, AiGenerateResponse } from '@storyboard/story-model';
 import type { IUseCase } from '@storyboard/story-model';
 import { z } from 'zod';
 
@@ -8,11 +8,6 @@ import {
   sceneFileNamePattern,
   serializeSceneCard,
 } from '@storyboard/story-model';
-import type {
-  IStoryFeatureRepository,
-  StoryFeatureSource,
-  StoryFileSnapshot,
-} from '#planning/ports/storyFeatureSource';
 import { parseStoryResponse, StoryFeatureSourceError } from '#planning/ports/storyFeatureSource';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 

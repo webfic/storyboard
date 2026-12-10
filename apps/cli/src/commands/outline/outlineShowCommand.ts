@@ -4,8 +4,7 @@ import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
 import { success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
-import type { NoteSynopsisCandidate } from '@storyboard/story-notes';
-import type { ChapterPlan } from '@storyboard/story-model';
+import type { ChapterPlan, NoteSynopsisCandidate } from '@storyboard/story-model';
 
 function describeChapterPlan(plan: ChapterPlan): string[] {
   return plan.acts.flatMap((act) => [

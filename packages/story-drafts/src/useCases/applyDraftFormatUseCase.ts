@@ -1,9 +1,9 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { IProjectRepository } from '@storyboard/story-planning';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   Draft,
+  IProjectRepository,
   StoryboardProject,
   StoryboardProjectPaths,
   StoryUri,

@@ -2,9 +2,9 @@ import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationR
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { assertNotCancelled } from '#drafts/pipeline/sceneGenerationStages';
 import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
-import type { IBackgroundFactConflictStore } from '@storyboard/story-cards';
 import {
   formatBackgroundFactConflict,
+  type IBackgroundFactConflictStore,
   listBackgroundFactLines,
   type BackgroundCard,
   type BackgroundFactConflict,

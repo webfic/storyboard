@@ -2,7 +2,6 @@ import type { ConfigBridge } from '@storyboard/story-settings';
 import type { BeatRange } from '#drafts/pipeline/beatRanges';
 import { type ScenePassage, planScenePassages } from '#drafts/pipeline/sceneBreakPlan';
 import { type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
-import type { ISceneSidebarRepository } from '#drafts/ports/sceneSidebarRepository';
 import type { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';
 import type { SceneNarrationResolver, ChapterNarrationDefaults, SceneThreadContext } from '#drafts/stores/sceneNarrationResolver';
 import type { ApplyDraftFormatRequest, ApplyDraftFormatResult, ApplyDraftFormatUseCase } from '#drafts/useCases/applyDraftFormatUseCase';
@@ -20,26 +19,11 @@ import type { ReviseDraftRequest, ReviseDraftUseCase, ReviseDraftWorkflowResult 
 import type { SaveDraftEditRequest, SaveDraftEditResult, SaveDraftEditUseCase } from '#drafts/useCases/saveDraftEditUseCase';
 import type { MeasuredSceneRun, SceneRunReporter } from '#drafts/useCases/sceneRunReport';
 import type { InlineCompleter, InlineCompletionRequest } from '#drafts/useCases/inlineCompleter';
-import type { WorkspaceScenes, SceneRoster } from '@storyboard/story-scenes';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { StageUsage } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
 import { ProjectRepository } from '@storyboard/story-planning';
-import {
-  draftPath,
-  getStoryboardProjectPaths,
-  parseDraft,
-  resolveCraftContract,
-  resolveSceneTargetLengthWithOrigin,
-  type Draft,
-  type NarrationDirective,
-  type SceneFile,
-  type StoryboardProject,
-  type StoryboardProjectPaths,
-  type SceneListItem,
-  type SceneTargetLength,
-  type StoryUri,
-  type BeatLocation,
-} from '@storyboard/story-model';
+import { draftPath, getStoryboardProjectPaths, type ISceneSidebarRepository, parseDraft, resolveCraftContract, resolveSceneTargetLengthWithOrigin, type Draft, type NarrationDirective, type SceneFile, type SceneRoster, type StoryboardProject, type StoryboardProjectPaths, type SceneListItem, type SceneTargetLength, type StoryUri, type BeatLocation } from '@storyboard/story-model';
 
 export interface DraftReading {
   readonly uri: StoryUri;
@@ -284,7 +268,6 @@ export class DraftManager {
   private readProject(paths: StoryboardProjectPaths): Promise<StoryboardProject> {
     return new ProjectRepository(this.deps.fileSystem).read(paths.projectJson);
   }
-
 
   public planScenePassages(scene: SceneFile): readonly ScenePassage[] | undefined {
     const tuning: ResolvedSceneGenerationTuning = resolveSceneGenerationTuning(

@@ -1,6 +1,9 @@
-import type { StoryboardProjectPaths } from '@storyboard/story-model';
+import type {
+  ISceneMemoryStores,
+  SceneMemory,
+  StoryboardProjectPaths,
+} from '@storyboard/story-model';
 
-import type { ISceneMemoryStores, SceneMemory } from '#memory/ports/memoryRepositories';
 import { BackgroundFactConflictStore } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';

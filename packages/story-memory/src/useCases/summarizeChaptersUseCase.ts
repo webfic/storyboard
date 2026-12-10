@@ -4,6 +4,8 @@ import type {
   AiProviderId,
   AssembledChapter,
   AssembledManuscript,
+  IChapterSummaryRepository,
+  ManuscriptAssemblySource,
   StoryUri,
 } from '@storyboard/story-model';
 import { runUseCase, type IUseCase } from '@storyboard/story-model';
@@ -16,10 +18,6 @@ import {
   computeDraftBodyHash,
 } from '@storyboard/story-model';
 import type { StoryboardAiService } from '@storyboard/story-ai';
-import type {
-  IChapterSummaryRepository,
-  ManuscriptAssemblySource,
-} from '#memory/ports/memoryRepositories';
 
 export interface SummarizeChaptersUseCaseDependencies {
   readonly logger: IStoryboardLogger;

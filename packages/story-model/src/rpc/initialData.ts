@@ -1,16 +1,15 @@
-import type { UsageSummaryByEntity } from '#model/contracts/ai';
+import type { RelationListCharacter } from '#model/records/relationRoster';
 import type { BibleSubjectKind } from '#model/format/bible';
-import type { SidebarCardSummary } from '#model/rpc/cards';
-import type { RelationListCharacter } from '#model/rpc/relations';
-import type { SceneListItem } from '#model/rpc/scenes';
-import type { StudioSessionSnapshot, StudioTarget } from '#model/rpc/studio';
+import type { SidebarCardSummary } from '#model/records/sidebarCards';
+import type { UsageSummaryByEntity } from '#model/contracts/ai';
+import type { SceneListItem } from '#model/records/sceneList';
+import type { StudioTarget, StudioSessionSnapshot } from '#model/records/studioChat';
 
 export interface RelationGraphInitialData {
   readonly title: string;
   readonly characters: readonly RelationListCharacter[];
   readonly isStoryboardProject: boolean;
 }
-
 export interface SidebarCardsInitialData {
   readonly type: BibleSubjectKind;
   readonly title: string;
@@ -18,14 +17,12 @@ export interface SidebarCardsInitialData {
   readonly isStoryboardProject: boolean;
   readonly usage: UsageSummaryByEntity;
 }
-
 export interface SidebarScenesInitialData {
   readonly title: string;
   readonly scenes: readonly SceneListItem[];
   readonly isStoryboardProject: boolean;
   readonly usage: UsageSummaryByEntity;
 }
-
 export interface StudioInitialData {
   readonly title: string;
   readonly target: StudioTarget;

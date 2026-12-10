@@ -1,56 +1,47 @@
 import { z } from 'zod';
-
+import { type ProviderModelOption, storyboardModelCatalog } from '#model/contracts/providerCatalog';
+import { type ProviderId, providerIdSchema, aiTaskNameSchema } from '#model/rpc/atoms';
+import type { AiProviderId, AiTaskName, AiTaskCatalogEntry } from '#model/contracts/ai';
+import { ConfigValueOrigin } from '#model/records/configValueOrigin';
 import {
+  type StoryboardSettingKind,
+  type StoryboardSettingDefinition,
   findStoryboardSetting,
   isValidStoryboardSettingValue,
-  type StoryboardSettingDefinition,
 } from '#model/contracts/settingCatalog';
-import { storyboardModelCatalog, type ProviderModelOption } from '#model/contracts/providerCatalog';
-import { aiProviderStatusSchema } from '#model/rpc/ai';
-import { aiTaskNameSchema, providerIdSchema, type ProviderId } from '#model/rpc/atoms';
-import type { AiProviderId, AiTaskCatalogEntry, AiTaskName } from '#model/contracts/ai';
-import type { StoryboardSettingKind } from '#model/contracts/settingCatalog';
 import type { AiProviderStatus } from '#model/contracts/aiTypes';
+import { aiProviderStatusSchema } from '#model/rpc/ai';
 
 const providerModelOptionSchema: z.ZodType<ProviderModelOption> = z.object({
   id: z.string().trim().min(1),
   displayName: z.string().trim().min(1),
 });
-
 type StoryboardModelCatalogPayload = Record<ProviderId, ProviderModelOption[]>;
-
 const storyboardModelCatalogPayloadSchema: z.ZodType<StoryboardModelCatalogPayload> = z.record(
   providerIdSchema,
   z.array(providerModelOptionSchema).min(1),
 );
-
 export interface ProviderRuntimeConfig {
   readonly model: string;
   readonly baseUrl?: string;
 }
-
 export interface SettingsConfigFiles {
   readonly user: string;
   readonly workspace?: string;
 }
-
 const providerRuntimeConfigSchema: z.ZodType<ProviderRuntimeConfig> = z.object({
   model: z.string().trim().min(1),
   baseUrl: z.string().trim().min(1).optional(),
 });
-
 type ProviderConfigsPayload = Record<ProviderId, ProviderRuntimeConfig>;
-
 const providerConfigsPayloadSchema: z.ZodType<ProviderConfigsPayload> = z.record(
   providerIdSchema,
   providerRuntimeConfigSchema,
 );
-
 interface TaskAssignmentRead {
   providerId: AiProviderId | null;
   model: null | string;
 }
-
 const taskAssignmentReadSchema: z.ZodType<TaskAssignmentRead> = z
   .object({
     providerId: providerIdSchema.nullable(),
@@ -64,33 +55,25 @@ const taskAssignmentReadSchema: z.ZodType<TaskAssignmentRead> = z
       });
     }
   });
-
 type TaskAssignmentsPayload = Record<AiTaskName, TaskAssignmentRead>;
-
 const taskAssignmentsPayloadSchema: z.ZodType<TaskAssignmentsPayload> = z.record(
   aiTaskNameSchema,
   taskAssignmentReadSchema,
 );
-
 const taskCatalogEntrySchema: z.ZodType<AiTaskCatalogEntry> = z.object({
   name: aiTaskNameSchema,
   label: z.string().trim().min(1),
 });
-
-export type ConfigValueOrigin = 'default' | 'user' | 'workspace';
-
 export const configValueOriginSchema: z.ZodType<ConfigValueOrigin> = z.enum([
   'default',
   'user',
   'workspace',
 ]);
-
 const settingValueSchema: z.ZodType<string | number | boolean> = z.union([
   z.boolean(),
   z.number(),
   z.string(),
 ]);
-
 interface SettingDefinitionPayload {
   key: string;
   label: string;
@@ -101,7 +84,6 @@ interface SettingDefinitionPayload {
   minimum?: number;
   maximum?: number;
 }
-
 const settingDefinitionPayloadSchema: z.ZodType<SettingDefinitionPayload> = z.object({
   key: z.string().trim().min(1),
   label: z.string().trim().min(1),
@@ -112,7 +94,6 @@ const settingDefinitionPayloadSchema: z.ZodType<SettingDefinitionPayload> = z.ob
   maximum: z.number().optional(),
   group: z.string().trim().min(1),
 });
-
 export interface SettingsReadResponsePayload {
   defaultProvider: ProviderId;
   isDefaultProviderConfigured: boolean;
@@ -126,7 +107,6 @@ export interface SettingsReadResponsePayload {
   settingCatalog: SettingDefinitionPayload[];
   settingValues: Record<string, string | number | false | true>;
 }
-
 export const settingsReadResponsePayloadSchema: z.ZodType<SettingsReadResponsePayload> = z.object({
   defaultProvider: providerIdSchema,
   isDefaultProviderConfigured: z.boolean(),
@@ -143,27 +123,21 @@ export const settingsReadResponsePayloadSchema: z.ZodType<SettingsReadResponsePa
   settingCatalog: z.array(settingDefinitionPayloadSchema),
   settingValues: z.record(z.string(), settingValueSchema),
 });
-
 export interface SettingsReadRequestPayload {
   [key: string]: never;
 }
-
 export const settingsReadRequestPayloadSchema: z.ZodType<SettingsReadRequestPayload> = z.object({});
-
 export interface SettingsUpdateDefaultProviderRequestPayload {
   providerId: ProviderId;
 }
-
 export const settingsUpdateDefaultProviderRequestPayloadSchema: z.ZodType<SettingsUpdateDefaultProviderRequestPayload> =
   z.object({
     providerId: providerIdSchema,
   });
-
 export interface SettingsUpdateProviderModelRequestPayload {
   providerId: ProviderId;
   model: string;
 }
-
 export const settingsUpdateProviderModelRequestPayloadSchema: z.ZodType<SettingsUpdateProviderModelRequestPayload> =
   z
     .object({
@@ -181,24 +155,20 @@ export const settingsUpdateProviderModelRequestPayloadSchema: z.ZodType<Settings
         });
       }
     });
-
 export interface SettingsUpdateProviderBaseUrlRequestPayload {
   providerId: 'ollama';
   baseUrl: string;
 }
-
 export const settingsUpdateProviderBaseUrlRequestPayloadSchema: z.ZodType<SettingsUpdateProviderBaseUrlRequestPayload> =
   z.object({
     providerId: z.literal('ollama'),
     baseUrl: z.string().trim().min(1),
   });
-
 export interface SettingsUpdateTaskAiConfigRequestPayload {
   taskName: AiTaskName;
   providerId: AiProviderId | null;
   model: null | string;
 }
-
 export const settingsUpdateTaskAiConfigRequestPayloadSchema: z.ZodType<SettingsUpdateTaskAiConfigRequestPayload> =
   z
     .object({
@@ -235,12 +205,10 @@ export const settingsUpdateTaskAiConfigRequestPayloadSchema: z.ZodType<SettingsU
         });
       }
     });
-
 export interface SettingsUpdateSettingValueRequestPayload {
   key: string;
   value: string | number | false | true;
 }
-
 export const settingsUpdateSettingValueRequestPayloadSchema: z.ZodType<SettingsUpdateSettingValueRequestPayload> =
   z
     .object({
@@ -267,12 +235,10 @@ export const settingsUpdateSettingValueRequestPayloadSchema: z.ZodType<SettingsU
         });
       }
     });
-
 export interface SettingsMutationOkResponsePayload {
   origin?: ConfigValueOrigin;
   file?: string;
 }
-
 export const settingsMutationOkResponsePayloadSchema: z.ZodType<SettingsMutationOkResponsePayload> =
   z.object({
     origin: configValueOriginSchema.optional(),

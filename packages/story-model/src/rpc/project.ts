@@ -1,41 +1,31 @@
 import { z } from 'zod';
-
+import { GenerationContractReadiness } from '#model/records/generationContractReadiness';
 import {
-  compositionKinds,
   contractFieldKeys,
-  pointOfViews,
-  projectFormats,
-  type CompositionKind,
-  type ContractFieldKey,
-  type PointOfView,
-  type ProjectFormat,
   type StoryThreadEntry,
+  type PointOfView,
+  type CompositionKind,
+  pointOfViews,
+  compositionKinds,
+  type ProjectFormat,
+  projectFormats,
 } from '#model/format/project';
-
-export interface GenerationContractReadiness {
-  readonly isReady: boolean;
-  readonly missing: ContractFieldKey[];
-  readonly warnings: string[];
-}
 
 const generationContractReadinessSchema: z.ZodType<GenerationContractReadiness> = z.object({
   isReady: z.boolean(),
   missing: z.array(z.enum(contractFieldKeys)),
   warnings: z.array(z.string()),
 });
-
 const contractThreadSchema: z.ZodType<StoryThreadEntry> = z.object({
   id: z.string(),
   title: z.string(),
   wraps: z.array(z.string()).optional(),
 });
-
 export interface NarratorSummary {
   readonly id: string;
   readonly name: string;
   readonly summary: string;
 }
-
 export interface GenerationContractSetting {
   threads: StoryThreadEntry[];
   narrators: NarratorSummary[];
@@ -48,7 +38,6 @@ export interface GenerationContractSetting {
   composition?: CompositionKind;
   targetWordCount?: number;
 }
-
 const generationContractSettingSchema: z.ZodType<GenerationContractSetting> = z.object({
   genre: z.string().optional(),
   audience: z.string().optional(),
@@ -61,31 +50,25 @@ const generationContractSettingSchema: z.ZodType<GenerationContractSetting> = z.
   styleConstraints: z.array(z.string()),
   qualityCriteria: z.array(z.string()),
 });
-
 interface ProjectContractSnapshot {
   isStoryboardProject: boolean;
   readiness: GenerationContractReadiness;
   format?: ProjectFormat;
   setting?: GenerationContractSetting;
 }
-
 const projectContractSnapshotSchema: z.ZodType<ProjectContractSnapshot> = z.object({
   isStoryboardProject: z.boolean(),
   format: z.enum(projectFormats).optional(),
   setting: generationContractSettingSchema.optional(),
   readiness: generationContractReadinessSchema,
 });
-
 export interface ProjectReadContractRequestPayload {
   [key: string]: never;
 }
-
 export const projectReadContractRequestPayloadSchema: z.ZodType<ProjectReadContractRequestPayload> =
   z.object({});
-
 export const projectReadContractResponsePayloadSchema: z.ZodType<ProjectContractSnapshot> =
   projectContractSnapshotSchema;
-
 export interface ProjectUpdateContractRequestPayload {
   genre?: string;
   audience?: string;
@@ -98,7 +81,6 @@ export interface ProjectUpdateContractRequestPayload {
   styleConstraints?: string[];
   qualityCriteria?: string[];
 }
-
 export const projectUpdateContractRequestPayloadSchema: z.ZodType<ProjectUpdateContractRequestPayload> =
   z.object({
     genre: z.string().trim().optional(),
@@ -112,6 +94,5 @@ export const projectUpdateContractRequestPayloadSchema: z.ZodType<ProjectUpdateC
     styleConstraints: z.array(z.string()).optional(),
     qualityCriteria: z.array(z.string()).optional(),
   });
-
 export const projectUpdateContractResponsePayloadSchema: z.ZodType<ProjectContractSnapshot> =
   projectContractSnapshotSchema;

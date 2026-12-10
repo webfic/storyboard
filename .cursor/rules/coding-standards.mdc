@@ -96,7 +96,7 @@ for schema-first types and the error-class template. Generic readability and ver
   (`scripts/lint/functionSizeRules.cjs`). React/Ink components and hooks, tests and the
   composition roots (`buildServices`, `createCliContainer`, the bootstrap modules) are exempt by
   file in each `.eslintrc.cjs`.
-- **Use cases implement `IUseCase<Request, Result>`** (`story-host/src/useCase.ts`):
+- **Use cases implement `IUseCase<Request, Result>`** (`story-model/src/domain/useCase.ts`):
   one `execute(request)` taking a single request object, expected failures returned through
   `runUseCase` / `failedResult`, never positional arguments. Apps do not call a use case: they call
   a manager verb on `StoryboardApplication` (`app.drafts.generate(…)`, `app.cards.promoteCandidates(…)`,

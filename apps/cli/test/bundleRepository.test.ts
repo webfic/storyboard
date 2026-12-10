@@ -8,9 +8,9 @@ import {
   BundleWriteError,
   ElementBundleRepository,
   ElementIndexStore,
-  WorkspaceCards,
   type ElementBundle,
-} from '@storyboard/story-cards';
+} from '@storyboard/story-bundles';
+import { WorkspaceCards } from '@storyboard/story-cards';
 import { StructureRepository } from '@storyboard/story-scenes';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { BundleFileError, NodeUri } from '@storyboard/story-model';

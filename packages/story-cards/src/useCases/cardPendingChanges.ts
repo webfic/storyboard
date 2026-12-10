@@ -19,7 +19,7 @@ import {
   type StudioSession,
 } from '@storyboard/story-model';
 
-import type { ElementBundle } from '#cards/stores/elementBundleRepository';
+import type { ElementBundle } from '@storyboard/story-bundles';
 import type { ISessionStore, IWorkspaceStores, SessionRecord } from '@storyboard/story-cache';
 import type { ICardRepository } from '#cards/ports/cardRepositories';
 import type {

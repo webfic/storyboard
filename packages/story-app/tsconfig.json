@@ -55,6 +55,9 @@
       ],
       "@storyboard/story-workspace": [
         "../story-workspace/src/index.ts"
+      ],
+      "@storyboard/story-bundles": [
+        "../story-bundles/src/index.ts"
       ]
     }
   },

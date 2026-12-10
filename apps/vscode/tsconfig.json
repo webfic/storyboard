@@ -74,6 +74,9 @@
       ],
       "@storyboard/story-workspace": [
         "../../packages/story-workspace/src/index.ts"
+      ],
+      "@storyboard/story-bundles": [
+        "../../packages/story-bundles/src/index.ts"
       ]
     }
   },

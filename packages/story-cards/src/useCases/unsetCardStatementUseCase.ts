@@ -2,7 +2,7 @@ import { isSameStatementText, type Statement, type StoryUri } from '@storyboard/
 
 import type { IUseCase } from '@storyboard/story-model';
 import { resolveCardSlug } from '#cards/useCases/setCardStatementUseCase';
-import type { ElementBundle } from '#cards/stores/elementBundleRepository';
+import type { ElementBundle } from '@storyboard/story-bundles';
 import type { ICardRepository } from '#cards/ports/cardRepositories';
 
 export interface UnsetCardStatementRequest {

@@ -11,13 +11,6 @@ export type {
   INarratorCardRepository,
 } from '#cards/ports/narratorCardRepository';
 export {
-  type BundleListing,
-  type BundleWarning,
-  BundleWriteError,
-  type ElementBundle,
-  ElementBundleRepository,
-} from '#cards/stores/elementBundleRepository';
-export {
   type ICardRecommendationAiGateway,
   type RecommendCardsResult,
   RecommendCardsUseCase,
@@ -61,8 +54,6 @@ export {
   type UnsetCardStatementResult,
   UnsetCardStatementUseCase,
 } from '#cards/useCases/unsetCardStatementUseCase';
-export { BundleFileAccess } from '#cards/stores/bundleFileAccess';
-export { ElementIndexStore, type IndexedElement } from '#cards/stores/elementIndexStore';
 export { ElementMemoryRepository } from '#cards/stores/elementMemoryRepository';
 export { WorkspaceCards } from '#cards/stores/workspaceCards';
 export { FindingStore } from '#cards/stores/findingStore';

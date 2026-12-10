@@ -49,7 +49,7 @@ import type {
   PendingCardSummary,
   CardSessionSummary,
 } from '#cards/useCases/cardPendingChanges';
-import type { ElementBundle, BundleReading } from '#cards/stores/elementBundleRepository';
+import type { ElementBundle, BundleReading } from '@storyboard/story-bundles';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { BackgroundFactConflictStore } from '#cards/stores/backgroundFactConflictStore';

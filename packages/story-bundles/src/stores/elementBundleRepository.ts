@@ -21,8 +21,8 @@ import {
 } from '@storyboard/story-model';
 
 import type { IFileSystem } from '@storyboard/story-host';
-import type { ElementIndexStore, IndexedElement } from '#cards/stores/elementIndexStore';
-import { computeBundleCardHash } from '#cards/rules/bundleContentHash';
+import type { ElementIndexStore, IndexedElement } from '#bundles/stores/elementIndexStore';
+import { computeBundleCardHash } from '#bundles/rules/bundleContentHash';
 
 export interface ElementBundle {
   readonly kind: ElementKind;

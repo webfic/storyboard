@@ -1,4 +1,5 @@
-import type { CardRoster, ElementBundle, WorkspaceCards } from '@storyboard/story-cards';
+import type { CardRoster, WorkspaceCards } from '@storyboard/story-cards';
+import type { ElementBundle } from '@storyboard/story-bundles';
 import type { IFileSystem } from '@storyboard/story-host';
 import {
   getStoryboardProjectPaths,

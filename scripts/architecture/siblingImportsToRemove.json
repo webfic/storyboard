@@ -97,7 +97,6 @@
   "story-notes": {
     "story-cards": [
       "CardRoster",
-      "ElementBundle",
       "ICardRepository",
       "ICardWriterRepository",
       "PlannedCardChanges",
@@ -165,10 +164,8 @@
   },
   "story-planning": {
     "story-cards": [
-      "BundleWarning",
       "CardRoster",
       "CreateNarratorCardResult",
-      "ElementBundle",
       "ICardRepository",
       "ICardWriterRepository",
       "INarratorCardRepository",
@@ -187,16 +184,10 @@
   },
   "story-scenes": {
     "story-cards": [
-      "BundleFileAccess",
-      "BundleListing",
-      "BundleWarning",
       "CardRecommendationInput",
       "CardReferenceRemoval",
       "CardRemovalLine",
       "CardRoster",
-      "ElementBundle",
-      "ElementBundleRepository",
-      "ElementIndexStore",
       "ICardRecommendationRepository",
       "ICardReferenceHolder",
       "ICardRepository",
@@ -230,7 +221,7 @@
     ]
   },
   "story-workspace": {
-    "story-cards": ["BundleWarning", "CardRoster", "ElementBundle", "WorkspaceCards"],
+    "story-cards": ["CardRoster", "WorkspaceCards"],
     "story-memory": ["MemoryManager"],
     "story-planning": [
       "ProjectRepository",

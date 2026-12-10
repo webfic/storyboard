@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { ElementBundle } from '@storyboard/story-cards';
+import type { ElementBundle } from '@storyboard/story-bundles';
 import type { StudioEditResult, StudioProposalDiff } from '@storyboard/story-studio';
 
 type EditableKind = 'character' | 'background';

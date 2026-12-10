@@ -7,7 +7,7 @@ import type { ProviderModelConfig } from '@storyboard/story-settings';
 import type { BackgroundFactConflictReport, CardReading } from '@storyboard/story-cards';
 import type { ResourceOverrideReport } from '@storyboard/story-workspace';
 import type { WorkspaceFormatCheck } from '@storyboard/story-planning';
-import type { BundleWarning } from '@storyboard/story-cards';
+import type { BundleWarning } from '@storyboard/story-bundles';
 import type { SceneRenameJournal } from '@storyboard/story-cache';
 import type { WorkspaceBundleAudit } from '@storyboard/story-workspace';
 import {

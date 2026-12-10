@@ -12,7 +12,7 @@ import {
 
 import type { IUseCase } from '@storyboard/story-model';
 import type { ISessionStore, IWorkspaceStores } from '@storyboard/story-cache';
-import type { ElementBundle } from '#cards/stores/elementBundleRepository';
+import type { ElementBundle } from '@storyboard/story-bundles';
 import type { CardBundleKind, CardRoster, ICardRepository } from '#cards/ports/cardRepositories';
 import type {
   CardReferenceRemoval,

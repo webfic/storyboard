@@ -16,6 +16,7 @@
     "src"
   ],
   "dependencies": {
+    "@storyboard/story-bundles": "*",
     "@storyboard/story-cache": "*",
     "@storyboard/story-cards": "*",
     "@storyboard/story-host": "*",

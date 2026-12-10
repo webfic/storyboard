@@ -234,10 +234,12 @@ Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a 
   the check fails on an export the list lacks and on a listed one that is gone, so the list only
   shrinks. Do not add to it: give the desk a verb, or hand the object out from the desk.
 - **A module package does not import another module package.** It imports only the base packages
-  (`story-model`, `story-host`, `story-cache`, `story-bundles`, `story-settings`, `story-ai`). What two modules both
-  read is a contract in `story-model`'s `ports/`, implemented by the module that owns the data; a flow that
-  needs two modules lives in `story-app`. The names modules still import from each other are listed
-  in `scripts/architecture/siblingImportsToRemove.json`, which only shrinks; do not add to it.
+  (`story-model`, `story-host`, `story-cache`, `story-bundles`, `story-settings`, `story-ai`). What
+  two modules both read is a contract in `story-model`'s `ports/`, implemented by the module that
+  owns the data; a pure rule two modules both apply lives in `story-model`'s `domain/` (or `paths/`
+  for a path rule); a flow that needs two modules lives in `story-app`. The names modules still
+  import from each other are listed in `scripts/architecture/siblingImportsToRemove.json`, which
+  only shrinks; do not add to it.
   Inside a package, never import the package's own name: import the defining module through its prefix.
 - **Every imported workspace package must be declared in that consumer's `package.json`** — do not
   rely on app-level aliases happening to resolve it.

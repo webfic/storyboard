@@ -1,60 +1,28 @@
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type {
-  ApplyAugmentedDraftRequest,
-  ApplyDraftFormatRequest,
-  ApplyDraftFormatResult,
-  ApplyDraftFormatUseCase,
-  CheckDraftRequest,
-  CheckDraftResult,
-  CheckDraftUseCase,
-  AugmentDraftRequest,
-  AugmentDraftResult,
-  AugmentDraftUseCase,
-  CondenseDraftRequest,
-  CondenseDraftResult,
-  CondenseDraftUseCase,
-  ExpandDraftRequest,
-  ExpandDraftResult,
-  ExpandDraftUseCase,
-  GenerateAllDraftsOptions,
-  GenerateAllDraftsResult,
-  GenerateAllDraftsUseCase,
-  GenerateDraftRequest,
-  GenerateDraftResult,
-  GenerateDraftUseCase,
-  GenerateSceneBeatsRequest,
-  GenerateSceneBeatsResult,
-  GenerateSceneBeatsUseCase,
-  GenerateStoryStateRequest,
-  GenerateStoryStateResult,
-  GenerateStoryStateUseCase,
-  ISceneSidebarRepository,
-  ReviseAfterGenerateGate,
-  DraftHistoryArchiver,
-  ReviseDraftRequest,
-  ReviseDraftUseCase,
-  ReviseDraftWorkflowResult,
-  ReviseGateHooks,
-  ResolvedSceneGenerationTuning,
-  ScenePassage,
-  SaveDraftEditRequest,
-  SaveDraftEditResult,
-  SaveDraftEditUseCase,
-  BeatRange,
-  MeasuredSceneRun,
-  SceneRunReporter,
-} from '@storyboard/story-drafts';
+import type { BeatRange } from '#drafts/pipeline/beatRanges';
+import { type ScenePassage, planScenePassages } from '#drafts/pipeline/sceneBreakPlan';
+import { type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
+import type { ISceneSidebarRepository } from '#drafts/ports/sceneSidebarRepository';
+import type { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';
+import type { SceneNarrationResolver, ChapterNarrationDefaults, SceneThreadContext } from '#drafts/stores/sceneNarrationResolver';
+import type { ApplyDraftFormatRequest, ApplyDraftFormatResult, ApplyDraftFormatUseCase } from '#drafts/useCases/applyDraftFormatUseCase';
+import type { ApplyAugmentedDraftRequest, AugmentDraftRequest, AugmentDraftResult, AugmentDraftUseCase } from '#drafts/useCases/augmentDraftUseCase';
+import type { CheckDraftRequest, CheckDraftResult, CheckDraftUseCase } from '#drafts/useCases/checkDraftUseCase';
+import type { CondenseDraftRequest, CondenseDraftResult, CondenseDraftUseCase } from '#drafts/useCases/condenseDraftUseCase';
+import type { GenerateDraftRequest, GenerateDraftResult } from '#drafts/useCases/draftGenerationContract';
+import type { ExpandDraftRequest, ExpandDraftResult, ExpandDraftUseCase } from '#drafts/useCases/expandDraftUseCase';
+import type { GenerateAllDraftsOptions, GenerateAllDraftsResult, GenerateAllDraftsUseCase } from '#drafts/useCases/generateAllDraftsUseCase';
+import type { GenerateDraftUseCase } from '#drafts/useCases/generateDraftUseCase';
+import type { GenerateSceneBeatsRequest, GenerateSceneBeatsResult, GenerateSceneBeatsUseCase } from '#drafts/useCases/generateSceneBeatsUseCase';
+import type { GenerateStoryStateRequest, GenerateStoryStateResult, GenerateStoryStateUseCase } from '#drafts/useCases/generateStoryStateUseCase';
+import type { ReviseAfterGenerateGate, ReviseGateHooks } from '#drafts/useCases/reviseAfterGenerateGate';
+import type { ReviseDraftRequest, ReviseDraftUseCase, ReviseDraftWorkflowResult } from '#drafts/useCases/reviseDraftUseCase';
+import type { SaveDraftEditRequest, SaveDraftEditResult, SaveDraftEditUseCase } from '#drafts/useCases/saveDraftEditUseCase';
+import type { MeasuredSceneRun, SceneRunReporter } from '#drafts/useCases/sceneRunReport';
 import type { InlineCompleter, InlineCompletionRequest } from '#drafts/useCases/inlineCompleter';
 import type { WorkspaceScenes, SceneRoster } from '@storyboard/story-scenes';
 import type { StageUsage } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
-import {
-  planScenePassages,
-  resolveSceneGenerationTuning,
-  type SceneNarrationResolver,
-  type ChapterNarrationDefaults,
-  type SceneThreadContext,
-} from '@storyboard/story-drafts';
 import { ProjectRepository } from '@storyboard/story-planning';
 import {
   draftPath,

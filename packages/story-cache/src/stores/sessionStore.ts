@@ -7,8 +7,8 @@ import type {
   SessionKind,
   SessionRecord,
   UpdateSessionRequest,
-} from '@storyboard/story-cache';
-import type { CacheDatabase } from '@storyboard/story-cache';
+} from '#cache/ports/workspaceStores';
+import type { CacheDatabase } from '#cache/stores/cacheDatabase';
 
 export const sessionKinds: readonly SessionKind[] = ['studio', 'interview', 'absorb'];
 

@@ -81,10 +81,10 @@ import {
 } from '@storyboard/story-workspace';
 import { buildNovelModule, type NovelManager } from '@storyboard/story-novel';
 import {
-  buildStudioModule,
-  buildStudioStores,
-  type StudioManager,
-  type StudioStores,
+  StudioContextRepository,
+  StudioFollowUpRepository,
+  StudioManager,
+  StudioProposalApplier,
 } from '@storyboard/story-studio';
 import { describeParameters, type ParameterReport } from '#app/parameterRegistry';
 import { emptyRunParameters, type RunParameters } from '#app/runParameters';
@@ -249,13 +249,23 @@ function buildServices(
     memory: memoryDesk,
     workspaceStores: foundation.workspaceStores,
   });
-  const studioStores: StudioStores = buildStudioStores({
+  const studioContext: StudioContextRepository = new StudioContextRepository(
+    foundation.fileSystem,
+    foundation.draftStores.revisionPlanRecorder,
+    foundation.cards,
+    foundation.scenes,
+    foundation.summaries,
+    foundation.draftStores.draftHistoryArchiver,
+  );
+  const studioFollowUps: StudioFollowUpRepository = new StudioFollowUpRepository(
+    foundation.fileSystem,
+  );
+  const studioProposalApplier: StudioProposalApplier = new StudioProposalApplier({
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,
-    cards: foundation.cards,
-    scenes: foundation.scenes,
-    summaries: foundation.summaries,
-    drafts: foundation.draftStores,
+    context: studioContext,
+    followUps: studioFollowUps,
+    revisions: foundation.draftStores.draftHistoryArchiver,
   });
   const cardDesk: CardManager = buildCardsModule({
     stores: foundation.cardStores,
@@ -265,7 +275,7 @@ function buildServices(
     aiGateway: foundation.aiGateway,
     workspaceStores: foundation.workspaceStores,
     referenceHolders: [foundation.sceneStores.cardReferences],
-    studioProposals: studioStores.proposalApplier,
+    studioProposals: studioProposalApplier,
     recommendations: foundation.sceneStores.cardRecommendations,
   });
   const sceneDesk: SceneManager = new SceneManager({
@@ -319,16 +329,18 @@ function buildServices(
     noteAbsorb: foundation.noteStores.absorb,
     sceneNarration: foundation.draftStores.sceneNarration,
   });
-  const studioDesk: StudioManager = buildStudioModule({
-    stores: studioStores,
+  const studioDesk: StudioManager = new StudioManager({
+    context: studioContext,
+    followUps: studioFollowUps,
+    proposalApplier: studioProposalApplier,
     logger: foundation.logger,
     caches: foundation.caches,
-    configBridge: foundation.configBridge,
     aiGateway: foundation.aiGateway,
     cards: foundation.cards,
     scenes: foundation.scenes,
-    cardDesk,
-    sceneDesk,
+    createCard: cardDesk.creator,
+    createScene: sceneDesk.creator,
+    configBridge: foundation.configBridge,
     project: projectDesk,
   });
   const workspaceDesk: WorkspaceManager = buildWorkspaceModule({

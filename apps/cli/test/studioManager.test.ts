@@ -1,14 +1,21 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { StudioManager, type StudioManagerDependencies } from '@storyboard/story-studio';
+import {
+  StudioChatUseCase,
+  StudioManager,
+  type StudioManagerDependencies,
+} from '@storyboard/story-studio';
 
 describe('StudioManager.chat', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it.each([true, false])(
     'passes the studio validation setting (%s) to the chat',
     async (isEnabled) => {
-      const execute = vi.fn(async () => []);
+      const execute = vi.spyOn(StudioChatUseCase.prototype, 'execute').mockResolvedValue([]);
       const manager = new StudioManager({
-        studioChatUseCase: { execute },
         configBridge: { isStudioValidationEnabled: () => isEnabled },
       } as unknown as StudioManagerDependencies);
 

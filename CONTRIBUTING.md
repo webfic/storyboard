@@ -32,6 +32,7 @@ green too.
 | `packages/story-model` | Workspace file format (schemas, codecs, paths, the round-trip fixtures), AI contracts, records, the extension–webview RPC contract, pure policies |
 | `packages/story-ai` | Providers, prompts (`src/ai/prompts/resources/*.md`) |
 | `packages/story-*` (cards, scenes, planning, memory, drafts, notes, interviews, manuscript, studio, workspace, novel) | One module each: its use cases, stores, the ports it declares, and the desk (`XManager`) other modules and the apps call; the scene pipeline is in `story-drafts`, the novel pipeline in `story-novel` |
+| `packages/story-bundles` | The element bundle folders every element kind shares |
 | `packages/story-cache`, `packages/story-host` | The cache database; the ports a host implements |
 | `packages/story-app` | `StoryboardApplication`: builds every module's desk once for every app |
 | `packages/story-settings` | `~/.storyboard`: config layers, the 0600 secrets file, watchers |

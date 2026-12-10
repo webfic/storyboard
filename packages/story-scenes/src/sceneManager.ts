@@ -1,63 +1,98 @@
-import type { CreateSceneUseCase } from '#scenes/useCases/createSceneUseCase';
-import type {
-  EditSceneBeatRequest,
-  EditSceneBeatResult,
+import type { WorkspaceCards } from '@storyboard/story-cards';
+import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
+import type { ISceneRenumberer } from '#scenes/ports/sceneRepositories';
+import type { ISceneRenameFollower } from '#scenes/ports/sceneRenameFollower';
+import type { SceneStores } from '#scenes/scenesModule';
+import type { WorkspaceScenes } from '#scenes/stores/workspaceScenes';
+import { CreateSceneUseCase } from '#scenes/useCases/createSceneUseCase';
+import {
+  type EditSceneBeatRequest,
+  type EditSceneBeatResult,
   EditSceneBeatUseCase,
 } from '#scenes/useCases/editSceneBeatUseCase';
-import type {
-  MoveSceneRequest,
-  MoveSceneResult,
+import {
+  type MoveSceneRequest,
+  type MoveSceneResult,
   MoveSceneUseCase,
 } from '#scenes/useCases/moveSceneUseCase';
-import type {
-  RemoveSceneRequest,
-  RemoveSceneResult,
+import {
+  type RemoveSceneRequest,
+  type RemoveSceneResult,
   RemoveSceneUseCase,
 } from '#scenes/useCases/removeSceneUseCase';
-import type {
-  RenameSceneRequest,
-  RenameSceneResult,
+import {
+  type RenameSceneRequest,
+  type RenameSceneResult,
   RenameSceneUseCase,
 } from '#scenes/useCases/renameSceneUseCase';
-import type {
-  SetSceneTargetLengthRequest,
-  SetSceneTargetLengthResult,
+import {
+  type SetSceneTargetLengthRequest,
+  type SetSceneTargetLengthResult,
   SetSceneTargetLengthUseCase,
 } from '#scenes/useCases/setSceneTargetLengthUseCase';
 
 export interface SceneManagerDependencies {
-  readonly createSceneUseCase: CreateSceneUseCase;
-  readonly renameSceneUseCase: RenameSceneUseCase;
-  readonly moveSceneUseCase: MoveSceneUseCase;
-  readonly removeSceneUseCase: RemoveSceneUseCase;
-  readonly setSceneTargetLengthUseCase: SetSceneTargetLengthUseCase;
-  readonly editSceneBeatUseCase: EditSceneBeatUseCase;
+  readonly stores: SceneStores;
+  readonly fileSystem: IFileSystem;
+  readonly logger: IStoryboardLogger;
+  readonly cards: WorkspaceCards;
+  readonly renameFollowers: readonly ISceneRenameFollower[];
 }
 
 export class SceneManager {
-  public constructor(private readonly deps: SceneManagerDependencies) {}
+  private readonly createSceneUseCase: CreateSceneUseCase;
+  private readonly renameSceneUseCase: RenameSceneUseCase;
+  private readonly moveSceneUseCase: MoveSceneUseCase;
+  private readonly removeSceneUseCase: RemoveSceneUseCase;
+  private readonly setSceneTargetLengthUseCase: SetSceneTargetLengthUseCase;
+  private readonly editSceneBeatUseCase: EditSceneBeatUseCase;
+
+  public constructor(dependencies: SceneManagerDependencies) {
+    const { stores, fileSystem, logger, cards, renameFollowers } = dependencies;
+    const scenes: WorkspaceScenes = stores.bundles;
+    const sceneRenumberer: ISceneRenumberer = stores.renumberer;
+
+    this.createSceneUseCase = new CreateSceneUseCase({ logger, scenes, sceneRenumberer });
+    this.renameSceneUseCase = new RenameSceneUseCase({
+      logger,
+      fileSystem,
+      scenes,
+      sceneRenumberer,
+      renameFollowers,
+    });
+    this.moveSceneUseCase = new MoveSceneUseCase({ logger, scenes, sceneRenumberer });
+    this.removeSceneUseCase = new RemoveSceneUseCase({
+      logger,
+      fileSystem,
+      cards,
+      scenes,
+      sceneRenumberer,
+    });
+    this.setSceneTargetLengthUseCase = new SetSceneTargetLengthUseCase({ logger, scenes });
+    this.editSceneBeatUseCase = new EditSceneBeatUseCase({ logger, scenes });
+  }
 
   public get creator(): CreateSceneUseCase {
-    return this.deps.createSceneUseCase;
+    return this.createSceneUseCase;
   }
 
   public rename(request: RenameSceneRequest): Promise<RenameSceneResult> {
-    return this.deps.renameSceneUseCase.execute(request);
+    return this.renameSceneUseCase.execute(request);
   }
 
   public move(request: MoveSceneRequest): Promise<MoveSceneResult> {
-    return this.deps.moveSceneUseCase.execute(request);
+    return this.moveSceneUseCase.execute(request);
   }
 
   public remove(request: RemoveSceneRequest): Promise<RemoveSceneResult> {
-    return this.deps.removeSceneUseCase.execute(request);
+    return this.removeSceneUseCase.execute(request);
   }
 
   public setTargetLength(request: SetSceneTargetLengthRequest): Promise<SetSceneTargetLengthResult> {
-    return this.deps.setSceneTargetLengthUseCase.execute(request);
+    return this.setSceneTargetLengthUseCase.execute(request);
   }
 
   public editBeat(request: EditSceneBeatRequest): Promise<EditSceneBeatResult> {
-    return this.deps.editSceneBeatUseCase.execute(request);
+    return this.editSceneBeatUseCase.execute(request);
   }
 }

@@ -42,8 +42,6 @@ export type { ISceneRenameFollower } from '#scenes/ports/sceneRenameFollower';
 export { SceneManager, type SceneManagerDependencies } from '#scenes/sceneManager';
 export {
   buildSceneStores,
-  buildScenesModule,
   type SceneStores,
   type SceneStoresDependencies,
-  type ScenesModuleDependencies,
 } from '#scenes/scenesModule';

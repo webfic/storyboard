@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { methodSchema, requestIdSchema, storyboardMessageProtocolVersion } from '#model/shared/messaging/atoms';
+import { methodSchema, requestIdSchema, storyboardMessageProtocolVersion } from '#model/rpc/atoms';
 import {
   storyboardRequestPayloadSchemas,
   storyboardResponsePayloadSchemas,
@@ -8,7 +8,7 @@ import {
   type StoryboardRequestPayload,
   type StoryboardResponseMethod,
   type StoryboardResponsePayload,
-} from '#model/shared/messaging/registry';
+} from '#model/rpc/registry';
 
 type StoryboardRequestMessageMap = {
   readonly [M in StoryboardRequestMethod]: {

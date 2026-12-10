@@ -14,7 +14,7 @@ import {
   type InterviewQuestion,
   type InterviewSessionSummary,
 } from '#model/format/interview';
-import { uriStringSchema } from '#model/shared/messaging/atoms';
+import { uriStringSchema } from '#model/rpc/atoms';
 
 export interface InterviewsStartRequestPayload {
   uri: string;

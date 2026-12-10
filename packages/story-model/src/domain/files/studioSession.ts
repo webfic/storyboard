@@ -6,7 +6,7 @@ import {
   type StudioChatTurn,
   type StudioEntity,
   type StudioUserTurn,
-} from '#model/shared/messaging/studio';
+} from '#model/rpc/studio';
 
 export const studioSessionVersion: string = '2.0.0';
 

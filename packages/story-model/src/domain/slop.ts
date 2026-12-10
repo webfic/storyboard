@@ -1,4 +1,4 @@
-import { slopPhrases } from '#model/shared/slopPhrases';
+import { slopPhrases } from '#model/domain/slopPhrases';
 
 export type SlopKind = 'phrase' | 'contrast' | 'trigram';
 

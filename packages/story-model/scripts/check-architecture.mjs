@@ -17,9 +17,10 @@ const ALLOWED_IMPORTS = {
   element: ['element'],
   format: ['format', 'element'],
   contracts: ['contracts', 'format', 'element'],
-  shared: ['shared', 'contracts', 'format', 'element'],
-  domain: ['domain', 'shared', 'contracts', 'format', 'element'],
-  paths: ['paths', 'domain', 'shared', 'contracts', 'format', 'element'],
+  records: ['records', 'contracts', 'format', 'element'],
+  rpc: ['rpc', 'records', 'contracts', 'format', 'element'],
+  domain: ['domain', 'rpc', 'records', 'contracts', 'format', 'element'],
+  paths: ['paths', 'domain', 'rpc', 'records', 'contracts', 'format', 'element'],
 };
 
 runArchitectureCheck('Model', SOURCE_ROOT, {

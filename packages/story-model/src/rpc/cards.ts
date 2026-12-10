@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { characterRoles } from '#model/element/character';
 import { cardTypes, type CardType } from '#model/format/card';
 import { cardSectionIds } from '#model/element/facet';
-import type { CardViewLine, CardViewSection } from '#model/shared/cardView';
-import { uriStringSchema } from '#model/shared/messaging/atoms';
+import type { CardViewLine, CardViewSection } from '#model/records/cardView';
+import { uriStringSchema } from '#model/rpc/atoms';
 
 export interface CardsListRequestPayload {
   type?: CardType;

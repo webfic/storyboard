@@ -83,8 +83,8 @@ packages/story-model/src/     # the vocabulary every package shares, at the bott
   domain/         # Runtime-agnostic policies and file records (no vscode)
   paths/          # Project path rules
 
-packages/story-host/src/           # ports/: IFileSystem, WorkspaceLocator, UsageSink, StoryboardLogger, SqlDatabaseHost; useCase.ts; workspaceFiles.ts
-packages/story-cache/src/          # The cache database (.storyboard/cache/storyboard.db), the session, run and draft revision tables, and its WorkspaceCaches desk
+packages/story-host/src/           # ports/: IFileSystem, WorkspaceLocator, UsageSink, StoryboardLogger, SqlDatabaseHost; workspaceFiles.ts
+packages/story-cache/src/          # The cache database (.storyboard/cache/storyboard.db), the session, run and journal tables, and its WorkspaceCaches desk
 
 apps/vscode/src/extension.ts       # Thin entry point
 apps/vscode/src/bootstrap/         # Lifecycle and feature modules; the DI graph

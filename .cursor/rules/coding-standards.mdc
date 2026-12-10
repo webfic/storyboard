@@ -28,8 +28,9 @@ for schema-first types and the error-class template. Generic readability and ver
   (pure computation); a role the package lacks gets no folder (`story-settings` and `story-cache`
   are the models). `story-model` keeps one folder per origin: `element/`
   (element kinds, statement facets and the statement schema), `format/` (file format), `contracts/`
-  (AI contracts), `shared/` (app-to-app contracts), `domain/` (pure policies),
-  `paths/` (path rules), each importing only the ones before it.
+  (AI contracts), `records/` (the records the engine hands between modules), `domain/` (pure
+  policies), `paths/` (path rules), each importing only the ones before it, and `rpc/` (the
+  extension-to-webview contract), the outermost layer, which no other layer imports.
 - Packages ship TypeScript source (no build); every app must resolve `@storyboard/*` identically in
   tsconfig `paths`, esbuild `alias`, and vitest `alias` — keep all three in sync when adding a
   package.
@@ -182,7 +183,7 @@ exactly one file; everything else derives from it.
   appears outside the file that owns it. Add the pair to `OWNED_LITERALS` when you give a value a single home.
 - **Browser-safe entry points**: a package barrel may export node-only modules, so anything the
   webview bundle reaches value-first must come from the narrow entry `@storyboard/story-model/contracts` — the one
-  browser-safe entry, joining the format tables, the AI catalogs and the shared contracts. Whatever
+  browser-safe entry, joining the format tables, the AI catalogs, the records and the RPC contract. Whatever
   it exports must stay free of node-only modules. Declare a new entry in the package's
   `exports` and in every consumer's tsconfig `paths`; `scripts/aliases.mjs` orders aliases
   longest-first so `pkg/contracts` is not shadowed by `pkg`.

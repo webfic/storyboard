@@ -40,6 +40,9 @@
       ],
       "@storyboard/story-settings": [
         "../story-settings/src/index.ts"
+      ],
+      "@storyboard/story-bundles": [
+        "../story-bundles/src/index.ts"
       ]
     }
   },

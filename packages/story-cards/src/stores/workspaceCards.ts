@@ -37,8 +37,8 @@ import type {
   ICardRepository,
   PlannedCardChanges,
 } from '#cards/ports/cardRepositories';
-import { ElementIndexStore } from '#cards/stores/elementIndexStore';
-import { BundleFileAccess } from '#cards/stores/bundleFileAccess';
+import { ElementIndexStore } from '@storyboard/story-bundles';
+import { BundleFileAccess } from '@storyboard/story-bundles';
 import { ElementMemoryRepository } from '#cards/stores/elementMemoryRepository';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import {
@@ -47,7 +47,7 @@ import {
   type BundleReading,
   type BundleWarning,
   type ElementBundle,
-} from '#cards/stores/elementBundleRepository';
+} from '@storyboard/story-bundles';
 
 export interface WorkspaceCardsDependencies {
   readonly fileSystem: IFileSystem;

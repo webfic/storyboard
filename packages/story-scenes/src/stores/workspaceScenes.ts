@@ -40,14 +40,14 @@ import type {
   WriteSceneCardOptions,
   WrittenScene,
 } from '#scenes/ports/sceneRepositories';
-import { ElementIndexStore } from '@storyboard/story-cards';
+import { ElementIndexStore } from '@storyboard/story-bundles';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import { BundleFileAccess } from '@storyboard/story-cards';
+import { BundleFileAccess } from '@storyboard/story-bundles';
 import {
   ElementBundleRepository,
   type BundleListing,
   type ElementBundle,
-} from '@storyboard/story-cards';
+} from '@storyboard/story-bundles';
 import { SceneBundleFiles } from '#scenes/stores/sceneBundleFiles';
 import { StructureRepository } from '#scenes/stores/structureRepository';
 import type { CardRoster } from '@storyboard/story-cards';

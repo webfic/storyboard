@@ -10,7 +10,7 @@ import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { SceneRoster } from '@storyboard/story-scenes';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
-import type { BundleWarning } from '@storyboard/story-cards';
+import type { BundleWarning } from '@storyboard/story-bundles';
 import type { CardFactReader } from '@storyboard/story-scenes';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import { createHash } from 'node:crypto';

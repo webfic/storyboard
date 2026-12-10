@@ -13,7 +13,7 @@ import type {
   StoryboardCard,
   StoryUri,
 } from '@storyboard/story-model';
-import type { BundleWarning, ElementBundle } from '#cards/stores/elementBundleRepository';
+import type { BundleWarning, ElementBundle } from '@storyboard/story-bundles';
 
 export type CardBundleKind = 'character' | 'background' | 'narrator';
 

@@ -22,7 +22,7 @@ import {
   describeNoteSource,
   mergeStatements,
 } from '@storyboard/story-model';
-import type { ElementBundle } from '@storyboard/story-cards';
+import type { ElementBundle } from '@storyboard/story-bundles';
 import type { ICardRepository, PlannedCardChanges } from '@storyboard/story-cards';
 
 export function toFactStatements(

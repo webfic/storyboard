@@ -15,7 +15,7 @@ import {
   type StoryCardTarget,
 } from '#planning/useCases/buildStoryCardsUseCase';
 import type { CompletedStoryScene } from '#planning/useCases/completeStoryScenesUseCase';
-import type { ElementBundle } from '@storyboard/story-cards';
+import type { ElementBundle } from '@storyboard/story-bundles';
 import type { ICardRepository, PlannedCardChanges } from '@storyboard/story-cards';
 import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { ISessionStore, IWorkspaceStores } from '@storyboard/story-cache';

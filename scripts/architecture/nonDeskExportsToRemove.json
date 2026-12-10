@@ -793,9 +793,6 @@
     "stores/backgroundFactConflictStore": [
       "BackgroundFactConflictStore"
     ],
-    "stores/bundleFileAccess": [
-      "BundleFileAccess"
-    ],
     "stores/cardCollectRepository": [
       "CardCollectRepository"
     ],
@@ -804,17 +801,6 @@
     ],
     "stores/cardWriterRepository": [
       "CardWriterRepository"
-    ],
-    "stores/elementBundleRepository": [
-      "BundleListing",
-      "BundleWarning",
-      "BundleWriteError",
-      "ElementBundle",
-      "ElementBundleRepository"
-    ],
-    "stores/elementIndexStore": [
-      "ElementIndexStore",
-      "IndexedElement"
     ],
     "stores/elementMemoryRepository": [
       "ElementMemoryRepository"
@@ -869,31 +855,7 @@
     ]
   },
   "story-ai": {
-    "services/aiResponseCoercion": [
-      "*"
-    ],
-    "services/AiService": [
-      "*"
-    ],
-    "services/aiServiceTypes": [
-      "*"
-    ],
-    "services/AiTextGateway": [
-      "*"
-    ],
-    "services/CardAiService": [
-      "*"
-    ],
-    "rules/cost": [
-      "*"
-    ],
-    "services/DraftAiService": [
-      "*"
-    ],
-    "providers/hiddenProviderConsent": [
-      "*"
-    ],
-    "services/InterviewAiService": [
+    "ports/cliRunner": [
       "*"
     ],
     "prompts/backgroundDescription": [
@@ -1076,12 +1038,6 @@
     "prompts/types": [
       "*"
     ],
-    "providers/providerFactory": [
-      "*"
-    ],
-    "providers/providerRegistry": [
-      "*"
-    ],
     "providers/chatGptLoginFlow": [
       "*"
     ],
@@ -1103,6 +1059,9 @@
     "providers/GrokProvider": [
       "*"
     ],
+    "providers/hiddenProviderConsent": [
+      "*"
+    ],
     "providers/MockAiProvider": [
       "*"
     ],
@@ -1115,16 +1074,16 @@
     "providers/OpenAiProvider": [
       "*"
     ],
+    "providers/providerFactory": [
+      "*"
+    ],
+    "providers/providerRegistry": [
+      "*"
+    ],
     "providers/transportFailure": [
       "*"
     ],
-    "services/SceneAiService": [
-      "*"
-    ],
-    "services/StudioAgentService": [
-      "*"
-    ],
-    "ports/cliRunner": [
+    "rules/cost": [
       "*"
     ],
     "rules/stageUsage": [
@@ -1136,6 +1095,33 @@
       "UsageMeter",
       "UsageMeterSession",
       "isRunBudgetExceeded"
+    ],
+    "services/aiResponseCoercion": [
+      "*"
+    ],
+    "services/AiService": [
+      "*"
+    ],
+    "services/aiServiceTypes": [
+      "*"
+    ],
+    "services/AiTextGateway": [
+      "*"
+    ],
+    "services/CardAiService": [
+      "*"
+    ],
+    "services/DraftAiService": [
+      "*"
+    ],
+    "services/InterviewAiService": [
+      "*"
+    ],
+    "services/SceneAiService": [
+      "*"
+    ],
+    "services/StudioAgentService": [
+      "*"
     ],
     "stores/generationTraceRecorder": [
       "GenerationTraceRecorder",

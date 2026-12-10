@@ -1,6 +1,6 @@
 import { normalizeCardListText, type StoryUri } from '@storyboard/story-model';
 
-import type { BundleWarning, ElementBundle } from '@storyboard/story-cards';
+import type { BundleWarning, ElementBundle } from '@storyboard/story-bundles';
 import { SceneRenumberer } from '@storyboard/story-scenes';
 import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';

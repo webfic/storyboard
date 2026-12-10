@@ -7,8 +7,7 @@ import {
 } from '@storyboard/story-ai';
 import {
   buildSceneStores,
-  buildScenesModule,
-  type SceneManager,
+  SceneManager,
   type SceneStores,
   type WorkspaceScenes,
 } from '@storyboard/story-scenes';
@@ -269,7 +268,7 @@ function buildServices(
     studioProposals: studioStores.proposalApplier,
     recommendations: foundation.sceneStores.cardRecommendations,
   });
-  const sceneDesk: SceneManager = buildScenesModule({
+  const sceneDesk: SceneManager = new SceneManager({
     stores: foundation.sceneStores,
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,

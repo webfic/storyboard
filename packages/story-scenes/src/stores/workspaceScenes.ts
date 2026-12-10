@@ -1,28 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-  STORYBOARD_RELATIVE_PATHS,
-  bundleFileNames,
-  bundleFileRelativePath,
-  elementKindDirectories,
-  formatBundleDirectoryName,
-  joinStoryPath,
-  parseBundleDirectoryName,
-  structureWithProjectThreads,
-  type Beat,
-  type BundleDirectoryNameParts,
-  type SceneBeat,
-  type SceneBeatDetail,
-  SceneParseError,
-  type SceneCard,
-  type SceneFile,
-  type SceneHeader,
-  type SceneDialogueRecord,
-  type SceneStoryState,
-  type StoryStructure,
-  type StoryUri,
-  type StructureSceneEntry,
-} from '@storyboard/story-model';
+import { type ElementBundle, STORYBOARD_RELATIVE_PATHS, bundleFileNames, bundleFileRelativePath, elementKindDirectories, formatBundleDirectoryName, joinStoryPath, parseBundleDirectoryName, structureWithProjectThreads, type Beat, type BundleDirectoryNameParts, type SceneBeat, type SceneBeatDetail, SceneParseError, type SceneCard, type SceneFile, type SceneHeader, type SceneDialogueRecord, type SceneStoryState, type StoryStructure, type StoryUri, type StructureSceneEntry } from '@storyboard/story-model';
 import {
   planSceneBundle,
   projectSceneFile,
@@ -43,11 +21,7 @@ import type {
 import { ElementIndexStore } from '@storyboard/story-bundles';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { BundleFileAccess } from '@storyboard/story-bundles';
-import {
-  ElementBundleRepository,
-  type BundleListing,
-  type ElementBundle,
-} from '@storyboard/story-bundles';
+import { ElementBundleRepository, type BundleListing } from '@storyboard/story-bundles';
 import { SceneBundleFiles } from '#scenes/stores/sceneBundleFiles';
 import { StructureRepository } from '#scenes/stores/structureRepository';
 import type { CardRoster } from '@storyboard/story-cards';

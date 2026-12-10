@@ -1,33 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-  BundleFileError,
-  bundleFileNames,
-  bundleRelativePath,
-  elementKindDirectories,
-  elementKinds,
-  formatBundleDirectoryName,
-  isBackgroundCard,
-  joinStoryPath,
-  planBackgroundBundle,
-  planCharacterBundle,
-  planNarratorBundle,
-  projectBackgroundCard,
-  projectCharacterCard,
-  projectNarratorCard,
-  type BackgroundHeader,
-  type CharacterHeader,
-  type ElementBundleContent,
-  type ElementMemory,
-  type ElementHeader,
-  type ElementKind,
-  type ElementSlugLookup,
-  type NarratorCard,
-  type NarratorHeader,
-  type StatementSource,
-  type StoryboardCard,
-  type StoryUri,
-} from '@storyboard/story-model';
+import { BundleFileError, bundleFileNames, bundleRelativePath, type BundleWarning, type ElementBundle, elementKindDirectories, elementKinds, formatBundleDirectoryName, isBackgroundCard, joinStoryPath, planBackgroundBundle, planCharacterBundle, planNarratorBundle, projectBackgroundCard, projectCharacterCard, projectNarratorCard, type BackgroundHeader, type CharacterHeader, type ElementBundleContent, type ElementMemory, type ElementHeader, type ElementKind, type ElementSlugLookup, type NarratorCard, type NarratorHeader, type StatementSource, type StoryboardCard, type StoryUri } from '@storyboard/story-model';
 
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
@@ -41,13 +14,7 @@ import { ElementIndexStore } from '@storyboard/story-bundles';
 import { BundleFileAccess } from '@storyboard/story-bundles';
 import { ElementMemoryRepository } from '#cards/stores/elementMemoryRepository';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import {
-  ElementBundleRepository,
-  type BundleListing,
-  type BundleReading,
-  type BundleWarning,
-  type ElementBundle,
-} from '@storyboard/story-bundles';
+import { ElementBundleRepository, type BundleListing, type BundleReading } from '@storyboard/story-bundles';
 
 export interface WorkspaceCardsDependencies {
   readonly fileSystem: IFileSystem;

@@ -4,16 +4,11 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import {
-  BundleWriteError,
-  ElementBundleRepository,
-  ElementIndexStore,
-  type ElementBundle,
-} from '@storyboard/story-bundles';
+import { BundleWriteError, ElementBundleRepository, ElementIndexStore } from '@storyboard/story-bundles';
 import { WorkspaceCards } from '@storyboard/story-cards';
 import { StructureRepository } from '@storyboard/story-scenes';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import { BundleFileError, NodeUri } from '@storyboard/story-model';
+import { BundleFileError, type ElementBundle, NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';

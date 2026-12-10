@@ -2,8 +2,10 @@ import type { CollectDraft } from '#cards/rules/cardCollectBuilder';
 import type { RecommendationSource } from '#cards/rules/cardRecommendationBuilder';
 import type {
   BibleSubjectKind,
+  BundleWarning,
   CharacterCard,
   CharacterRef,
+  ElementBundle,
   ElementKind,
   ElementSlugLookup,
   LocationBackgroundCard,
@@ -13,7 +15,6 @@ import type {
   StoryboardCard,
   StoryUri,
 } from '@storyboard/story-model';
-import type { BundleWarning, ElementBundle } from '@storyboard/story-bundles';
 
 export type CardBundleKind = 'character' | 'background' | 'narrator';
 

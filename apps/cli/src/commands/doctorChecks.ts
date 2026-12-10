@@ -7,31 +7,9 @@ import type { ProviderModelConfig } from '@storyboard/story-settings';
 import type { BackgroundFactConflictReport, CardReading } from '@storyboard/story-cards';
 import type { ResourceOverrideReport } from '@storyboard/story-workspace';
 import type { WorkspaceFormatCheck } from '@storyboard/story-planning';
-import type { BundleWarning } from '@storyboard/story-bundles';
 import type { SceneRenameJournal } from '@storyboard/story-cache';
 import type { WorkspaceBundleAudit } from '@storyboard/story-workspace';
-import {
-  backgroundCardRelativePath,
-  computeInterviewContractHash,
-  formatBackgroundFactConflict,
-  formatSceneOrderRanges,
-  getStoryboardProjectPaths,
-  isHiddenProvider,
-  mainThreadId,
-  parseSceneFileName,
-  parseSceneStem,
-  readMissingGitignoreEntries,
-  requiresApiKey,
-  type AiProviderId,
-  type InterviewAxesFile,
-  type InterviewCardCoverage,
-  type ModelMeasurement,
-  type NarratorCard,
-  type SceneCard,
-  type StoryboardProject,
-  type StoryboardProjectPaths,
-  type StoryUri,
-} from '@storyboard/story-model';
+import { backgroundCardRelativePath, type BundleWarning, computeInterviewContractHash, formatBackgroundFactConflict, formatSceneOrderRanges, getStoryboardProjectPaths, isHiddenProvider, mainThreadId, parseSceneFileName, parseSceneStem, readMissingGitignoreEntries, requiresApiKey, type AiProviderId, type InterviewAxesFile, type InterviewCardCoverage, type ModelMeasurement, type NarratorCard, type SceneCard, type StoryboardProject, type StoryboardProjectPaths, type StoryUri } from '@storyboard/story-model';
 import { existsSync, readFileSync } from 'fs';
 import { basename } from 'path';
 

@@ -49,32 +49,11 @@ import type {
   PendingCardSummary,
   CardSessionSummary,
 } from '#cards/useCases/cardPendingChanges';
-import type { ElementBundle, BundleReading } from '@storyboard/story-bundles';
+import type { BundleReading } from '@storyboard/story-bundles';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { BackgroundFactConflictStore } from '#cards/stores/backgroundFactConflictStore';
-import {
-  BundleFileError,
-  backgroundCardPath,
-  buildCardView,
-  characterCardPath,
-  getElementDisplayName,
-  groupStatementsBySection,
-  type CardPendingChangeView,
-  type CardView,
-  type CardViewLookup,
-  type ElementKind,
-  type BackgroundFactConflict,
-  type CardCollectProposal,
-  type NarratorCard,
-  type SidebarCardSummary,
-  type StoryboardCard,
-  type StoryUri,
-  type BibleSubjectKind,
-  type CharacterCard,
-  type CharacterRef,
-  type RelationListCharacter,
-} from '@storyboard/story-model';
+import { BundleFileError, backgroundCardPath, buildCardView, characterCardPath, type ElementBundle, getElementDisplayName, groupStatementsBySection, type CardPendingChangeView, type CardView, type CardViewLookup, type ElementKind, type BackgroundFactConflict, type CardCollectProposal, type NarratorCard, type SidebarCardSummary, type StoryboardCard, type StoryUri, type BibleSubjectKind, type CharacterCard, type CharacterRef, type RelationListCharacter } from '@storyboard/story-model';
 
 export interface CardReading {
   readonly category: BibleSubjectKind;

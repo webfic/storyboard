@@ -1,18 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-  serializeStudioSession,
-  studioSessionVersion,
-  type StudioSession,
-  removeCardFromLines,
-  type CardLineRemoval,
-  type Statement,
-  type StoryUri,
-} from '@storyboard/story-model';
+import { type ElementBundle, serializeStudioSession, studioSessionVersion, type StudioSession, removeCardFromLines, type CardLineRemoval, type Statement, type StoryUri } from '@storyboard/story-model';
 
 import type { IUseCase } from '@storyboard/story-model';
 import type { ISessionStore, IWorkspaceStores } from '@storyboard/story-cache';
-import type { ElementBundle } from '@storyboard/story-bundles';
 import type { CardBundleKind, CardRoster, ICardRepository } from '#cards/ports/cardRepositories';
 import type {
   CardReferenceRemoval,

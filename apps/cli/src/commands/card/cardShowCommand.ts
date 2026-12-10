@@ -7,8 +7,7 @@ import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
 import type { CardReading, CardViewReading } from '@storyboard/story-cards';
 import type { CardPendingResult, CardSessionSummary } from '@storyboard/story-cards';
-import type { ElementBundle } from '@storyboard/story-bundles';
-import type { ElementKind, NarratorCard, Statement, StoryUri } from '@storyboard/story-model';
+import type { ElementBundle, ElementKind, NarratorCard, Statement, StoryUri } from '@storyboard/story-model';
 import { toNarratorData } from '@/commands/card/narratorViews';
 import { posix } from 'node:path';
 

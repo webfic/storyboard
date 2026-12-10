@@ -13,10 +13,9 @@ export function createMemoryCaches(): WorkspaceCaches {
 }
 
 export function createMemoryWorkspaceStores(
-  fileSystem: IFileSystem,
   caches: WorkspaceCaches = createMemoryCaches()
 ): WorkspaceStores {
-  return new WorkspaceStores({ fileSystem, caches })
+  return new WorkspaceStores({ caches })
 }
 
 export function createMemoryRevisionPlans(caches: WorkspaceCaches = createMemoryCaches()): RevisionPlanRecorder {

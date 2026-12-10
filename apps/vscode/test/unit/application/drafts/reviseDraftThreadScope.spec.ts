@@ -2,7 +2,6 @@ import { legacyCards } from '../../../stubs/cards';
 import { legacyScenesUnder, type StubSceneStates } from '../../../stubs/scenes';
 import { stubSummaries } from '../../../stubs/summaries';
 import { createSwitchedOffTraceRecorder } from '../../../stubs/traceRecorder';
-import { createMemoryWorkspaceStores } from '../../../stubs/caches';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ContinuityIssueLike, DraftCritiqueIssue, StyleDirective } from '@storyboard/story-model';
@@ -232,7 +231,7 @@ async function reviseAlleyScene(fs: InMemoryFileSystem): Promise<void> {
     revisionPlanRecorder: new RevisionPlanRecorder({ fileSystem: fs, caches: {} as never }),
     draftHistoryArchiver: new DraftHistoryArchiver({
       scenes,
-      workspaceStores: createMemoryWorkspaceStores(fs),
+      fileSystem: fs,
     }),
   });
 

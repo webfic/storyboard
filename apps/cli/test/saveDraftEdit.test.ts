@@ -8,11 +8,7 @@ import { createDraft, NodeUri, parseDraft, serializeDraft } from '@storyboard/st
 import { NodeFileSystem } from '@storyboard/story-host-node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-  createWorkspaceCaches,
-  createWorkspaceScenes,
-  createWorkspaceStores,
-} from './fixtures/workspaceCacheFixture';
+import { createWorkspaceCaches, createWorkspaceScenes } from './fixtures/workspaceCacheFixture';
 import {
   draftRevisionDirectory,
   listDraftRevisions,
@@ -39,7 +35,7 @@ function save(body: string): ReturnType<SaveDraftEditUseCase['execute']> {
     fileSystem,
     draftHistoryArchiver: new DraftHistoryArchiver({
       scenes: createWorkspaceScenes(caches),
-      workspaceStores: createWorkspaceStores(caches),
+      fileSystem,
     }),
   }).execute({
     workspaceRoot: NodeUri.file(workspace),

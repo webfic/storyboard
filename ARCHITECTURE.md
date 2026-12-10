@@ -1079,15 +1079,17 @@ packages/story-model/src/
   element/        # 요소 어휘: 네 종류(캐릭터·배경·씬·서술자), 진술 facet·섹션, 진술 스키마와 병합 규칙, 종류별 머리말
   format/         # 워크스페이스 파일 포맷: 스키마·코덱·경로 규약(번들 폴더, structure.yaml)
   contracts/      # AI 계약·카탈로그
-  shared/         # 앱 간 RPC·카드 계약
+  records/        # 엔진이 모듈 사이에 건네는 레코드
   domain/         # runtime-agnostic policies·file records
   paths/          # 프로젝트 경로 규칙
+  ports/          # 한 모듈이 구현하고 다른 모듈이 읽는 저장 약속과 그 레코드
+  rpc/            # 확장↔웹뷰 계약(맨 바깥 층, 다른 층은 import 하지 않음)
 
 packages/story-<모듈>/src/    # cards·scenes·planning·memory·drafts·notes·interviews·manuscript·studio·workspace·novel
   <모듈>Manager.ts  # 창구: 앱과 다른 모듈이 부르는 동사, 다른 모듈에 건네는 객체
   <모듈>Module.ts   # 조립: buildXStores(다른 모듈이 먼저 받는 저장소) → buildXModule(창구)
   useCases/       # 일 하나씩
-  ports/          # 이 모듈이 선언하는 포트와 그 기록
+  ports/          # 이 모듈만 쓰는 포트와 그 기록(다른 모듈과 나누는 것은 story-model 의 ports/)
   stores/         # 포트 구현: 번들, 리포지터리, 캐시 표
   stages/         # 파이프라인 단계(drafts 의 씬 파이프라인은 pipeline/, novel 의 장편 단계)
   rules/          # 순수 계산
@@ -1121,7 +1123,7 @@ apps/vscode/src/extension.ts
 - `apps/cli`: 레이어 방향과 순환 금지. 엔진의 파이프라인 조립 심볼
   (`scripts/architecture/runner.mjs`의 `refusePipelineAssembly`) import도 거부한다(생성 루프의 두 번째 사본 방지).
 - `packages/story-model`: 자체 레이어 방향 — `element` 는 자기만, `format` 은 `format`/`element` 만,
-  `contracts` 는 `contracts`/`format`/`element` 만, 이어서 `records`·`domain`·`paths` 는 각각 자기보다 앞선 것만 import 한다. 확장↔웹뷰 계약 `rpc` 는 맨 바깥 층으로 `records` 와 그 앞만 쓰고, 다른 층은 `rpc` 를 import 하지 않는다. 순환도 막는다.
+  `contracts` 는 `contracts`/`format`/`element` 만, 이어서 `records`·`domain`·`paths`·`ports` 는 각각 자기보다 앞선 것만 import 한다. 확장↔웹뷰 계약 `rpc` 는 맨 바깥 층으로 `records` 와 그 앞만 쓰고, 다른 층은 `rpc` 를 import 하지 않는다. 순환도 막는다.
 - `packages/story-drafts`: `pipeline` 은 자기 폴더(와 다른 패키지)만 import 한다. 순환도 막는다.
 - 저장소 루트의 `scripts/architecture/check-workspace.mjs`: 패키지는 순서표(`PACKAGE_ORDER`)의 아래쪽만
   import 하고, 모듈 패키지의 entry 는 창구와 조립 파일만 내놓는다. 지금 그 밖으로 내놓는 이름은

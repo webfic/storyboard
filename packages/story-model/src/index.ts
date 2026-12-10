@@ -80,6 +80,12 @@ export * from '#model/format/interview';
 export * from '#model/records/novelRun';
 export * from '#model/domain/slop';
 export * from '#model/domain/slopPhrases';
+export * from '#model/records/generationContractReadiness';
+export * from '#model/records/configValueOrigin';
+export * from '#model/records/relationRoster';
+export * from '#model/records/sceneList';
+export * from '#model/records/sidebarCards';
+export * from '#model/records/studioChat';
 export * from '#model/rpc/index';
 
 export { unknownDialogueSpeaker } from '#model/format/files/sceneDialogue';
@@ -115,14 +121,14 @@ export {
   studioAgentToolNames,
   studioToolNamesByShape,
 } from '#model/rpc/catalogs';
-export type { SceneListItem } from '#model/rpc/scenes';
+export type { SceneListItem } from '#model/records/sceneList';
 export {
-  type ConfigValueOrigin,
   type SettingsConfigFiles,
   settingsUpdateProviderModelRequestPayloadSchema,
   settingsUpdateSettingValueRequestPayloadSchema,
   settingsUpdateTaskAiConfigRequestPayloadSchema,
 } from '#model/rpc/settings';
+export { type ConfigValueOrigin } from '#model/records/configValueOrigin';
 export type {
   StudioCardStage,
   StudioChatTurn,
@@ -137,8 +143,8 @@ export type {
   StudioStage,
   StudioStageCard,
   StudioTarget,
-} from '#model/rpc/studio';
-export type { GenerationContractReadiness } from '#model/rpc/project';
+} from '#model/records/studioChat';
+export type { GenerationContractReadiness } from '#model/records/generationContractReadiness';
 export {
   type StoryboardRequestMethod,
   type StoryboardRequestPayload,
@@ -153,13 +159,13 @@ export {
   isStoryboardRequestMethod,
   parseStoryboardRequestMessage,
 } from '#model/rpc/envelope';
-export type { CardPendingChangeView, SidebarCardSummary } from '#model/rpc/cards';
+export type { CardPendingChangeView, SidebarCardSummary } from '#model/records/sidebarCards';
 export type {
   RelationGraphInitialData,
   SidebarCardsInitialData,
   SidebarScenesInitialData,
   StudioInitialData,
 } from '#model/rpc/initialData';
-export type { CharacterRosterEntry, RelationListCharacter } from '#model/rpc/relations';
+export type { CharacterRosterEntry, RelationListCharacter } from '#model/records/relationRoster';
 export { workspaceRunCommandRequestPayloadSchema } from '#model/rpc/commands';
 export { aiProvidersCheckConnectionResponsePayloadSchema } from '#model/rpc/ai';

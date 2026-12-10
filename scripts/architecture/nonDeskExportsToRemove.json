@@ -216,15 +216,6 @@
     ]
   },
   "story-drafts": {
-    "pipeline/addressTerms": [
-      "extractQuotedAddressTerms",
-      "findBeatCoinedAddressTerms",
-      "findBeatCoinedAddresses",
-      "findKinshipAddressSubstitutions",
-      "listAddressTermsCoinedAfter",
-      "planRevisionWithheldAddressTerms",
-      "planSectionWithheldAddressTerms"
-    ],
     "pipeline/beatActors": [
       "actorKnowledge",
       "addBeatNote",
@@ -247,12 +238,6 @@
     "pipeline/beatRanges": [
       "BeatRange",
       "locateBeatRanges"
-    ],
-    "pipeline/catchphrases": [
-      "countCatchphrase",
-      "countCatchphrases",
-      "describeCatchphraseBudget",
-      "planSectionCatchphraseBudgets"
     ],
     "pipeline/dialogueRewrites": [
       "mergeDialogueRewrites",
@@ -505,17 +490,6 @@
     "ports/chapterDraftSource": [
       "IChapterDraftSource"
     ],
-    "rules/dialogueCorpus": [
-      "VoiceSampleBounds",
-      "VoiceSampleSettings",
-      "selectRepresentativeDialogue"
-    ],
-    "rules/sceneCacheWorkspace": [
-      "SceneCacheKey",
-      "sceneCacheDirectoryPath",
-      "sceneCacheFilePath",
-      "sceneReviseRoundsPath"
-    ],
     "stores/cardMemoryStores": [
       "BackgroundMemoryStore",
       "CardMemoryStoreDependencies",
@@ -730,9 +704,6 @@
       "RecommendedCard",
       "buildCardRecommendations",
       "normalizeRecommendationKey"
-    ],
-    "rules/pendingProposals": [
-      "countPendingProposals"
     ],
     "stores/backgroundFactConflictStore": [
       "BackgroundFactConflictStore"

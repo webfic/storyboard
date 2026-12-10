@@ -5,7 +5,7 @@ import type {
   InterviewQuestionInput,
   InterviewRelationSpeechQuestion,
 } from '@storyboard/story-ai';
-import { getStoryboardProjectPaths, type INoteAbsorbRepository, NarrationError, type CharacterCard, type CharacterRelation, type InterviewAxis, type InterviewBeatSituation, type NarrationDirective, type SceneFile, type StoryboardCard, type StoryboardProjectPaths, type StoryUri } from '@storyboard/story-model';
+import { extractQuotedAddressTerms, findBeatCoinedAddresses, getStoryboardProjectPaths, type INoteAbsorbRepository, listAddressTermsCoinedAfter, NarrationError, type CharacterCard, type CharacterRelation, type InterviewAxis, type InterviewBeatSituation, type NarrationDirective, type SceneFile, type StoryboardCard, type StoryboardProjectPaths, type StoryUri } from '@storyboard/story-model';
 
 import type { SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { InterviewContext } from '#interviews/useCases/interviewContextLoader';
@@ -27,11 +27,6 @@ import { CatchphraseRule } from '#interviews/rules/optionRules/catchphraseRule';
 import { EarlyAddressTermRule } from '#interviews/rules/optionRules/earlyAddressTermRule';
 import { PresentPeopleRule } from '#interviews/rules/optionRules/presentPeopleRule';
 import type { IQuestionOptionRule } from '#interviews/rules/optionRules/questionOptionRule';
-import {
-  extractQuotedAddressTerms,
-  findBeatCoinedAddresses,
-  listAddressTermsCoinedAfter,
-} from '@storyboard/story-drafts';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface RelationSpeechQuestionDraft {

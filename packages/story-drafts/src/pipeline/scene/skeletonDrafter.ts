@@ -45,21 +45,19 @@ import {
   validateSceneSkeleton,
   type SectionViolation,
 } from '#drafts/pipeline/sectionValidation';
-import {
-  findBeatCoinedAddresses,
-  findWithheldAddressTermsUsed,
-  listAddressTermsCoinedAfter,
-  withholdCatchphrases,
-  type CoinedAddress,
-} from '#drafts/pipeline/addressTerms';
 import { characterCatchphrases, type GenerateTextOptions } from '@storyboard/story-ai';
 import {
+  type CoinedAddress,
+  findBeatCoinedAddresses,
+  findWithheldAddressTermsUsed,
   formatBackgroundFactConflict,
   type CoverageStatus,
+  listAddressTermsCoinedAfter,
   type SceneBeat,
   type SceneCoverageIssue,
   type TraceBeatStatus,
   type TraceCallTag,
+  withholdCatchphrases,
 } from '@storyboard/story-model';
 
 export interface CombinedSkeletonDraft {

@@ -28,17 +28,6 @@ export {
 export { SceneMemoryStores } from '#memory/stores/sceneMemoryStores';
 export { StoryLedger } from '#memory/stores/storyLedger';
 export { SceneCacheRepository } from '#memory/stores/sceneCacheRepository';
-export {
-  type SceneCacheKey,
-  sceneCacheDirectoryPath,
-  sceneCacheFilePath,
-  sceneReviseRoundsPath,
-} from '#memory/rules/sceneCacheWorkspace';
-export {
-  type VoiceSampleBounds,
-  type VoiceSampleSettings,
-  selectRepresentativeDialogue,
-} from '#memory/rules/dialogueCorpus';
 export type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
 export { MemoryManager, type MemoryManagerDependencies } from '#memory/memoryManager';
 export {

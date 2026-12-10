@@ -5,7 +5,6 @@ import {
   type DialogueRewriteMerge,
   type NumberedSkeleton,
 } from '#drafts/pipeline/dialogueRewrites';
-import { findBeatCoinedAddressTerms } from '#drafts/pipeline/addressTerms';
 import { characterSpeechToOthers } from '#drafts/pipeline/scene/characterVoices';
 import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
@@ -28,7 +27,7 @@ import {
   type SceneDialoguePolishResult,
   type SceneDialogueRewrite,
 } from '@storyboard/story-ai';
-import type { CharacterCard, TraceDialogueLineChange } from '@storyboard/story-model';
+import { type CharacterCard, findBeatCoinedAddressTerms, type TraceDialogueLineChange } from '@storyboard/story-model';
 
 const firstAttemptNumber: number = 1;
 

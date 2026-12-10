@@ -1,14 +1,5 @@
 import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
-import {
-  AiProviderError,
-  isTimeoutErrorCode,
-  buildRevisionInstructions,
-  countBlockingIssues,
-  findBrokenHangulSpans,
-  findRareHangulSyllableSpans,
-  scoreCritique,
-  shouldPassRevise,
-} from '@storyboard/story-model';
+import { AiProviderError, findWithheldAddressTermsUsed, formatWithheldAddressFact, formatWithheldAddressInstruction, isTimeoutErrorCode, buildRevisionInstructions, countBlockingIssues, findBrokenHangulSpans, findRareHangulSyllableSpans, planRevisionWithheldAddressTerms, scoreCritique, shouldPassRevise } from '@storyboard/story-model';
 import type {
   AiProviderRegistry,
   DraftRevisionAnswer,
@@ -23,12 +14,6 @@ import type {
   UsageAttribution,
 } from '@storyboard/story-model';
 
-import {
-  findWithheldAddressTermsUsed,
-  formatWithheldAddressFact,
-  formatWithheldAddressInstruction,
-  planRevisionWithheldAddressTerms,
-} from '#drafts/pipeline/addressTerms';
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import {
   validateDraftCandidate,

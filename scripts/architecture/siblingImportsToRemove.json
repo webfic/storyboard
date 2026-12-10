@@ -9,33 +9,20 @@
       "DraftInputRecord",
       "MemoryManager",
       "MemoryStores",
-      "SceneCacheKey",
       "SceneContextReader",
       "SceneInputHashSettings",
       "SceneInputHasher",
       "StoryLedger",
       "StoryMemoryAudit",
       "StoryMemoryAuditor",
-      "VoiceSampleBounds",
-      "memoizeFileReads",
-      "sceneCacheDirectoryPath",
-      "sceneCacheFilePath",
-      "sceneReviseRoundsPath",
-      "selectRepresentativeDialogue"
+      "memoizeFileReads"
     ],
     "story-planning": ["ProjectRepository"],
     "story-scenes": ["ISceneRenameFollower", "SceneStores", "WorkspaceScenes"]
   },
   "story-interviews": {
     "story-cards": ["WorkspaceCards"],
-    "story-drafts": [
-      "SceneNarrationResolver",
-      "countCatchphrases",
-      "extractQuotedAddressTerms",
-      "findBeatCoinedAddresses",
-      "generationParameterDefault",
-      "listAddressTermsCoinedAfter"
-    ],
+    "story-drafts": ["SceneNarrationResolver", "generationParameterDefault"],
     "story-scenes": ["WorkspaceScenes"]
   },
   "story-manuscript": {
@@ -123,8 +110,7 @@
       "CreateCardUseCase",
       "IStudioProposalApplier",
       "StudioProposalApplyResult",
-      "WorkspaceCards",
-      "countPendingProposals"
+      "WorkspaceCards"
     ],
     "story-drafts": ["DraftHistoryArchiver", "DraftStores", "RevisionPlanRecorder"],
     "story-memory": ["ChapterSummaryLedger", "SceneContextReader"],

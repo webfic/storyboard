@@ -1,16 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  findBeatCoinedAddresses,
-  findBeatCoinedAddressTerms,
-  findPolishedLineViolations,
-  listAddressTermsCoinedAfter,
-  findKinshipAddressSubstitutions,
-  planRevisionWithheldAddressTerms,
-  planSectionWithheldAddressTerms,
-  validateExpandedSection,
-} from '@storyboard/story-drafts';
-import type { CharacterCard } from "@storyboard/story-model"
+import { findPolishedLineViolations, validateExpandedSection } from '@storyboard/story-drafts';
+import { type CharacterCard, findBeatCoinedAddresses, findBeatCoinedAddressTerms, findKinshipAddressSubstitutions, listAddressTermsCoinedAfter, planRevisionWithheldAddressTerms, planSectionWithheldAddressTerms } from '@storyboard/story-model';
 
 const son: CharacterCard = {
   type: "character",

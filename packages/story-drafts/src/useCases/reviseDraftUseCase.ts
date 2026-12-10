@@ -1,6 +1,6 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { IProjectRepository, ISceneCacheRepository, ISceneRepository, StoryUri, NarrationDirective, StoryboardProject, UsageAttribution, SceneFile, SceneContext, NarrativeContext, StoryState, Draft, SceneCacheRecord, ProjectSetting } from '@storyboard/story-model';
+import { findBeatCoinedAddressTerms, type IProjectRepository, type ISceneCacheRepository, type ISceneRepository, sceneCacheFilePath, type SceneCacheKey, type StoryUri, type NarrationDirective, type StoryboardProject, type UsageAttribution, type SceneFile, type SceneContext, type NarrativeContext, type StoryState, type Draft, type SceneCacheRecord, type ProjectSetting } from '@storyboard/story-model';
 import {
   sceneBeatText,
   sceneContextPaths,
@@ -25,7 +25,6 @@ import {
   extractErrorMessage,
 } from '@storyboard/story-model';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
-import { sceneCacheFilePath, type SceneCacheKey } from '@storyboard/story-memory';
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import type { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';
 import {
@@ -43,7 +42,6 @@ import type {
 import { formatAugmentCards, type StoryboardAiService } from '@storyboard/story-ai';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type { ConfigBridge, TaskAiConfigResolved } from '@storyboard/story-settings';
-import { findBeatCoinedAddressTerms } from '#drafts/pipeline/addressTerms';
 import { type DraftCandidateRejectionReason } from '#drafts/pipeline/draftCandidateValidation';
 import { listSceneCoordinates, sceneCoordinatesFromBeats } from '#drafts/pipeline/sceneCoordinates';
 import type { RevisionPlanRecorder } from '#drafts/stores/revisionPlanRecorder';

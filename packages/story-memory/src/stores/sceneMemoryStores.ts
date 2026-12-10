@@ -2,6 +2,7 @@ import type {
   ISceneMemoryStores,
   SceneMemory,
   StoryboardProjectPaths,
+  VoiceSampleSettings,
 } from '@storyboard/story-model';
 
 import { BackgroundFactConflictStore } from '@storyboard/story-cards';
@@ -13,7 +14,6 @@ import {
   PersonaMemoryStore,
   SceneDialogueStore,
 } from '#memory/stores/cardMemoryStores';
-import type { VoiceSampleSettings } from '#memory/rules/dialogueCorpus';
 import type { IFileSystem } from '@storyboard/story-host';
 
 export interface SceneMemoryStoresDependencies {

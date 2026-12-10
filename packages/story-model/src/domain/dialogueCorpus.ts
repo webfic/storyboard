@@ -1,8 +1,5 @@
-import {
-  resolveSceneOrder,
-  type SceneDialogueRecord,
-  type SceneDialogueTurn,
-} from '@storyboard/story-model';
+import type { SceneDialogueRecord, SceneDialogueTurn } from '#model/format/files/sceneDialogue';
+import { resolveSceneOrder } from '#model/format/scene';
 
 export interface VoiceSampleBounds {
   readonly minimumLength: number;

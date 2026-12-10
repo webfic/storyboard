@@ -138,15 +138,6 @@ export {
   type GenerateDraftUseCaseDependencies,
 } from '#drafts/useCases/generateDraftUseCase';
 export {
-  extractQuotedAddressTerms,
-  findBeatCoinedAddressTerms,
-  findBeatCoinedAddresses,
-  findKinshipAddressSubstitutions,
-  listAddressTermsCoinedAfter,
-  planRevisionWithheldAddressTerms,
-  planSectionWithheldAddressTerms,
-} from '#drafts/pipeline/addressTerms';
-export {
   DIALOGUE_PRESERVED_RATIO,
   PADDING_PARAGRAPH_RATIO,
   countRecapPhrases,
@@ -175,12 +166,6 @@ export {
   planActedBeats,
   witnessedPassages,
 } from '#drafts/pipeline/beatActors';
-export {
-  countCatchphrase,
-  countCatchphrases,
-  describeCatchphraseBudget,
-  planSectionCatchphraseBudgets,
-} from '#drafts/pipeline/catchphrases';
 export { mergeDialogueRewrites, numberSkeletonDialogue } from '#drafts/pipeline/dialogueRewrites';
 export {
   type ResolvedSceneGenerationTuning,

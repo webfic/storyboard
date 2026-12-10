@@ -1,8 +1,4 @@
-import {
-  characterMatchTokens,
-  findBrokenHangulSpans,
-  findForeignScriptSpans,
-} from '@storyboard/story-model';
+import { type AddressSubstitution, type CatchphraseBudget, type CatchphraseCount, characterMatchTokens, countCatchphrase, countCatchphrases, findBrokenHangulSpans, findEarlyAddressTermsInLines, findForeignScriptSpans, findKinshipAddressSubstitutions, findWithheldAddressTermsUsed, sumCatchphraseCounts } from '@storyboard/story-model';
 import type { BrokenHangulSpan, CharacterCard, ForeignScriptSpan } from '@storyboard/story-model';
 
 import { pipelineDefaults } from '#drafts/pipeline/pipelineDefaults';
@@ -13,20 +9,7 @@ import type {
   SectionViolationKind,
 } from '#drafts/pipeline/sceneGenerationTuning';
 import { SCENE_BREAK_LINE } from '#drafts/pipeline/sectionPlanning';
-import {
-  countCatchphrase,
-  countCatchphrases,
-  sumCatchphraseCounts,
-  type CatchphraseBudget,
-  type CatchphraseCount,
-} from '#drafts/pipeline/catchphrases';
 import { findSeamRepeat } from '#drafts/pipeline/seamRepeats';
-import {
-  findEarlyAddressTermsInLines,
-  findKinshipAddressSubstitutions,
-  findWithheldAddressTermsUsed,
-  type AddressSubstitution,
-} from '#drafts/pipeline/addressTerms';
 import {
   findOverusedSentenceFrames,
   type SentenceFrameBudget,

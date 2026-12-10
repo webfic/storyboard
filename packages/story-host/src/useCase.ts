@@ -1,5 +1,8 @@
-import type { IStoryboardLogger } from '#host/ports/logger';
 import { extractErrorMessage } from '@storyboard/story-model';
+
+export interface UseCaseFailureLog {
+  error(message: string, error?: unknown): void;
+}
 
 export interface IUseCase<TRequest, TResult> {
   execute(request: TRequest): Promise<TResult>;
@@ -20,7 +23,7 @@ export function failedResult(error: unknown): UseCaseFailure {
 }
 
 export async function runUseCase<TResult>(
-  logger: IStoryboardLogger,
+  logger: UseCaseFailureLog,
   label: string,
   run: () => Promise<TResult>,
 ): Promise<TResult | UseCaseFailure> {

@@ -241,6 +241,10 @@ file; everything else derives from it.
   import still to remove would wait in `UPWARD_IMPORTS_TO_REMOVE`, which only shrinks), and a module
   package whose entry exports anything beyond its desk and build file that
   `scripts/architecture/nonDeskExportsToRemove.json` does not list; that list only shrinks too.
+  It also fails a module package that imports another module package (only base packages are
+  allowed; what modules still import from each other is listed in
+  `scripts/architecture/siblingImportsToRemove.json`, which only shrinks), and a package that
+  imports itself through its own package name.
 - Anything the webview reaches value-first must come from a narrow entry (`@storyboard/*/contracts`),
   never a package barrel: barrels export node-only modules and break the browser bundle.
 

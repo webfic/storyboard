@@ -1125,6 +1125,9 @@ apps/vscode/src/extension.ts
 - 저장소 루트의 `scripts/architecture/check-workspace.mjs`: 패키지는 순서표(`PACKAGE_ORDER`)의 아래쪽만
   import 하고, 모듈 패키지의 entry 는 창구와 조립 파일만 내놓는다. 지금 그 밖으로 내놓는 이름은
   `scripts/architecture/nonDeskExportsToRemove.json`에 적혀 있고, 이 목록은 줄어들기만 한다.
+  모듈 패키지는 다른 모듈 패키지를 import 하지 않고 바탕 패키지만 쓴다. 지금 모듈끼리 가져오는 이름은
+  `scripts/architecture/siblingImportsToRemove.json`에 적혀 있고, 이 목록도 줄어들기만 한다. 패키지는
+  자기 이름으로 자기를 import 하지 않는다.
 - 앱은 모듈 패키지의 클래스를 직접 만들지 않는다(`refuseEngineConstruction`).
 
 - 350 LOC 초과 예외(근거 있는 유지): `packages/story-settings/src/stores/ConfigBridge.ts`(cohesive 어댑터, 함수 복잡도 낮음 — 길이만으로 분해하지 않음).

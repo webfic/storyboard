@@ -111,7 +111,11 @@ What each check actually enforces, so a green run is not read as more than it is
   `src/` — the desk and the build file — while what the entries still export from a role folder is
   listed in `scripts/architecture/nonDeskExportsToRemove.json`, which fails on a new export and on a
   listed one that is gone, so it only shrinks (`story-app`, `story-host`, `story-host-node` and
-  `story-model` have no desk and are not checked).
+  `story-model` have no desk and are not checked); a module package (`MODULE_PACKAGES`: the eleven
+  domain packages, `story-novel` and `story-workspace` included until they move into `story-app`)
+  imports no other module package — what it still imports from one is listed by name in
+  `scripts/architecture/siblingImportsToRemove.json`, which only shrinks the same way; and no
+  package imports itself through its own package name.
 - `apps/vscode/scripts/check-architecture.mjs` — the extension entry may import only `vscode` and
   `@/bootstrap/*`; `infrastructure` may not import `presentation` or `bootstrap`; no import cycles.
   The inner layers left for the engine, so nothing here validates them any more.

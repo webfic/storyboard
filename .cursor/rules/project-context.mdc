@@ -84,6 +84,7 @@ packages/story-model/src/     # the vocabulary every package shares, at the bott
   paths/          # Project path rules
 
 packages/story-host/src/           # ports/: IFileSystem, WorkspaceLocator, UsageSink, StoryboardLogger, SqlDatabaseHost; workspaceFiles.ts
+packages/story-bundles/src/        # Element bundle folders every element kind shares: bundle read/write, element index, content hash
 packages/story-cache/src/          # The cache database (.storyboard/cache/storyboard.db), the session, run and journal tables, and its WorkspaceCaches desk
 
 apps/vscode/src/extension.ts       # Thin entry point

@@ -29,6 +29,7 @@ The apps share the module packages (`packages/story-*`, one per domain, each fro
 | `packages/story-planning` | `@storyboard/story-planning` | The planning module: the project contract (`rules/projectJson.ts`, `stores/projectRepository.ts`), the outline and scene seeds, the composition presets and chapter grouping (`rules/`), and building cards and completing scenes from the scenes on disk (`useCases/`, `stores/storyFeatureRepository.ts`). `buildPlanningStores` builds the stores the other modules take; `buildPlanningModule` builds the desk `ProjectManager` (`StoryboardApplication.project`), which also hands the outline, seed and scene-completion use cases to the novel desk (`outlineGenerator`, `sceneSeeder`, `sceneCompleter`, `storyProposals`). |
 | `packages/story-scenes` | `@storyboard/story-scenes` | The scene module: scene bundles and the story structure (`stores/workspaceScenes.ts`, `stores/structureRepository.ts`), the chapter plan, scene numbering, scene editing (`useCases/`), and the implementations of the card ports that read scenes (`SceneCardReferences`, `CardRecommendationRepository`) and the card fact reader. It declares `ISceneRenameFollower` for data keyed by a scene stem that must follow a rename (the revision plan). `buildSceneStores` builds the stores; `buildScenesModule` builds the desk `SceneManager` (`StoryboardApplication.scenes`: `rename`, `move`, `remove`, `setTargetLength`, `editBeat`, and `creator` for the studio). |
 | `packages/story-cards` | `@storyboard/story-cards` | The card module: character, background and narrator card bundles and what is stored with them (`stores/`: `WorkspaceCards`, the card memory files, the background fact conflicts in the cache database), the card use cases and the pending proposals (`useCases/`), pure rules (`rules/`), and the ports it declares for the modules above it (`ports/`: `ICardReferenceHolder` for what points at a card being removed, `IStudioProposalApplier` for a pending studio proposal, `ICardRecommendationRepository`). `buildCardStores` builds the stores the other modules take; `buildCardsModule`, given those stores and the ports' implementations, builds the desk `CardManager` (`StoryboardApplication.cards`), which hands the create use case to the studio as `creator`. |
+| `packages/story-bundles` | `@storyboard/story-bundles` | The element bundle folders every kind of element shares (a base package with no desk): reading and writing a bundle (`stores/elementBundleRepository.ts`, `stores/bundleFileAccess.ts`), the element index in the cache database (`stores/elementIndexStore.ts`) and the bundle content hash (`rules/bundleContentHash.ts`). The card and scene modules both build on it. |
 | `packages/story-cache` | `@storyboard/story-cache` | The workspace cache database `.storyboard/cache/storyboard.db`: its schema (`stores/cacheDatabaseSchema.ts`), opening and rebuilding it (`stores/cacheDatabase.ts`), the session store ports (`ports/workspaceStores.ts`: `IWorkspaceStores`, `ISessionStore`, …) and the session, run and journal tables (`stores/sessionStore.ts`, `stores/runStore.ts`, `stores/journalStore.ts`) with `WorkspaceStores` opening the session and run tables per work, and the desk `WorkspaceCaches` that opens one database per workspace, built by `buildCacheModule`. |
 | `packages/story-host` | `@storyboard/story-host` | The host ports every app implements — `IFileSystem`, `IWorkspaceLocator`, `IStoryboardLogger`, `ISqlDatabaseHost`, `IUsageSink` (`ports/`) — and `WorkspaceFiles`, which reads every file under a folder through `IFileSystem` (`workspaceFiles.ts`). |
 | `packages/story-host-node` | `@storyboard/story-host-node` | Node implementations of the `story-host` ports, shared by every app that runs on Node: `NodeFileSystem` (temp-file-then-rename writes), `NodeWorkspaceLocator` (one workspace, containment test) and `NodeSqlDatabaseHost` (the cache database `.storyboard/cache/storyboard.db` through the WebAssembly SQLite `node-sqlite3-wasm`, loaded on first open so neither bundle needs a native module). |
@@ -56,6 +57,7 @@ graph TB
 
     Host[packages/story-host: IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger, ISqlDatabaseHost, IUseCase]
     Cache[packages/story-cache: the cache database]
+    Bundles[packages/story-bundles: element bundle folders]
     Ai[packages/story-ai: providers, prompts]
     Settings[packages/story-settings: config and secrets]
 
@@ -84,6 +86,8 @@ graph TB
     Modules --> Ai
     Modules --> Cache
     Ai --> Settings
+    Modules --> Bundles
+    Bundles --> Cache
     Cache --> Host
     Modules --> Model
     Ai --> Model
@@ -91,7 +95,7 @@ graph TB
     SharedContracts --> Format
 ```
 
-The package order, top first, is `story-app`, `story-novel`, `story-workspace`, `story-studio`, `story-manuscript`, `story-interviews`, `story-notes`, `story-drafts`, `story-memory`, `story-planning`, `story-scenes`, `story-cards`, `story-ai`, `story-settings`, `story-cache`,
+The package order, top first, is `story-app`, `story-novel`, `story-workspace`, `story-studio`, `story-manuscript`, `story-interviews`, `story-notes`, `story-drafts`, `story-memory`, `story-planning`, `story-scenes`, `story-cards`, `story-ai`, `story-settings`, `story-bundles`, `story-cache`,
 `story-host-node`, `story-host`, `story-model`; a package imports only packages after it
 (`PACKAGE_ORDER`). Where a lower module needs something an upper module owns, the lower one
 declares a port and `story-app` hands it the upper module's implementation.
@@ -124,7 +128,7 @@ What each check actually enforces, so a green run is not read as more than it is
   (`refusePipelineAssembly` in `scripts/architecture/runner.mjs`), which would be a second copy of
   the generation loop. Both
   apps fail when they construct a class of a module package (`refuseEngineConstruction`;
-  `ENGINE_PACKAGES` in `runner.mjs`: `story-cache`, `story-ai`, `story-cards`, `story-scenes`,
+  `ENGINE_PACKAGES` in `runner.mjs`: `story-cache`, `story-bundles`, `story-ai`, `story-cards`, `story-scenes`,
   `story-planning`, `story-memory`, `story-drafts`, `story-notes`, `story-interviews`,
   `story-manuscript`, `story-studio`, `story-workspace` and `story-novel`).
 - `packages/story-model` — its own layer direction: `element` may import only itself, `format` only

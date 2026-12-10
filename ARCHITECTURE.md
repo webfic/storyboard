@@ -1070,7 +1070,7 @@ CLI에 없는 기능이 확장에 생기지 않도록 `apps/cli/test/parity.test
 내부 계층은 `packages/story-model`과 모듈 패키지에 있고 모든 앱이 공유한다. 패키지는 위에서 아래로만
 의존한다 — `story-app` ← `story-novel` ← `story-workspace` ← `story-studio` ← `story-manuscript` ←
 `story-interviews` ← `story-notes` ← `story-drafts` ← `story-memory` ← `story-planning` ← `story-scenes` ←
-`story-cards` ← `story-ai` ← `story-settings` ← `story-cache` ← `story-host-node` ← `story-host` ←
+`story-cards` ← `story-ai` ← `story-settings` ← `story-bundles` ← `story-cache` ← `story-host-node` ← `story-host` ←
 `story-model`. 아래 모듈이 위 모듈의 일을 불러야 하면 아래 모듈이 포트를 선언하고 `story-app`이 위 모듈의
 구현을 넣어 준다. 다른 모듈은 창구(매니저)로만 부른다. 앱에 남은 것은 호스트 어댑터와 그 호스트의 입출력뿐이다.
 
@@ -1093,6 +1093,7 @@ packages/story-<모듈>/src/    # cards·scenes·planning·memory·drafts·notes
   rules/          # 순수 계산
 
 packages/story-host/src/        # IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger, ISqlDatabaseHost, IUseCase
+packages/story-bundles/src/     # 네 종류 요소가 함께 쓰는 번들 폴더: 읽기·쓰기, 요소 색인, 내용 해시
 packages/story-cache/src/       # 캐시 DB(.storyboard/cache/storyboard.db)와 그 표, WorkspaceCaches 창구
 
 packages/story-app/src/

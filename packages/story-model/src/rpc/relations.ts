@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { uriStringSchema } from '#model/shared/messaging/atoms';
+import { uriStringSchema } from '#model/rpc/atoms';
 import type { CharacterRole } from '#model/element/character';
 import type { RelationLink } from '#model/format/card';
 

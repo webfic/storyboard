@@ -9,7 +9,7 @@ import {
   aiProvidersCheckConnectionResponsePayloadSchema,
   aiProvidersListRequestPayloadSchema,
   aiProvidersListResponsePayloadSchema,
-} from '#model/shared/messaging/ai';
+} from '#model/rpc/ai';
 import {
   cardsDeleteRequestPayloadSchema,
   cardsDeleteResponsePayloadSchema,
@@ -22,14 +22,17 @@ import {
   cardsPendingRequestPayloadSchema,
   cardsPendingListResponsePayloadSchema,
   cardsPendingSettleResponsePayloadSchema,
-} from '#model/shared/messaging/cards';
+} from '#model/rpc/cards';
 import {
   projectReadContractRequestPayloadSchema,
   projectReadContractResponsePayloadSchema,
   projectUpdateContractRequestPayloadSchema,
   projectUpdateContractResponsePayloadSchema,
-} from '#model/shared/messaging/project';
-import { relationsListRequestPayloadSchema, relationsListResponsePayloadSchema } from '#model/shared/messaging/relations';
+} from '#model/rpc/project';
+import {
+  relationsListRequestPayloadSchema,
+  relationsListResponsePayloadSchema,
+} from '#model/rpc/relations';
 import {
   scenesGenerateDraftRequestPayloadSchema,
   scenesGenerateDraftResponsePayloadSchema,
@@ -39,13 +42,13 @@ import {
   scenesOpenDraftResponsePayloadSchema,
   scenesOpenSceneRequestPayloadSchema,
   scenesOpenSceneResponsePayloadSchema,
-} from '#model/shared/messaging/scenes';
+} from '#model/rpc/scenes';
 import {
   secretsDeleteApiKeyRequestPayloadSchema,
   secretsDeleteApiKeyResponsePayloadSchema,
   secretsWriteApiKeyRequestPayloadSchema,
   secretsWriteApiKeyResponsePayloadSchema,
-} from '#model/shared/messaging/secrets';
+} from '#model/rpc/secrets';
 import {
   settingsMutationOkResponsePayloadSchema,
   settingsReadRequestPayloadSchema,
@@ -55,7 +58,7 @@ import {
   settingsUpdateProviderModelRequestPayloadSchema,
   settingsUpdateSettingValueRequestPayloadSchema,
   settingsUpdateTaskAiConfigRequestPayloadSchema,
-} from '#model/shared/messaging/settings';
+} from '#model/rpc/settings';
 import {
   studioCreateRequestPayloadSchema,
   studioCreateResponsePayloadSchema,
@@ -85,8 +88,8 @@ import {
   studioSessionSaveResponsePayloadSchema,
   studioStageRequestPayloadSchema,
   studioStageResponsePayloadSchema,
-} from '#model/shared/messaging/studio';
-import { usageReadRequestPayloadSchema, usageReadResponsePayloadSchema } from '#model/shared/messaging/usage';
+} from '#model/rpc/studio';
+import { usageReadRequestPayloadSchema, usageReadResponsePayloadSchema } from '#model/rpc/usage';
 import {
   interviewsAnswerRequestPayloadSchema,
   interviewsAnswerResponsePayloadSchema,
@@ -97,11 +100,11 @@ import {
   interviewsSessionRequestPayloadSchema,
   interviewsStartRequestPayloadSchema,
   interviewsStartResponsePayloadSchema,
-} from '#model/shared/messaging/interviews';
+} from '#model/rpc/interviews';
 import {
   workspaceRunCommandRequestPayloadSchema,
   workspaceRunCommandResponsePayloadSchema,
-} from '#model/shared/messaging/commands';
+} from '#model/rpc/commands';
 
 export const storyboardRequestPayloadSchemas = {
   'cards.list': cardsListRequestPayloadSchema,

@@ -40,9 +40,10 @@
       ]
     },
     {
-      "id": "model-shared",
+      "id": "model-records-rpc",
       "paths": [
-        "packages/story-model/src/shared/**"
+        "packages/story-model/src/records/**",
+        "packages/story-model/src/rpc/**"
       ],
       "checks": [
         "npm run test --workspace storyboard-vscode -- test/unit/shared test/unit/presentation/messaging",

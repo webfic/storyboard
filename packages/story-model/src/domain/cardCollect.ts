@@ -4,7 +4,7 @@ import type {
   CharacterRelation,
   StoryboardCard,
 } from '#model/format/card';
-import type { CardCollectProposal } from '#model/shared/cardCollect';
+import type { CardCollectProposal } from '#model/records/cardCollect';
 import { normalizeCardListText } from '#model/element/statementText';
 
 function addUnique(list: readonly string[], value: string): string[] {

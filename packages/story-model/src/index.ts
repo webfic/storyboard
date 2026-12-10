@@ -71,16 +71,16 @@ export * from '#model/paths/projectDetection';
 export * from '#model/paths/projectPaths';
 export * from '#model/paths/sceneContextPaths';
 export * from '#model/paths/storyUri';
-export * from '#model/shared/cardCollect';
-export * from '#model/shared/cardView';
-export * from '#model/shared/disposableHandle';
-export * from '#model/shared/jsonRepair';
-export * from '#model/shared/noteAbsorb';
+export * from '#model/records/cardCollect';
+export * from '#model/records/cardView';
+export * from '#model/records/disposableHandle';
+export * from '#model/domain/jsonRepair';
+export * from '#model/records/noteAbsorb';
 export * from '#model/format/interview';
-export * from '#model/shared/novelRun';
-export * from '#model/shared/slop';
-export * from '#model/shared/slopPhrases';
-export * from '#model/shared/messaging/index';
+export * from '#model/records/novelRun';
+export * from '#model/domain/slop';
+export * from '#model/domain/slopPhrases';
+export * from '#model/rpc/index';
 
 export { unknownDialogueSpeaker } from '#model/format/files/sceneDialogue';
 export {
@@ -89,3 +89,77 @@ export {
   failedResult,
   runUseCase,
 } from '#model/domain/useCase';
+export {
+  type AiProviderId,
+  type AiProviderStatus,
+  type CompositionKind,
+  type ContractFieldKey,
+  type PointOfView,
+  type StudioAgentToolName,
+  type StudioValidationVerdict,
+  aiProviderIds,
+  compositionCatalog,
+  compositionKindLabels,
+  compositionKinds,
+  contractFieldKeys,
+  contractFieldLabels,
+  getProviderDisplayName,
+  isSpanRequiredTool,
+  listSelectableProviderIds,
+  pointOfViewCatalog,
+  pointOfViewLabels,
+  pointOfViews,
+  providerCatalog,
+  requiresApiKey,
+  storyboardModelCatalog,
+  studioAgentToolNames,
+  studioToolNamesByShape,
+} from '#model/rpc/catalogs';
+export type { SceneListItem } from '#model/rpc/scenes';
+export {
+  type ConfigValueOrigin,
+  type SettingsConfigFiles,
+  settingsUpdateProviderModelRequestPayloadSchema,
+  settingsUpdateSettingValueRequestPayloadSchema,
+  settingsUpdateTaskAiConfigRequestPayloadSchema,
+} from '#model/rpc/settings';
+export type {
+  StudioCardStage,
+  StudioChatTurn,
+  StudioCreatableKind,
+  StudioEntity,
+  StudioFollowUpTarget,
+  StudioProposalTurn,
+  StudioSceneStage,
+  StudioSessionSaveRequestPayload,
+  StudioSessionSnapshot,
+  StudioSessionSummary,
+  StudioStage,
+  StudioStageCard,
+  StudioTarget,
+} from '#model/rpc/studio';
+export type { GenerationContractReadiness } from '#model/rpc/project';
+export {
+  type StoryboardRequestMethod,
+  type StoryboardRequestPayload,
+  type StoryboardResponsePayload,
+  storyboardRequestPayloadSchemas,
+  storyboardResponsePayloadSchemas,
+} from '#model/rpc/registry';
+export {
+  type StoryboardRequestMessage,
+  createStoryboardErrorResponse,
+  createStoryboardSuccessResponse,
+  isStoryboardRequestMethod,
+  parseStoryboardRequestMessage,
+} from '#model/rpc/envelope';
+export type { CardPendingChangeView, SidebarCardSummary } from '#model/rpc/cards';
+export type {
+  RelationGraphInitialData,
+  SidebarCardsInitialData,
+  SidebarScenesInitialData,
+  StudioInitialData,
+} from '#model/rpc/initialData';
+export type { CharacterRosterEntry, RelationListCharacter } from '#model/rpc/relations';
+export { workspaceRunCommandRequestPayloadSchema } from '#model/rpc/commands';
+export { aiProvidersCheckConnectionResponsePayloadSchema } from '#model/rpc/ai';

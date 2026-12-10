@@ -5,7 +5,7 @@ import {
   novelStageNames,
   type NovelRunMode,
   type NovelStageName,
-} from '#model/shared/novelRun';
+} from '#model/records/novelRun';
 
 const novelRunStateVersion: string = '1.0.0';
 

@@ -16,8 +16,8 @@ import {
   cardCollectProposalId,
   type CardCollectProposal,
   type CardCollectProposalDraft,
-} from '#model/shared/cardCollect';
-import type { NoteDocument, SkippedNote } from '#model/shared/noteAbsorb';
+} from '#model/records/cardCollect';
+import type { NoteDocument, SkippedNote } from '#model/records/noteAbsorb';
 import { slugify } from '#model/format/slug';
 import { formatNumberedSceneStem } from '#model/format/bundlePaths';
 import { normalizeEntityName } from '#model/format/entityName';

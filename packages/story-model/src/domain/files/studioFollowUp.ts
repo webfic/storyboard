@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { studioEntitySchema, type StudioEntity } from '#model/shared/messaging/studio';
+import { studioEntitySchema, type StudioEntity } from '#model/rpc/studio';
 
 export const studioFollowUpVersion: string = '1.0.0';
 

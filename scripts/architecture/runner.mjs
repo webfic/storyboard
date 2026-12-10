@@ -77,6 +77,7 @@ export function refusePipelineAssembly(appName) {
 // The module packages behind the desks: an app builds none of their classes.
 const ENGINE_PACKAGES = [
   '@storyboard/story-cache',
+  '@storyboard/story-bundles',
   '@storyboard/story-ai',
   '@storyboard/story-cards',
   '@storyboard/story-scenes',

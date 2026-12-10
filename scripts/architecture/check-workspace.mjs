@@ -22,6 +22,7 @@ const SHARED_PACKAGES = [
   'story-model',
   'story-ai',
   'story-settings',
+  'story-bundles',
   'story-cache',
   'story-host',
   'story-host-node',
@@ -45,6 +46,7 @@ const PACKAGE_INTERNAL_PREFIXES = {
   'story-model': '#model/',
   'story-ai': '#ai/',
   'story-settings': '#settings/',
+  'story-bundles': '#bundles/',
   'story-cache': '#cache/',
   'story-host': '#host/',
   'story-host-node': '#host-node/',
@@ -78,6 +80,7 @@ const PACKAGE_ORDER = [
   'story-cards',
   'story-ai',
   'story-settings',
+  'story-bundles',
   'story-cache',
   'story-host-node',
   'story-host',
@@ -410,7 +413,7 @@ function checkWebviewAliases(failures) {
 // the top of `src/`, so its entry re-exports those two and nothing from a role folder. What the
 // entries still export beyond them is listed in nonDeskExportsToRemove.json, which only shrinks.
 // The composition root, the host ports with their Node adapters and the shared vocabulary have no desk.
-const PACKAGES_WITHOUT_DESK = ['story-app', 'story-host-node', 'story-host', 'story-model'];
+const PACKAGES_WITHOUT_DESK = ['story-app', 'story-bundles', 'story-host-node', 'story-host', 'story-model'];
 const DESK_ONLY_PACKAGES = PACKAGE_ORDER.filter((name) => !PACKAGES_WITHOUT_DESK.includes(name));
 const NON_DESK_EXPORTS_FILE = path.join(REPO_ROOT, 'scripts', 'architecture', 'nonDeskExportsToRemove.json');
 const NON_DESK_EXPORTS_TO_REMOVE = JSON.parse(fs.readFileSync(NON_DESK_EXPORTS_FILE, 'utf8'));

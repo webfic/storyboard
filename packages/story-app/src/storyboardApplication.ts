@@ -424,7 +424,7 @@ function buildEngineFoundation(
       : { usageObserver: dependencies.usageObserver }),
   });
   const traceRecorder: GenerationTraceRecorder = aiGateway.traces;
-  const workspaceStores: IWorkspaceStores = new WorkspaceStores({ fileSystem, caches });
+  const workspaceStores: IWorkspaceStores = new WorkspaceStores({ caches });
   const draftStores: DraftStores = buildDraftStores({
     fileSystem,
     workspaceLocator,
@@ -434,7 +434,6 @@ function buildEngineFoundation(
     narratorCards: cardStores.narrators,
     scenes: sceneStores,
     memory: memoryStores,
-    workspaceStores,
   });
   const manuscriptStores: ManuscriptStores = buildManuscriptStores({
     fileSystem,

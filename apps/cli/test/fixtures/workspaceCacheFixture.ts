@@ -73,7 +73,7 @@ export function createWorkspaceScenes(caches: WorkspaceCaches): WorkspaceScenes 
 }
 
 export function createWorkspaceStores(caches: WorkspaceCaches): WorkspaceStores {
-  return new WorkspaceStores({ fileSystem: new NodeFileSystem(), caches });
+  return new WorkspaceStores({ caches });
 }
 
 export function createChapterSummaryLedger(caches: WorkspaceCaches): ChapterSummaryLedger {

@@ -48,13 +48,7 @@ export interface IRunStore {
   removeSceneDraftCheckpoint(id: string): void;
 }
 
-export interface IDraftRevisionStore {
-  keepBeforeOverwrite(sceneId: string, draftRelativePath: string): Promise<string | undefined>;
-  list(sceneId: string): Promise<readonly string[]>;
-}
-
 export interface IWorkspaceStores {
   openSessions(workspaceRoot: StoryUri): Promise<ISessionStore>;
   openRuns(workspaceRoot: StoryUri): Promise<IRunStore>;
-  openDraftRevisions(workspaceRoot: StoryUri): IDraftRevisionStore;
 }

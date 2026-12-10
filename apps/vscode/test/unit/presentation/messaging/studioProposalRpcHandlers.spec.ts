@@ -1,7 +1,7 @@
 import { cardsFromFiles } from "../../../stubs/cards"
 import { scenesFromFiles } from "../../../stubs/scenes"
 import * as vscode from "vscode"
-import { createMemoryRevisionPlans, createMemoryWorkspaceStores } from "../../../stubs/caches"
+import { createMemoryRevisionPlans } from "../../../stubs/caches"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { StudioManager } from '@storyboard/story-studio';
@@ -123,7 +123,7 @@ function createStudioProposals(): Pick<StudioManager, "prepareProposal" | "apply
     followUps: followUpRepository,
     revisions: new DraftHistoryArchiver({
       scenes: scenesFromFiles(fileStore),
-      workspaceStores: createMemoryWorkspaceStores(vscodeFileSystem)
+      fileSystem: vscodeFileSystem
     }),
     createFollowUpId: (): string => "follow-1"
   })

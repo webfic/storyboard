@@ -39,7 +39,6 @@ export interface DraftStoresDependencies {
   readonly narratorCards: INarratorCardRepository;
   readonly scenes: SceneStores;
   readonly memory: MemoryStores;
-  readonly workspaceStores: IWorkspaceStores;
 }
 
 export interface DraftStores {
@@ -68,8 +67,7 @@ export interface DraftsModuleDependencies {
 }
 
 export function buildDraftStores(dependencies: DraftStoresDependencies): DraftStores {
-  const { fileSystem, workspaceLocator, caches, configBridge, cards, memory, workspaceStores } =
-    dependencies;
+  const { fileSystem, workspaceLocator, caches, configBridge, cards, memory } = dependencies;
   const scenes: WorkspaceScenes = dependencies.scenes.bundles;
 
   return {
@@ -90,7 +88,7 @@ export function buildDraftStores(dependencies: DraftStoresDependencies): DraftSt
     }),
     sceneBreakFormat: new SceneBreakFormat({ configBridge }),
     revisionPlanRecorder: new RevisionPlanRecorder({ fileSystem, caches }),
-    draftHistoryArchiver: new DraftHistoryArchiver({ scenes, workspaceStores }),
+    draftHistoryArchiver: new DraftHistoryArchiver({ scenes, fileSystem }),
   };
 }
 

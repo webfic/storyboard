@@ -242,7 +242,7 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
     },
     configBridge: overrides.configBridge ?? createConfigBridge(),
     generator: "storyboard@0.0.0-test",
-    workspaceStores: createMemoryWorkspaceStores(fileSystem, caches),
+    workspaceStores: createMemoryWorkspaceStores(caches),
     scenes,
     sceneContext: { build: buildSceneContextMock, buildNarrative: buildNarrativeContextMock },
     storyLedger: new StoryLedger({ scenes, cards }),
@@ -267,7 +267,7 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
     project: { read: vi.fn(async () => fakeProject) },
     draftHistoryArchiver: new DraftHistoryArchiver({
       scenes,
-      workspaceStores: createMemoryWorkspaceStores(fileSystem, caches)
+      fileSystem
     }),
     chapterSummaryRefresher: new ChapterSummaryRefresher({
       chapterSummaries: { hasChapterPlan: vi.fn(async () => false) } as never,
@@ -286,7 +286,7 @@ function withFileSystem(
     drafts: draftsReadingExcerptsFrom(fileSystem, dependencies.drafts),
     draftHistoryArchiver: new DraftHistoryArchiver({
       scenes: dependencies.scenes,
-      workspaceStores: createMemoryWorkspaceStores(fileSystem as never)
+      fileSystem: fileSystem as never
     }),
     draftInputRecord: new DraftInputRecord({
       fileSystem: fileSystem as never,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { projectCardFacts, type CardFactLookup, type Statement } from "@storyboard/story-model"
+import { projectCardFacts, type CardFactLookup } from '../../../../../packages/story-scenes/src/rules/cardFacts';
+import { type Statement } from '@storyboard/story-model';
 
 const author: Statement["source"] = { origin: "author" }
 

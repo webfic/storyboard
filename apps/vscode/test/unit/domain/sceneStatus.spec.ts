@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { isOutlineStale } from "@storyboard/story-model"
+import { isOutlineStale } from '../../../../../packages/story-drafts/src/rules/sceneStatus';
 
 describe("isOutlineStale", () => {
   it("is true when the outline is newer than the scene", () => {

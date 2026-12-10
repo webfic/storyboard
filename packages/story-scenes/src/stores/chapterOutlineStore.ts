@@ -1,13 +1,9 @@
 import {
   getStoryboardProjectPaths,
-  isChapterOutlineUnseeded,
-  outlineOfChapterPlan,
   parseChapterOutline,
   parseChapterPlan,
   placeSceneAfterInOutline,
-  projectChapterPlan,
   removeSceneFromOutline,
-  scenePlanOfScene,
   serializeChapterOutline,
   serializeChapterPlan,
   type ChapterOutline,
@@ -17,6 +13,12 @@ import {
   type StoryboardProjectPaths,
   type StoryUri,
 } from '@storyboard/story-model';
+import {
+  isChapterOutlineUnseeded,
+  outlineOfChapterPlan,
+  projectChapterPlan,
+  scenePlanOfScene,
+} from '#scenes/rules/chapterOutlineProjection';
 
 import type { IFileSystem } from '@storyboard/story-host';
 import type { SessionRecord } from '@storyboard/story-cache';

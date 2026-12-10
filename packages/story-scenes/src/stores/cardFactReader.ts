@@ -1,4 +1,5 @@
-import { projectCardFacts, type StoryBible, type StoryUri } from '@storyboard/story-model';
+import { projectCardFacts } from '#scenes/rules/cardFacts';
+import { type StoryBible, type StoryUri } from '@storyboard/story-model';
 
 import type { CardRoster, ICardRepository } from '@storyboard/story-cards';
 import type { ISceneRepository, SceneRoster } from '#scenes/ports/sceneRepositories';

@@ -1,12 +1,11 @@
 import {
   compareNoteNames,
-  joinStoryPath,
-  type StoryUri,
   extractNoteLinkTargets,
   extractNoteTitle,
   normalizeNoteName,
   stripMarkdownExtension,
-} from '@storyboard/story-model';
+} from '#notes/rules/noteMarkdown';
+import { joinStoryPath, type StoryUri } from '@storyboard/story-model';
 
 import { NoteSourceError, type CollectedNotes, type INoteSource } from '#notes/useCases/noteSource';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';

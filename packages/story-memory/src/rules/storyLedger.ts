@@ -1,7 +1,7 @@
-import type { StoryStateStatement } from '#model/element/statement';
-import type { StoryStateFacetId } from '#model/element/storyStateFacets';
-import type { SceneStoryState } from '#model/format/bundleFiles';
-import type { StoryState, StoryStateEntry, StoryStateSection } from '#model/format/storyState';
+import type { StoryStateStatement } from '@storyboard/story-model';
+import type { StoryStateFacetId } from '@storyboard/story-model';
+import type { SceneStoryState } from '@storyboard/story-model';
+import type { StoryState, StoryStateEntry, StoryStateSection } from '@storyboard/story-model';
 
 export interface LedgerSceneState {
   readonly order: number;

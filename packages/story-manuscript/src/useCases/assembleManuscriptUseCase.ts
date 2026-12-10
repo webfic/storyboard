@@ -1,13 +1,13 @@
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { StoryUri, ForeshadowingChapter } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-model';
+import type { ForeshadowingChapter } from '#manuscript/rules/foreshadowingTracker';
 import { runUseCase, type IUseCase } from '@storyboard/story-model';
+import { assembleManuscript, type AssembledManuscript } from '@storyboard/story-model';
 import {
-  assembleManuscript,
-  type AssembledManuscript,
   buildForeshadowingMarkdown,
   collectForeshadowing,
   countForeshadowing,
-} from '@storyboard/story-model';
+} from '#manuscript/rules/foreshadowingTracker';
 import type { IManuscriptAssemblyRepository } from '#manuscript/ports/manuscriptRepositories';
 import type { ManuscriptAssemblySource } from '@storyboard/story-memory';
 

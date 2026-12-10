@@ -1,14 +1,10 @@
-import type { Beat, SceneHeader } from '#model/element/scene';
-import type { StatementFacetId } from '#model/element/facetCatalog';
-import {
-  isAuthorStatement,
-  type Statement,
-  type StatementSource,
-} from '#model/element/statement';
-import { mergeStatements } from '#model/element/statementMerge';
-import { isSameStatementText } from '#model/element/statementText';
-import { formatSceneNumber } from '#model/format/bundlePaths';
-import { mainThreadId } from '#model/format/project';
+import type { Beat, SceneHeader } from '@storyboard/story-model';
+import type { StatementFacetId } from '@storyboard/story-model';
+import { isAuthorStatement, type Statement, type StatementSource } from '@storyboard/story-model';
+import { mergeStatements } from '@storyboard/story-model';
+import { isSameStatementText } from '@storyboard/story-model';
+import { formatSceneNumber } from '@storyboard/story-model';
+import { mainThreadId } from '@storyboard/story-model';
 import {
   renderSceneCardBody,
   toSceneFrontmatter,
@@ -16,9 +12,9 @@ import {
   type SceneBeatDetail,
   type SceneCard,
   type SceneFile,
-} from '#model/format/scene';
-import type { StructureSceneEntry } from '#model/format/structure';
-import type { ElementSlugLookup } from '#model/domain/cardProjection';
+} from '@storyboard/story-model';
+import type { StructureSceneEntry } from '@storyboard/story-model';
+import type { ElementSlugLookup } from '@storyboard/story-model';
 
 export interface SceneBundleContent {
   readonly header: SceneHeader;

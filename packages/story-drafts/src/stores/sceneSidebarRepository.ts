@@ -1,7 +1,6 @@
 import {
   draftPath,
   getStoryboardProjectPaths,
-  isOutlineStale,
   joinStoryPath,
   type SceneListItem,
   type StoryboardProject,
@@ -10,6 +9,7 @@ import {
   mainThreadId,
   bundleFileNames,
 } from '@storyboard/story-model';
+import { isOutlineStale } from '#drafts/rules/sceneStatus';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { ISceneSidebarRepository } from '#drafts/ports/sceneSidebarRepository';

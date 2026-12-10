@@ -18,12 +18,8 @@ import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { FindingStore } from '@storyboard/story-cards';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
-import {
-  computeBackgroundFactConflictKey,
-  NodeUri,
-  getStoryboardProjectPaths,
-  type BackgroundCard,
-} from '@storyboard/story-model';
+import { computeBackgroundFactConflictKey } from '../../../packages/story-cards/src/rules/backgroundFactConflictRecords';
+import { NodeUri, getStoryboardProjectPaths, type BackgroundCard } from '@storyboard/story-model';
 
 import { createCliContainer } from '@/container';
 import { commands } from '@/commands/index';

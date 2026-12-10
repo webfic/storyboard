@@ -14,13 +14,12 @@ import {
 } from '@storyboard/story-notes';
 import {
   canonicalNotionPageUrl,
-  extractNoteLinkTargets,
   isNotionUrl,
   listNotionLinkedPageIds,
   parseNotionPageId,
-  stripNotionIdSuffix,
   NodeUri,
 } from '@storyboard/story-model';
+import { extractNoteLinkTargets, stripNotionIdSuffix } from '../../../packages/story-notes/src/rules/noteMarkdown';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 const vault = join(__dirname, 'fixtures', 'notes', 'obsidianVault');

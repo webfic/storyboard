@@ -1,10 +1,7 @@
-import type {
-  ChapterOutline,
-  ChapterOutlineChapter,
-} from '#model/format/chapterOutline';
-import type { ChapterPlan, ChapterPlanChapter, ScenePlan } from '#model/format/outline';
-import { outlineVersion } from '#model/format/outline';
-import type { SceneFile } from '#model/format/scene';
+import type { ChapterOutline, ChapterOutlineChapter } from '@storyboard/story-model';
+import type { ChapterPlan, ChapterPlanChapter, ScenePlan } from '@storyboard/story-model';
+import { outlineVersion } from '@storyboard/story-model';
+import type { SceneFile } from '@storyboard/story-model';
 
 export function scenePlanOfScene(scene: SceneFile): ScenePlan {
   const { card } = scene;

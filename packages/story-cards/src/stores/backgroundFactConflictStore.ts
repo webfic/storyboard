@@ -1,6 +1,8 @@
 import {
   computeBackgroundFactConflictKey,
   parseBackgroundFactConflictList,
+} from '#cards/rules/backgroundFactConflictRecords';
+import {
   type BackgroundCard,
   type BackgroundFactConflict,
   type StoryUri,

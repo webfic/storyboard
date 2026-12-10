@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 // the apps bundle TypeScript, so this script folds every resource into one generated module. Run it
 // after editing a resource; a test fails when the generated file is stale.
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const resourcesDirectory = path.join(repoRoot, 'packages/story-ai/src/ai/prompts/resources');
-const outputFile = path.join(repoRoot, 'packages/story-ai/src/ai/prompts/resources.generated.ts');
+const resourcesDirectory = path.join(repoRoot, 'packages/story-ai/src/prompts/resources');
+const outputFile = path.join(repoRoot, 'packages/story-ai/src/prompts/resources.generated.ts');
 
 export function renderPromptResourcesModule(directory = resourcesDirectory) {
   const files = fs

@@ -29,8 +29,8 @@ describe('glob matcher', () => {
     expect(matchesGlob('apps/*/src/**', 'apps/cli/test/help.test.ts')).toBe(false);
     expect(matchesGlob('**/*.params.json', 'packages/story-engine/src/pipeline/pipelineDefaults.params.json')).toBe(true);
     expect(matchesGlob('**/*.params.json', 'pipelineDefaults.params.json')).toBe(true);
-    expect(matchesGlob('packages/story-ai/src/ai/prompts/resources/*.md', 'packages/story-ai/src/ai/prompts/resources/a.md')).toBe(true);
-    expect(matchesGlob('packages/story-ai/src/ai/prompts/resources/*.md', 'packages/story-ai/src/ai/prompts/resources/x/a.md')).toBe(false);
+    expect(matchesGlob('packages/story-ai/src/prompts/resources/*.md', 'packages/story-ai/src/prompts/resources/a.md')).toBe(true);
+    expect(matchesGlob('packages/story-ai/src/prompts/resources/*.md', 'packages/story-ai/src/prompts/resources/x/a.md')).toBe(false);
     expect(matchesGlob('CHANGELOG{,.en}.md', 'CHANGELOG.en.md')).toBe(true);
     expect(matchesGlob('CHANGELOG{,.en}.md', 'CHANGELOG.md')).toBe(true);
     expect(matchesGlob('a.b', 'aXb')).toBe(false);
@@ -57,10 +57,10 @@ describe('diff contracts', () => {
   });
 
   it('requires the generated prompt module next to a prompt resource edit', () => {
-    const resource = 'packages/story-ai/src/ai/prompts/resources/sceneDraft.md';
+    const resource = 'packages/story-ai/src/prompts/resources/sceneDraft.md';
     expect(statusOf({ changed: [resource] }, 'prompt-generated')).toBe('failed');
     expect(
-      statusOf({ changed: [resource, 'packages/story-ai/src/ai/prompts/resources.generated.ts'] }, 'prompt-generated'),
+      statusOf({ changed: [resource, 'packages/story-ai/src/prompts/resources.generated.ts'] }, 'prompt-generated'),
     ).toBe('passed');
   });
 

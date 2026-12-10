@@ -722,7 +722,7 @@ describe('the Node CLI runner', () => {
       const runnerBundle = join(directory, 'runner.cjs');
       buildSync({
         entryPoints: [
-          join(__dirname, '../../../packages/story-ai/src/ai/providers/nodeCliRunner.ts'),
+          join(__dirname, '../../../packages/story-ai/src/providers/nodeCliRunner.ts'),
         ],
         outfile: runnerBundle,
         bundle: true,
@@ -764,7 +764,7 @@ describe('the Node CLI runner', () => {
     const runnerBundle = join(directory, 'runner.cjs');
     buildSync({
       entryPoints: [
-        join(__dirname, '../../../packages/story-ai/src/ai/providers/nodeCliRunner.ts'),
+        join(__dirname, '../../../packages/story-ai/src/providers/nodeCliRunner.ts'),
       ],
       outfile: runnerBundle,
       bundle: true,

@@ -74,7 +74,7 @@
     {
       "id": "ai-prompts",
       "paths": [
-        "packages/story-ai/src/ai/prompts/**"
+        "packages/story-ai/src/prompts/**"
       ],
       "checks": [
         "npm run check:prompts --workspace @storyboard/story-ai",
@@ -86,7 +86,9 @@
     {
       "id": "ai-providers",
       "paths": [
-        "packages/story-ai/src/ai/**"
+        "packages/story-ai/src/providers/**",
+        "packages/story-ai/src/services/**",
+        "packages/story-ai/src/rules/cost.ts"
       ],
       "checks": [
         "npm run test --workspace storyboard-vscode -- test/unit/infrastructure/ai",

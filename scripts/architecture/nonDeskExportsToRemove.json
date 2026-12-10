@@ -869,259 +869,259 @@
     ]
   },
   "story-ai": {
-    "ai/aiResponseCoercion": [
+    "services/aiResponseCoercion": [
       "*"
     ],
-    "ai/AiService": [
+    "services/AiService": [
       "*"
     ],
-    "ai/aiServiceTypes": [
+    "services/aiServiceTypes": [
       "*"
     ],
-    "ai/AiTextGateway": [
+    "services/AiTextGateway": [
       "*"
     ],
-    "ai/CardAiService": [
+    "services/CardAiService": [
       "*"
     ],
-    "ai/cost": [
+    "rules/cost": [
       "*"
     ],
-    "ai/DraftAiService": [
+    "services/DraftAiService": [
       "*"
     ],
-    "ai/hiddenProviderConsent": [
+    "providers/hiddenProviderConsent": [
       "*"
     ],
-    "ai/InterviewAiService": [
+    "services/InterviewAiService": [
       "*"
     ],
-    "ai/prompts/backgroundDescription": [
+    "prompts/backgroundDescription": [
       "*"
     ],
-    "ai/prompts/backgroundFactConflicts": [
+    "prompts/backgroundFactConflicts": [
       "*"
     ],
-    "ai/prompts/backgroundFactExtraction": [
+    "prompts/backgroundFactExtraction": [
       "*"
     ],
-    "ai/prompts/beatLocation": [
+    "prompts/beatLocation": [
       "*"
     ],
-    "ai/prompts/cardCandidateExtraction": [
+    "prompts/cardCandidateExtraction": [
       "*"
     ],
-    "ai/prompts/cardRecommendation": [
+    "prompts/cardRecommendation": [
       "*"
     ],
-    "ai/prompts/chapterPlan": [
+    "prompts/chapterPlan": [
       "*"
     ],
-    "ai/prompts/chapterSummary": [
+    "prompts/chapterSummary": [
       "*"
     ],
-    "ai/prompts/characterCatchphrases": [
+    "prompts/characterCatchphrases": [
       "*"
     ],
-    "ai/prompts/characterKnowledge": [
+    "prompts/characterKnowledge": [
       "*"
     ],
-    "ai/prompts/continuityCheck": [
+    "prompts/continuityCheck": [
       "*"
     ],
-    "ai/prompts/draftAugment": [
+    "prompts/draftAugment": [
       "*"
     ],
-    "ai/prompts/draftCondense": [
+    "prompts/draftCondense": [
       "*"
     ],
-    "ai/prompts/draftConsistency": [
+    "prompts/draftConsistency": [
       "*"
     ],
-    "ai/prompts/draftCritique": [
+    "prompts/draftCritique": [
       "*"
     ],
-    "ai/prompts/draftExpansion": [
+    "prompts/draftExpansion": [
       "*"
     ],
-    "ai/prompts/draftRevision": [
+    "prompts/draftRevision": [
       "*"
     ],
-    "ai/prompts/genreFormatting": [
+    "prompts/genreFormatting": [
       "*"
     ],
-    "ai/prompts/grammarCheck": [
+    "prompts/grammarCheck": [
       "*"
     ],
-    "ai/prompts/inlineCompletion": [
+    "prompts/inlineCompletion": [
       "*"
     ],
-    "ai/prompts/interviewAxes": [
+    "prompts/interviewAxes": [
       "*"
     ],
-    "ai/prompts/interviewAxisScenes": [
+    "prompts/interviewAxisScenes": [
       "*"
     ],
-    "ai/prompts/interviewCardAnswers": [
+    "prompts/interviewCardAnswers": [
       "*"
     ],
-    "ai/prompts/interviewDistill": [
+    "prompts/interviewDistill": [
       "*"
     ],
-    "ai/prompts/interviewQuestion": [
+    "prompts/interviewQuestion": [
       "*"
     ],
-    "ai/prompts/interviewRelationSpeech": [
+    "prompts/interviewRelationSpeech": [
       "*"
     ],
-    "ai/prompts/interviewUpdate": [
+    "prompts/interviewUpdate": [
       "*"
     ],
-    "ai/prompts/narratorInterviewDistill": [
+    "prompts/narratorInterviewDistill": [
       "*"
     ],
-    "ai/prompts/narratorInterviewQuestion": [
+    "prompts/narratorInterviewQuestion": [
       "*"
     ],
-    "ai/prompts/narratorInterviewVoice": [
+    "prompts/narratorInterviewVoice": [
       "*"
     ],
-    "ai/prompts/noteCardConsolidation": [
+    "prompts/noteCardConsolidation": [
       "*"
     ],
-    "ai/prompts/noteExtraction": [
+    "prompts/noteExtraction": [
       "*"
     ],
-    "ai/prompts/noteSynthesis": [
+    "prompts/noteSynthesis": [
       "*"
     ],
-    "ai/prompts/outlineCharacters": [
+    "prompts/outlineCharacters": [
       "*"
     ],
-    "ai/prompts/outlineSynopsis": [
+    "prompts/outlineSynopsis": [
       "*"
     ],
-    "ai/prompts/personaGeneration": [
+    "prompts/personaGeneration": [
       "*"
     ],
-    "ai/prompts/promptResource": [
+    "prompts/promptResource": [
       "*"
     ],
-    "ai/prompts/promptTuning": [
+    "prompts/promptTuning": [
       "*"
     ],
-    "ai/prompts/promptVariants": [
+    "prompts/promptVariants": [
       "*"
     ],
-    "ai/prompts/sceneBeatActor": [
+    "prompts/sceneBeatActor": [
       "*"
     ],
-    "ai/prompts/sceneBeatArbiter": [
+    "prompts/sceneBeatArbiter": [
       "*"
     ],
-    "ai/prompts/sceneBeatBlocks": [
+    "prompts/sceneBeatBlocks": [
       "*"
     ],
-    "ai/prompts/sceneBeatJudge": [
+    "prompts/sceneBeatJudge": [
       "*"
     ],
-    "ai/prompts/sceneBeats": [
+    "prompts/sceneBeats": [
       "*"
     ],
-    "ai/prompts/sceneCoverage": [
+    "prompts/sceneCoverage": [
       "*"
     ],
-    "ai/prompts/sceneDialogueAttribution": [
+    "prompts/sceneDialogueAttribution": [
       "*"
     ],
-    "ai/prompts/sceneDialoguePolish": [
+    "prompts/sceneDialoguePolish": [
       "*"
     ],
-    "ai/prompts/sceneProofread": [
+    "prompts/sceneProofread": [
       "*"
     ],
-    "ai/prompts/sceneSectionExpansion": [
+    "prompts/sceneSectionExpansion": [
       "*"
     ],
-    "ai/prompts/sceneSkeleton": [
+    "prompts/sceneSkeleton": [
       "*"
     ],
-    "ai/prompts/situationExtraction": [
+    "prompts/situationExtraction": [
       "*"
     ],
-    "ai/prompts/skeletonFacts": [
+    "prompts/skeletonFacts": [
       "*"
     ],
-    "ai/prompts/storyStateUpdate": [
+    "prompts/storyStateUpdate": [
       "*"
     ],
-    "ai/prompts/studioAgent": [
+    "prompts/studioAgent": [
       "*"
     ],
-    "ai/prompts/studioCardAudit": [
+    "prompts/studioCardAudit": [
       "*"
     ],
-    "ai/prompts/studioCardSeed": [
+    "prompts/studioCardSeed": [
       "*"
     ],
-    "ai/prompts/studioValidation": [
+    "prompts/studioValidation": [
       "*"
     ],
-    "ai/prompts/template": [
+    "prompts/template": [
       "*"
     ],
-    "ai/prompts/traitsExtraction": [
+    "prompts/traitsExtraction": [
       "*"
     ],
-    "ai/prompts/types": [
+    "prompts/types": [
       "*"
     ],
-    "ai/providerFactory": [
+    "providers/providerFactory": [
       "*"
     ],
-    "ai/providerRegistry": [
+    "providers/providerRegistry": [
       "*"
     ],
-    "ai/providers/chatGptLoginFlow": [
+    "providers/chatGptLoginFlow": [
       "*"
     ],
-    "ai/providers/chatGptOAuth": [
+    "providers/chatGptOAuth": [
       "*"
     ],
-    "ai/providers/chatGptProvider": [
+    "providers/chatGptProvider": [
       "*"
     ],
-    "ai/providers/claudeCodeProvider": [
+    "providers/claudeCodeProvider": [
       "*"
     ],
-    "ai/providers/ClaudeProvider": [
+    "providers/ClaudeProvider": [
       "*"
     ],
-    "ai/providers/GoogleProvider": [
+    "providers/GoogleProvider": [
       "*"
     ],
-    "ai/providers/GrokProvider": [
+    "providers/GrokProvider": [
       "*"
     ],
-    "ai/providers/MockAiProvider": [
+    "providers/MockAiProvider": [
       "*"
     ],
-    "ai/providers/nodeCliRunner": [
+    "providers/nodeCliRunner": [
       "*"
     ],
-    "ai/providers/OllamaProvider": [
+    "providers/OllamaProvider": [
       "*"
     ],
-    "ai/providers/OpenAiProvider": [
+    "providers/OpenAiProvider": [
       "*"
     ],
-    "ai/providers/transportFailure": [
+    "providers/transportFailure": [
       "*"
     ],
-    "ai/SceneAiService": [
+    "services/SceneAiService": [
       "*"
     ],
-    "ai/StudioAgentService": [
+    "services/StudioAgentService": [
       "*"
     ],
     "ports/cliRunner": [

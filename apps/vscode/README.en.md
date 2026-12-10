@@ -107,7 +107,7 @@ the prompt variant rules, what the composition presets build and the order of th
 `prompts/<name>.md`, `craftContract.json`, `promptVariants.json`, `compositionPresets.json` or
 `pipelines/{scene,novel}.yaml` under `~/.storyboard/` (every
 work) or a work's `.storyboard/` (that work only, taking precedence) and both apps generate on top
-of them. The bundled originals live in `packages/story-ai/src/ai/prompts/resources/` and each
+of them. The bundled originals live in `packages/story-ai/src/prompts/resources/` and each
 package's `*.params.json`; CLI `storyboard params show` lists the tuning values in force with their origin.
 
 ## Generated text and provider policies

@@ -8,7 +8,7 @@ import { parsePromptResource, promptResourceKeys, promptResources } from "@story
 
 const promptsDirectory = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../../../../packages/story-ai/src/ai/prompts"
+  "../../../../../packages/story-ai/src/prompts"
 )
 
 const modulePath = (key: string): string => path.join(promptsDirectory, `${key}.ts`)

@@ -1,0 +1,188 @@
+import axios, { type AxiosInstance } from 'axios';
+
+import { aiGenerateResponseWithUsage } from '#ai/rules/cost';
+import {
+  AiProviderError,
+  type AiGenerateRequest,
+  type AiGenerateResponse,
+  type AiMessage,
+  type AiProvider,
+  type AiProviderId,
+  type AiUsage,
+  connectionCheckFailedMessage,
+  generationFailedMessage,
+  missingModelMessage,
+} from '@storyboard/story-model';
+import { requestOptionsOf, type AiRequestOptions } from '#ai/providers/requestDeadline';
+import { generationFailureCodeOf } from '#ai/providers/transportFailure';
+import { registerProviderFactory } from '#ai/providers/providerFactory';
+import type { ProviderModelConfig } from '@storyboard/story-settings';
+
+export interface OllamaClientLike {
+  readonly get: (path: string) => Promise<unknown>;
+  readonly post: (
+    path: string,
+    body: OllamaChatRequest,
+    options?: AiRequestOptions,
+  ) => Promise<OllamaChatResponse>;
+}
+
+export interface OllamaProviderOptions {
+  readonly baseUrl: string | undefined;
+  readonly model: string | undefined;
+  readonly contextTokens?: number;
+  readonly think?: boolean;
+  readonly createClient?: (baseUrl: string) => OllamaClientLike;
+}
+
+interface OllamaChatRequest {
+  readonly model: string;
+  readonly messages: readonly AiMessage[];
+  readonly stream: false;
+  readonly think?: boolean;
+  readonly options?: {
+    readonly temperature?: number;
+    readonly num_predict?: number;
+    readonly num_ctx?: number;
+    readonly seed?: number;
+  };
+}
+
+interface OllamaChatResponse {
+  readonly message?: {
+    readonly content?: string;
+    readonly thinking?: string;
+  };
+  readonly prompt_eval_count?: number;
+  readonly eval_count?: number;
+  readonly done_reason?: string;
+}
+
+export class OllamaProvider implements AiProvider {
+  public readonly id: AiProviderId = 'ollama';
+  public readonly displayName: string;
+  private readonly client: OllamaClientLike;
+  private readonly model: string;
+  private readonly contextTokens: number | undefined;
+  private readonly think: boolean | undefined;
+
+  public constructor(options: OllamaProviderOptions) {
+    const baseUrl: string | undefined = options.baseUrl?.trim();
+    const model: string | undefined = options.model?.trim();
+
+    if (!baseUrl) {
+      throw new AiProviderError(
+        'missing-model',
+        this.id,
+        'Ollama baseUrl이 설정되어 있지 않습니다.',
+      );
+    }
+
+    if (!model) {
+      throw new AiProviderError('missing-model', this.id, missingModelMessage(this.id));
+    }
+
+    this.model = model;
+    this.displayName = `Ollama (${model})`;
+    this.contextTokens = options.contextTokens;
+    this.think = options.think;
+    this.client = options.createClient?.(baseUrl) ?? createDefaultOllamaClient(baseUrl);
+  }
+
+  public async checkConnection(): Promise<boolean> {
+    try {
+      await this.client.get('/api/tags');
+      return true;
+    } catch (error) {
+      throw new AiProviderError(
+        'connection-failed',
+        this.id,
+        connectionCheckFailedMessage(this.id, error),
+        error,
+      );
+    }
+  }
+
+  public async generate(request: AiGenerateRequest): Promise<AiGenerateResponse> {
+    try {
+      const response: OllamaChatResponse = await this.client.post('/api/chat', {
+        model: this.model,
+        messages: request.messages.map(({ role, content }) => ({ role, content })),
+        stream: false,
+        ...(this.think === undefined ? {} : { think: this.think }),
+        options: {
+          temperature: request.temperature,
+          num_predict: request.maxTokens,
+          ...(request.seed === undefined ? {} : { seed: request.seed }),
+          ...(this.contextTokens === undefined ? {} : { num_ctx: this.contextTokens }),
+        },
+      }, requestOptionsOf(request));
+
+      const text: string = response.message?.content ?? '';
+      const thinking: string = response.message?.thinking ?? '';
+
+      if (text.trim().length === 0 && thinking.trim().length > 0) {
+        throw new ThinkingExhaustedOutputError(this.model, thinking.length);
+      }
+
+      const usage: AiUsage | undefined = usageFromOllamaResponse(response);
+      return aiGenerateResponseWithUsage({
+        providerId: this.id,
+        model: this.model,
+        text,
+        usage,
+        isTruncated: response.done_reason === 'length',
+        stopReason: response.done_reason,
+      });
+    } catch (error) {
+      throw new AiProviderError(
+        generationFailureCodeOf(error),
+        this.id,
+        error instanceof ThinkingExhaustedOutputError ? error.message : generationFailedMessage(this.id, error),
+        error,
+      );
+    }
+  }
+}
+
+export class ThinkingExhaustedOutputError extends Error {
+  public constructor(model: string, thinkingLength: number) {
+    super(
+      `${model} 가 생각(thinking)으로 출력 상한을 다 써서 본문이 비었습니다 (생각 ${thinkingLength.toLocaleString()}자). think 를 끄거나 출력 상한을 올리세요.`,
+    );
+    this.name = 'ThinkingExhaustedOutputError';
+  }
+}
+
+function usageFromOllamaResponse(response: OllamaChatResponse): AiUsage | undefined {
+  if (response.prompt_eval_count === undefined && response.eval_count === undefined) {
+    return undefined;
+  }
+
+  return {
+    inputTokens: response.prompt_eval_count ?? 0,
+    outputTokens: response.eval_count ?? 0,
+  };
+}
+
+function createDefaultOllamaClient(baseUrl: string): OllamaClientLike {
+  const client: AxiosInstance = axios.create({ baseURL: baseUrl });
+
+  return {
+    get: async (path): Promise<unknown> => (await client.get(path)).data,
+    post: async (path, body, options): Promise<OllamaChatResponse> =>
+      (await client.post(path, body, options)).data as OllamaChatResponse,
+  };
+}
+
+registerProviderFactory('ollama', (context) => {
+  const config: ProviderModelConfig = context.configBridge.getProviderConfig('ollama');
+
+  return new OllamaProvider({
+    baseUrl: config.baseUrl,
+    model: context.modelOverride ?? config.model,
+    ...(config.contextTokens === undefined ? {} : { contextTokens: config.contextTokens }),
+    ...(config.think === undefined ? {} : { think: config.think }),
+    createClient: context.clients.createOllamaClient,
+  });
+});

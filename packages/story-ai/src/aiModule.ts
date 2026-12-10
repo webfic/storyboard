@@ -3,7 +3,7 @@ import type { IFileSystem, IStoryboardLogger, IUsageSink } from '@storyboard/sto
 import type { ConfigBridge, SecretStore, SettingsManager } from '@storyboard/story-settings';
 
 import { AiGateway } from '#ai/aiGateway';
-import { createAiProviderRegistry, type AiProviderRegistry } from '#ai/ai/providerRegistry';
+import { createAiProviderRegistry, type AiProviderRegistry } from '#ai/providers/providerRegistry';
 import { UsageMeter } from '#ai/rules/usageMeter';
 import { recordUsageWithoutFailingPaidGeneration } from '#ai/rules/usageSinks';
 import { GenerationTraceRecorder } from '#ai/stores/generationTraceRecorder';

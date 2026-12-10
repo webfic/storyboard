@@ -27,8 +27,8 @@ const critiqueDraftMock = vi.fn(async (input: unknown): Promise<DraftCritiqueIss
   return [];
 });
 
-vi.mock('../../../../../../packages/story-ai/src/ai/AiService', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../../../../packages/story-ai/src/ai/AiService')>()),
+vi.mock('../../../../../../packages/story-ai/src/services/AiService', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../../../../packages/story-ai/src/services/AiService')>()),
   StoryboardAiService: class {
     checkContinuity = (
       body: string,

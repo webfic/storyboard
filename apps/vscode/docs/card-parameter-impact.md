@@ -103,7 +103,7 @@
 
 ## 부록: 코드 사용처
 
-- 페르소나: `packages/story-ai/src/ai/prompts/personaGeneration.ts` → `name` `voice` `description` `desire` `role` `attributes` `traits`
+- 페르소나: `packages/story-ai/src/prompts/personaGeneration.ts` → `name` `voice` `description` `desire` `role` `attributes` `traits`
 - 배경 묘사: `backgroundDescription.ts` → `name` `description` `time` `weather` `senses` `tags`; 뼈대의 `layout`·`rules`는 `sceneSkeleton.ts`
 - 입버릇·상대별 말투: `characterCatchphrases.ts` `sceneBeatBlocks.ts` `sceneDialoguePolish.ts`, 상대별 말투 조립은 `packages/story-drafts/src/pipeline/scene/characterVoices.ts`
 - 인물 탐지·스코핑: `packages/story-model/src/format/sceneContext.ts`, `packages/story-drafts/src/pipeline/beatActors.ts`

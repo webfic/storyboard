@@ -13,7 +13,7 @@ description: >-
 
 > Mirror of the Claude Code skill `.claude/skills/scene-quality/SKILL.md` — keep the two in sync.
 
-Pushes one workspace scene's generated draft toward its human-written gt. The pipeline (extraction → persona → dialogue → chunked format) lives in `packages/story-ai/src/ai/`; this skill drives it headlessly, measures quality objectively + qualitatively, and tunes code/data until the four axes pass.
+Pushes one workspace scene's generated draft toward its human-written gt. The pipeline (extraction → persona → dialogue → chunked format) lives in `packages/story-ai/src/`; this skill drives it headlessly, measures quality objectively + qualitatively, and tunes code/data until the four axes pass.
 
 All harness and test commands below run from `apps/vscode` (the harness include glob resolves against the current working directory; running it from the repo root collects zero tests).
 
@@ -65,4 +65,4 @@ Useful knobs: `SCENE_PROVIDER=openai|google` (switch provider), `SCENE_REVISE=0`
 - Generation: the CLI (`apps/cli`), which runs the same engine as the extension. Coverage probe: `apps/vscode/scripts/harness/coverageCheck.harness.ts`, `apps/vscode/vitest.harness.config.ts`
 - Coverage feature: `AiService.checkSceneCoverage`, `packages/story-model/src/contracts/sceneCoverage.ts`, task `sceneCoverage`
 - Parameter impact: `apps/vscode/docs/card-parameter-impact.md`
-- Pipeline: `packages/story-drafts/src/pipeline/scene/sceneGenerationPipeline.ts`, `packages/story-ai/src/ai/prompts/`
+- Pipeline: `packages/story-drafts/src/pipeline/scene/sceneGenerationPipeline.ts`, `packages/story-ai/src/prompts/`

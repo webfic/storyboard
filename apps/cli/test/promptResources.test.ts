@@ -13,7 +13,7 @@ const repoRoot = join(__dirname, '..', '..', '..');
 describe('prompt resources', () => {
   it('keeps the generated module in step with the Markdown files', () => {
     const generated = readFileSync(
-      join(repoRoot, 'packages/story-ai/src/ai/prompts/resources.generated.ts'),
+      join(repoRoot, 'packages/story-ai/src/prompts/resources.generated.ts'),
       'utf8',
     );
 

@@ -3,7 +3,7 @@ name: ai-provider-workflow
 description: >-
   Guides AI provider, SecretStore, ConfigBridge, and RPC work in Storyboard:
   keys only in ~/.storyboard/secrets.json, settings via the shared config files,
-  registry boundaries, and deterministic tests. Use when changing packages/story-ai/src/ai, secrets,
+  registry boundaries, and deterministic tests. Use when changing packages/story-ai/src, secrets,
   provider config, or webview/extension AI messaging.
 ---
 
@@ -22,7 +22,7 @@ Authoritative detail: [`ARCHITECTURE.md`](ARCHITECTURE.md) (settings and command
 ## Implementation boundaries
 
 - Shared RPC/message schemas: [`packages/story-model/src/shared/messaging/`](packages/story-model/src/shared/messaging/) and related zod schemas—extend in one place, validate at the extension boundary.
-- Provider registry: [`packages/story-ai/src/ai/providerRegistry.ts`](packages/story-ai/src/ai/providerRegistry.ts) resolves a provider id through the factory table in [`providerFactory.ts`](packages/story-ai/src/ai/providerFactory.ts); `SecretStore` + `ConfigBridge` reach a provider as the factory context.
+- Provider registry: [`packages/story-ai/src/providers/providerRegistry.ts`](packages/story-ai/src/providers/providerRegistry.ts) resolves a provider id through the factory table in [`providerFactory.ts`](packages/story-ai/src/providers/providerFactory.ts); `SecretStore` + `ConfigBridge` reach a provider as the factory context.
 - New provider: add its catalog row (`providerCatalog.ts`), implement the shared `AiProvider` surface in `providers/<Name>Provider.ts`, call `registerProviderFactory` at the bottom of that module and import it from `providers/index.ts`. The registry itself is not edited. Add tests with injected clients (no real network in unit tests by default).
 
 ## Verification

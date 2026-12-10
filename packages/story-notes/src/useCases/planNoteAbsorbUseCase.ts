@@ -10,7 +10,6 @@ import {
 } from '@storyboard/story-ai';
 import {
   type AiProviderId,
-  applyNoteConsolidation,
   emptyNoteSynthesis,
   type NoteExtraction,
   type NoteResponseFailure,
@@ -18,14 +17,19 @@ import {
   type NoteExtractionResponse,
   buildNoteAbsorbPlan,
   type NoteAbsorbPlan,
-  groupNotesIntoChunks,
   listKnownNoteEntities,
-  measureNoteAbsorbWorkload,
-  type NoteAbsorbWorkload,
   type NoteConsolidatedLists,
+} from '@storyboard/story-model';
+import {
+  applyNoteConsolidation,
   groupNoteConsolidationTargets,
   selectNoteConsolidationTargets,
-} from '@storyboard/story-model';
+} from '#notes/rules/noteCardConsolidation';
+import {
+  groupNotesIntoChunks,
+  measureNoteAbsorbWorkload,
+  type NoteAbsorbWorkload,
+} from '#notes/rules/noteChunks';
 import type {
   NoteDocument,
   StoryUri,
@@ -35,8 +39,8 @@ import type {
   NoteSynthesis,
   NoteConsolidationTarget,
   NoteConsolidationResult,
-  NoteConsolidationOutcome,
 } from '@storyboard/story-model';
+import type { NoteConsolidationOutcome } from '#notes/rules/noteCardConsolidation';
 
 import type { IStoryFeatureRepository, StoryFeatureSource } from '@storyboard/story-planning';
 import {

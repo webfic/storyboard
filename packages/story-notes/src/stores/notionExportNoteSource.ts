@@ -3,6 +3,8 @@ import {
   extractNoteTitle,
   stripMarkdownExtension,
   stripNotionIdSuffix,
+} from '#notes/rules/noteMarkdown';
+import {
   type NoteDocument,
   type NoteSourceKind,
   type SkippedNote,

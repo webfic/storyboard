@@ -5,10 +5,8 @@ import {
   elementDefinitions,
   elementKinds,
   projectBackgroundCard,
-  projectCardFacts,
   projectCharacterCard,
   projectNarratorCard,
-  projectSceneCard,
   type ElementKind,
   type ElementSlugLookup,
   type Statement,
@@ -22,7 +20,9 @@ import {
   promptFacetConsumers,
   statementFacetCatalog,
   storyStateFacetRows,
-} from "@storyboard/story-model"
+} from '@storyboard/story-model';
+import { projectCardFacts } from '../../../../../../packages/story-scenes/src/rules/cardFacts';
+import { projectSceneCard } from '../../../../../../packages/story-scenes/src/rules/sceneProjection';
 
 describe("statement facet vocabulary", () => {
   it("names each statement facet once and keeps the 21 the design settled on", () => {

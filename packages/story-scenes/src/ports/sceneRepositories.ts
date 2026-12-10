@@ -2,7 +2,6 @@ import type {
   StoryUri,
   SceneBeat,
   SceneBeatDetail,
-  SceneBundleContent,
   SceneCard,
   SceneFile,
   SceneStoryState,
@@ -11,6 +10,7 @@ import type {
   StructureSceneEntry,
   ChapterPlan,
 } from '@storyboard/story-model';
+import type { SceneBundleContent } from '#scenes/rules/sceneProjection';
 import type { BundleWarning } from '@storyboard/story-cards';
 
 export interface SceneRosterEntry {

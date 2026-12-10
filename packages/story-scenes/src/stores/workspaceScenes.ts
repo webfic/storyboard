@@ -8,27 +8,29 @@ import {
   formatBundleDirectoryName,
   joinStoryPath,
   parseBundleDirectoryName,
-  planSceneBundle,
-  projectSceneFile,
   structureWithProjectThreads,
   type Beat,
   type BundleDirectoryNameParts,
-  type PlannedSceneBundle,
   type SceneBeat,
   type SceneBeatDetail,
-  type SceneBundleContent,
   SceneParseError,
   type SceneCard,
-  type SceneCastResolvers,
   type SceneFile,
   type SceneHeader,
-  type SceneProjectionLookup,
   type SceneDialogueRecord,
   type SceneStoryState,
   type StoryStructure,
   type StoryUri,
   type StructureSceneEntry,
 } from '@storyboard/story-model';
+import {
+  planSceneBundle,
+  projectSceneFile,
+  type PlannedSceneBundle,
+  type SceneBundleContent,
+  type SceneCastResolvers,
+  type SceneProjectionLookup,
+} from '#scenes/rules/sceneProjection';
 
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import type {

@@ -4,12 +4,12 @@ import type {
   NoteConsolidatedLists,
   NoteConsolidationTarget,
   NoteSharedAlias,
-} from '#model/contracts/noteConsolidation';
-import type { StoryboardCard } from '#model/format/card';
-import { normalizeCardListText } from '#model/element/statementText';
-import type { CardCollectProposal } from '#model/shared/cardCollect';
+} from '@storyboard/story-model';
+import type { StoryboardCard } from '@storyboard/story-model';
+import { normalizeCardListText } from '@storyboard/story-model';
+import type { CardCollectProposal } from '@storyboard/story-model';
 
-import type { NoteAbsorbPlan, NoteCardPlan } from '#model/domain/notes/noteAbsorbPlan';
+import type { NoteAbsorbPlan, NoteCardPlan } from '@storyboard/story-model';
 
 type CardKind = NoteConsolidationTarget['type'];
 type ListKind = 'alias' | 'trait' | 'tag' | 'descriptionLine' | 'voiceLine' | 'desireLine' | 'sense';

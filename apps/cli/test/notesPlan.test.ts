@@ -5,9 +5,9 @@ import { PlanNoteAbsorbUseCase, type INoteAbsorbRepository } from '@storyboard/s
 import { type IStoryFeatureRepository } from '@storyboard/story-planning';
 import { type AiGateway } from '@storyboard/story-ai';
 import { type IStoryboardLogger } from '@storyboard/story-host';
+import { applyNoteConsolidation, groupNoteConsolidationTargets, selectNoteConsolidationTargets } from '../../../packages/story-notes/src/rules/noteCardConsolidation';
+import { groupNotesIntoChunks, measureNoteAbsorbWorkload, noteChunkCharacterLimit } from '../../../packages/story-notes/src/rules/noteChunks';
 import {
-  applyNoteConsolidation,
-  groupNoteConsolidationTargets,
   type NoteConsolidationTarget,
   buildNoteAbsorbPlan,
   describeNoteSource,
@@ -15,11 +15,7 @@ import {
   type NoteAbsorbPlan,
   type NoteConsolidationResult,
   readNoteConsolidationResponse,
-  selectNoteConsolidationTargets,
-  groupNotesIntoChunks,
   listKnownNoteEntities,
-  measureNoteAbsorbWorkload,
-  noteChunkCharacterLimit,
   type NoteDocument,
   parseScene,
   type SceneFile,

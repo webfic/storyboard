@@ -1,11 +1,11 @@
-import type { ElementKind } from '#model/element/elementKind';
-import type { Statement } from '#model/element/statement';
+import type { ElementKind } from '@storyboard/story-model';
+import type { Statement } from '@storyboard/story-model';
 import {
   storyBibleVersion,
   type BibleFact,
   type BibleSubjectKind,
   type StoryBible,
-} from '#model/format/bible';
+} from '@storyboard/story-model';
 
 export interface CardFactSource {
   readonly kind: ElementKind;

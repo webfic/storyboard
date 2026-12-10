@@ -1,4 +1,4 @@
-import type { NoteDocument } from '#model/shared/noteAbsorb';
+import type { NoteDocument } from '@storyboard/story-model';
 
 export const noteChunkCharacterLimit: number = 12_000;
 

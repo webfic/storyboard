@@ -1,4 +1,5 @@
-import { outlineOfChapterPlan, parseChapterPlan, serializeChapterOutline, type StoryUri } from "@storyboard/story-model"
+import { outlineOfChapterPlan } from '../../../../packages/story-scenes/src/rules/chapterOutlineProjection';
+import { parseChapterPlan, serializeChapterOutline, type StoryUri } from '@storyboard/story-model';
 import { ChapterOutlineStore, type WorkspaceScenes } from '@storyboard/story-scenes';
 import { type IFileSystem } from '@storyboard/story-host';
 import { type WorkspaceCaches } from '@storyboard/story-cache';

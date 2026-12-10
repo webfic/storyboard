@@ -1,5 +1,5 @@
-import { flattenChapterPlan } from '#model/format/outline';
-import type { ChapterPlan } from '#model/format/outline';
+import { flattenChapterPlan } from '@storyboard/story-model';
+import type { ChapterPlan } from '@storyboard/story-model';
 
 interface ForeshadowingEntry {
   readonly item: string;

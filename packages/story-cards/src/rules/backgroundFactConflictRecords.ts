@@ -1,11 +1,8 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 
-import {
-  listBackgroundFactLines,
-  type BackgroundFactConflict,
-} from '#model/contracts/backgroundFactConflicts';
-import type { BackgroundCard } from '#model/format/card';
+import { listBackgroundFactLines, type BackgroundFactConflict } from '@storyboard/story-model';
+import type { BackgroundCard } from '@storyboard/story-model';
 
 export interface BackgroundFactConflictRecord {
   readonly inputKey: string;

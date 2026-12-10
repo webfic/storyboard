@@ -5,11 +5,11 @@ import type {
   IRunStore,
   ISessionStore,
   IWorkspaceStores,
-} from '@storyboard/story-cache';
+} from '#cache/ports/workspaceStores';
+import { SessionStore } from '#cache/stores/sessionStore';
+import type { WorkspaceCaches } from '#cache/workspaceCaches';
 import { DraftRevisionStore } from '#cache/stores/draftRevisionStore';
 import { RunStore } from '#cache/stores/runStore';
-import { SessionStore } from '@storyboard/story-cache';
-import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';
 
 export interface WorkspaceStoresDependencies {

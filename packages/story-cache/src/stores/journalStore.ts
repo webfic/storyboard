@@ -4,7 +4,7 @@ import type { SceneRenameStep } from '@storyboard/story-model';
 import { z } from 'zod';
 
 import type { SqlRow } from '@storyboard/story-host';
-import type { CacheDatabase } from '@storyboard/story-cache';
+import type { CacheDatabase } from '#cache/stores/cacheDatabase';
 
 export type JournalKind = 'scene-rename';
 

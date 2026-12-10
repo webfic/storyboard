@@ -1120,7 +1120,7 @@ apps/vscode/src/extension.ts
 - `apps/cli`: 레이어 방향과 순환 금지. 엔진의 파이프라인 조립 심볼
   (`scripts/architecture/runner.mjs`의 `refusePipelineAssembly`) import도 거부한다(생성 루프의 두 번째 사본 방지).
 - `packages/story-model`: 자체 레이어 방향 — `element` 는 자기만, `format` 은 `format`/`element` 만,
-  `contracts` 는 `contracts`/`format`/`element` 만, 이어서 `shared`·`domain`·`paths` 는 각각 자기보다 앞선 것만 import 한다. 순환도 막는다.
+  `contracts` 는 `contracts`/`format`/`element` 만, 이어서 `records`·`domain`·`paths` 는 각각 자기보다 앞선 것만 import 한다. 확장↔웹뷰 계약 `rpc` 는 맨 바깥 층으로 `records` 와 그 앞만 쓰고, 다른 층은 `rpc` 를 import 하지 않는다. 순환도 막는다.
 - `packages/story-drafts`: `pipeline` 은 자기 폴더(와 다른 패키지)만 import 한다. 순환도 막는다.
 - 저장소 루트의 `scripts/architecture/check-workspace.mjs`: 패키지는 순서표(`PACKAGE_ORDER`)의 아래쪽만
   import 하고, 모듈 패키지의 entry 는 창구와 조립 파일만 내놓는다. 지금 그 밖으로 내놓는 이름은

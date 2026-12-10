@@ -746,9 +746,9 @@ OpenAI 프로바이더는 노력을 보내는 호출에는 온도를 싣지 않�
 
 | 루트 안 경로 | 덮는 것 | 번들 원본 |
 |---|---|---|
-| `prompts/<key>.md` | 프롬프트 문구(`## system`·`## user`, 변형은 `## system:xs`)와 머리말(`---` 사이 `temperature`·`maxTokens`) | `packages/story-ai/src/ai/prompts/resources/<key>.md` |
+| `prompts/<key>.md` | 프롬프트 문구(`## system`·`## user`, 변형은 `## system:xs`)와 머리말(`---` 사이 `temperature`·`maxTokens`) | `packages/story-ai/src/prompts/resources/<key>.md` |
 | `craftContract.json` | 모든 생성 프롬프트에 붙는 작법 계약 기본값(적은 항목만 덮임; `project.json`의 `setting.craftContract`가 그 위에 마지막으로 적용) | `packages/story-model/src/format/craftContract.params.json` |
-| `promptVariants.json` | xs·rich 변형 선택 규칙(압축 프로바이더·모델 패턴·작업, 출력 하한·장문 작업·상위 모델 키워드) | `packages/story-ai/src/ai/prompts/promptVariants.params.json` |
+| `promptVariants.json` | xs·rich 변형 선택 규칙(압축 프로바이더·모델 패턴·작업, 출력 하한·장문 작업·상위 모델 키워드) | `packages/story-ai/src/prompts/promptVariants.params.json` |
 | `compositionPresets.json` | 구성 프리셋이 만드는 줄기 이름·편 수 | `packages/story-model/src/format/compositionPresets.params.json` |
 | `pipelines/scene.yaml` | 씬 초안 파이프라인의 단계 순서(`version: 1` + `stages` 목록, `{id, enabled: false}` 로 끄기) — 필수 단계는 뺄 수 없고 앞선 단계가 있어야 하는 단계는 순서를 검사. 카탈로그 행이 `replaces`로 가리키는 필수 단계는 그 행이 켜져 있으면 빠져도 되며(둘을 함께 켜면 거부), `isOptIn` 행은 명세가 이름할 때만 돈다 | `sceneStageCatalog`(`packages/story-drafts/src/pipeline/sceneStageCatalog.ts`)의 순서(opt-in 행 제외) |
 | `pipelines/novel.yaml` | 장편 파이프라인의 단계 순서 | `novelStageCatalog`(`packages/story-novel/src/rules/novelStageCatalog.ts`)의 순서 |

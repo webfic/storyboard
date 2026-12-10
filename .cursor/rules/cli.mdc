@@ -138,9 +138,9 @@ command picks a file on its own. Secrets are exempt — always the one 0600 home
 **Author resources are data too**: the home `~/.storyboard` and the workspace's `.storyboard` are
 two resource roots (workspace wins), and `packages/story-app/src/resourceOverrides.ts` owns what a
 root may hold — `prompts/<key>.md` replaces the bundled resource of that prompt (bundled texts in
-`packages/story-ai/src/ai/prompts/resources/`), `craftContract.json` lays over the bundled craft
+`packages/story-ai/src/prompts/resources/`), `craftContract.json` lays over the bundled craft
 contract (`packages/story-model/src/format/craftContract.params.json`), `promptVariants.json` over the
-variant selection rules (`packages/story-ai/src/ai/prompts/promptVariants.params.json`), `compositionPresets.json` over what the composition presets build
+variant selection rules (`packages/story-ai/src/prompts/promptVariants.params.json`), `compositionPresets.json` over what the composition presets build
 (`packages/story-model/src/format/compositionPresets.params.json`), and `pipelines/scene.yaml` /
 `pipelines/novel.yaml` over the stage order of the two pipelines (checked against
 `sceneStageCatalog` and `novelStageCatalog`; a required stage cannot be dropped, except that a

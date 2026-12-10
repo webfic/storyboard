@@ -12,11 +12,11 @@ import type {
 import type { IStoryboardLogger, IUsageSink } from '@storyboard/story-host';
 import type { ConfigBridge, SecretStore, TaskAiConfigResolved } from '@storyboard/story-settings';
 
-import { StoryboardAiService } from '#ai/ai/AiService';
-import type { FetchLike } from '#ai/ai/providers/chatGptOAuth';
-import type { AiProviderRegistry } from '#ai/ai/providerRegistry';
-import { ChatGptLoginFlow } from '#ai/ai/providers/chatGptLoginFlow';
-import { ChatGptProvider } from '#ai/ai/providers/chatGptProvider';
+import { StoryboardAiService } from '#ai/services/AiService';
+import type { FetchLike } from '#ai/providers/chatGptOAuth';
+import type { AiProviderRegistry } from '#ai/providers/providerRegistry';
+import { ChatGptLoginFlow } from '#ai/providers/chatGptLoginFlow';
+import { ChatGptProvider } from '#ai/providers/chatGptProvider';
 import type { UsageMeter } from '#ai/rules/usageMeter';
 import type { GenerationTraceRecorder } from '#ai/stores/generationTraceRecorder';
 import type { UsageLedgerRecorder } from '#ai/stores/usageLedgerRecorder';

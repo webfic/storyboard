@@ -20,8 +20,8 @@ const writeDraftFileMock = vi.fn(async () => undefined)
 const loggerInfoMock = vi.fn()
 const fileWriteMock = vi.fn<[unknown, Uint8Array], Promise<undefined>>(async () => undefined)
 
-vi.mock("../../../../../../packages/story-ai/src/ai/AiService", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../../../../../packages/story-ai/src/ai/AiService")>()),
+vi.mock("../../../../../../packages/story-ai/src/services/AiService", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../../../packages/story-ai/src/services/AiService")>()),
   StoryboardAiService: class {
     checkContinuity = (): Promise<ContinuityIssueLike[]> => checkContinuityMock()
     checkConsistency = async (): Promise<ContinuityIssueLike[]> => []

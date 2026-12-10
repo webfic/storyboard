@@ -116,7 +116,7 @@ for schema-first types and the error-class template. Generic readability and ver
 - Prefer explicit refusal over silent fallback: an unknown provider is rejected pre-flight, not
   downgraded to `mock` (which would overwrite a real draft and still exit 0).
 - **Providers register themselves**: a provider module calls `registerProviderFactory` when it is
-  loaded and `AiProviderRegistry` only looks the id up (`story-ai/src/ai/providerFactory.ts`).
+  loaded and `AiProviderRegistry` only looks the id up (`story-ai/src/providers/providerFactory.ts`).
   Adding a provider is its catalog row plus its module, imported from `providers/index.ts`; the
   registry is not edited.
 - **Hidden providers**: a catalog row with `isHidden` (`claude-code`, `transport: 'cli'`, and
@@ -197,13 +197,13 @@ behaviour it changes.
 |---|---|---|
 | `packages/story-model/src/contracts/modelProfiles.params.json` | story-model | Per-model measured overrides keyed by their `generation.*` parameter id, with the `measured` block recording where each number came from |
 | `packages/story-model/src/format/craftContract.params.json` | story-model | The craft contract every generation prompt carries by default: telling ban, motif repeat limit, stock-gesture blacklist, sentence frames and their rate, interior/action/density rules, scene length multiplier |
-| `packages/story-ai/src/ai/prompts/promptVariants.params.json` | story-ai | When a call gets the `xs` or `rich` prompt variant instead of the generic one: compact providers, model name pattern and tasks for `xs`; output floor, long-form tasks and top-tier model keywords for `rich` |
+| `packages/story-ai/src/prompts/promptVariants.params.json` | story-ai | When a call gets the `xs` or `rich` prompt variant instead of the generic one: compact providers, model name pattern and tasks for `xs`; output floor, long-form tasks and top-tier model keywords for `rich` |
 | `packages/story-model/src/format/compositionPresets.params.json` | story-model | What the composition presets build: the omnibus episode count and minimum, the episode thread id prefix and title suffix, the frame/inner/main thread ids and titles |
 | `packages/story-drafts/src/pipeline/pipelineDefaults.params.json` | story-drafts | Model-agnostic generation defaults: skeleton ratio, retry limits, similarity thresholds, repetition windows, voice-sample bounds, context budgets, retry-candidate weights, the size of one revise rewrite (`revise.sectionMaxChars`), and the interview knobs (`interview.*`: option count, exploration, off-beat questions, vote weights, distill threshold, skips before an axis is set aside, answers between distills when asking until decided) |
 
 A prompt's `temperature`, `maxTokens`, optional `reasoningEffort` and optional `prefixCacheTtl` (the
 cache life of its `## prefix` section, `5m` or `1h`) are not a params file: they sit
-in the front-matter of its resource file (`packages/story-ai/src/ai/prompts/resources/<key>.md`), so an
+in the front-matter of its resource file (`packages/story-ai/src/prompts/resources/<key>.md`), so an
 author's override file may carry its own. `reasoningEffort` reaches only a model whose catalog row says
 `acceptsReasoningEffort`. After editing a resource, run `npm run build:prompts --workspace
 @storyboard/story-ai`; `apps/cli/test/promptResources.test.ts` fails on a stale generated module.

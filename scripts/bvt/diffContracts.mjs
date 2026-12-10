@@ -31,9 +31,9 @@ export const diffContractRules = [
   {
     id: 'prompt-generated',
     title: '프롬프트 리소스(md)가 바뀌면 생성 모듈이 함께 바뀐다',
-    trigger: ({ changed }) => filterByGlobs(['packages/story-ai/src/ai/prompts/resources/*.md'], changed).length > 0,
+    trigger: ({ changed }) => filterByGlobs(['packages/story-ai/src/prompts/resources/*.md'], changed).length > 0,
     check: ({ changed }) => {
-      const generated = 'packages/story-ai/src/ai/prompts/resources.generated.ts';
+      const generated = 'packages/story-ai/src/prompts/resources.generated.ts';
       return changed.includes(generated)
         ? { ok: true }
         : { ok: false, detail: `${generated} 가 바뀌지 않았습니다 (npm run build:prompts --workspace @storyboard/story-ai)` };

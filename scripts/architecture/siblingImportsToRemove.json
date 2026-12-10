@@ -1,0 +1,243 @@
+{
+  "story-drafts": {
+    "story-cards": ["IBackgroundFactConflictStore", "INarratorCardRepository", "WorkspaceCards"],
+    "story-memory": [
+      "ChapterMemoryAudit",
+      "ChapterMemoryAuditor",
+      "ChapterSummaryLedger",
+      "ChapterSummaryRefresher",
+      "DraftInputRecord",
+      "IBackgroundMemoryStore",
+      "IChapterSummaryLedger",
+      "IPersonaMemoryStore",
+      "ISceneBreakFormat",
+      "ISceneCacheRepository",
+      "ISceneDialogueCorpus",
+      "ISceneMemoryStores",
+      "MemoryManager",
+      "MemoryStores",
+      "SceneCacheKey",
+      "SceneContextReader",
+      "SceneInputHashSettings",
+      "SceneInputHasher",
+      "SceneMemory",
+      "StoryLedger",
+      "StoryMemoryAudit",
+      "StoryMemoryAuditor",
+      "VoiceSampleBounds",
+      "memoizeFileReads",
+      "sceneCacheDirectoryPath",
+      "sceneCacheFilePath",
+      "sceneReviseRoundsPath",
+      "selectRepresentativeDialogue"
+    ],
+    "story-planning": ["IProjectRepository", "ProjectRepository"],
+    "story-scenes": [
+      "IChapterOutlineStore",
+      "ISceneRenameFollower",
+      "ISceneRepository",
+      "SceneRoster",
+      "SceneRosterEntry",
+      "SceneStores",
+      "WorkspaceScenes"
+    ]
+  },
+  "story-interviews": {
+    "story-cards": [
+      "CardRoster",
+      "ICardRepository",
+      "ICardSidebarRepository",
+      "PlannedCardChanges",
+      "WorkspaceCards"
+    ],
+    "story-drafts": [
+      "ISceneSidebarRepository",
+      "SceneNarrationResolver",
+      "countCatchphrases",
+      "extractQuotedAddressTerms",
+      "findBeatCoinedAddresses",
+      "generationParameterDefault",
+      "listAddressTermsCoinedAfter"
+    ],
+    "story-notes": ["INoteAbsorbRepository"],
+    "story-planning": ["IOutlineRepository", "IProjectRepository"],
+    "story-scenes": ["ISceneRepository", "WorkspaceScenes"]
+  },
+  "story-manuscript": {
+    "story-drafts": ["DraftRepository", "RevisionPlanRecorder", "StoredRevisionPlan"],
+    "story-memory": [
+      "ChapterSummaryLedger",
+      "IChapterSummaryRepository",
+      "ManuscriptAssemblySource",
+      "MemoryStores"
+    ],
+    "story-planning": ["ProjectRepository"],
+    "story-scenes": ["CardFactReader", "ChapterOutlineStore", "SceneStores"]
+  },
+  "story-memory": {
+    "story-cards": [
+      "BackgroundFactConflictStore",
+      "CardRoster",
+      "IBackgroundFactConflictStore",
+      "ICardRepository",
+      "WorkspaceCards"
+    ],
+    "story-planning": ["IProjectRepository", "ProjectRepository"],
+    "story-scenes": [
+      "CardFactReader",
+      "ChapterOutlineStore",
+      "IChapterOutlineStore",
+      "ISceneRepository",
+      "SceneRoster",
+      "SceneRosterEntry",
+      "SceneStores",
+      "WorkspaceScenes"
+    ]
+  },
+  "story-notes": {
+    "story-cards": [
+      "CardRoster",
+      "ElementBundle",
+      "ICardRepository",
+      "ICardWriterRepository",
+      "PlannedCardChanges",
+      "WorkspaceCards"
+    ],
+    "story-planning": [
+      "IOutlineRepository",
+      "IStoryFeatureRepository",
+      "ProjectRepository",
+      "StoryFeatureSource"
+    ],
+    "story-scenes": ["WorkspaceScenes"]
+  },
+  "story-novel": {
+    "story-cards": ["ICardWriterRepository"],
+    "story-drafts": [
+      "DraftManager",
+      "DraftRepository",
+      "GenerateDraftResult",
+      "GenerateDraftUseCase",
+      "ReviseDraftUseCase",
+      "ReviseDraftWorkflowResult",
+      "ReviseSeedIssues",
+      "RevisionPlanRecorder"
+    ],
+    "story-manuscript": [
+      "AssembleManuscriptResult",
+      "AssembleManuscriptUseCase",
+      "ManuscriptManager",
+      "reviewChapterWindows"
+    ],
+    "story-memory": [
+      "ChapterSummaryLedger",
+      "MemoryManager",
+      "SummarizeChaptersResult",
+      "SummarizeChaptersUseCase"
+    ],
+    "story-planning": [
+      "ApplyCompletedScenesResult",
+      "ApplyStoryProposals",
+      "ChapterGroup",
+      "CompleteStoryScenesProposal",
+      "CompleteStoryScenesRequest",
+      "CompleteStoryScenesUseCase",
+      "CompletedStoryScene",
+      "GenerateOutlineRequest",
+      "GenerateOutlineResult",
+      "GenerateOutlineUseCase",
+      "INovelOutlineRepository",
+      "ISceneSeedRepository",
+      "PlanCastCardReport",
+      "PlanCastCardWriter",
+      "PlanningStores",
+      "ProjectManager",
+      "ProjectRepository",
+      "SeedScenesRequest",
+      "SeedScenesResult",
+      "SeedScenesUseCase",
+      "StoryFileSnapshot",
+      "groupChapterStems",
+      "refuseChapterCountMismatch"
+    ],
+    "story-scenes": ["CardFactReader"],
+    "story-workspace": ["WorkspaceManager", "WorkspaceRunLocks"]
+  },
+  "story-planning": {
+    "story-cards": [
+      "BundleWarning",
+      "CardRoster",
+      "CreateNarratorCardResult",
+      "ElementBundle",
+      "ICardRepository",
+      "ICardWriterRepository",
+      "INarratorCardRepository",
+      "NarratorCardRepository",
+      "PlannedCardChanges",
+      "WorkspaceCards"
+    ],
+    "story-scenes": [
+      "CardFactReader",
+      "ChapterOutlineStore",
+      "ISceneRepository",
+      "SceneRoster",
+      "SceneStores",
+      "WorkspaceScenes"
+    ]
+  },
+  "story-scenes": {
+    "story-cards": [
+      "BundleFileAccess",
+      "BundleListing",
+      "BundleWarning",
+      "CardRecommendationInput",
+      "CardReferenceRemoval",
+      "CardRemovalLine",
+      "CardRoster",
+      "ElementBundle",
+      "ElementBundleRepository",
+      "ElementIndexStore",
+      "ICardRecommendationRepository",
+      "ICardReferenceHolder",
+      "ICardRepository",
+      "PlannedWrite",
+      "RecommendationSource",
+      "WorkspaceCards"
+    ]
+  },
+  "story-studio": {
+    "story-cards": [
+      "CardIdCollisionPolicy",
+      "CardManager",
+      "CardRoster",
+      "CreateCardResult",
+      "CreateCardUseCase",
+      "ICardRepository",
+      "IStudioProposalApplier",
+      "StudioProposalApplyResult",
+      "WorkspaceCards",
+      "countPendingProposals"
+    ],
+    "story-drafts": ["DraftHistoryArchiver", "DraftStores", "RevisionPlanRecorder"],
+    "story-memory": ["ChapterSummaryLedger", "SceneContextReader"],
+    "story-planning": ["ProjectManager", "WorkspaceFormatCheck"],
+    "story-scenes": [
+      "CreateSceneResult",
+      "CreateSceneUseCase",
+      "SceneManager",
+      "WorkspaceScenes",
+      "WrittenScene"
+    ]
+  },
+  "story-workspace": {
+    "story-cards": ["BundleWarning", "CardRoster", "ElementBundle", "WorkspaceCards"],
+    "story-memory": ["MemoryManager"],
+    "story-planning": [
+      "ProjectRepository",
+      "WorkspaceFormatCheck",
+      "WorkspaceFormatGuard",
+      "createDefaultProjectJson"
+    ],
+    "story-scenes": ["SceneRenumberer", "SceneRoster", "WorkspaceScenes"]
+  }
+}

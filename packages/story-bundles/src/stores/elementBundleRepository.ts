@@ -2,6 +2,8 @@ import {
   BundleFileError,
   bundleFileNames,
   bundleRelativePath,
+  type BundleWarning,
+  type ElementBundle,
   elementKindDirectories,
   elementKinds,
   findStatementsOutsideKind,
@@ -23,27 +25,6 @@ import {
 import type { IFileSystem } from '@storyboard/story-host';
 import type { ElementIndexStore, IndexedElement } from '#bundles/stores/elementIndexStore';
 import { computeBundleCardHash } from '#bundles/rules/bundleContentHash';
-
-export interface ElementBundle {
-  readonly kind: ElementKind;
-  readonly path: string;
-  readonly header: ElementHeader;
-  readonly statements: readonly Statement[];
-  readonly cardHash: string;
-}
-
-export type BundleWarningKind =
-  | 'unknown-entry'
-  | 'changed-outside-engine'
-  | 'slug-mismatch'
-  | 'copied-id'
-  | 'unreadable';
-
-export interface BundleWarning {
-  readonly kind: BundleWarningKind;
-  readonly paths: readonly string[];
-  readonly message: string;
-}
 
 export interface BundleReading {
   readonly bundle: ElementBundle;

@@ -1,4 +1,5 @@
 import type {
+  BundleWarning,
   StoryUri,
   SceneBeat,
   SceneBeatDetail,
@@ -11,7 +12,6 @@ import type {
   ChapterPlan,
 } from '@storyboard/story-model';
 import type { SceneBundleContent } from '#scenes/rules/sceneProjection';
-import type { BundleWarning } from '@storyboard/story-bundles';
 
 export interface SceneRosterEntry {
   readonly file: SceneFile;

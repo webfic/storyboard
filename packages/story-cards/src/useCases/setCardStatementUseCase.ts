@@ -1,18 +1,7 @@
-import {
-  isStatementFacetId,
-  isStatementFacetOf,
-  mergeStatements,
-  statementSchema,
-  type ElementKind,
-  type Statement,
-  type StatementMergeResult,
-  type StatementOrigin,
-  type StoryUri,
-} from '@storyboard/story-model';
+import { type ElementBundle, isStatementFacetId, isStatementFacetOf, mergeStatements, statementSchema, type ElementKind, type Statement, type StatementMergeResult, type StatementOrigin, type StoryUri } from '@storyboard/story-model';
 import type { z } from 'zod';
 
 import type { IUseCase } from '@storyboard/story-model';
-import type { ElementBundle } from '@storyboard/story-bundles';
 import type { CardRoster, ICardRepository } from '#cards/ports/cardRepositories';
 
 export type CardStatementOrigin = Extract<StatementOrigin, 'author' | 'agent'>;

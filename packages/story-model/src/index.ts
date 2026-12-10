@@ -86,6 +86,7 @@ export * from '#model/records/relationRoster';
 export * from '#model/records/sceneList';
 export * from '#model/records/sidebarCards';
 export * from '#model/records/studioChat';
+export * from '#model/records/elementBundle';
 export * from '#model/rpc/index';
 
 export { unknownDialogueSpeaker } from '#model/format/files/sceneDialogue';

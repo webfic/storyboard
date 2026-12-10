@@ -1,7 +1,7 @@
 import type { ISceneRepository } from '@storyboard/story-scenes';
 import { draftPath, type StoryUri } from '@storyboard/story-model';
 
-import { DraftRevisionStore } from '@storyboard/story-cache';
+import { DraftRevisionStore } from '#drafts/stores/draftRevisionStore';
 import type { IFileSystem } from '@storyboard/story-host';
 
 function relativePathOf(workspaceRoot: StoryUri, uri: StoryUri): string {

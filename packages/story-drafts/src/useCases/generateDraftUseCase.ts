@@ -76,7 +76,7 @@ import {
   type SceneGenerationInputsResult,
 } from '#drafts/stores/sceneGenerationInputs';
 import { sceneCacheDirectoryPath } from '@storyboard/story-memory';
-import type { IUseCase } from '@storyboard/story-host';
+import type { IUseCase } from '@storyboard/story-model';
 import { StoryStateRecorder } from '#drafts/useCases/updateStoryState';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
 import { resolveScenePipelinePlan, sceneStageCatalog } from '#drafts/pipeline/sceneStageCatalog';

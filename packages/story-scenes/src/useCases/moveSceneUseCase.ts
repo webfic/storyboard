@@ -1,6 +1,6 @@
 import type { StoryUri } from '@storyboard/story-model';
 
-import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
+import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 import type {
   ISceneRenumberer,
   ISceneRepository,

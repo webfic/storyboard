@@ -52,7 +52,7 @@ import type {
   InterviewStartResult,
   IQuestionStrategy,
 } from '#interviews/ports/questionStrategy';
-import { failedResult } from '@storyboard/story-host';
+import { failedResult } from '@storyboard/story-model';
 import type { CardRoster, ICardRepository } from '@storyboard/story-cards';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 

@@ -1,7 +1,7 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { BibleSubjectKind, StoryUri } from '@storyboard/story-model';
-import type { IUseCase } from '@storyboard/story-host';
+import type { IUseCase } from '@storyboard/story-model';
 import {
   buildCardRecommendations,
   type CardRecommendationAiService,

@@ -1,7 +1,7 @@
 import type { INoteAbsorbRepository } from '#notes/ports/noteAbsorbRepository';
 import { canonicalNotionPageUrl, type StoryUri, type NoteBundle } from '@storyboard/story-model';
 
-import { failedResult, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
+import { failedResult, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 import {
   NoteSourceError,
   type CollectedNotes,

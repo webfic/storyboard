@@ -8,7 +8,7 @@ import {
   describeReviseOutcome,
   type ReviseDraftWorkflowResult,
 } from '#drafts/useCases/reviseDraftUseCase';
-import type { IUseCase } from '@storyboard/story-host';
+import type { IUseCase } from '@storyboard/story-model';
 import type { BatchSceneList, ISceneBatchRepository } from '#drafts/ports/draftRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {

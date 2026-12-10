@@ -44,7 +44,7 @@ import {
   runUseCase,
   type IUseCase,
   type UseCaseFailure,
-} from '@storyboard/story-host';
+} from '@storyboard/story-model';
 
 export interface NoteAbsorbEstimate extends NoteAbsorbWorkload {
   readonly providerId: AiProviderId;

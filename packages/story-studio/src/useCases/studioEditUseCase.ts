@@ -8,7 +8,7 @@ import type {
   UsageAttribution,
 } from '@storyboard/story-model';
 
-import type { IUseCase } from '@storyboard/story-host';
+import type { IUseCase } from '@storyboard/story-model';
 import type { StudioChatUseCase } from '#studio/useCases/studioChatUseCase';
 import type {
   StudioProposalApplier,

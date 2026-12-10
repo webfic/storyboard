@@ -15,7 +15,7 @@ import type {
   GenerationContractReadiness,
   OutlineBrief,
 } from '@storyboard/story-model';
-import { runUseCase, type IUseCase } from '@storyboard/story-host';
+import { runUseCase, type IUseCase } from '@storyboard/story-model';
 import { validateGenerationContract, toOutlineBrief } from '@storyboard/story-model';
 import { refuseChapterCountMismatch } from '#planning/rules/chapterPlanContract';
 import type { StoryboardAiService } from '@storyboard/story-ai';

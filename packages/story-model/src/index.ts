@@ -93,3 +93,9 @@ export * from '#model/shared/slopPhrases';
 export * from '#model/shared/messaging/index';
 
 export { unknownDialogueSpeaker } from '#model/format/files/sceneDialogue';
+export {
+  type IUseCase,
+  type UseCaseFailure,
+  failedResult,
+  runUseCase,
+} from '#model/domain/useCase';

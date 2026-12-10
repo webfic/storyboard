@@ -8,7 +8,7 @@ import {
 import type { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';
 import type { IFileSystem } from '@storyboard/story-host';
 
-import type { IUseCase } from '@storyboard/story-host';
+import type { IUseCase } from '@storyboard/story-model';
 
 export interface SaveDraftEditRequest {
   readonly workspaceRoot: StoryUri;

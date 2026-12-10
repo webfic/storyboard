@@ -10,7 +10,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import type { IUseCase } from '@storyboard/story-host';
+import type { IUseCase } from '@storyboard/story-model';
 import type { ISessionStore, IWorkspaceStores } from '@storyboard/story-cache';
 import type { ElementBundle } from '#cards/stores/elementBundleRepository';
 import type { CardBundleKind, CardRoster, ICardRepository } from '#cards/ports/cardRepositories';

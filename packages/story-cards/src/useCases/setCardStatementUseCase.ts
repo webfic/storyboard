@@ -11,7 +11,7 @@ import {
 } from '@storyboard/story-model';
 import type { z } from 'zod';
 
-import type { IUseCase } from '@storyboard/story-host';
+import type { IUseCase } from '@storyboard/story-model';
 import type { ElementBundle } from '#cards/stores/elementBundleRepository';
 import type { CardRoster, ICardRepository } from '#cards/ports/cardRepositories';
 

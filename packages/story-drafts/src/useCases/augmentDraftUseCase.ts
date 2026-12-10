@@ -15,7 +15,7 @@ import type {
   SceneFile,
   StoryboardProject,
 } from '@storyboard/story-model';
-import { failedResult } from '@storyboard/story-host';
+import { failedResult } from '@storyboard/story-model';
 import {
   sceneContextPaths,
   getStoryboardProjectPaths,

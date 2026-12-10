@@ -6,7 +6,7 @@ import type {
   AssembledManuscript,
   StoryUri,
 } from '@storyboard/story-model';
-import { runUseCase, type IUseCase } from '@storyboard/story-host';
+import { runUseCase, type IUseCase } from '@storyboard/story-model';
 import {
   auditChapterSummaries,
   buildChapterSummariesMarkdown,

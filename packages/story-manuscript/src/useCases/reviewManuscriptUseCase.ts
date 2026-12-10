@@ -1,6 +1,6 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import { runUseCase, type IUseCase } from '@storyboard/story-host';
+import { runUseCase, type IUseCase } from '@storyboard/story-model';
 import type { StoryUri, AssembledManuscript } from '@storyboard/story-model';
 import {
   assembleManuscript,

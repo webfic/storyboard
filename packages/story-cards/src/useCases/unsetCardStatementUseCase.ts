@@ -1,6 +1,6 @@
 import { isSameStatementText, type Statement, type StoryUri } from '@storyboard/story-model';
 
-import type { IUseCase } from '@storyboard/story-host';
+import type { IUseCase } from '@storyboard/story-model';
 import { resolveCardSlug } from '#cards/useCases/setCardStatementUseCase';
 import type { ElementBundle } from '#cards/stores/elementBundleRepository';
 import type { ICardRepository } from '#cards/ports/cardRepositories';

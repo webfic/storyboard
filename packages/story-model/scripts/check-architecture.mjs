@@ -11,16 +11,17 @@ const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 const SOURCE_ROOT = path.join(PACKAGE_ROOT, 'src');
 
 // One folder per origin, each reaching only inward: the element vocabulary knows nothing else, the
-// file format speaks in element terms, the AI contracts in format terms, the shared contracts in
-// those, and the policies and path rules sit on top.
+// file format speaks in element terms, the AI contracts in format terms, the records the engine
+// hands around in those, and the policies and path rules sit on top. The extension-to-webview RPC
+// contract is the outermost layer: it may describe any record, and no other layer reads it.
 const ALLOWED_IMPORTS = {
   element: ['element'],
   format: ['format', 'element'],
   contracts: ['contracts', 'format', 'element'],
   records: ['records', 'contracts', 'format', 'element'],
+  domain: ['domain', 'records', 'contracts', 'format', 'element'],
+  paths: ['paths', 'domain', 'records', 'contracts', 'format', 'element'],
   rpc: ['rpc', 'records', 'contracts', 'format', 'element'],
-  domain: ['domain', 'rpc', 'records', 'contracts', 'format', 'element'],
-  paths: ['paths', 'domain', 'rpc', 'records', 'contracts', 'format', 'element'],
 };
 
 runArchitectureCheck('Model', SOURCE_ROOT, {

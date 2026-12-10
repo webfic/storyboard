@@ -1,9 +1,8 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
-import type { INarratorCardRepository, WorkspaceCards } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
 import type { MemoryManager, MemoryStores } from '@storyboard/story-memory';
-import type { IProjectRepository } from '@storyboard/story-planning';
 import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import { DraftManager } from '#drafts/draftManager';
@@ -29,6 +28,7 @@ import { ReviseAfterGenerateGate } from '#drafts/useCases/reviseAfterGenerateGat
 import { ReviseDraftUseCase } from '#drafts/useCases/reviseDraftUseCase';
 import { SaveDraftEditUseCase } from '#drafts/useCases/saveDraftEditUseCase';
 import { SceneRunReporter } from '#drafts/useCases/sceneRunReport';
+import type { INarratorCardRepository, IProjectRepository } from '@storyboard/story-model';
 
 export interface DraftStoresDependencies {
   readonly fileSystem: IFileSystem;

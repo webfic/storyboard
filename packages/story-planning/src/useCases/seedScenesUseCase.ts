@@ -1,7 +1,3 @@
-import type {
-  INovelOutlineRepository,
-  ISceneSeedRepository,
-} from '#planning/ports/planningRepositories';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
@@ -9,6 +5,8 @@ import {
   getStoryboardProjectPaths,
   type ChapterPlan,
   type GeneratedSceneSeed,
+  type INovelOutlineRepository,
+  type ISceneSeedRepository,
   type StoryboardProjectPaths,
   type StoryUri,
 } from '@storyboard/story-model';

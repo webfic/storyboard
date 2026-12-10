@@ -1,11 +1,4 @@
-import {
-  createEmptyCard,
-  slugify,
-  type StoryUri,
-  type StudioCardSeed,
-  type StudioCreatableKind,
-  type UsageAttribution,
-} from '@storyboard/story-model';
+import { createEmptyCard, type ICardRepository, slugify, type StoryUri, type StudioCardSeed, type StudioCreatableKind, type UsageAttribution } from '@storyboard/story-model';
 
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
@@ -16,7 +9,6 @@ import type {
   CreateCardResult,
   CreateCardUseCase,
 } from '@storyboard/story-cards';
-import type { ICardRepository } from '@storyboard/story-cards';
 import type { CreateSceneResult, CreateSceneUseCase } from '@storyboard/story-scenes';
 import type { StudioEditResult, StudioEditUseCase } from '#studio/useCases/studioEditUseCase';
 

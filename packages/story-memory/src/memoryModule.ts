@@ -2,12 +2,9 @@ import type { AiGateway } from '@storyboard/story-ai';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
-import type { IProjectRepository } from '@storyboard/story-planning';
 import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
 import { MemoryManager } from '#memory/memoryManager';
 import type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
-import type { IChapterSummaryRepository } from '#memory/ports/memoryRepositories';
-import type { ISceneBreakFormat } from '#memory/ports/sceneBreakFormat';
 import type { VoiceSampleSettings } from '#memory/rules/dialogueCorpus';
 import { ChapterSummaryLedger } from '#memory/stores/chapterSummaryLedger';
 import { DraftInputRecord } from '#memory/stores/draftInputRecord';
@@ -18,6 +15,11 @@ import { SceneMemoryStores } from '#memory/stores/sceneMemoryStores';
 import { StoryLedger } from '#memory/stores/storyLedger';
 import { ChapterSummaryRefresher } from '#memory/useCases/chapterSummaryRefresher';
 import { SummarizeChaptersUseCase } from '#memory/useCases/summarizeChaptersUseCase';
+import type {
+  IChapterSummaryRepository,
+  IProjectRepository,
+  ISceneBreakFormat,
+} from '@storyboard/story-model';
 
 export interface MemoryStoresDependencies {
   readonly fileSystem: IFileSystem;

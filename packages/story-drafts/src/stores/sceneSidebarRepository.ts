@@ -1,8 +1,12 @@
 import {
   draftPath,
   getStoryboardProjectPaths,
+  type ISceneCacheRepository,
+  type ISceneSidebarRepository,
   joinStoryPath,
   type SceneListItem,
+  type SceneRoster,
+  type SceneRosterEntry,
   type StoryboardProject,
   type StoryboardProjectPaths,
   type StoryUri,
@@ -12,13 +16,10 @@ import {
 import { isOutlineStale } from '#drafts/rules/sceneStatus';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { ISceneSidebarRepository } from '#drafts/ports/sceneSidebarRepository';
-import type { ISceneCacheRepository } from '@storyboard/story-memory';
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import { DraftInputRecord } from '@storyboard/story-memory';
-import type { SceneRoster, SceneRosterEntry } from '@storyboard/story-scenes';
 import {
   memoizeFileReads,
   SceneInputHasher,

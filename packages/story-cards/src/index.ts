@@ -6,10 +6,6 @@ export {
   type PendingCardChanges,
   type PendingCardSummary,
 } from '#cards/useCases/cardPendingChanges';
-export type {
-  CreateNarratorCardResult,
-  INarratorCardRepository,
-} from '#cards/ports/narratorCardRepository';
 export {
   type ICardRecommendationAiGateway,
   type RecommendCardsResult,
@@ -59,21 +55,11 @@ export { WorkspaceCards } from '#cards/stores/workspaceCards';
 export { FindingStore } from '#cards/stores/findingStore';
 export {
   type CardRecommendationAiService,
-  type RecommendationSource,
   type RecommendedCard,
   buildCardRecommendations,
   normalizeRecommendationKey,
 } from '#cards/rules/cardRecommendationBuilder';
-export type { ICardSidebarRepository } from '#cards/ports/cardSidebarRepository';
-export type {
-  CardRecommendationInput,
-  CardRoster,
-  ICardCollectRepository,
-  ICardRecommendationRepository,
-  ICardRepository,
-  ICardWriterRepository,
-  PlannedCardChanges,
-} from '#cards/ports/cardRepositories';
+export type { ICardCollectRepository } from '#cards/ports/cardRepositories';
 export { CollectCardProposalsUseCase } from '#cards/useCases/collectCardProposalsUseCase';
 export {
   type CardIdCollisionPolicy,
@@ -91,5 +77,4 @@ export { CardSidebarRepository } from '#cards/stores/cardSidebarRepository';
 export { CardCollectRepository } from '#cards/stores/cardCollectRepository';
 export { BackgroundFactConflictStore } from '#cards/stores/backgroundFactConflictStore';
 export { CardWriterRepository } from '#cards/stores/cardWriterRepository';
-export type { IBackgroundFactConflictStore } from '#cards/ports/backgroundFactConflicts';
 export { countPendingProposals } from '#cards/rules/pendingProposals';

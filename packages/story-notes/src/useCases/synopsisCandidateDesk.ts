@@ -1,9 +1,9 @@
-import { parseSynopsisMarkdown, type StoryUri } from '@storyboard/story-model';
-
-import type {
-  INoteAbsorbRepository,
-  NoteSynopsisCandidate,
-} from '#notes/ports/noteAbsorbRepository';
+import {
+  type INoteAbsorbRepository,
+  type NoteSynopsisCandidate,
+  parseSynopsisMarkdown,
+  type StoryUri,
+} from '@storyboard/story-model';
 
 export type ApplySynopsisCandidateResult =
   | { readonly ok: true; readonly location: string }

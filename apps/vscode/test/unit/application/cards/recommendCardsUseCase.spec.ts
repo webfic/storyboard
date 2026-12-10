@@ -1,10 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
-import {
-  RecommendCardsUseCase,
-  type ICardRecommendationAiGateway,
-  type ICardRecommendationRepository,
-} from '@storyboard/story-cards';
+import { RecommendCardsUseCase, type ICardRecommendationAiGateway } from '@storyboard/story-cards';
+import type { ICardRecommendationRepository } from '@storyboard/story-model';
 
 describe("RecommendCardsUseCase", () => {
   it("reports no sources without invoking the AI provider", async () => {

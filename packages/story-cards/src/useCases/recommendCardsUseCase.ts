@@ -1,16 +1,17 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { BibleSubjectKind, StoryUri } from '@storyboard/story-model';
+import type {
+  BibleSubjectKind,
+  CardRecommendationInput,
+  ICardRecommendationRepository,
+  StoryUri,
+} from '@storyboard/story-model';
 import type { IUseCase } from '@storyboard/story-model';
 import {
   buildCardRecommendations,
   type CardRecommendationAiService,
   type RecommendedCard,
 } from '#cards/rules/cardRecommendationBuilder';
-import type {
-  CardRecommendationInput,
-  ICardRecommendationRepository,
-} from '#cards/ports/cardRepositories';
 
 export interface ICardRecommendationAiGateway {
   createService(workspaceRoot: StoryUri): CardRecommendationAiService;

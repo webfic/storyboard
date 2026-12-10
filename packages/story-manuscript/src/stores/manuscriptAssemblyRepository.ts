@@ -1,13 +1,7 @@
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import type { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ProjectRepository } from '@storyboard/story-planning';
-import {
-  joinStoryPath,
-  type StoryUri,
-  getStoryboardProjectPaths,
-  mainThreadId,
-  type ChapterSummary,
-} from '@storyboard/story-model';
+import { type IChapterSummaryRepository, joinStoryPath, type ManuscriptAssemblySource, type StoryUri, getStoryboardProjectPaths, mainThreadId, type ChapterSummary } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
@@ -16,7 +10,6 @@ import type {
 } from '@storyboard/story-model';
 import { DraftRepository } from '@storyboard/story-drafts';
 import type { CardFactReader } from '@storyboard/story-scenes';
-import type { IChapterSummaryRepository, ManuscriptAssemblySource } from '@storyboard/story-memory';
 import type {
   IManuscriptAssemblyRepository,
   IManuscriptExportRepository,
@@ -150,6 +143,5 @@ export class ManuscriptAssemblyRepository
   private async loadFreshChapterSummaries(workspaceRoot: StoryUri): Promise<ChapterSummary[]> {
     return await this.readChapterSummaries(workspaceRoot);
   }
-
 
 }

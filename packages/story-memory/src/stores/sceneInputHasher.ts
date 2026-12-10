@@ -2,6 +2,9 @@ import { SceneContextReader } from '#memory/stores/sceneContextReader';
 import {
   computeSceneInputHash,
   deriveSceneGrounding,
+  type ICardRepository,
+  type IChapterSummaryLedger,
+  type ISceneRepository,
   sceneContextPaths,
   sceneNarrationHashInput,
 } from '@storyboard/story-model';
@@ -15,9 +18,6 @@ import type {
   StoryUri,
 } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { ICardRepository } from '@storyboard/story-cards';
-import type { ISceneRepository } from '@storyboard/story-scenes';
-import type { IChapterSummaryLedger } from '#memory/ports/memoryRepositories';
 
 export interface SceneInputHasherDependencies {
   readonly fileSystem: IFileSystem;

@@ -1,30 +1,15 @@
 import { randomUUID } from 'node:crypto';
 
-import { type ElementBundle, STORYBOARD_RELATIVE_PATHS, bundleFileNames, bundleFileRelativePath, elementKindDirectories, formatBundleDirectoryName, joinStoryPath, parseBundleDirectoryName, structureWithProjectThreads, type Beat, type BundleDirectoryNameParts, type SceneBeat, type SceneBeatDetail, SceneParseError, type SceneCard, type SceneFile, type SceneHeader, type SceneDialogueRecord, type SceneStoryState, type StoryStructure, type StoryUri, type StructureSceneEntry } from '@storyboard/story-model';
-import {
-  planSceneBundle,
-  projectSceneFile,
-  type PlannedSceneBundle,
-  type SceneBundleContent,
-  type SceneCastResolvers,
-  type SceneProjectionLookup,
-} from '#scenes/rules/sceneProjection';
+import { type CardRoster, type ElementBundle, type ISceneRepository, type SceneBundleContent, type SceneRoster, type SceneRosterEntry, STORYBOARD_RELATIVE_PATHS, bundleFileNames, bundleFileRelativePath, elementKindDirectories, formatBundleDirectoryName, joinStoryPath, parseBundleDirectoryName, structureWithProjectThreads, type Beat, type BundleDirectoryNameParts, type SceneBeat, type SceneBeatDetail, SceneParseError, type SceneCard, type SceneFile, type SceneHeader, type SceneDialogueRecord, type SceneStoryState, type StoryStructure, type StoryUri, type StructureSceneEntry, type WriteSceneCardOptions, type WrittenScene } from '@storyboard/story-model';
+import { planSceneBundle, projectSceneFile, type PlannedSceneBundle, type SceneCastResolvers, type SceneProjectionLookup } from '#scenes/rules/sceneProjection';
 
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
-import type {
-  ISceneRepository,
-  SceneRoster,
-  SceneRosterEntry,
-  WriteSceneCardOptions,
-  WrittenScene,
-} from '#scenes/ports/sceneRepositories';
 import { ElementIndexStore } from '@storyboard/story-bundles';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { BundleFileAccess } from '@storyboard/story-bundles';
 import { ElementBundleRepository, type BundleListing } from '@storyboard/story-bundles';
 import { SceneBundleFiles } from '#scenes/stores/sceneBundleFiles';
 import { StructureRepository } from '#scenes/stores/structureRepository';
-import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 
 export interface WorkspaceScenesDependencies {

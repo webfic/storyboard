@@ -1,11 +1,9 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { ICardWriterRepository } from '@storyboard/story-cards';
-import type {
-  INovelOutlineRepository,
-  IOutlineRepository,
-} from '#planning/ports/planningRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
+  ICardWriterRepository,
+  INovelOutlineRepository,
+  IOutlineRepository,
   StoryUri,
   ChapterPlan,
   ContractFieldKey,

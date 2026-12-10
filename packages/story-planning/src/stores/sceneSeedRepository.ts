@@ -1,10 +1,10 @@
 import {
+  type ISceneSeedRepository,
   parseSceneFileName,
   type GeneratedSceneSeed,
   type StatementSource,
   type StoryUri,
 } from '@storyboard/story-model';
-import type { ISceneSeedRepository } from '#planning/ports/planningRepositories';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 
 const seedSource: StatementSource = { origin: 'studio' };

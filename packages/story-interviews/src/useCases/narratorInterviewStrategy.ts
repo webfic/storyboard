@@ -7,37 +7,9 @@ import type {
   NarratorInterviewVoice,
   StoryboardAiService,
 } from '@storyboard/story-ai';
-import {
-  getStoryboardProjectPaths,
-  narrativeTenseLabels,
-  narratorKnowledgeLabels,
-  narratorPersonLabels,
-  scenePath,
-  sceneBeatText,
-  type InterviewAnswer,
-  type InterviewAnswerOutcome,
-  type InterviewBeatSituation,
-  type InterviewCardCoverage,
-  type InterviewOpening,
-  type InterviewQuestion,
-  type InterviewRecord,
-  type InterviewSessionSummary,
-  type InterviewWorkingModel,
-  type NarrationDirective,
-  type NarratorCard,
-  type SceneFile,
-  type SceneListItem,
-  type Statement,
-  type StoryboardProject,
-  type StoryboardProjectPaths,
-  type StoryUri,
-  type UsageAttribution,
-} from '@storyboard/story-model';
+import { type CardRoster, getStoryboardProjectPaths, type ICardRepository, type IProjectRepository, type ISceneRepository, type ISceneSidebarRepository, narrativeTenseLabels, narratorKnowledgeLabels, narratorPersonLabels, scenePath, sceneBeatText, type InterviewAnswer, type InterviewAnswerOutcome, type InterviewBeatSituation, type InterviewCardCoverage, type InterviewOpening, type InterviewQuestion, type InterviewRecord, type InterviewSessionSummary, type InterviewWorkingModel, type NarrationDirective, type NarratorCard, type SceneFile, type SceneListItem, type Statement, type StoryboardProject, type StoryboardProjectPaths, type StoryUri, type UsageAttribution } from '@storyboard/story-model';
 
 import type { AiGateway } from '@storyboard/story-ai';
-import type { ISceneSidebarRepository } from '@storyboard/story-drafts';
-import type { IProjectRepository } from '@storyboard/story-planning';
-import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { IInterviewRepository } from '#interviews/ports/interviewRepository';
 import { chooseUpcomingScenes } from '#interviews/rules/interviewCoverage';
@@ -53,7 +25,6 @@ import type {
   IQuestionStrategy,
 } from '#interviews/ports/questionStrategy';
 import { failedResult } from '@storyboard/story-model';
-import type { CardRoster, ICardRepository } from '@storyboard/story-cards';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 const narrationAxisId: string = 'narration';

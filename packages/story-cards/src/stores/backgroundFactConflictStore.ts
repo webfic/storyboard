@@ -2,16 +2,11 @@ import {
   computeBackgroundFactConflictKey,
   parseBackgroundFactConflictList,
 } from '#cards/rules/backgroundFactConflictRecords';
-import {
-  type BackgroundCard,
-  type BackgroundFactConflict,
-  type StoryUri,
-} from '@storyboard/story-model';
+import type { BackgroundCard, BackgroundFactConflict, IBackgroundFactConflictStore, StoryUri } from '@storyboard/story-model';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
 
 import { FindingStore, type Finding, type FindingKind } from '#cards/stores/findingStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type { IBackgroundFactConflictStore } from '#cards/ports/backgroundFactConflicts';
 
 const backgroundConflictKind: FindingKind = 'background-conflict';
 

@@ -11,14 +11,7 @@ export {
   type MoveSceneResult,
   MoveSceneUseCase,
 } from '#scenes/useCases/moveSceneUseCase';
-export type {
-  ISceneRenumberer,
-  ISceneRepository,
-  SceneRoster,
-  SceneRosterEntry,
-  SceneStemChange,
-  WrittenScene,
-} from '#scenes/ports/sceneRepositories';
+export type { ISceneRenumberer, SceneStemChange } from '#scenes/ports/sceneRepositories';
 export {
   type RemoveSceneRequest,
   type RemoveSceneResult,
@@ -45,7 +38,6 @@ export { SceneRenumberer, type SceneRenumbererDependencies } from '#scenes/store
 export { type CreateSceneResult, CreateSceneUseCase } from '#scenes/useCases/createSceneUseCase';
 export { CardFactReader } from '#scenes/stores/cardFactReader';
 export { CardRecommendationRepository } from '#scenes/stores/cardRecommendationRepository';
-export type { IChapterOutlineStore } from '#scenes/ports/sceneRepositories';
 export type { ISceneRenameFollower } from '#scenes/ports/sceneRenameFollower';
 export { SceneManager, type SceneManagerDependencies } from '#scenes/sceneManager';
 export {

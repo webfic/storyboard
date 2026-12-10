@@ -1,6 +1,7 @@
 import { posix } from 'node:path';
 
 import {
+  type IProjectRepository,
   STORYBOARD_RELATIVE_PATHS,
   parseStoryStructure,
   projectThreadsOfStructure,
@@ -12,7 +13,6 @@ import {
   type StoryboardProject,
 } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { IProjectRepository } from '#planning/ports/planningRepositories';
 import { parseProjectJson, serializeProjectJson } from '#planning/rules/projectJson';
 
 const structureFileName: string = posix.basename(STORYBOARD_RELATIVE_PATHS.structure);

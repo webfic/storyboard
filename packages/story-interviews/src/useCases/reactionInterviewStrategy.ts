@@ -1,12 +1,5 @@
-import type { ICardRepository } from '@storyboard/story-cards';
 import type { AiGateway } from '@storyboard/story-ai';
-import type { ICardSidebarRepository } from '@storyboard/story-cards';
-import type { ISceneSidebarRepository } from '@storyboard/story-drafts';
-import type { IProjectRepository } from '@storyboard/story-planning';
-import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { IInterviewRepository } from '#interviews/ports/interviewRepository';
-import type { INoteAbsorbRepository } from '@storyboard/story-notes';
-import type { IOutlineRepository } from '@storyboard/story-planning';
 import type { SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
@@ -36,7 +29,7 @@ import {
   type RelationSpeechQuestionDraft,
 } from '#interviews/useCases/interviewQuestionWriter';
 import { closeSessionRecords, isRelationRecord } from '#interviews/rules/interviewRecords';
-import { failedResult } from '@storyboard/story-model';
+import { failedResult, type ICardRepository, type ICardSidebarRepository, type INoteAbsorbRepository, type IOutlineRepository, type IProjectRepository, type ISceneRepository, type ISceneSidebarRepository } from '@storyboard/story-model';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { InterviewDistillDraft, InterviewQuestionDraft } from '@storyboard/story-ai';
 import type {

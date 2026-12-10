@@ -1,18 +1,14 @@
-import type {
-  OutlineSynopsis,
-  SceneCard,
-  StoryUri,
-  StoryboardCard,
-  StoryboardProject,
-  NoteAbsorbPlan,
-  NoteBundle,
-  Statement,
-  PendingHeaderChange,
-  NoteExtractionResponse,
-  BibleSubjectKind,
-  NoteSourceKind,
-  NoteVoiceSeed,
-} from '@storyboard/story-model';
+import type { StoryUri } from '#model/format/storyUri';
+import type { NoteBundle, NoteSourceKind } from '#model/records/noteAbsorb';
+import type { NoteAbsorbPlan, NoteVoiceSeed } from '#model/domain/notes/noteAbsorbPlan';
+import type { NoteExtractionResponse } from '#model/contracts/noteExtraction';
+import type { Statement } from '#model/element/statement';
+import type { PendingHeaderChange } from '#model/domain/sessionPending';
+import type { BibleSubjectKind } from '#model/format/bible';
+import type { StoryboardCard } from '#model/format/card';
+import type { SceneCard } from '#model/format/scene';
+import type { OutlineSynopsis } from '#model/format/outline';
+import type { StoryboardProject } from '#model/format/project';
 
 export interface NoteSynopsisCandidate {
   readonly location: string;

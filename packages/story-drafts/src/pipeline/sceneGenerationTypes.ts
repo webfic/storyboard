@@ -1,6 +1,10 @@
 import type {
   Background,
   BackgroundFactConflict,
+  IBackgroundFactConflictStore,
+  IBackgroundMemoryStore,
+  IPersonaMemoryStore,
+  ISceneDialogueCorpus,
   ProjectFormat,
   SceneContext,
   SceneDialogueRecord,
@@ -12,12 +16,6 @@ import type {
   TraceEventKind,
   TraceSectionLengthName,
 } from '@storyboard/story-model';
-import type { IBackgroundFactConflictStore } from '@storyboard/story-cards';
-import type {
-  IBackgroundMemoryStore,
-  IPersonaMemoryStore,
-  ISceneDialogueCorpus,
-} from '@storyboard/story-memory';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import type { SceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';

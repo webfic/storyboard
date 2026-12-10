@@ -1,14 +1,6 @@
-import type { ISceneRepository, SceneRoster } from '@storyboard/story-scenes';
 import type { SceneInputHasher } from '#memory/stores/sceneInputHasher';
 import type { StoryLedger } from '#memory/stores/storyLedger';
-import {
-  auditStoryState,
-  formatStoryStateStaleWarning,
-  resealStoryState,
-  sealStoryState,
-  serializeStoryState,
-  storyStateSceneOrders,
-} from '@storyboard/story-model';
+import { auditStoryState, formatStoryStateStaleWarning, type ISceneRepository, resealStoryState, type SceneRoster, sealStoryState, serializeStoryState, storyStateSceneOrders } from '@storyboard/story-model';
 import type {
   ProjectFormat,
   StoryboardProjectPaths,

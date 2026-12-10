@@ -20,10 +20,6 @@ export {
   type ApplySynopsisCandidateResult,
   SynopsisCandidateDesk,
 } from '#notes/useCases/synopsisCandidateDesk';
-export type {
-  INoteAbsorbRepository,
-  NoteSynopsisCandidate,
-} from '#notes/ports/noteAbsorbRepository';
 export { NotionExportNoteSource } from '#notes/stores/notionExportNoteSource';
 export { type NoteHttpFetch, NotionNoteSource } from '#notes/stores/notionNoteSource';
 export { ObsidianNoteSource } from '#notes/stores/obsidianNoteSource';

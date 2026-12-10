@@ -1,18 +1,4 @@
-import {
-  deriveSceneGrounding,
-  hasStoryboardProjectAt,
-  sceneContextPaths,
-  formatBibleFactLines,
-  parseSceneFileName,
-  SceneParseError,
-  type NarrationDirective,
-  draftPath,
-  getStoryboardProjectPaths,
-  isDirectSceneCardFile,
-  computeSceneInputHash,
-  sceneNarrationHashInput,
-  findUnknownBeatCast,
-} from '@storyboard/story-model';
+import { deriveSceneGrounding, hasStoryboardProjectAt, type IChapterOutlineStore, type IChapterSummaryLedger, type IProjectRepository, type ISceneRepository, sceneContextPaths, formatBibleFactLines, parseSceneFileName, SceneParseError, type NarrationDirective, draftPath, getStoryboardProjectPaths, isDirectSceneCardFile, computeSceneInputHash, sceneNarrationHashInput, findUnknownBeatCast } from '@storyboard/story-model';
 import type {
   NarrativeContext,
   SceneContext,
@@ -24,13 +10,9 @@ import type {
   DraftGenerationStepId,
 } from '@storyboard/story-model';
 import type { IDraftRepository } from '#drafts/ports/draftRepositories';
-import type { IProjectRepository } from '@storyboard/story-planning';
-import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { SceneContextReader } from '@storyboard/story-memory';
 import type { SceneInputHasher } from '@storyboard/story-memory';
 import type { StoryLedger } from '@storyboard/story-memory';
-import type { IChapterOutlineStore } from '@storyboard/story-scenes';
-import type { IChapterSummaryLedger } from '@storyboard/story-memory';
 import type { AiGateway } from '@storyboard/story-ai';
 import type { GenerationTraceRecorder } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';

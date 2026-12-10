@@ -128,7 +128,6 @@ export {
   type SceneGenerationPipelineStage,
   type SceneRunCheckpoint,
 } from '#drafts/pipeline/sceneGenerationTypes';
-export type { ISceneSidebarRepository } from '#drafts/ports/sceneSidebarRepository';
 export {
   resolveMinimumDraftLength,
   validateDraftCandidate,

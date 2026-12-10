@@ -1,19 +1,7 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { SceneContextReader } from '@storyboard/story-memory';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import {
-  formatBibleFactLines,
-  getStoryboardProjectPaths,
-  sceneContextPaths,
-  scenePath,
-  type NarrativeContext,
-  type ProjectFormat,
-  type SceneContext,
-  type SceneContextWorkspacePaths,
-  type SceneFile,
-  type StoryUri,
-} from '@storyboard/story-model';
+import { formatBibleFactLines, getStoryboardProjectPaths, type ISceneRepository, sceneContextPaths, scenePath, type NarrativeContext, type ProjectFormat, type SceneContext, type SceneContextWorkspacePaths, type SceneFile, type StoryUri } from '@storyboard/story-model';
 import { formatAugmentCards } from '@storyboard/story-ai';
 import { type ConfigBridge } from '@storyboard/story-settings';
 import { runUseCase, type IUseCase } from '@storyboard/story-model';

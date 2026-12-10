@@ -1,19 +1,15 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IDraftRepository } from '#drafts/ports/draftRepositories';
-import type { IProjectRepository } from '@storyboard/story-planning';
-import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { SceneContextReader } from '@storyboard/story-memory';
 import type { SceneInputHasher } from '@storyboard/story-memory';
 import type { StoryLedger } from '@storyboard/story-memory';
-import type { IChapterOutlineStore } from '@storyboard/story-scenes';
-import type { IChapterSummaryLedger } from '@storyboard/story-memory';
 import type { SceneNarrationResolver } from '#drafts/stores/sceneNarrationResolver';
 import type { GenerationTraceRecorder } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceLocator } from '@storyboard/story-host';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { SceneFile, StoryState, StoryUri } from '@storyboard/story-model';
+import type { IChapterOutlineStore, IChapterSummaryLedger, IProjectRepository, ISceneRepository, SceneFile, StoryState, StoryUri } from '@storyboard/story-model';
 import {
   draftPath,
   extractDraftBody,

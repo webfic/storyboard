@@ -1,5 +1,4 @@
-import type { ISceneRepository } from '@storyboard/story-scenes';
-import { draftPath, type StoryUri } from '@storyboard/story-model';
+import { draftPath, type ISceneRepository, type StoryUri } from '@storyboard/story-model';
 
 import { DraftRevisionStore } from '#drafts/stores/draftRevisionStore';
 import type { IFileSystem } from '@storyboard/story-host';

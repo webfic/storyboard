@@ -1,6 +1,10 @@
-import type { ICardRepository } from '#cards/ports/cardRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import { cardIdPattern, type BibleSubjectKind, type StoryUri } from '@storyboard/story-model';
+import {
+  cardIdPattern,
+  type BibleSubjectKind,
+  type ICardRepository,
+  type StoryUri,
+} from '@storyboard/story-model';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 export interface RenameCardRequest {

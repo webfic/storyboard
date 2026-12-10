@@ -1,5 +1,9 @@
 import {
+  type CardRecommendationInput,
+  type CardRoster,
+  type ICardRecommendationRepository,
   joinStoryPath,
+  type RecommendationSource,
   type StoryUri,
   parseDraft,
   readDraftFile,
@@ -11,14 +15,8 @@ import {
   type BibleSubjectKind,
 } from '@storyboard/story-model';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
-import type { CardRoster } from '@storyboard/story-cards';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '#scenes/stores/workspaceScenes';
-import type { RecommendationSource } from '@storyboard/story-cards';
-import type {
-  CardRecommendationInput,
-  ICardRecommendationRepository,
-} from '@storyboard/story-cards';
 
 export class CardRecommendationRepository implements ICardRecommendationRepository {
   public constructor(

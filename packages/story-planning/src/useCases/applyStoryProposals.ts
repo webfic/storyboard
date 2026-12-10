@@ -1,14 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
-import { type ElementBundle, replacePendingHeader, replacePendingStatements, parseSceneCard, parseSceneFileName, type StatementSource, type StoryboardCard, type StoryUri } from '@storyboard/story-model';
+import { type ElementBundle, type ICardRepository, type ISceneRepository, type PlannedCardChanges, replacePendingHeader, replacePendingStatements, parseSceneCard, parseSceneFileName, type StatementSource, type StoryboardCard, type StoryUri } from '@storyboard/story-model';
 
 import {
   applyStoryCardChanges,
   type StoryCardTarget,
 } from '#planning/useCases/buildStoryCardsUseCase';
 import type { CompletedStoryScene } from '#planning/useCases/completeStoryScenesUseCase';
-import type { ICardRepository, PlannedCardChanges } from '@storyboard/story-cards';
-import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { ISessionStore, IWorkspaceStores } from '@storyboard/story-cache';
 
 export interface ApplyStoryCardTargetsResult {

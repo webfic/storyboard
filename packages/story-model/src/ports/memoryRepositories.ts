@@ -1,17 +1,15 @@
 import type {
-  StoryUri,
-  StoryboardProjectPaths,
-  SceneCacheRecord,
-  ChapterPlan,
-  ChapterSummary,
-  ManuscriptDraftEntry,
-} from '@storyboard/story-model';
-import type { IBackgroundFactConflictStore } from '@storyboard/story-cards';
-import type {
-  IBackgroundMemoryStore,
   IPersonaMemoryStore,
+  IBackgroundMemoryStore,
   ISceneDialogueStore,
-} from '#memory/ports/memoryStores';
+} from '#model/ports/memoryStores';
+import type { IBackgroundFactConflictStore } from '#model/ports/backgroundFactConflicts';
+import type { StoryboardProjectPaths } from '#model/paths/projectPaths';
+import type { StoryUri } from '#model/format/storyUri';
+import type { SceneCacheRecord } from '#model/domain/files/sceneCache';
+import type { ManuscriptDraftEntry } from '#model/format/manuscriptAssembly';
+import type { ChapterPlan } from '#model/format/outline';
+import type { ChapterSummary } from '#model/domain/chapterSummaries';
 
 export interface SceneMemory {
   readonly personaStore: IPersonaMemoryStore;

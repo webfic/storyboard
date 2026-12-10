@@ -1,18 +1,4 @@
-import {
-  getStoryboardProjectPaths,
-  parseChapterOutline,
-  parseChapterPlan,
-  placeSceneAfterInOutline,
-  removeSceneFromOutline,
-  serializeChapterOutline,
-  serializeChapterPlan,
-  type ChapterOutline,
-  type ChapterPlan,
-  type GeneratedSceneSeed,
-  type ScenePlan,
-  type StoryboardProjectPaths,
-  type StoryUri,
-} from '@storyboard/story-model';
+import { getStoryboardProjectPaths, type IChapterOutlineStore, parseChapterOutline, parseChapterPlan, placeSceneAfterInOutline, removeSceneFromOutline, type SceneRoster, type SceneRosterEntry, serializeChapterOutline, serializeChapterPlan, type ChapterOutline, type ChapterPlan, type GeneratedSceneSeed, type ScenePlan, type StoryboardProjectPaths, type StoryUri } from '@storyboard/story-model';
 import {
   isChapterOutlineUnseeded,
   outlineOfChapterPlan,
@@ -24,9 +10,7 @@ import type { IFileSystem } from '@storyboard/story-host';
 import type { SessionRecord } from '@storyboard/story-cache';
 import { SessionStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type { SceneRoster, SceneRosterEntry } from '#scenes/ports/sceneRepositories';
 import type { WorkspaceScenes } from '#scenes/stores/workspaceScenes';
-import type { IChapterOutlineStore } from '#scenes/ports/sceneRepositories';
 
 export interface ChapterOutlineStoreDependencies {
   readonly fileSystem: IFileSystem;

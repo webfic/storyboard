@@ -1,7 +1,11 @@
-import type { StatementSource, StoryUri, StoryboardCard } from '@storyboard/story-model';
+import type {
+  ICardWriterRepository,
+  StatementSource,
+  StoryUri,
+  StoryboardCard,
+} from '@storyboard/story-model';
 import { characterProfilePath } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { ICardWriterRepository } from '#cards/ports/cardRepositories';
 import type { WorkspaceCards } from '#cards/stores/workspaceCards';
 const TRANSPARENT_PNG_BYTES: Uint8Array<ArrayBuffer> = Uint8Array.from([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,

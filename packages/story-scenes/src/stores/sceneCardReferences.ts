@@ -1,14 +1,4 @@
-import {
-  removeCardFromLines,
-  removeCardFromScene,
-  type CardLineRemoval,
-  type SceneCardRemoval,
-  type SceneStoryState,
-  type Statement,
-  type StoryStateStatement,
-  type StoryStructure,
-  type StoryUri,
-} from '@storyboard/story-model';
+import { type ISceneRepository, removeCardFromLines, removeCardFromScene, type CardLineRemoval, type SceneCardRemoval, type SceneRoster, type SceneRosterEntry, type SceneStoryState, type Statement, type StoryStateStatement, type StoryStructure, type StoryUri } from '@storyboard/story-model';
 
 import type {
   CardReferenceRemoval,
@@ -16,11 +6,6 @@ import type {
   ICardReferenceHolder,
   PlannedWrite,
 } from '@storyboard/story-cards';
-import type {
-  ISceneRepository,
-  SceneRoster,
-  SceneRosterEntry,
-} from '#scenes/ports/sceneRepositories';
 
 export interface SceneCardReferencesDependencies {
   readonly scenes: ISceneRepository;

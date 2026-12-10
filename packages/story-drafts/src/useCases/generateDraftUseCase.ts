@@ -2,33 +2,17 @@ import type { AiGateway } from '@storyboard/story-ai';
 import type { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';
 import type { DraftInputRecord } from '@storyboard/story-memory';
 import type { IDraftRepository } from '#drafts/ports/draftRepositories';
-import type {
-  ISceneCacheRepository,
-  ISceneMemoryStores,
-  SceneMemory,
-} from '@storyboard/story-memory';
-import type { IProjectRepository } from '@storyboard/story-planning';
-import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { SceneContextReader } from '@storyboard/story-memory';
 import type { SceneInputHasher } from '@storyboard/story-memory';
 import type { StoryLedger } from '@storyboard/story-memory';
 import { FinalBeatCoverageTracer } from '#drafts/useCases/finalBeatCoverageTracer';
 import type { ChapterSummaryRefresher } from '@storyboard/story-memory';
-import type { IChapterOutlineStore } from '@storyboard/story-scenes';
-import type { IChapterSummaryLedger } from '@storyboard/story-memory';
 import type { SceneNarrationResolver } from '#drafts/stores/sceneNarrationResolver';
 import type { IWorkspaceStores } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceLocator } from '@storyboard/story-host';
-import type {
-  StoryUri,
-  BackgroundCard,
-  AiProviderId,
-  AiTaskName,
-  Draft,
-  StyleDirective,
-} from '@storyboard/story-model';
+import type { IChapterOutlineStore, IChapterSummaryLedger, IProjectRepository, ISceneCacheRepository, ISceneMemoryStores, ISceneRepository, SceneMemory, StoryUri, BackgroundCard, AiProviderId, AiTaskName, Draft, StyleDirective } from '@storyboard/story-model';
 import {
   AiProviderError,
   computeDraftBodyHash,

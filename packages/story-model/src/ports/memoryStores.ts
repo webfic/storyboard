@@ -1,9 +1,5 @@
-import type {
-  BackgroundCard,
-  CharacterCard,
-  SceneDialogueRecord,
-  VoiceSeeds,
-} from '@storyboard/story-model';
+import type { CharacterCard, BackgroundCard } from '#model/format/card';
+import type { SceneDialogueRecord, VoiceSeeds } from '#model/format/files/sceneDialogue';
 
 export interface IPersonaMemoryStore {
   load(card: CharacterCard): Promise<string | undefined>;

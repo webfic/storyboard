@@ -170,10 +170,6 @@
     ]
   },
   "story-notes": {
-    "ports/noteAbsorbRepository": [
-      "INoteAbsorbRepository",
-      "NoteSynopsisCandidate"
-    ],
     "stores/noteAbsorbRepository": [
       "NoteAbsorbRepository"
     ],
@@ -395,9 +391,6 @@
       "IDraftRepository",
       "ISceneBatchRepository"
     ],
-    "ports/sceneSidebarRepository": [
-      "ISceneSidebarRepository"
-    ],
     "stores/draftHistoryArchiver": [
       "DraftHistoryArchiver"
     ],
@@ -512,22 +505,6 @@
     "ports/chapterDraftSource": [
       "IChapterDraftSource"
     ],
-    "ports/memoryRepositories": [
-      "IChapterSummaryLedger",
-      "IChapterSummaryRepository",
-      "ISceneCacheRepository",
-      "ISceneMemoryStores",
-      "ManuscriptAssemblySource",
-      "SceneMemory"
-    ],
-    "ports/memoryStores": [
-      "IBackgroundMemoryStore",
-      "IPersonaMemoryStore",
-      "ISceneDialogueCorpus"
-    ],
-    "ports/sceneBreakFormat": [
-      "ISceneBreakFormat"
-    ],
     "rules/dialogueCorpus": [
       "VoiceSampleBounds",
       "VoiceSampleSettings",
@@ -590,17 +567,6 @@
     ]
   },
   "story-planning": {
-    "ports/planningRepositories": [
-      "INovelOutlineRepository",
-      "IOutlineRepository",
-      "IProjectRepository",
-      "ISceneSeedRepository"
-    ],
-    "ports/storyFeatureSource": [
-      "IStoryFeatureRepository",
-      "StoryFeatureSource",
-      "StoryFileSnapshot"
-    ],
     "rules/chapterGrouping": [
       "ChapterGroup",
       "groupChapterStems"
@@ -676,13 +642,8 @@
       "ISceneRenameFollower"
     ],
     "ports/sceneRepositories": [
-      "IChapterOutlineStore",
       "ISceneRenumberer",
-      "ISceneRepository",
-      "SceneRoster",
-      "SceneRosterEntry",
-      "SceneStemChange",
-      "WrittenScene"
+      "SceneStemChange"
     ],
     "stores/cardFactReader": [
       "CardFactReader"
@@ -745,9 +706,6 @@
     ]
   },
   "story-cards": {
-    "ports/backgroundFactConflicts": [
-      "IBackgroundFactConflictStore"
-    ],
     "ports/cardReferenceHolder": [
       "CardReferenceRemoval",
       "CardRemovalLine",
@@ -755,20 +713,7 @@
       "PlannedWrite"
     ],
     "ports/cardRepositories": [
-      "CardRecommendationInput",
-      "CardRoster",
-      "ICardCollectRepository",
-      "ICardRecommendationRepository",
-      "ICardRepository",
-      "ICardWriterRepository",
-      "PlannedCardChanges"
-    ],
-    "ports/cardSidebarRepository": [
-      "ICardSidebarRepository"
-    ],
-    "ports/narratorCardRepository": [
-      "CreateNarratorCardResult",
-      "INarratorCardRepository"
+      "ICardCollectRepository"
     ],
     "ports/studioProposalApplier": [
       "IStudioProposalApplier",
@@ -782,7 +727,6 @@
     ],
     "rules/cardRecommendationBuilder": [
       "CardRecommendationAiService",
-      "RecommendationSource",
       "RecommendedCard",
       "buildCardRecommendations",
       "normalizeRecommendationKey"

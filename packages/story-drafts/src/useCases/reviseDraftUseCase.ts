@@ -1,18 +1,6 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type {
-  StoryUri,
-  NarrationDirective,
-  StoryboardProject,
-  UsageAttribution,
-  SceneFile,
-  SceneContext,
-  NarrativeContext,
-  StoryState,
-  Draft,
-  SceneCacheRecord,
-  ProjectSetting,
-} from '@storyboard/story-model';
+import type { IProjectRepository, ISceneCacheRepository, ISceneRepository, StoryUri, NarrationDirective, StoryboardProject, UsageAttribution, SceneFile, SceneContext, NarrativeContext, StoryState, Draft, SceneCacheRecord, ProjectSetting } from '@storyboard/story-model';
 import {
   sceneBeatText,
   sceneContextPaths,
@@ -45,9 +33,6 @@ import {
   type FinalBeatCoverageRequest,
 } from '#drafts/useCases/finalBeatCoverageTracer';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { IProjectRepository } from '@storyboard/story-planning';
-import type { ISceneCacheRepository } from '@storyboard/story-memory';
-import type { ISceneRepository } from '@storyboard/story-scenes';
 import type { SceneContextReader } from '@storyboard/story-memory';
 import type { StoryLedger } from '@storyboard/story-memory';
 import type {

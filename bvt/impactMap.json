@@ -266,6 +266,17 @@
       ]
     },
     {
+      "id": "story-bundles",
+      "paths": [
+        "packages/story-bundles/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-bundles",
+        "npm run test --workspace @storyboard/cli -- test/cacheIndexJournal.test.ts test/cardCommands.test.ts test/sceneSequence.test.ts",
+        "npm run bvt:golden"
+      ]
+    },
+    {
       "id": "story-cache",
       "paths": [
         "packages/story-cache/**"

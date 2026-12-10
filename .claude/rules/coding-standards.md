@@ -18,14 +18,16 @@ for schema-first types and the error-class template. Generic readability and ver
 - A package's public contract is its `index.ts` only; deep imports into `src/` are not part of the
   contract. Inside a package, organize by role. A module package keeps its desk (`XManager`) and
   its build function (`buildXModule`) at the top of `src/` and the rest in role folders: `useCases/`
-  (one job each), `ports/` (storage promises and the records they hand over), `stores/` (port
-  implementations: bundles, repositories, cache tables), `stages/` (pipeline stages) and `rules/`
+  (one job each), `ports/` (storage promises only this module uses, and the records they hand
+  over), `stores/` (port implementations: bundles, repositories, cache tables), `stages/`
+  (pipeline stages) and `rules/`
   (pure computation); a role the package lacks gets no folder (`story-settings` and `story-cache`
   are the models). `story-model` keeps one folder per origin: `element/`
   (element kinds, statement facets and the statement schema), `format/` (file format), `contracts/`
   (AI contracts), `records/` (the records the engine hands between modules), `domain/` (pure
-  policies), `paths/` (path rules), each importing only the ones before it, and `rpc/` (the
-  extension-to-webview contract), the outermost layer, which no other layer imports.
+  policies), `paths/` (path rules), `ports/` (the storage contracts one module implements and
+  another reads, with the records they hand over), each importing only the ones before it, and
+  `rpc/` (the extension-to-webview contract), the outermost layer, which no other layer imports.
 - Packages ship TypeScript source (no build); every app must resolve `@storyboard/*` identically in
   tsconfig `paths`, esbuild `alias`, and vitest `alias` — keep all three in sync when adding a
   package.
@@ -71,10 +73,10 @@ for schema-first types and the error-class template. Generic readability and ver
   `PromiseLike`, or story-model's `DisposableHandle` (`{ readonly dispose: () => void }`). Package code never imports
   `vscode`, even type-only (`import('vscode').X` in a type position counts as a violation).
 - Dependency injection is constructor + a single `readonly` deps interface
-  (`GenerateDraftUseCaseDependencies` pattern). Repository ports are declared next to the use case
-  that consumes them (`application/drafts/draftRepositories.ts` is the shared one for the draft
-  use cases), together with the records they hand over (`SceneRoster`, `CardRoster`), since the
-  engine's cycle check counts type imports; host ports live in `story-host`. A port marks where the
+  (`GenerateDraftUseCaseDependencies` pattern). A repository port only its own module uses is
+  declared in that module's `ports/`; one another module reads or implements is declared once in
+  `story-model`'s `ports/` (`ISceneRepository`, `ICardRepository`, `IProjectRepository`), together
+  with the records it hands over (`SceneRoster`, `CardRoster`); host ports live in `story-host`. A port marks where the
   workspace is stored — a bundle (`WorkspaceScenes implements ISceneRepository`), a cache table, a
   store opened per workspace (`IWorkspaceStores`); it is built once in `story-app`'s composition and
   injected. Logic that only computes over those ports (`StoryLedger`, `SceneContextReader`) is an
@@ -233,7 +235,7 @@ Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a 
   shrinks. Do not add to it: give the desk a verb, or hand the object out from the desk.
 - **A module package does not import another module package.** It imports only the base packages
   (`story-model`, `story-host`, `story-cache`, `story-bundles`, `story-settings`, `story-ai`). What two modules both
-  read is a contract in `story-model`, implemented by the module that owns the data; a flow that
+  read is a contract in `story-model`'s `ports/`, implemented by the module that owns the data; a flow that
   needs two modules lives in `story-app`. The names modules still import from each other are listed
   in `scripts/architecture/siblingImportsToRemove.json`, which only shrinks; do not add to it.
   Inside a package, never import the package's own name: import the defining module through its prefix.

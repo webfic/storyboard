@@ -10,7 +10,7 @@ import type {
   StoryUri,
 } from '@storyboard/story-model';
 
-import type { UseCaseFailure } from '@storyboard/story-host';
+import type { UseCaseFailure } from '@storyboard/story-model';
 
 export type { InterviewConfirmation, InterviewOpening };
 

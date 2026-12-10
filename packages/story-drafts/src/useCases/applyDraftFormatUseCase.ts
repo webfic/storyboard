@@ -8,7 +8,7 @@ import type {
   StoryboardProjectPaths,
   StoryUri,
 } from '@storyboard/story-model';
-import { failedResult, type IUseCase } from '@storyboard/story-host';
+import { failedResult, type IUseCase } from '@storyboard/story-model';
 import {
   draftPath,
   getStoryboardProjectPaths,

@@ -36,7 +36,7 @@ import {
   type RelationSpeechQuestionDraft,
 } from '#interviews/useCases/interviewQuestionWriter';
 import { closeSessionRecords, isRelationRecord } from '#interviews/rules/interviewRecords';
-import { failedResult } from '@storyboard/story-host';
+import { failedResult } from '@storyboard/story-model';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { InterviewDistillDraft, InterviewQuestionDraft } from '@storyboard/story-ai';
 import type {

@@ -15,7 +15,7 @@ import {
 } from '@storyboard/story-model';
 
 import type { IStoryFeatureRepository, StoryFeatureSource } from '@storyboard/story-planning';
-import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-host';
+import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 
 export interface ExportNotesRequest {
   readonly workspaceRoot: StoryUri;

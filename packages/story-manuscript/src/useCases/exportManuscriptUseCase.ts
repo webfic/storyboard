@@ -1,6 +1,6 @@
 import type { IManuscriptExportRepository } from '#manuscript/ports/manuscriptRepositories';
 import type { StoryUri } from '@storyboard/story-model';
-import { failedResult } from '@storyboard/story-host';
+import { failedResult } from '@storyboard/story-model';
 import { renderManuscriptExport, type ManuscriptExportFormat } from '@storyboard/story-model';
 
 export interface ExportManuscriptUseCaseDependencies {

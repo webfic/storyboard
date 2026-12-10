@@ -1213,10 +1213,6 @@
       "cacheDatabaseSchemaVersion",
       "cacheTableNames"
     ],
-    "stores/draftRevisionStore": [
-      "DraftRevisionStore",
-      "keptDraftRevisionCount"
-    ],
     "stores/journalStore": [
       "JournalStore",
       "SceneRenameJournal"

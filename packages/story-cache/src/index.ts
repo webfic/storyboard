@@ -14,6 +14,5 @@ export type {
 } from '#cache/ports/workspaceStores';
 export { JournalStore, type SceneRenameJournal } from '#cache/stores/journalStore';
 export { SessionStore } from '#cache/stores/sessionStore';
-export { DraftRevisionStore, keptDraftRevisionCount } from '#cache/stores/draftRevisionStore';
 export { RunStore } from '#cache/stores/runStore';
 export { WorkspaceStores } from '#cache/stores/workspaceStores';

@@ -10,6 +10,8 @@ after the first public release.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-10
+
 ### Added
 
 - **The review finds statements inside the draft that contradict each other (#260).** The continuity check only compared the text with the cards, so when the draft stated a point the cards leave open twice in two ways (such as how long a character has lived somewhere), both stayed with no warning. Each review round now runs a new check (`draftConsistency`) for two statements in the draft that cannot both be true, and passes the one that disagrees with the cards (the later one when the cards say neither) to the rewrite like a continuity finding. The round record shows «내부 모순 N건», and `storyboard draft check consistency <scene>` runs it on its own. Each review round makes one more call.
@@ -20,6 +22,12 @@ after the first public release.
 
 - **The TUI header reports a config file it cannot read.** A broken `config.json` (invalid JSON, or a value the schema rejects) used to be skipped silently, so the header showed «AI 프로바이더 없음» or the provider from the other file. It now shows «설정 파일 오류» in the provider slot and one line naming the file and what is wrong with it. The screen still opens.
 - **The studio chat tools of the extension follow the same rules as the commands.** The «condense» tool the agent uses in a draft chat always shortened the chosen span to 70% of its length. It now shortens down to the `revise.length.maxCompressionPercent` setting (50% by default), as the «Condense Draft» command does, and drops an answer that is not shorter or is not prose, leaving the agent to rewrite the span itself. The «continuityCheck» tool compares against the same material as the editor's continuity diagnostics: the setting facts plus the profiles of the characters in the scene. What expand, augment and the grammar check return is unchanged.
+
+### Internal
+
+- **The engine is split into module packages.** The single `@storyboard/story-engine` is gone; each domain has a package of its own: `story-cards`, `story-scenes`, `story-planning`, `story-memory`, `story-drafts`, `story-notes`, `story-interviews`, `story-manuscript`, `story-studio`, `story-workspace`, `story-novel`, on top of the base packages `story-ai`, `story-settings` (formerly `story-config`), `story-cache`, `story-host` and `story-host-node` (formerly `story-node`). Each package has a desk (its manager) and a build function, and `story-app` builds them from the bottom up. A package imports only the packages below it in the package order, and the check (`scripts/architecture/check-workspace.mjs`) refuses an upward import and any new name an entry exports beyond its desk. The files written and the results of every command are unchanged. (#273–#282)
+- **Engine classes take only what they use.** Use cases and stores take a dependency interface of their own instead of shared bundles, and store only through ports (the scene and card bundles implement them directly). The interview question strategies are split into classes per stage, and the question option rules into a list. (#268, #269)
+- **The apps reach settings and AI only through desks.** The commands and screens of both apps handle keys, providers and setting values through the settings desk (`SettingsManager`), and the extension's inline completion and studio tools call AI through verbs of the draft and studio desks. (#275, #283)
 
 ## [0.17.5] - 2026-11-27
 

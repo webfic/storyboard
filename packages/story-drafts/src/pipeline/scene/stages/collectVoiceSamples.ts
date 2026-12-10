@@ -1,10 +1,14 @@
-import { selectRepresentativeDialogue, type VoiceSampleBounds } from '@storyboard/story-memory';
 import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import type { ResolvedSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import type { RunSceneGenerationPipelineInput } from '#drafts/pipeline/sceneGenerationTypes';
 import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
-import type { CharacterCard, SceneDialogueRecord } from '@storyboard/story-model';
+import {
+  type CharacterCard,
+  type SceneDialogueRecord,
+  selectRepresentativeDialogue,
+  type VoiceSampleBounds,
+} from '@storyboard/story-model';
 
 export async function buildVoiceSamples(
   characters: readonly CharacterCard[],

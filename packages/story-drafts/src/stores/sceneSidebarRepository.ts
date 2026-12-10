@@ -4,6 +4,7 @@ import {
   type ISceneCacheRepository,
   type ISceneSidebarRepository,
   joinStoryPath,
+  sceneCacheFilePath,
   type SceneListItem,
   type SceneRoster,
   type SceneRosterEntry,
@@ -26,7 +27,6 @@ import {
   type SceneInputHashSettings,
 } from '@storyboard/story-memory';
 import { ProjectRepository } from '@storyboard/story-planning';
-import { sceneCacheFilePath } from '@storyboard/story-memory';
 import { resolveSceneBreakJoiner } from '#drafts/pipeline/sceneGenerationPolicies';
 
 export interface SceneSidebarRepositoryDependencies {

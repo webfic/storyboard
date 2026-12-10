@@ -12,7 +12,7 @@ import type { IWorkspaceStores } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceLocator } from '@storyboard/story-host';
-import type { IChapterOutlineStore, IChapterSummaryLedger, IProjectRepository, ISceneCacheRepository, ISceneMemoryStores, ISceneRepository, SceneMemory, StoryUri, BackgroundCard, AiProviderId, AiTaskName, Draft, StyleDirective } from '@storyboard/story-model';
+import { type IChapterOutlineStore, type IChapterSummaryLedger, type IProjectRepository, type ISceneCacheRepository, type ISceneMemoryStores, type ISceneRepository, sceneCacheDirectoryPath, type SceneMemory, type StoryUri, type BackgroundCard, type AiProviderId, type AiTaskName, type Draft, type StyleDirective } from '@storyboard/story-model';
 import {
   AiProviderError,
   computeDraftBodyHash,
@@ -59,7 +59,6 @@ import {
   type SceneGenerationInputs,
   type SceneGenerationInputsResult,
 } from '#drafts/stores/sceneGenerationInputs';
-import { sceneCacheDirectoryPath } from '@storyboard/story-memory';
 import type { IUseCase } from '@storyboard/story-model';
 import { StoryStateRecorder } from '#drafts/useCases/updateStoryState';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';

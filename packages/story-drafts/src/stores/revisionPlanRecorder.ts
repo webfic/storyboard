@@ -1,5 +1,8 @@
 import {
   createEmptyRevisionPlan,
+  sceneCacheDirectoryPath,
+  type SceneCacheKey,
+  sceneReviseRoundsPath,
   upsertRevisionEntry,
   type RevisionPlan,
   type RevisionPlanEntry,
@@ -13,11 +16,6 @@ import type { ISceneRenameFollower } from '@storyboard/story-scenes';
 import type { ReviseRound } from '#drafts/pipeline/reviseLoop';
 import { RevisionPlanStore, type StoredRevisionPlan } from '#drafts/stores/revisionPlanStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import {
-  sceneCacheDirectoryPath,
-  sceneReviseRoundsPath,
-  type SceneCacheKey,
-} from '@storyboard/story-memory';
 
 export interface RevisionPlanRecorderDependencies {
   readonly fileSystem: IFileSystem;

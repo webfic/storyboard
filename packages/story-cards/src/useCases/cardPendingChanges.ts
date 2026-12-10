@@ -1,11 +1,10 @@
-import { type ElementBundle, type ICardRepository, mergeStatements, parseStudioSession, readPendingExclusions, readPendingHeader, readPendingStatements, replacePendingExclusions, replacePendingHeader, replacePendingStatements, type InterviewDistillExclusion, type PendingHeaderChange, serializeStudioSession, type Statement, type StatementMergeResult, type StoryUri, type StudioChatTurn, type StudioEntity, type StudioProposalTurn, type StudioSession } from '@storyboard/story-model';
+import { countPendingProposals, type ElementBundle, type ICardRepository, mergeStatements, parseStudioSession, readPendingExclusions, readPendingHeader, readPendingStatements, replacePendingExclusions, replacePendingHeader, replacePendingStatements, type InterviewDistillExclusion, type PendingHeaderChange, serializeStudioSession, type Statement, type StatementMergeResult, type StoryUri, type StudioChatTurn, type StudioEntity, type StudioProposalTurn, type StudioSession } from '@storyboard/story-model';
 
 import type { ISessionStore, IWorkspaceStores, SessionRecord } from '@storyboard/story-cache';
 import type {
   IStudioProposalApplier,
   StudioProposalApplyResult,
 } from '#cards/ports/studioProposalApplier';
-import { countPendingProposals } from '#cards/rules/pendingProposals';
 
 export interface CardPendingChangesDependencies {
   readonly cards: ICardRepository;

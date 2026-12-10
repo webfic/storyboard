@@ -5,7 +5,6 @@ import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
 import { MemoryManager } from '#memory/memoryManager';
 import type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
-import type { VoiceSampleSettings } from '#memory/rules/dialogueCorpus';
 import { ChapterSummaryLedger } from '#memory/stores/chapterSummaryLedger';
 import { DraftInputRecord } from '#memory/stores/draftInputRecord';
 import { SceneCacheRepository } from '#memory/stores/sceneCacheRepository';
@@ -19,6 +18,7 @@ import type {
   IChapterSummaryRepository,
   IProjectRepository,
   ISceneBreakFormat,
+  VoiceSampleSettings,
 } from '@storyboard/story-model';
 
 export interface MemoryStoresDependencies {

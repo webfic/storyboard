@@ -1,6 +1,5 @@
-import { formatSceneBeatCoordinates, sceneBeatCoordinateLabels, sceneBeatText, type CharacterCard, type SceneBeat, type SceneBeatDetail } from '@storyboard/story-model';
+import { type CatchphraseCount, countCatchphrase, formatSceneBeatCoordinates, sceneBeatCoordinateLabels, sceneBeatText, type CharacterCard, type SceneBeat, type SceneBeatDetail } from '@storyboard/story-model';
 import type { SceneBeatDirective, SceneBeatProposal, SceneBeatVerdict } from '@storyboard/story-ai';
-import { countCatchphrase, type CatchphraseCount } from '#drafts/pipeline/catchphrases';
 
 const LOOKAHEAD_BEATS: number = 2;
 const RECENT_PASSAGES_IN_FULL: number = 10;

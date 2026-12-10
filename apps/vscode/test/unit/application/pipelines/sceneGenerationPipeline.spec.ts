@@ -1,13 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type {
-  BackgroundCard,
-  BackgroundFactConflict,
-  CharacterCard,
-  ISceneDialogueCorpus,
-  SceneContext,
-  SceneDialogueRecord,
-  SceneFile,
+import {
+  type BackgroundCard,
+  type BackgroundFactConflict,
+  type CharacterCard,
+  describeCatchphraseBudget,
+  type ISceneDialogueCorpus,
+  planSectionCatchphraseBudgets,
+  type SceneContext,
+  type SceneDialogueRecord,
+  type SceneFile,
 } from '@storyboard/story-model';
 import { AiProviderError, computeDraftBodyHash } from '@storyboard/story-model';
 import {
@@ -22,10 +24,8 @@ import {
   validateExpandedSection,
   validatePolishedSkeleton,
   validateSceneSkeleton,
-  describeCatchphraseBudget,
   extractSectionOpening,
   findCatchphraseOveruse,
-  planSectionCatchphraseBudgets,
   findRepeatedDialogueRun,
   draftWarningMessages,
   type SceneGenerationPipelineAiService,

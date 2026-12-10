@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import type { CharacterCard, SceneContext, SceneFile } from "@storyboard/story-model"
+import { type CharacterCard, type SceneContext, type SceneFile, selectRepresentativeDialogue } from '@storyboard/story-model';
 import {
   condensePreviousContext,
   findRepeatedDialogueRun,
@@ -15,7 +15,6 @@ import {
   type SceneGenerationPipelineAiService,
 } from '@storyboard/story-drafts';
 import { resolveInterviewTuning } from '@storyboard/story-interviews';
-import { selectRepresentativeDialogue } from "@storyboard/story-memory"
 import { sectionViolationKinds } from "@storyboard/story-model"
 
 const defaults = resolveSceneGenerationTuning()

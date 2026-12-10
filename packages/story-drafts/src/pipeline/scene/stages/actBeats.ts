@@ -1,9 +1,4 @@
 import {
-  findBeatCoinedAddresses,
-  listAddressTermsCoinedAfter,
-  type CoinedAddress,
-} from '#drafts/pipeline/addressTerms';
-import {
   addBeatNote,
   assembleActedSkeleton,
   actorKnowledge,
@@ -43,7 +38,7 @@ import {
   type SceneBeatProposal,
   type SceneBeatVerdict,
 } from '@storyboard/story-ai';
-import type { SceneBeat } from '@storyboard/story-model';
+import { type CoinedAddress, findBeatCoinedAddresses, listAddressTermsCoinedAfter, type SceneBeat } from '@storyboard/story-model';
 
 export interface ActorLineCaps {
   readonly lineMaxChars: number;

@@ -1,4 +1,5 @@
 import {
+  countPendingProposals,
   deriveStudioSessionTitle,
   parseStudioSession,
   serializeStudioSession,
@@ -10,7 +11,6 @@ import {
   type StudioSessionSnapshot,
   type StudioSessionSummary,
 } from '@storyboard/story-model';
-import { countPendingProposals } from '@storyboard/story-cards';
 
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';

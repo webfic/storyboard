@@ -1,4 +1,4 @@
-import { deriveSceneGrounding, hasStoryboardProjectAt, type IChapterOutlineStore, type IChapterSummaryLedger, type IProjectRepository, type ISceneRepository, sceneContextPaths, formatBibleFactLines, parseSceneFileName, SceneParseError, type NarrationDirective, draftPath, getStoryboardProjectPaths, isDirectSceneCardFile, computeSceneInputHash, sceneNarrationHashInput, findUnknownBeatCast } from '@storyboard/story-model';
+import { deriveSceneGrounding, hasStoryboardProjectAt, type IChapterOutlineStore, type IChapterSummaryLedger, type IProjectRepository, type ISceneRepository, sceneCacheFilePath, sceneContextPaths, formatBibleFactLines, parseSceneFileName, SceneParseError, type NarrationDirective, draftPath, getStoryboardProjectPaths, isDirectSceneCardFile, computeSceneInputHash, sceneNarrationHashInput, findUnknownBeatCast } from '@storyboard/story-model';
 import type {
   NarrativeContext,
   SceneContext,
@@ -25,7 +25,6 @@ import type {
   SceneNarrationResolver,
   SceneThreadContext,
 } from '#drafts/stores/sceneNarrationResolver';
-import { sceneCacheFilePath } from '@storyboard/story-memory';
 import { resolveSceneBreakJoiner } from '#drafts/pipeline/sceneGenerationPolicies';
 import type {
   GenerateDraftRequest,

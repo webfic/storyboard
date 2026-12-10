@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  computeDraftBodyHash,
-  parseSceneDialogue,
-  serializeSceneDialogue,
-  type SceneDialogueRecord,
-  coerceDialogueAttribution,
-} from "@storyboard/story-model"
+import { computeDraftBodyHash, parseSceneDialogue, selectRepresentativeDialogue as selectWithSettings, serializeSceneDialogue, type SceneDialogueRecord, coerceDialogueAttribution } from '@storyboard/story-model';
 import { pipelineDefaults } from '@storyboard/story-drafts';
-import { selectRepresentativeDialogue as selectWithSettings } from "@storyboard/story-memory"
 
 const { voiceSamples } = pipelineDefaults
 

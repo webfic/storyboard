@@ -77,4 +77,3 @@ export { CardSidebarRepository } from '#cards/stores/cardSidebarRepository';
 export { CardCollectRepository } from '#cards/stores/cardCollectRepository';
 export { BackgroundFactConflictStore } from '#cards/stores/backgroundFactConflictStore';
 export { CardWriterRepository } from '#cards/stores/cardWriterRepository';
-export { countPendingProposals } from '#cards/rules/pendingProposals';

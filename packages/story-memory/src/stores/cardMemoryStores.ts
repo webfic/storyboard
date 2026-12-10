@@ -1,12 +1,8 @@
-import { type CardRoster, computeBackgroundCardHash, computeDraftBodyHash, computePersonaCardHash, formatSceneNumber, type IBackgroundMemoryStore, type IPersonaMemoryStore, type ISceneDialogueStore, joinStoryPath, mainThreadId, parseDraft, parseNumberedSceneStem, readDraftFile, type BackgroundCard, type CharacterCard, type ElementMemory, type SceneDialogueRecord, type SceneDialogueTurn, type SceneRoster, type SceneRosterEntry, type StoryboardProjectPaths, type StoryUri, type VoiceSampleLine, type VoiceSeeds } from '@storyboard/story-model';
+import { type CardRoster, computeBackgroundCardHash, computeDraftBodyHash, computePersonaCardHash, formatSceneNumber, type IBackgroundMemoryStore, type IPersonaMemoryStore, type ISceneDialogueStore, joinStoryPath, mainThreadId, parseDraft, parseNumberedSceneStem, readDraftFile, type BackgroundCard, type CharacterCard, type ElementMemory, type SceneDialogueRecord, type SceneDialogueTurn, type SceneRoster, type SceneRosterEntry, selectRepresentativeDialogue, type StoryboardProjectPaths, type StoryUri, type VoiceSampleLine, type VoiceSampleSettings, type VoiceSeeds } from '@storyboard/story-model';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
-import {
-  selectRepresentativeDialogue,
-  type VoiceSampleSettings,
-} from '#memory/rules/dialogueCorpus';
 
 const noteVoiceSourcePrefix: string = 'note:';
 

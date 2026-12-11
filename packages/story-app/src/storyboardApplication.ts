@@ -83,7 +83,6 @@ interface EngineGraph {
   readonly studioDesk: StudioManager;
   readonly workspaceDesk: WorkspaceManager;
   readonly novelDesk: NovelManager;
-  readonly aiGateway: AiGateway;
   readonly aiDesk: AiManager;
   readonly settings: SettingsManager;
   readonly fileSystem: IFileSystem;
@@ -112,7 +111,6 @@ export class StoryboardApplication {
   public readonly runGate: RunGate;
   private readonly resourceRoots: readonly StoryUri[];
   private readonly runParameters: RunParameters;
-  public readonly aiGateway: AiGateway;
   public readonly ai: AiManager;
   public readonly settings: SettingsManager;
   public readonly logger: IStoryboardLogger;
@@ -141,7 +139,6 @@ export class StoryboardApplication {
     this.resourceRoots = dependencies.resourceRoots ?? [];
     this.runParameters = dependencies.runParameters ?? emptyRunParameters;
     applyPromptTuningOverrides(this.runParameters.promptConfigs);
-    this.aiGateway = services.aiGateway;
     this.ai = services.aiDesk;
     this.settings = services.settings;
     this.logger = services.logger;
@@ -350,7 +347,6 @@ function buildServices(
     studioDesk,
     workspaceDesk,
     novelDesk,
-    aiGateway: foundation.aiGateway,
     aiDesk: new AiManager({
       aiGateway: foundation.aiGateway,
       configBridge: foundation.configBridge,
@@ -423,8 +419,6 @@ function buildEngineFoundation(
     traceRecorder,
     usageMeter,
     usageLedger,
-    configBridge,
-    secretStore,
   });
   const workspaceStores: IWorkspaceStores = new WorkspaceStores({ caches });
   const draftStores: DraftStores = buildDraftStores({

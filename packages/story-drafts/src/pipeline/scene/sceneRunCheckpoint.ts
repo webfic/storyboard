@@ -1,16 +1,7 @@
 import type { SceneCoordinateLedger } from '#drafts/pipeline/sceneCoordinates';
-import type {
-  DialoguePolishSummary,
-  SaveSceneRunCheckpoint,
-  SceneCoordinateSnapshot,
-  SceneExpansionProgress,
-  SceneRunCheckpoint,
-  SceneRunSnapshot,
-  SceneStageWarning,
-  SceneWarning,
-} from '#drafts/pipeline/sceneGenerationTypes';
+import type { DialoguePolishSummary, SaveSceneRunCheckpoint, SceneCoordinateSnapshot, SceneExpansionProgress, SceneRunCheckpoint, SceneRunSnapshot, SceneStageWarning } from '#drafts/pipeline/sceneGenerationTypes';
 import type { SkeletonCallParagraphs } from '#drafts/pipeline/skeletonBeats';
-import type { Background, BackgroundFactConflict, SceneDialogueRecord, SceneStageId } from '@storyboard/story-model';
+import type { Background, BackgroundFactConflict, SceneDialogueRecord, SceneStageId, SceneWarning } from '@storyboard/story-model';
 
 export interface SceneRunState {
   personasUsed: Map<string, string>;

@@ -10,7 +10,7 @@ import type {
   SceneDialogueRecord,
   AiProviderId,
   SceneStageId,
-  SectionViolationKind,
+  SceneWarning,
   StyleDirective,
   TraceBeatVerdict,
   TraceDialogueLineChange,
@@ -132,17 +132,6 @@ export interface DialoguePolishSummary {
   readonly lineCount: number;
   readonly polishedCount: number;
   readonly contestedCount: number;
-}
-
-export type SceneSectionUnit = 'skeleton' | 'expansion';
-
-export interface SceneWarning {
-  readonly message: string;
-  readonly kinds?: readonly SectionViolationKind[];
-  readonly sectionNumber?: number;
-  readonly sectionUnit?: SceneSectionUnit;
-  readonly passageNumbers?: readonly number[];
-  readonly beatNumbers?: readonly number[];
 }
 
 export interface SceneStageWarning extends SceneWarning {

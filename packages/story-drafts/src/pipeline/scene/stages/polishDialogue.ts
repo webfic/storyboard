@@ -13,7 +13,7 @@ import {
   buildGenerateOptions,
   withAttribution,
 } from '#drafts/pipeline/sceneGenerationStages';
-import type { DialoguePolishSummary, SceneWarning } from '#drafts/pipeline/sceneGenerationTypes';
+import type { DialoguePolishSummary } from '#drafts/pipeline/sceneGenerationTypes';
 import {
   findPolishedLineViolations,
   validatePolishedSkeleton,
@@ -26,7 +26,7 @@ import {
   type SceneDialoguePolishResult,
   type SceneDialogueRewrite,
 } from '@storyboard/story-ai';
-import { type CharacterCard, findBeatCoinedAddressTerms, type SceneStageId, type TraceDialogueLineChange } from '@storyboard/story-model';
+import { type CharacterCard, findBeatCoinedAddressTerms, type SceneStageId, type SceneWarning, type TraceDialogueLineChange } from '@storyboard/story-model';
 
 const firstAttemptNumber: number = 1;
 

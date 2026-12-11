@@ -36,10 +36,7 @@ import {
   buildGenerateOptions,
   withAttribution,
 } from '#drafts/pipeline/sceneGenerationStages';
-import type {
-  SceneGenerationPipelineAiService,
-  SceneWarning,
-} from '#drafts/pipeline/sceneGenerationTypes';
+import type { SceneGenerationPipelineAiService } from '#drafts/pipeline/sceneGenerationTypes';
 import {
   findSeamRepeatViolations,
   validateSceneSkeleton,
@@ -55,6 +52,7 @@ import {
   listAddressTermsCoinedAfter,
   type SceneBeat,
   type SceneCoverageIssue,
+  type SceneWarning,
   type TraceBeatStatus,
   type TraceCallTag,
   withholdCatchphrases,

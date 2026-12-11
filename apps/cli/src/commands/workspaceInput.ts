@@ -1,5 +1,7 @@
 import {
+  buildCompositionPreset,
   BundleFileError,
+  type CompositionPreset,
   type SceneCard,
   compositionKinds,
   extractErrorMessage,
@@ -16,7 +18,6 @@ import type { CliContainer } from '@/container';
 import type { CommandOutcome } from '@/commands/outcome';
 import type { WorkspaceStatus } from '@storyboard/story-app';
 import { flagString, type ParsedArguments } from '@/cliArguments';
-import { buildCompositionPreset, type CompositionPreset } from '@storyboard/story-planning';
 import { resolve } from 'node:path';
 
 export interface ReadSceneCardsResult {

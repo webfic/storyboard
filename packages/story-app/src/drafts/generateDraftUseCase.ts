@@ -1,5 +1,5 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import { type BeatLocationSource, computeDraftRunFingerprint, type DraftHistoryArchiver, type DraftRunFingerprint, type DraftRunReuse, type DraftRunStop, draftWarningMessages, emptyDraftBodyMessage, type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, type IScenePipelineObserver, type RunSceneGenerationPipelineResult, type SceneDraftCheckpointRun, SceneDraftCheckpoints, SceneGenerationPipelineCancelledError, type SceneGenerationPipelineTaskProviders, type SceneNarrationResolver } from '@storyboard/story-drafts';
+import { type BeatLocationSource, computeDraftRunFingerprint, type DraftHistoryArchiver, type DraftRunFingerprint, type DraftRunReuse, type DraftRunStop, emptyDraftBodyMessage, type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, type IScenePipelineObserver, type RunSceneGenerationPipelineResult, type SceneDraftCheckpointRun, SceneDraftCheckpoints, SceneGenerationPipelineCancelledError, type SceneGenerationPipelineTaskProviders, type SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { DraftInputRecord } from '@storyboard/story-memory';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
 import type { SceneInputHasher } from '#app/memory/sceneInputHasher';
@@ -10,7 +10,7 @@ import type { IWorkspaceStores } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceLocator } from '@storyboard/story-host';
-import { type IChapterOutlineStore, type IChapterSummaryLedger, type IProjectRepository, type ISceneCacheRepository, type ISceneMemoryStores, type ISceneRepository, sceneCacheDirectoryPath, type SceneMemory, type StoryUri, type BackgroundCard, type AiProviderId, type AiTaskName, type Draft, type StyleDirective } from '@storyboard/story-model';
+import { draftWarningMessages, type IChapterOutlineStore, type IChapterSummaryLedger, type IProjectRepository, type ISceneCacheRepository, type ISceneMemoryStores, type ISceneRepository, sceneCacheDirectoryPath, type SceneMemory, type StoryUri, type BackgroundCard, type AiProviderId, type AiTaskName, type Draft, type StyleDirective } from '@storyboard/story-model';
 import {
   AiProviderError,
   computeDraftBodyHash,

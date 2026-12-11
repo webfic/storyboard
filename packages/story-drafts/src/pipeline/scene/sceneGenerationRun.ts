@@ -17,11 +17,11 @@ import type {
   ScenePipelineEvent,
   SceneGenerationPipelineAiService,
   SceneGenerationPipelineTaskProviders,
-  SceneWarning,
 } from '#drafts/pipeline/sceneGenerationTypes';
 import {
   createEmptyBackground,
   renderSceneCardBody,
+  type SceneWarning,
   splitSceneNarrativeSource,
   type Background,
   type BackgroundFactConflict,

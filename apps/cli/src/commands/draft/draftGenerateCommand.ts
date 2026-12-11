@@ -15,12 +15,12 @@ import {
   type PaidRunSummary,
 } from '@/commands/workspaceInput';
 import { resolveSceneStemFrom, sceneUriFor } from '@/commands/sceneArguments';
-import { draftWarningMessages, type DraftWarning, type BeatRange, type DraftRunReuse, type GenerateDraftResult, addBeatSpansToWarnings } from '@storyboard/story-drafts';
+import type { BeatRange, DraftRunReuse, GenerateDraftResult } from '@storyboard/story-drafts';
 import { describeReviseOutcome, type GenerateAllDraftsResult, type GenerateAllDraftsSummary, type ReviseDraftWorkflowResult, type ReviseOutcome } from '@storyboard/story-app';
 import { type StageUsage } from '@storyboard/story-ai';
 import type { GenerateAndReviseDraftResult, ReadyDraft } from '@storyboard/story-app';
 import type { WorkspaceStatus } from '@storyboard/story-app';
-import type { BeatLocation, DraftGenerationStepId, StoryUri } from '@storyboard/story-model';
+import { addBeatSpansToWarnings, type BeatLocation, type DraftGenerationStepId, type DraftWarning, draftWarningMessages, type StoryUri } from '@storyboard/story-model';
 
 export class DraftGenerateCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

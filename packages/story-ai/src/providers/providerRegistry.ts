@@ -1,23 +1,4 @@
-import {
-  acceptsSeed,
-  getProviderDisplayName,
-  AiProviderError,
-  type AiConnectionResult,
-  type AiStreamChunk,
-  type AiGenerateRequest,
-  type AiGenerateResponse,
-  type AiProvider,
-  type AiProviderId,
-  type AiProviderStatus,
-  type AiTaskName,
-  getProviderTransport,
-  hiddenProviderRunWarning,
-  isHiddenProvider,
-  requiresApiKey,
-  requiresSubscriptionRiskNotice,
-  riskNotAcknowledgedMessage,
-  unknownProviderMessage,
-} from '@storyboard/story-model';
+import { acceptsSeed, getProviderDisplayName, AiProviderError, type AiConnectionResult, type AiStreamChunk, type AiGenerateRequest, type AiGenerateResponse, type AiProvider, type AiProviderId, type AiProviderStatus, type AiTaskName, getProviderTransport, hiddenProviderRunWarning, isHiddenProvider, missingProviderMessage, requiresApiKey, requiresSubscriptionRiskNotice, riskNotAcknowledgedMessage, unknownProviderMessage } from '@storyboard/story-model';
 import '#ai/providers/index';
 import {
   createRegisteredProvider,
@@ -38,9 +19,6 @@ export interface AiProviderRegistryOptions extends ProviderClientFactories {
   readonly requireConfiguredProvider?: boolean;
   readonly onRiskWarning?: (message: string) => void;
 }
-
-export const missingProviderMessage: string =
-  '기본 AI 제공자가 설정되지 않았습니다. 설정에서 제공자를 고른 뒤 다시 시도하세요.';
 
 function hasRequestDeadline(providerId: AiProviderId): boolean {
   const transport: string = getProviderTransport(providerId);

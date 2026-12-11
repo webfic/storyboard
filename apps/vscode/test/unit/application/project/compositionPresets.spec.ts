@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildCompositionPreset } from '@storyboard/story-planning';
-import {
-  validateGenerationContract,
-  deriveNarrationFromPointOfView,
-  pointOfViews,
-} from '@storyboard/story-model';
+import { buildCompositionPreset, validateGenerationContract, deriveNarrationFromPointOfView, pointOfViews } from '@storyboard/story-model';
 import type { ProjectSetting } from '@storyboard/story-model';
 
 function settingWith(preset: ReturnType<typeof buildCompositionPreset>): ProjectSetting {

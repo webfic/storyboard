@@ -58,6 +58,7 @@ import {
   type UsageAmount,
   type UsageCacheAmount,
   type WorkspaceRunLockRecord,
+  type IChapterDraftSource,
 } from '@storyboard/story-model';
 
 export interface NovelManagerDependencies {
@@ -68,6 +69,7 @@ export interface NovelManagerDependencies {
   readonly aiGateway: AiGateway;
   readonly cardFacts: CardFactReader;
   readonly summaries: ChapterSummaryLedger;
+  readonly chapterDrafts: IChapterDraftSource;
   readonly planning: PlanningStores;
   readonly cardWriter: ICardWriterRepository;
   readonly revisionPlanRecorder: RevisionPlanRecorder;
@@ -226,6 +228,7 @@ export class NovelManager {
         fileSystem,
         dependencies.cardFacts,
         dependencies.summaries,
+        dependencies.chapterDrafts,
       ),
       cardWriter: dependencies.cardWriter,
       revisionPlanRecorder: dependencies.revisionPlanRecorder,

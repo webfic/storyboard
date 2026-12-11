@@ -3,7 +3,6 @@
     "story-drafts": ["SceneNarrationResolver", "generationParameterDefault"]
   },
   "story-novel": {
-    "story-drafts": ["DraftRepository"],
     "story-scenes": ["CardFactReader"]
   },
   "story-planning": {

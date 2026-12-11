@@ -1,18 +1,13 @@
-import {
-  ChatGptOAuthError,
-  type AiGateway,
-  type ChatGptLoginFlow,
-  type ChatGptLoginOptions,
-  type FetchLike,
-} from '@storyboard/story-ai';
+import { ChatGptOAuthError, type ChatGptLoginFlow, type FetchLike } from '@storyboard/story-ai';
+import { type AiManager, type ChatGptLoginOptions } from '@storyboard/story-app';
 import { extractErrorMessage, requiresApiKey, type AiProviderId } from '@storyboard/story-model';
 import { availableProviderIds } from '@/adapters/availableProviders';
 import { openBrowser } from '@/adapters/openBrowser';
 
-export type LoginFlowFactory = (ai: AiGateway, options: ChatGptLoginOptions) => ChatGptLoginFlow;
+export type LoginFlowFactory = (ai: AiManager, options: ChatGptLoginOptions) => ChatGptLoginFlow;
 
 export const loginFlows: Partial<Record<AiProviderId, LoginFlowFactory>> = {
-  chatgpt: (ai: AiGateway, options: ChatGptLoginOptions): ChatGptLoginFlow =>
+  chatgpt: (ai: AiManager, options: ChatGptLoginOptions): ChatGptLoginFlow =>
     ai.createChatGptLoginFlow(options),
 };
 

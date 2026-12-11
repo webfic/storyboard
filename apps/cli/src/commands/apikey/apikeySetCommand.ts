@@ -52,7 +52,7 @@ export class ApikeySetCommand implements ICommandHandler {
     await container.settings.setApiKey(providerId, key);
 
     try {
-      await container.aiGateway.checkConnection(providerId);
+      await container.ai.checkConnection(providerId);
       return success(
         `${providerId} API 키를 저장하고 연결을 확인했습니다: ${container.homePaths.secretsFile}`,
         { providerId, verified: true },

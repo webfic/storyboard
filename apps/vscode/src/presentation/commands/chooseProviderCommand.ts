@@ -4,12 +4,11 @@ import * as vscode from 'vscode';
 
 import { listSelectableProviderIds, requiresApiKey } from '@storyboard/story-model';
 import type { AiProviderId, AiProviderStatus } from '@storyboard/story-model';
-import type { AiGateway } from '@storyboard/story-ai';
-import type { SettingsManager } from '@storyboard/story-app';
+import { type SettingsManager, type AiManager } from '@storyboard/story-app';
 
 export interface ChooseProviderDependencies {
   readonly settings: SettingsManager;
-  readonly aiGateway: AiGateway;
+  readonly ai: AiManager;
 }
 
 interface ProviderPickItem extends vscode.QuickPickItem {
@@ -64,7 +63,7 @@ export class ProviderChooser {
   }
 
   private async createProviderPicks(): Promise<ProviderPickItem[]> {
-    const statuses: AiProviderStatus[] = await this.deps.aiGateway.listProviders();
+    const statuses: AiProviderStatus[] = await this.deps.ai.listProviders();
     const current: AiProviderId | undefined = this.deps.settings.isDefaultProviderConfigured()
       ? this.deps.settings.getDefaultProvider()
       : undefined;

@@ -15,7 +15,7 @@ import {
   type StoryboardWebviewBridge,
 } from '@/presentation/messaging/bridge';
 import { AiRpc, UsageRpc } from '@/presentation/messaging/aiRpcHandlers';
-import type { AiGateway } from '@storyboard/story-ai';
+import { type AiManager } from '@storyboard/story-app';
 import type {
   UsageSummaryByEntity,
   StoryboardResponsePayload,
@@ -27,7 +27,7 @@ import { createWebviewHtml, getWebviewDistRoot } from '@/presentation/providers/
 import { sidebarViewIds, storyboardCommandIds } from '@/contributionIds';
 
 export interface SidebarScenesProviderDependencies {
-  readonly aiGateway: AiGateway;
+  readonly ai: AiManager;
   readonly sceneSidebarRepository: ISceneSidebarRepository;
   readonly usageRecorder: UsageLedgerRecorder;
 }
@@ -97,7 +97,7 @@ export class SidebarScenesProvider implements vscode.WebviewViewProvider, vscode
 
   private createHandlers(): StoryboardRpcHandlers {
     return {
-      ...new AiRpc(this.dependencies.aiGateway, {
+      ...new AiRpc(this.dependencies.ai, {
         onStreamChunk: async (requestId: string, delta: string): Promise<void> => {
           await this.webviewView?.webview.postMessage({
             type: 'event',

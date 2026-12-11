@@ -43,7 +43,7 @@ export class LogoutCommand implements ICommandHandler {
       return failure(`${providerId} 는 로그인으로 연결하는 프로바이더가 아닙니다.`);
     }
 
-    const logout: ChatGptLogoutResult = await createFlow(container.aiGateway, {
+    const logout: ChatGptLogoutResult = await createFlow(container.ai, {
       ...(deps.fetch === undefined ? {} : { fetch: deps.fetch }),
     }).logout();
 

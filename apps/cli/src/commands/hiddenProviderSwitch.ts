@@ -221,7 +221,7 @@ export class HiddenProviderSwitch {
     }
 
     try {
-      await this.container.aiGateway.checkConnection(providerId);
+      await this.container.ai.checkConnection(providerId);
       return [{ status: 'ok', label: '구독 로그인', detail: '실행 파일이 로그인돼 있습니다.' }];
     } catch (error) {
       return [
@@ -272,7 +272,7 @@ export class HiddenProviderSwitch {
     let provider: ChatGptProvider;
 
     try {
-      provider = await this.container.aiGateway.createChatGptProvider(fetchImpl);
+      provider = await this.container.ai.createChatGptProvider(fetchImpl);
     } catch (error) {
       return { ok: false, detail: describeLoginError(error) };
     }

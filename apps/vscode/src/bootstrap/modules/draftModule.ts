@@ -37,7 +37,7 @@ export class DraftModule implements IApplicationModule {
 
   public initialize(context: vscode.ExtensionContext): void {
     const {
-      aiGateway,
+      ai,
       cards,
       drafts,
       runGate,
@@ -95,7 +95,7 @@ export class DraftModule implements IApplicationModule {
       continuity.register(),
       slop.register(),
       new SidebarScenesProvider(context.extensionUri, {
-        aiGateway,
+        ai,
         sceneSidebarRepository: drafts.scenes,
         usageRecorder,
       }).register(),

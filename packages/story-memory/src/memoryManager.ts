@@ -1,8 +1,11 @@
-import type { IFileSystem } from '@storyboard/story-host';
+import type { AiGateway } from '@storyboard/story-ai';
+import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
+import type { SceneStores } from '@storyboard/story-scenes';
 import {
   getStoryboardProjectPaths,
   type IChapterOutlineStore,
   type IChapterSummaryLedger,
+  type IChapterSummaryRepository,
   type IProjectRepository,
   type ISceneBreakFormat,
   type ISceneRepository,
@@ -14,6 +17,7 @@ import {
   type StoryboardProjectPaths,
   type StoryUri,
 } from '@storyboard/story-model';
+import type { MemoryStores } from '#memory/memoryModule';
 import type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
 import type { SceneContextReader } from '#memory/stores/sceneContextReader';
 import type { SceneInputHasher } from '#memory/stores/sceneInputHasher';
@@ -22,15 +26,27 @@ import {
   ChapterMemoryAuditor,
   type ChapterMemoryAudit,
 } from '#memory/useCases/chapterMemoryAuditor';
-import type { ChapterSummaryRefresher } from '#memory/useCases/chapterSummaryRefresher';
+import { ChapterSummaryRefresher } from '#memory/useCases/chapterSummaryRefresher';
 import { StoryMemoryAuditor, type StoryMemoryAudit } from '#memory/useCases/storyMemoryAuditor';
-import type {
-  SummarizeChaptersRequest,
-  SummarizeChaptersResult,
+import {
+  type SummarizeChaptersRequest,
+  type SummarizeChaptersResult,
   SummarizeChaptersUseCase,
 } from '#memory/useCases/summarizeChaptersUseCase';
 
 export interface MemoryManagerDependencies {
+  readonly stores: MemoryStores;
+  readonly fileSystem: IFileSystem;
+  readonly logger: IStoryboardLogger;
+  readonly aiGateway: AiGateway;
+  readonly scenes: SceneStores;
+  readonly project: IProjectRepository;
+  readonly chapterSummaries: IChapterSummaryRepository;
+  readonly chapterDrafts: IChapterDraftSource;
+  readonly sceneBreakFormat: ISceneBreakFormat;
+}
+
+export interface MemoryManagerParts {
   readonly fileSystem: IFileSystem;
   readonly scenes: ISceneRepository;
   readonly chapterOutlines: IChapterOutlineStore;
@@ -48,7 +64,11 @@ export interface MemoryManagerDependencies {
 const nothingSealedWhileTheProjectIsUnreadable: readonly number[] = [];
 
 export class MemoryManager {
-  public constructor(private readonly deps: MemoryManagerDependencies) {}
+  private readonly deps: MemoryManagerParts;
+
+  public constructor(dependencies: MemoryManagerDependencies) {
+    this.deps = this.buildParts(dependencies);
+  }
 
   public get summarizer(): SummarizeChaptersUseCase {
     return this.deps.summarizeChaptersUseCase;
@@ -141,5 +161,32 @@ export class MemoryManager {
       format: project.format,
       sceneBreakJoiner: this.deps.sceneBreakFormat.readJoiner(),
     });
+  }
+
+  private buildParts(dependencies: MemoryManagerDependencies): MemoryManagerParts {
+    const { stores, fileSystem, logger, aiGateway, scenes, chapterSummaries } = dependencies;
+    const summarizeChaptersUseCase: SummarizeChaptersUseCase = new SummarizeChaptersUseCase({
+      logger,
+      aiGateway,
+      chapterSummaries,
+    });
+
+    return {
+      fileSystem,
+      scenes: scenes.bundles,
+      chapterOutlines: scenes.chapters,
+      project: dependencies.project,
+      storyLedger: stores.storyLedger,
+      sceneInputHasher: stores.sceneInputHasher,
+      sceneContext: stores.sceneContext,
+      chapterSummaryLedger: stores.summaries,
+      chapterDrafts: dependencies.chapterDrafts,
+      sceneBreakFormat: dependencies.sceneBreakFormat,
+      summarizeChaptersUseCase,
+      chapterSummaryRefresher: new ChapterSummaryRefresher({
+        chapterSummaries,
+        summarizer: summarizeChaptersUseCase,
+      }),
+    };
   }
 }

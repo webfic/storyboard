@@ -36,7 +36,12 @@ function createManager(): WorkspaceManager {
       error: () => undefined,
       show: () => undefined,
     },
-    memory: new MemoryManager({ fileSystem, project: new ProjectRepository(fileSystem) } as never),
+    memory: new MemoryManager({
+      fileSystem,
+      project: new ProjectRepository(fileSystem),
+      stores: {},
+      scenes: {},
+    } as never),
     resourceOverrides: { load: async () => ({ applied: [], problems: [] }) },
     caches,
     cards: createWorkspaceCards(caches),

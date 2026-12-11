@@ -31,9 +31,7 @@ export { SceneCacheRepository } from '#memory/stores/sceneCacheRepository';
 export type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
 export { MemoryManager, type MemoryManagerDependencies } from '#memory/memoryManager';
 export {
-  buildMemoryModule,
   buildMemoryStores,
-  type MemoryModuleDependencies,
   type MemoryStores,
   type MemoryStoresDependencies,
 } from '#memory/memoryModule';

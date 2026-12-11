@@ -25,10 +25,9 @@ import {
 import { WorkspaceStores } from '@storyboard/story-cache';
 import { type NoteHttpFetch } from '@storyboard/story-notes';
 import {
-  buildPlanningModule,
   buildPlanningStores,
   type PlanningStores,
-  type ProjectManager,
+  ProjectManager,
 } from '@storyboard/story-planning';
 import { buildCardStores, type CardStores, type WorkspaceCards } from '@storyboard/story-cards';
 import { CardManager } from '#app/cards/cardManager';
@@ -264,7 +263,7 @@ function buildServices(
     cards: foundation.cards,
     renameFollowers: [foundation.draftStores.revisionPlanRecorder],
   });
-  const projectDesk: ProjectManager = buildPlanningModule({
+  const projectDesk: ProjectManager = new ProjectManager({
     stores: foundation.planningStores,
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,

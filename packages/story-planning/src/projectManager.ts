@@ -1,21 +1,26 @@
-import type { IFileSystem } from '@storyboard/story-host';
-import type {
-  ApplyStoryCardTargetsResult,
+import type { AiGateway } from '@storyboard/story-ai';
+import type { IWorkspaceStores } from '@storyboard/story-cache';
+import type { WorkspaceCards } from '@storyboard/story-cards';
+import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
+import type { PlanningStores } from '#planning/planningModule';
+import {
+  type ApplyStoryCardTargetsResult,
   ApplyStoryProposals,
-  ProposeStoryCardTargetsResult,
+  type ProposeStoryCardTargetsResult,
 } from '#planning/useCases/applyStoryProposals';
-import type {
-  BuildStoryCardsProposal,
-  BuildStoryCardsRequest,
+import {
+  type BuildStoryCardsProposal,
+  type BuildStoryCardsRequest,
   BuildStoryCardsUseCase,
-  StoryCardTarget,
+  type StoryCardTarget,
 } from '#planning/useCases/buildStoryCardsUseCase';
-import type { CompleteStoryScenesUseCase } from '#planning/useCases/completeStoryScenesUseCase';
-import type { GenerateOutlineUseCase } from '#planning/useCases/generateOutlineUseCase';
-import type { SeedScenesUseCase } from '#planning/useCases/seedScenesUseCase';
-import type {
-  UpdateProjectContractRequest,
-  UpdateProjectContractResult,
+import { CompleteStoryScenesUseCase } from '#planning/useCases/completeStoryScenesUseCase';
+import { GenerateOutlineUseCase } from '#planning/useCases/generateOutlineUseCase';
+import { SeedScenesUseCase } from '#planning/useCases/seedScenesUseCase';
+import {
+  type UpdateProjectContractRequest,
+  type UpdateProjectContractResult,
   UpdateProjectContractUseCase,
 } from '#planning/useCases/updateProjectContractUseCase';
 import { ProjectRepository } from '#planning/stores/projectRepository';
@@ -25,12 +30,26 @@ import {
 } from '#planning/stores/workspaceFormatGuard';
 import {
   getStoryboardProjectPaths,
+  type ICardWriterRepository,
+  type INarratorCardRepository,
   type StoryboardProject,
   type StoryFileSnapshot,
   type StoryUri,
 } from '@storyboard/story-model';
 
 export interface ProjectManagerDependencies {
+  readonly stores: PlanningStores;
+  readonly fileSystem: IFileSystem;
+  readonly logger: IStoryboardLogger;
+  readonly aiGateway: AiGateway;
+  readonly cards: WorkspaceCards;
+  readonly scenes: WorkspaceScenes;
+  readonly cardWriter: ICardWriterRepository;
+  readonly narratorCards: INarratorCardRepository;
+  readonly workspaceStores: IWorkspaceStores;
+}
+
+export interface ProjectManagerParts {
   readonly fileSystem: IFileSystem;
   readonly updateProjectContractUseCase: UpdateProjectContractUseCase;
   readonly buildStoryCardsUseCase: BuildStoryCardsUseCase;
@@ -41,7 +60,11 @@ export interface ProjectManagerDependencies {
 }
 
 export class ProjectManager {
-  public constructor(private readonly deps: ProjectManagerDependencies) {}
+  private readonly deps: ProjectManagerParts;
+
+  public constructor(dependencies: ProjectManagerDependencies) {
+    this.deps = this.buildParts(dependencies);
+  }
 
   public get outlineGenerator(): GenerateOutlineUseCase {
     return this.deps.generateOutlineUseCase;
@@ -95,5 +118,44 @@ export class ProjectManager {
 
   public hasCurrentCardSources(snapshots: readonly StoryFileSnapshot[]): Promise<boolean> {
     return this.deps.buildStoryCardsUseCase.hasCurrentSources(snapshots);
+  }
+
+  private buildParts(dependencies: ProjectManagerDependencies): ProjectManagerParts {
+    const { stores, fileSystem, logger, aiGateway, cards, scenes, cardWriter } = dependencies;
+
+    return {
+      fileSystem,
+      updateProjectContractUseCase: new UpdateProjectContractUseCase({
+        logger,
+        project: stores.project,
+        narratorCards: dependencies.narratorCards,
+      }),
+      buildStoryCardsUseCase: new BuildStoryCardsUseCase({
+        aiGateway,
+        storyFeatures: stores.storyFeatures,
+      }),
+      applyStoryProposals: new ApplyStoryProposals({
+        cards,
+        scenes,
+        workspaceStores: dependencies.workspaceStores,
+      }),
+      completeStoryScenesUseCase: new CompleteStoryScenesUseCase({
+        aiGateway,
+        storyFeatures: stores.storyFeatures,
+      }),
+      generateOutlineUseCase: new GenerateOutlineUseCase({
+        logger,
+        aiGateway,
+        outline: stores.outline,
+        novelOutline: stores.outline,
+        cardWriter,
+      }),
+      seedScenesUseCase: new SeedScenesUseCase({
+        logger,
+        fileSystem,
+        sceneSeeds: stores.sceneSeeds,
+        novelOutline: stores.outline,
+      }),
+    };
   }
 }

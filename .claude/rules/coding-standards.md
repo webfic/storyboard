@@ -223,13 +223,11 @@ Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a 
 ## Shared Package References
 
 - Direction: apps import `@storyboard/*` entry points only; packages import other packages (declared
-  ones only) and Node builtins — never `vscode`, app code, or browser APIs. Current graph:
-  `model ← host ← cache ← cards ← scenes ← planning ← memory ← drafts ← notes ← interviews ← studio ← workspace ← novel ← app`, `model ← ai ← cards`,
-  `ai ← planning`, `host ← host-node`,
-  `ai ← settings`. A package imports only the
-  packages below it in `PACKAGE_ORDER` (`scripts/architecture/check-workspace.mjs`); an upward
-  import that a later change removes would wait in `UPWARD_IMPORTS_TO_REMOVE` (the check fails once
-  the pair is gone, so the list only shrinks).
+  ones only) and Node builtins — never `vscode`, app code, or browser APIs. Three layers
+  (`scripts/architecture/check-workspace.mjs`): `story-app` on top imports any package; the module
+  packages (`MODULE_PACKAGES`) sit side by side and import only base packages; the base packages
+  import only the ones after them in `BASE_PACKAGE_ORDER` (`ai ← settings ← bundles ← cache ←
+  host-node ← host ← model`, read «imports»).
 - **The flow of a domain lives in story-app.** A domain package's entry exports the parts and
   data `story-app`'s flows use; the flow itself — use cases and manager — is in
   `story-app/src/<domain>/`, so reading `story-app` shows how the engine runs.
@@ -237,9 +235,9 @@ Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a 
   (`story-model`, `story-host`, `story-cache`, `story-bundles`, `story-settings`, `story-ai`). What
   two modules both read is a contract in `story-model`'s `ports/`, implemented by the module that
   owns the data; a pure rule two modules both apply lives in `story-model`'s `domain/` (or `paths/`
-  for a path rule); a flow that needs two modules lives in `story-app`. The names modules still
-  import from each other are listed in `scripts/architecture/siblingImportsToRemove.json`, which
-  only shrinks; do not add to it.
+  for a path rule); a flow that needs two modules lives in `story-app`. A module that needs another
+  module's store takes its `story-model` port through the constructor, and `story-app`'s
+  `composition/` hands in the implementation (a per-work store as an opener function).
   Inside a package, never import the package's own name: import the defining module through its prefix.
 - **Every imported workspace package must be declared in that consumer's `package.json`** — do not
   rely on app-level aliases happening to resolve it.

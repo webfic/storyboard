@@ -64,3 +64,6 @@ export type { NoteAbsorbEstimate, PlanNoteAbsorbResult } from '#app/notes/planNo
 export type { ExportNotesResult } from '#app/notes/exportNotesUseCase';
 export type { ApplySynopsisCandidateResult } from '#app/notes/synopsisCandidateDesk';
 export type { NoteManager } from '#app/notes/noteManager';
+export type { NovelManager, NovelRunResult } from '#app/novel/novelManager';
+export { novelStageLabel, resolveNovelPipelinePlan } from '#app/novel/novelStageCatalog';
+export type { NovelApprovalKind, NovelPipelineResult } from '#app/novel/novelPipelineContract';

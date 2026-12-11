@@ -26,14 +26,16 @@ import type {
   SeedScenesUseCase,
 } from '@storyboard/story-planning';
 import type { CardFactReader } from '@storyboard/story-scenes';
-import { type INovelRunStateRepository } from '#novel/ports/novelPipelinePorts';
-import { NovelReviewRepository } from '#novel/stores/novelReviewRepository';
-import { NovelRunStateRepository } from '#novel/stores/novelRunStateRepository';
-import { NovelPipeline } from '#novel/useCases/novelPipeline';
+import {
+  type INovelRunStateRepository,
+  NovelReviewRepository,
+  NovelRunStateRepository,
+} from '@storyboard/story-novel';
+import { NovelPipeline } from '#app/novel/novelPipeline';
 import {
   type NovelPipelineResult,
   type NovelPipelineRunOptions,
-} from '#novel/ports/novelPipelineContract';
+} from '#app/novel/novelPipelineContract';
 import type { WorkspaceManager, WorkspaceRunLocks } from '@storyboard/story-workspace';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import {

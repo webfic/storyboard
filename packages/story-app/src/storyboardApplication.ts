@@ -71,7 +71,7 @@ import {
   type RunGate,
   type WorkspaceManager,
 } from '@storyboard/story-workspace';
-import { NovelManager } from '@storyboard/story-novel';
+import { NovelManager } from '#app/novel/novelManager';
 import { StudioFollowUpRepository } from '@storyboard/story-studio';
 import { StudioContextRepository } from '#app/studio/studioContextRepository';
 import { StudioManager } from '#app/studio/studioManager';

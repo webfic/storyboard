@@ -5,7 +5,7 @@ import { ProjectRepository } from '@storyboard/story-planning';
 import { RunStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { INovelRunStateRepository } from '#novel/useCases/novelPipeline';
+import type { INovelRunStateRepository } from '#novel/ports/novelPipelinePorts';
 
 export class NovelRunStateRepository implements INovelRunStateRepository {
   public constructor(

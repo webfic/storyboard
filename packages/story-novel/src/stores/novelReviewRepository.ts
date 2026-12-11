@@ -9,7 +9,7 @@ import {
   type ManuscriptDraftEntry,
 } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { INovelReviewRepository, NovelReviewSource } from '#novel/useCases/novelPipeline';
+import type { INovelReviewRepository, NovelReviewSource } from '#novel/ports/novelPipelinePorts';
 import { DraftRepository } from '@storyboard/story-drafts';
 import type { CardFactReader } from '@storyboard/story-scenes';
 export class NovelReviewRepository implements INovelReviewRepository {

@@ -1,8 +1,8 @@
 import type { NovelStageName } from '@storyboard/story-model';
 import type { AssembleManuscriptResult } from '@storyboard/story-manuscript';
-import type { INovelStage } from '#novel/stages/novelStage';
-import type { NovelPipelineResult } from '#novel/ports/novelPipelineContract';
-import type { NovelRun } from '#novel/useCases/novelRun';
+import type { INovelStage } from '#app/novel/novelStage';
+import type { NovelPipelineResult } from '#app/novel/novelPipelineContract';
+import type { NovelRun } from '#app/novel/novelRun';
 
 export class AssembleStage implements INovelStage {
   public readonly id: NovelStageName = 'assemble';

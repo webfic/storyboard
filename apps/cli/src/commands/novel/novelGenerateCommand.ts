@@ -4,8 +4,8 @@ import type { CommandSpec } from '@/commands/catalog';
 import type { IPrompter } from '@/adapters/prompter';
 import { flagString } from '@/cliArguments';
 import { describeMissingChapterSummaries, WorkspaceInput, cancelledBeforeRun } from '@/commands/workspaceInput';
-import type { NovelRunResult } from '@storyboard/story-novel';
-import { novelStageLabel, resolveNovelPipelinePlan } from '@storyboard/story-novel';
+import type { NovelRunResult } from '@storyboard/story-app';
+import { novelStageLabel, resolveNovelPipelinePlan } from '@storyboard/story-app';
 import {
   formatUsd,
   type NovelRunMode,

@@ -12,11 +12,7 @@ import {
   parseNovelRunState,
   serializeNovelRunState,
 } from '@storyboard/story-model';
-import {
-  overrideNovelPipelinePlan,
-  resetNovelPipelinePlan,
-  resolveNovelPipelinePlan,
-} from '@storyboard/story-novel';
+import { overrideNovelPipelinePlan, resetNovelPipelinePlan, resolveNovelPipelinePlan } from '../../../../../packages/story-app/src/novel/novelStageCatalog';
 
 const generatedResult = {
   ok: true,
@@ -82,11 +78,8 @@ vi.mock('@storyboard/story-ai', async (importOriginal) => ({
   },
 }));
 
-import {
-  NovelPipeline,
-  type NovelPipelineDependencies,
-  type NovelPipelineRunOptions,
-} from '@storyboard/story-novel';
+import { NovelPipeline } from '../../../../../packages/story-app/src/novel/novelPipeline';
+import type { NovelPipelineDependencies, NovelPipelineRunOptions } from '../../../../../packages/story-app/src/novel/novelPipelineContract';
 
 const samplePlan: ChapterPlan = {
   version: '1.0.0',

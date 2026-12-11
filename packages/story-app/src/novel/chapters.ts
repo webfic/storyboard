@@ -4,9 +4,9 @@ import type { GenerateDraftResult } from '@storyboard/story-drafts';
 import type { ReviseDraftWorkflowResult } from '@storyboard/story-drafts';
 import type { SummarizeChaptersResult } from '@storyboard/story-memory';
 import type { ChapterGroup } from '@storyboard/story-planning';
-import type { INovelStage } from '#novel/stages/novelStage';
-import type { NovelPipelineResult } from '#novel/ports/novelPipelineContract';
-import type { NovelRun } from '#novel/useCases/novelRun';
+import type { INovelStage } from '#app/novel/novelStage';
+import type { NovelPipelineResult } from '#app/novel/novelPipelineContract';
+import type { NovelRun } from '#app/novel/novelRun';
 
 type ChapterDraftsOutcome =
   | 'finished'

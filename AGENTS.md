@@ -240,7 +240,12 @@ file; everything else derives from it.
   The same check holds every package to its layer: `story-app` may import any package, a module
   package (`MODULE_PACKAGES`) only base packages and never another module package, and a base
   package only the base packages after it in `BASE_PACKAGE_ORDER`. It also fails a package that
-  imports itself through its own package name.
+  imports itself through its own package name, and a package entry that re-exports a whole module
+  (`export *`) or exports a name no other package or app source imports — a name only tests use
+  stays in its module, and the test imports that module by relative path.
+- An app imports only `story-app`, `story-model` (and `/contracts`), `story-host`, `story-host-node`
+  and `story-settings` (`refuseEnginePackages` in `scripts/architecture/runner.mjs`); a record or
+  class an app needs from the engine is re-exported by `story-app`.
 - Anything the webview reaches value-first must come from a narrow entry (`@storyboard/*/contracts`),
   never a package barrel: barrels export node-only modules and break the browser bundle.
 

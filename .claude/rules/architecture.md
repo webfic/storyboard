@@ -51,8 +51,10 @@ of a class builds an instance).
   readable.
 - Apps speak to the engine only through manager verbs: an app never constructs an engine class, never
   reads a setting the engine decides with, and never strings together a flow another app also needs —
-  that flow becomes one manager verb. `refuseEngineConstruction` in
-  `scripts/architecture/runner.mjs` fails an app that `new`s an engine class.
+  that flow becomes one manager verb. An app imports only `story-app`, `story-model`, the host
+  packages and `story-settings`; `refuseEnginePackages` in `scripts/architecture/runner.mjs` fails
+  any other `@storyboard/*` import, so an app cannot reach an engine class to construct it. A record
+  or class an app needs from the engine is re-exported by `story-app`.
 - An app never calls the AI service itself. `AiGateway.createService` and `getTaskProvider` are for
   the flows in `story-app`, and `StoryboardApplication` does not hand the gateway to the apps; an AI
   call an app needs is a verb of the desk that owns the work (`drafts.completeInline`,

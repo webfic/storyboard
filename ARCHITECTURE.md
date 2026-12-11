@@ -1087,8 +1087,8 @@ packages/story-model/src/
   rpc/            # 확장↔웹뷰 계약(맨 바깥 층, 다른 층은 import 하지 않음)
 
 packages/story-<모듈>/src/    # cards·scenes·planning·memory·drafts·notes·interviews·studio·workspace·novel
-  useCases/       # 흐름이 올라가고 남은 부품만: 인터뷰 질문 전략, 노트 출처 포트, 초안 생성 계약
-  ports/          # 이 모듈만 쓰는 포트와 그 기록(다른 모듈과 나누는 것은 story-model 의 ports/)
+  ports/          # 이 모듈만 쓰는 포트와 그 기록(다른 모듈과 나누는 것은 story-model 의 ports/): 노트 출처 포트, 초안 생성 계약 등
+  strategies/     # 한 포트 뒤의 변형들(인터뷰 질문 전략과 그 부품)
   stores/         # 포트 구현: 번들, 리포지터리, 캐시 표
   stages/         # 파이프라인 단계(drafts 의 씬 단계는 pipeline/, 그 실행기와 순서표는 story-app/src/drafts/; 장편 단계는 story-app/src/novel/)
   rules/          # 순수 계산
@@ -1133,6 +1133,7 @@ apps/vscode/src/extension.ts
 - 저장소 루트의 `scripts/architecture/check-workspace.mjs`: 모든 패키지는 자기 층의 규칙대로만 import
   한다 — `story-app`은 무엇이든, 모듈 패키지(`MODULE_PACKAGES`)는 바탕 패키지만(다른 모듈 패키지는 안 됨),
   바탕 패키지는 `BASE_PACKAGE_ORDER`에서 자기 뒤의 바탕만. 패키지는 자기 이름으로 자기를 import 하지 않는다.
-- 앱은 모듈 패키지의 클래스를 직접 만들지 않는다(`refuseEngineConstruction`).
+- 앱은 `story-app`·`story-model`(과 `/contracts`)·`story-host`·`story-host-node`·`story-settings` 만 import 한다(`refuseEnginePackages`). 엔진의 기록이나 클래스가 필요하면 `story-app` 이 다시 내놓는다.
+- 패키지 entry 는 내놓는 이름을 나열하고(`export *` 금지) 다른 패키지나 앱 소스가 쓰는 이름만 내놓는다(`checkEntryExportsAreUsed`). 테스트만 쓰는 이름은 모듈에 남고, 테스트가 그 모듈을 상대 경로로 가져온다.
 
 - 350 LOC 초과 예외(근거 있는 유지): `packages/story-settings/src/stores/ConfigBridge.ts`(cohesive 어댑터, 함수 복잡도 낮음 — 길이만으로 분해하지 않음).

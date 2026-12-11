@@ -1,14 +1,12 @@
-import { buildChapterSummariesMarkdown, flattenChapterPlan, getStoryboardProjectPaths, type ChapterPlan, type ChapterSummary, type IChapterSummaryLedger, type StoryboardProject, type StoryUri, type IChapterOutlineStore } from '@storyboard/story-model';
+import { buildChapterSummariesMarkdown, flattenChapterPlan, getStoryboardProjectPaths, type ChapterPlan, type ChapterSummary, type IChapterSummaryLedger, type StoryboardProject, type StoryUri, type IChapterOutlineStore, type IProjectRepository } from '@storyboard/story-model';
 
-import type { IFileSystem } from '@storyboard/story-host';
 import { ChapterSummaryStore, type CachedChapterSummary } from '#memory/stores/chapterSummaryStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import { ProjectRepository } from '@storyboard/story-planning';
 
 export interface ChapterSummaryLedgerDependencies {
-  readonly fileSystem: IFileSystem;
   readonly caches: WorkspaceCaches;
   readonly chapters: IChapterOutlineStore;
+  readonly project: IProjectRepository;
 }
 
 const unsealedHash: string = '';
@@ -82,7 +80,7 @@ export class ChapterSummaryLedger implements IChapterSummaryLedger {
 
   private async projectName(workspaceRoot: StoryUri): Promise<string> {
     try {
-      const project: StoryboardProject = await new ProjectRepository(this.dependencies.fileSystem).read(
+      const project: StoryboardProject = await this.dependencies.project.read(
         getStoryboardProjectPaths(workspaceRoot).projectJson,
       );
       return project.name;

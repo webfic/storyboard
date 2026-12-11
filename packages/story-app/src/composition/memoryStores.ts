@@ -12,13 +12,14 @@ import {
 } from '@storyboard/story-memory';
 import { SceneContextReader } from '#app/memory/sceneContextReader';
 import { SceneInputHasher } from '#app/memory/sceneInputHasher';
-import type { VoiceSampleSettings } from '@storyboard/story-model';
+import type { IProjectRepository, VoiceSampleSettings } from '@storyboard/story-model';
 
 export interface MemoryStoresDependencies {
   readonly fileSystem: IFileSystem;
   readonly caches: WorkspaceCaches;
   readonly cards: WorkspaceCards;
   readonly scenes: SceneStores;
+  readonly project: IProjectRepository;
   readonly voiceSamples: VoiceSampleSettings;
 }
 
@@ -36,9 +37,9 @@ export function buildMemoryStores(dependencies: MemoryStoresDependencies): Memor
   const { fileSystem, caches, cards, voiceSamples } = dependencies;
   const scenes: WorkspaceScenes = dependencies.scenes.bundles;
   const summaries: ChapterSummaryLedger = new ChapterSummaryLedger({
-    fileSystem,
     caches,
     chapters: dependencies.scenes.chapters,
+    project: dependencies.project,
   });
   const sceneCache: SceneCacheRepository = new SceneCacheRepository(fileSystem);
 

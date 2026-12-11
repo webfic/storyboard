@@ -210,7 +210,10 @@ export class NovelManager {
 
   private buildParts(dependencies: NovelManagerDependencies): NovelManagerParts {
     const { fileSystem, caches, configBridge, aiGateway, planning, project } = dependencies;
-    const novelRunState: NovelRunStateRepository = new NovelRunStateRepository(fileSystem, caches);
+    const novelRunState: NovelRunStateRepository = new NovelRunStateRepository(
+      caches,
+      planning.project,
+    );
     const novelPipeline: NovelPipeline = new NovelPipeline({
       logger: dependencies.logger,
       configBridge,

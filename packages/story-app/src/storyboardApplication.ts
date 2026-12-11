@@ -392,6 +392,7 @@ function buildEngineFoundation(
     caches,
     cards,
     scenes: sceneStores,
+    project: planningStores.project,
     voiceSamples: pipelineDefaults.voiceSamples,
   });
   const summaries: ChapterSummaryLedger = memoryStores.summaries;
@@ -438,7 +439,13 @@ function buildEngineFoundation(
     sceneStores.chapters,
     memoryStores.summaries,
   );
-  const noteStores: NoteStores = buildNoteStores({ fileSystem, caches, cards, scenes });
+  const noteStores: NoteStores = buildNoteStores({
+    fileSystem,
+    caches,
+    cards,
+    scenes,
+    project: planningStores.project,
+  });
   const sceneNarration: SceneNarrationResolver = draftStores.sceneNarration;
 
   return {

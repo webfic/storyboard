@@ -1,10 +1,9 @@
-import { ProjectRepository } from '@storyboard/story-planning';
 import { type CardRoster, type INoteAbsorbRepository, type NoteSynopsisCandidate, parseSceneFileName, serializeSynopsisMarkdown, type OutlineSynopsis, type SceneCard, type StoryUri, type StoryboardCard, type StoryboardProject, getStoryboardProjectPaths, mainThreadId, replacePendingHeader, replacePendingStatements, describeNoteSource, type NoteBundle, type NoteSourceKind, type NoteVoiceSeed, type NoteExtractionResponse, type Statement, type PendingHeaderChange } from '@storyboard/story-model';
 
 import type { SessionRecord } from '@storyboard/story-cache';
 import { SessionStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import { type BibleSubjectKind, type NoteAbsorbPlan, type StatementSource, type ElementMemory, type VoiceSampleLine, type ICardRepository, type ISceneRepository } from '@storyboard/story-model';
+import { type BibleSubjectKind, type NoteAbsorbPlan, type StatementSource, type ElementMemory, type VoiceSampleLine, type ICardRepository, type IProjectRepository, type ISceneRepository } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
 
 const absorbedSource: StatementSource = { origin: 'studio' };
@@ -45,6 +44,7 @@ export class NoteAbsorbRepository implements INoteAbsorbRepository {
     private readonly cards: ICardRepository,
     private readonly scenes: ISceneRepository,
     private readonly caches: WorkspaceCaches,
+    private readonly project: IProjectRepository,
     private readonly now: () => Date = (): Date => new Date(),
   ) {}
 
@@ -225,13 +225,11 @@ export class NoteAbsorbRepository implements INoteAbsorbRepository {
   }
 
   public async loadProject(workspaceRoot: StoryUri): Promise<StoryboardProject> {
-    return await new ProjectRepository(this.fileSystem).read(
-      getStoryboardProjectPaths(workspaceRoot).projectJson,
-    );
+    return await this.project.read(getStoryboardProjectPaths(workspaceRoot).projectJson);
   }
 
   public async saveProject(workspaceRoot: StoryUri, project: StoryboardProject): Promise<void> {
-    await new ProjectRepository(this.fileSystem).write(
+    await this.project.write(
       getStoryboardProjectPaths(workspaceRoot).projectJson,
       project,
     );

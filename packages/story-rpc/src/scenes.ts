@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { SceneListItem } from '@storyboard/story-contracts';
-import { uriStringSchema } from '#model/rpc/atoms';
+import { uriStringSchema } from '#rpc/atoms';
 
 export interface ScenesListRequestPayload {
   [key: string]: never;

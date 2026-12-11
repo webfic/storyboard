@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import type {
   GenerationContractSetting,
   NarratorSummary,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-rpc';
 import {
   compositionCatalog,
   compositionKinds,

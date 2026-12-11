@@ -1,6 +1,6 @@
 import { type CardType, cardTypes, cardSectionIds } from '@storyboard/story-format';
 import { z } from 'zod';
-import { uriStringSchema } from '#model/rpc/atoms';
+import { uriStringSchema } from '#rpc/atoms';
 import {
   CardPendingOrigin,
   CardPendingChangeView,

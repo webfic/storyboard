@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
-import type { StoryboardResponsePayload } from '@storyboard/story-model';
+import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
 import type { StudioSessionSnapshot, StudioSessionSummary } from '@storyboard/story-contracts';
 import { type IStudioSessionRepository } from '@storyboard/story-app';
 

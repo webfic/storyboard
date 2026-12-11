@@ -1,12 +1,11 @@
 import { type CardManager, type AiManager } from '@storyboard/story-app';
-import type { RelationGraphInitialData } from '@storyboard/story-model';
+import type { RelationGraphInitialData, StoryboardResponsePayload } from '@storyboard/story-rpc';
 import type { DisposableHandle, RelationListCharacter } from '@storyboard/story-contracts';
 import * as vscode from 'vscode';
 
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { createWebviewBridge, type StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { AiRpc } from '@/presentation/messaging/aiRpcHandlers';
-import type { StoryboardResponsePayload } from '@storyboard/story-model';
 import { createWebviewHtml, getWebviewDistRoot } from '@/presentation/providers/webviewHtml';
 import { cardEditorViewType } from '@/contributionIds';
 import { STORYBOARD_GLOBS } from '@storyboard/story-format';

@@ -17,6 +17,8 @@
     "src"
   ],
   "dependencies": {
+    "@storyboard/story-contracts": "*",
+    "@storyboard/story-format": "*",
     "zod": "^4.4.2"
   },
   "devDependencies": {

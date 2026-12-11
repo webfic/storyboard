@@ -43,7 +43,7 @@
       "id": "model-records-rpc",
       "paths": [
         "packages/story-contracts/src/records/**",
-        "packages/story-model/src/rpc/**"
+        "packages/story-rpc/src/**"
       ],
       "checks": [
         "npm run test --workspace storyboard-vscode -- test/unit/shared test/unit/presentation/messaging",

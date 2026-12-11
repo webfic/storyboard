@@ -12,7 +12,7 @@ import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { StudioCardInvokeResolver } from '@/presentation/messaging/studioCardToolResolver';
 import { StudioInvokeResolver } from '@/presentation/messaging/studioToolResolver';
 import type { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
-import type { StoryboardResponsePayload } from '@storyboard/story-model';
+import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
 import type { StudioChatTurn, StudioEntity, StudioTarget } from '@storyboard/story-contracts';
 
 export interface StudioChatRpcHandlersDependencies {

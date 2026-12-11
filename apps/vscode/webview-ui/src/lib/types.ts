@@ -5,7 +5,7 @@ import type {
   StudioInitialData,
   StoryboardRequestMethod,
   StudioPendingFollowUp,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-rpc';
 import type {
   StudioValidationVerdict,
   CharacterRosterEntry,
@@ -156,7 +156,7 @@ export interface CardViewerData {
   readonly error?: string;
 }
 
-export type { SidebarRunnableCommand } from '@storyboard/story-model/contracts';
+export type { SidebarRunnableCommand } from '@storyboard/story-rpc';
 
 export type StudioReviewState = 'unreviewed' | 'clean' | 'issues';
 

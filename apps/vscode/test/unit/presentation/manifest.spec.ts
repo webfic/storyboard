@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { sidebarRunnableCommands } from "../../../../../packages/story-model/src/rpc/commands"
+import { sidebarRunnableCommands } from "../../../../../packages/story-rpc/src/commands"
 
 import manifest from "../../../package.json"
 import {

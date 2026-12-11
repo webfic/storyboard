@@ -10,7 +10,7 @@ import { createRequestId } from '@webview/lib/messaging';
 import { shortenLineSegment, type LineSegment } from '@webview/lib/lineSegment';
 import type {
   RelationGraphInitialData,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-rpc';
 import type {
   RelationListCharacter,
 } from '@storyboard/story-contracts';

@@ -1,4 +1,4 @@
-import type { SettingsConfigFiles } from '@storyboard/story-model';
+import type { SettingsConfigFiles, StoryboardResponsePayload } from '@storyboard/story-rpc';
 import { type DisposableHandle, aiProviderIds } from '@storyboard/story-contracts';
 import * as vscode from 'vscode';
 
@@ -10,7 +10,6 @@ import {
   type ContractRpcDependencies,
 } from '@/presentation/messaging/contractRpcHandlers';
 import { SettingsRpc } from '@/presentation/messaging/settingsRpcHandlers';
-import type { StoryboardResponsePayload } from '@storyboard/story-model';
 import { createWebviewHtml, getWebviewDistRoot } from '@/presentation/providers/webviewHtml';
 
 const panelViewType: string = 'storyboard.settings';

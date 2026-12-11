@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { providerIdSchema, type ProviderId } from '#model/rpc/atoms';
+import { providerIdSchema, type ProviderId } from '#rpc/atoms';
 
 export interface SecretsWriteApiKeyRequestPayload {
   providerId: ProviderId;

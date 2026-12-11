@@ -13,7 +13,7 @@ import {
 import { sbSelectClass, sectionCardClass } from '@webview/components/settings/settingsStyles';
 import type {
   SettingsMutationOkResponsePayload,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-rpc';
 import {
   isAiProviderId,
   type AiProviderId,

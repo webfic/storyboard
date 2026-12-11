@@ -8,7 +8,7 @@ import {
   type StoryboardRequestMessage,
   type StoryboardRequestMethod,
   type StoryboardResponsePayload,
-} from '@storyboard/story-model';
+} from '@storyboard/story-rpc';
 
 export interface StoryboardWebviewLike {
   readonly postMessage: (message: unknown) => PromiseLike<boolean>;

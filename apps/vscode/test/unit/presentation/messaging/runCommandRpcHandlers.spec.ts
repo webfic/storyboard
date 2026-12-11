@@ -1,7 +1,7 @@
 import * as vscode from "vscode"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { workspaceRunCommandRequestPayloadSchema } from "../../../../../../packages/story-model/src/rpc/commands"
+import { workspaceRunCommandRequestPayloadSchema } from "../../../../../../packages/story-rpc/src/commands"
 
 import { RunCommandRpc } from "@/presentation/messaging/runCommandRpcHandlers"
 

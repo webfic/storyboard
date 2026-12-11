@@ -18,7 +18,7 @@ import {
   type StudioAgentToolName,
   studioAgentToolNames,
 } from '@storyboard/story-contracts';
-import { uriStringSchema } from '#model/rpc/atoms';
+import { uriStringSchema } from '#rpc/atoms';
 import type { RelationLink, BibleSubjectKind } from '@storyboard/story-format';
 
 export const studioTargetSchema: z.ZodType<StudioTarget> = z.object({

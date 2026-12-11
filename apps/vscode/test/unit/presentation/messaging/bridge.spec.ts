@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { createWebviewBridge, type StoryboardWebviewLike } from "@/presentation/messaging/bridge"
-import { storyboardMessageProtocolVersion } from "../../../../../../packages/story-model/src/rpc/atoms"
+import { storyboardMessageProtocolVersion } from "../../../../../../packages/story-rpc/src/atoms"
 
 class FakeWebview implements StoryboardWebviewLike {
   public readonly postedMessages: unknown[] = []

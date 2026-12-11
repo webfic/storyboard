@@ -18,6 +18,9 @@
       "@storyboard/story-contracts": [
         "../../packages/story-contracts/src/index.ts"
       ],
+      "@storyboard/story-rpc": [
+        "../../packages/story-rpc/src/index.ts"
+      ],
       "@storyboard/story-model": [
         "../../packages/story-model/src/index.ts"
       ],

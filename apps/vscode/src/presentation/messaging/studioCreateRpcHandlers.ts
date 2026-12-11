@@ -2,13 +2,8 @@ import * as vscode from 'vscode';
 
 import type { StudioManager } from '@storyboard/story-app';
 import type { StudioCreateResult, StudioEditResult } from '@storyboard/story-app';
-import {
-  backgroundCardPath,
-  characterCardPath,
-  sceneCardPath,
-  type StoryboardRequestPayload,
-  type StoryboardResponsePayload,
-} from '@storyboard/story-model';
+import { backgroundCardPath, characterCardPath, sceneCardPath } from '@storyboard/story-model';
+import type { StoryboardRequestPayload, StoryboardResponsePayload } from '@storyboard/story-rpc';
 import type { StudioCreatableKind } from '@storyboard/story-contracts';
 import type { StoryUri } from '@storyboard/story-format';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';

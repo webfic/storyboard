@@ -5,7 +5,7 @@ import {
   providerIdSchema,
   requestIdSchema,
   type ProviderId,
-} from '#model/rpc/atoms';
+} from '#rpc/atoms';
 import type { AiMessage, AiProviderStatus, AiTaskName, AiUsage } from '@storyboard/story-contracts';
 
 const aiMessageSchema: z.ZodType<AiMessage> = z.object({

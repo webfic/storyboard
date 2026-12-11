@@ -379,6 +379,7 @@
     "@storyboard/story-memory": "*",
     "@storyboard/story-model": "*",
     "@storyboard/story-planning": "*",
+    "@storyboard/story-rpc": "*",
     "@storyboard/story-scenes": "*",
     "@storyboard/story-settings": "*",
     "@storyboard/story-studio": "*",

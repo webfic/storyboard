@@ -19,7 +19,7 @@ import {
   serializeCard,
   serializeSceneCard,
 } from "@storyboard/story-format";
-import { storyboardMessageProtocolVersion } from "../../../../../../packages/story-model/src/rpc/atoms"
+import { storyboardMessageProtocolVersion } from "../../../../../../packages/story-rpc/src/atoms"
 import type { StudioChatTurn, StudioEntity } from "@storyboard/story-contracts";
 
 const workspaceRoot = vscode.Uri.file("/workspace")

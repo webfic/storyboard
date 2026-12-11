@@ -35,6 +35,7 @@ import { type WorkspaceRunLockOwner } from '@storyboard/story-model';
 import { applyPromptTuningOverrides } from '@storyboard/story-ai';
 import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { SettingsManager } from '#app/settings/settingsManager';
+import { AiManager } from '#app/ai/aiManager';
 import { ManuscriptAssemblyRepository } from '#app/manuscript/manuscriptAssemblyRepository';
 import { ManuscriptManager } from '#app/manuscript/manuscriptManager';
 import { buildNoteStores, type NoteStores } from '#app/composition/noteStores';
@@ -83,6 +84,7 @@ interface EngineGraph {
   readonly workspaceDesk: WorkspaceManager;
   readonly novelDesk: NovelManager;
   readonly aiGateway: AiGateway;
+  readonly aiDesk: AiManager;
   readonly settings: SettingsManager;
   readonly fileSystem: IFileSystem;
   readonly logger: IStoryboardLogger;
@@ -111,6 +113,7 @@ export class StoryboardApplication {
   private readonly resourceRoots: readonly StoryUri[];
   private readonly runParameters: RunParameters;
   public readonly aiGateway: AiGateway;
+  public readonly ai: AiManager;
   public readonly settings: SettingsManager;
   public readonly logger: IStoryboardLogger;
   public readonly fileSystem: IFileSystem;
@@ -139,6 +142,7 @@ export class StoryboardApplication {
     this.runParameters = dependencies.runParameters ?? emptyRunParameters;
     applyPromptTuningOverrides(this.runParameters.promptConfigs);
     this.aiGateway = services.aiGateway;
+    this.ai = services.aiDesk;
     this.settings = services.settings;
     this.logger = services.logger;
     this.fileSystem = services.fileSystem;
@@ -347,6 +351,11 @@ function buildServices(
     workspaceDesk,
     novelDesk,
     aiGateway: foundation.aiGateway,
+    aiDesk: new AiManager({
+      aiGateway: foundation.aiGateway,
+      configBridge: foundation.configBridge,
+      secretStore: foundation.secretStore,
+    }),
     settings: foundation.settings,
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,

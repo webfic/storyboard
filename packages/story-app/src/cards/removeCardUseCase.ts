@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import { type CardBundleKind, type CardRoster, type ElementBundle, type ICardRepository, serializeStudioSession, studioSessionVersion, type StudioSession, removeCardFromLines, type CardLineRemoval, type Statement, type StoryUri } from '@storyboard/story-model';
+import { type CardBundleKind, type CardReferenceRemoval, type CardRemovalLine, type CardRoster, type ElementBundle, type ICardReferenceHolder, type ICardRepository, type PlannedWrite, serializeStudioSession, studioSessionVersion, type StudioSession, removeCardFromLines, type CardLineRemoval, type Statement, type StoryUri } from '@storyboard/story-model';
 
 import type { IUseCase } from '@storyboard/story-model';
 import type { ISessionStore, IWorkspaceStores } from '@storyboard/story-cache';
-import type { CardReferenceRemoval, CardRemovalLine, ICardReferenceHolder, PlannedWrite } from '@storyboard/story-cards';
 
 export interface RemoveCardUseCaseDependencies {
   readonly cards: ICardRepository;

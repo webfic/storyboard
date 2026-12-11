@@ -17,7 +17,7 @@ import {
   type RenameCardResult,
   RenameCardUseCase,
 } from '#app/cards/renameCardUseCase';
-import { BackgroundFactConflictStore, type CardCollectRepository, type ICardReferenceHolder, type IStudioProposalApplier, type WorkspaceCards } from '@storyboard/story-cards';
+import { BackgroundFactConflictStore, type CardCollectRepository, type IStudioProposalApplier, type WorkspaceCards } from '@storyboard/story-cards';
 import type { CardStores } from '#app/composition/cardStores';
 import {
   type SetCardStatementRequest,
@@ -46,7 +46,7 @@ import type { AiGateway } from '@storyboard/story-ai';
 import type { BundleReading } from '@storyboard/story-bundles';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
-import { BundleFileError, backgroundCardPath, buildCardView, characterCardPath, type CreateNarratorCardResult, type ElementBundle, getElementDisplayName, groupStatementsBySection, type CardPendingChangeView, type CardView, type CardViewLookup, type ElementKind, type BackgroundFactConflict, type CardCollectProposal, type IBackgroundFactConflictStore, type ICardRecommendationRepository, type ICardSidebarRepository, type INarratorCardRepository, type NarratorCard, type RemoveNarratorCardResult, type SidebarCardSummary, type StoryboardCard, type StoryUri, type BibleSubjectKind, type CharacterCard, type CharacterRef, type RelationListCharacter } from '@storyboard/story-model';
+import { BundleFileError, backgroundCardPath, buildCardView, characterCardPath, type CreateNarratorCardResult, type ElementBundle, getElementDisplayName, groupStatementsBySection, type CardPendingChangeView, type CardView, type CardViewLookup, type ElementKind, type BackgroundFactConflict, type CardCollectProposal, type IBackgroundFactConflictStore, type ICardRecommendationRepository, type ICardReferenceHolder, type ICardSidebarRepository, type INarratorCardRepository, type NarratorCard, type RemoveNarratorCardResult, type SidebarCardSummary, type StoryboardCard, type StoryUri, type BibleSubjectKind, type CharacterCard, type CharacterRef, type RelationListCharacter } from '@storyboard/story-model';
 
 export interface CardReading {
   readonly category: BibleSubjectKind;

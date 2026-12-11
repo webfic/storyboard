@@ -1,10 +1,4 @@
 export type {
-  CardReferenceRemoval,
-  CardRemovalLine,
-  ICardReferenceHolder,
-  PlannedWrite,
-} from '#cards/ports/cardReferenceHolder';
-export type {
   IStudioProposalApplier,
   StudioProposalApplyResult,
 } from '#cards/ports/studioProposalApplier';

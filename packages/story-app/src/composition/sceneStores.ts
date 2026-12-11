@@ -1,5 +1,5 @@
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type { ICardReferenceHolder, WorkspaceCards } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem } from '@storyboard/story-host';
 import {
   CardFactReader,
@@ -10,7 +10,7 @@ import {
   SceneRenumberer,
   WorkspaceScenes,
 } from '@storyboard/story-scenes';
-import type { ICardRecommendationRepository } from '@storyboard/story-model';
+import type { ICardRecommendationRepository, ICardReferenceHolder } from '@storyboard/story-model';
 
 export interface SceneStoresDependencies {
   readonly fileSystem: IFileSystem;

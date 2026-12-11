@@ -64,8 +64,8 @@ npm workspaces 모노레포입니다. 패키지는 빌드 없이 TypeScript 소�
 | ------------------------------------------------- | -------------------------- | ------------------------------------------------- |
 | [`apps/vscode`](apps/vscode/)                     | `storyboard-vscode`        | VSCode 확장 — 소설 저작 IDE                             |
 | [`apps/cli`](apps/cli/)                           | `@storyboard/cli`          | CLI(`storyboard`) — 헤드라인 제품이자 레퍼런스 구현             |
-| [`packages/story-app`](packages/story-app/)       | `@storyboard/story-app`    | 두 앱이 공유하는 컴포지션 루트와 매니저 파사드, 올라온 도메인 흐름(씬·스튜디오·인터뷰·노트·원고·작품 폴더·장편 파이프라인) |
-| [`packages/story-*`](packages/)                   | `@storyboard/story-*`      | 모듈 패키지: 카드·씬·기획·기억·초안(씬 파이프라인)·노트·인터뷰·스튜디오·작품 폴더·장편 실행 기록, 캐시 DB·호스트 포트 |
+| [`packages/story-app`](packages/story-app/)       | `@storyboard/story-app`    | 두 앱이 공유하는 컴포지션 루트와 매니저 파사드, 도메인마다의 흐름(카드·씬·기획·기억·초안과 씬 실행기·스튜디오·인터뷰·노트·원고·작품 폴더·장편 파이프라인) |
+| [`packages/story-*`](packages/)                   | `@storyboard/story-*`      | 모듈 패키지: 카드·씬·기획·기억·초안(씬 파이프라인의 단계)·노트·인터뷰·스튜디오·작품 폴더·장편 실행 기록, 캐시 DB·호스트 포트 |
 | [`packages/story-model`](packages/story-model/)   | `@storyboard/story-model`  | 파일 포맷(스키마·코덱·경로 규약·공유 픽스처)·계약·도메인 정책              |
 | [`packages/story-ai`](packages/story-ai/)         | `@storyboard/story-ai`     | AI 엔진: 프로바이더 레지스트리·프롬프트 카탈로그·포트                   |
 | [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | 공용 홈(`~/.storyboard`): 설정 계층·시크릿 파일·변경 감시         |

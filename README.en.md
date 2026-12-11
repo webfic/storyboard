@@ -67,8 +67,8 @@ An npm-workspaces monorepo. Packages expose TypeScript source with no build step
 | --- | --- | --- |
 | [`apps/vscode`](apps/vscode/) | `storyboard-vscode` | The VS Code extension: a fiction-writing IDE |
 | [`apps/cli`](apps/cli/) | `@storyboard/cli` | The CLI (`storyboard`): the headline product and reference implementation |
-| [`packages/story-app`](packages/story-app/) | `@storyboard/story-app` | The composition root and manager facades every app shares, and the domain flows that moved up: scenes, studio, interviews, notes, the manuscript, the workspace folder and the novel pipeline |
-| [`packages/story-*`](packages/) | `@storyboard/story-*` | Module packages: cards, scenes, planning, memory, drafts (the scene pipeline), notes, interviews, studio, the workspace folder and the novel run record, plus the cache database and the host ports |
+| [`packages/story-app`](packages/story-app/) | `@storyboard/story-app` | The composition root and manager facades every app shares, and every domain's flow: cards, scenes, planning, memory, drafts (with the scene runner), studio, interviews, notes, the manuscript, the workspace folder and the novel pipeline |
+| [`packages/story-*`](packages/) | `@storyboard/story-*` | Module packages: cards, scenes, planning, memory, drafts (the scene pipeline's stages), notes, interviews, studio, the workspace folder and the novel run record, plus the cache database and the host ports |
 | [`packages/story-model`](packages/story-model/) | `@storyboard/story-model` | File format (schemas, codecs, path conventions, shared fixtures), contracts, pure policies |
 | [`packages/story-ai`](packages/story-ai/) | `@storyboard/story-ai` | AI engine: provider registry, prompt catalog, ports |
 | [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | The shared home (`~/.storyboard`): config layers, the secrets file, watchers |

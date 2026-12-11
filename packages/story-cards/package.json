@@ -2,7 +2,7 @@
   "name": "@storyboard/story-cards",
   "version": "0.0.0",
   "private": true,
-  "description": "The card module: character, background and narrator cards, their bundles, the proposals waiting on them, and the CardManager desk the apps and the other modules call",
+  "description": "The card module's parts and data: character, background and narrator card bundles, their stores and rules, and the ports the modules above implement; the card flow and the CardManager desk live in story-app/src/cards/",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "imports": {

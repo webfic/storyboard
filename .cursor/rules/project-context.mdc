@@ -94,14 +94,14 @@ apps/vscode/src/bootstrap/         # Lifecycle and feature modules; the DI graph
 apps/vscode/src/presentation/      # Commands, providers, webview RPC (VS Code I/O only)
 apps/vscode/src/infrastructure/    # VSCode adapters: fs, settings, secrets, usage
 apps/cli/src/                      # adapters/ then commands/ (verb definitions)
-packages/story-app/src/            # StoryboardApplication; the flows of scenes/, studio/, interviews/, notes/, manuscript/, workspace/, novel/ (managers, use cases, the novel pipeline and its stages); author resources, parameter registry, workspace status
+packages/story-app/src/            # StoryboardApplication; the flows of cards/, scenes/, planning/, memory/, drafts/, studio/, interviews/, notes/, manuscript/, workspace/, novel/ (managers, use cases, the scene runner and stage order, the novel pipeline and its stages); author resources, parameter registry, workspace status
 packages/story-settings/src/       # SettingsManager (the apps' settings desk), ConfigBridge, SecretStore, config files
 packages/story-ai/src/             # AiGateway (the AI desk), providers, prompts, usage meter and ledger, generation trace
-packages/story-cards/src/          # CardManager (the card desk), card bundles and stores, card use cases, pending proposals, ports the upper modules implement
+packages/story-cards/src/          # Card bundles and stores, card rules, ports the upper modules implement (flow in story-app/src/cards/)
 packages/story-scenes/src/         # Scene bundles, structure, chapter plan, scene numbering (flow in story-app/src/scenes/)
-packages/story-planning/src/       # ProjectManager (the planning desk), project contract, outline, scene seeds, composition presets, cards from scenes
-packages/story-memory/src/         # MemoryManager (the memory desk), story-state ledger, scene context, chapter summaries, card and scene memory
-packages/story-drafts/src/         # DraftManager (the draft desk), draft use cases, the scene generation pipeline (pipeline/), revision plans, draft history
+packages/story-planning/src/       # Project contract, outline and scene seed stores, composition presets, story features (flow in story-app/src/planning/)
+packages/story-memory/src/         # Story-state ledger, scene context, chapter summaries, card and scene memory (flow in story-app/src/memory/)
+packages/story-drafts/src/         # The scene pipeline's stages (pipeline/), draft stores, revision plans, draft history (flow, runner and stage order in story-app/src/drafts/)
 packages/story-notes/src/          # Note sources, absorb store, note rules (flow in story-app/src/notes/)
 packages/story-interviews/src/     # Interview question strategies, option rules, interview store (flow in story-app/src/interviews/)
 packages/story-studio/src/         # Studio session and follow-up stores (flow in story-app/src/studio/)

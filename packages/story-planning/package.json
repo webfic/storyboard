@@ -2,7 +2,7 @@
   "name": "@storyboard/story-planning",
   "version": "0.0.0",
   "private": true,
-  "description": "The planning module: the project contract, the outline and scene seeds, the composition presets, building cards from scenes, and the ProjectManager desk the apps and the other modules call",
+  "description": "The planning module's parts and data: the project contract, the outline and scene seed stores, the composition presets and the story features read from scenes; the planning flow and the ProjectManager desk live in story-app/src/planning/",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "imports": {

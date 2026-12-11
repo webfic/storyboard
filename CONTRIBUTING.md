@@ -31,10 +31,10 @@ green too.
 |---|---|
 | `packages/story-model` | Workspace file format (schemas, codecs, paths, the round-trip fixtures), AI contracts, records, the storage contracts modules share, the extension–webview RPC contract, pure policies |
 | `packages/story-ai` | Providers, prompts (`src/ai/prompts/resources/*.md`) |
-| `packages/story-*` (cards, scenes, planning, memory, drafts, notes, interviews, studio, workspace, novel) | One module each: its use cases, stores, the ports it declares, and the desk (`XManager`) other modules and the apps call, unless its flow has moved into `story-app/src/<domain>/`; the scene pipeline is in `story-drafts`, the novel pipeline in `story-app/src/novel/` |
+| `packages/story-*` (cards, scenes, planning, memory, drafts, notes, interviews, studio, workspace, novel) | One module each: its stores, pure rules, parts and the ports it declares; its flow (the desk `XManager` and its use cases) lives in `story-app/src/<domain>/`; the scene pipeline's stages are in `story-drafts`, its runner and stage order in `story-app/src/drafts/`, the novel pipeline in `story-app/src/novel/` |
 | `packages/story-bundles` | The element bundle folders every element kind shares |
 | `packages/story-cache`, `packages/story-host` | The cache database; the ports a host implements |
-| `packages/story-app` | `StoryboardApplication`: builds every module's desk once for every app |
+| `packages/story-app` | `StoryboardApplication`: builds every module's desk once for every app; every domain's flow in `src/<domain>/` |
 | `packages/story-settings` | `~/.storyboard`: config layers, the 0600 secrets file, watchers |
 | `packages/story-host-node` | Node adapters the CLI runs on |
 | `apps/cli` | The reference implementation. Every verb calls the engine; it owns no orchestration |

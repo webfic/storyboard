@@ -2,7 +2,7 @@
   "name": "@storyboard/story-drafts",
   "version": "0.0.0",
   "private": true,
-  "description": "The draft module: draft generation, revision and checks, the scene generation pipeline, revision plans and draft history, and the DraftManager desk the apps and the other modules call",
+  "description": "The draft module's parts and data: the scene generation pipeline's stages, draft stores, revision plans and draft history; draft generation and revision, the scene runner and the DraftManager desk live in story-app/src/drafts/",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "imports": {

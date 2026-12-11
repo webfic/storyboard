@@ -12,29 +12,29 @@ import type {
   InterviewStartResult,
   IQuestionStrategy,
 } from '#interviews/ports/questionStrategy';
-import { InterviewAnswerRecorder } from '#interviews/useCases/interviewAnswerRecorder';
+import { InterviewAnswerRecorder } from '#interviews/strategies/interviewAnswerRecorder';
 import {
   InterviewContextLoader,
   type InterviewContext,
-} from '#interviews/useCases/interviewContextLoader';
+} from '#interviews/strategies/interviewContextLoader';
 import type { BeatSituationOptions } from '#interviews/rules/interviewCoverage';
 import type { GenerationParameterDefault } from '#interviews/rules/interviewTuning';
-import { InterviewDistiller } from '#interviews/useCases/interviewDistiller';
+import { InterviewDistiller } from '#interviews/strategies/interviewDistiller';
 import {
   InterviewQuestionPlanner,
   type InterviewQuestionPlan,
-} from '#interviews/useCases/interviewQuestionPlanner';
+} from '#interviews/strategies/interviewQuestionPlanner';
 import {
   InterviewQuestionWriter,
   type RelationSpeechQuestionDraft,
-} from '#interviews/useCases/interviewQuestionWriter';
+} from '#interviews/strategies/interviewQuestionWriter';
 import { closeSessionRecords, isRelationRecord } from '#interviews/rules/interviewRecords';
 import { failedResult, type ICardRepository, type ICardSidebarRepository, type INoteAbsorbRepository, type IOutlineRepository, type IProjectRepository, type ISceneRepository, type ISceneSidebarRepository } from '@storyboard/story-model';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { InterviewDistillDraft, InterviewQuestionDraft } from '@storyboard/story-ai';
 import { type BibleSubjectKind, type CardCollectProposalDraft, type InterviewAnswer, type InterviewAnswerOutcome, type InterviewAxis, type InterviewOpening, type InterviewQuestion, type InterviewRecord, type InterviewSessionSummary, type InterviewWorkingModel, type StoryboardCard, type StoryUri, type ISceneNarrationResolver } from '@storyboard/story-model';
 
-export type { InterviewContext } from '#interviews/useCases/interviewContextLoader';
+export type { InterviewContext } from '#interviews/strategies/interviewContextLoader';
 export type {
   InterviewAnswerRequest,
   InterviewConfirmRequest,

@@ -6,7 +6,7 @@ import type {
   InterviewSessionSummary,
 } from '@storyboard/story-model';
 
-import type { InterviewContext } from '#interviews/useCases/interviewContextLoader';
+import type { InterviewContext } from '#interviews/strategies/interviewContextLoader';
 import {
   collectBeatSituations,
   isAxisDecided,

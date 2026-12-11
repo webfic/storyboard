@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import type { IRunStore, IWorkspaceStores } from '@storyboard/story-cache';
 import type { SceneRunCheckpoint } from '#drafts/pipeline/sceneGenerationTypes';
-import type { DraftRunReuse, DraftRunStop } from '#drafts/useCases/draftGenerationContract';
+import type { DraftRunReuse, DraftRunStop } from '#drafts/ports/draftGenerationContract';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export type DraftRunFingerprintPart =

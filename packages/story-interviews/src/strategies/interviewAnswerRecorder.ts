@@ -21,9 +21,9 @@ import {
 } from '@storyboard/story-model';
 
 import { withValue } from '#interviews/rules/interviewAxisValues';
-import type { InterviewContext } from '#interviews/useCases/interviewContextLoader';
+import type { InterviewContext } from '#interviews/strategies/interviewContextLoader';
 import { describeBeatSituation, unseenValueIds } from '#interviews/rules/interviewCoverage';
-import type { RelationSpeechQuestionDraft } from '#interviews/useCases/interviewQuestionWriter';
+import type { RelationSpeechQuestionDraft } from '#interviews/strategies/interviewQuestionWriter';
 import { describeRecordAnswer, isRelationRecord } from '#interviews/rules/interviewRecords';
 import { describeRelationSpeech } from '#interviews/rules/interviewRelationSpeech';
 import type { IInterviewRepository } from '#interviews/ports/interviewRepository';

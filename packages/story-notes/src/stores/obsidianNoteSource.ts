@@ -7,7 +7,7 @@ import {
 } from '#notes/rules/noteMarkdown';
 import { joinStoryPath, type StoryUri } from '@storyboard/story-model';
 
-import { NoteSourceError, type CollectedNotes, type INoteSource } from '#notes/useCases/noteSource';
+import { NoteSourceError, type CollectedNotes, type INoteSource } from '#notes/ports/noteSource';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import type {
   NoteDocument,

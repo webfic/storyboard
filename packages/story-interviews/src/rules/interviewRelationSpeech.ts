@@ -1,6 +1,6 @@
 import type { InterviewAnswer, InterviewWorkingModel } from '@storyboard/story-model';
 
-import type { InterviewContext } from '#interviews/useCases/interviewContextLoader';
+import type { InterviewContext } from '#interviews/strategies/interviewContextLoader';
 
 export function collectAnsweredRelationSpeech(model: InterviewWorkingModel): Map<string, string> {
   const latestByTarget: Map<string, string> = new Map<string, string>();

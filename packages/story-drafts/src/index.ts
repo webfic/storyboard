@@ -151,11 +151,6 @@ export { SceneBatchRepository } from '#drafts/stores/sceneBatchRepository';
 export { SceneSidebarRepository } from '#drafts/stores/sceneSidebarRepository';
 export { SceneBreakFormat } from '#drafts/stores/sceneBreakFormat';
 export {
-  buildDraftStores,
-  type DraftStores,
-  type DraftStoresDependencies,
-} from '#drafts/draftsModule';
-export {
   type BeatLocationSource,
   type DraftRunStop,
   emptyDraftBodyMessage,

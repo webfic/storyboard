@@ -1,4 +1,3 @@
-export { buildCardStores, type CardStores, type CardStoresDependencies } from '#cards/cardsModule';
 export type {
   CardReferenceRemoval,
   CardRemovalLine,

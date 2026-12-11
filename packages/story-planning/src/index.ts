@@ -1,11 +1,6 @@
 export { type CompositionPreset, buildCompositionPreset } from '#planning/rules/compositionPresets';
 export { ProjectRepository } from '#planning/stores/projectRepository';
 export {
-  buildPlanningStores,
-  type PlanningStores,
-  type PlanningStoresDependencies,
-} from '#planning/planningModule';
-export {
   createDefaultProjectJson,
   parseProjectJson,
   serializeProjectJson,

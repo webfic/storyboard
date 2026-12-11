@@ -2,7 +2,8 @@ import type { AiGateway } from '@storyboard/story-ai';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { SecretStore } from '@storyboard/story-settings';
-import { type NoteAbsorbRepository, type NoteHttpFetch, NoteSourceProvider, type NoteStores } from '@storyboard/story-notes';
+import { type NoteAbsorbRepository, type NoteHttpFetch, NoteSourceProvider } from '@storyboard/story-notes';
+import type { NoteStores } from '#app/composition/noteStores';
 import {
   type ApplyNoteAbsorbRequest,
   type ApplyNoteAbsorbResult,

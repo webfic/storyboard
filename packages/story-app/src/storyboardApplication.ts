@@ -7,26 +7,21 @@ import {
   UsageLedgerRecorder,
   UsageMeter,
 } from '@storyboard/story-ai';
-import { buildSceneStores, type SceneStores, type WorkspaceScenes } from '@storyboard/story-scenes';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
+import { buildSceneStores, type SceneStores } from '#app/composition/sceneStores';
 import { SceneManager } from '#app/scenes/sceneManager';
-import {
-  buildMemoryStores,
-  type ChapterSummaryLedger,
-  type MemoryStores,
-} from '@storyboard/story-memory';
+import type { ChapterSummaryLedger } from '@storyboard/story-memory';
+import { buildMemoryStores, type MemoryStores } from '#app/composition/memoryStores';
 import { MemoryManager } from '#app/memory/memoryManager';
-import {
-  buildDraftStores,
-  pipelineDefaults,
-  type DraftStores,
-  type SceneNarrationResolver,
-} from '@storyboard/story-drafts';
+import { pipelineDefaults, type SceneNarrationResolver } from '@storyboard/story-drafts';
+import { buildDraftStores, type DraftStores } from '#app/composition/draftStores';
 import { DraftManager } from '#app/drafts/draftManager';
 import { WorkspaceStores } from '@storyboard/story-cache';
 import { type NoteHttpFetch } from '@storyboard/story-notes';
-import { buildPlanningStores, type PlanningStores } from '@storyboard/story-planning';
+import { buildPlanningStores, type PlanningStores } from '#app/composition/planningStores';
 import { ProjectManager } from '#app/planning/projectManager';
-import { buildCardStores, type CardStores, type WorkspaceCards } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
+import { buildCardStores, type CardStores } from '#app/composition/cardStores';
 import { CardManager } from '#app/cards/cardManager';
 import { type IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
 import {
@@ -42,7 +37,7 @@ import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { SettingsManager } from '#app/settings/settingsManager';
 import { ManuscriptAssemblyRepository } from '#app/manuscript/manuscriptAssemblyRepository';
 import { ManuscriptManager } from '#app/manuscript/manuscriptManager';
-import { buildNoteStores, type NoteStores } from '@storyboard/story-notes';
+import { buildNoteStores, type NoteStores } from '#app/composition/noteStores';
 import { NoteManager } from '#app/notes/noteManager';
 import { InterviewManager } from '#app/interviews/interviewManager';
 import { WorkspaceRunLocks } from '@storyboard/story-workspace';

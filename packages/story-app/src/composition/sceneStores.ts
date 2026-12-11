@@ -1,13 +1,15 @@
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { ICardReferenceHolder, WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { ISceneRenumberer } from '#scenes/ports/sceneRepositories';
-import { CardFactReader } from '#scenes/stores/cardFactReader';
-import { CardRecommendationRepository } from '#scenes/stores/cardRecommendationRepository';
-import { ChapterOutlineStore } from '#scenes/stores/chapterOutlineStore';
-import { SceneCardReferences } from '#scenes/stores/sceneCardReferences';
-import { SceneRenumberer } from '#scenes/stores/sceneRenumberer';
-import { WorkspaceScenes } from '#scenes/stores/workspaceScenes';
+import {
+  CardFactReader,
+  CardRecommendationRepository,
+  ChapterOutlineStore,
+  type ISceneRenumberer,
+  SceneCardReferences,
+  SceneRenumberer,
+  WorkspaceScenes,
+} from '@storyboard/story-scenes';
 import type { ICardRecommendationRepository } from '@storyboard/story-model';
 
 export interface SceneStoresDependencies {

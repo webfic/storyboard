@@ -17,7 +17,8 @@ import {
   type RenameCardResult,
   RenameCardUseCase,
 } from '#app/cards/renameCardUseCase';
-import { BackgroundFactConflictStore, type CardCollectRepository, type CardStores, type ICardReferenceHolder, type IStudioProposalApplier, type WorkspaceCards } from '@storyboard/story-cards';
+import { BackgroundFactConflictStore, type CardCollectRepository, type ICardReferenceHolder, type IStudioProposalApplier, type WorkspaceCards } from '@storyboard/story-cards';
+import type { CardStores } from '#app/composition/cardStores';
 import {
   type SetCardStatementRequest,
   type SetCardStatementResult,

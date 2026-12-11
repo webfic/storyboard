@@ -17,8 +17,3 @@ export { SceneMemoryStores } from '#memory/stores/sceneMemoryStores';
 export { StoryLedger } from '#memory/stores/storyLedger';
 export { SceneCacheRepository } from '#memory/stores/sceneCacheRepository';
 export type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
-export {
-  buildMemoryStores,
-  type MemoryStores,
-  type MemoryStoresDependencies,
-} from '#memory/memoryModule';

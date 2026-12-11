@@ -1,6 +1,7 @@
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
-import type { ISceneRenameFollower, ISceneRenumberer, SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
+import type { ISceneRenameFollower, ISceneRenumberer, WorkspaceScenes } from '@storyboard/story-scenes';
+import type { SceneStores } from '#app/composition/sceneStores';
 import { CreateSceneUseCase } from '#app/scenes/createSceneUseCase';
 import {
   type EditSceneBeatRequest,

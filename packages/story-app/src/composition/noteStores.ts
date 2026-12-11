@@ -2,7 +2,7 @@ import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
-import { NoteAbsorbRepository } from '#notes/stores/noteAbsorbRepository';
+import { NoteAbsorbRepository } from '@storyboard/story-notes';
 
 export interface NoteStoresDependencies {
   readonly fileSystem: IFileSystem;

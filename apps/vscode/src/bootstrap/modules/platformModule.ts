@@ -3,11 +3,10 @@ import * as vscode from 'vscode';
 import { getStoryboardProjectPaths } from '@storyboard/story-model';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import { type UsageLedgerRecorder } from '@storyboard/story-ai';
-import { StoryboardApplication } from '@storyboard/story-app';
+import { type AiManager, StoryboardApplication } from '@storyboard/story-app';
 import { type WorkspaceFormatCheck } from '@storyboard/story-planning';
 import { NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
-import { killRunningCliChildren, requestHiddenProviderConsent } from '@storyboard/story-ai';
 import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
 import {
   migrateVscodeSettingsToHome,
@@ -149,11 +148,11 @@ export class PlatformModule implements IApplicationModule {
       homeStores,
       application,
       configBridge.onDidChange((): void => logger.info('Storyboard configuration changed')),
-      configBridge.onDidChange((): void => void askHiddenProviderConsent(configBridge)),
+      configBridge.onDidChange((): void => void askHiddenProviderConsent(application.ai)),
       proposalReviewService,
       studioLauncher,
     );
-    void askHiddenProviderConsent(configBridge);
+    void askHiddenProviderConsent(application.ai);
 
     logger.info('Activating Storyboard extension');
   }
@@ -167,7 +166,7 @@ export class PlatformModule implements IApplicationModule {
   }
 
   public dispose(): void {
-    killRunningCliChildren();
+    this.services?.ai.killRunningCliChildren();
     this.disposables.dispose();
 
     this.services = undefined;
@@ -176,7 +175,7 @@ export class PlatformModule implements IApplicationModule {
 
 let isAskingHiddenProviderConsent: boolean = false;
 
-async function askHiddenProviderConsent(configBridge: ConfigBridge): Promise<void> {
+async function askHiddenProviderConsent(ai: AiManager): Promise<void> {
   if (isAskingHiddenProviderConsent) {
     return;
   }
@@ -184,8 +183,7 @@ async function askHiddenProviderConsent(configBridge: ConfigBridge): Promise<voi
   isAskingHiddenProviderConsent = true;
 
   try {
-    await requestHiddenProviderConsent(
-      configBridge,
+    await ai.requestHiddenProviderConsent(
       async ({ title, detail, acceptLabel }) =>
         (await vscode.window.showWarningMessage(title, { modal: true, detail }, acceptLabel)) ===
         acceptLabel,

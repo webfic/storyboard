@@ -105,6 +105,7 @@ export * from '#model/ports/narratorCardRepository';
 export * from '#model/ports/noteAbsorbRepository';
 export * from '#model/ports/planningRepositories';
 export * from '#model/ports/sceneBreakFormat';
+export * from '#model/ports/sceneNarrationResolver';
 export * from '#model/ports/sceneRepositories';
 export * from '#model/ports/sceneRenameFollower';
 export * from '#model/ports/sceneSidebarRepository';

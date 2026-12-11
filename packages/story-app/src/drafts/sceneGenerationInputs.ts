@@ -1,4 +1,4 @@
-import { deriveSceneGrounding, hasStoryboardProjectAt, type IChapterOutlineStore, type IChapterSummaryLedger, type IProjectRepository, type ISceneRepository, sceneCacheFilePath, sceneContextPaths, formatBibleFactLines, parseSceneFileName, SceneParseError, type NarrationDirective, draftPath, getStoryboardProjectPaths, isDirectSceneCardFile, computeSceneInputHash, sceneNarrationHashInput, findUnknownBeatCast } from '@storyboard/story-model';
+import { type ChapterNarrationDefaults, deriveSceneGrounding, hasStoryboardProjectAt, type IChapterOutlineStore, type IChapterSummaryLedger, type IProjectRepository, type ISceneRepository, sceneCacheFilePath, sceneContextPaths, formatBibleFactLines, parseSceneFileName, SceneParseError, type NarrationDirective, draftPath, getStoryboardProjectPaths, isDirectSceneCardFile, computeSceneInputHash, sceneNarrationHashInput, findUnknownBeatCast } from '@storyboard/story-model';
 import type {
   NarrativeContext,
   SceneContext,
@@ -9,7 +9,7 @@ import type {
   StoryWorkspaceFolder,
   DraftGenerationStepId,
 } from '@storyboard/story-model';
-import { type ChapterNarrationDefaults, type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, resolveSceneBreakJoiner, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
+import { type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, resolveSceneBreakJoiner, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
 import type { SceneInputHasher } from '#app/memory/sceneInputHasher';
 import type { StoryLedger } from '@storyboard/story-memory';

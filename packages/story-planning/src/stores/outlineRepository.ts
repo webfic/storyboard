@@ -1,6 +1,5 @@
 import type { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ProjectRepository } from '#planning/stores/projectRepository';
-import type { WorkspaceCards } from '@storyboard/story-cards';
 import type {
   IOutlineRepository,
   StoryUri,
@@ -18,11 +17,12 @@ import {
   getStoryboardProjectPaths,
   parseSynopsisMarkdown,
   writeSynopsisFile,
+  type ICardRepository,
 } from '@storyboard/story-model';
 export class OutlineRepository implements IOutlineRepository {
   public constructor(
     private readonly fileSystem: IFileSystem,
-    private readonly cards: WorkspaceCards,
+    private readonly cards: ICardRepository,
     private readonly chapters: ChapterOutlineStore,
     private readonly narrators: INarratorCardRepository,
   ) {}

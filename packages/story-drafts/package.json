@@ -20,7 +20,6 @@
     "@storyboard/story-cache": "*",
     "@storyboard/story-host": "*",
     "@storyboard/story-model": "*",
-    "@storyboard/story-scenes": "*",
     "@storyboard/story-settings": "*"
   },
   "devDependencies": {

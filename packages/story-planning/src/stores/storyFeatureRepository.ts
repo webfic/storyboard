@@ -1,16 +1,9 @@
 import { type BundleWarning, type CardRoster, type IStoryFeatureRepository, type SceneRoster, STORYBOARD_RELATIVE_PATHS, bundleFileNames, joinStoryPath, type StoryFeatureSource, type StoryFileSnapshot, type StoryUri, getStoryboardProjectPaths, extractErrorMessage } from '@storyboard/story-model';
-import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { CardFactReader } from '@storyboard/story-scenes';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import { createHash } from 'node:crypto';
 
-import type {
-  SceneFile,
-  StoryboardCard,
-  StoryboardProject,
-  StoryboardProjectPaths,
-} from '@storyboard/story-model';
+import { type SceneFile, type StoryboardCard, type StoryboardProject, type StoryboardProjectPaths, type ICardRepository, type ISceneRepository } from '@storyboard/story-model';
 import { StoryFeatureSourceError } from '#planning/ports/storyFeatureSource';
 import { parseProjectJson } from '#planning/rules/projectJson';
 const sceneSnapshotFileNames: readonly string[] = [
@@ -23,8 +16,8 @@ const sceneSnapshotFileNames: readonly string[] = [
 export class StoryFeatureRepository implements IStoryFeatureRepository {
   public constructor(
     private readonly fileSystem: IFileSystem,
-    private readonly cards: WorkspaceCards,
-    private readonly scenes: WorkspaceScenes,
+    private readonly cards: ICardRepository,
+    private readonly scenes: ISceneRepository,
     private readonly facts: CardFactReader,
   ) {}
 

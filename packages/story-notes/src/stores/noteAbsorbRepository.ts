@@ -4,16 +4,8 @@ import { type CardRoster, type INoteAbsorbRepository, type NoteSynopsisCandidate
 import type { SessionRecord } from '@storyboard/story-cache';
 import { SessionStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type {
-  BibleSubjectKind,
-  NoteAbsorbPlan,
-  StatementSource,
-  ElementMemory,
-  VoiceSampleLine,
-} from '@storyboard/story-model';
+import { type BibleSubjectKind, type NoteAbsorbPlan, type StatementSource, type ElementMemory, type VoiceSampleLine, type ICardRepository, type ISceneRepository } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { WorkspaceScenes } from '@storyboard/story-scenes';
 
 const absorbedSource: StatementSource = { origin: 'studio' };
 import { createHash } from 'node:crypto';
@@ -50,8 +42,8 @@ function isOfLocation(record: SessionRecord, location: string | undefined): bool
 export class NoteAbsorbRepository implements INoteAbsorbRepository {
   public constructor(
     private readonly fileSystem: IFileSystem,
-    private readonly cards: WorkspaceCards,
-    private readonly scenes: WorkspaceScenes,
+    private readonly cards: ICardRepository,
+    private readonly scenes: ISceneRepository,
     private readonly caches: WorkspaceCaches,
     private readonly now: () => Date = (): Date => new Date(),
   ) {}

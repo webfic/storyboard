@@ -10,10 +10,10 @@ import {
   type StudioSessionSaveRequestPayload,
   type StudioSessionSnapshot,
   type StudioSessionSummary,
+  type ICardRepository,
+  type ISceneRepository,
 } from '@storyboard/story-model';
 
-import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { SessionRecord } from '@storyboard/story-cache';
 import { SessionStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
@@ -34,8 +34,8 @@ export interface IStudioSessionRepository {
 
 export interface StudioSessionRepositoryDependencies {
   readonly caches: WorkspaceCaches;
-  readonly cards: WorkspaceCards;
-  readonly scenes: WorkspaceScenes;
+  readonly cards: ICardRepository;
+  readonly scenes: ISceneRepository;
 }
 
 const projectSessionElementId: string = 'project';

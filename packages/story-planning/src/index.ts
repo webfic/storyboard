@@ -1,4 +1,3 @@
-export { type CompositionPreset, buildCompositionPreset } from '#planning/rules/compositionPresets';
 export { ProjectRepository } from '#planning/stores/projectRepository';
 export {
   createDefaultProjectJson,

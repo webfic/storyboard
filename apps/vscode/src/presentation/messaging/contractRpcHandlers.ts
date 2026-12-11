@@ -1,18 +1,19 @@
 import type * as vscode from 'vscode';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
-import type {
-  StoryboardRequestPayload,
-  StoryboardResponsePayload,
-  NarratorCard,
-  ProjectSetting,
-  StoryboardProject,
+import {
+  buildCompositionPreset,
+  type CompositionPreset,
+  type StoryboardRequestPayload,
+  type StoryboardResponsePayload,
+  type NarratorCard,
+  type ProjectSetting,
+  type StoryboardProject,
 } from '@storyboard/story-model';
 import {
   contractFieldKeys,
   describeNarration,
   validateGenerationContract,
 } from '@storyboard/story-model';
-import { buildCompositionPreset, type CompositionPreset } from '@storyboard/story-planning';
 import type { UpdateProjectContractResult } from '@storyboard/story-app';
 import type { CardManager } from '@storyboard/story-app';
 import type { ProjectManager } from '@storyboard/story-app';

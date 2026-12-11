@@ -1,14 +1,11 @@
-export {
-  type DraftRunReuse,
-  type DraftWarning,
-  type GenerateDraftRequest,
-  type GenerateDraftResult,
-  draftWarningMessages,
+export type {
+  DraftRunReuse,
+  GenerateDraftRequest,
+  GenerateDraftResult,
 } from '#drafts/ports/draftGenerationContract';
 export { type BeatRange, locateBeatRanges } from '#drafts/pipeline/beatRanges';
 export {
   type ParagraphSpan,
-  addBeatSpansToWarnings,
   numberParagraphsForPrompt,
   placeBeatsByParagraph,
   splitDraftParagraphs,
@@ -165,7 +162,6 @@ export type {
   RunSceneGenerationPipelineResult,
   SceneGenerationPipelineTaskProviders,
   SceneStageWarning,
-  SceneWarning,
 } from '#drafts/pipeline/sceneGenerationTypes';
 export {
   computeDraftRunFingerprint,

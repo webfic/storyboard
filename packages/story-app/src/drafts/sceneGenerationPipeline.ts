@@ -1,6 +1,6 @@
-import { ActBeatsStage, AttributeDialogueStage, BuildPersonasStage, CheckBackgroundFactsStage, CollectVoiceSamplesStage, DescribeBackgroundStage, DraftSkeletonStage, ExpandSectionStage, type ISceneStage, listSceneCoordinates, LocateSkeletonBeatsStage, PolishDialogueStage, ProofreadDraftStage, type RunSceneGenerationPipelineInput, type RunSceneGenerationPipelineResult, SceneGenerationRun, type SceneStageWarning, type SceneWarning, segmentBeatNumbers } from '@storyboard/story-drafts';
+import { ActBeatsStage, AttributeDialogueStage, BuildPersonasStage, CheckBackgroundFactsStage, CollectVoiceSamplesStage, DescribeBackgroundStage, DraftSkeletonStage, ExpandSectionStage, type ISceneStage, listSceneCoordinates, LocateSkeletonBeatsStage, PolishDialogueStage, ProofreadDraftStage, type RunSceneGenerationPipelineInput, type RunSceneGenerationPipelineResult, SceneGenerationRun, type SceneStageWarning, segmentBeatNumbers } from '@storyboard/story-drafts';
 import { resolveScenePipelinePlan } from '#app/drafts/sceneStageCatalog';
-import type { SceneStageId } from '@storyboard/story-model';
+import type { SceneStageId, SceneWarning } from '@storyboard/story-model';
 
 export const sceneStages: Readonly<Record<SceneStageId, ISceneStage>> = {
   buildPersonas: new BuildPersonasStage(),

@@ -1,8 +1,5 @@
-import type { SceneStageId, StoryUri } from '@storyboard/story-model';
-import type {
-  SceneGenerationPipelineStage,
-  SceneWarning,
-} from '#drafts/pipeline/sceneGenerationTypes';
+import type { DraftWarning, SceneStageId, StoryUri } from '@storyboard/story-model';
+import type { SceneGenerationPipelineStage } from '#drafts/pipeline/sceneGenerationTypes';
 
 export function emptyDraftBodyMessage(sceneStem: string): string {
   return `모델이 빈 본문을 돌려줘 초안을 저장하지 않았습니다. 기존 초안은 그대로입니다: ${sceneStem}`;
@@ -36,20 +33,10 @@ export interface DraftRunStop {
   readonly isResumable: boolean;
 }
 
-export interface DraftWarning extends SceneWarning {
-  readonly stage?: string;
-  readonly start?: number;
-  readonly end?: number;
-}
-
 export interface BeatLocationSource {
   readonly workspaceRoot: StoryUri;
   readonly sceneStem: string;
   readonly beats: readonly string[];
-}
-
-export function draftWarningMessages(warnings: readonly DraftWarning[]): readonly string[] {
-  return warnings.map((warning) => warning.message);
 }
 
 export type GenerateDraftResult =

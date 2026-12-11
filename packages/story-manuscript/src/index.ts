@@ -15,13 +15,6 @@ export {
   ManuscriptManager,
   type ManuscriptManagerDependencies,
 } from '#manuscript/manuscriptManager';
-export {
-  buildManuscriptModule,
-  buildManuscriptStores,
-  type ManuscriptModuleDependencies,
-  type ManuscriptStores,
-  type ManuscriptStoresDependencies,
-} from '#manuscript/manuscriptModule';
 export type {
   IManuscriptAssemblyRepository,
   IManuscriptExportRepository,

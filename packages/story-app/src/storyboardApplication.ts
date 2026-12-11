@@ -58,10 +58,8 @@ import {
   type SettingsManager,
 } from '@storyboard/story-settings';
 import {
-  buildManuscriptModule,
-  buildManuscriptStores,
-  type ManuscriptManager,
-  type ManuscriptStores,
+  ManuscriptAssemblyRepository,
+  ManuscriptManager,
 } from '@storyboard/story-manuscript';
 import { buildNoteStores, type NoteStores } from '@storyboard/story-notes';
 import { NoteManager } from '#app/notes/noteManager';
@@ -221,7 +219,7 @@ function buildServices(
     aiGateway: foundation.aiGateway,
     scenes: foundation.sceneStores,
     project: foundation.planningStores.project,
-    chapterSummaries: foundation.manuscriptStores.assembly,
+    chapterSummaries: foundation.manuscriptAssembly,
     chapterDrafts: foundation.draftStores.drafts,
     sceneBreakFormat: foundation.draftStores.sceneBreakFormat,
   });
@@ -286,8 +284,8 @@ function buildServices(
     narratorCards: foundation.cardStores.narrators,
     workspaceStores: foundation.workspaceStores,
   });
-  const manuscriptDesk: ManuscriptManager = buildManuscriptModule({
-    stores: foundation.manuscriptStores,
+  const manuscriptDesk: ManuscriptManager = new ManuscriptManager({
+    assembly: foundation.manuscriptAssembly,
     logger: foundation.logger,
     aiGateway: foundation.aiGateway,
     revisionPlanRecorder: foundation.draftStores.revisionPlanRecorder,
@@ -436,11 +434,12 @@ function buildEngineFoundation(
     scenes: sceneStores,
     memory: memoryStores,
   });
-  const manuscriptStores: ManuscriptStores = buildManuscriptStores({
+  const manuscriptAssembly: ManuscriptAssemblyRepository = new ManuscriptAssemblyRepository(
     fileSystem,
-    scenes: sceneStores,
-    memory: memoryStores,
-  });
+    sceneStores.cardFacts,
+    sceneStores.chapters,
+    memoryStores.summaries,
+  );
   const noteStores: NoteStores = buildNoteStores({ fileSystem, caches, cards, scenes });
   const sceneNarration: SceneNarrationResolver = draftStores.sceneNarration;
 
@@ -460,7 +459,7 @@ function buildEngineFoundation(
     planningStores,
     memoryStores,
     draftStores,
-    manuscriptStores,
+    manuscriptAssembly,
     noteStores,
     summaries,
     aiGateway,

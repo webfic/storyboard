@@ -23,7 +23,7 @@
     "story-scenes": ["CardFactReader"]
   },
   "story-planning": {
-    "story-cards": ["NarratorCardRepository", "WorkspaceCards"],
+    "story-cards": ["WorkspaceCards"],
     "story-scenes": ["CardFactReader", "ChapterOutlineStore", "WorkspaceScenes"]
   },
   "story-scenes": {

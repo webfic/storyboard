@@ -11,6 +11,7 @@ import type {
   StoryboardProject,
   StoryboardProjectPaths,
   NarratorCard,
+  INarratorCardRepository,
 } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
 import {
@@ -18,12 +19,12 @@ import {
   parseSynopsisMarkdown,
   writeSynopsisFile,
 } from '@storyboard/story-model';
-import { NarratorCardRepository } from '@storyboard/story-cards';
 export class OutlineRepository implements IOutlineRepository {
   public constructor(
     private readonly fileSystem: IFileSystem,
     private readonly cards: WorkspaceCards,
     private readonly chapters: ChapterOutlineStore,
+    private readonly narrators: INarratorCardRepository,
   ) {}
 
   public async hasExisting(workspaceRoot: StoryUri): Promise<boolean> {
@@ -49,9 +50,7 @@ export class OutlineRepository implements IOutlineRepository {
   }
 
   public async loadNarratorIds(workspaceRoot: StoryUri): Promise<readonly string[]> {
-    const narrators: ReadonlyMap<string, NarratorCard> = await new NarratorCardRepository(
-      this.cards,
-    ).list(workspaceRoot);
+    const narrators: ReadonlyMap<string, NarratorCard> = await this.narrators.list(workspaceRoot);
 
     return [...narrators.keys()];
   }

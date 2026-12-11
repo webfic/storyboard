@@ -87,8 +87,8 @@ const UPWARD_IMPORTS_TO_REMOVE = [];
 
 // A module package knows only the base packages below it, never another module package: what two
 // modules share is a contract in story-model, and a flow that needs two modules lives in story-app.
-// story-novel and story-workspace count as modules until they move into story-app. The names a
-// module still imports from another are listed in siblingImportsToRemove.json, which only shrinks.
+// The names a module still imports from another are listed in siblingImportsToRemove.json, which
+// only shrinks.
 const MODULE_PACKAGES = [
   'story-novel',
   'story-workspace',

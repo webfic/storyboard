@@ -94,7 +94,7 @@ apps/vscode/src/bootstrap/         # Lifecycle and feature modules; the DI graph
 apps/vscode/src/presentation/      # Commands, providers, webview RPC (VS Code I/O only)
 apps/vscode/src/infrastructure/    # VSCode adapters: fs, settings, secrets, usage
 apps/cli/src/                      # adapters/ then commands/ (verb definitions)
-packages/story-app/src/            # StoryboardApplication; the flows of scenes/, studio/, interviews/, notes/ (managers and use cases); author resources, parameter registry, workspace status
+packages/story-app/src/            # StoryboardApplication; the flows of scenes/, studio/, interviews/, notes/, manuscript/, workspace/, novel/ (managers, use cases, the novel pipeline and its stages); author resources, parameter registry, workspace status
 packages/story-settings/src/       # SettingsManager (the apps' settings desk), ConfigBridge, SecretStore, config files
 packages/story-ai/src/             # AiGateway (the AI desk), providers, prompts, usage meter and ledger, generation trace
 packages/story-cards/src/          # CardManager (the card desk), card bundles and stores, card use cases, pending proposals, ports the upper modules implement
@@ -104,10 +104,9 @@ packages/story-memory/src/         # MemoryManager (the memory desk), story-stat
 packages/story-drafts/src/         # DraftManager (the draft desk), draft use cases, the scene generation pipeline (pipeline/), revision plans, draft history
 packages/story-notes/src/          # Note sources, absorb store, note rules (flow in story-app/src/notes/)
 packages/story-interviews/src/     # Interview question strategies, option rules, interview store (flow in story-app/src/interviews/)
-packages/story-manuscript/src/     # ManuscriptManager (the manuscript desk), assemble, export, review
 packages/story-studio/src/         # Studio session and follow-up stores (flow in story-app/src/studio/)
-packages/story-workspace/src/      # WorkspaceManager (the workspace desk), creating a work, run locks and RunGate, bundle audit
-packages/story-novel/src/          # NovelManager (the novel desk), the novel pipeline and its stages, run state, review
+packages/story-workspace/src/      # Run lock store, AGENTS.md guide text (flow in story-app/src/workspace/)
+packages/story-novel/src/          # Novel run record and review stores (flow in story-app/src/novel/)
 packages/story-host-node/src/      # Node fs, workspace locator, SQLite host for the cache database
 ```
 

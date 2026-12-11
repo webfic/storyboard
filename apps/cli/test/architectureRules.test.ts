@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   getImportPath,
   parseSourceFile,
-  refuseEngineConstruction,
+  refuseEnginePackages,
   // @ts-expect-error -- the architecture scripts are plain JavaScript and ship no types.
 } from '../../../scripts/architecture/runner.mjs';
 
@@ -44,27 +44,35 @@ function reportsFor(source: string, rule: ImportRule): string[] {
   return reports;
 }
 
-describe('refuseEngineConstruction', () => {
-  it('refuses an app that constructs an engine class', () => {
+describe('refuseEnginePackages', () => {
+  it('refuses an app that imports an engine package, even for a type', () => {
     const reports: string[] = reportsFor(
-      "import { ProjectRepository } from '@storyboard/story-planning';\nnew ProjectRepository(fs);\n",
-      refuseEngineConstruction('CLI'),
+      [
+        "import { ProjectRepository } from '@storyboard/story-planning';",
+        "import type { AiGateway } from '@storyboard/story-ai';",
+        '',
+      ].join('\n'),
+      refuseEnginePackages('CLI'),
     );
 
     expect(reports).toEqual([
-      "CLI constructs the engine's ProjectRepository; call a manager verb instead",
+      'CLI imports @storyboard/story-planning; an app imports only story-app, story-model, the host packages and story-settings',
+      'CLI imports @storyboard/story-ai; an app imports only story-app, story-model, the host packages and story-settings',
     ]);
   });
 
-  it('lets an engine import through when it is only a type or a function', () => {
+  it('lets story-app, story-model, the host packages and story-settings through', () => {
     const reports: string[] = reportsFor(
       [
-        "import { describeReviseOutcome, type ProjectRepository } from '@storyboard/story-planning';",
-        "import type { WorkspaceInitializer } from '@storyboard/story-workspace';",
-        'describeReviseOutcome(result);',
+        "import { StoryboardApplication } from '@storyboard/story-app';",
+        "import type { StoryUri } from '@storyboard/story-model';",
+        "import { cardCategories } from '@storyboard/story-model/contracts';",
+        "import type { IFileSystem } from '@storyboard/story-host';",
+        "import { NodeFileSystem } from '@storyboard/story-host-node';",
+        "import { ConfigBridge } from '@storyboard/story-settings';",
         '',
       ].join('\n'),
-      refuseEngineConstruction('CLI'),
+      refuseEnginePackages('CLI'),
     );
 
     expect(reports).toEqual([]);

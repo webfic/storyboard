@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import {
   orderedLayerRule,
   refusePipelineAssembly,
-  refuseEngineConstruction,
+  refuseEnginePackages,
   requireAliasForSourceImport,
   runArchitectureCheck,
 } from '../../../scripts/architecture/runner.mjs';
@@ -25,7 +25,7 @@ runArchitectureCheck('CLI', SOURCE_ROOT, {
   rules: [orderedLayerRule(LAYER_ORDER, SOURCE_ROOT)],
   importRules: [
     refuseDirectPipelineImport,
-    refuseEngineConstruction('CLI'),
+    refuseEnginePackages('CLI'),
     requireAliasForSourceImport(SOURCE_ROOT, '@/'),
   ],
   aliases: { '@/': '@/' },

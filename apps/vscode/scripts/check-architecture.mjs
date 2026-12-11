@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   isWithin,
-  refuseEngineConstruction,
+  refuseEnginePackages,
   requireAliasForSourceImport,
   runArchitectureCheck,
 } from '../../../scripts/architecture/runner.mjs';
@@ -42,7 +42,7 @@ runArchitectureCheck('Extension', SOURCE_ROOT, {
   rules: [refuseInfrastructureReachingOutward],
   importRules: [
     refuseWideExtensionEntry,
-    refuseEngineConstruction('Extension'),
+    refuseEnginePackages('Extension'),
     requireAliasForSourceImport(SOURCE_ROOT, '@/'),
   ],
   aliases: { '@/': '@/' },

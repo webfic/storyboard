@@ -86,7 +86,6 @@ const ENGINE_PACKAGES = [
   '@storyboard/story-drafts',
   '@storyboard/story-notes',
   '@storyboard/story-interviews',
-  '@storyboard/story-manuscript',
   '@storyboard/story-studio',
   '@storyboard/story-workspace',
   '@storyboard/story-novel',

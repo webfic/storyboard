@@ -133,7 +133,9 @@
         "packages/story-app/**"
       ],
       "checks": [
-        "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/parameters.test.ts test/resourceOverrides.test.ts test/runGate.test.ts test/runLock.test.ts",
+        "npm run lint --workspace @storyboard/story-app",
+        "npm run test --workspace storyboard-vscode",
+        "npm run test --workspace @storyboard/cli",
         "npm run bvt:golden"
       ]
     },
@@ -170,18 +172,6 @@
         "npm run lint --workspace @storyboard/story-studio",
         "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/infrastructure test/unit/presentation/messaging",
         "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/cardStatements.test.ts"
-      ]
-    },
-    {
-      "id": "story-manuscript",
-      "paths": [
-        "packages/story-manuscript/**"
-      ],
-      "checks": [
-        "npm run lint --workspace @storyboard/story-manuscript",
-        "npm run test --workspace storyboard-vscode -- test/unit/application/manuscript test/unit/infrastructure",
-        "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/commands.test.ts",
-        "npm run bvt:golden"
       ]
     },
     {

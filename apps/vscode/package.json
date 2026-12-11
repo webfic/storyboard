@@ -375,7 +375,6 @@
     "@storyboard/story-host": "*",
     "@storyboard/story-host-node": "*",
     "@storyboard/story-interviews": "*",
-    "@storyboard/story-manuscript": "*",
     "@storyboard/story-memory": "*",
     "@storyboard/story-model": "*",
     "@storyboard/story-notes": "*",

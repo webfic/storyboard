@@ -1,10 +1,7 @@
-import type { AiGateway } from '@storyboard/story-ai';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
+import type { IFileSystem } from '@storyboard/story-host';
 import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
-import { MemoryManager } from '#memory/memoryManager';
-import type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
 import { ChapterSummaryLedger } from '#memory/stores/chapterSummaryLedger';
 import { DraftInputRecord } from '#memory/stores/draftInputRecord';
 import { SceneCacheRepository } from '#memory/stores/sceneCacheRepository';
@@ -12,14 +9,7 @@ import { SceneContextReader } from '#memory/stores/sceneContextReader';
 import { SceneInputHasher } from '#memory/stores/sceneInputHasher';
 import { SceneMemoryStores } from '#memory/stores/sceneMemoryStores';
 import { StoryLedger } from '#memory/stores/storyLedger';
-import { ChapterSummaryRefresher } from '#memory/useCases/chapterSummaryRefresher';
-import { SummarizeChaptersUseCase } from '#memory/useCases/summarizeChaptersUseCase';
-import type {
-  IChapterSummaryRepository,
-  IProjectRepository,
-  ISceneBreakFormat,
-  VoiceSampleSettings,
-} from '@storyboard/story-model';
+import type { VoiceSampleSettings } from '@storyboard/story-model';
 
 export interface MemoryStoresDependencies {
   readonly fileSystem: IFileSystem;
@@ -37,18 +27,6 @@ export interface MemoryStores {
   readonly sceneInputHasher: SceneInputHasher;
   readonly draftInputRecord: DraftInputRecord;
   readonly sceneMemory: SceneMemoryStores;
-}
-
-export interface MemoryModuleDependencies {
-  readonly stores: MemoryStores;
-  readonly fileSystem: IFileSystem;
-  readonly logger: IStoryboardLogger;
-  readonly aiGateway: AiGateway;
-  readonly scenes: SceneStores;
-  readonly project: IProjectRepository;
-  readonly chapterSummaries: IChapterSummaryRepository;
-  readonly chapterDrafts: IChapterDraftSource;
-  readonly sceneBreakFormat: ISceneBreakFormat;
 }
 
 export function buildMemoryStores(dependencies: MemoryStoresDependencies): MemoryStores {
@@ -70,31 +48,4 @@ export function buildMemoryStores(dependencies: MemoryStoresDependencies): Memor
     draftInputRecord: new DraftInputRecord({ fileSystem, scenes, sceneCache }),
     sceneMemory: new SceneMemoryStores({ fileSystem, cards, scenes, caches, voiceSamples }),
   };
-}
-
-export function buildMemoryModule(dependencies: MemoryModuleDependencies): MemoryManager {
-  const { stores, fileSystem, logger, aiGateway, scenes, chapterSummaries } = dependencies;
-  const summarizeChaptersUseCase: SummarizeChaptersUseCase = new SummarizeChaptersUseCase({
-    logger,
-    aiGateway,
-    chapterSummaries,
-  });
-
-  return new MemoryManager({
-    fileSystem,
-    scenes: scenes.bundles,
-    chapterOutlines: scenes.chapters,
-    project: dependencies.project,
-    storyLedger: stores.storyLedger,
-    sceneInputHasher: stores.sceneInputHasher,
-    sceneContext: stores.sceneContext,
-    chapterSummaryLedger: stores.summaries,
-    chapterDrafts: dependencies.chapterDrafts,
-    sceneBreakFormat: dependencies.sceneBreakFormat,
-    summarizeChaptersUseCase,
-    chapterSummaryRefresher: new ChapterSummaryRefresher({
-      chapterSummaries,
-      summarizer: summarizeChaptersUseCase,
-    }),
-  });
 }

@@ -8,10 +8,9 @@ import {
 import { buildSceneStores, type SceneStores, type WorkspaceScenes } from '@storyboard/story-scenes';
 import { SceneManager } from '#app/scenes/sceneManager';
 import {
-  buildMemoryModule,
   buildMemoryStores,
   type ChapterSummaryLedger,
-  type MemoryManager,
+  MemoryManager,
   type MemoryStores,
 } from '@storyboard/story-memory';
 import {
@@ -198,7 +197,7 @@ function buildServices(
   options: StoryboardApplicationOptions,
 ): EngineGraph {
   const foundation: EngineFoundation = buildEngineFoundation(dependencies, options);
-  const memoryDesk: MemoryManager = buildMemoryModule({
+  const memoryDesk: MemoryManager = new MemoryManager({
     stores: foundation.memoryStores,
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,

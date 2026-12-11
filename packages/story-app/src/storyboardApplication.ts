@@ -62,11 +62,7 @@ import { ManuscriptManager } from '#app/manuscript/manuscriptManager';
 import { buildNoteStores, type NoteStores } from '@storyboard/story-notes';
 import { NoteManager } from '#app/notes/noteManager';
 import { InterviewManager } from '#app/interviews/interviewManager';
-import {
-  buildWorkspaceModule,
-  type RunGate,
-  type WorkspaceManager,
-} from '@storyboard/story-workspace';
+import { RunGate, WorkspaceManager, WorkspaceRunLocks } from '@storyboard/story-workspace';
 import { NovelManager } from '#app/novel/novelManager';
 import { StudioFollowUpRepository } from '@storyboard/story-studio';
 import { StudioContextRepository } from '#app/studio/studioContextRepository';
@@ -329,7 +325,8 @@ function buildServices(
     configBridge: foundation.configBridge,
     project: projectDesk,
   });
-  const workspaceDesk: WorkspaceManager = buildWorkspaceModule({
+  const runLocks: WorkspaceRunLocks = new WorkspaceRunLocks({ caches: foundation.caches });
+  const workspaceDesk: WorkspaceManager = new WorkspaceManager({
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,
     caches: foundation.caches,
@@ -340,7 +337,8 @@ function buildServices(
       fileSystem: foundation.fileSystem,
       roots: dependencies.resourceRoots ?? [],
     }),
-    lockOwner: options.lockOwner,
+    runLocks,
+    runGate: new RunGate({ runLocks, owner: options.lockOwner }),
   });
   const novelDesk: NovelManager = new NovelManager({
     fileSystem: foundation.fileSystem,

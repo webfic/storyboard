@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { UnsetCardStatementResult } from '@storyboard/story-cards';
+import type { UnsetCardStatementResult } from '@storyboard/story-app';
 
 export class CardUnsetCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

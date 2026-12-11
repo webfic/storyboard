@@ -11,7 +11,8 @@ import type { StudioContextRepository } from '../../../../../../packages/story-a
 import type { StudioProposalApplier } from '../../../../../../packages/story-app/src/studio/studioProposalApplier';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { CreateSceneUseCase } from '../../../../../../packages/story-app/src/scenes/createSceneUseCase';
-import { type CreateCardUseCase, type WorkspaceCards } from '@storyboard/story-cards';
+import type { WorkspaceCards } from '@storyboard/story-cards';
+import type { CreateCardUseCase } from '../../../../../../packages/story-app/src/cards/createCardUseCase';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import type { StudioChatTurn, StudioEntity, StudioSessionSnapshot } from "@storyboard/story-model"
 

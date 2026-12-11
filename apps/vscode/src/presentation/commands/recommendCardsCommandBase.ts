@@ -1,8 +1,8 @@
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import { type RecommendCardsResult } from '@storyboard/story-cards';
-import type { CardManager } from '@storyboard/story-cards';
+import type { RecommendCardsResult } from '@storyboard/story-app';
+import type { CardManager } from '@storyboard/story-app';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { createEmptyBackground, createEmptyCharacter } from '@storyboard/story-model';
 import type { BibleSubjectKind, StoryboardCard } from '@storyboard/story-model';

@@ -2,14 +2,11 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import {
-  CardPendingChangesDesk,
-  RemoveCardUseCase,
-  SetCardStatementUseCase,
-  UnsetCardStatementUseCase,
-  WorkspaceCards,
-  type IStudioProposalApplier,
-} from '@storyboard/story-cards';
+import { WorkspaceCards, type IStudioProposalApplier } from '@storyboard/story-cards';
+import { CardPendingChangesDesk } from '../../../packages/story-app/src/cards/cardPendingChanges';
+import { RemoveCardUseCase } from '../../../packages/story-app/src/cards/removeCardUseCase';
+import { SetCardStatementUseCase } from '../../../packages/story-app/src/cards/setCardStatementUseCase';
+import { UnsetCardStatementUseCase } from '../../../packages/story-app/src/cards/unsetCardStatementUseCase';
 import { SceneCardReferences, WorkspaceScenes } from '@storyboard/story-scenes';
 import { SessionStore } from '@storyboard/story-cache';
 import { type WorkspaceCaches } from '@storyboard/story-cache';

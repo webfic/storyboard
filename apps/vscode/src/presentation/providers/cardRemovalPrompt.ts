@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 
-import type { CardManager, CardReading } from '@storyboard/story-cards';
+import type { CardManager, CardReading } from '@storyboard/story-app';
 import type { RunGate } from '@storyboard/story-app';
-import type { CardRemovalPlan, RemoveCardResult } from '@storyboard/story-cards';
+import type { CardRemovalPlan, RemoveCardResult } from '@storyboard/story-app';
 import { parseCardIdFromPath } from '@storyboard/story-model';
 import { runHoldingWorkspaceLock } from '@/presentation/commands/workspaceRunLock';
 

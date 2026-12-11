@@ -2,8 +2,8 @@ import type { IExtensionCommand } from '@/presentation/commands/extensionCommand
 import * as vscode from 'vscode';
 
 import { validateCardRenameId } from '@/infrastructure/vscode/bundleFolderRename';
-import type { CardManager } from '@storyboard/story-cards';
-import type { RenameCardResult } from '@storyboard/story-cards';
+import type { CardManager } from '@storyboard/story-app';
+import type { RenameCardResult } from '@storyboard/story-app';
 import {
   getStoryboardProjectPaths,
   parseCardIdFromPath,

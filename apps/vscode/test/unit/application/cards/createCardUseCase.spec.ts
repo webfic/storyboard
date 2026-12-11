@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { CreateCardUseCase } from '@storyboard/story-cards';
+import { CreateCardUseCase } from '../../../../../../packages/story-app/src/cards/createCardUseCase';
 import type { ICardWriterRepository } from '@storyboard/story-model';
 
 function createUseCase(takenIds: readonly string[]): {

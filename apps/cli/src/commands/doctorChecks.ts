@@ -4,7 +4,7 @@ import { WorkspaceInput } from '@/commands/workspaceInput';
 import { isGitRepository } from '@/adapters/gitRepository';
 import type { CliContainer } from '@/container';
 import type { ProviderModelConfig } from '@storyboard/story-settings';
-import type { BackgroundFactConflictReport, CardReading } from '@storyboard/story-cards';
+import type { BackgroundFactConflictReport, CardReading } from '@storyboard/story-app';
 import type { ResourceOverrideReport } from '@storyboard/story-app';
 import type { WorkspaceFormatCheck } from '@storyboard/story-planning';
 import type { SceneRenameJournal } from '@storyboard/story-cache';

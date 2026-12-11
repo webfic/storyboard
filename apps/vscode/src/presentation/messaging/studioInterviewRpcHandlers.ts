@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import type { CardManager, CardReading } from '@storyboard/story-cards';
+import type { CardManager, CardReading } from '@storyboard/story-app';
 import type { InterviewManager } from '@storyboard/story-app';
 import type { InterviewStartResult } from '@storyboard/story-interviews';
 import {

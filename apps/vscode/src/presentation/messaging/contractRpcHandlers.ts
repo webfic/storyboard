@@ -17,7 +17,7 @@ import {
   type CompositionPreset,
   type UpdateProjectContractResult,
 } from '@storyboard/story-planning';
-import type { CardManager } from '@storyboard/story-cards';
+import type { CardManager } from '@storyboard/story-app';
 import type { ProjectManager } from '@storyboard/story-planning';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 

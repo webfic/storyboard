@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { CardStatementOrigin, SetCardStatementResult } from '@storyboard/story-cards';
+import type { CardStatementOrigin, SetCardStatementResult } from '@storyboard/story-app';
 
 const setOutcomeLabels: Readonly<Record<'added' | 'replaced' | 'unchanged', string>> = {
   added: '한 줄을 더했습니다',

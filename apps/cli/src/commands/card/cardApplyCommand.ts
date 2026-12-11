@@ -6,12 +6,7 @@ import { describeInterviewExclusion } from '@/commands/card/interviewExclusions'
 import { flagBoolean } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
-import type {
-  CardPendingApplyReport,
-  CardPendingResult,
-  PendingCardChanges,
-  PendingCardSummary,
-} from '@storyboard/story-cards';
+import type { CardPendingApplyReport, CardPendingResult, PendingCardChanges, PendingCardSummary } from '@storyboard/story-app';
 
 const originLabels: Readonly<Record<PendingCardSummary['origins'][number], string>> = {
   absorb: '노트',

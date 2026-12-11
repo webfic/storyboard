@@ -1,7 +1,7 @@
 import type * as vscode from 'vscode';
 
-import type { CardManager } from '@storyboard/story-cards';
-import type { CardPendingApplyReport, CardPendingResult } from '@storyboard/story-cards';
+import type { CardManager } from '@storyboard/story-app';
+import type { CardPendingApplyReport, CardPendingResult } from '@storyboard/story-app';
 import type {
   CardPendingChangeView,
   StoryboardRequestPayload,

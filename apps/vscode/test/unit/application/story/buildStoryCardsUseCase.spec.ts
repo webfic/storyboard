@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { BuildStoryCardsUseCase, applyStoryCardChanges } from '@storyboard/story-planning';
+import {
+  BuildStoryCardsUseCase,
+  applyStoryCardChanges,
+} from '../../../../../../packages/story-app/src/planning/buildStoryCardsUseCase';
 import type { IStoryFeatureRepository, StoryFeatureSource } from '@storyboard/story-model';
 
 const workspaceRoot = {} as never;

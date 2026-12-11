@@ -5,8 +5,8 @@ import { type ElementBundle, type ICardRepository, type ISceneRepository, type P
 import {
   applyStoryCardChanges,
   type StoryCardTarget,
-} from '#planning/useCases/buildStoryCardsUseCase';
-import type { CompletedStoryScene } from '#planning/useCases/completeStoryScenesUseCase';
+} from '#app/planning/buildStoryCardsUseCase';
+import type { CompletedStoryScene } from '#app/planning/completeStoryScenesUseCase';
 import type { ISessionStore, IWorkspaceStores } from '@storyboard/story-cache';
 
 export interface ApplyStoryCardTargetsResult {

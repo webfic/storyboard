@@ -15,9 +15,9 @@ import type {
 } from '@storyboard/story-model';
 import { runUseCase, type IUseCase } from '@storyboard/story-model';
 import { validateGenerationContract, toOutlineBrief } from '@storyboard/story-model';
-import { refuseChapterCountMismatch } from '#planning/rules/chapterPlanContract';
+import { refuseChapterCountMismatch } from '@storyboard/story-planning';
 import type { StoryboardAiService } from '@storyboard/story-ai';
-import { PlanCastCardWriter, type PlanCastCardReport } from '#planning/useCases/planCastCardWriter';
+import { PlanCastCardWriter, type PlanCastCardReport } from '#app/planning/planCastCardWriter';
 
 export type GenerateOutlineOptions = {
   readonly onProgress?: (message: string) => void;

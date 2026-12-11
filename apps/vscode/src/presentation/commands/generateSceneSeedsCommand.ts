@@ -1,5 +1,5 @@
 import type { NovelManager } from '@storyboard/story-app';
-import type { SeedScenesResult } from '@storyboard/story-planning';
+import type { SeedScenesResult } from '@storyboard/story-app';
 import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';

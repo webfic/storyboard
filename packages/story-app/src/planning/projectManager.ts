@@ -3,31 +3,31 @@ import type { IWorkspaceStores } from '@storyboard/story-cache';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
-import type { PlanningStores } from '#planning/planningModule';
+import {
+  type PlanningStores,
+  ProjectRepository,
+  type WorkspaceFormatCheck,
+  WorkspaceFormatGuard,
+} from '@storyboard/story-planning';
 import {
   type ApplyStoryCardTargetsResult,
   ApplyStoryProposals,
   type ProposeStoryCardTargetsResult,
-} from '#planning/useCases/applyStoryProposals';
+} from '#app/planning/applyStoryProposals';
 import {
   type BuildStoryCardsProposal,
   type BuildStoryCardsRequest,
   BuildStoryCardsUseCase,
   type StoryCardTarget,
-} from '#planning/useCases/buildStoryCardsUseCase';
-import { CompleteStoryScenesUseCase } from '#planning/useCases/completeStoryScenesUseCase';
-import { GenerateOutlineUseCase } from '#planning/useCases/generateOutlineUseCase';
-import { SeedScenesUseCase } from '#planning/useCases/seedScenesUseCase';
+} from '#app/planning/buildStoryCardsUseCase';
+import { CompleteStoryScenesUseCase } from '#app/planning/completeStoryScenesUseCase';
+import { GenerateOutlineUseCase } from '#app/planning/generateOutlineUseCase';
+import { SeedScenesUseCase } from '#app/planning/seedScenesUseCase';
 import {
   type UpdateProjectContractRequest,
   type UpdateProjectContractResult,
   UpdateProjectContractUseCase,
-} from '#planning/useCases/updateProjectContractUseCase';
-import { ProjectRepository } from '#planning/stores/projectRepository';
-import {
-  WorkspaceFormatGuard,
-  type WorkspaceFormatCheck,
-} from '#planning/stores/workspaceFormatGuard';
+} from '#app/planning/updateProjectContractUseCase';
 import {
   getStoryboardProjectPaths,
   type ICardWriterRepository,

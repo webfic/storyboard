@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { GenerateOutlineUseCase } from '@storyboard/story-planning';
+import { GenerateOutlineUseCase } from '../../../../../../packages/story-app/src/planning/generateOutlineUseCase';
 import { parseProjectJson } from '@storyboard/story-planning';
 import type { IOutlineRepository } from '@storyboard/story-model';
 

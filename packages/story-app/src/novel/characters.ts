@@ -2,7 +2,7 @@ import type { ChapterPlan, NovelStageName } from '@storyboard/story-model';
 import type { INovelStage } from '#app/novel/novelStage';
 import type { NovelPipelineResult } from '#app/novel/novelPipelineContract';
 import type { NovelRun } from '#app/novel/novelRun';
-import { PlanCastCardWriter, type PlanCastCardReport } from '@storyboard/story-planning';
+import { PlanCastCardWriter, type PlanCastCardReport } from '#app/planning/planCastCardWriter';
 
 export class CharactersStage implements INovelStage {
   public readonly id: NovelStageName = 'characters';

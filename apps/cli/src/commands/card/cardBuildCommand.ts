@@ -4,10 +4,7 @@ import type { CommandSpec } from '@/commands/catalog';
 import { describeCardBuild } from '@/commands/card/cardViews';
 import { flagBoolean } from '@/cliArguments';
 import { success } from '@/commands/outcomes';
-import type {
-  BuildStoryCardsProposal,
-  ProposeStoryCardTargetsResult,
-} from '@storyboard/story-planning';
+import type { BuildStoryCardsProposal, ProposeStoryCardTargetsResult } from '@storyboard/story-app';
 
 export class CardBuildCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

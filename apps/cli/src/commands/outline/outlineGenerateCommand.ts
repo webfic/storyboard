@@ -2,7 +2,7 @@ import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
-import type { GenerateOutlineResult } from '@storyboard/story-planning';
+import type { GenerateOutlineResult } from '@storyboard/story-app';
 
 function describeOutlineResult(kind: string): string {
   switch (kind) {

@@ -8,7 +8,7 @@ import {
   sceneFileNamePattern,
   serializeSceneCard,
 } from '@storyboard/story-model';
-import { parseStoryResponse, StoryFeatureSourceError } from '#planning/ports/storyFeatureSource';
+import { parseStoryResponse, StoryFeatureSourceError } from '@storyboard/story-planning';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 
 const MAX_COMPLETE_SCENES: number = 20;

@@ -5,7 +5,7 @@ import type {
   DraftManager,
   ExpandDraftResult,
 } from '@storyboard/story-drafts';
-import type { ProjectManager } from '@storyboard/story-planning';
+import type { ProjectManager } from '@storyboard/story-app';
 import type * as vscode from 'vscode';
 
 import type { ContinuityIssue, GrammarIssue } from '@storyboard/story-ai';

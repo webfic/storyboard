@@ -11,7 +11,7 @@ import type {
 } from '@storyboard/story-model';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { AssembleManuscriptUseCase } from '@storyboard/story-manuscript';
+import type { AssembleManuscriptUseCase } from '#app/manuscript/assembleManuscriptUseCase';
 import type { GenerateDraftUseCase } from '@storyboard/story-drafts';
 import type { ReviseDraftUseCase } from '@storyboard/story-drafts';
 import type { SummarizeChaptersUseCase } from '@storyboard/story-memory';

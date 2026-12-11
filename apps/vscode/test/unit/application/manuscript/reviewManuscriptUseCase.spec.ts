@@ -1,11 +1,8 @@
 import * as vscode from "vscode"
 import { describe, expect, it, vi } from "vitest"
 
-import {
-  ReviewManuscriptUseCase,
-  type IManuscriptReviewRepository,
-  type ManuscriptReviewSource,
-} from '@storyboard/story-manuscript';
+import { ReviewManuscriptUseCase } from '../../../../../../packages/story-app/src/manuscript/reviewManuscriptUseCase';
+import type { IManuscriptReviewRepository, ManuscriptReviewSource } from '../../../../../../packages/story-app/src/manuscript/manuscriptRepositories';
 import type { ChapterPlan } from '@storyboard/story-model';
 
 const plan: ChapterPlan = {

@@ -1,21 +1,21 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { ManuscriptAssemblyRepository } from '#manuscript/stores/manuscriptAssemblyRepository';
+import type { ManuscriptAssemblyRepository } from '#app/manuscript/manuscriptAssemblyRepository';
 import {
   type AssembleManuscriptRequest,
   type AssembleManuscriptResult,
   AssembleManuscriptUseCase,
-} from '#manuscript/useCases/assembleManuscriptUseCase';
+} from '#app/manuscript/assembleManuscriptUseCase';
 import {
   type ExportManuscriptResult,
   ExportManuscriptUseCase,
   type LoadExportSourceResult,
-} from '#manuscript/useCases/exportManuscriptUseCase';
+} from '#app/manuscript/exportManuscriptUseCase';
 import {
   type ReviewManuscriptRequest,
   type ReviewManuscriptResult,
   ReviewManuscriptUseCase,
-} from '#manuscript/useCases/reviewManuscriptUseCase';
+} from '#app/manuscript/reviewManuscriptUseCase';
 import type { RevisionPlanRecorder, StoredRevisionPlan } from '@storyboard/story-drafts';
 import type { ManuscriptExportFormat, StoryUri } from '@storyboard/story-model';
 

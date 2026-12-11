@@ -57,10 +57,8 @@ import {
   type SecretStore,
   type SettingsManager,
 } from '@storyboard/story-settings';
-import {
-  ManuscriptAssemblyRepository,
-  ManuscriptManager,
-} from '@storyboard/story-manuscript';
+import { ManuscriptAssemblyRepository } from '#app/manuscript/manuscriptAssemblyRepository';
+import { ManuscriptManager } from '#app/manuscript/manuscriptManager';
 import { buildNoteStores, type NoteStores } from '@storyboard/story-notes';
 import { NoteManager } from '#app/notes/noteManager';
 import { InterviewManager } from '#app/interviews/interviewManager';

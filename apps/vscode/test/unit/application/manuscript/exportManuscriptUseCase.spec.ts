@@ -1,11 +1,8 @@
 import * as vscode from "vscode"
 import { describe, expect, it, vi } from "vitest"
 
-import {
-  ExportManuscriptUseCase,
-  type IManuscriptExportRepository,
-  type ManuscriptExportSource,
-} from '@storyboard/story-manuscript';
+import { ExportManuscriptUseCase } from '../../../../../../packages/story-app/src/manuscript/exportManuscriptUseCase';
+import type { IManuscriptExportRepository, ManuscriptExportSource } from '../../../../../../packages/story-app/src/manuscript/manuscriptRepositories';
 import { renderManuscriptExport } from "@storyboard/story-model"
 
 const volumeMarkdown = ["# 제목", "", "> 인용", "**굵게** 그리고 `코드`", "- 항목"].join("\n")

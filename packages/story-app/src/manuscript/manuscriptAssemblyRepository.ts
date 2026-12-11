@@ -16,7 +16,7 @@ import type {
   IManuscriptReviewRepository,
   ManuscriptExportSource,
   ManuscriptReviewSource,
-} from '#manuscript/ports/manuscriptRepositories';
+} from '#app/manuscript/manuscriptRepositories';
 
 export const manuscriptReviewFileName: string = 'REVIEW.md';
 

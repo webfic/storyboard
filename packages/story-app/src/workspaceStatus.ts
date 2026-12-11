@@ -1,4 +1,4 @@
-import { manuscriptReviewFileName } from '@storyboard/story-manuscript';
+import { manuscriptReviewFileName } from '#app/manuscript/manuscriptAssemblyRepository';
 import { type IFileSystem } from '@storyboard/story-host';
 import {
   getStoryboardProjectPaths,

@@ -7,7 +7,7 @@ import {
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { DraftManager, RevisionPlanRecorder } from '@storyboard/story-drafts';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
-import type { ManuscriptManager } from '@storyboard/story-manuscript';
+import type { ManuscriptManager } from '#app/manuscript/manuscriptManager';
 import type { ChapterSummaryLedger, MemoryManager } from '@storyboard/story-memory';
 import type {
   ApplyCompletedScenesResult,

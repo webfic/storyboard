@@ -5,12 +5,8 @@ import {
   type UsageLedgerRecorder,
   type UsageMeter,
 } from '@storyboard/story-ai';
-import {
-  buildSceneStores,
-  SceneManager,
-  type SceneStores,
-  type WorkspaceScenes,
-} from '@storyboard/story-scenes';
+import { buildSceneStores, type SceneStores, type WorkspaceScenes } from '@storyboard/story-scenes';
+import { SceneManager } from '#app/scenes/sceneManager';
 import {
   buildMemoryModule,
   buildMemoryStores,

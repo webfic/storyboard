@@ -1,5 +1,4 @@
-import type { ISceneRenumberer } from '#scenes/ports/sceneRepositories';
-import type { ISceneRenameFollower } from '#scenes/ports/sceneRenameFollower';
+import type { ISceneRenameFollower, ISceneRenumberer } from '@storyboard/story-scenes';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { type ISceneRepository, isSceneSlug, parseSceneStem, scenePath, type SceneRename, type SceneRosterEntry, type StoryUri, draftPath, getStoryboardProjectPaths, joinUri, type StoryboardProjectPaths, type SceneFileNameParts } from '@storyboard/story-model';

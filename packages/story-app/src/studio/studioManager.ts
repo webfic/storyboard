@@ -6,7 +6,8 @@ import type {
   WorkspaceCards,
 } from '@storyboard/story-cards';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { CreateSceneUseCase, WorkspaceScenes } from '@storyboard/story-scenes';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
+import type { CreateSceneUseCase } from '#app/scenes/createSceneUseCase';
 import {
   type IStudioFollowUpRepository,
   type IStudioSessionRepository,

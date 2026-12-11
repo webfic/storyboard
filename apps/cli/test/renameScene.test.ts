@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { RenameSceneUseCase, SceneRenumberer, WorkspaceScenes } from '@storyboard/story-scenes';
+import { SceneRenumberer, WorkspaceScenes } from '@storyboard/story-scenes';
+import { RenameSceneUseCase } from '../../../packages/story-app/src/scenes/renameSceneUseCase';
 import { RevisionPlanRecorder } from '@storyboard/story-drafts';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import { createDraft, NodeUri, parseDraft, serializeDraft } from '@storyboard/story-model';

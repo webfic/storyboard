@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import type { CardManager } from '@storyboard/story-cards';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { RenameCardResult } from '@storyboard/story-cards';
-import type { RenameSceneResult, SceneManager } from '@storyboard/story-scenes';
+import type { RenameSceneResult, SceneManager } from '@storyboard/story-app';
 import {
   parseBundleFolderRename,
   type BundleFolderRename,

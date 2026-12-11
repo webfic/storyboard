@@ -66,7 +66,10 @@ npm workspaces 모노레포입니다. 패키지는 빌드 없이 TypeScript 소�
 | [`apps/cli`](apps/cli/)                           | `@storyboard/cli`          | CLI(`storyboard`) — 헤드라인 제품이자 레퍼런스 구현             |
 | [`packages/story-app`](packages/story-app/)       | `@storyboard/story-app`    | 두 앱이 공유하는 컴포지션 루트와 매니저 파사드, 도메인마다의 흐름(카드·씬·기획·기억·초안과 씬 실행기·스튜디오·인터뷰·노트·원고·작품 폴더·장편 파이프라인) |
 | [`packages/story-*`](packages/)                   | `@storyboard/story-*`      | 모듈 패키지: 카드·씬·기획·기억·초안(씬 파이프라인의 단계)·노트·인터뷰·스튜디오·작품 폴더·장편 실행 기록, 캐시 DB·호스트 포트 |
-| [`packages/story-model`](packages/story-model/)   | `@storyboard/story-model`  | 파일 포맷(스키마·코덱·경로 규약·공유 픽스처)·계약·도메인 정책              |
+| [`packages/story-format`](packages/story-format/) | `@storyboard/story-format` | 요소 어휘와 파일 포맷(스키마·코덱·경로 규약·공유 픽스처), 웹뷰도 읽음 |
+| [`packages/story-contracts`](packages/story-contracts/) | `@storyboard/story-contracts` | AI 계약·카탈로그, 모듈 사이에 넘기는 기록, 웹뷰도 읽음 |
+| [`packages/story-rpc`](packages/story-rpc/)       | `@storyboard/story-rpc`    | 확장과 웹뷰 사이의 계약                                     |
+| [`packages/story-model`](packages/story-model/)   | `@storyboard/story-model`  | 도메인 정책·경로 규칙·모듈이 나누는 저장 계약                       |
 | [`packages/story-ai`](packages/story-ai/)         | `@storyboard/story-ai`     | AI 엔진: 프로바이더 레지스트리·프롬프트 카탈로그·포트                   |
 | [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | 공용 홈(`~/.storyboard`): 설정 계층·시크릿 파일·변경 감시         |
 | [`packages/story-host-node`](packages/story-host-node/)     | `@storyboard/story-host-node`   | Node 호스트 어댑터: 파일 시스템·워크스페이스 로케이터                  |

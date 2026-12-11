@@ -7,7 +7,7 @@ alwaysApply: true
 
 Cross-cutting standards for how the apps and the shared packages are structured, named, and
 typed. The reference module is **`apps/cli`** — its rules are enforced end to end by its own
-architecture check; on the package side, **`packages/story-model`** is the reference
+architecture check; on the package side, **`packages/story-format`** is the reference
 for schema-first types and the error-class template. Generic readability and verb rules live in
 `.cursor/rules/clean-code.mdc`; this file covers only what is monorepo-specific.
 
@@ -20,8 +20,8 @@ for schema-first types and the error-class template. Generic readability and ver
   `packages/story-app`. Each app keeps one thin root of its own — `createCliContainer()` (cli),
   `PlatformModule.initialize()` (vscode) — that builds only its host adapters and hands them in. Do not construct engine use cases anywhere else — and do not
   construct ones no command or handler calls.
-- A package's public contract is its entry (`index.ts`, and `contracts.ts` for story-model) only;
-  deep imports into `src/` are not part of the contract. The entry names what it exports (no
+- A package's public contract is its entry (`index.ts`) only; deep imports into `src/` are not
+  part of the contract. The entry names what it exports (no
   `export *`) and exports only what another package or an app source imports — a name only tests
   use stays in its module, and the test imports that module by relative path
   (`checkEntryExportsAreUsed` in `scripts/architecture/check-workspace.mjs`). Inside a package,
@@ -33,12 +33,14 @@ for schema-first types and the error-class template. Generic readability and ver
   cache tables), `strategies/` (the variants behind one of its ports, such as the interview
   question strategies), `pipeline/` (the scene pipeline's stages) and `rules/` (pure
   computation); a role the package lacks gets no folder (`story-settings` and `story-cache`
-  are the models). `story-model` keeps one folder per origin: `element/`
-  (element kinds, statement facets and the statement schema), `format/` (file format), `contracts/`
-  (AI contracts), `records/` (the records the engine hands between modules), `domain/` (pure
-  policies), `paths/` (path rules), `ports/` (the storage contracts one module implements and
-  another reads, with the records they hand over), each importing only the ones before it, and
-  `rpc/` (the extension-to-webview contract), the outermost layer, which no other layer imports.
+  are the models). The shared vocabulary is four base packages, split by who reads it, and each
+  keeps one folder per origin, a folder importing only the ones before it: `story-format` holds
+  `element/` (element kinds, statement facets and the statement schema) and `format/` (file
+  format); `story-contracts` holds `contracts/` (AI contracts and catalogs) and `records/` (the
+  records the engine hands between modules); `story-rpc` is the extension-to-webview contract, flat
+  in `src/`; `story-model` holds `domain/` (pure policies), `paths/` (path rules) and `ports/` (the
+  storage contracts one module implements and another reads, with the records they hand over).
+  The first three use no Node module, so the webview reads them as they are.
 - Packages ship TypeScript source (no build); every app must resolve `@storyboard/*` identically in
   tsconfig `paths`, esbuild `alias`, and vitest `alias` — keep all three in sync when adding a
   package.
@@ -81,7 +83,7 @@ for schema-first types and the error-class template. Generic readability and ver
   string-literal unions (`SyncState = 'clean' | 'no-remote' | …`); events and outcomes are
   discriminated unions on `kind`/`status`/`ok`.
 - **Ports are structural and host-ignorant**: never name a host type — use `uri: unknown`,
-  `PromiseLike`, or story-model's `DisposableHandle` (`{ readonly dispose: () => void }`). Package code never imports
+  `PromiseLike`, or story-contracts' `DisposableHandle` (`{ readonly dispose: () => void }`). Package code never imports
   `vscode`, even type-only (`import('vscode').X` in a type position counts as a violation).
 - Dependency injection is constructor + a single `readonly` deps interface
   (`GenerateDraftUseCaseDependencies` pattern). A repository port only its own module uses is
@@ -117,7 +119,7 @@ for schema-first types and the error-class template. Generic readability and ver
 - **Two channels, never mixed ad hoc**:
   1. Expected failures the caller acts on are **returned** as discriminated unions —
      `{ ok: false, kind: 'failed' | 'cancelled', message }` (`GenerateDraftResult` pattern).
-  2. Programmer/config errors are **thrown** as custom errors following the story-model template:
+  2. Programmer/config errors are **thrown** as custom errors following the story-format template:
      `class XError extends Error` with a `code` string-literal union, optional `cause`, and
      `this.name` set. Codes are English kebab-case; messages are Korean.
 - Catch-alls live only at the outermost isolation ring (the CLI's `index.ts`: log to stderr, set
@@ -181,21 +183,21 @@ exactly one file; everything else derives from it.
   or a `Math.min`/`Math.max` bound at a call site.
 - **Record why a measured value is what it is** next to the value, as `modelProfiles.params.json` does with
   its `measured` block. A number with no provenance cannot be re-tuned.
-- **The webview reads the real tables**, not copies: `@storyboard/story-model/contracts` re-exports
-  the browser-safe catalogs from the modules that define them. Add a re-export there rather than a
-  second declaration under `webview-ui`.
+- **The webview reads the real tables**, not copies: it imports the catalogs from `story-format`
+  and `story-contracts`. Export a table from its package's entry rather than declare a second one
+  under `webview-ui`.
 - **Two homes that cannot be merged** (`package.json` contributions versus code constants, or the
   webview security allowlist) get a test that fails when they disagree — see
   `apps/vscode/test/unit/presentation/manifest.spec.ts`.
 - **`scripts/architecture/check-workspace.mjs` (root `npm run lint`) fails the build** when a literal
   appears outside the file that owns it. Add the pair to `OWNED_LITERALS` when you give a value a single home.
-- **Browser-safe entry points**: a package barrel may export node-only modules, so anything the
-  webview bundle reaches value-first must come from the narrow entry `@storyboard/story-model/contracts` — the one
-  browser-safe entry, naming the format tables, AI catalogs, records and RPC contract the webview and
-  the apps take through it. Whatever
-  it exports must stay free of node-only modules. Declare a new entry in the package's
-  `exports` and in every consumer's tsconfig `paths`; `scripts/aliases.mjs` orders aliases
-  longest-first so `pkg/contracts` is not shadowed by `pkg`.
+- **Browser-safe packages**: the webview bundle runs in a browser, so it imports only the three
+  packages that use no Node module — `story-format`, `story-contracts` and `story-rpc`
+  (`BROWSER_SAFE_PACKAGES` in `scripts/architecture/check-workspace.mjs`, which fails a `node:` or
+  Node built-in import in them and any other `@storyboard/*` import from the webview). Their
+  tsconfigs carry no Node types, and their `package.json` says `"sideEffects": false` so the bundle
+  drops the modules the webview does not use; a module of theirs declares and never runs anything
+  when it is loaded. A value the webview needs from the engine moves into one of the three.
 
 - **One registry reads them all**: `describeParameters` in `packages/story-app/src/parameterRegistry.ts`
   lists every setting, generation knob and prompt sampling value with its origin (workspace, home,
@@ -210,10 +212,10 @@ behaviour it changes.
 
 | File | Owner | Holds |
 |---|---|---|
-| `packages/story-contracts/src/contracts/modelProfiles.params.json` | story-model | Per-model measured overrides keyed by their `generation.*` parameter id, with the `measured` block recording where each number came from |
-| `packages/story-format/src/format/craftContract.params.json` | story-model | The craft contract every generation prompt carries by default: telling ban, motif repeat limit, stock-gesture blacklist, sentence frames and their rate, interior/action/density rules, scene length multiplier |
+| `packages/story-contracts/src/contracts/modelProfiles.params.json` | story-contracts | Per-model measured overrides keyed by their `generation.*` parameter id, with the `measured` block recording where each number came from |
+| `packages/story-format/src/format/craftContract.params.json` | story-format | The craft contract every generation prompt carries by default: telling ban, motif repeat limit, stock-gesture blacklist, sentence frames and their rate, interior/action/density rules, scene length multiplier |
 | `packages/story-ai/src/prompts/promptVariants.params.json` | story-ai | When a call gets the `xs` or `rich` prompt variant instead of the generic one: compact providers, model name pattern and tasks for `xs`; output floor, long-form tasks and top-tier model keywords for `rich` |
-| `packages/story-format/src/format/compositionPresets.params.json` | story-model | What the composition presets build: the omnibus episode count and minimum, the episode thread id prefix and title suffix, the frame/inner/main thread ids and titles |
+| `packages/story-format/src/format/compositionPresets.params.json` | story-format | What the composition presets build: the omnibus episode count and minimum, the episode thread id prefix and title suffix, the frame/inner/main thread ids and titles |
 | `packages/story-drafts/src/pipeline/pipelineDefaults.params.json` | story-drafts | Model-agnostic generation defaults: skeleton ratio, retry limits, similarity thresholds, repetition windows, voice-sample bounds, context budgets, retry-candidate weights, the size of one revise rewrite (`revise.sectionMaxChars`), and the interview knobs (`interview.*`: option count, exploration, off-beat questions, vote weights, distill threshold) |
 
 A prompt's `temperature`, `maxTokens`, optional `reasoningEffort` and optional `prefixCacheTtl` (the
@@ -224,25 +226,28 @@ author's override file may carry its own. `reasoningEffort` reaches only a model
 @storyboard/story-ai`; `apps/cli/test/promptResources.test.ts` fails on a stale generated module.
 
 Identifier tables stay TypeScript (declared type first) and live with their owner:
-`providerCatalog.ts`, `settingCatalog.ts` and `generationParameters.ts` (story-model `contracts/`; the last names every
+`providerCatalog.ts`, `settingCatalog.ts` and `generationParameters.ts` (story-contracts `contracts/`; the last names every
 `generation.*` knob the model profiles and a `--params` file may move), `project.ts` / `paths.ts` / `narrator.ts`
-(story-model `format/`), `contributionIds.ts` and `storyboardMessages.ts` (vscode), `commands/catalog.ts` (cli).
+(story-format `format/`), `contributionIds.ts` and `storyboardMessages.ts` (vscode), `commands/catalog.ts` (cli).
 
 Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a row in this table.
 
 ## Shared Package References
 
 - Direction: apps import `@storyboard/*` entry points only; packages import other packages (declared
-  ones only) and Node builtins — never `vscode`, app code, or browser APIs. Three layers
+  ones only) and Node builtins — never `vscode`, app code, or browser APIs, and the three
+  browser-safe packages not even Node builtins. Three layers
   (`scripts/architecture/check-workspace.mjs`): `story-app` on top imports any package; the module
   packages (`MODULE_PACKAGES`) sit side by side and import only base packages; the base packages
   import only the ones after them in `BASE_PACKAGE_ORDER` (`ai ← settings ← bundles ← cache ←
-  host-node ← host ← model`, read «imports»).
+  host-node ← host ← model ← rpc ← contracts ← format`, read «imports»). No package imports
+  `story-rpc`: only the extension and its webview speak it.
 - **The flow of a domain lives in story-app.** A domain package's entry exports the parts and
   data `story-app`'s flows use; the flow itself — use cases and manager — is in
   `story-app/src/<domain>/`, so reading `story-app` shows how the engine runs.
 - **A module package does not import another module package.** It imports only the base packages
-  (`story-model`, `story-host`, `story-cache`, `story-bundles`, `story-settings`, `story-ai`). What
+  (`story-format`, `story-contracts`, `story-model`, `story-host`, `story-cache`, `story-bundles`,
+  `story-settings`, `story-ai`). What
   two modules both read is a contract in `story-model`'s `ports/`, implemented by the module that
   owns the data; a pure rule two modules both apply lives in `story-model`'s `domain/` (or `paths/`
   for a path rule); a flow that needs two modules lives in `story-app`. A module that needs another
@@ -255,8 +260,9 @@ Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a 
   `scripts/architecture/check-workspace.mjs`).
 - App-specific bans are build failures: the CLI must not import the engine's pipeline assembly
   symbols (`refusePipelineAssembly` in `scripts/architecture/runner.mjs` owns the list), and no app
-  imports a package outside `APP_IMPORTABLE_PACKAGES` (`story-app`, `story-model` and its
-  `/contracts`, `story-host`, `story-host-node`, `story-settings`; `refuseEnginePackages`).
+  imports a package outside `APP_IMPORTABLE_PACKAGES` (`story-app`, `story-format`,
+  `story-contracts`, `story-model`, `story-host`, `story-host-node`, `story-settings`;
+  `refuseEnginePackages`), plus `story-rpc` for the extension alone (`canImportRpcContract`).
 - When a utility is needed in a second app or package (atomic write, hashing, a logger contract),
   promote the existing one into a shared package instead of re-implementing it locally.
 

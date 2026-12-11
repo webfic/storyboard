@@ -59,7 +59,7 @@
 
 ### 입력: 프롬프트에 실리는 것
 
-`sceneGenerationInputs.ts`와 `story-model`의 `sceneContext.ts`가 모은다.
+`sceneGenerationInputs.ts`와 `story-format`의 `sceneContext.ts`가 모은다.
 
 - `scene/NNN-slug.card/`: 설계 진술(`statements.yaml`), 비트(`beats.yaml`, 출연·장소·시각 좌표 포함),
   요약(`summary.md`), 머리말의 출연 인물·장소 배경(uuid). 사건·장소·시각의 사실 시트는 저장되지 않고

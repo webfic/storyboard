@@ -10,8 +10,9 @@ extension runs, in a terminal, so another AI agent can write a novel without an 
   stages by hand here would be the third copy of the generation loop (after the extension and the
   harness), so `apps/cli/scripts/check-architecture.mjs` fails the build if the CLI imports
   the engine's pipeline assembly symbols (`SceneGenerationPipeline`, `runSceneGenerationPipeline`,
-  `sceneStages`, `ReviseLoop`) or imports any package but `story-app`, `story-model`, the host
-  packages and `story-settings` (`refuseEnginePackages`).
+  `sceneStages`, `ReviseLoop`) or imports any package but `story-app`, the shared vocabulary
+  (`story-format`, `story-contracts`, `story-model`), the host packages and `story-settings`
+  (`refuseEnginePackages`; the webview RPC contract `story-rpc` is the extension's alone).
 - **Parity is a test, not a promise.** `apps/cli/test/parity.test.ts` maps every
   `contributes.commands` entry in `apps/vscode/package.json` to a CLI verb, an editor-only
   exemption, or a tracked gap. Adding a command to the extension without a verb fails CI. The

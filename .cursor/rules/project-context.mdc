@@ -72,18 +72,20 @@ alwaysApply: true
 
 ## Current layout
 
-The repo root is a private npm workspaces monorepo (`apps/*`, `packages/*`) with two apps over one engine (extension, CLI). The engine is the module packages (`packages/story-*`, one per domain, each behind a desk) over `packages/story-model`; each app supplies host adapters and nothing else.
+The repo root is a private npm workspaces monorepo (`apps/*`, `packages/*`) with two apps over one engine (extension, CLI). The engine is the module packages (`packages/story-*`, one per domain, each behind a desk) over the shared vocabulary (`story-model`, `story-contracts`, `story-format`); each app supplies host adapters and nothing else.
 
 ```text
-packages/story-model/src/     # the vocabulary every package shares, at the bottom of BASE_PACKAGE_ORDER
+packages/story-format/src/    # bottom of BASE_PACKAGE_ORDER; browser-safe, imports no package
   element/        # Element kinds, statement facets and sections, the statement schema
   format/         # Workspace file format: schemas, codecs, path conventions
+packages/story-contracts/src/ # browser-safe, imports story-format
   contracts/      # AI contracts and catalogs
   records/        # The records the engine hands between modules
+packages/story-rpc/src/       # The extension-to-webview contract; browser-safe, only the extension imports it
+packages/story-model/src/     # engine only (uses Node modules; the webview never imports it)
   domain/         # Runtime-agnostic policies and file records (no vscode)
   paths/          # Project path rules
   ports/          # Storage contracts one module implements and another reads
-  rpc/            # The extension-to-webview contract (outermost; no other layer imports it)
 
 packages/story-host/src/           # ports/: IFileSystem, WorkspaceLocator, UsageSink, StoryboardLogger, SqlDatabaseHost; workspaceFiles.ts
 packages/story-bundles/src/        # Element bundle folders every element kind shares: bundle read/write, element index, content hash
@@ -112,7 +114,7 @@ packages/story-host-node/src/      # Node fs, workspace locator, SQLite host for
 
 Both apps write through the same codecs, so a card the extension writes and one the terminal writes serialize to identical bytes — the shared fixtures in `packages/story-format/test/fixtures/` are the round-trip guard for that claim.
 
-The root `scripts/architecture/check-workspace.mjs` (first step of the root `npm run lint`) enforces: every shared package stays free of `vscode`, app imports and another package's `#` internal prefix, never imports its own entry file or a folder `index` through its prefix (an entry file or barrel gathering barrels, and an import with no bindings, are exempt), addresses its own modules through its prefix rather than a relative path, imports only by the layer rule (`story-app` anything, a module package only base packages and never another module package, a base package only the base packages after it in `BASE_PACKAGE_ORDER`), every owned literal (`OWNED_LITERALS`) stays in its owner file, no package imports itself through its own package name, every package entry names what it exports (no `export *`) and exports only names another package or an app source imports, and every workspace declares in its `package.json` exactly the `@storyboard/*` packages it imports, an app counting its tests and scripts (`checkDeclaredWorkspaceDependencies`). Apps import only `story-app`, `story-model` (and `/contracts`), `story-host`, `story-host-node` and `story-settings` (`refuseEnginePackages`). `apps/vscode/scripts/check-architecture.mjs` enforces: `extension.ts` imports only `vscode` and `bootstrap`; `infrastructure` imports no `presentation`/`bootstrap`; no cycles. `packages/story-model` enforces its own layer direction (`element` ← `format` ← `contracts` ← `records` ← `domain` ← `paths` ← `ports`, with `rpc` outermost and imported by no other layer), and `packages/story-drafts` keeps `pipeline` to itself.
+The root `scripts/architecture/check-workspace.mjs` (first step of the root `npm run lint`) enforces: every shared package stays free of `vscode`, app imports and another package's `#` internal prefix, never imports its own entry file or a folder `index` through its prefix (an entry file or barrel gathering barrels, and an import with no bindings, are exempt), addresses its own modules through its prefix rather than a relative path, imports only by the layer rule (`story-app` anything, a module package only base packages and never another module package, a base package only the base packages after it in `BASE_PACKAGE_ORDER`, and no package `story-rpc`), the browser-safe packages (`story-format`, `story-contracts`, `story-rpc`) import no Node module and the webview imports no other `@storyboard/*` package (`BROWSER_SAFE_PACKAGES`), every owned literal (`OWNED_LITERALS`) stays in its owner file, no package imports itself through its own package name, every package entry names what it exports (no `export *`) and exports only names another package or an app source imports, and every workspace declares in its `package.json` exactly the `@storyboard/*` packages it imports, an app counting its tests and scripts (`checkDeclaredWorkspaceDependencies`). Apps import only `story-app`, `story-format`, `story-contracts`, `story-model`, `story-host`, `story-host-node` and `story-settings`, and the extension also `story-rpc` (`refuseEnginePackages`). `apps/vscode/scripts/check-architecture.mjs` enforces: `extension.ts` imports only `vscode` and `bootstrap`; `infrastructure` imports no `presentation`/`bootstrap`; no cycles. `story-format` (`element` ← `format`), `story-contracts` (`contracts` ← `records`) and `story-model` (`domain` ← `paths` ← `ports`) enforce their own folder direction, and `packages/story-drafts` keeps `pipeline` to itself.
 
 ## Messaging and state
 

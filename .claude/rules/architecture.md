@@ -51,10 +51,12 @@ of a class builds an instance).
   readable.
 - Apps speak to the engine only through manager verbs: an app never constructs an engine class, never
   reads a setting the engine decides with, and never strings together a flow another app also needs —
-  that flow becomes one manager verb. An app imports only `story-app`, `story-model`, the host
-  packages and `story-settings`; `refuseEnginePackages` in `scripts/architecture/runner.mjs` fails
-  any other `@storyboard/*` import, so an app cannot reach an engine class to construct it. A record
-  or class an app needs from the engine is re-exported by `story-app`.
+  that flow becomes one manager verb. An app imports only `story-app`, the shared vocabulary
+  (`story-format`, `story-contracts`, `story-model`), the host packages and `story-settings`, and
+  the extension also the webview RPC contract `story-rpc`; `refuseEnginePackages` in
+  `scripts/architecture/runner.mjs` fails any other `@storyboard/*` import, so an app cannot reach
+  an engine class to construct it. A record or class an app needs from the engine is re-exported
+  by `story-app`.
 - An app never calls the AI service itself. `AiGateway.createService` and `getTaskProvider` are for
   the flows in `story-app`, and `StoryboardApplication` does not hand the gateway to the apps; an AI
   call an app needs is a verb of the desk that owns the work (`drafts.completeInline`,
@@ -74,11 +76,11 @@ of a class builds an instance).
   `packages/story-app/src/drafts`) and the novel pipeline (`packages/story-app/src/novel`,
   one `INovelStage` class per file over the run context). A runner walks the plan in force and calls each stage.
 - The plan is the stage catalog's order until an author's `pipelines/{scene,novel}.yaml` is laid
-  over it (`@storyboard/story-model`'s `pipelineSpec`); the catalog (`id`, `label`, `required`,
+  over it (`@storyboard/story-format`'s `pipelineSpec`); the catalog (`id`, `label`, `required`,
   `requires`) is what the file is validated against. New behaviour in a loop is a new stage with
   a catalog row, not a branch inside an existing one.
 - Stage ids are contract: the novel ids are `novelStageNames` (every host's stage rail), the scene
-  progress ids (`SceneStageId`, in story-model's `records/`) are what the hosts label. Rename one and
+  progress ids (`SceneStageId`, in story-contracts' `records/`) are what the hosts label. Rename one and
   every host changes.
 
 ## Structural Source of Truth

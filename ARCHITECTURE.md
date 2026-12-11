@@ -1054,7 +1054,7 @@ ReviewIssue {
 
 저장소 루트는 `apps/*`·`packages/*`를 워크스페이스로 두는 private npm workspaces 매니페스트(`storyboard-monorepo`)이고, 패키지 잠금 파일(`package-lock.json`)은 루트 하나만 둔다. **버전도 루트 하나**이며 `npm run version:sync`가 두 앱에 복제한다.
 
-앱은 둘이고 서로를 모른다. 모두 모듈 패키지(`packages/story-*`: 도메인마다 하나, 저장소·순수 규칙·부품을 둔다)와 그 아래 `packages/story-model`(파일 포맷·계약·도메인 정책·경로 규칙)을 소비하며, 다른 것은 호스트 어댑터뿐이다 — 파일시스템, 워크스페이스 탐색, 로거, 비밀 저장소, 설정, 사용량 기록. Node 위에서 도는 앱이 똑같이 쓰는 파일시스템(`NodeFileSystem`)과 워크스페이스 탐색(`NodeWorkspaceLocator`)은 `packages/story-host-node`에 한 벌만 둔다. 어댑터를 받아 모듈마다 저장소 조립 함수(`buildXStores`, `packages/story-app/src/composition/`)를 한 번씩 부르고 도메인마다 창구를 만드는 컴포지션 루트는 `packages/story-app`의 `StoryboardApplication`이고(창구와 유즈케이스, 곧 도메인의 흐름은 `packages/story-app/src/<도메인>/`에 있고 창구가 생성자에서 자기 유즈케이스를 만든다), 각 앱의 컨테이너는 자기 어댑터만 만들어 넘긴다. 앱은 그 창구(매니저: `drafts`·`manuscript`·`cards`·`scenes`·`memory`·`novel`·`project`·`workspace`·`studio`·`notes`·`interviews`·`settings`·`ai`)의 동사만 부르고, 유즈케이스는 `IUseCase<Request, Result>` 한 형태(`execute(request)`)를 구현한다.
+앱은 둘이고 서로를 모른다. 모두 모듈 패키지(`packages/story-*`: 도메인마다 하나, 저장소·순수 규칙·부품을 둔다)와 그 아래 공용 어휘(`story-format`: 요소 어휘·파일 포맷, `story-contracts`: AI 계약·기록, `story-model`: 도메인 정책·경로 규칙·저장 계약)를 소비하며, 다른 것은 호스트 어댑터뿐이다 — 파일시스템, 워크스페이스 탐색, 로거, 비밀 저장소, 설정, 사용량 기록. Node 위에서 도는 앱이 똑같이 쓰는 파일시스템(`NodeFileSystem`)과 워크스페이스 탐색(`NodeWorkspaceLocator`)은 `packages/story-host-node`에 한 벌만 둔다. 어댑터를 받아 모듈마다 저장소 조립 함수(`buildXStores`, `packages/story-app/src/composition/`)를 한 번씩 부르고 도메인마다 창구를 만드는 컴포지션 루트는 `packages/story-app`의 `StoryboardApplication`이고(창구와 유즈케이스, 곧 도메인의 흐름은 `packages/story-app/src/<도메인>/`에 있고 창구가 생성자에서 자기 유즈케이스를 만든다), 각 앱의 컨테이너는 자기 어댑터만 만들어 넘긴다. 앱은 그 창구(매니저: `drafts`·`manuscript`·`cards`·`scenes`·`memory`·`novel`·`project`·`workspace`·`studio`·`notes`·`interviews`·`settings`·`ai`)의 동사만 부르고, 유즈케이스는 `IUseCase<Request, Result>` 한 형태(`execute(request)`)를 구현한다.
 
 | 앱 | 워크스페이스 | 실행 이름 |
 |---|---|---|
@@ -1067,24 +1067,28 @@ CLI에 없는 기능이 확장에 생기지 않도록 `apps/cli/test/parity.test
 
 ### 12.1 계층 구조
 
-내부 계층은 `packages/story-model`과 모듈 패키지에 있고 모든 앱이 공유한다. 패키지는 세 층이다 —
+내부 계층은 공용 어휘 패키지와 모듈 패키지에 있고 모든 앱이 공유한다. 패키지는 세 층이다 —
 맨 위의 `story-app`은 어느 패키지든 쓴다. 모듈 패키지(`story-cards`·`story-scenes`·`story-planning`·
 `story-memory`·`story-drafts`·`story-notes`·`story-interviews`·`story-studio`·`story-workspace`·`story-novel`)는
 나란히 놓여 서로를 모르고 바탕 패키지만 쓴다. 바탕 패키지는 `story-ai` ← `story-settings` ← `story-bundles` ←
-`story-cache` ← `story-host-node` ← `story-host` ← `story-model` 순서로 자기 뒤의 것만 쓴다. 한 모듈이 다른
+`story-cache` ← `story-host-node` ← `story-host` ← `story-model` ← `story-rpc` ← `story-contracts` ←
+`story-format` 순서로 자기 뒤의 것만 쓴다. 마지막 넷이 공용 어휘이고 읽는 쪽에 따라 나뉜다: 웹뷰는 Node 모듈을
+쓰지 않는 셋(`story-format`·`story-contracts`·`story-rpc`)만 읽고, `story-rpc`는 확장과 웹뷰만 읽는다. 한 모듈이 다른
 모듈의 저장소를 읽어야 하면 `story-model`의 `ports/`에 있는 계약을 생성자로 받고 `story-app`의 조립이 그 구현을
 넣어 준다. 다른 모듈의 일은 창구(매니저)로만 부른다. 앱에 남은 것은 호스트 어댑터와 그 호스트의 입출력뿐이다.
 
 ```text
-packages/story-model/src/
+packages/story-format/src/      # 맨 아래, 다른 패키지를 쓰지 않음, 웹뷰도 읽음
   element/        # 요소 어휘: 네 종류(캐릭터·배경·씬·서술자), 진술 facet·섹션, 진술 스키마와 병합 규칙, 종류별 머리말
   format/         # 워크스페이스 파일 포맷: 스키마·코덱·경로 규약(번들 폴더, structure.yaml)
+packages/story-contracts/src/   # story-format 만 씀, 웹뷰도 읽음
   contracts/      # AI 계약·카탈로그
   records/        # 엔진이 모듈 사이에 건네는 레코드
+packages/story-rpc/src/         # 확장↔웹뷰 계약(폴더 없음), 확장과 웹뷰만 읽음
+packages/story-model/src/       # Node 모듈을 씀, 웹뷰는 읽지 않음
   domain/         # runtime-agnostic policies·file records
   paths/          # 프로젝트 경로 규칙
   ports/          # 한 모듈이 구현하고 다른 모듈이 읽는 저장 약속과 그 레코드
-  rpc/            # 확장↔웹뷰 계약(맨 바깥 층, 다른 층은 import 하지 않음)
 
 packages/story-<모듈>/src/    # cards·scenes·planning·memory·drafts·notes·interviews·studio·workspace·novel
   ports/          # 이 모듈만 쓰는 포트와 그 기록(다른 모듈과 나누는 것은 story-model 의 ports/): 노트 출처 포트, 초안 생성 계약 등
@@ -1127,13 +1131,16 @@ apps/vscode/src/extension.ts
   공유 패키지의 `vscode`·앱 import 금지.
 - `apps/cli`: 레이어 방향과 순환 금지. 엔진의 파이프라인 조립 심볼
   (`scripts/architecture/runner.mjs`의 `refusePipelineAssembly`) import도 거부한다(생성 루프의 두 번째 사본 방지).
-- `packages/story-model`: 자체 레이어 방향 — `element` 는 자기만, `format` 은 `format`/`element` 만,
-  `contracts` 는 `contracts`/`format`/`element` 만, 이어서 `records`·`domain`·`paths`·`ports` 는 각각 자기보다 앞선 것만 import 한다. 확장↔웹뷰 계약 `rpc` 는 맨 바깥 층으로 `records` 와 그 앞만 쓰고, 다른 층은 `rpc` 를 import 하지 않는다. 순환도 막는다.
+- 공용 어휘의 폴더 방향 — `story-format` 은 `element` ← `format`, `story-contracts` 는 `contracts` ← `records`,
+  `story-model` 은 `domain` ← `paths` ← `ports` 로 각각 자기보다 앞선 것만 import 한다. 순환도 막는다. `story-rpc` 는 폴더가 하나라 따로 검사하지 않는다.
 - `packages/story-drafts`: `pipeline` 은 자기 폴더(와 다른 패키지)만 import 한다. 순환도 막는다.
 - 저장소 루트의 `scripts/architecture/check-workspace.mjs`: 모든 패키지는 자기 층의 규칙대로만 import
   한다 — `story-app`은 무엇이든, 모듈 패키지(`MODULE_PACKAGES`)는 바탕 패키지만(다른 모듈 패키지는 안 됨),
-  바탕 패키지는 `BASE_PACKAGE_ORDER`에서 자기 뒤의 바탕만. 패키지는 자기 이름으로 자기를 import 하지 않는다.
-- 앱은 `story-app`·`story-model`(과 `/contracts`)·`story-host`·`story-host-node`·`story-settings` 만 import 한다(`refuseEnginePackages`). 엔진의 기록이나 클래스가 필요하면 `story-app` 이 다시 내놓는다.
+  바탕 패키지는 `BASE_PACKAGE_ORDER`에서 자기 뒤의 바탕만. 패키지는 자기 이름으로 자기를 import 하지 않고,
+  `story-rpc` 도 import 하지 않는다. 브라우저에서 도는 세 패키지(`BROWSER_SAFE_PACKAGES`: `story-format`·`story-contracts`·`story-rpc`)는
+  Node 모듈을 import 하지 않고, 웹뷰는 그 셋 말고 다른 `@storyboard` 패키지를 import 하지 않는다. 각 워크스페이스는
+  import 하는 `@storyboard` 패키지를 `package.json` 에 정확히 선언한다(`checkDeclaredWorkspaceDependencies`).
+- 앱은 `story-app`·`story-format`·`story-contracts`·`story-model`·`story-host`·`story-host-node`·`story-settings` 만 import 하고, 확장만 `story-rpc` 도 import 한다(`refuseEnginePackages`). 엔진의 기록이나 클래스가 필요하면 `story-app` 이 다시 내놓는다.
 - 패키지 entry 는 내놓는 이름을 나열하고(`export *` 금지) 다른 패키지나 앱 소스가 쓰는 이름만 내놓는다(`checkEntryExportsAreUsed`). 테스트만 쓰는 이름은 모듈에 남고, 테스트가 그 모듈을 상대 경로로 가져온다.
 
 - 350 LOC 초과 예외(근거 있는 유지): `packages/story-settings/src/stores/ConfigBridge.ts`(cohesive 어댑터, 함수 복잡도 낮음 — 길이만으로 분해하지 않음).

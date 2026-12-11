@@ -1,4 +1,4 @@
-import type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
+import type { IChapterDraftSource } from '@storyboard/story-memory';
 import {
   assembleManuscript,
   auditChapterSummaries,

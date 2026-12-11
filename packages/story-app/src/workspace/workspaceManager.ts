@@ -1,4 +1,4 @@
-import type { MemoryManager } from '@storyboard/story-memory';
+import type { MemoryManager } from '#app/memory/memoryManager';
 import {
   WorkspaceInitializer,
   type CreateWorkspaceRequest,

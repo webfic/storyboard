@@ -9,7 +9,8 @@ import type { RevisionPlanRecorder } from '@storyboard/story-drafts';
 import type { DraftManager } from '#app/drafts/draftManager';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { ManuscriptManager } from '#app/manuscript/manuscriptManager';
-import type { ChapterSummaryLedger, MemoryManager } from '@storyboard/story-memory';
+import type { ChapterSummaryLedger } from '@storyboard/story-memory';
+import type { MemoryManager } from '#app/memory/memoryManager';
 import type { PlanningStores } from '@storyboard/story-planning';
 import type {
   ApplyCompletedScenesResult,

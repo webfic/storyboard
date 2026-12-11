@@ -1,5 +1,5 @@
 import type { DraftManager } from '@storyboard/story-app';
-import type { MemoryManager } from '@storyboard/story-memory';
+import type { MemoryManager } from '@storyboard/story-app';
 import * as vscode from 'vscode';
 
 import { isDraftMarkdownFile, STORYBOARD_GLOBS, parseDraft } from '@storyboard/story-model';

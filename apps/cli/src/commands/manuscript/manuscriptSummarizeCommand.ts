@@ -1,7 +1,7 @@
 import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
-import type { SummarizeChaptersResult } from '@storyboard/story-memory';
+import type { SummarizeChaptersResult } from '@storyboard/story-app';
 
 export class ManuscriptSummarizeCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

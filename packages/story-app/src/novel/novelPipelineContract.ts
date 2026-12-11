@@ -14,7 +14,7 @@ import type { ConfigBridge } from '@storyboard/story-settings';
 import type { AssembleManuscriptUseCase } from '#app/manuscript/assembleManuscriptUseCase';
 import type { GenerateDraftUseCase } from '#app/drafts/generateDraftUseCase';
 import type { ReviseDraftUseCase } from '#app/drafts/reviseDraftUseCase';
-import type { SummarizeChaptersUseCase } from '@storyboard/story-memory';
+import type { SummarizeChaptersUseCase } from '#app/memory/summarizeChaptersUseCase';
 import type { INovelReviewRepository, INovelRunStateRepository } from '@storyboard/story-novel';
 import type { RevisionPlanRecorder } from '@storyboard/story-drafts';
 import type { IStoryboardLogger } from '@storyboard/story-host';

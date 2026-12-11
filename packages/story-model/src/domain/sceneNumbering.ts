@@ -5,9 +5,10 @@ import {
   numberedDraftRelativePath,
   parseBundleDirectoryName,
   type BundleDirectoryNameParts,
-} from '#model/format/bundlePaths';
-import { STORYBOARD_FILE_EXTENSIONS, STORYBOARD_RELATIVE_PATHS } from '#model/format/paths';
-import type { StoryStructure } from '#model/format/structure';
+  STORYBOARD_FILE_EXTENSIONS,
+  STORYBOARD_RELATIVE_PATHS,
+  type StoryStructure,
+} from '@storyboard/story-format';
 
 export interface SceneBundleOnDisk {
   readonly sceneId: string;

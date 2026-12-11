@@ -33,14 +33,16 @@ import {
 } from '@storyboard/story-notes';
 import type {
   NoteDocument,
-  StoryUri,
-  StoryboardCard,
   NoteBundle,
   NoteExtractionResult,
   NoteSynthesis,
   NoteConsolidationTarget,
   NoteConsolidationResult,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+  StoryboardCard,
+} from '@storyboard/story-format';
 
 import {
   failedResult,

@@ -7,6 +7,8 @@ import { WorkspaceScenes } from '@storyboard/story-scenes';
 import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 import {
   NodeUri,
+} from '@storyboard/story-model';
+import {
   parseSceneCard,
   parseSceneStateFile,
   parseSceneStem,
@@ -17,7 +19,7 @@ import {
   type SceneFileNameParts,
   type SceneStoryState,
   type StatementSource,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 const fixtureSource: StatementSource = { origin: 'studio' };
 

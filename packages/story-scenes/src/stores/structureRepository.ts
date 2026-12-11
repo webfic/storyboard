@@ -1,11 +1,13 @@
 import {
-  STORYBOARD_RELATIVE_PATHS,
   getStoryboardProjectPaths,
+} from '@storyboard/story-model';
+import {
+  STORYBOARD_RELATIVE_PATHS,
   parseStoryStructure,
   serializeStoryStructure,
   type StoryStructure,
   type StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import type { IFileSystem } from '@storyboard/story-host';
 

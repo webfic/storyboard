@@ -1,8 +1,10 @@
 import type {
-  StoryUri,
   WorkspaceRunLockHolder,
   WorkspaceRunLockRecord,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+} from '@storyboard/story-format';
 
 import type { CacheDatabase } from '@storyboard/story-cache';
 import { RunLockStore, type AcquireWorkspaceRunLockResult } from '#workspace/stores/runLockStore';

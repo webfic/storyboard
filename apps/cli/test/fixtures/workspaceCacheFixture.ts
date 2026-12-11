@@ -7,13 +7,15 @@ import { WorkspaceCards } from '@storyboard/story-cards';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import {
   createWorkspaceRunLockRecord,
-  mainThreadId,
   NodeUri,
-  parseChapterPlan,
   type ChapterSummary,
   type WorkspaceRunLockHolder,
   type WorkspaceRunLockRecord,
 } from '@storyboard/story-model';
+import {
+  mainThreadId,
+  parseChapterPlan,
+} from '@storyboard/story-format';
 import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 
 export function createWorkspaceCaches(): WorkspaceCaches {

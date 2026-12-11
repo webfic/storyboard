@@ -52,14 +52,16 @@ import {
   type INovelOutlineRepository,
   isResumable,
   type NovelRunState,
-  type ChapterPlan,
   type StoryFileSnapshot,
-  type StoryUri,
   type UsageAmount,
   type UsageCacheAmount,
   type WorkspaceRunLockRecord,
   type IChapterDraftSource,
 } from '@storyboard/story-model';
+import type {
+  ChapterPlan,
+  StoryUri,
+} from '@storyboard/story-format';
 
 export interface NovelManagerDependencies {
   readonly fileSystem: IFileSystem;

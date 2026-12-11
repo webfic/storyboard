@@ -1,34 +1,3 @@
-export type { CharacterRole } from '#model/element/character';
-export { cardSectionLabels } from '#model/element/facet';
-export { isStatementFacetId, getStatementFacetRow } from '#model/element/facetCatalog';
-export {
-  pointOfViews,
-  pointOfViewCatalog,
-  contractFieldLabels,
-  compositionKinds,
-  compositionCatalog,
-} from '#model/format/project';
-export type {
-  PointOfView,
-  ContractFieldKey,
-  CompositionKind,
-  StoryThreadEntry,
-} from '#model/format/project';
-export type { NarratorCard } from '#model/format/narrator';
-export { isPointOfView } from '#model/format/narrator';
-export type { CardType, RelationLink } from '#model/format/card';
-export type { SceneGrounding, SceneBeat } from '#model/format/scene';
-export type { BibleSubjectKind } from '#model/format/bible';
-export type {
-  InterviewQuestion,
-  InterviewClassification,
-  InterviewAnswerInput,
-  InterviewAnswerOutcome,
-  InterviewSessionSummary,
-  InterviewOpening,
-  InterviewConfirmation,
-} from '#model/format/interview';
-export { createCustomValueId } from '#model/format/interview';
 export type { AiProviderId, ProviderModelOption } from '#model/contracts/providerCatalog';
 export { aiProviderIds, listSelectableProviderIds } from '#model/contracts/providerCatalog';
 export type {

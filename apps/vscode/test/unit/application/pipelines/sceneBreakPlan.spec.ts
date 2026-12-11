@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import type { SceneBeat } from '@storyboard/story-model';
+import type { SceneBeat } from '@storyboard/story-format';
 import { applyPlannedSceneBreaks, countMissingSegmentMarkers, countSceneBreakLines, ensureLeadingMarker, findThinDialogueBeats, isTimeJump, keepOnlyMarkers, planSceneBreaks, planSkeletonCalls, renderPlannedNarrative, restoreSceneBreaks } from '../../../../../../packages/story-drafts/src/pipeline/sceneBreakPlan';
 import { findThinExpansionSpots } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
 

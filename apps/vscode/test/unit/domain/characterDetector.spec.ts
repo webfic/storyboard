@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { detectCharactersInText } from '@storyboard/story-model';
+import { detectCharactersInText } from '@storyboard/story-format';
 
 describe("characterDetector", () => {
   it("detects characters using simple substring matching", () => {

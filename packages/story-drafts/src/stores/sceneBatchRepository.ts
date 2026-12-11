@@ -1,4 +1,5 @@
-import { hasStoryboardProjectAt, type StoryUri, type ISceneRepository } from '@storyboard/story-model';
+import { hasStoryboardProjectAt, type ISceneRepository } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 import type { IWorkspaceLocator } from '@storyboard/story-host';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { BatchSceneList, ISceneBatchRepository } from '#drafts/ports/draftRepositories';

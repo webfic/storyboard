@@ -1,4 +1,4 @@
-import type { StoryUri } from '#model/format/storyUri';
+import type { StoryUri } from '@storyboard/story-format';
 
 const draftHistoryArchivePattern: RegExp = /^(\d{4}-\d{2}-\d{2}-\d{2}-\d{2})-rev-(\d{2,})\.md$/;
 

@@ -3,17 +3,19 @@ import {
   getStoryboardProjectPaths,
   type ISceneCacheRepository,
   type ISceneSidebarRepository,
-  joinStoryPath,
   sceneCacheFilePath,
   type SceneListItem,
   type SceneRoster,
   type SceneRosterEntry,
-  type StoryboardProject,
   type StoryboardProjectPaths,
+} from '@storyboard/story-model';
+import {
+  joinStoryPath,
+  type StoryboardProject,
   type StoryUri,
   mainThreadId,
   bundleFileNames,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import { isOutlineStale, resolveSceneBreakJoiner } from '@storyboard/story-drafts';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { IFileSystem } from '@storyboard/story-host';

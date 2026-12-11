@@ -1,11 +1,13 @@
 import type {
   PendingHeaderChange,
+} from '@storyboard/story-model';
+import type {
   InterviewAxesFile,
   InterviewDistillExclusion,
   InterviewWorkingModel,
   Statement,
   StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export interface IInterviewRepository {
   loadAxes(workspaceRoot: StoryUri): Promise<InterviewAxesFile>;

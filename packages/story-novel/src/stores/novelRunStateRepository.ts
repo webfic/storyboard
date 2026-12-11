@@ -2,9 +2,11 @@ import { getStoryboardProjectPaths } from '@storyboard/story-model';
 import type {
   IProjectRepository,
   NovelRunState,
+} from '@storyboard/story-model';
+import type {
   StoryboardProject,
   StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import { RunStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';

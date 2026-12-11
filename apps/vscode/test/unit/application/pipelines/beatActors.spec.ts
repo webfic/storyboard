@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { type CharacterCard, countCatchphrase } from '@storyboard/story-model';
+import { countCatchphrase } from '@storyboard/story-model';
+import type { CharacterCard } from '@storyboard/story-format';
 import { addBeatNote, assembleActedSkeleton, actorKnowledge, beatRetryReasons, findBeatCatchphraseOveruse, findOverlongLines, liveBeatNotes, observablePassage, planActedBeats, witnessedPassages } from '../../../../../../packages/story-drafts/src/pipeline/beatActors';
 
 const manjae: CharacterCard = { type: "character", id: "jo-man-jae", name: "조만재", role: "main", aliases: ["만재"] }

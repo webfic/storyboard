@@ -1,11 +1,11 @@
-import type {
-  BackgroundCard,
-  CharacterCard,
-  CharacterRelation,
-  StoryboardCard,
-} from '#model/format/card';
+import {
+  type BackgroundCard,
+  type CharacterCard,
+  type CharacterRelation,
+  type StoryboardCard,
+  normalizeCardListText,
+} from '@storyboard/story-format';
 import type { CardCollectProposal } from '#model/records/cardCollect';
-import { normalizeCardListText } from '#model/element/statementText';
 
 function addUnique(list: readonly string[], value: string): string[] {
   return list.includes(value) ? [...list] : [...list, value];

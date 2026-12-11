@@ -1,4 +1,4 @@
-import { isElementKind, type ElementKind } from '@storyboard/story-model';
+import { isElementKind, type ElementKind } from '@storyboard/story-format';
 
 import type { SqlRow } from '@storyboard/story-host';
 import type { CacheDatabase } from '@storyboard/story-cache';

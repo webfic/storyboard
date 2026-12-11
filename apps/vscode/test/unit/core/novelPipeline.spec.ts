@@ -2,11 +2,13 @@ import * as vscode from 'vscode';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
-  ChapterPlan,
-  StoryboardProject,
   NovelRunState,
   NovelStageName,
 } from '@storyboard/story-model';
+import type {
+  ChapterPlan,
+  StoryboardProject,
+} from '@storyboard/story-format';
 import {
   novelStageNames,
   parseNovelRunState,
@@ -48,8 +50,8 @@ const generateOutlineCharactersMock = vi.fn(
   async () => [{ id: 'hero', name: '주인공', description: [] }] as unknown[],
 );
 
-vi.mock('@storyboard/story-model', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@storyboard/story-model')>()),
+vi.mock('@storyboard/story-format', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@storyboard/story-format')>()),
   assembleManuscript: (): unknown => ({
     chapters: [
       { fileName: '01-ch-1.md', actTitle: '1막', chapterTitle: '1장', markdown: '1장 본문' },

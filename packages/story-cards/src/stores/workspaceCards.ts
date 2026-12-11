@@ -1,6 +1,41 @@
 import { randomUUID } from 'node:crypto';
 
-import { BundleFileError, bundleFileNames, bundleRelativePath, type BundleWarning, type CardBundleKind, type CardRoster, type ElementBundle, elementKindDirectories, elementKinds, formatBundleDirectoryName, type ICardRepository, isBackgroundCard, joinStoryPath, planBackgroundBundle, planCharacterBundle, planNarratorBundle, type PlannedCardChanges, projectBackgroundCard, projectCharacterCard, projectNarratorCard, type BackgroundHeader, type CharacterHeader, type ElementBundleContent, type ElementMemory, type ElementHeader, type ElementKind, type ElementSlugLookup, type NarratorCard, type NarratorHeader, type StatementSource, type StoryboardCard, type StoryUri } from '@storyboard/story-model';
+import {
+  type BundleWarning,
+  type CardBundleKind,
+  type CardRoster,
+  type ElementBundle,
+  type ICardRepository,
+  planBackgroundBundle,
+  planCharacterBundle,
+  planNarratorBundle,
+  type PlannedCardChanges,
+  projectBackgroundCard,
+  projectCharacterCard,
+  projectNarratorCard,
+  type ElementBundleContent,
+  type ElementSlugLookup,
+} from '@storyboard/story-model';
+import {
+  BundleFileError,
+  bundleFileNames,
+  bundleRelativePath,
+  elementKindDirectories,
+  elementKinds,
+  formatBundleDirectoryName,
+  isBackgroundCard,
+  joinStoryPath,
+  type BackgroundHeader,
+  type CharacterHeader,
+  type ElementMemory,
+  type ElementHeader,
+  type ElementKind,
+  type NarratorCard,
+  type NarratorHeader,
+  type StatementSource,
+  type StoryboardCard,
+  type StoryUri,
+} from '@storyboard/story-format';
 
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';

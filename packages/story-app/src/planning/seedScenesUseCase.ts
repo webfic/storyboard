@@ -3,13 +3,15 @@ import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   buildSceneSeeds,
   getStoryboardProjectPaths,
-  type ChapterPlan,
   type GeneratedSceneSeed,
   type INovelOutlineRepository,
   type ISceneSeedRepository,
   type StoryboardProjectPaths,
-  type StoryUri,
 } from '@storyboard/story-model';
+import type {
+  ChapterPlan,
+  StoryUri,
+} from '@storyboard/story-format';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 

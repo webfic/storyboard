@@ -4,10 +4,14 @@ import { fileURLToPath } from "node:url"
 
 import { describe, expect, it } from "vitest"
 
-import { STORYBOARD_FILE_EXTENSIONS, STORYBOARD_GLOBS, STORYBOARD_RELATIVE_PATHS } from "@storyboard/story-model"
-import { characterCardRelativePath } from "../../../../../packages/story-model/src/format/bundlePaths"
-import { draftRelativePath, sceneRelativePath } from "../../../../../packages/story-model/src/format/paths"
-import { storyboardGitignoreEntries } from "../../../../../packages/story-model/src/format/gitignore"
+import {
+  STORYBOARD_FILE_EXTENSIONS,
+  STORYBOARD_GLOBS,
+  STORYBOARD_RELATIVE_PATHS,
+} from "@storyboard/story-format";
+import { characterCardRelativePath } from "../../../../../packages/story-format/src/format/bundlePaths"
+import { draftRelativePath, sceneRelativePath } from "../../../../../packages/story-format/src/format/paths"
+import { storyboardGitignoreEntries } from "../../../../../packages/story-format/src/format/gitignore"
 
 const manifestPath = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

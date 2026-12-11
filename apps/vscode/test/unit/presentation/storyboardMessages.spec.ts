@@ -7,8 +7,10 @@ import { describe, expect, it } from "vitest"
 import {
   missingApiKeyMarker,
   missingApiKeyMessage,
+} from "@storyboard/story-model";
+import {
   STORYBOARD_RELATIVE_PATHS,
-} from "@storyboard/story-model"
+} from "@storyboard/story-format";
 
 import { storyboardMessages } from "@/presentation/notifications/storyboardMessages"
 

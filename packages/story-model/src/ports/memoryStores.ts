@@ -1,4 +1,4 @@
-import type { CharacterCard, BackgroundCard } from '#model/format/card';
+import type { CharacterCard, BackgroundCard } from '@storyboard/story-format';
 import type { SceneDialogueRecord, VoiceSeeds } from '#model/domain/files/sceneDialogue';
 
 export interface IPersonaMemoryStore {

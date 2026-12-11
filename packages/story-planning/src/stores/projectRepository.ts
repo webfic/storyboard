@@ -2,16 +2,18 @@ import { posix } from 'node:path';
 
 import {
   type IProjectRepository,
+  projectThreadsOfStructure,
+  structureWithProjectThreads,
+} from '@storyboard/story-model';
+import {
   STORYBOARD_RELATIVE_PATHS,
   parseStoryStructure,
-  projectThreadsOfStructure,
   serializeStoryStructure,
-  structureWithProjectThreads,
   type ProjectSetting,
   type StoryStructure,
   type StoryUri,
   type StoryboardProject,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type { IFileSystem } from '@storyboard/story-host';
 import { parseProjectJson, serializeProjectJson } from '#planning/rules/projectJson';
 

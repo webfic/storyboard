@@ -1,5 +1,23 @@
 import type { InterviewDistillDraft } from '@storyboard/story-ai';
-import { applyCardCollectProposals, cardCollectProposalId, type ICardRepository, type PlannedCardChanges, serializeCard, shouldProposeCardCollect, type CardCollectProposal, type CardCollectProposalDraft, type InterviewAnswer, type InterviewAxis, type InterviewDistillExclusion, type InterviewRecord, type InterviewSessionSummary, type InterviewWorkingModel, type StoryboardCard } from '@storyboard/story-model';
+import {
+  applyCardCollectProposals,
+  cardCollectProposalId,
+  type ICardRepository,
+  type PlannedCardChanges,
+  shouldProposeCardCollect,
+  type CardCollectProposal,
+  type CardCollectProposalDraft,
+} from '@storyboard/story-model';
+import {
+  serializeCard,
+  type InterviewAnswer,
+  type InterviewAxis,
+  type InterviewDistillExclusion,
+  type InterviewRecord,
+  type InterviewSessionSummary,
+  type InterviewWorkingModel,
+  type StoryboardCard,
+} from '@storyboard/story-format';
 
 import type { InterviewContext } from '#interviews/strategies/interviewContextLoader';
 import type { InterviewQuestionPlanner } from '#interviews/strategies/interviewQuestionPlanner';

@@ -1,12 +1,17 @@
-import type { CharacterCard, LocationBackgroundCard, StoryboardCard } from '#model/format/card';
-import type { NarratorCard } from '#model/format/narrator';
+import type {
+  CharacterCard,
+  LocationBackgroundCard,
+  StoryboardCard,
+  NarratorCard,
+  Statement,
+  StatementSource,
+  StoryUri,
+  ElementKind,
+  BibleSubjectKind,
+  ElementMemory,
+} from '@storyboard/story-format';
 import type { ElementBundle, BundleWarning } from '#model/records/elementBundle';
 import type { ElementSlugLookup } from '#model/domain/cardProjection';
-import type { Statement, StatementSource } from '#model/element/statement';
-import type { StoryUri } from '#model/format/storyUri';
-import type { ElementKind } from '#model/element/elementKind';
-import type { BibleSubjectKind } from '#model/format/bible';
-import type { ElementMemory } from '#model/format/bundleFiles';
 
 export type CardBundleKind = 'character' | 'background' | 'narrator';
 

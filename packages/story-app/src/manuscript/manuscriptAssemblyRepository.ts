@@ -1,11 +1,21 @@
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import type { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ProjectRepository } from '@storyboard/story-planning';
-import { type IChapterSummaryRepository, joinStoryPath, type ManuscriptAssemblySource, type StoryUri, getStoryboardProjectPaths, mainThreadId, type ChapterSummary } from '@storyboard/story-model';
+import {
+  type IChapterSummaryRepository,
+  type ManuscriptAssemblySource,
+  getStoryboardProjectPaths,
+  type ChapterSummary,
+} from '@storyboard/story-model';
+import {
+  joinStoryPath,
+  type StoryUri,
+  mainThreadId,
+  type AssembledManuscript,
+} from '@storyboard/story-format';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
-  AssembledManuscript,
   StoryboardProjectPaths,
 } from '@storyboard/story-model';
 import { DraftRepository } from '@storyboard/story-drafts';

@@ -6,7 +6,8 @@ import * as vscode from 'vscode';
 import { isTaskProviderReady } from '@/infrastructure/ai/providerReadiness';
 
 import { type CheckDraftResult, type ContinuityIssue } from '@storyboard/story-app';
-import { isDraftMarkdownFile, parseDraft } from '@storyboard/story-model';
+import { isDraftMarkdownFile } from '@storyboard/story-model';
+import { parseDraft } from '@storyboard/story-format';
 import {
   createDiagnostic,
   toRange,

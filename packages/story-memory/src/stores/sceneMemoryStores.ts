@@ -1,13 +1,15 @@
-import {
-  type IBackgroundFactConflictStore,
-  type ISceneMemoryStores,
-  type SceneMemory,
-  type StoryboardProjectPaths,
-  type StoryUri,
-  type VoiceSampleSettings,
-  type ICardRepository,
-  type ISceneRepository,
+import type {
+  IBackgroundFactConflictStore,
+  ISceneMemoryStores,
+  SceneMemory,
+  StoryboardProjectPaths,
+  VoiceSampleSettings,
+  ICardRepository,
+  ISceneRepository,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+} from '@storyboard/story-format';
 
 import {
   BackgroundMemoryStore,

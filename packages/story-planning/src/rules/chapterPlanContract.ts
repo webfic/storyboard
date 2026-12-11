@@ -1,4 +1,4 @@
-import type { ChapterPlan, OutlineBrief } from '@storyboard/story-model';
+import type { ChapterPlan, OutlineBrief } from '@storyboard/story-format';
 
 export function refuseChapterCountMismatch(
   brief: OutlineBrief,

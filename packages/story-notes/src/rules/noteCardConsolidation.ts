@@ -5,8 +5,7 @@ import type {
   NoteConsolidationTarget,
   NoteSharedAlias,
 } from '@storyboard/story-model';
-import type { StoryboardCard } from '@storyboard/story-model';
-import { normalizeCardListText } from '@storyboard/story-model';
+import { type StoryboardCard, normalizeCardListText } from '@storyboard/story-format';
 import type { CardCollectProposal } from '@storyboard/story-model';
 
 import type { NoteAbsorbPlan, NoteCardPlan } from '@storyboard/story-model';

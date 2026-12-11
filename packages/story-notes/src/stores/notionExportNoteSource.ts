@@ -4,12 +4,14 @@ import {
   stripMarkdownExtension,
   stripNotionIdSuffix,
 } from '#notes/rules/noteMarkdown';
-import {
-  type NoteDocument,
-  type NoteSourceKind,
-  type SkippedNote,
-  type StoryUri,
+import type {
+  NoteDocument,
+  NoteSourceKind,
+  SkippedNote,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+} from '@storyboard/story-format';
 
 import { NoteSourceError, type CollectedNotes, type INoteSource } from '#notes/ports/noteSource';
 import type { IFileSystem } from '@storyboard/story-host';

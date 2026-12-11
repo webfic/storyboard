@@ -1,4 +1,4 @@
-import type { InterviewAxis } from '@storyboard/story-model';
+import type { InterviewAxis } from '@storyboard/story-format';
 
 export function withValue(
   axes: readonly InterviewAxis[],

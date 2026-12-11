@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { parsePipelineSpec, resolvePipelinePlan, type PipelineStageDefinition } from "@storyboard/story-model"
-import { defaultPipelineSpec, renderPipelineSpec } from "../../../../../packages/story-model/src/format/pipelineSpec"
+import {
+  parsePipelineSpec,
+  resolvePipelinePlan,
+  type PipelineStageDefinition,
+} from "@storyboard/story-format";
+import { defaultPipelineSpec, renderPipelineSpec } from "../../../../../packages/story-format/src/format/pipelineSpec"
 
 const catalog: readonly PipelineStageDefinition[] = [
   { id: "prepare", label: "준비", required: true },

@@ -1,5 +1,10 @@
-import { buildSceneSeeds, flattenChapterPlan } from '@storyboard/story-model';
-import type { ChapterPlan, FlatChapterScene, GeneratedSceneSeed } from '@storyboard/story-model';
+import { buildSceneSeeds } from '@storyboard/story-model';
+import {
+  flattenChapterPlan,
+  type ChapterPlan,
+  type FlatChapterScene,
+} from '@storyboard/story-format';
+import type { GeneratedSceneSeed } from '@storyboard/story-model';
 
 interface ChapterStemGroup {
   title: string;

@@ -1,17 +1,43 @@
 import type { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import { SceneContextReader } from '#app/memory/sceneContextReader';
-import { backgroundCardPath, bundleRelativePath, type CardRoster, formatBundleDirectoryName, characterCardPath, characterMatchTokens, detectCharactersInText, draftPath, extractDraftBody, getStoryboardProjectPaths, isSafeStudioEntityKey, nextDraftHistoryRevision, parseCard, parseSceneCard, parseDraft, parseSceneFileName, sceneContextPaths, scenePath, isBackgroundCard, serializeCard, withCharactersAtPlace, serializeSceneCard, type WrittenScene } from '@storyboard/story-model';
+import {
+  backgroundCardPath,
+  type CardRoster,
+  characterCardPath,
+  draftPath,
+  getStoryboardProjectPaths,
+  isSafeStudioEntityKey,
+  nextDraftHistoryRevision,
+  sceneContextPaths,
+  scenePath,
+  withCharactersAtPlace,
+  type WrittenScene,
+} from '@storyboard/story-model';
+import {
+  bundleRelativePath,
+  formatBundleDirectoryName,
+  characterMatchTokens,
+  detectCharactersInText,
+  extractDraftBody,
+  parseCard,
+  parseSceneCard,
+  parseDraft,
+  parseSceneFileName,
+  isBackgroundCard,
+  serializeCard,
+  serializeSceneCard,
+  type BibleSubjectKind,
+  type SceneContext,
+  type SceneFile,
+  type StatementSource,
+  type StoryboardCard,
+  type StoryUri,
+} from '@storyboard/story-format';
 import type {
-  BibleSubjectKind,
   RevisionPlan,
   RevisionPlanEntry,
-  SceneContext,
-  SceneFile,
-  StatementSource,
-  StoryboardCard,
   StoryboardProjectPaths,
-  StoryUri,
   StudioAgentEntityKind,
   StudioAgentFollowUp,
   StudioAgentLookupRequest,

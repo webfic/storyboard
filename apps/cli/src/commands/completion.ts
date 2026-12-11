@@ -3,6 +3,11 @@ import { join, resolve } from 'node:path';
 import {
   type AiProviderId,
   storyboardModelCatalog,
+  type ProviderModelOptions,
+  storyboardSettingCatalog,
+  aiTaskCatalog,
+} from '@storyboard/story-model';
+import {
   compositionKindLabels,
   compositionKinds,
   narrativeTenseLabels,
@@ -13,11 +18,8 @@ import {
   narratorPersons,
   pointOfViewLabels,
   pointOfViews,
-  type ProviderModelOptions,
   type BibleSubjectKind,
-  storyboardSettingCatalog,
-  aiTaskCatalog,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import { commandCatalog, findCommandSpec } from '@/commands/index';
 import {
   cardCategories,

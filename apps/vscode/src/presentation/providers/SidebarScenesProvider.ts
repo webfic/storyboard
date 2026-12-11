@@ -3,12 +3,8 @@ import * as vscode from 'vscode';
 import { RunCommandRpc } from '@/presentation/messaging/runCommandRpcHandlers';
 
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
-import {
-  emptyUsageSummary,
-  type ISceneSidebarRepository,
-  STORYBOARD_GLOBS,
-  STORYBOARD_RELATIVE_PATHS,
-} from '@storyboard/story-model';
+import { emptyUsageSummary, type ISceneSidebarRepository } from '@storyboard/story-model';
+import { STORYBOARD_GLOBS, STORYBOARD_RELATIVE_PATHS } from '@storyboard/story-format';
 import {
   createWebviewBridge,
   type StoryboardRpcHandlers,

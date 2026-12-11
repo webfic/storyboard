@@ -4,10 +4,12 @@ import { type WorkspaceCaches } from '@storyboard/story-cache';
 import {
   NodeUri,
   readPendingStatements,
-  type InterviewAxesFile,
-  type InterviewWorkingModel,
-  type Statement,
 } from '@storyboard/story-model';
+import type {
+  InterviewAxesFile,
+  InterviewWorkingModel,
+  Statement,
+} from '@storyboard/story-format';
 
 import { createWorkspaceCaches, createWorkspaceCards } from './workspaceCacheFixture';
 

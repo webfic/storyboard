@@ -4,7 +4,8 @@ import type { IExtensionCommand } from '@/presentation/commands/extensionCommand
 import * as vscode from 'vscode';
 
 import type { CheckDraftResult } from '@storyboard/story-app';
-import { isDraftMarkdownFile, parseDraft, type SlopFinding } from '@storyboard/story-model';
+import { isDraftMarkdownFile, type SlopFinding } from '@storyboard/story-model';
+import { parseDraft } from '@storyboard/story-format';
 import {
   createDiagnostic,
   createWarningDiagnostic,

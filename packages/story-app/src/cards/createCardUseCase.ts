@@ -1,5 +1,5 @@
 import type { ICardWriterRepository, IUseCase } from '@storyboard/story-model';
-import type { StoryUri, StoryboardCard } from '@storyboard/story-model';
+import type { StoryUri, StoryboardCard } from '@storyboard/story-format';
 
 export type CardIdCollisionPolicy = 'refuse' | 'number-it';
 

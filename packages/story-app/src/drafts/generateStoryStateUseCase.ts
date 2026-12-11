@@ -8,11 +8,21 @@ import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceLocator } from '@storyboard/story-host';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { IChapterOutlineStore, IChapterSummaryLedger, IProjectRepository, ISceneRepository, SceneFile, StoryState, StoryUri } from '@storyboard/story-model';
+import type {
+  IChapterOutlineStore,
+  IChapterSummaryLedger,
+  IProjectRepository,
+  ISceneRepository,
+} from '@storyboard/story-model';
 import {
-  draftPath,
+  type SceneFile,
+  type StoryState,
+  type StoryUri,
   extractDraftBody,
   storyStateSceneOrders,
+} from '@storyboard/story-format';
+import {
+  draftPath,
 } from '@storyboard/story-model';
 import {
   SceneGenerationInputsLoader,

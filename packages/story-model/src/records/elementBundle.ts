@@ -1,6 +1,4 @@
-import type { ElementKind } from '#model/element/elementKind';
-import type { ElementHeader } from '#model/element/elementHeader';
-import type { Statement } from '#model/element/statement';
+import type { ElementKind, ElementHeader, Statement } from '@storyboard/story-format';
 
 export interface BundleWarning {
   readonly kind: BundleWarningKind;

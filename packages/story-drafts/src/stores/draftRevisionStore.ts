@@ -1,10 +1,12 @@
 import {
   archiveExistingDraft,
+  parseDraftHistoryRevision,
+} from '@storyboard/story-model';
+import {
   draftRevisionRelativeDirectory,
   joinStoryPath,
-  parseDraftHistoryRevision,
   type StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import type { IFileSystem } from '@storyboard/story-host';
 

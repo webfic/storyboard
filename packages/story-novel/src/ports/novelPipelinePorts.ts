@@ -1,10 +1,12 @@
 import type {
-  ManuscriptDraftEntry,
-  StoryUri,
-  StoryboardProject,
   ChapterSummary,
   NovelRunState,
 } from '@storyboard/story-model';
+import type {
+  ManuscriptDraftEntry,
+  StoryUri,
+  StoryboardProject,
+} from '@storyboard/story-format';
 export interface INovelRunStateRepository {
   readExisting(workspaceRoot: StoryUri): Promise<NovelRunState | undefined>;
   loadProject(workspaceRoot: StoryUri): Promise<StoryboardProject>;

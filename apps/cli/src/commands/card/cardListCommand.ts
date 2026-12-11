@@ -9,7 +9,7 @@ import {
   cardIdFromUnreadableFileName,
 } from '@/commands/card/cardViews';
 import { failure, success } from '@/commands/outcomes';
-import type { BibleSubjectKind, NarratorCard } from '@storyboard/story-model';
+import type { BibleSubjectKind, NarratorCard } from '@storyboard/story-format';
 
 export class CardListCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

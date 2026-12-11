@@ -9,7 +9,7 @@ description: >-
 
 # Card and scene formats (Storyboard)
 
-Primary references: [`ARCHITECTURE.md`](ARCHITECTURE.md). Vocabulary: [`packages/story-model/src/element/`](packages/story-model/src/element/) (one file per kind, the facet catalog and the statement schema). Paths and codecs: [`packages/story-model/src/format/bundlePaths.ts`](packages/story-model/src/format/bundlePaths.ts), [`bundleFiles.ts`](packages/story-model/src/format/bundleFiles.ts), [`structure.ts`](packages/story-model/src/format/structure.ts).
+Primary references: [`ARCHITECTURE.md`](ARCHITECTURE.md). Vocabulary: [`packages/story-format/src/element/`](packages/story-format/src/element/) (one file per kind, the facet catalog and the statement schema). Paths and codecs: [`packages/story-format/src/format/bundlePaths.ts`](packages/story-format/src/format/bundlePaths.ts), [`bundleFiles.ts`](packages/story-format/src/format/bundleFiles.ts), [`structure.ts`](packages/story-format/src/format/structure.ts).
 
 ## Workspace model
 
@@ -42,6 +42,6 @@ Primary references: [`ARCHITECTURE.md`](ARCHITECTURE.md). Vocabulary: [`packages
 
 ## When changing formats
 
-- Update the element vocabulary, the zod schemas, the codecs and the round-trip **fixtures** under `packages/story-model/test/fixtures/` (`bundles/magicboy/`) together.
+- Update the element vocabulary, the zod schemas, the codecs and the round-trip **fixtures** under `packages/story-format/test/fixtures/` (`bundles/magicboy/`) together.
 - An intended change to what a work writes is a golden snapshot update (`npm run bvt:golden -- --update`) in the same commit.
 - Run `npm test` and the bundle specs you touched.

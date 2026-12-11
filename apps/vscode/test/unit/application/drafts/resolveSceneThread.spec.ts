@@ -2,12 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { stubCards } from '../../../stubs/cards';
 import { stubScenes } from '../../../stubs/scenes';
 
-import { getStoryboardProjectPaths, NodeUri, parseScene } from '@storyboard/story-model';
+import { getStoryboardProjectPaths, NodeUri } from '@storyboard/story-model';
+import {
+  parseScene,
+  type SceneFile,
+  type StoryboardProject,
+  type StoryUri,
+} from '@storyboard/story-format';
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { SceneNarrationResolver } from '@storyboard/story-drafts';
 import { NarratorCardRepository } from '@storyboard/story-cards';
 import { type IFileSystem } from '@storyboard/story-host';
-import type { SceneFile, StoryboardProject, StoryUri } from '@storyboard/story-model';
 import { createMemoryCaches } from '../../../stubs/caches';
 
 const paths = getStoryboardProjectPaths(NodeUri.file('/w'));

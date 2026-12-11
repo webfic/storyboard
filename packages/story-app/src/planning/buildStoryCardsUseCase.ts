@@ -1,8 +1,21 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { IStoryFeatureRepository, StoryFeatureSource, StoryFileSnapshot, StoryUri, SceneFile, StoryboardCard, AiGenerateResponse, CharacterRole, BibleSubjectKind } from '@storyboard/story-model';
+import type {
+  IStoryFeatureRepository,
+  StoryFeatureSource,
+  StoryFileSnapshot,
+  AiGenerateResponse,
+} from '@storyboard/story-model';
+import {
+  type StoryUri,
+  type SceneFile,
+  type StoryboardCard,
+  type CharacterRole,
+  type BibleSubjectKind,
+  normalizeEntityName,
+  slugify,
+} from '@storyboard/story-format';
 import type { IUseCase } from '@storyboard/story-model';
 import { z } from 'zod';
-import { normalizeEntityName, slugify } from '@storyboard/story-model';
 
 import {
   applyCardCollectProposals,

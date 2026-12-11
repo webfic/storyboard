@@ -1,11 +1,13 @@
+import type {
+  ISceneSeedRepository,
+  GeneratedSceneSeed,
+  ISceneRepository,
+} from '@storyboard/story-model';
 import {
-  type ISceneSeedRepository,
   parseSceneFileName,
-  type GeneratedSceneSeed,
   type StatementSource,
   type StoryUri,
-  type ISceneRepository,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 const seedSource: StatementSource = { origin: 'studio' };
 

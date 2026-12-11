@@ -32,7 +32,20 @@ import { closeSessionRecords, isRelationRecord } from '#interviews/rules/intervi
 import { failedResult, type ICardRepository, type ICardSidebarRepository, type INoteAbsorbRepository, type IOutlineRepository, type IProjectRepository, type ISceneRepository, type ISceneSidebarRepository } from '@storyboard/story-model';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { InterviewDistillDraft, InterviewQuestionDraft } from '@storyboard/story-ai';
-import { type BibleSubjectKind, type CardCollectProposalDraft, type InterviewAnswer, type InterviewAnswerOutcome, type InterviewAxis, type InterviewOpening, type InterviewQuestion, type InterviewRecord, type InterviewSessionSummary, type InterviewWorkingModel, type StoryboardCard, type StoryUri, type ISceneNarrationResolver } from '@storyboard/story-model';
+import type { CardCollectProposalDraft, ISceneNarrationResolver } from '@storyboard/story-model';
+import type {
+  BibleSubjectKind,
+  InterviewAnswer,
+  InterviewAnswerOutcome,
+  InterviewAxis,
+  InterviewOpening,
+  InterviewQuestion,
+  InterviewRecord,
+  InterviewSessionSummary,
+  InterviewWorkingModel,
+  StoryboardCard,
+  StoryUri,
+} from '@storyboard/story-format';
 
 export type { InterviewContext } from '#interviews/strategies/interviewContextLoader';
 export type {

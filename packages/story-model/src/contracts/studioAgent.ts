@@ -1,4 +1,4 @@
-import { coerceOptionalString, coerceStringList } from '#model/format/unknownValues';
+import { coerceOptionalString, coerceStringList } from '@storyboard/story-format';
 import { parseJsonObject } from '#model/contracts/aiResponseParser';
 
 type UntypedFields = Readonly<Record<string, unknown>>;

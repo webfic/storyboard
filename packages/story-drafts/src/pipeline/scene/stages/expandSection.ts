@@ -46,7 +46,24 @@ import {
 import { scopeBackgroundFacts } from '#drafts/pipeline/sectionBackgroundFacts';
 import { selectSectionCastFacts } from '#drafts/pipeline/sectionCastFacts';
 import type { GenerateTextOptions } from '@storyboard/story-ai';
-import { type CatchphraseBudget, describeCatchphraseBudget, findBeatCoinedAddressTerms, formatBackgroundFactConflict, planSectionCatchphraseBudgets, planSectionWithheldAddressTerms, resolveCraftContract, type Background, type CraftContract, type SceneBeat, type SceneStageId, type SceneWarning, type StyleDirective, type TraceCallTag } from '@storyboard/story-model';
+import {
+  type CatchphraseBudget,
+  describeCatchphraseBudget,
+  findBeatCoinedAddressTerms,
+  formatBackgroundFactConflict,
+  planSectionCatchphraseBudgets,
+  planSectionWithheldAddressTerms,
+  type SceneStageId,
+  type SceneWarning,
+  type StyleDirective,
+  type TraceCallTag,
+} from '@storyboard/story-model';
+import {
+  resolveCraftContract,
+  type Background,
+  type CraftContract,
+  type SceneBeat,
+} from '@storyboard/story-format';
 
 export interface CheckedSectionText {
   readonly text: string;

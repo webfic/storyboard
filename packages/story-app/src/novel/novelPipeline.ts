@@ -1,4 +1,4 @@
-import { extractErrorMessage } from '@storyboard/story-model';
+import { extractErrorMessage } from '@storyboard/story-format';
 import type { NovelStageName } from '@storyboard/story-model';
 import { NovelRun } from '#app/novel/novelRun';
 import type { INovelStage } from '#app/novel/novelStage';

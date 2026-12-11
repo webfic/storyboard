@@ -4,7 +4,7 @@ import {
   findBrokenGlyphSpans,
   findRareHangulSyllableSpans,
   type BrokenHangulSpan,
-} from "@storyboard/story-model"
+} from "@storyboard/story-format";
 
 function textsOf(spans: readonly BrokenHangulSpan[]): string[] {
   return spans.map((span) => span.text)

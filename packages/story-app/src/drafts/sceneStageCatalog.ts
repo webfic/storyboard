@@ -1,9 +1,11 @@
+import type {
+  SceneStageId,
+} from '@storyboard/story-model';
 import {
   resolvePipelinePlan,
   type PipelineSpec,
   type PipelineStageDefinition,
-  type SceneStageId,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export const sceneStageCatalog = [
   { id: 'buildPersonas', label: '인물 기억', required: true },

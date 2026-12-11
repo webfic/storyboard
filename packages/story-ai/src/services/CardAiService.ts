@@ -33,8 +33,10 @@ import type {
   AiGenerateResponse,
   UsageAttribution,
   AiTaskName,
-  BibleSubjectKind,
 } from '@storyboard/story-model';
+import type {
+  BibleSubjectKind,
+} from '@storyboard/story-format';
 import {
   parseBulletList,
   parseJsonArray,

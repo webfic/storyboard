@@ -3,13 +3,8 @@ import type { IExtensionCommand } from '@/presentation/commands/extensionCommand
 import * as vscode from 'vscode';
 
 import type { RunGate } from '@storyboard/story-app';
-import {
-  getStoryboardProjectPaths,
-  sceneCardPath,
-  parseSceneFileName,
-  isSceneSlug,
-  parseSceneStem,
-} from '@storyboard/story-model';
+import { getStoryboardProjectPaths, sceneCardPath } from '@storyboard/story-model';
+import { parseSceneFileName, isSceneSlug, parseSceneStem } from '@storyboard/story-format';
 import {
   hasStoryboardProject,
   resolveStoryboardWorkspaceRoot,

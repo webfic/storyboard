@@ -5,7 +5,8 @@ import { ConfigFileError } from '@storyboard/story-settings';
 import type { SettingsManager } from '@storyboard/story-app';
 import type { WorkspaceStatus } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import { STORYBOARD_RELATIVE_PATHS, type AiProviderId } from '@storyboard/story-model';
+import type { AiProviderId } from '@storyboard/story-model';
+import { STORYBOARD_RELATIVE_PATHS } from '@storyboard/story-format';
 
 import { createCliContainer, type CliContainer } from '@/container';
 

@@ -1,5 +1,5 @@
 import type { NoteResponseFailure } from '#model/contracts/noteExtraction';
-import type { BibleSubjectKind } from '#model/format/bible';
+import type { BibleSubjectKind } from '@storyboard/story-format';
 import { z } from 'zod';
 
 export type NoteConsolidatedField = 'aliases' | 'traits' | 'tags' | 'description' | 'voice' | 'desire' | 'senses';

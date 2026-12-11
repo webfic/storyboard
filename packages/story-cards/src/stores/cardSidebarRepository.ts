@@ -4,15 +4,17 @@ import {
   characterCardPath,
   getStoryboardProjectPaths,
   type ICardSidebarRepository,
+} from '@storyboard/story-model';
+import {
   isCharacterRole,
   joinCardText,
-} from '@storyboard/story-model';
+  type BibleSubjectKind,
+  type CharacterRole,
+  type StoryboardCard,
+  type StoryUri,
+} from '@storyboard/story-format';
 import type {
-  BibleSubjectKind,
-  CharacterRole,
   SidebarCardSummary,
-  StoryboardCard,
-  StoryUri,
 } from '@storyboard/story-model';
 import type { WorkspaceCards } from '#cards/stores/workspaceCards';
 

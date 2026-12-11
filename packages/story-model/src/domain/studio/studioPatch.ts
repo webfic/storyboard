@@ -1,6 +1,11 @@
-import { cardSchema, type StoryboardCard } from '#model/format/card';
-import { parseCard, serializeCard } from '#model/format/files/card';
-import { parseSceneCard, serializeSceneCard } from '#model/format/files/scene';
+import {
+  cardSchema,
+  type StoryboardCard,
+  parseCard,
+  serializeCard,
+  parseSceneCard,
+  serializeSceneCard,
+} from '@storyboard/story-format';
 
 import type {
   StudioCardFieldChange,

@@ -9,8 +9,8 @@ import {
   type StoryCardTarget,
 } from '@storyboard/story-app';
 import type { ProjectManager } from '@storyboard/story-app';
-import { serializeCard, extractErrorMessage } from '@storyboard/story-model';
-import type { StoryboardCard, CardCollectProposal } from '@storyboard/story-model';
+import { serializeCard, extractErrorMessage, type StoryboardCard } from '@storyboard/story-format';
+import type { CardCollectProposal } from '@storyboard/story-model';
 import type { ProposalReviewService } from '@/presentation/providers/proposalReviewService';
 
 interface SelectedChange {

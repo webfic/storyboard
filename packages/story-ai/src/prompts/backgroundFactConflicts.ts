@@ -1,4 +1,4 @@
-import type { Background } from '@storyboard/story-model';
+import type { Background } from '@storyboard/story-format';
 import { listBackgroundFactLines } from '@storyboard/story-model';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { promptTuning } from '#ai/prompts/promptTuning';

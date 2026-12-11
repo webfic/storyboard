@@ -6,14 +6,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ContinuityIssueLike, DraftCritiqueIssue, StyleDirective } from '@storyboard/story-model';
 import {
+  NodeUri,
+  getStoryboardProjectPaths,
+} from '@storyboard/story-model';
+import {
   serializeStoryStructure,
   createDraft,
-  NodeUri,
   serializeDraft,
   type StoryUri,
-  getStoryboardProjectPaths,
   joinStoryPath,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 const checkContinuityMock = vi.fn(
   async (body: string, factLines: readonly string[]): Promise<ContinuityIssueLike[]> => {

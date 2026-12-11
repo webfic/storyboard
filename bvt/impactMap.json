@@ -21,8 +21,8 @@
     {
       "id": "model-format",
       "paths": [
-        "packages/story-model/src/format/**",
-        "packages/story-model/test/fixtures/**"
+        "packages/story-format/src/format/**",
+        "packages/story-format/test/fixtures/**"
       ],
       "checks": [
         "npm run test --workspace storyboard-vscode -- test/unit/domain/files test/unit/shared",

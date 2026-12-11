@@ -1,22 +1,21 @@
-import type { BackgroundHeader } from '#model/element/background';
-import type { CharacterAttributes, CharacterHeader } from '#model/element/character';
-import { characterAttributeKeys } from '#model/element/character';
-import type { ElementKind } from '#model/element/elementKind';
-import type { StatementFacetId } from '#model/element/facetCatalog';
-import type { NarratorHeader } from '#model/element/narrator';
 import {
+  type BackgroundHeader,
+  type CharacterAttributes,
+  type CharacterHeader,
+  characterAttributeKeys,
+  type ElementKind,
+  type StatementFacetId,
+  type NarratorHeader,
   isAuthorStatement,
   type Statement,
   type StatementSource,
-} from '#model/element/statement';
-import { mergeStatements } from '#model/element/statementMerge';
-import { isSameStatementText } from '#model/element/statementText';
-import type {
-  CharacterCard,
-  CharacterRelation,
-  LocationBackgroundCard,
-} from '#model/format/card';
-import type { NarratorCard } from '#model/format/narrator';
+  mergeStatements,
+  isSameStatementText,
+  type CharacterCard,
+  type CharacterRelation,
+  type LocationBackgroundCard,
+  type NarratorCard,
+} from '@storyboard/story-format';
 
 export interface ElementSlugLookup {
   readonly slugOf: (id: string) => string | undefined;

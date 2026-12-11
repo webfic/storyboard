@@ -29,11 +29,13 @@ import type {
 import { StudioCardAuditor, type StudioCardAuditRequest } from '#app/studio/studioCardAuditor';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type {
-  StoryUri,
   StudioChatTurn,
   StudioEntity,
   StudioValidationVerdict,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+} from '@storyboard/story-format';
 import type { WorkspaceFormatCheck } from '@storyboard/story-planning';
 import type { ProjectManager } from '#app/planning/projectManager';
 

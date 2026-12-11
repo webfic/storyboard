@@ -4,8 +4,9 @@ import {
   backgroundPlaceFacts,
   formatCardAttributes,
   joinCardText,
-} from '#model/format/card';
-import type { BackgroundCard, CharacterCard } from '#model/format/card';
+  type BackgroundCard,
+  type CharacterCard,
+} from '@storyboard/story-format';
 export function computePersonaCardHash(card: CharacterCard, promptFingerprint: string): string {
   const digestSource: Readonly<Record<string, unknown>> = {
     prompt: promptFingerprint,

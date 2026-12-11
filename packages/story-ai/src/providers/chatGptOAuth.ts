@@ -1,7 +1,7 @@
 import { createHash, createPublicKey, randomBytes, randomUUID, verify } from 'node:crypto';
 
 import type { OAuthTokens } from '@storyboard/story-settings';
-import { isJsonRecord, type JsonRecord } from '@storyboard/story-model';
+import { isJsonRecord, type JsonRecord } from '@storyboard/story-format';
 
 export const chatGptAuthorizeUrl: string = 'https://auth.openai.com/api/accounts/authorize';
 export const chatGptTokenUrl: string = 'https://auth.openai.com/api/accounts/oauth/token';

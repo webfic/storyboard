@@ -1,4 +1,5 @@
-import type { ISceneCacheRepository, StoryUri } from '@storyboard/story-model';
+import type { ISceneCacheRepository } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 import type { IFileSystem } from '@storyboard/story-host';
 import {
   readSceneCacheFile,

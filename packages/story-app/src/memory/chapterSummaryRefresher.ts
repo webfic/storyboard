@@ -1,4 +1,15 @@
-import { assembleManuscript, flattenChapterPlan, type AssembledManuscript, type ChapterSummary, type FlatChapterScene, type IChapterSummaryRepository, type ManuscriptAssemblySource, type StoryUri } from '@storyboard/story-model';
+import type {
+  ChapterSummary,
+  IChapterSummaryRepository,
+  ManuscriptAssemblySource,
+} from '@storyboard/story-model';
+import {
+  assembleManuscript,
+  flattenChapterPlan,
+  type AssembledManuscript,
+  type FlatChapterScene,
+  type StoryUri,
+} from '@storyboard/story-format';
 
 import type { SummarizeChaptersUseCase } from '#app/memory/summarizeChaptersUseCase';
 

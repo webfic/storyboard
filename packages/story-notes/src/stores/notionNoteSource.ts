@@ -1,7 +1,6 @@
 import { NoteSourceError, type CollectedNotes, type INoteSource } from '#notes/ports/noteSource';
 import {
   asNotionRecord,
-  extractErrorMessage,
   listNotionChildren,
   listNotionLinkedPageIds,
   normalizeNotionId,
@@ -13,6 +12,9 @@ import {
   type NotionBlockNode,
   type NotionRecord,
 } from '@storyboard/story-model';
+import {
+  extractErrorMessage,
+} from '@storyboard/story-format';
 import { compareNoteNames } from '#notes/rules/noteMarkdown';
 import type {
   NoteDocument,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { findUncastCharacters, type ChapterPlan } from "@storyboard/story-model"
+import { findUncastCharacters, type ChapterPlan } from "@storyboard/story-format";
 
 function planWithScenes(scenes: readonly { title: string; characters: readonly string[] }[]): ChapterPlan {
   return {

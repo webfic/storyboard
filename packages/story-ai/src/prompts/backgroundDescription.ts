@@ -1,5 +1,4 @@
-import type { Background } from '@storyboard/story-model';
-import { joinCardText } from '@storyboard/story-model';
+import { type Background, joinCardText } from '@storyboard/story-format';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
 import { type PromptVariantId } from '@storyboard/story-model';

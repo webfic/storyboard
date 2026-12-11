@@ -7,7 +7,7 @@ import {
   narratorPersons,
   pointOfViews,
   type BibleSubjectKind,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export type CommandGroup =
   | '시작하기'

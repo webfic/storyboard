@@ -12,6 +12,9 @@
       "@storyboard/story-app": [
         "../../packages/story-app/src/index.ts"
       ],
+      "@storyboard/story-format": [
+        "../../packages/story-format/src/index.ts"
+      ],
       "@storyboard/story-model": [
         "../../packages/story-model/src/index.ts"
       ],

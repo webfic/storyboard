@@ -4,7 +4,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { InterviewQuestion, InterviewWorkingModel, UsageRecord } from '@storyboard/story-model';
+import type { UsageRecord } from '@storyboard/story-model';
+import type { InterviewQuestion, InterviewWorkingModel } from '@storyboard/story-format';
 import {
   readInterviewAxes,
   readInterviewPending,

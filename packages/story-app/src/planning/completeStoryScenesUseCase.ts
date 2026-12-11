@@ -1,13 +1,22 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { IStoryFeatureRepository, StoryFeatureSource, StoryFileSnapshot, StoryUri, SceneCard, SceneFile, StoryboardCard, AiGenerateResponse } from '@storyboard/story-model';
-import type { IUseCase } from '@storyboard/story-model';
-import { z } from 'zod';
-
+import type {
+  IStoryFeatureRepository,
+  StoryFeatureSource,
+  StoryFileSnapshot,
+  AiGenerateResponse,
+} from '@storyboard/story-model';
 import {
+  type StoryUri,
+  type SceneCard,
+  type SceneFile,
+  type StoryboardCard,
   formatNumberedSceneStem,
   sceneFileNamePattern,
   serializeSceneCard,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
+import type { IUseCase } from '@storyboard/story-model';
+import { z } from 'zod';
+
 import { parseStoryResponse, StoryFeatureSourceError } from '@storyboard/story-planning';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 

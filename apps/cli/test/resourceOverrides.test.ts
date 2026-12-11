@@ -14,9 +14,11 @@ import {
   buildCompositionPreset,
   novelStageNames,
   NodeUri,
-  resolveCraftContract,
 } from '@storyboard/story-model';
-import { defaultCraftContract } from '../../../packages/story-model/src/format/craftContract';
+import {
+  resolveCraftContract,
+} from '@storyboard/story-format';
+import { defaultCraftContract } from '../../../packages/story-format/src/format/craftContract';
 import { promptResources } from '@storyboard/story-ai';
 import { ChapterSummaryPrompt } from '../../../packages/story-ai/src/prompts/chapterSummary';
 import { GrammarCheckPrompt } from '../../../packages/story-ai/src/prompts/grammarCheck';

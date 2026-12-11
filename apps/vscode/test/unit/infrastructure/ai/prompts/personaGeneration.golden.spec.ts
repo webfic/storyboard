@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { PersonaGenerationPrompt } from "../../../../../../../packages/story-ai/src/prompts/personaGeneration"
 import { type StyleDirective } from "@storyboard/story-model"
-import type { Character } from "@storyboard/story-model"
+import type { Character } from "@storyboard/story-format";
 
 describe("PersonaGenerationPrompt golden", () => {
   const bare: Character = { type: "character", id: "elia", name: "엘리아" }

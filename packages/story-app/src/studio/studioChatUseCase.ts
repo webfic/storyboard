@@ -10,7 +10,6 @@ import type {
   StudioAgentLookupRequest,
   StudioAgentToolName,
   UsageAttribution,
-  StoryUri,
   StudioPatchTarget,
   StudioChatTurn,
   StudioFollowUpTarget,
@@ -18,6 +17,9 @@ import type {
   StudioValidationVerdict,
   StudioAgentEntityKind,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+} from '@storyboard/story-format';
 import type { StoryboardAiService, StudioAgentMessage } from '@storyboard/story-ai';
 
 export interface StudioChatContext {

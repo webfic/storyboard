@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest"
 
-import { bundleFileRelativePath, bundleMemoryRelativePath, bundleRelativePath, draftRevisionRelativeDirectory, formatBundleDirectoryName, formatSceneNumber, isKnownBundleEntry, parseBundleDirectoryName, parseNumberedSceneStem, sceneCacheRelativeDirectory } from "@storyboard/story-model"
-import { BundlePathError, numberedDraftRelativePath } from "../../../../../../packages/story-model/src/format/bundlePaths"
+import {
+  bundleFileRelativePath,
+  bundleMemoryRelativePath,
+  bundleRelativePath,
+  draftRevisionRelativeDirectory,
+  formatBundleDirectoryName,
+  formatSceneNumber,
+  isKnownBundleEntry,
+  parseBundleDirectoryName,
+  parseNumberedSceneStem,
+  sceneCacheRelativeDirectory,
+} from "@storyboard/story-format";
+import { BundlePathError, numberedDraftRelativePath } from "../../../../../../packages/story-format/src/format/bundlePaths"
 
 const rooftop = "c2e8a1b4-9d7c-4e3f-a2b1-0c9d8e7f6a5b"
 

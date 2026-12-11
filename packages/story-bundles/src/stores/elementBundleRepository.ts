@@ -1,9 +1,11 @@
+import type {
+  BundleWarning,
+  ElementBundle,
+} from '@storyboard/story-model';
 import {
   BundleFileError,
   bundleFileNames,
   bundleRelativePath,
-  type BundleWarning,
-  type ElementBundle,
   elementKindDirectories,
   elementKinds,
   findStatementsOutsideKind,
@@ -20,7 +22,7 @@ import {
   type Statement,
   type StatementKindIssue,
   type StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import type { IFileSystem } from '@storyboard/story-host';
 import type { ElementIndexStore, IndexedElement } from '#bundles/stores/elementIndexStore';

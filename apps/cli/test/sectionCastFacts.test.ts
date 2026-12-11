@@ -1,7 +1,11 @@
 import { selectSectionCastFacts } from '../../../packages/story-drafts/src/pipeline/sectionCastFacts';
 import { SceneSectionExpansionPrompt } from '../../../packages/story-ai/src/prompts/sceneSectionExpansion';
 import { type PromptArtifact } from '../../../packages/story-ai/src/prompts/types';
-import { formatCharacterProfileLines, type CharacterCard, type SceneBeat } from '@storyboard/story-model';
+import {
+  formatCharacterProfileLines,
+  type CharacterCard,
+  type SceneBeat,
+} from '@storyboard/story-format';
 import { describe, expect, it } from 'vitest';
 
 const hana: CharacterCard = {

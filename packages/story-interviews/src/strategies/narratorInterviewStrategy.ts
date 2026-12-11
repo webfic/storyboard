@@ -7,7 +7,39 @@ import type {
   NarratorInterviewVoice,
   StoryboardAiService,
 } from '@storyboard/story-ai';
-import { type CardRoster, getStoryboardProjectPaths, type ICardRepository, type IProjectRepository, type ISceneRepository, type ISceneSidebarRepository, narrativeTenseLabels, narratorKnowledgeLabels, narratorPersonLabels, scenePath, sceneBeatText, type InterviewAnswer, type InterviewAnswerOutcome, type InterviewBeatSituation, type InterviewCardCoverage, type InterviewOpening, type InterviewQuestion, type InterviewRecord, type InterviewSessionSummary, type InterviewWorkingModel, type NarrationDirective, type NarratorCard, type SceneFile, type SceneListItem, type Statement, type StoryboardProject, type StoryboardProjectPaths, type StoryUri, type UsageAttribution } from '@storyboard/story-model';
+import {
+  type CardRoster,
+  getStoryboardProjectPaths,
+  type ICardRepository,
+  type IProjectRepository,
+  type ISceneRepository,
+  type ISceneSidebarRepository,
+  scenePath,
+  type SceneListItem,
+  type StoryboardProjectPaths,
+  type UsageAttribution,
+} from '@storyboard/story-model';
+import {
+  narrativeTenseLabels,
+  narratorKnowledgeLabels,
+  narratorPersonLabels,
+  sceneBeatText,
+  type InterviewAnswer,
+  type InterviewAnswerOutcome,
+  type InterviewBeatSituation,
+  type InterviewCardCoverage,
+  type InterviewOpening,
+  type InterviewQuestion,
+  type InterviewRecord,
+  type InterviewSessionSummary,
+  type InterviewWorkingModel,
+  type NarrationDirective,
+  type NarratorCard,
+  type SceneFile,
+  type Statement,
+  type StoryboardProject,
+  type StoryUri,
+} from '@storyboard/story-format';
 
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IInterviewRepository } from '#interviews/ports/interviewRepository';

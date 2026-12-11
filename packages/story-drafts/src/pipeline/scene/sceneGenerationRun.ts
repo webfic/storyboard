@@ -18,22 +18,24 @@ import type {
   SceneGenerationPipelineAiService,
   SceneGenerationPipelineTaskProviders,
 } from '#drafts/pipeline/sceneGenerationTypes';
+import type {
+  SceneWarning,
+  BackgroundFactConflict,
+  EntityRef,
+  SceneDialogueRecord,
+  StyleDirective,
+} from '@storyboard/story-model';
 import {
   createEmptyBackground,
   renderSceneCardBody,
-  type SceneWarning,
   splitSceneNarrativeSource,
   type Background,
-  type BackgroundFactConflict,
-  type EntityRef,
   type ProjectFormat,
   type SceneBeat,
   type SceneCard,
   type SceneContext,
-  type SceneDialogueRecord,
   type SceneNarrativeParts,
-  type StyleDirective,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export class SceneGenerationRun implements SceneRunState {
   public readonly context: SceneContext;

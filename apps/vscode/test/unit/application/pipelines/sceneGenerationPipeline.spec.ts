@@ -1,17 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-  type BackgroundCard,
   type BackgroundFactConflict,
-  type CharacterCard,
   describeCatchphraseBudget,
   draftWarningMessages,
   type ISceneDialogueCorpus,
   planSectionCatchphraseBudgets,
-  type SceneContext,
   type SceneDialogueRecord,
-  type SceneFile,
 } from '@storyboard/story-model';
+import type {
+  BackgroundCard,
+  CharacterCard,
+  SceneContext,
+  SceneFile,
+} from '@storyboard/story-format';
 import { AiProviderError, computeDraftBodyHash } from '@storyboard/story-model';
 import {
   type SceneGenerationPipelineStage,

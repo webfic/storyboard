@@ -6,7 +6,7 @@ import { DraftRewriter } from '@/commands/draft/draftRewriting';
 import { failure } from '@/commands/outcomes';
 import { resolveSceneStemFrom } from '@/commands/sceneArguments';
 import type { CondenseDraftResult } from '@storyboard/story-app';
-import type { StoryboardProject } from '@storyboard/story-model';
+import type { StoryboardProject } from '@storyboard/story-format';
 
 export class DraftCondenseCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

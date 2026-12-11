@@ -5,7 +5,7 @@ import {
   parseElementMemory,
   serializeElementMemory,
   type ElementMemory,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import type { BundleFileAccess } from '@storyboard/story-bundles';
 

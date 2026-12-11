@@ -12,13 +12,13 @@ import {
 } from '@storyboard/story-app';
 import type * as vscode from 'vscode';
 
-import type {
-  StudioAgentInvokeRequest,
-  StudioAgentToolSpan,
-  ProjectFormat,
-  StoryboardProject,
-} from '@storyboard/story-model';
-import { extractDraftBody, scenePath } from '@storyboard/story-model';
+import type { StudioAgentInvokeRequest, StudioAgentToolSpan } from '@storyboard/story-model';
+import {
+  type ProjectFormat,
+  type StoryboardProject,
+  extractDraftBody,
+} from '@storyboard/story-format';
+import { scenePath } from '@storyboard/story-model';
 
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';

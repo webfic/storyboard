@@ -4,7 +4,8 @@ import type { CommandSpec } from '@/commands/catalog';
 import { availableProviderIds } from '@/adapters/availableProviders';
 import { failure, success } from '@/commands/outcomes';
 import { askLine, askSecret, readStdin } from '@/commands/prompt';
-import { extractErrorMessage, requiresApiKey, type AiProviderId } from '@storyboard/story-model';
+import { requiresApiKey, type AiProviderId } from '@storyboard/story-model';
+import { extractErrorMessage } from '@storyboard/story-format';
 import type { CliContainer } from '@/container';
 
 export class ApikeySetCommand implements ICommandHandler {

@@ -11,13 +11,15 @@ import {
   type ISceneBreakFormat,
   type ISceneRepository,
   sceneContextPaths,
-  type NarrativeContext,
-  type SceneContext,
-  type SceneFile,
-  type StoryboardProject,
   type StoryboardProjectPaths,
-  type StoryUri,
 } from '@storyboard/story-model';
+import type {
+  NarrativeContext,
+  SceneContext,
+  SceneFile,
+  StoryboardProject,
+  StoryUri,
+} from '@storyboard/story-format';
 import type { StoryLedger } from '@storyboard/story-memory';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
 import type { SceneInputHasher } from '#app/memory/sceneInputHasher';

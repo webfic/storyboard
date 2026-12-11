@@ -5,14 +5,14 @@ import {
   parseSceneStem,
   readDraftFile,
   writeDraftFile,
-} from '@storyboard/story-model';
+  type Draft,
+  type ManuscriptDraftEntry,
+  type SceneFile,
+  type SceneFileNameParts,
+  type StoryUri,
+} from '@storyboard/story-format';
 import type {
-  Draft,
-  ManuscriptDraftEntry,
-  SceneFile,
-  SceneFileNameParts,
   StoryboardProjectPaths,
-  StoryUri,
 } from '@storyboard/story-model';
 import type { IDraftRepository } from '#drafts/ports/draftRepositories';
 import { WorkspaceFiles } from '@storyboard/story-host';

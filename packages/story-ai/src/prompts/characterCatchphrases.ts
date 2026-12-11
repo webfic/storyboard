@@ -1,4 +1,4 @@
-import type { CharacterCard } from '@storyboard/story-model';
+import type { CharacterCard } from '@storyboard/story-format';
 
 export function characterCatchphrases(
   characters: readonly CharacterCard[],

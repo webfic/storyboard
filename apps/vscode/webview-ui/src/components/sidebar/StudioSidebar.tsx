@@ -61,7 +61,8 @@ import {
 } from '@webview/components/sidebar/StudioTurnView';
 import type { VscodeApi } from '@webview/lib/vscodeApi';
 import { readPayloadFields, type PayloadFields } from '@webview/lib/payloadFields';
-import type { BibleSubjectKind, StudioCreatableKind } from '@storyboard/story-model/contracts';
+import type { StudioCreatableKind } from '@storyboard/story-model/contracts';
+import type { BibleSubjectKind } from '@storyboard/story-format';
 
 type StudioView = 'chat' | 'history' | 'interview';
 

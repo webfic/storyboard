@@ -12,12 +12,8 @@ import {
   type NovelRunState,
 } from '@storyboard/story-model';
 import { resolveStoryboardWorkspaceRoot, uriExists } from '@/infrastructure/vscode/workspace';
-import type {
-  ContractFieldKey,
-  GenerationContractReadiness,
-  StoryboardProject,
-  StoryboardProjectPaths,
-} from '@storyboard/story-model';
+import type { GenerationContractReadiness, StoryboardProjectPaths } from '@storyboard/story-model';
+import type { ContractFieldKey, StoryboardProject } from '@storyboard/story-format';
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';
 import { runHoldingWorkspaceLock } from '@/presentation/commands/workspaceRunLock';
 

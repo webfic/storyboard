@@ -1,13 +1,25 @@
-import { type ChapterNarrationDefaults, flattenChapterPlan, type IChapterOutlineStore, type INarratorCardRepository, type ISceneNarrationResolver, type ISceneRepository, mainThreadId, resolveNarration, resolveThreadPaths } from '@storyboard/story-model';
+import {
+  type ChapterNarrationDefaults,
+  type IChapterOutlineStore,
+  type INarratorCardRepository,
+  type ISceneNarrationResolver,
+  type ISceneRepository,
+  resolveThreadPaths,
+} from '@storyboard/story-model';
+import {
+  flattenChapterPlan,
+  mainThreadId,
+  resolveNarration,
+  type ChapterPlan,
+  type FlatChapterScene,
+  type NarrationDirective,
+  type ProjectSetting,
+  type SceneFile,
+  type StoryboardProject,
+  type StoryThread,
+} from '@storyboard/story-format';
 import type {
-  ChapterPlan,
-  FlatChapterScene,
-  NarrationDirective,
-  ProjectSetting,
-  SceneFile,
-  StoryboardProject,
   StoryboardProjectPaths,
-  StoryThread,
 } from '@storyboard/story-model';
 
 export interface SceneNarrationResolverDependencies {

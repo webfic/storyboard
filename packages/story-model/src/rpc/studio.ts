@@ -17,8 +17,7 @@ import {
   StudioSessionSaveRequestPayload,
 } from '#model/records/studioChat';
 import { uriStringSchema } from '#model/rpc/atoms';
-import type { RelationLink } from '#model/format/card';
-import type { BibleSubjectKind } from '#model/format/bible';
+import type { RelationLink, BibleSubjectKind } from '@storyboard/story-format';
 import { type StudioAgentToolName, studioAgentToolNames } from '#model/contracts/studioAgent';
 
 export const studioTargetSchema: z.ZodType<StudioTarget> = z.object({

@@ -1,4 +1,10 @@
-import { createEmptyCard, type ICardRepository, slugify, type StoryUri, type StudioCardSeed, type StudioCreatableKind, type UsageAttribution } from '@storyboard/story-model';
+import type {
+  ICardRepository,
+  StudioCardSeed,
+  StudioCreatableKind,
+  UsageAttribution,
+} from '@storyboard/story-model';
+import { createEmptyCard, slugify, type StoryUri } from '@storyboard/story-format';
 
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';

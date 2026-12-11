@@ -1,4 +1,4 @@
-import type { InterviewAxisValue, InterviewQuestion } from '@storyboard/story-model';
+import type { InterviewAxisValue, InterviewQuestion } from '@storyboard/story-format';
 
 export function describeQuestionSource(question: InterviewQuestion): string {
   if (question.source.kind === 'beat') {

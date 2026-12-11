@@ -1,6 +1,7 @@
 import type { ParsedArguments } from '@/cliArguments';
 import type { CliContainer } from '@/container';
-import { parseSceneFileName, scenePath, type SceneFile, type StoryUri } from '@storyboard/story-model';
+import { scenePath } from '@storyboard/story-model';
+import { parseSceneFileName, type SceneFile, type StoryUri } from '@storyboard/story-format';
 
 export function sceneStemFrom(args: ParsedArguments, positionalIndex = 0): string | undefined {
   const raw: string | undefined = args.positionals[positionalIndex];

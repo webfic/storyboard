@@ -1,6 +1,20 @@
 import { randomUUID } from 'node:crypto';
 
-import { type ElementBundle, type ICardRepository, type ISceneRepository, type PlannedCardChanges, replacePendingHeader, replacePendingStatements, parseSceneCard, parseSceneFileName, type StatementSource, type StoryboardCard, type StoryUri } from '@storyboard/story-model';
+import {
+  type ElementBundle,
+  type ICardRepository,
+  type ISceneRepository,
+  type PlannedCardChanges,
+  replacePendingHeader,
+  replacePendingStatements,
+} from '@storyboard/story-model';
+import {
+  parseSceneCard,
+  parseSceneFileName,
+  type StatementSource,
+  type StoryboardCard,
+  type StoryUri,
+} from '@storyboard/story-format';
 
 import {
   applyStoryCardChanges,

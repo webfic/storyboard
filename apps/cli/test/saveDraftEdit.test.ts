@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import { SaveDraftEditUseCase } from '../../../packages/story-app/src/drafts/saveDraftEditUseCase';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import { createDraft, NodeUri, parseDraft, serializeDraft } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-model';
+import { createDraft, parseDraft, serializeDraft } from '@storyboard/story-format';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 

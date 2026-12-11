@@ -16,11 +16,13 @@ import { failure } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
 import {
   decimalSettingStep,
-  extractErrorMessage,
   isOnDecimalStep,
   storyboardSettingCatalog,
   type StoryboardSettingDefinition,
 } from '@storyboard/story-model';
+import {
+  extractErrorMessage,
+} from '@storyboard/story-format';
 
 export class ConfigSetCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

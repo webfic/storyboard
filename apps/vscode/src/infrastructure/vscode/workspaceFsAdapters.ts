@@ -1,8 +1,5 @@
-import type {
-  StoryUri,
-  ReadWriteFileSystem,
-  DraftHistoryFileSystem,
-} from '@storyboard/story-model';
+import type { DraftHistoryFileSystem } from '@storyboard/story-model';
+import type { StoryUri, ReadWriteFileSystem } from '@storyboard/story-format';
 import * as vscode from 'vscode';
 
 import { writeFileAtomically } from '@/infrastructure/vscode/atomicWrite';

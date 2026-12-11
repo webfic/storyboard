@@ -1,7 +1,12 @@
 import * as vscode from "vscode"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { AiProviderError, type ContinuityIssueLike, type DraftCritiqueIssue, type SceneFile } from "@storyboard/story-model";
+import {
+  AiProviderError,
+  type ContinuityIssueLike,
+  type DraftCritiqueIssue,
+} from "@storyboard/story-model";
+import type { SceneFile } from "@storyboard/story-format";
 import type { DraftRevisionAnswer } from "@storyboard/story-ai";
 import { stubScenes } from "../../../stubs/scenes";
 import { stubCards } from "../../../stubs/cards";
@@ -32,8 +37,8 @@ vi.mock("../../../../../../packages/story-ai/src/services/AiService", async (imp
     }
   }
 }))
-vi.mock("@storyboard/story-model", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@storyboard/story-model")>()),
+vi.mock("@storyboard/story-format", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@storyboard/story-format")>()),
   parseDraft: (): unknown => ({ format: "novel", body: "원본 본문" }),
   createDraft: (input: unknown): unknown => input,
   readDraftFile: async (): Promise<string> => "raw",

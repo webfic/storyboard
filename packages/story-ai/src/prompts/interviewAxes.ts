@@ -1,4 +1,4 @@
-import type { BibleSubjectKind, InterviewAxis } from '@storyboard/story-model';
+import type { BibleSubjectKind, InterviewAxis } from '@storyboard/story-format';
 
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { promptTuning } from '#ai/prompts/promptTuning';

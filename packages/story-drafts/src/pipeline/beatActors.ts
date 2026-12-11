@@ -1,4 +1,12 @@
-import { type CatchphraseCount, countCatchphrase, formatSceneBeatCoordinates, sceneBeatCoordinateLabels, sceneBeatText, type CharacterCard, type SceneBeat, type SceneBeatDetail } from '@storyboard/story-model';
+import { type CatchphraseCount, countCatchphrase } from '@storyboard/story-model';
+import {
+  formatSceneBeatCoordinates,
+  sceneBeatCoordinateLabels,
+  sceneBeatText,
+  type CharacterCard,
+  type SceneBeat,
+  type SceneBeatDetail,
+} from '@storyboard/story-format';
 import type { SceneBeatDirective, SceneBeatProposal, SceneBeatVerdict } from '@storyboard/story-ai';
 
 const LOOKAHEAD_BEATS: number = 2;

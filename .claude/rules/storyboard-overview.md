@@ -40,7 +40,7 @@ that no package imports `vscode` or an app module.
 
 Both apps write through the same codecs, so a card the extension writes and one the terminal
 writes serialize to identical bytes — the shared fixtures in
-`packages/story-model/test/fixtures/` are the round-trip guard for that claim.
+`packages/story-format/test/fixtures/` are the round-trip guard for that claim.
 
 ## Current Architecture
 

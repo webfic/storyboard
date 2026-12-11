@@ -2,19 +2,21 @@ import {
   type CardRecommendationInput,
   type CardRoster,
   type ICardRecommendationRepository,
-  joinStoryPath,
   type RecommendationSource,
+  getStoryboardProjectPaths,
+  type StoryboardProjectPaths,
+  type ICardRepository,
+} from '@storyboard/story-model';
+import {
+  joinStoryPath,
   type StoryUri,
   parseDraft,
   readDraftFile,
-  getStoryboardProjectPaths,
-  type StoryboardProjectPaths,
   type SceneFile,
   type Draft,
   type StoryboardCard,
   type BibleSubjectKind,
-  type ICardRepository,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceScenes } from '#scenes/stores/workspaceScenes';
 

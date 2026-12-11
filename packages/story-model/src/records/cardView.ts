@@ -1,17 +1,21 @@
-import { characterRoleLabels, type CharacterHeader } from '#model/element/character';
-import type { BackgroundHeader } from '#model/element/background';
-import { getElementDisplayName, type ElementHeader } from '#model/element/elementHeader';
-import type { ElementKind } from '#model/element/elementKind';
-import { cardSectionLabels, type CardSectionId } from '#model/element/facet';
-import { elementDefinitions, getStatementFacetRow } from '#model/element/facetCatalog';
 import {
+  characterRoleLabels,
+  type CharacterHeader,
+  type BackgroundHeader,
+  getElementDisplayName,
+  type ElementHeader,
+  type ElementKind,
+  cardSectionLabels,
+  type CardSectionId,
+  elementDefinitions,
+  getStatementFacetRow,
   narrativeTenseLabels,
   narratorKnowledgeLabels,
   narratorPersonLabels,
   type NarratorHeader,
-} from '#model/element/narrator';
-import type { SceneHeader } from '#model/element/scene';
-import type { Statement } from '#model/element/statement';
+  type SceneHeader,
+  type Statement,
+} from '@storyboard/story-format';
 
 export interface CardViewLine {
   readonly text: string;

@@ -1,4 +1,4 @@
-import type { StoryUri } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 
 import type { IRunStore, ISessionStore, IWorkspaceStores } from '#cache/ports/workspaceStores';
 import { SessionStore } from '#cache/stores/sessionStore';

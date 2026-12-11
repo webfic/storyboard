@@ -1,7 +1,9 @@
-import type { StoryUri } from '#model/format/storyUri';
-import type { StoryboardProject } from '#model/format/project';
-import type { SceneFile } from '#model/format/scene';
-import type { StoryboardCard } from '#model/format/card';
+import type {
+  StoryUri,
+  StoryboardProject,
+  SceneFile,
+  StoryboardCard,
+} from '@storyboard/story-format';
 
 export interface StoryFileSnapshot {
   readonly uri: StoryUri;

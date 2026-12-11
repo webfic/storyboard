@@ -1,8 +1,12 @@
 import { z } from 'zod';
 
-import { characterRoles, type CharacterRole } from '#model/element/character';
-import type { AttributeCandidate, RelationLink } from '#model/format/card';
-import type { BibleSubjectKind } from '#model/format/bible';
+import {
+  characterRoles,
+  type CharacterRole,
+  type AttributeCandidate,
+  type RelationLink,
+  type BibleSubjectKind,
+} from '@storyboard/story-format';
 
 export type NoteKind =
   | 'character'

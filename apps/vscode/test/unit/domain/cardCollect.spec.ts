@@ -7,8 +7,8 @@ import {
   type CardCollectProposal,
   type CardCollectProposalDraft,
 } from '@storyboard/story-model';
-import type { CharacterCard } from '@storyboard/story-model';
-import { type LocationBackgroundCard } from '../../../../../packages/story-model/src/format/card';
+import type { CharacterCard } from '@storyboard/story-format';
+import { type LocationBackgroundCard } from '../../../../../packages/story-format/src/format/card';
 
 function proposal(
   draft: CardCollectProposalDraft,

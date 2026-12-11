@@ -8,7 +8,7 @@ import { AiRpc } from '@/presentation/messaging/aiRpcHandlers';
 import type { RelationListCharacter, StoryboardResponsePayload } from '@storyboard/story-model';
 import { createWebviewHtml, getWebviewDistRoot } from '@/presentation/providers/webviewHtml';
 import { cardEditorViewType } from '@/contributionIds';
-import { STORYBOARD_GLOBS } from '@storyboard/story-model';
+import { STORYBOARD_GLOBS } from '@storyboard/story-format';
 
 const panelViewType: string = 'storyboard.relationGraph';
 

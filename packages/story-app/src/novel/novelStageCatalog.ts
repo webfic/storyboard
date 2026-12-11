@@ -1,11 +1,13 @@
 import {
+  novelStageNames,
+  type NovelStageName,
+} from '@storyboard/story-model';
+import {
   pipelineStageEntries,
   resolvePipelinePlan,
   type PipelineSpec,
   type PipelineStageDefinition,
-  novelStageNames,
-  type NovelStageName,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export const novelStageCatalog = [
   { id: 'outline', label: '아웃라인', required: true },

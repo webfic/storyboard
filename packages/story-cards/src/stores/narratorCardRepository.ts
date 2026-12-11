@@ -4,7 +4,7 @@ import {
   narratorCardPath,
   type RemoveNarratorCardResult,
 } from '@storyboard/story-model';
-import type { NarratorCard, StoryUri } from '@storyboard/story-model';
+import type { NarratorCard, StoryUri } from '@storyboard/story-format';
 import type { WorkspaceCards } from '#cards/stores/workspaceCards';
 
 export class NarratorCardRepository implements INarratorCardRepository {

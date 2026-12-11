@@ -1,7 +1,23 @@
 import type { ISceneRenumberer } from '@storyboard/story-scenes';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import { type ISceneRenameFollower, type ISceneRepository, isSceneSlug, parseSceneStem, scenePath, type SceneRename, type SceneRosterEntry, type StoryUri, draftPath, getStoryboardProjectPaths, joinUri, type StoryboardProjectPaths, type SceneFileNameParts } from '@storyboard/story-model';
+import {
+  type ISceneRenameFollower,
+  type ISceneRepository,
+  scenePath,
+  type SceneRosterEntry,
+  draftPath,
+  getStoryboardProjectPaths,
+  joinUri,
+  type StoryboardProjectPaths,
+} from '@storyboard/story-model';
+import {
+  isSceneSlug,
+  parseSceneStem,
+  type SceneRename,
+  type StoryUri,
+  type SceneFileNameParts,
+} from '@storyboard/story-format';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 

@@ -9,14 +9,16 @@ import {
   sceneNarrationHashInput,
 } from '@storyboard/story-model';
 import type {
+  StoryboardProjectPaths,
+} from '@storyboard/story-model';
+import type {
   BibleFact,
   ProjectFormat,
   SceneContext,
   SceneContextWorkspacePaths,
   SceneFile,
-  StoryboardProjectPaths,
   StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type { IFileSystem } from '@storyboard/story-host';
 
 export interface SceneInputHasherDependencies {

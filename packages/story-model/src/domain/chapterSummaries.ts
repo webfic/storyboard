@@ -3,7 +3,7 @@ import {
   isChapterInputComment,
   parseChapterInputComment,
   type ChapterInputMark,
-} from '#model/format/chapterSummaryMarks';
+} from '@storyboard/story-format';
 
 export interface ChapterSummary {
   readonly chapterTitle: string;

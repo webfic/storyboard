@@ -1,9 +1,11 @@
 import {
   canonicalNotionPageUrl,
   type INoteAbsorbRepository,
-  type StoryUri,
   type NoteBundle,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+} from '@storyboard/story-format';
 
 import { failedResult, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 import {

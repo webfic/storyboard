@@ -1,5 +1,5 @@
 import type { IManuscriptExportRepository } from '#app/manuscript/manuscriptRepositories';
-import type { StoryUri } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 import { failedResult } from '@storyboard/story-model';
 import { renderManuscriptExport, type ManuscriptExportFormat } from '@storyboard/story-model';
 

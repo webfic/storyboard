@@ -1,10 +1,12 @@
 import {
+  draftPath,
+} from '@storyboard/story-model';
+import {
   parseDraft,
   serializeDraft,
   type StoryUri,
-  draftPath,
   type Draft,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import type { IFileSystem } from '@storyboard/story-host';
 

@@ -2,14 +2,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import * as vscode from "vscode"
 
 import {
-  formatStoryStateForPrompt,
   getStoryboardProjectPaths,
-  joinStoryPath,
   resolveThreadPaths,
+} from "@storyboard/story-model";
+import {
+  formatStoryStateForPrompt,
+  joinStoryPath,
   serializeStoryState,
   type SceneFile,
-  type StoryState
-} from "@storyboard/story-model"
+  type StoryState,
+} from "@storyboard/story-format";
 import { StoryLedger } from '@storyboard/story-memory';
 import { SceneInputHasher } from '../../../../../../packages/story-app/src/memory/sceneInputHasher';
 import { type FileSystemDirectoryEntry, type IFileSystem } from '@storyboard/story-host';

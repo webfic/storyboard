@@ -1,4 +1,4 @@
-import type { BibleSubjectKind } from '#model/format/bible';
+import type { BibleSubjectKind } from '@storyboard/story-format';
 import { parseJsonObject } from '#model/contracts/aiResponseParser';
 
 export interface StudioCardSeed {

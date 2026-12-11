@@ -13,12 +13,14 @@ import {
 import type { GenerateTextOptions } from '@storyboard/story-ai';
 import {
   AiProviderError,
-  characterMatchTokens,
-  findBrokenGlyphSpans,
-  type BrokenHangulSpan,
   type ProofreadEdit,
   type SceneStageId,
 } from '@storyboard/story-model';
+import {
+  characterMatchTokens,
+  findBrokenGlyphSpans,
+  type BrokenHangulSpan,
+} from '@storyboard/story-format';
 
 export class ProofreadDraftStage implements ISceneStage {
   public readonly id: SceneStageId = 'proofreadDraft';

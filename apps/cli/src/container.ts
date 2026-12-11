@@ -4,10 +4,12 @@ import { join } from 'node:path';
 import {
   getStoryboardProjectPaths,
   NodeUri,
+} from '@storyboard/story-model';
+import {
   STORYBOARD_RELATIVE_PATHS,
   type StoryUri,
   type StoryWorkspaceFolder,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import { type IUsageSink } from '@storyboard/story-host';
 import {
   StoryboardApplication,

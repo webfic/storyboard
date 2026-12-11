@@ -1,7 +1,5 @@
 import type {
-  RelationLink,
   StudioValidationVerdict,
-  SceneGrounding,
   NarratorSummary,
   CharacterRosterEntry,
   UsageCacheAmount,
@@ -13,8 +11,6 @@ import type {
   SidebarCardsInitialData,
   SidebarScenesInitialData,
   StudioInitialData,
-  CardType,
-  CharacterRole,
   StudioValidationState,
   CardCollectProposal,
   EntityKind,
@@ -34,6 +30,13 @@ import type {
   StudioStage,
   StudioStageCard,
   StudioTarget,
+  CardView,
+} from '@storyboard/story-model/contracts';
+import type {
+  RelationLink,
+  SceneGrounding,
+  CardType,
+  CharacterRole,
   NarratorCard,
   SceneBeat,
   InterviewAnswerInput,
@@ -43,8 +46,7 @@ import type {
   InterviewOpening,
   InterviewQuestion,
   InterviewSessionSummary,
-  CardView,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-format';
 
 export type {
   InterviewAnswerInput,

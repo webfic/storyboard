@@ -10,7 +10,8 @@ import { UnsetCardStatementUseCase } from '../../../packages/story-app/src/cards
 import { SceneCardReferences, WorkspaceScenes } from '@storyboard/story-scenes';
 import { SessionStore } from '@storyboard/story-cache';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import { NodeUri, type Statement } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-model';
+import type { Statement } from '@storyboard/story-format';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 

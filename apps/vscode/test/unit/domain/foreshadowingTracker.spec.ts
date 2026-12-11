@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { buildForeshadowingMarkdown, collectForeshadowing, countForeshadowing } from '../../../../../packages/story-app/src/manuscript/foreshadowingTracker';
-import type { ChapterPlan } from '@storyboard/story-model';
+import type { ChapterPlan } from '@storyboard/story-format';
 
 const plan: ChapterPlan = {
   version: "1.0.0",

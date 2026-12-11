@@ -3,17 +3,17 @@ import * as vscode from 'vscode';
 import type {
   StudioAgentInvokeRequest,
   StudioValidationVerdict,
-  StoryboardCard,
   CardCollectProposal,
   StudioEntity,
-  SceneCard,
 } from '@storyboard/story-model';
 import {
+  type StoryboardCard,
+  type SceneCard,
   parseCard,
   parseSceneCard,
   isBackgroundCard,
-  isSafeStudioEntityKey,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
+import { isSafeStudioEntityKey } from '@storyboard/story-model';
 
 import type { CardManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';

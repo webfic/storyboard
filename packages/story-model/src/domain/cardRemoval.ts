@@ -1,4 +1,4 @@
-import type { Beat, SceneHeader } from '#model/element/scene';
+import type { Beat, SceneHeader } from '@storyboard/story-format';
 
 interface CardReferringLine {
   readonly value: string;

@@ -6,7 +6,7 @@ import type { GenerateOutlineResult } from '@storyboard/story-app';
 import type { NovelManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
-import { contractFieldLabels } from '@storyboard/story-model';
+import { contractFieldLabels } from '@storyboard/story-format';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';
 

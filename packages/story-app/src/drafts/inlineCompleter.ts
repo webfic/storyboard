@@ -1,5 +1,5 @@
 import type { AiGateway, InlineCompletionContext } from '@storyboard/story-ai';
-import type { StoryUri } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 
 export interface InlineCompletionRequest {
   readonly workspaceRoot: StoryUri;

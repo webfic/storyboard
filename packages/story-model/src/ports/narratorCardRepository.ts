@@ -1,5 +1,4 @@
-import type { StoryUri } from '#model/format/storyUri';
-import type { NarratorCard } from '#model/format/narrator';
+import type { StoryUri, NarratorCard } from '@storyboard/story-format';
 
 export type CreateNarratorCardResult =
   | { readonly ok: true; readonly kind: 'created'; readonly uri: StoryUri }

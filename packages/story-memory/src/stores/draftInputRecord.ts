@@ -2,9 +2,11 @@ import type {
   ISceneCacheRepository,
   ISceneRepository,
   SceneCacheRecord,
+} from '@storyboard/story-model';
+import type {
   SceneStoryState,
   StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type { IFileSystem } from '@storyboard/story-host';
 
 export interface DraftInputRecordDependencies {

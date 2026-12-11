@@ -12,10 +12,12 @@ import {
 } from '@/commands/loginProviders';
 import { type ChatGptLoginFlow } from '@storyboard/story-app';
 import {
-  extractErrorMessage,
   getProviderDisplayName,
   type AiProviderId,
 } from '@storyboard/story-model';
+import {
+  extractErrorMessage,
+} from '@storyboard/story-format';
 import type { CliContainer } from '@/container';
 import { failure, success } from '@/commands/outcomes';
 

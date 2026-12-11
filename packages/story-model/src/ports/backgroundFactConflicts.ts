@@ -1,4 +1,4 @@
-import type { BackgroundCard } from '#model/format/card';
+import type { BackgroundCard } from '@storyboard/story-format';
 import type { BackgroundFactConflict } from '#model/contracts/backgroundFactConflicts';
 
 export interface IBackgroundFactConflictStore {

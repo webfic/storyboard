@@ -7,10 +7,12 @@ import {
   upsertRevisionEntry,
   type RevisionPlan,
   type RevisionPlanEntry,
-  type SceneRename,
   type StoryboardProjectPaths,
-  type StoryUri,
 } from '@storyboard/story-model';
+import type {
+  SceneRename,
+  StoryUri,
+} from '@storyboard/story-format';
 
 import type { IFileSystem } from '@storyboard/story-host';
 import type { ReviseRound } from '#drafts/pipeline/reviseLoop';

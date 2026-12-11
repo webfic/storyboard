@@ -2,14 +2,13 @@ import * as vscode from 'vscode';
 
 import type { CardManager, CardViewReading } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
+import type { CardView, StoryboardResponsePayload } from '@storyboard/story-model';
 import {
   bundleFileNames,
   elementKindDirectories,
   elementKinds,
-  type CardView,
   type ElementKind,
-  type StoryboardResponsePayload,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import { uriExists } from '@/infrastructure/vscode/workspace';
 import {
   createWebviewBridge,

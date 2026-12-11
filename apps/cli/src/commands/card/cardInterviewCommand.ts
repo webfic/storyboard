@@ -17,8 +17,17 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
 import { type InterviewSessionRequest, type InterviewStartResult } from '@storyboard/story-app';
-import { createCustomValueId } from '@storyboard/story-model';
-import { type InterviewAnswerInput, type InterviewAnswerOutcome, type InterviewClassification, type InterviewQuestion, type InterviewSessionSummary, type SceneListItem, type InterviewConfirmation, type InterviewOpening } from '@storyboard/story-model';
+import {
+  createCustomValueId,
+  type InterviewAnswerInput,
+  type InterviewAnswerOutcome,
+  type InterviewClassification,
+  type InterviewQuestion,
+  type InterviewSessionSummary,
+  type InterviewConfirmation,
+  type InterviewOpening,
+} from '@storyboard/story-format';
+import type { SceneListItem } from '@storyboard/story-model';
 
 type InterviewChoice = InterviewAnswerInput | { readonly kind: 'stop' };
 

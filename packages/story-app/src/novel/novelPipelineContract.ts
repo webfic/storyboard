@@ -3,12 +3,14 @@ import type {
   ICardWriterRepository,
   INovelOutlineRepository,
   ISceneSeedRepository,
-  StoryUri,
-  StoryboardProject,
   NovelRunMode,
   NovelRunState,
   NovelStageName,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+  StoryboardProject,
+} from '@storyboard/story-format';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { AssembleManuscriptUseCase } from '#app/manuscript/assembleManuscriptUseCase';

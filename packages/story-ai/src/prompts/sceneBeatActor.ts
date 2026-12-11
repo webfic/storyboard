@@ -9,7 +9,7 @@ import {
   type SceneBeatCharacter,
   type SceneBeatDirective,
 } from '#ai/prompts/sceneBeatBlocks';
-import { coerceStringList } from '@storyboard/story-model';
+import { coerceStringList } from '@storyboard/story-format';
 
 export interface SceneBeatActorInput {
   readonly character: SceneBeatCharacter;

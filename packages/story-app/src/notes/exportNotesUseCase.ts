@@ -1,6 +1,22 @@
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import { type IOutlineRepository, type IStoryFeatureRepository, joinStoryPath, sceneBeatText, serializeSynopsisMarkdown, type StoryFeatureSource, withCharactersAtPlace, type BackgroundCard, type CharacterCard, type OutlineSynopsis, type SceneFile, type StoryUri, type StoryboardCard } from '@storyboard/story-model';
+import {
+  type IOutlineRepository,
+  type IStoryFeatureRepository,
+  type StoryFeatureSource,
+  withCharactersAtPlace,
+} from '@storyboard/story-model';
+import {
+  joinStoryPath,
+  sceneBeatText,
+  serializeSynopsisMarkdown,
+  type BackgroundCard,
+  type CharacterCard,
+  type OutlineSynopsis,
+  type SceneFile,
+  type StoryUri,
+  type StoryboardCard,
+} from '@storyboard/story-format';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 

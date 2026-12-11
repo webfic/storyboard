@@ -1,19 +1,21 @@
 import {
   buildCompositionPreset,
-  BundleFileError,
   type CompositionPreset,
+  NodeUri,
+  type AiProviderId,
+  type SceneRoster,
+} from '@storyboard/story-model';
+import {
+  BundleFileError,
   type SceneCard,
   compositionKinds,
   extractErrorMessage,
-  NodeUri,
   pointOfViews,
   type CompositionKind,
   type NarratorCard,
   type PointOfView,
   type ProjectSetting,
-  type AiProviderId,
-  type SceneRoster,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type { CliContainer } from '@/container';
 import type { CommandOutcome } from '@/commands/outcome';
 import type { WorkspaceStatus } from '@storyboard/story-app';

@@ -1,8 +1,25 @@
 import { describe, expect, it } from "vitest"
 
-import { findForeignScriptSpans, stripForeignScript, storyStateFactLines, auditStoryState, formatSceneOrderRanges, formatStoryStateForPrompt, formatStoryStateStaleWarning, mergeStoryState, sealStoryState, selectCharacterKnowledge, selectCharacterRelations, serializeStoryState, storyStateSceneOrders, type StoryState, type StoryStateEntry, coerceStoryStateUpdate } from '@storyboard/story-model';
-import { hasForeignScript } from '../../../../../packages/story-model/src/format/foreignScript';
-import { createEmptyStoryState, parseStoryState } from '../../../../../packages/story-model/src/format/storyState';
+import { coerceStoryStateUpdate } from '@storyboard/story-model';
+import {
+  findForeignScriptSpans,
+  stripForeignScript,
+  storyStateFactLines,
+  auditStoryState,
+  formatSceneOrderRanges,
+  formatStoryStateForPrompt,
+  formatStoryStateStaleWarning,
+  mergeStoryState,
+  sealStoryState,
+  selectCharacterKnowledge,
+  selectCharacterRelations,
+  serializeStoryState,
+  storyStateSceneOrders,
+  type StoryState,
+  type StoryStateEntry,
+} from '@storyboard/story-format';
+import { hasForeignScript } from '../../../../../packages/story-format/src/format/foreignScript';
+import { createEmptyStoryState, parseStoryState } from '../../../../../packages/story-format/src/format/storyState';
 import { StoryStateUpdatePrompt } from '../../../../../packages/story-ai/src/prompts/storyStateUpdate';
 
 const inputHash = `sha256:${"a".repeat(64)}`

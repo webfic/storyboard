@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
 import type {
-  StoryUri,
   StudioChatTurn,
   StudioEntity,
   StudioProposalTurn,
   UsageAttribution,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+} from '@storyboard/story-format';
 
 import type { IUseCase } from '@storyboard/story-model';
 import type { StudioChatUseCase } from '#app/studio/studioChatUseCase';

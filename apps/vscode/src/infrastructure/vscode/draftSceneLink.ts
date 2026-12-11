@@ -1,7 +1,12 @@
 import * as vscode from 'vscode';
 
-import { parseDraft, parseSceneStem, scenePath } from '@storyboard/story-model';
-import type { Draft, SceneFileNameParts } from '@storyboard/story-model';
+import { scenePath } from '@storyboard/story-model';
+import {
+  parseDraft,
+  parseSceneStem,
+  type Draft,
+  type SceneFileNameParts,
+} from '@storyboard/story-format';
 
 export function parseDraftSceneParts(rawDraftText: string): SceneFileNameParts | undefined {
   try {

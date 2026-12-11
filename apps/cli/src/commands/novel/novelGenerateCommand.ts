@@ -11,8 +11,10 @@ import {
   type NovelRunMode,
   type NovelRunState,
   type NovelStageName,
-  type StoryboardProject,
 } from '@storyboard/story-model';
+import type {
+  StoryboardProject,
+} from '@storyboard/story-format';
 
 const unattendedRunApprovesEveryGate: NovelRunMode = 'auto';
 

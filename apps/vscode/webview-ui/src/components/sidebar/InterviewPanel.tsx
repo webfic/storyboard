@@ -4,7 +4,7 @@ import { Button } from '@webview/components/ui/Button';
 import { SectionHeader } from '@webview/components/ui/SectionHeader';
 import { sbInputClass } from '@webview/components/ui/formClasses';
 import { callRpc } from '@webview/lib/rpcClient';
-import { createCustomValueId } from '@storyboard/story-model/contracts';
+import { createCustomValueId } from '@storyboard/story-format';
 import type {
   InterviewAnswerInput,
   InterviewAnswerOutcome,

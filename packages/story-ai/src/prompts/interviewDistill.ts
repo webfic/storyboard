@@ -1,4 +1,8 @@
-import { coerceStringList, type BibleSubjectKind, type InterviewDistillExclusion } from '@storyboard/story-model';
+import {
+  coerceStringList,
+  type BibleSubjectKind,
+  type InterviewDistillExclusion,
+} from '@storyboard/story-format';
 
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { promptTuning } from '#ai/prompts/promptTuning';

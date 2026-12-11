@@ -10,14 +10,9 @@ import type { AugmentDraftRequest, AugmentDraftResult } from '@storyboard/story-
 import { type DraftManager, type DraftAugmentScope } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { deriveSceneUri } from '@/infrastructure/vscode/draftSceneLink';
-import {
-  isDraftMarkdownFile,
-  createDraft,
-  parseDraft,
-  serializeDraft,
-} from '@storyboard/story-model';
+import { isDraftMarkdownFile } from '@storyboard/story-model';
+import { createDraft, parseDraft, serializeDraft, type Draft } from '@storyboard/story-format';
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';
-import type { Draft } from '@storyboard/story-model';
 import { VirtualDocumentStore } from '@/presentation/providers/virtualDocumentStore';
 import { resolveExpandRange } from '@/presentation/commands/expandDraftCommand';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';

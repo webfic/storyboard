@@ -4,7 +4,19 @@ import {
   type LedgerSceneState,
   type StoryLedgerLookup,
 } from '#memory/rules/storyLedger';
-import { type CardRoster, type ICardRepository, type ISceneRepository, mainThreadId, type SceneRoster, type SceneRosterEntry, type SceneStoryState, type StoryState, type StoryUri } from '@storyboard/story-model';
+import type {
+  CardRoster,
+  ICardRepository,
+  ISceneRepository,
+  SceneRoster,
+  SceneRosterEntry,
+} from '@storyboard/story-model';
+import {
+  mainThreadId,
+  type SceneStoryState,
+  type StoryState,
+  type StoryUri,
+} from '@storyboard/story-format';
 
 export interface StoryLedgerDependencies {
   readonly scenes: ISceneRepository;

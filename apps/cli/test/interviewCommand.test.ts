@@ -18,7 +18,7 @@ import {
   writeInterviewAxes,
   writeUnreadableInterviewModel,
 } from './fixtures/interviewSessions';
-import type { InterviewAxesFile } from '@storyboard/story-model';
+import type { InterviewAxesFile } from '@storyboard/story-format';
 
 let home: string;
 let workspace: string;

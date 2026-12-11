@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { BackgroundFactConflictsPrompt } from "../../../../../../../packages/story-ai/src/prompts/backgroundFactConflicts"
-import { createEmptyBackground, type Background } from "@storyboard/story-model"
+import { createEmptyBackground, type Background } from "@storyboard/story-format";
 
 describe("BackgroundFactConflictsPrompt golden", () => {
   const condo: Background = {

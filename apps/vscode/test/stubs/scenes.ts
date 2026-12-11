@@ -1,6 +1,23 @@
 import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
-import { getStoryboardProjectPaths, joinStoryPath, parseScene, parseSceneFileName, scenePath, type SceneRoster, type SceneRosterEntry, serializeSceneCard, structureWithProjectThreads, type SceneBeat, type SceneCard, type SceneFile, type SceneStoryState, type StoryUri } from '@storyboard/story-model';
+import {
+  getStoryboardProjectPaths,
+  scenePath,
+  type SceneRoster,
+  type SceneRosterEntry,
+  structureWithProjectThreads,
+} from '@storyboard/story-model';
+import {
+  joinStoryPath,
+  parseScene,
+  parseSceneFileName,
+  serializeSceneCard,
+  type SceneBeat,
+  type SceneCard,
+  type SceneFile,
+  type SceneStoryState,
+  type StoryUri,
+} from '@storyboard/story-format';
 
 export type WriteStubBeats = (stem: string, beats: readonly SceneBeat[]) => void
 

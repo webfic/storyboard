@@ -20,9 +20,11 @@ import {
   providerCatalog,
   usageLimitMessage,
   type ReasoningEffort,
+} from '@storyboard/story-model';
+import {
   isJsonRecord,
   type JsonRecord,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import {
   ChatGptOAuthClient,
   ChatGptOAuthError,

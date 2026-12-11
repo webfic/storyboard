@@ -1,4 +1,4 @@
-import type { ProjectFormat } from '@storyboard/story-model';
+import type { ProjectFormat } from '@storyboard/story-format';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { promptTuning } from '#ai/prompts/promptTuning';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';

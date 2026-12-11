@@ -1,12 +1,14 @@
 import { StoryLedger } from '@storyboard/story-memory';
+import type {
+  CardRoster,
+  ICardRepository,
+  IChapterSummaryLedger,
+  ISceneRepository,
+} from '@storyboard/story-model';
 import {
-  type CardRoster,
   extractDraftBody,
   formatBibleFactLines,
   formatStoryStateForPrompt,
-  type ICardRepository,
-  type IChapterSummaryLedger,
-  type ISceneRepository,
   isStaleChapterSection,
   resolveSceneBackground,
   resolveSceneCharacters,
@@ -14,21 +16,19 @@ import {
   selectCharacterRelations,
   selectInjectedFacts,
   stripForeignScript,
-} from '@storyboard/story-model';
-import type {
-  BackgroundCard,
-  BibleFact,
-  BibleFactSubject,
-  CharacterCard,
-  NarrativeContext,
-  NarrativeContextOptions,
-  SceneContext,
-  SceneContextWorkspacePaths,
-  SceneFile,
-  StoryBible,
-  StoryState,
-  StoryUri,
-} from '@storyboard/story-model';
+  type BackgroundCard,
+  type BibleFact,
+  type BibleFactSubject,
+  type CharacterCard,
+  type NarrativeContext,
+  type NarrativeContextOptions,
+  type SceneContext,
+  type SceneContextWorkspacePaths,
+  type SceneFile,
+  type StoryBible,
+  type StoryState,
+  type StoryUri,
+} from '@storyboard/story-format';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import { CardFactReader } from '@storyboard/story-scenes';
 

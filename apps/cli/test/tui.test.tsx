@@ -8,7 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { foldLines, StoryboardTui } from '@/tui/app';
 import { findHistoryMatch } from '@/tui/lineEditor';
-import { NodeUri, serializeDraft } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-model';
+import { serializeDraft } from '@storyboard/story-format';
 
 import { CommandDispatcher } from '@/commands/commandDispatcher';
 import { canShowWordmark, storyboardWordmark } from '@/terminal/banner';

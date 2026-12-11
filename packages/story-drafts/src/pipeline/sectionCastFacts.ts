@@ -1,4 +1,8 @@
-import { formatCharacterProfileLines, type CharacterCard, type SceneBeat } from '@storyboard/story-model';
+import {
+  formatCharacterProfileLines,
+  type CharacterCard,
+  type SceneBeat,
+} from '@storyboard/story-format';
 
 export interface SectionCastFactsInput {
   readonly characters: readonly CharacterCard[];

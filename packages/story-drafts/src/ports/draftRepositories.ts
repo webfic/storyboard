@@ -1,10 +1,12 @@
 import type {
+  StoryboardProjectPaths,
+} from '@storyboard/story-model';
+import type {
   StoryUri,
   Draft,
   ManuscriptDraftEntry,
   SceneFile,
-  StoryboardProjectPaths,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface IDraftRepository {

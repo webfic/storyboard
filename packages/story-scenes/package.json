@@ -18,6 +18,7 @@
   "dependencies": {
     "@storyboard/story-bundles": "*",
     "@storyboard/story-cache": "*",
+    "@storyboard/story-format": "*",
     "@storyboard/story-host": "*",
     "@storyboard/story-model": "*"
   },

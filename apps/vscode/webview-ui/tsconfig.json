@@ -18,6 +18,9 @@
       "@webview/*": [
         "./src/*"
       ],
+      "@storyboard/story-format": [
+        "../../../packages/story-format/src/index.ts"
+      ],
       "@storyboard/story-model/contracts": [
         "../../../packages/story-model/src/contracts.ts"
       ]

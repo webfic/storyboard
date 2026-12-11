@@ -6,7 +6,7 @@ import {
   type NarratorKnowledge,
   type NarratorPerson,
   type NarrativeTense,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import { flagString } from '@/cliArguments';
 import type { CommandOutcome } from '@/commands/outcome';
 import { failure } from '@/commands/outcomes';

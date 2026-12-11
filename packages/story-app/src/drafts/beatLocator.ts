@@ -5,10 +5,12 @@ import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import {
   draftGenerationTraceKind,
-  extractErrorMessage,
   type BeatLocation,
   type DraftGenerationStepId,
 } from '@storyboard/story-model';
+import {
+  extractErrorMessage,
+} from '@storyboard/story-format';
 
 export interface BeatLocatorDependencies {
   readonly logger: IStoryboardLogger;

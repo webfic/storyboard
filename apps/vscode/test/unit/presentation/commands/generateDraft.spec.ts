@@ -3,7 +3,7 @@ import { createSwitchedOffTraceRecorder } from "../../../stubs/traceRecorder"
 import * as vscode from "vscode"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { SceneParseError } from '@storyboard/story-model';
+import { SceneParseError } from '@storyboard/story-format';
 import { workspace, type WorkspaceFolder } from "../../../stubs/vscode"
 
 const readSceneFileMock = vi.fn()

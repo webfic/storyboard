@@ -3,13 +3,15 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { success } from '@/commands/outcomes';
 import {
+  validateGenerationContract,
+} from '@storyboard/story-model';
+import {
   compositionKindLabels,
   contractFieldLabels,
   pointOfViewLabels,
-  validateGenerationContract,
   type ProjectSetting,
   type StoryboardProject,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export class ProjectShowCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

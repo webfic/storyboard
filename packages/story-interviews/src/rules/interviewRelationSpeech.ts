@@ -1,4 +1,4 @@
-import type { InterviewAnswer, InterviewWorkingModel } from '@storyboard/story-model';
+import type { InterviewAnswer, InterviewWorkingModel } from '@storyboard/story-format';
 
 import type { InterviewContext } from '#interviews/strategies/interviewContextLoader';
 

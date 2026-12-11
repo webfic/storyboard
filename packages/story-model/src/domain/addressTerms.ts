@@ -1,6 +1,9 @@
-import { escapeRegExp } from '#model/format/regExp';
-import type { CharacterCard } from '#model/format/card';
-import { type SceneBeat, sceneBeatText } from '#model/format/scene';
+import {
+  escapeRegExp,
+  type CharacterCard,
+  type SceneBeat,
+  sceneBeatText,
+} from '@storyboard/story-format';
 
 const quotedAddressPattern: RegExp =
   /['"‘’“”]([^'"‘’“”\n]{1,12})['"‘’“”]\s*(?:이?라고?|으로)\s*(?:부르|불러|부른|부름|호칭)/g;

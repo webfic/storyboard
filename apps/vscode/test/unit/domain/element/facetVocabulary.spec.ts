@@ -1,9 +1,23 @@
 import { describe, expect, it } from "vitest"
 
-import { elementKinds, projectBackgroundCard, projectCharacterCard, projectNarratorCard, type ElementKind, type ElementSlugLookup, type Statement, type StatementFacetId, isStatementFacetId, isStatementFacetOf, listStatementFacetsOf } from '@storyboard/story-model';
-import { cardSectionLabels, promptFacetConsumers } from '../../../../../../packages/story-model/src/element/facet';
-import { elementDefinitions, getStatementFacetRow, listSectionFacets, statementFacetCatalog } from '../../../../../../packages/story-model/src/element/facetCatalog';
-import { isStoryStateFacetId, storyStateFacetRows } from '../../../../../../packages/story-model/src/element/storyStateFacets';
+import {
+  projectBackgroundCard,
+  projectCharacterCard,
+  projectNarratorCard,
+  type ElementSlugLookup,
+} from '@storyboard/story-model';
+import {
+  elementKinds,
+  type ElementKind,
+  type Statement,
+  type StatementFacetId,
+  isStatementFacetId,
+  isStatementFacetOf,
+  listStatementFacetsOf,
+} from '@storyboard/story-format';
+import { cardSectionLabels, promptFacetConsumers } from '../../../../../../packages/story-format/src/element/facet';
+import { elementDefinitions, getStatementFacetRow, listSectionFacets, statementFacetCatalog } from '../../../../../../packages/story-format/src/element/facetCatalog';
+import { isStoryStateFacetId, storyStateFacetRows } from '../../../../../../packages/story-format/src/element/storyStateFacets';
 import { projectCardFacts } from '../../../../../../packages/story-scenes/src/rules/cardFacts';
 import { projectSceneCard } from '../../../../../../packages/story-scenes/src/rules/sceneProjection';
 

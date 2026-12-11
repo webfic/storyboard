@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { PersonaGenerationPrompt } from '../../../../../../packages/story-ai/src/prompts/personaGeneration';
-import type { Character } from '@storyboard/story-model';
+import type { Character } from '@storyboard/story-format';
 const baseCharacter: Character = {
   type: "character",
   id: "elia",

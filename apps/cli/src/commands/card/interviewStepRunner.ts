@@ -10,8 +10,17 @@ import type { CommandOutcome } from '@/commands/outcome';
 import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
 import { type InterviewOpenSession, type InterviewSessionRequest, type InterviewStartResult } from '@storyboard/story-app';
-import { createCustomValueId } from '@storyboard/story-model';
-import { type InterviewAnswerInput, type InterviewAnswerOutcome, type InterviewAxisValue, type InterviewClassification, type InterviewQuestion, type InterviewSessionSummary, type InterviewConfirmation, type InterviewOpening } from '@storyboard/story-model';
+import {
+  createCustomValueId,
+  type InterviewAnswerInput,
+  type InterviewAnswerOutcome,
+  type InterviewAxisValue,
+  type InterviewClassification,
+  type InterviewQuestion,
+  type InterviewSessionSummary,
+  type InterviewConfirmation,
+  type InterviewOpening,
+} from '@storyboard/story-format';
 
 export interface InterviewStepRequest {
   readonly cardId: string;

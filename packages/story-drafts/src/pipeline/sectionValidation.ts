@@ -1,5 +1,22 @@
-import { type AddressSubstitution, type CatchphraseBudget, type CatchphraseCount, characterMatchTokens, countCatchphrase, countCatchphrases, findBrokenHangulSpans, findEarlyAddressTermsInLines, findForeignScriptSpans, findKinshipAddressSubstitutions, findWithheldAddressTermsUsed, sumCatchphraseCounts } from '@storyboard/story-model';
-import type { BrokenHangulSpan, CharacterCard, ForeignScriptSpan } from '@storyboard/story-model';
+import {
+  type AddressSubstitution,
+  type CatchphraseBudget,
+  type CatchphraseCount,
+  countCatchphrase,
+  countCatchphrases,
+  findEarlyAddressTermsInLines,
+  findKinshipAddressSubstitutions,
+  findWithheldAddressTermsUsed,
+  sumCatchphraseCounts,
+} from '@storyboard/story-model';
+import {
+  characterMatchTokens,
+  findBrokenHangulSpans,
+  findForeignScriptSpans,
+  type BrokenHangulSpan,
+  type CharacterCard,
+  type ForeignScriptSpan,
+} from '@storyboard/story-format';
 
 import { pipelineDefaults } from '#drafts/pipeline/pipelineDefaults';
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';

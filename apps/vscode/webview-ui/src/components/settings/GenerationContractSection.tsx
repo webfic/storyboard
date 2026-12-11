@@ -1,6 +1,10 @@
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 
+import type {
+  GenerationContractSetting,
+  NarratorSummary,
+} from '@storyboard/story-model/contracts';
 import {
   compositionCatalog,
   compositionKinds,
@@ -10,11 +14,9 @@ import {
   pointOfViews,
   type CompositionKind,
   type ContractFieldKey,
-  type GenerationContractSetting,
-  type NarratorSummary,
   type PointOfView,
   type StoryThreadEntry,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-format';
 
 import { ListField } from '@webview/components/editor/fields/ListField';
 import { SectionHeader } from '@webview/components/ui/SectionHeader';

@@ -7,7 +7,7 @@ import { InterviewDistillPrompt, coerceInterviewDistill } from '../../../../../.
 import { InterviewQuestionPrompt, coerceInterviewQuestion } from '../../../../../../../packages/story-ai/src/prompts/interviewQuestion';
 import { InterviewRelationSpeechPrompt, coerceInterviewRelationSpeech } from '../../../../../../../packages/story-ai/src/prompts/interviewRelationSpeech';
 import { InterviewUpdatePrompt, coerceInterviewUpdate } from '../../../../../../../packages/story-ai/src/prompts/interviewUpdate';
-import type { InterviewAxis } from '@storyboard/story-model';
+import type { InterviewAxis } from '@storyboard/story-format';
 
 const axis: InterviewAxis = {
   id: 'pressure-defense',

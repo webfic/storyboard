@@ -9,7 +9,8 @@ import { flagBoolean, flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
 import type { StudioCreateResult } from '@storyboard/story-app';
-import { type CreateNarratorCardResult, type ElementBundle, listStatementFacetsOf, type StoryUri } from '@storyboard/story-model';
+import type { CreateNarratorCardResult, ElementBundle } from '@storyboard/story-model';
+import { listStatementFacetsOf, type StoryUri } from '@storyboard/story-format';
 
 type DescribedKind = Exclude<CardKind, 'narrator'>;
 

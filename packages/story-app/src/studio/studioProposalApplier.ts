@@ -2,16 +2,18 @@ import { randomUUID } from 'node:crypto';
 
 import {
   applyStudioPatch,
-  extractDraftBody,
   isSafeStudioEntityKey,
-  parseDraft,
-  serializeDraft,
-  type StoryUri,
   type StudioChatTurn,
   type StudioEntity,
   type StudioPatchResult,
   type StudioProposalTurn,
 } from '@storyboard/story-model';
+import {
+  extractDraftBody,
+  parseDraft,
+  serializeDraft,
+  type StoryUri,
+} from '@storyboard/story-format';
 
 import { hashBaseline } from '#app/studio/studioChatUseCase';
 import type { DraftHistoryArchiver } from '@storyboard/story-drafts';

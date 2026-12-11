@@ -1,4 +1,4 @@
-import type { SceneContext } from '@storyboard/story-model';
+import type { SceneContext } from '@storyboard/story-format';
 
 export function characterSpeechToOthers(
   characters: SceneContext['characters'],

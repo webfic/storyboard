@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { parseDraft, STORYBOARD_RELATIVE_PATHS } from '@storyboard/story-model';
+import { parseDraft, STORYBOARD_RELATIVE_PATHS } from '@storyboard/story-format';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeSceneBundleFromYaml } from './fixtures/sceneBundles';
 

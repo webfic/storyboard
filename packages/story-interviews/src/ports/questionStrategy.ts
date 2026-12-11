@@ -8,7 +8,7 @@ import type {
   InterviewSessionSummary,
   StoryboardCard,
   StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import type { UseCaseFailure } from '@storyboard/story-model';
 

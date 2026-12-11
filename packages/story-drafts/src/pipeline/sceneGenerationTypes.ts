@@ -1,12 +1,9 @@
 import type {
-  Background,
   BackgroundFactConflict,
   IBackgroundFactConflictStore,
   IBackgroundMemoryStore,
   IPersonaMemoryStore,
   ISceneDialogueCorpus,
-  ProjectFormat,
-  SceneContext,
   SceneDialogueRecord,
   AiProviderId,
   SceneStageId,
@@ -17,6 +14,11 @@ import type {
   TraceEventKind,
   TraceSectionLengthName,
 } from '@storyboard/story-model';
+import type {
+  Background,
+  ProjectFormat,
+  SceneContext,
+} from '@storyboard/story-format';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import type { SceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import type { SkeletonCallParagraphs } from '#drafts/pipeline/skeletonBeats';

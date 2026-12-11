@@ -157,3 +157,37 @@ export type { MemoryManager } from '#app/memory/memoryManager';
 export type { StoryMemoryAudit } from '#app/memory/storyMemoryAuditor';
 export type { SettingsManager } from '#app/settings/settingsManager';
 export type { AiManager, ChatGptLoginOptions } from '#app/ai/aiManager';
+export type {
+  ChatGptLoginFlow,
+  ChatGptLogoutResult,
+  ChatGptProvider,
+  ContinuityIssue,
+  DraftAugmentScope,
+  FetchLike,
+  GrammarIssue,
+  InlineCompletionContext,
+  StageUsage,
+  UsageLedgerRecorder,
+  UsageMeterSession,
+} from '@storyboard/story-ai';
+export type { IStudioFollowUpRepository, IStudioSessionRepository } from '@storyboard/story-studio';
+export type { WorkspaceFormatCheck } from '@storyboard/story-planning';
+export type {
+  BeatRange,
+  DraftRunReuse,
+  GenerateDraftResult,
+  SceneGenerationPipelineStage,
+  ScenePassage,
+  SceneThreadContext,
+  StoredRevisionPlan,
+} from '@storyboard/story-drafts';
+export type {
+  InterviewOpenSession,
+  InterviewSessionRequest,
+  InterviewStartResult,
+} from '@storyboard/story-interviews';
+export type { NoteLocation } from '@storyboard/story-notes';
+export type { SceneStemChange } from '@storyboard/story-scenes';
+export type { RecommendedCard } from '@storyboard/story-cards';
+export type { SceneRenameJournal } from '@storyboard/story-cache';
+export { ChatGptOAuthError } from '@storyboard/story-ai';

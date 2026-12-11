@@ -10,7 +10,7 @@ import {
   loginFlows,
   resolveLoginProvider,
 } from '@/commands/loginProviders';
-import type { ChatGptLoginFlow } from '@storyboard/story-ai';
+import { type ChatGptLoginFlow } from '@storyboard/story-app';
 import {
   extractErrorMessage,
   getProviderDisplayName,

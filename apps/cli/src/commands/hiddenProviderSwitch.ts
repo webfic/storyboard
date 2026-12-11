@@ -12,7 +12,7 @@ import {
   unknownProviderMessage,
   type AiProviderId,
 } from '@storyboard/story-model';
-import type { ChatGptProvider, FetchLike } from '@storyboard/story-ai';
+import { type ChatGptProvider, type FetchLike } from '@storyboard/story-app';
 import type { OAuthConnection } from '@storyboard/story-settings';
 import type { CliContainer } from '@/container';
 import type { CommandOutcome } from '@/commands/outcome';

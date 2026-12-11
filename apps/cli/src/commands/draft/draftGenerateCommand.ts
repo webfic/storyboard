@@ -15,11 +15,9 @@ import {
   type PaidRunSummary,
 } from '@/commands/workspaceInput';
 import { resolveSceneStemFrom, sceneUriFor } from '@/commands/sceneArguments';
-import type { BeatRange, DraftRunReuse, GenerateDraftResult } from '@storyboard/story-drafts';
 import { describeReviseOutcome, type GenerateAllDraftsResult, type GenerateAllDraftsSummary, type ReviseDraftWorkflowResult, type ReviseOutcome } from '@storyboard/story-app';
-import { type StageUsage } from '@storyboard/story-ai';
 import type { GenerateAndReviseDraftResult, ReadyDraft } from '@storyboard/story-app';
-import type { WorkspaceStatus } from '@storyboard/story-app';
+import { type WorkspaceStatus, type BeatRange, type DraftRunReuse, type GenerateDraftResult, type StageUsage } from '@storyboard/story-app';
 import { addBeatSpansToWarnings, type BeatLocation, type DraftGenerationStepId, type DraftWarning, draftWarningMessages, type StoryUri } from '@storyboard/story-model';
 
 export class DraftGenerateCommand implements ICommandHandler {

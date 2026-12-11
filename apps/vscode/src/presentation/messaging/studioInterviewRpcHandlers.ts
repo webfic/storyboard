@@ -1,8 +1,7 @@
 import * as vscode from 'vscode';
 
 import type { CardManager, CardReading } from '@storyboard/story-app';
-import type { InterviewManager } from '@storyboard/story-app';
-import type { InterviewStartResult } from '@storyboard/story-interviews';
+import { type InterviewManager, type InterviewStartResult } from '@storyboard/story-app';
 import {
   parseCardIdFromPath,
   type InterviewQuestion,

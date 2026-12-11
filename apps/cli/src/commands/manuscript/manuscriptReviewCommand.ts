@@ -4,8 +4,7 @@ import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
 import { success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
-import type { ReviewManuscriptResult } from '@storyboard/story-app';
-import type { StoredRevisionPlan } from '@storyboard/story-drafts';
+import { type ReviewManuscriptResult, type StoredRevisionPlan } from '@storyboard/story-app';
 import type { RevisionPlanEntry } from '@storyboard/story-model';
 
 function describeEntry(entry: RevisionPlanEntry): string[] {

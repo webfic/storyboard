@@ -1,4 +1,4 @@
-import type { DraftAugmentScope } from '@storyboard/story-ai';
+import { type DraftAugmentScope } from '@storyboard/story-app';
 
 export const augmentPreviewScheme: string = 'storyboard-augment';
 

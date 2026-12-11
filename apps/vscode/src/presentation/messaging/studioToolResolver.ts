@@ -5,10 +5,13 @@ import type {
   DraftManager,
   ExpandDraftResult,
 } from '@storyboard/story-app';
-import type { ProjectManager } from '@storyboard/story-app';
+import {
+  type ProjectManager,
+  type ContinuityIssue,
+  type GrammarIssue,
+} from '@storyboard/story-app';
 import type * as vscode from 'vscode';
 
-import type { ContinuityIssue, GrammarIssue } from '@storyboard/story-ai';
 import type {
   StudioAgentInvokeRequest,
   StudioAgentToolSpan,

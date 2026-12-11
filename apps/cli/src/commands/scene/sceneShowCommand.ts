@@ -12,7 +12,7 @@ import {
   type SceneTargetLength,
   type SceneTargetLengthOrigin,
 } from '@storyboard/story-model';
-import type { ScenePassage, SceneThreadContext } from '@storyboard/story-drafts';
+import { type ScenePassage, type SceneThreadContext } from '@storyboard/story-app';
 
 const targetLengthOriginLabels: Readonly<Record<SceneTargetLengthOrigin, string>> = {
   'scene-card': '씬 카드',

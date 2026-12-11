@@ -6,7 +6,7 @@ import type {
 } from '@storyboard/story-ai';
 import type { ChapterSummaryLedger, MemoryStores } from '@storyboard/story-memory';
 import type { DraftStores, SceneNarrationResolver } from '@storyboard/story-drafts';
-import type { ManuscriptAssemblyRepository } from '@storyboard/story-manuscript';
+import type { ManuscriptAssemblyRepository } from '#app/manuscript/manuscriptAssemblyRepository';
 import type { NoteStores } from '@storyboard/story-notes';
 import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
 import type { PlanningStores } from '@storyboard/story-planning';

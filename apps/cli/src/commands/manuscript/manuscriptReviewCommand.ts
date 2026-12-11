@@ -4,7 +4,7 @@ import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
 import { success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
-import type { ReviewManuscriptResult } from '@storyboard/story-manuscript';
+import type { ReviewManuscriptResult } from '@storyboard/story-app';
 import type { StoredRevisionPlan } from '@storyboard/story-drafts';
 import type { RevisionPlanEntry } from '@storyboard/story-model';
 

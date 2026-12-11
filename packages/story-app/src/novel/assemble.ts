@@ -1,5 +1,5 @@
 import type { NovelStageName } from '@storyboard/story-model';
-import type { AssembleManuscriptResult } from '@storyboard/story-manuscript';
+import type { AssembleManuscriptResult } from '#app/manuscript/assembleManuscriptUseCase';
 import type { INovelStage } from '#app/novel/novelStage';
 import type { NovelPipelineResult } from '#app/novel/novelPipelineContract';
 import type { NovelRun } from '#app/novel/novelRun';

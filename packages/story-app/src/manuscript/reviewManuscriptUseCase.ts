@@ -10,11 +10,11 @@ import {
 import {
   reviewChapterWindows,
   type ChapterWindowReviewResult,
-} from '#manuscript/ports/reviewChapterWindows';
+} from '#app/manuscript/reviewChapterWindows';
 import type {
   IManuscriptReviewRepository,
   ManuscriptReviewSource,
-} from '#manuscript/ports/manuscriptRepositories';
+} from '#app/manuscript/manuscriptRepositories';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 
 export interface ReviewManuscriptUseCaseDependencies {

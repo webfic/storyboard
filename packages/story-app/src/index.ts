@@ -67,3 +67,10 @@ export type { NoteManager } from '#app/notes/noteManager';
 export type { NovelManager, NovelRunResult } from '#app/novel/novelManager';
 export { novelStageLabel, resolveNovelPipelinePlan } from '#app/novel/novelStageCatalog';
 export type { NovelApprovalKind, NovelPipelineResult } from '#app/novel/novelPipelineContract';
+export type { AssembleManuscriptResult } from '#app/manuscript/assembleManuscriptUseCase';
+export type {
+  ExportManuscriptResult,
+  LoadExportSourceResult,
+} from '#app/manuscript/exportManuscriptUseCase';
+export type { ReviewManuscriptResult } from '#app/manuscript/reviewManuscriptUseCase';
+export type { ManuscriptManager } from '#app/manuscript/manuscriptManager';

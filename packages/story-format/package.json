@@ -1,0 +1,34 @@
+{
+  "name": "@storyboard/story-format",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Storyboard's file format: the element vocabulary and the schemas and codecs of every workspace file, with no Node API so the webview can read it too",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "imports": {
+    "#format/*": "./src/*.ts"
+  },
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "js-yaml": "^4.1.1",
+    "zod": "^4.4.2"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@typescript-eslint/eslint-plugin": "^8.59.1",
+    "@typescript-eslint/parser": "^8.59.1",
+    "eslint": "^8.57.1",
+    "typescript": "^5.6.3"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "lint": "eslint \"src/**/*.ts\" && npm run typecheck && npm run check:architecture"
+  }
+}

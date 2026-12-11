@@ -329,6 +329,7 @@ function buildServices(
     aiGateway: foundation.aiGateway,
     cardFacts: foundation.sceneStores.cardFacts,
     summaries: foundation.summaries,
+    chapterDrafts: foundation.draftStores.drafts,
     planning: foundation.planningStores,
     cardWriter: foundation.cardStores.writer,
     revisionPlanRecorder: foundation.draftStores.revisionPlanRecorder,

@@ -95,6 +95,17 @@
       ]
     },
     {
+      "id": "rpc-package",
+      "paths": [
+        "packages/story-rpc/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-rpc",
+        "npm run test --workspace storyboard-vscode -- test/unit/shared test/unit/presentation/messaging",
+        "npm run test --workspace @storyboard/cli -- test/parity.test.ts test/help.test.ts"
+      ]
+    },
+    {
       "id": "ai-prompts",
       "paths": [
         "packages/story-ai/src/prompts/**"

@@ -1,0 +1,32 @@
+{
+  "name": "@storyboard/story-rpc",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The contract between the extension host and its webview: the RPC method table, the envelope, and the request and response shapes, with no Node API",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "imports": {
+    "#rpc/*": "./src/*.ts"
+  },
+  "types": "src/index.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "zod": "^4.4.2"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.59.1",
+    "@typescript-eslint/parser": "^8.59.1",
+    "eslint": "^8.57.1",
+    "typescript": "^5.6.3"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint \"src/**/*.ts\" && npm run typecheck"
+  }
+}

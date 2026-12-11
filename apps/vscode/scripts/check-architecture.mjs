@@ -42,7 +42,7 @@ runArchitectureCheck('Extension', SOURCE_ROOT, {
   rules: [refuseInfrastructureReachingOutward],
   importRules: [
     refuseWideExtensionEntry,
-    refuseEnginePackages('Extension'),
+    refuseEnginePackages('Extension', { canImportRpcContract: true }),
     requireAliasForSourceImport(SOURCE_ROOT, '@/'),
   ],
   aliases: { '@/': '@/' },

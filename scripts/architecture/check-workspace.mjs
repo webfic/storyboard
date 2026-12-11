@@ -20,6 +20,7 @@ const PACKAGES_ROOT = path.join(REPO_ROOT, 'packages');
 const SHARED_PACKAGES = [
   'story-app',
   'story-model',
+  'story-contracts',
   'story-format',
   'story-ai',
   'story-settings',
@@ -44,6 +45,7 @@ const SHARED_PACKAGES = [
 const PACKAGE_INTERNAL_PREFIXES = {
   'story-app': '#app/',
   'story-model': '#model/',
+  'story-contracts': '#contracts/',
   'story-format': '#format/',
   'story-ai': '#ai/',
   'story-settings': '#settings/',
@@ -88,6 +90,7 @@ const BASE_PACKAGE_ORDER = [
   'story-host-node',
   'story-host',
   'story-model',
+  'story-contracts',
   'story-format',
 ];
 

@@ -1,11 +1,10 @@
-import { joinStoryPath, type StoryUri, getStoryboardProjectPaths, mainThreadId, type ChapterSummary, type StoryboardProjectPaths, type ManuscriptDraftEntry, type IChapterSummaryLedger, type IChapterDraftSource } from '@storyboard/story-model';
+import { joinStoryPath, type StoryUri, getStoryboardProjectPaths, mainThreadId, type ChapterSummary, type StoryboardProjectPaths, type ManuscriptDraftEntry, type IChapterSummaryLedger, type IChapterDraftSource, type ICardFactReader } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { INovelReviewRepository, NovelReviewSource } from '#novel/ports/novelPipelinePorts';
-import type { CardFactReader } from '@storyboard/story-scenes';
 export class NovelReviewRepository implements INovelReviewRepository {
   public constructor(
     private readonly fileSystem: IFileSystem,
-    private readonly facts: CardFactReader,
+    private readonly facts: ICardFactReader,
     private readonly summaries: IChapterSummaryLedger,
     private readonly drafts: IChapterDraftSource,
   ) {}

@@ -26,9 +26,6 @@
       ],
       "@storyboard/story-rpc": [
         "../../../packages/story-rpc/src/index.ts"
-      ],
-      "@storyboard/story-model/contracts": [
-        "../../../packages/story-model/src/contracts.ts"
       ]
     }
   },

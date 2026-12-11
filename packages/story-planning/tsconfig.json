@@ -19,9 +19,6 @@
       ],
       "@storyboard/story-model": [
         "../story-model/src/index.ts"
-      ],
-      "@storyboard/story-model/contracts": [
-        "../story-model/src/contracts.ts"
       ]
     }
   },

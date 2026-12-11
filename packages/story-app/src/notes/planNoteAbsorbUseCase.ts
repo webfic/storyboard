@@ -25,13 +25,12 @@ import {
 import {
   applyNoteConsolidation,
   groupNoteConsolidationTargets,
-  selectNoteConsolidationTargets,
-} from '#notes/rules/noteCardConsolidation';
-import {
   groupNotesIntoChunks,
   measureNoteAbsorbWorkload,
   type NoteAbsorbWorkload,
-} from '#notes/rules/noteChunks';
+  type NoteConsolidationOutcome,
+  selectNoteConsolidationTargets,
+} from '@storyboard/story-notes';
 import type {
   NoteDocument,
   StoryUri,
@@ -42,7 +41,6 @@ import type {
   NoteConsolidationTarget,
   NoteConsolidationResult,
 } from '@storyboard/story-model';
-import type { NoteConsolidationOutcome } from '#notes/rules/noteCardConsolidation';
 
 import {
   failedResult,

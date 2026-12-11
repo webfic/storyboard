@@ -2,35 +2,32 @@ import type { AiGateway } from '@storyboard/story-ai';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { SecretStore } from '@storyboard/story-settings';
-import type { NoteStores } from '#notes/notesModule';
-import type { NoteAbsorbRepository } from '#notes/stores/noteAbsorbRepository';
-import { NoteSourceProvider } from '#notes/stores/noteSourceProvider';
-import type { NoteHttpFetch } from '#notes/stores/notionNoteSource';
+import { type NoteAbsorbRepository, type NoteHttpFetch, NoteSourceProvider, type NoteStores } from '@storyboard/story-notes';
 import {
   type ApplyNoteAbsorbRequest,
   type ApplyNoteAbsorbResult,
   ApplyNoteAbsorbUseCase,
-} from '#notes/useCases/applyNoteAbsorbUseCase';
+} from '#app/notes/applyNoteAbsorbUseCase';
 import {
   type CollectNotesRequest,
   type CollectNotesResult,
   CollectNotesUseCase,
-} from '#notes/useCases/collectNotesUseCase';
+} from '#app/notes/collectNotesUseCase';
 import {
   type ExportNotesRequest,
   type ExportNotesResult,
   ExportNotesUseCase,
-} from '#notes/useCases/exportNotesUseCase';
+} from '#app/notes/exportNotesUseCase';
 import {
   type NoteAbsorbEstimate,
   type PlanNoteAbsorbRequest,
   type PlanNoteAbsorbResult,
   PlanNoteAbsorbUseCase,
-} from '#notes/useCases/planNoteAbsorbUseCase';
+} from '#app/notes/planNoteAbsorbUseCase';
 import {
   type ApplySynopsisCandidateResult,
   SynopsisCandidateDesk,
-} from '#notes/useCases/synopsisCandidateDesk';
+} from '#app/notes/synopsisCandidateDesk';
 import type {
   ICardWriterRepository,
   IOutlineRepository,

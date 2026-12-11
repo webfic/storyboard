@@ -7,12 +7,12 @@ import {
 
 import { failedResult, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 import {
-  NoteSourceError,
   type CollectedNotes,
   type INoteSource,
   type INoteSourceProvider,
   type NoteLocation,
-} from '#notes/useCases/noteSource';
+  NoteSourceError,
+} from '@storyboard/story-notes';
 
 export interface CollectNotesRequest {
   readonly workspaceRoot: StoryUri;

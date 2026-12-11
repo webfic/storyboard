@@ -55,3 +55,12 @@ export type {
 } from '#app/scenes/setSceneTargetLengthUseCase';
 export type { SceneManager } from '#app/scenes/sceneManager';
 export type { InterviewManager } from '#app/interviews/interviewManager';
+export type {
+  ApplyNoteAbsorbOutcome,
+  ApplyNoteAbsorbResult,
+} from '#app/notes/applyNoteAbsorbUseCase';
+export type { CollectNotesResult } from '#app/notes/collectNotesUseCase';
+export type { NoteAbsorbEstimate, PlanNoteAbsorbResult } from '#app/notes/planNoteAbsorbUseCase';
+export type { ExportNotesResult } from '#app/notes/exportNotesUseCase';
+export type { ApplySynopsisCandidateResult } from '#app/notes/synopsisCandidateDesk';
+export type { NoteManager } from '#app/notes/noteManager';

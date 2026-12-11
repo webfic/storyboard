@@ -2,16 +2,16 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { NoteManager } from '@storyboard/story-notes';
+import type { NoteManager } from '@storyboard/story-app';
 import type { RunGate } from '@storyboard/story-workspace';
+import type { NoteLocation } from '@storyboard/story-notes';
 import type {
   ApplyNoteAbsorbOutcome,
   ApplyNoteAbsorbResult,
   CollectNotesResult,
   NoteAbsorbEstimate,
-  NoteLocation,
   PlanNoteAbsorbResult,
-} from '@storyboard/story-notes';
+} from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   formatUsd,

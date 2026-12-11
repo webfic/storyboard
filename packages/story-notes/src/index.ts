@@ -1,29 +1,11 @@
 export {
-  type ApplyNoteAbsorbOutcome,
-  type ApplyNoteAbsorbResult,
-  ApplyNoteAbsorbUseCase,
-} from '#notes/useCases/applyNoteAbsorbUseCase';
-export { type CollectNotesResult, CollectNotesUseCase } from '#notes/useCases/collectNotesUseCase';
-export {
-  type NoteAbsorbEstimate,
-  type PlanNoteAbsorbRequest,
-  type PlanNoteAbsorbResult,
-  PlanNoteAbsorbUseCase,
-} from '#notes/useCases/planNoteAbsorbUseCase';
-export {
   type INoteSourceProvider,
   type NoteLocation,
   NoteSourceError,
 } from '#notes/useCases/noteSource';
-export { type ExportNotesResult, ExportNotesUseCase } from '#notes/useCases/exportNotesUseCase';
-export {
-  type ApplySynopsisCandidateResult,
-  SynopsisCandidateDesk,
-} from '#notes/useCases/synopsisCandidateDesk';
 export { NotionExportNoteSource } from '#notes/stores/notionExportNoteSource';
 export { type NoteHttpFetch, NotionNoteSource } from '#notes/stores/notionNoteSource';
 export { ObsidianNoteSource } from '#notes/stores/obsidianNoteSource';
-export { NoteManager, type NoteManagerDependencies } from '#notes/noteManager';
 export {
   buildNoteStores,
   type NoteStores,
@@ -31,3 +13,6 @@ export {
 } from '#notes/notesModule';
 export { NoteAbsorbRepository } from '#notes/stores/noteAbsorbRepository';
 export { NoteSourceProvider } from '#notes/stores/noteSourceProvider';
+export type { CollectedNotes, INoteSource } from '#notes/useCases/noteSource';
+export { applyNoteConsolidation, groupNoteConsolidationTargets, type NoteConsolidationOutcome, selectNoteConsolidationTargets } from '#notes/rules/noteCardConsolidation';
+export { groupNotesIntoChunks, measureNoteAbsorbWorkload, type NoteAbsorbWorkload } from '#notes/rules/noteChunks';

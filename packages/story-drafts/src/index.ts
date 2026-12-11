@@ -148,7 +148,6 @@ export {
   planSectionRevisions,
 } from '#drafts/pipeline/reviseLoop';
 export { SceneBatchRepository } from '#drafts/stores/sceneBatchRepository';
-export { SceneSidebarRepository } from '#drafts/stores/sceneSidebarRepository';
 export { SceneBreakFormat } from '#drafts/stores/sceneBreakFormat';
 export {
   type BeatLocationSource,
@@ -191,3 +190,4 @@ export { LocateSkeletonBeatsStage } from '#drafts/pipeline/scene/stages/locateSk
 export { PolishDialogueStage } from '#drafts/pipeline/scene/stages/polishDialogue';
 export { ProofreadDraftStage } from '#drafts/pipeline/scene/stages/proofreadDraft';
 export { segmentBeatNumbers } from '#drafts/pipeline/sceneCoordinates';
+export { isOutlineStale } from '#drafts/rules/sceneStatus';

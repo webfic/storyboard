@@ -10,7 +10,8 @@ import {
   type SceneFile,
   type StoryState
 } from "@storyboard/story-model"
-import { SceneInputHasher, StoryLedger } from '@storyboard/story-memory';
+import { StoryLedger } from '@storyboard/story-memory';
+import { SceneInputHasher } from '../../../../../../packages/story-app/src/memory/sceneInputHasher';
 import { type FileSystemDirectoryEntry, type IFileSystem } from '@storyboard/story-host';
 import { StoryMemoryAuditor } from '../../../../../../packages/story-app/src/memory/storyMemoryAuditor';
 import { StoryStateRecorder, toStoryStateEntries } from '../../../../../../packages/story-app/src/drafts/updateStoryState';

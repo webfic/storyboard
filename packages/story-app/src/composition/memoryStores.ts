@@ -7,11 +7,11 @@ import {
   ChapterSummaryLedger,
   DraftInputRecord,
   SceneCacheRepository,
-  SceneContextReader,
-  SceneInputHasher,
   SceneMemoryStores,
   StoryLedger,
 } from '@storyboard/story-memory';
+import { SceneContextReader } from '#app/memory/sceneContextReader';
+import { SceneInputHasher } from '#app/memory/sceneInputHasher';
 import type { VoiceSampleSettings } from '@storyboard/story-model';
 
 export interface MemoryStoresDependencies {

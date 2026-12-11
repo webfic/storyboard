@@ -50,7 +50,8 @@ vi.mock('../../../../../../packages/story-app/src/drafts/sceneGenerationPipeline
 })
 
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
-import { DraftInputRecord, SceneInputHasher, SceneMemoryStores, StoryLedger } from '@storyboard/story-memory';
+import { DraftInputRecord, SceneMemoryStores, StoryLedger } from '@storyboard/story-memory';
+import { SceneInputHasher } from '../../../../../../packages/story-app/src/memory/sceneInputHasher';
 import { ChapterSummaryRefresher } from '../../../../../../packages/story-app/src/memory/chapterSummaryRefresher';
 import { DraftHistoryArchiver, DraftRepository, type IDraftRepository, type GenerateDraftRequest, type GenerateDraftResult, SceneGenerationPipelineCancelledError, SceneNarrationResolver } from '@storyboard/story-drafts';
 import { GenerateDraftUseCase, type GenerateDraftUseCaseDependencies } from '../../../../../../packages/story-app/src/drafts/generateDraftUseCase';

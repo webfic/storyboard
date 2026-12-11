@@ -17,12 +17,9 @@ import {
   type StoryboardProjectPaths,
   type StoryUri,
 } from '@storyboard/story-model';
-import type {
-  IChapterDraftSource,
-  SceneContextReader,
-  SceneInputHasher,
-  StoryLedger,
-} from '@storyboard/story-memory';
+import type { IChapterDraftSource, StoryLedger } from '@storyboard/story-memory';
+import type { SceneContextReader } from '#app/memory/sceneContextReader';
+import type { SceneInputHasher } from '#app/memory/sceneInputHasher';
 import type { MemoryStores } from '#app/composition/memoryStores';
 import { ChapterMemoryAuditor, type ChapterMemoryAudit } from '#app/memory/chapterMemoryAuditor';
 import { ChapterSummaryRefresher } from '#app/memory/chapterSummaryRefresher';

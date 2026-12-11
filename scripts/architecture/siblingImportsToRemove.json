@@ -1,14 +1,5 @@
 {
   "story-drafts": {
-    "story-cards": ["WorkspaceCards"],
-    "story-memory": [
-      "ChapterSummaryLedger",
-      "DraftInputRecord",
-      "SceneInputHashSettings",
-      "SceneInputHasher",
-      "memoizeFileReads"
-    ],
-    "story-planning": ["ProjectRepository"],
     "story-scenes": ["ISceneRenameFollower", "WorkspaceScenes"]
   },
   "story-interviews": {
@@ -18,7 +9,7 @@
   "story-memory": {
     "story-cards": ["BackgroundFactConflictStore", "WorkspaceCards"],
     "story-planning": ["ProjectRepository"],
-    "story-scenes": ["CardFactReader", "ChapterOutlineStore", "WorkspaceScenes"]
+    "story-scenes": ["ChapterOutlineStore", "WorkspaceScenes"]
   },
   "story-notes": {
     "story-cards": ["WorkspaceCards"],

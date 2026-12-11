@@ -1,8 +1,8 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import { type BeatLocationSource, computeDraftRunFingerprint, type DraftHistoryArchiver, type DraftRunFingerprint, type DraftRunReuse, type DraftRunStop, draftWarningMessages, emptyDraftBodyMessage, type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, type IScenePipelineObserver, type RunSceneGenerationPipelineResult, type SceneDraftCheckpointRun, SceneDraftCheckpoints, SceneGenerationPipelineCancelledError, type SceneGenerationPipelineTaskProviders, type SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { DraftInputRecord } from '@storyboard/story-memory';
-import type { SceneContextReader } from '@storyboard/story-memory';
-import type { SceneInputHasher } from '@storyboard/story-memory';
+import type { SceneContextReader } from '#app/memory/sceneContextReader';
+import type { SceneInputHasher } from '#app/memory/sceneInputHasher';
 import type { StoryLedger } from '@storyboard/story-memory';
 import { FinalBeatCoverageTracer } from '#app/drafts/finalBeatCoverageTracer';
 import type { ChapterSummaryRefresher } from '#app/memory/chapterSummaryRefresher';

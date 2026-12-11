@@ -10,8 +10,8 @@ import type {
   DraftGenerationStepId,
 } from '@storyboard/story-model';
 import { type ChapterNarrationDefaults, type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, resolveSceneBreakJoiner, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
-import type { SceneContextReader } from '@storyboard/story-memory';
-import type { SceneInputHasher } from '@storyboard/story-memory';
+import type { SceneContextReader } from '#app/memory/sceneContextReader';
+import type { SceneInputHasher } from '#app/memory/sceneInputHasher';
 import type { StoryLedger } from '@storyboard/story-memory';
 import type { AiGateway } from '@storyboard/story-ai';
 import type { GenerationTraceRecorder } from '@storyboard/story-ai';

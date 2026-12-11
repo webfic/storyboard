@@ -619,40 +619,6 @@
     ],
     "stores/workspaceScenes": [
       "WorkspaceScenes"
-    ],
-    "useCases/createSceneUseCase": [
-      "CreateSceneResult",
-      "CreateSceneUseCase"
-    ],
-    "useCases/editSceneBeatUseCase": [
-      "EditSceneBeatRequest",
-      "EditSceneBeatResult",
-      "EditSceneBeatUseCase",
-      "SceneBeatChanges",
-      "SceneBeatField",
-      "sceneBeatFields"
-    ],
-    "useCases/moveSceneUseCase": [
-      "MoveSceneRequest",
-      "MoveSceneResult",
-      "MoveSceneUseCase"
-    ],
-    "useCases/removeSceneUseCase": [
-      "RemoveSceneRequest",
-      "RemoveSceneResult",
-      "RemoveSceneUseCase",
-      "RemoveSceneUseCaseDependencies"
-    ],
-    "useCases/renameSceneUseCase": [
-      "RenameSceneRequest",
-      "RenameSceneResult",
-      "RenameSceneUseCase"
-    ],
-    "useCases/setSceneTargetLengthUseCase": [
-      "SceneTargetLengthScenes",
-      "SetSceneTargetLengthRequest",
-      "SetSceneTargetLengthResult",
-      "SetSceneTargetLengthUseCase"
     ]
   },
   "story-cards": {

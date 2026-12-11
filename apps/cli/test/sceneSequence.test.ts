@@ -2,15 +2,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import {
-  CreateSceneUseCase,
-  MoveSceneUseCase,
-  RemoveSceneUseCase,
-  SceneRenumberer,
-  WorkspaceScenes,
-  type RemoveSceneUseCaseDependencies,
-  type SceneRenumbererDependencies,
-} from '@storyboard/story-scenes';
+import { SceneRenumberer, WorkspaceScenes, type SceneRenumbererDependencies } from '@storyboard/story-scenes';
+import { CreateSceneUseCase } from '../../../packages/story-app/src/scenes/createSceneUseCase';
+import { MoveSceneUseCase } from '../../../packages/story-app/src/scenes/moveSceneUseCase';
+import { RemoveSceneUseCase, type RemoveSceneUseCaseDependencies } from '../../../packages/story-app/src/scenes/removeSceneUseCase';
 import { JournalStore } from '@storyboard/story-cache';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import { type WorkspaceCaches } from '@storyboard/story-cache';

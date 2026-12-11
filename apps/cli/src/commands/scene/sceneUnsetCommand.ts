@@ -6,11 +6,7 @@ import { flagBoolean } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import { sceneStemFrom } from '@/commands/sceneArguments';
 import { readBeatNumber, type BeatNumberReading } from '@/commands/scene/sceneBeatInput';
-import type {
-  EditSceneBeatResult,
-  SceneTargetLengthScenes,
-  SetSceneTargetLengthResult,
-} from '@storyboard/story-scenes';
+import type { EditSceneBeatResult, SceneTargetLengthScenes, SetSceneTargetLengthResult } from '@storyboard/story-app';
 
 export class SceneUnsetCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

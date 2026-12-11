@@ -40,3 +40,17 @@ export { StudioManager, type StudioManagerDependencies } from '#app/studio/studi
 export type { StudioChatRequest, StudioChatStage } from '#app/studio/studioChatUseCase';
 export type { StudioEntityContext, StudioSceneFocus } from '#app/studio/studioContextRepository';
 export type { StudioProposalPreparation } from '#app/studio/studioProposalApplier';
+export {
+  type EditSceneBeatResult,
+  type SceneBeatChanges,
+  type SceneBeatField,
+  sceneBeatFields,
+} from '#app/scenes/editSceneBeatUseCase';
+export type { MoveSceneResult } from '#app/scenes/moveSceneUseCase';
+export type { RemoveSceneResult } from '#app/scenes/removeSceneUseCase';
+export type { RenameSceneResult } from '#app/scenes/renameSceneUseCase';
+export type {
+  SceneTargetLengthScenes,
+  SetSceneTargetLengthResult,
+} from '#app/scenes/setSceneTargetLengthUseCase';
+export type { SceneManager } from '#app/scenes/sceneManager';

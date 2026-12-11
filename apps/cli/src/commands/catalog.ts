@@ -59,7 +59,7 @@ export const cardKinds: readonly CardKind[] = [...bibleSubjectKinds, 'narrator']
 
 export { draftCheckKinds, type DraftCheckKind } from '@storyboard/story-drafts';
 
-export { sceneBeatFields, type SceneBeatField } from '@storyboard/story-scenes';
+export { sceneBeatFields, type SceneBeatField } from '@storyboard/story-app';
 
 export type NoteSource = 'notion';
 

@@ -9,7 +9,8 @@ import { StudioEditUseCase, type StudioEditResult } from '../../../../../../pack
 import type { StudioChatUseCase } from '../../../../../../packages/story-app/src/studio/studioChatUseCase';
 import type { StudioContextRepository } from '../../../../../../packages/story-app/src/studio/studioContextRepository';
 import type { StudioProposalApplier } from '../../../../../../packages/story-app/src/studio/studioProposalApplier';
-import { type CreateSceneUseCase, type WorkspaceScenes } from '@storyboard/story-scenes';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
+import type { CreateSceneUseCase } from '../../../../../../packages/story-app/src/scenes/createSceneUseCase';
 import { type CreateCardUseCase, type WorkspaceCards } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import type { StudioChatTurn, StudioEntity, StudioSessionSnapshot } from "@storyboard/story-model"

@@ -1,7 +1,7 @@
 import { formatNumberedSceneStem, type ISceneRepository, type SceneRoster, type SceneRosterEntry, type StatementSource, type StoryUri, type WrittenScene } from '@storyboard/story-model';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
-import type { ISceneRenumberer, SceneStemChange } from '#scenes/ports/sceneRepositories';
+import type { ISceneRenumberer, SceneStemChange } from '@storyboard/story-scenes';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 const authorSource: StatementSource = { origin: 'author' };

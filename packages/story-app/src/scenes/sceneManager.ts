@@ -1,35 +1,32 @@
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
-import type { ISceneRenumberer } from '#scenes/ports/sceneRepositories';
-import type { ISceneRenameFollower } from '#scenes/ports/sceneRenameFollower';
-import type { SceneStores } from '#scenes/scenesModule';
-import type { WorkspaceScenes } from '#scenes/stores/workspaceScenes';
-import { CreateSceneUseCase } from '#scenes/useCases/createSceneUseCase';
+import type { ISceneRenameFollower, ISceneRenumberer, SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
+import { CreateSceneUseCase } from '#app/scenes/createSceneUseCase';
 import {
   type EditSceneBeatRequest,
   type EditSceneBeatResult,
   EditSceneBeatUseCase,
-} from '#scenes/useCases/editSceneBeatUseCase';
+} from '#app/scenes/editSceneBeatUseCase';
 import {
   type MoveSceneRequest,
   type MoveSceneResult,
   MoveSceneUseCase,
-} from '#scenes/useCases/moveSceneUseCase';
+} from '#app/scenes/moveSceneUseCase';
 import {
   type RemoveSceneRequest,
   type RemoveSceneResult,
   RemoveSceneUseCase,
-} from '#scenes/useCases/removeSceneUseCase';
+} from '#app/scenes/removeSceneUseCase';
 import {
   type RenameSceneRequest,
   type RenameSceneResult,
   RenameSceneUseCase,
-} from '#scenes/useCases/renameSceneUseCase';
+} from '#app/scenes/renameSceneUseCase';
 import {
   type SetSceneTargetLengthRequest,
   type SetSceneTargetLengthResult,
   SetSceneTargetLengthUseCase,
-} from '#scenes/useCases/setSceneTargetLengthUseCase';
+} from '#app/scenes/setSceneTargetLengthUseCase';
 
 export interface SceneManagerDependencies {
   readonly stores: SceneStores;

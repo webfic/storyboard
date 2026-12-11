@@ -5,11 +5,7 @@ import { flagBoolean, flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import { sceneStemFrom } from '@/commands/sceneArguments';
 import { readBeatChanges, readBeatNumber, type BeatChangesReading, type BeatNumberReading } from '@/commands/scene/sceneBeatInput';
-import type {
-  EditSceneBeatResult,
-  SceneTargetLengthScenes,
-  SetSceneTargetLengthResult,
-} from '@storyboard/story-scenes';
+import type { EditSceneBeatResult, SceneTargetLengthScenes, SetSceneTargetLengthResult } from '@storyboard/story-app';
 
 export class SceneSetCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

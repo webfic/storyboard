@@ -32,8 +32,7 @@ import {
 } from '@storyboard/story-planning';
 import {
   buildCardStores,
-  buildCardsModule,
-  type CardManager,
+  CardManager,
   type CardStores,
   type WorkspaceCards,
 } from '@storyboard/story-cards';
@@ -251,7 +250,7 @@ function buildServices(
     followUps: studioFollowUps,
     revisions: foundation.draftStores.draftHistoryArchiver,
   });
-  const cardDesk: CardManager = buildCardsModule({
+  const cardDesk: CardManager = new CardManager({
     stores: foundation.cardStores,
     fileSystem: foundation.fileSystem,
     caches: foundation.caches,

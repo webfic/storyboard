@@ -1,52 +1,56 @@
-import type {
-  CollectCardProposalsRequest,
+import {
+  type CollectCardProposalsRequest,
   CollectCardProposalsUseCase,
 } from '#cards/useCases/collectCardProposalsUseCase';
-import type {
+import {
   CreateCardUseCase,
-  CreateCardRequest,
-  CreateCardResult,
+  type CreateCardRequest,
+  type CreateCardResult,
 } from '#cards/useCases/createCardUseCase';
-import type {
-  RecommendCardsRequest,
-  RecommendCardsResult,
+import {
+  type RecommendCardsRequest,
+  type RecommendCardsResult,
   RecommendCardsUseCase,
 } from '#cards/useCases/recommendCardsUseCase';
-import type {
-  RenameCardRequest,
-  RenameCardResult,
+import {
+  type RenameCardRequest,
+  type RenameCardResult,
   RenameCardUseCase,
 } from '#cards/useCases/renameCardUseCase';
+import type { CardStores } from '#cards/cardsModule';
+import type { ICardReferenceHolder } from '#cards/ports/cardReferenceHolder';
+import type { IStudioProposalApplier } from '#cards/ports/studioProposalApplier';
 import type { CardCollectRepository } from '#cards/stores/cardCollectRepository';
 import type { WorkspaceCards } from '#cards/stores/workspaceCards';
-import type {
-  SetCardStatementRequest,
-  SetCardStatementResult,
+import {
+  type SetCardStatementRequest,
+  type SetCardStatementResult,
   SetCardStatementUseCase,
 } from '#cards/useCases/setCardStatementUseCase';
-import type {
-  UnsetCardStatementRequest,
-  UnsetCardStatementResult,
+import {
+  type UnsetCardStatementRequest,
+  type UnsetCardStatementResult,
   UnsetCardStatementUseCase,
 } from '#cards/useCases/unsetCardStatementUseCase';
-import type {
-  RemoveCardRequest,
-  RemoveCardResult,
+import {
+  type RemoveCardRequest,
+  type RemoveCardResult,
   RemoveCardUseCase,
 } from '#cards/useCases/removeCardUseCase';
-import type {
+import {
   CardPendingChangesDesk,
-  CardPendingResult,
-  CardPendingApplyReport,
-  PendingCardChanges,
-  PendingCardSummary,
-  CardSessionSummary,
+  type CardPendingResult,
+  type CardPendingApplyReport,
+  type PendingCardChanges,
+  type PendingCardSummary,
+  type CardSessionSummary,
 } from '#cards/useCases/cardPendingChanges';
+import type { AiGateway } from '@storyboard/story-ai';
 import type { BundleReading } from '@storyboard/story-bundles';
-import type { IFileSystem } from '@storyboard/story-host';
-import type { WorkspaceCaches } from '@storyboard/story-cache';
+import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
+import type { IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
 import { BackgroundFactConflictStore } from '#cards/stores/backgroundFactConflictStore';
-import { BundleFileError, backgroundCardPath, buildCardView, characterCardPath, type CreateNarratorCardResult, type ElementBundle, getElementDisplayName, groupStatementsBySection, type CardPendingChangeView, type CardView, type CardViewLookup, type ElementKind, type BackgroundFactConflict, type CardCollectProposal, type IBackgroundFactConflictStore, type ICardSidebarRepository, type INarratorCardRepository, type NarratorCard, type RemoveNarratorCardResult, type SidebarCardSummary, type StoryboardCard, type StoryUri, type BibleSubjectKind, type CharacterCard, type CharacterRef, type RelationListCharacter } from '@storyboard/story-model';
+import { BundleFileError, backgroundCardPath, buildCardView, characterCardPath, type CreateNarratorCardResult, type ElementBundle, getElementDisplayName, groupStatementsBySection, type CardPendingChangeView, type CardView, type CardViewLookup, type ElementKind, type BackgroundFactConflict, type CardCollectProposal, type IBackgroundFactConflictStore, type ICardRecommendationRepository, type ICardSidebarRepository, type INarratorCardRepository, type NarratorCard, type RemoveNarratorCardResult, type SidebarCardSummary, type StoryboardCard, type StoryUri, type BibleSubjectKind, type CharacterCard, type CharacterRef, type RelationListCharacter } from '@storyboard/story-model';
 
 export interface CardReading {
   readonly category: BibleSubjectKind;
@@ -70,6 +74,18 @@ export interface BackgroundFactConflictReport {
 }
 
 export interface CardManagerDependencies {
+  readonly stores: CardStores;
+  readonly fileSystem: IFileSystem;
+  readonly caches: WorkspaceCaches;
+  readonly logger: IStoryboardLogger;
+  readonly aiGateway: AiGateway;
+  readonly workspaceStores: IWorkspaceStores;
+  readonly referenceHolders: readonly ICardReferenceHolder[];
+  readonly studioProposals: IStudioProposalApplier;
+  readonly recommendations: ICardRecommendationRepository;
+}
+
+export interface CardManagerParts {
   readonly createCardUseCase: CreateCardUseCase;
   readonly recommendCardsUseCase: RecommendCardsUseCase;
   readonly renameCardUseCase: RenameCardUseCase;
@@ -88,9 +104,11 @@ export interface CardManagerDependencies {
 
 export class CardManager {
   public readonly sidebar: ICardSidebarRepository;
+  private readonly deps: CardManagerParts;
 
-  public constructor(private readonly deps: CardManagerDependencies) {
-    this.sidebar = deps.cardSidebarRepository;
+  public constructor(dependencies: CardManagerDependencies) {
+    this.deps = this.buildParts(dependencies);
+    this.sidebar = this.deps.cardSidebarRepository;
   }
 
   public get creator(): CreateCardUseCase {
@@ -292,5 +310,42 @@ export class CardManager {
 
   public collectProposals(request: CollectCardProposalsRequest): Promise<CardCollectProposal[]> {
     return this.deps.collectCardProposalsUseCase.execute(request);
+  }
+
+  private buildParts(dependencies: CardManagerDependencies): CardManagerParts {
+    const { stores, fileSystem, caches, logger, aiGateway, workspaceStores } = dependencies;
+    const cards: WorkspaceCards = stores.bundles;
+
+    return {
+      createCardUseCase: new CreateCardUseCase({ cardWriter: stores.writer }),
+      recommendCardsUseCase: new RecommendCardsUseCase({
+        logger,
+        aiGateway,
+        cardRecommendations: dependencies.recommendations,
+      }),
+      renameCardUseCase: new RenameCardUseCase({ logger, cards }),
+      collectCardProposalsUseCase: new CollectCardProposalsUseCase({
+        aiGateway,
+        cardCollect: stores.collect,
+      }),
+      cardSidebarRepository: stores.sidebar,
+      narratorCardRepository: stores.narrators,
+      cardCollectRepository: stores.collect,
+      fileSystem,
+      caches,
+      cards,
+      setCardStatementUseCase: new SetCardStatementUseCase(cards),
+      unsetCardStatementUseCase: new UnsetCardStatementUseCase(cards),
+      removeCardUseCase: new RemoveCardUseCase({
+        cards,
+        referenceHolders: dependencies.referenceHolders,
+        workspaceStores,
+      }),
+      cardPendingChanges: new CardPendingChangesDesk({
+        cards,
+        workspaceStores,
+        applier: dependencies.studioProposals,
+      }),
+    };
   }
 }

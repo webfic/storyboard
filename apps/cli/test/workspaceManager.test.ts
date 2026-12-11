@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { RunGate } from '../../../packages/story-app/src/workspace/runGate';
 import { WorkspaceManager } from '../../../packages/story-app/src/workspace/workspaceManager';
-import { MemoryManager } from '@storyboard/story-memory';
+import { MemoryManager } from '../../../packages/story-app/src/memory/memoryManager';
 import { ProjectRepository } from '@storyboard/story-planning';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeUri } from '@storyboard/story-model';

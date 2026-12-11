@@ -5,7 +5,7 @@ import type { SceneContextReader } from '@storyboard/story-memory';
 import type { SceneInputHasher } from '@storyboard/story-memory';
 import type { StoryLedger } from '@storyboard/story-memory';
 import { FinalBeatCoverageTracer } from '#app/drafts/finalBeatCoverageTracer';
-import type { ChapterSummaryRefresher } from '@storyboard/story-memory';
+import type { ChapterSummaryRefresher } from '#app/memory/chapterSummaryRefresher';
 import type { IWorkspaceStores } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';

@@ -3,7 +3,7 @@ import type { IExtensionCommand } from '@/presentation/commands/extensionCommand
 import * as vscode from 'vscode';
 
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { MemoryManager, StoryMemoryAudit } from '@storyboard/story-memory';
+import type { MemoryManager, StoryMemoryAudit } from '@storyboard/story-app';
 import { formatSceneOrderRanges } from '@storyboard/story-model';
 import { getTargetWorkspaceFolder, hasStoryboardProject } from '@/infrastructure/vscode/workspace';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';

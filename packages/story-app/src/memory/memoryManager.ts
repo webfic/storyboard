@@ -17,22 +17,21 @@ import {
   type StoryboardProjectPaths,
   type StoryUri,
 } from '@storyboard/story-model';
-import type { MemoryStores } from '#memory/memoryModule';
-import type { IChapterDraftSource } from '#memory/ports/chapterDraftSource';
-import type { SceneContextReader } from '#memory/stores/sceneContextReader';
-import type { SceneInputHasher } from '#memory/stores/sceneInputHasher';
-import type { StoryLedger } from '#memory/stores/storyLedger';
-import {
-  ChapterMemoryAuditor,
-  type ChapterMemoryAudit,
-} from '#memory/useCases/chapterMemoryAuditor';
-import { ChapterSummaryRefresher } from '#memory/useCases/chapterSummaryRefresher';
-import { StoryMemoryAuditor, type StoryMemoryAudit } from '#memory/useCases/storyMemoryAuditor';
+import type {
+  IChapterDraftSource,
+  MemoryStores,
+  SceneContextReader,
+  SceneInputHasher,
+  StoryLedger,
+} from '@storyboard/story-memory';
+import { ChapterMemoryAuditor, type ChapterMemoryAudit } from '#app/memory/chapterMemoryAuditor';
+import { ChapterSummaryRefresher } from '#app/memory/chapterSummaryRefresher';
+import { StoryMemoryAuditor, type StoryMemoryAudit } from '#app/memory/storyMemoryAuditor';
 import {
   type SummarizeChaptersRequest,
   type SummarizeChaptersResult,
   SummarizeChaptersUseCase,
-} from '#memory/useCases/summarizeChaptersUseCase';
+} from '#app/memory/summarizeChaptersUseCase';
 
 export interface MemoryManagerDependencies {
   readonly stores: MemoryStores;

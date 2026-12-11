@@ -2,7 +2,7 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { MemoryManager, SummarizeChaptersResult } from '@storyboard/story-memory';
+import type { MemoryManager, SummarizeChaptersResult } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';

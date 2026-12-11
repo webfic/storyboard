@@ -10,9 +10,9 @@ import { SceneManager } from '#app/scenes/sceneManager';
 import {
   buildMemoryStores,
   type ChapterSummaryLedger,
-  MemoryManager,
   type MemoryStores,
 } from '@storyboard/story-memory';
+import { MemoryManager } from '#app/memory/memoryManager';
 import {
   buildDraftStores,
   pipelineDefaults,

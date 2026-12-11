@@ -19,7 +19,8 @@ import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
 import type { AiGateway, StageUsage } from '@storyboard/story-ai';
 import type { IWorkspaceStores } from '@storyboard/story-cache';
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
-import type { MemoryManager, MemoryStores } from '@storyboard/story-memory';
+import type { MemoryStores } from '@storyboard/story-memory';
+import type { MemoryManager } from '#app/memory/memoryManager';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { draftPath, getStoryboardProjectPaths, type IProjectRepository, type ISceneSidebarRepository, parseDraft, resolveCraftContract, resolveSceneTargetLengthWithOrigin, type Draft, type NarrationDirective, type SceneFile, type SceneRoster, type StoryboardProject, type StoryboardProjectPaths, type SceneListItem, type SceneTargetLength, type StoryUri, type BeatLocation } from '@storyboard/story-model';
 

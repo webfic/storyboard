@@ -21,8 +21,8 @@ import type { IWorkspaceLocator } from '@storyboard/story-host';
 import type { ConfigBridge } from '@storyboard/story-settings';
 
 import { SceneBeatsResolver } from '#app/drafts/resolveSceneBeats';
-import { StoryMemoryAuditor, type StoryMemoryAudit } from '@storyboard/story-memory';
-import { ChapterMemoryAuditor, type ChapterMemoryAudit } from '@storyboard/story-memory';
+import { StoryMemoryAuditor, type StoryMemoryAudit } from '#app/memory/storyMemoryAuditor';
+import { ChapterMemoryAuditor, type ChapterMemoryAudit } from '#app/memory/chapterMemoryAuditor';
 
 export interface SceneGenerationInputs {
   readonly workspaceFolder: StoryWorkspaceFolder;

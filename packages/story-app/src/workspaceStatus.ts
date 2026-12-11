@@ -17,7 +17,7 @@ import type { DraftManager, DraftReading } from '#app/drafts/draftManager';
 import type { ProjectManager } from '#app/planning/projectManager';
 import type { InterviewManager } from '#app/interviews/interviewManager';
 import type { NoteManager } from '#app/notes/noteManager';
-import type { MemoryManager } from '@storyboard/story-memory';
+import type { MemoryManager } from '#app/memory/memoryManager';
 
 export type WorkspaceNextStep =
   | 'fill-contract'

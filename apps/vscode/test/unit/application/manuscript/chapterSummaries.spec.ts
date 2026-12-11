@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SummarizeChaptersUseCase } from '@storyboard/story-memory';
+import { SummarizeChaptersUseCase } from '../../../../../../packages/story-app/src/memory/summarizeChaptersUseCase';
 import {
   auditChapterSummaries,
   buildChapterSummariesMarkdown,

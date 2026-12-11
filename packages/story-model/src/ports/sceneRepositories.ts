@@ -4,6 +4,7 @@ import type { BundleWarning } from '#model/records/elementBundle';
 import type { StatementSource, Statement } from '#model/element/statement';
 import type { StoryUri } from '#model/format/storyUri';
 import type { SceneStoryState } from '#model/format/bundleFiles';
+import type { SceneDialogueRecord } from '#model/format/files/sceneDialogue';
 import type { ChapterPlan } from '#model/format/outline';
 import type { SceneHeader, Beat } from '#model/element/scene';
 
@@ -63,6 +64,8 @@ export interface ISceneRepository {
     content: SceneBundleContent,
   ): Promise<void>;
   removeBundle(workspaceRoot: StoryUri, relativePath: string): Promise<void>;
+  readDialogue(workspaceRoot: StoryUri, stem: string): Promise<SceneDialogueRecord | undefined>;
+  writeDialogue(workspaceRoot: StoryUri, stem: string, record: SceneDialogueRecord): Promise<void>;
   findUnknownBeatReferences(
     workspaceRoot: StoryUri,
     beat: SceneBeatDetail,

@@ -6,6 +6,7 @@ import type { Statement, StatementSource } from '#model/element/statement';
 import type { StoryUri } from '#model/format/storyUri';
 import type { ElementKind } from '#model/element/elementKind';
 import type { BibleSubjectKind } from '#model/format/bible';
+import type { ElementMemory } from '#model/format/bundleFiles';
 
 export type CardBundleKind = 'character' | 'background' | 'narrator';
 
@@ -50,6 +51,19 @@ export interface ICardRepository {
     toSlug: string,
   ): Promise<StoryUri>;
   remove(workspaceRoot: StoryUri, kind: CardBundleKind, slug: string): Promise<void>;
+  readMemory(
+    workspaceRoot: StoryUri,
+    kind: CardBundleKind,
+    slug: string,
+    threadId: string,
+  ): Promise<ElementMemory>;
+  writeMemory(
+    workspaceRoot: StoryUri,
+    kind: CardBundleKind,
+    slug: string,
+    threadId: string,
+    memory: ElementMemory,
+  ): Promise<void>;
 }
 
 export interface ICardWriterRepository {

@@ -7,11 +7,12 @@ import {
   SceneSeedRepository,
   StoryFeatureRepository,
 } from '@storyboard/story-planning';
-import type { IProjectRepository } from '@storyboard/story-model';
+import type { INarratorCardRepository, IProjectRepository } from '@storyboard/story-model';
 
 export interface PlanningStoresDependencies {
   readonly fileSystem: IFileSystem;
   readonly cards: WorkspaceCards;
+  readonly narratorCards: INarratorCardRepository;
   readonly scenes: SceneStores;
 }
 
@@ -27,7 +28,7 @@ export function buildPlanningStores(dependencies: PlanningStoresDependencies): P
 
   return {
     project: new ProjectRepository(fileSystem),
-    outline: new OutlineRepository(fileSystem, cards, scenes.chapters),
+    outline: new OutlineRepository(fileSystem, cards, scenes.chapters, dependencies.narratorCards),
     sceneSeeds: new SceneSeedRepository(scenes.bundles),
     storyFeatures: new StoryFeatureRepository(fileSystem, cards, scenes.bundles, scenes.cardFacts),
   };

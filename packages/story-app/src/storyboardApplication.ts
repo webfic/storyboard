@@ -384,6 +384,7 @@ function buildEngineFoundation(
   const planningStores: PlanningStores = buildPlanningStores({
     fileSystem,
     cards,
+    narratorCards: cardStores.narrators,
     scenes: sceneStores,
   });
   const memoryStores: MemoryStores = buildMemoryStores({

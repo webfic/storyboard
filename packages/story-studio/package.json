@@ -2,7 +2,7 @@
   "name": "@storyboard/story-studio",
   "version": "0.0.0",
   "private": true,
-  "description": "The studio module: the studio chat, editing and creating elements, applying proposals, the session and follow-up stores, and the StudioManager desk the apps and the other modules call",
+  "description": "The studio module: the studio chat, editing and creating elements, applying proposals, the session and follow-up stores; its flow lives in story-app",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "imports": {

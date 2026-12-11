@@ -16,8 +16,10 @@ for schema-first types and the error-class template. Generic readability and ver
   `PlatformModule.initialize()` (vscode) — that builds only its host adapters and hands them in. Do not construct engine use cases anywhere else — and do not
   construct ones no command or handler calls.
 - A package's public contract is its `index.ts` only; deep imports into `src/` are not part of the
-  contract. Inside a package, organize by role. A module package keeps its desk (`XManager`) and
-  its build function (`buildXModule`) at the top of `src/` and the rest in role folders: `useCases/`
+  contract. Inside a package, organize by role. A domain's flow — its manager (`XManager`) and its
+  use cases — lives in `story-app/src/<domain>/`, where the manager builds its use cases in its
+  constructor; the domain package keeps its parts and data in role folders (a domain whose flow has
+  not moved up yet keeps its desk and build function at the top of `src/`): `useCases/`
   (one job each), `ports/` (storage promises only this module uses, and the records they hand
   over), `stores/` (port implementations: bundles, repositories, cache tables), `stages/`
   (pipeline stages) and `rules/`
@@ -228,11 +230,9 @@ Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a 
   packages below it in `PACKAGE_ORDER` (`scripts/architecture/check-workspace.mjs`); an upward
   import that a later change removes would wait in `UPWARD_IMPORTS_TO_REMOVE` (the check fails once
   the pair is gone, so the list only shrinks).
-- **Another module is reached through its desk.** A module package's entry re-exports its desk
-  and its build file, the two modules at the top of `src/`, and nothing from a role folder. What
-  the entries still export beyond that is listed in `scripts/architecture/nonDeskExportsToRemove.json`;
-  the check fails on an export the list lacks and on a listed one that is gone, so the list only
-  shrinks. Do not add to it: give the desk a verb, or hand the object out from the desk.
+- **The flow of a domain lives in story-app.** A domain package's entry exports the parts and
+  data `story-app`'s flows use; the flow itself — use cases and manager — is in
+  `story-app/src/<domain>/`, so reading `story-app` shows how the engine runs.
 - **A module package does not import another module package.** It imports only the base packages
   (`story-model`, `story-host`, `story-cache`, `story-bundles`, `story-settings`, `story-ai`). What
   two modules both read is a contract in `story-model`'s `ports/`, implemented by the module that

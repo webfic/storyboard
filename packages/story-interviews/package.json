@@ -2,7 +2,7 @@
   "name": "@storyboard/story-interviews",
   "version": "0.0.0",
   "private": true,
-  "description": "The interview module: the character, background and narrator interview strategies, their sessions and coverage, and the InterviewManager desk the apps and the other modules call",
+  "description": "The interview module: the character, background and narrator interview strategies, their sessions and coverage; its flow lives in story-app",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "imports": {

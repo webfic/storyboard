@@ -26,11 +26,7 @@ import { buildPlanningStores, type PlanningStores } from '@storyboard/story-plan
 import { ProjectManager } from '#app/planning/projectManager';
 import { buildCardStores, type CardStores, type WorkspaceCards } from '@storyboard/story-cards';
 import { CardManager } from '#app/cards/cardManager';
-import {
-  buildCacheModule,
-  type IWorkspaceStores,
-  type WorkspaceCaches,
-} from '@storyboard/story-cache';
+import { type IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
 import {
   type IFileSystem,
   type ISqlDatabaseHost,
@@ -40,12 +36,7 @@ import {
 } from '@storyboard/story-host';
 import { type WorkspaceRunLockOwner } from '@storyboard/story-model';
 import { applyPromptTuningOverrides } from '@storyboard/story-ai';
-import {
-  buildSettingsModule,
-  type ConfigBridge,
-  type SecretStore,
-  type SettingsManager,
-} from '@storyboard/story-settings';
+import { type ConfigBridge, type SecretStore, SettingsManager } from '@storyboard/story-settings';
 import { ManuscriptAssemblyRepository } from '#app/manuscript/manuscriptAssemblyRepository';
 import { ManuscriptManager } from '#app/manuscript/manuscriptManager';
 import { buildNoteStores, type NoteStores } from '@storyboard/story-notes';
@@ -378,9 +369,9 @@ function buildEngineFoundation(
   const { fileSystem, workspaceLocator, logger, secretStore, configBridge } = dependencies;
   const { generator } = options;
 
-  const settings: SettingsManager = buildSettingsModule({ configBridge, secretStore });
-  const caches: WorkspaceCaches = buildCacheModule({
-    sqlDatabaseHost: dependencies.sqlDatabaseHost,
+  const settings: SettingsManager = new SettingsManager({ configBridge, secretStore });
+  const caches: WorkspaceCaches = new WorkspaceCaches({
+    host: dependencies.sqlDatabaseHost,
     fileSystem,
   });
   const cardStores: CardStores = buildCardStores({ fileSystem, caches, logger });

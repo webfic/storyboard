@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { builtinModules } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -96,10 +97,19 @@ const BASE_PACKAGE_ORDER = [
   'story-contracts',
   'story-format',
 ];
+// The webview bundle runs in a browser, so what it reads is kept in packages that use no Node
+// module: the file format, the AI contracts and records, and the RPC contract. The RPC contract is
+// what the extension and its webview say to each other, so no package imports it.
+const BROWSER_SAFE_PACKAGES = ['story-rpc', 'story-contracts', 'story-format'];
+const WEBVIEW_CONTRACT_PACKAGE = 'story-rpc';
 
 function packageNameOf(importPath) {
   const match = /^@storyboard\/([^/]+)/.exec(importPath);
   return match ? match[1] : null;
+}
+
+function isNodeModule(importPath) {
+  return importPath.startsWith('node:') || builtinModules.includes(importPath.split('/')[0]);
 }
 
 function layerOf(name) {
@@ -129,6 +139,11 @@ function checkImportLayer(name, importPath, relative, failures) {
     failures.push(
       `${name} imports itself through its package name; import the defining module through ${PACKAGE_INTERNAL_PREFIXES[name]}: ${relative}`,
     );
+    return;
+  }
+
+  if (imported === WEBVIEW_CONTRACT_PACKAGE) {
+    failures.push(`${name} imports ${imported}; only the extension and its webview speak the RPC contract: ${relative}`);
     return;
   }
 
@@ -230,6 +245,10 @@ function checkSharedPackages(failures) {
 
         checkImportLayer(name, importPath, relative, failures);
 
+        if (BROWSER_SAFE_PACKAGES.includes(name) && isNodeModule(importPath)) {
+          failures.push(`${name} imports the Node module ${importPath}, but the webview reads this package: ${relative}`);
+        }
+
         if (importPath.startsWith('@/') || importPath.startsWith('@webview/')) {
           failures.push(`${name} imports an app module: ${relative} -> ${importPath}`);
         }
@@ -322,9 +341,11 @@ function checkOwnedLiterals(failures) {
 
 const WEBVIEW_ROOT = path.join(REPO_ROOT, 'apps', 'vscode', 'webview-ui', 'src');
 
-// The webview bundle has no architecture check of its own, so its alias rule is kept here.
-function checkWebviewAliases(failures) {
+// The webview bundle has no architecture check of its own, so its import rules are kept here: its
+// own modules through its alias, and of the packages only the browser-safe ones.
+function checkWebviewImports(failures) {
   const requireWebviewAlias = requireAliasForSourceImport(WEBVIEW_ROOT, '@webview/');
+  const toRepo = (file) => path.relative(REPO_ROOT, file).replaceAll(path.sep, '/');
 
   for (const filePath of collectSourceFiles(WEBVIEW_ROOT)) {
     for (const statement of parseSourceFile(filePath).statements) {
@@ -335,9 +356,15 @@ function checkWebviewAliases(failures) {
       }
 
       requireWebviewAlias(filePath, importPath, statement, (message, from, target) => {
-        const toRepo = (file) => path.relative(REPO_ROOT, file).replaceAll(path.sep, '/');
         failures.push(`webview ${message}: ${toRepo(from)} -> ${toRepo(target)}`);
       });
+
+      const imported = packageNameOf(importPath);
+      if (imported && !BROWSER_SAFE_PACKAGES.includes(imported)) {
+        failures.push(
+          `webview imports ${importPath}; it imports only the browser-safe packages ${BROWSER_SAFE_PACKAGES.join(', ')}: ${toRepo(filePath)}`,
+        );
+      }
     }
   }
 }
@@ -490,7 +517,7 @@ function checkDeclaredWorkspaceDependencies(failures) {
 const failures = [];
 
 checkSharedPackages(failures);
-checkWebviewAliases(failures);
+checkWebviewImports(failures);
 checkOwnedLiterals(failures);
 checkEntryExportsAreUsed(failures);
 checkDeclaredWorkspaceDependencies(failures);

@@ -82,7 +82,6 @@ const APP_IMPORTABLE_PACKAGES = new Set([
   '@storyboard/story-format',
   '@storyboard/story-contracts',
   '@storyboard/story-model',
-  '@storyboard/story-model/contracts',
   '@storyboard/story-host',
   '@storyboard/story-host-node',
   '@storyboard/story-settings',

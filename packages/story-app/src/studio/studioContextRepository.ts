@@ -1,6 +1,6 @@
 import type { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
-import { SceneContextReader } from '@storyboard/story-memory';
+import { SceneContextReader } from '#app/memory/sceneContextReader';
 import { backgroundCardPath, bundleRelativePath, type CardRoster, formatBundleDirectoryName, characterCardPath, characterMatchTokens, detectCharactersInText, draftPath, extractDraftBody, getStoryboardProjectPaths, isSafeStudioEntityKey, nextDraftHistoryRevision, parseCard, parseSceneCard, parseDraft, parseSceneFileName, sceneContextPaths, scenePath, isBackgroundCard, serializeCard, withCharactersAtPlace, serializeSceneCard, type WrittenScene } from '@storyboard/story-model';
 import type {
   BibleSubjectKind,

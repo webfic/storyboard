@@ -14,7 +14,7 @@ import {
   mainThreadId,
   bundleFileNames,
 } from '@storyboard/story-model';
-import { isOutlineStale } from '#drafts/rules/sceneStatus';
+import { isOutlineStale, resolveSceneBreakJoiner } from '@storyboard/story-drafts';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
@@ -25,9 +25,8 @@ import {
   memoizeFileReads,
   SceneInputHasher,
   type SceneInputHashSettings,
-} from '@storyboard/story-memory';
+} from '#app/memory/sceneInputHasher';
 import { ProjectRepository } from '@storyboard/story-planning';
-import { resolveSceneBreakJoiner } from '#drafts/pipeline/sceneGenerationPolicies';
 
 export interface SceneSidebarRepositoryDependencies {
   readonly fileSystem: IFileSystem;

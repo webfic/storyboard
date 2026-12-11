@@ -1,4 +1,4 @@
-import { StoryLedger } from '#memory/stores/storyLedger';
+import { StoryLedger } from '@storyboard/story-memory';
 import {
   type CardRoster,
   extractDraftBody,

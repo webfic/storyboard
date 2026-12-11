@@ -12,8 +12,8 @@ import {
   SceneBatchRepository,
   SceneBreakFormat,
   SceneNarrationResolver,
-  SceneSidebarRepository,
 } from '@storyboard/story-drafts';
+import { SceneSidebarRepository } from '#app/drafts/sceneSidebarRepository';
 import type { INarratorCardRepository } from '@storyboard/story-model';
 
 export interface DraftStoresDependencies {

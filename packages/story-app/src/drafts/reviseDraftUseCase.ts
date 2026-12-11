@@ -31,7 +31,7 @@ import {
   type FinalBeatCoverageRequest,
 } from '#app/drafts/finalBeatCoverageTracer';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { SceneContextReader } from '@storyboard/story-memory';
+import type { SceneContextReader } from '#app/memory/sceneContextReader';
 import type { StoryLedger } from '@storyboard/story-memory';
 import { formatAugmentCards, type StoryboardAiService } from '@storyboard/story-ai';
 import type { AiProviderRegistry } from '@storyboard/story-ai';

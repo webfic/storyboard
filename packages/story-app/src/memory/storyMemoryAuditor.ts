@@ -1,4 +1,5 @@
-import type { SceneInputHasher, StoryLedger } from '@storyboard/story-memory';
+import type { StoryLedger } from '@storyboard/story-memory';
+import type { SceneInputHasher } from '#app/memory/sceneInputHasher';
 import { auditStoryState, formatStoryStateStaleWarning, type ISceneRepository, resealStoryState, type SceneRoster, sealStoryState, serializeStoryState, storyStateSceneOrders } from '@storyboard/story-model';
 import type {
   ProjectFormat,

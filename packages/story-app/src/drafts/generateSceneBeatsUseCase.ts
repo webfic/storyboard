@@ -1,5 +1,5 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { SceneContextReader } from '@storyboard/story-memory';
+import type { SceneContextReader } from '#app/memory/sceneContextReader';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type {

@@ -1,4 +1,4 @@
-import { SceneContextReader } from '#memory/stores/sceneContextReader';
+import { SceneContextReader } from '#app/memory/sceneContextReader';
 import {
   computeSceneInputHash,
   deriveSceneGrounding,

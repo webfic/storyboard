@@ -1,5 +1,5 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { SceneContextReader } from '@storyboard/story-memory';
+import type { SceneContextReader } from '#app/memory/sceneContextReader';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { formatBibleFactLines, getStoryboardProjectPaths, type ISceneRepository, sceneContextPaths, scenePath, type NarrativeContext, type ProjectFormat, type SceneContext, type SceneContextWorkspacePaths, type SceneFile, type StoryUri } from '@storyboard/story-model';
 import { formatAugmentCards } from '@storyboard/story-ai';

@@ -176,12 +176,23 @@ export {
   assertSupportedProjectVersion,
   mainThreadId,
   storyboardProjectSchema,
+  compositionCatalog,
+  compositionKindLabels,
+  compositionKinds,
+  contractFieldKeys,
+  contractFieldLabels,
+  pointOfViewCatalog,
+  pointOfViewLabels,
+  pointOfViews,
 } from '#model/format/project';
 export type {
   ProjectFormat,
   StoryThread,
   ProjectSetting,
   StoryboardProject,
+  CompositionKind,
+  ContractFieldKey,
+  PointOfView,
 } from '#model/format/project';
 export {
   sceneFileNamePattern,
@@ -310,8 +321,17 @@ export {
   removeSceneFromOutline,
   placeSceneAfterInOutline,
 } from '#model/format/chapterOutline';
-export type { ModelPricePerMillion, ProviderModelOptions } from '#model/contracts/providerCatalog';
+export type {
+  AiProviderId,
+  ModelPricePerMillion,
+  ProviderModelOptions,
+} from '#model/contracts/providerCatalog';
 export {
+  aiProviderIds,
+  getProviderDisplayName,
+  listSelectableProviderIds,
+  providerCatalog,
+  storyboardModelCatalog,
   acceptsSeed,
   acceptsTemperature,
   connectionCheckFailedMessage,
@@ -336,6 +356,7 @@ export {
   formatUsd,
   emptyUsageAmount,
   addUsageAmount,
+  requiresApiKey,
 } from '#model/contracts/ai';
 export type { AiProviderErrorCode } from '#model/contracts/aiProviderError';
 export {
@@ -362,6 +383,7 @@ export type {
   AiConnectionResult,
   AiProvider,
   UsageRecord,
+  AiProviderStatus,
 } from '#model/contracts/aiTypes';
 export { cacheTtls, reasoningEfforts, projectUsageAttribution } from '#model/contracts/aiTypes';
 export type { BackgroundFactConflict } from '#model/contracts/backgroundFactConflicts';
@@ -514,10 +536,16 @@ export type {
   StudioPatch,
   StudioAgentFollowUp,
   StudioAgentAction,
+  StudioAgentToolName,
 } from '#model/contracts/studioAgent';
-export { coerceStudioAgentAction } from '#model/contracts/studioAgent';
+export {
+  coerceStudioAgentAction,
+  isSpanRequiredTool,
+  studioToolNamesByShape,
+} from '#model/contracts/studioAgent';
 export type { StudioCardSeed } from '#model/contracts/studioCardSeed';
 export { coerceStudioCardSeed } from '#model/contracts/studioCardSeed';
+export type { StudioValidationVerdict } from '#model/contracts/studioValidation';
 export { coerceStudioValidationVerdict } from '#model/contracts/studioValidation';
 export type { StyleDirective } from '#model/contracts/styleDirective';
 export {
@@ -853,31 +881,6 @@ export {
   failedResult,
   runUseCase,
 } from '#model/domain/useCase';
-export {
-  type AiProviderId,
-  type AiProviderStatus,
-  type CompositionKind,
-  type ContractFieldKey,
-  type PointOfView,
-  type StudioAgentToolName,
-  type StudioValidationVerdict,
-  aiProviderIds,
-  compositionCatalog,
-  compositionKindLabels,
-  compositionKinds,
-  contractFieldKeys,
-  contractFieldLabels,
-  getProviderDisplayName,
-  isSpanRequiredTool,
-  listSelectableProviderIds,
-  pointOfViewCatalog,
-  pointOfViewLabels,
-  pointOfViews,
-  providerCatalog,
-  requiresApiKey,
-  storyboardModelCatalog,
-  studioToolNamesByShape,
-} from '#model/rpc/catalogs';
 export type { SceneListItem } from '#model/records/sceneList';
 export { type SettingsConfigFiles } from '#model/rpc/settings';
 export { type ConfigValueOrigin } from '#model/records/configValueOrigin';

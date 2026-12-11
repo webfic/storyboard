@@ -2,7 +2,7 @@ import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { failure, success } from '@/commands/outcomes';
-import type { ApplySynopsisCandidateResult } from '@storyboard/story-notes';
+import type { ApplySynopsisCandidateResult } from '@storyboard/story-app';
 
 export class OutlineApplyCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

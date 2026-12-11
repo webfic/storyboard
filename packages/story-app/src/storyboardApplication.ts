@@ -63,11 +63,8 @@ import {
   type ManuscriptManager,
   type ManuscriptStores,
 } from '@storyboard/story-manuscript';
-import {
-  buildNoteStores,
-  NoteManager,
-  type NoteStores,
-} from '@storyboard/story-notes';
+import { buildNoteStores, type NoteStores } from '@storyboard/story-notes';
+import { NoteManager } from '#app/notes/noteManager';
 import { InterviewManager } from '#app/interviews/interviewManager';
 import {
   buildWorkspaceModule,

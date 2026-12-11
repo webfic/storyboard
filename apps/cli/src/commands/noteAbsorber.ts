@@ -6,14 +6,8 @@ import {
   NodeUri,
   formatUsd,
 } from '@storyboard/story-model';
-import type {
-  ApplyNoteAbsorbOutcome,
-  ApplyNoteAbsorbResult,
-  CollectNotesResult,
-  NoteAbsorbEstimate,
-  NoteLocation,
-  PlanNoteAbsorbResult,
-} from '@storyboard/story-notes';
+import type { NoteLocation } from '@storyboard/story-notes';
+import type { ApplyNoteAbsorbOutcome, ApplyNoteAbsorbResult, CollectNotesResult, NoteAbsorbEstimate, PlanNoteAbsorbResult } from '@storyboard/story-app';
 import { flagBoolean, type ParsedArguments } from '@/cliArguments';
 import type { IPrompter } from '@/adapters/prompter';
 import type { CliContainer } from '@/container';

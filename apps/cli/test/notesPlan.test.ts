@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { NoteCardConsolidationPrompt, NoteExtractionPrompt } from '@storyboard/story-ai';
-import { PlanNoteAbsorbUseCase } from '@storyboard/story-notes';
+import { PlanNoteAbsorbUseCase } from '../../../packages/story-app/src/notes/planNoteAbsorbUseCase';
 import { type AiGateway } from '@storyboard/story-ai';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import { applyNoteConsolidation, groupNoteConsolidationTargets, selectNoteConsolidationTargets } from '../../../packages/story-notes/src/rules/noteCardConsolidation';

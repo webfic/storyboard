@@ -94,13 +94,13 @@ apps/vscode/src/bootstrap/         # Lifecycle and feature modules; the DI graph
 apps/vscode/src/presentation/      # Commands, providers, webview RPC (VS Code I/O only)
 apps/vscode/src/infrastructure/    # VSCode adapters: fs, settings, secrets, usage
 apps/cli/src/                      # adapters/ then commands/ (verb definitions)
-packages/story-app/src/            # StoryboardApplication; the flows of cards/, scenes/, planning/, memory/, drafts/, studio/, interviews/, notes/, manuscript/, workspace/, novel/ (managers, use cases, the scene runner and stage order, the novel pipeline and its stages); author resources, parameter registry, workspace status
-packages/story-settings/src/       # SettingsManager (the apps' settings desk), ConfigBridge, SecretStore, config files
-packages/story-ai/src/             # AiGateway (the AI desk), providers, prompts, usage meter and ledger, generation trace
+packages/story-app/src/            # StoryboardApplication; composition/ (every module's store build); the flows of cards/, scenes/, planning/, memory/, drafts/, studio/, interviews/, notes/, manuscript/, workspace/, novel/, settings/, ai/ (managers, use cases, the gathering readers, the scene runner and stage order, the novel pipeline and its stages); author resources, parameter registry, workspace status
+packages/story-settings/src/       # ConfigBridge, SecretStore, config files (the settings desk is in story-app/src/settings/)
+packages/story-ai/src/             # AiGateway (what the flows use), providers, prompts, usage meter and ledger, generation trace (the apps' AI desk is in story-app/src/ai/)
 packages/story-cards/src/          # Card bundles and stores, card rules, ports the upper modules implement (flow in story-app/src/cards/)
 packages/story-scenes/src/         # Scene bundles, structure, chapter plan, scene numbering (flow in story-app/src/scenes/)
 packages/story-planning/src/       # Project contract, outline and scene seed stores, composition presets, story features (flow in story-app/src/planning/)
-packages/story-memory/src/         # Story-state ledger, scene context, chapter summaries, card and scene memory (flow in story-app/src/memory/)
+packages/story-memory/src/         # Story-state ledger, chapter summaries, card and scene memory (flow in story-app/src/memory/)
 packages/story-drafts/src/         # The scene pipeline's stages (pipeline/), draft stores, revision plans, draft history (flow, runner and stage order in story-app/src/drafts/)
 packages/story-notes/src/          # Note sources, absorb store, note rules (flow in story-app/src/notes/)
 packages/story-interviews/src/     # Interview question strategies, option rules, interview store (flow in story-app/src/interviews/)

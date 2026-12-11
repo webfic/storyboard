@@ -25,35 +25,17 @@ import {
   extractErrorMessage,
 } from '@storyboard/story-model';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
-import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
-import type { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';
+import { type ChapterNarrationDefaults, describeReviseRound, type DraftCandidateRejectionReason, type DraftHistoryArchiver, listSceneCoordinates, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
 import {
   FinalBeatCoverageTracer,
   type FinalBeatCoverageRequest,
-} from '#drafts/useCases/finalBeatCoverageTracer';
+} from '#app/drafts/finalBeatCoverageTracer';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { SceneContextReader } from '@storyboard/story-memory';
 import type { StoryLedger } from '@storyboard/story-memory';
-import type {
-  ChapterNarrationDefaults,
-  SceneNarrationResolver,
-  SceneThreadContext,
-} from '#drafts/stores/sceneNarrationResolver';
 import { formatAugmentCards, type StoryboardAiService } from '@storyboard/story-ai';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type { ConfigBridge, TaskAiConfigResolved } from '@storyboard/story-settings';
-import { type DraftCandidateRejectionReason } from '#drafts/pipeline/draftCandidateValidation';
-import { listSceneCoordinates, sceneCoordinatesFromBeats } from '#drafts/pipeline/sceneCoordinates';
-import type { RevisionPlanRecorder } from '#drafts/stores/revisionPlanRecorder';
-import {
-  ReviseLoop,
-  describeReviseRound,
-  type ReviseLoopContext,
-  type ReviseLoopFailure,
-  type ReviseLoopResult,
-  type ReviseRound,
-  type ReviseSeedIssues,
-} from '#drafts/pipeline/reviseLoop';
 
 async function readProjectIfPresent(
   projectRepository: IProjectRepository,

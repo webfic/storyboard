@@ -1,49 +1,10 @@
 export {
-  type CheckDraftRequest,
-  type CheckDraftResult,
-  CheckDraftUseCase,
-  type DraftCheckKind,
-  draftCheckKinds,
-} from '#drafts/useCases/checkDraftUseCase';
-export {
-  type CondenseDraftRequest,
-  type CondenseDraftResult,
-  CondenseDraftUseCase,
-  type CondenseDraftUseCaseDependencies,
-} from '#drafts/useCases/condenseDraftUseCase';
-export {
-  type ExpandDraftRequest,
-  type ExpandDraftResult,
-  ExpandDraftUseCase,
-} from '#drafts/useCases/expandDraftUseCase';
-export {
-  type ApplyDraftFormatRequest,
-  type ApplyDraftFormatResult,
-  ApplyDraftFormatUseCase,
-} from '#drafts/useCases/applyDraftFormatUseCase';
-export {
-  type ReviseDraftRequest,
-  ReviseDraftUseCase,
-  type ReviseDraftUseCaseDependencies,
-  type ReviseDraftWorkflowResult,
-  type ReviseOutcome,
-  describeReviseOutcome,
-} from '#drafts/useCases/reviseDraftUseCase';
-export {
   type DraftRunReuse,
   type DraftWarning,
   type GenerateDraftRequest,
   type GenerateDraftResult,
   draftWarningMessages,
 } from '#drafts/useCases/draftGenerationContract';
-export {
-  type GenerateAllDraftsOptions,
-  type GenerateAllDraftsProgress,
-  type GenerateAllDraftsResult,
-  type GenerateAllDraftsSummary,
-  GenerateAllDraftsUseCase,
-  type GenerateAllDraftsUseCaseDependencies,
-} from '#drafts/useCases/generateAllDraftsUseCase';
 export { type BeatRange, locateBeatRanges } from '#drafts/pipeline/beatRanges';
 export {
   type ParagraphSpan,
@@ -52,30 +13,7 @@ export {
   placeBeatsByParagraph,
   splitDraftParagraphs,
 } from '#drafts/pipeline/beatLocations';
-export {
-  overrideScenePipelinePlan,
-  resetScenePipelinePlan,
-  resolveScenePipelinePlan,
-  sceneDefaultStageIds,
-  sceneStageCatalog,
-} from '#drafts/pipeline/sceneStageCatalog';
-export {
-  type ApplyAugmentedDraftRequest,
-  type AugmentDraftRequest,
-  type AugmentDraftResult,
-  AugmentDraftUseCase,
-} from '#drafts/useCases/augmentDraftUseCase';
-export {
-  type SaveDraftEditRequest,
-  type SaveDraftEditResult,
-  SaveDraftEditUseCase,
-} from '#drafts/useCases/saveDraftEditUseCase';
 export { RevisionPlanStore, type StoredRevisionPlan } from '#drafts/stores/revisionPlanStore';
-export {
-  type GenerateSceneBeatsRequest,
-  type GenerateSceneBeatsResult,
-  GenerateSceneBeatsUseCase,
-} from '#drafts/useCases/generateSceneBeatsUseCase';
 export {
   type ScenePassage,
   applyPlannedSceneBreaks,
@@ -96,13 +34,7 @@ export {
   SceneNarrationResolver,
   type SceneThreadContext,
 } from '#drafts/stores/sceneNarrationResolver';
-export {
-  type GenerateStoryStateRequest,
-  type GenerateStoryStateResult,
-  GenerateStoryStateUseCase,
-} from '#drafts/useCases/generateStoryStateUseCase';
 export { RevisionPlanRecorder } from '#drafts/stores/revisionPlanRecorder';
-export { type MeasuredSceneRun, SceneRunReporter } from '#drafts/useCases/sceneRunReport';
 export { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';
 export { selectSectionCastFacts } from '#drafts/pipeline/sectionCastFacts';
 export { DraftRepository } from '#drafts/stores/draftRepository';
@@ -133,10 +65,6 @@ export {
   validateDraftCandidate,
 } from '#drafts/pipeline/draftCandidateValidation';
 export type { IDraftRepository, ISceneBatchRepository } from '#drafts/ports/draftRepositories';
-export {
-  GenerateDraftUseCase,
-  type GenerateDraftUseCaseDependencies,
-} from '#drafts/useCases/generateDraftUseCase';
 export {
   DIALOGUE_PRESERVED_RATIO,
   PADDING_PARAGRAPH_RATIO,
@@ -184,7 +112,6 @@ export {
   applyProofreadEdits,
   splitIntoProofreadChunks,
 } from '#drafts/pipeline/proofreadEdits';
-export { runSceneGenerationPipeline } from '#drafts/pipeline/scene/sceneGenerationPipeline';
 export {
   condensePreviousContext,
   mergeSituationsToSourceBlockLimit,
@@ -220,24 +147,52 @@ export {
   describeReviseRound,
   planSectionRevisions,
 } from '#drafts/pipeline/reviseLoop';
-export {
-  ReviseAfterGenerateGate,
-  type ReviseGateHooks,
-} from '#drafts/useCases/reviseAfterGenerateGate';
 export { SceneBatchRepository } from '#drafts/stores/sceneBatchRepository';
 export { SceneSidebarRepository } from '#drafts/stores/sceneSidebarRepository';
-export { BeatLocator } from '#drafts/useCases/beatLocator';
 export { SceneBreakFormat } from '#drafts/stores/sceneBreakFormat';
-export {
-  DraftManager,
-  type DraftManagerDependencies,
-  type DraftReading,
-  type GenerateAndReviseDraftRequest,
-  type GenerateAndReviseDraftResult,
-  type ReadyDraft,
-} from '#drafts/draftManager';
 export {
   buildDraftStores,
   type DraftStores,
   type DraftStoresDependencies,
 } from '#drafts/draftsModule';
+export {
+  type BeatLocationSource,
+  type DraftRunStop,
+  emptyDraftBodyMessage,
+} from '#drafts/useCases/draftGenerationContract';
+export type {
+  DraftCandidateLengthPolicy,
+  DraftCandidateRejectionReason,
+  DraftCandidateValidation,
+} from '#drafts/pipeline/draftCandidateValidation';
+export type { BatchSceneList } from '#drafts/ports/draftRepositories';
+export type {
+  IScenePipelineObserver,
+  RunSceneGenerationPipelineInput,
+  RunSceneGenerationPipelineResult,
+  SceneGenerationPipelineTaskProviders,
+  SceneStageWarning,
+  SceneWarning,
+} from '#drafts/pipeline/sceneGenerationTypes';
+export {
+  computeDraftRunFingerprint,
+  type DraftRunFingerprint,
+  SceneDraftCheckpointRun,
+  SceneDraftCheckpoints,
+} from '#drafts/stores/sceneDraftCheckpoints';
+export type { ReviseLoopContext, ReviseLoopFailure } from '#drafts/pipeline/reviseLoop';
+export { resolveSceneBreakJoiner } from '#drafts/pipeline/sceneGenerationPolicies';
+export { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
+export type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
+export { ActBeatsStage } from '#drafts/pipeline/scene/stages/actBeats';
+export { AttributeDialogueStage } from '#drafts/pipeline/scene/stages/attributeDialogue';
+export { BuildPersonasStage } from '#drafts/pipeline/scene/stages/buildPersonas';
+export { CheckBackgroundFactsStage } from '#drafts/pipeline/scene/stages/checkBackgroundFacts';
+export { CollectVoiceSamplesStage } from '#drafts/pipeline/scene/stages/collectVoiceSamples';
+export { DescribeBackgroundStage } from '#drafts/pipeline/scene/stages/describeBackground';
+export { DraftSkeletonStage } from '#drafts/pipeline/scene/stages/draftSkeleton';
+export { ExpandSectionStage } from '#drafts/pipeline/scene/stages/expandSection';
+export { LocateSkeletonBeatsStage } from '#drafts/pipeline/scene/stages/locateSkeletonBeats';
+export { PolishDialogueStage } from '#drafts/pipeline/scene/stages/polishDialogue';
+export { ProofreadDraftStage } from '#drafts/pipeline/scene/stages/proofreadDraft';
+export { segmentBeatNumbers } from '#drafts/pipeline/sceneCoordinates';

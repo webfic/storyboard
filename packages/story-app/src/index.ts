@@ -120,3 +120,35 @@ export type {
 } from '#app/planning/completeStoryScenesUseCase';
 export type { SeedScenesResult } from '#app/planning/seedScenesUseCase';
 export type { ProjectManager } from '#app/planning/projectManager';
+export {
+  type CheckDraftResult,
+  type DraftCheckKind,
+  draftCheckKinds,
+} from '#app/drafts/checkDraftUseCase';
+export type { CondenseDraftResult } from '#app/drafts/condenseDraftUseCase';
+export type { ExpandDraftResult } from '#app/drafts/expandDraftUseCase';
+export type { ApplyDraftFormatResult } from '#app/drafts/applyDraftFormatUseCase';
+export {
+  describeReviseOutcome,
+  type ReviseDraftWorkflowResult,
+  type ReviseOutcome,
+} from '#app/drafts/reviseDraftUseCase';
+export type {
+  GenerateAllDraftsProgress,
+  GenerateAllDraftsResult,
+  GenerateAllDraftsSummary,
+} from '#app/drafts/generateAllDraftsUseCase';
+export type {
+  DraftManager,
+  DraftReading,
+  GenerateAndReviseDraftResult,
+  ReadyDraft,
+} from '#app/drafts/draftManager';
+export { sceneStageCatalog } from '#app/drafts/sceneStageCatalog';
+export type { AugmentDraftRequest, AugmentDraftResult } from '#app/drafts/augmentDraftUseCase';
+export type { SaveDraftEditResult } from '#app/drafts/saveDraftEditUseCase';
+export type {
+  GenerateSceneBeatsRequest,
+  GenerateSceneBeatsResult,
+} from '#app/drafts/generateSceneBeatsUseCase';
+export type { GenerateStoryStateResult } from '#app/drafts/generateStoryStateUseCase';

@@ -5,7 +5,7 @@ import { flagBoolean } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import { resolveSceneStemFrom, sceneUriFor } from '@/commands/sceneArguments';
 import type { CliContainer } from '@/container';
-import type { GenerateSceneBeatsResult } from '@storyboard/story-drafts';
+import type { GenerateSceneBeatsResult } from '@storyboard/story-app';
 
 class ScenePlotTally {
   private readonly beatsByStem: Record<string, unknown> = {};

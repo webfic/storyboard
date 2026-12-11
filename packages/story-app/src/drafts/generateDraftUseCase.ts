@@ -1,13 +1,11 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';
+import { type BeatLocationSource, computeDraftRunFingerprint, type DraftHistoryArchiver, type DraftRunFingerprint, type DraftRunReuse, type DraftRunStop, draftWarningMessages, emptyDraftBodyMessage, type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, type IScenePipelineObserver, type RunSceneGenerationPipelineResult, type SceneDraftCheckpointRun, SceneDraftCheckpoints, SceneGenerationPipelineCancelledError, type SceneGenerationPipelineTaskProviders, type SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { DraftInputRecord } from '@storyboard/story-memory';
-import type { IDraftRepository } from '#drafts/ports/draftRepositories';
 import type { SceneContextReader } from '@storyboard/story-memory';
 import type { SceneInputHasher } from '@storyboard/story-memory';
 import type { StoryLedger } from '@storyboard/story-memory';
-import { FinalBeatCoverageTracer } from '#drafts/useCases/finalBeatCoverageTracer';
+import { FinalBeatCoverageTracer } from '#app/drafts/finalBeatCoverageTracer';
 import type { ChapterSummaryRefresher } from '@storyboard/story-memory';
-import type { SceneNarrationResolver } from '#drafts/stores/sceneNarrationResolver';
 import type { IWorkspaceStores } from '@storyboard/story-cache';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
@@ -37,38 +35,17 @@ import {
   type StoryboardAiService,
 } from '@storyboard/story-ai';
 import { type ConfigBridge, type TaskAiConfigResolved } from '@storyboard/story-settings';
-import { SceneGenerationPipeline } from '#drafts/pipeline/scene/sceneGenerationPipeline';
-import {
-  SceneGenerationPipelineCancelledError,
-  type IScenePipelineObserver,
-  type RunSceneGenerationPipelineResult,
-  type SceneGenerationPipelineTaskProviders,
-} from '#drafts/pipeline/sceneGenerationTypes';
-import {
-  draftWarningMessages,
-  emptyDraftBodyMessage,
-  type GenerateDraftRequest,
-  type GenerateDraftResult,
-  type BeatLocationSource,
-  type DraftRunReuse,
-  type DraftRunStop,
-} from '#drafts/useCases/draftGenerationContract';
+import { SceneGenerationPipeline } from '#app/drafts/sceneGenerationPipeline';
 import {
   SceneGenerationInputsLoader,
   WorkflowFailureReporter,
   type SceneGenerationInputs,
   type SceneGenerationInputsResult,
-} from '#drafts/stores/sceneGenerationInputs';
+} from '#app/drafts/sceneGenerationInputs';
 import type { IUseCase } from '@storyboard/story-model';
-import { StoryStateRecorder } from '#drafts/useCases/updateStoryState';
+import { StoryStateRecorder } from '#app/drafts/updateStoryState';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
-import { resolveScenePipelinePlan, sceneStageCatalog } from '#drafts/pipeline/sceneStageCatalog';
-import {
-  computeDraftRunFingerprint,
-  SceneDraftCheckpoints,
-  type DraftRunFingerprint,
-  type SceneDraftCheckpointRun,
-} from '#drafts/stores/sceneDraftCheckpoints';
+import { resolveScenePipelinePlan, sceneStageCatalog } from '#app/drafts/sceneStageCatalog';
 
 const scenePipelineTraceName: string = 'scene';
 
@@ -105,7 +82,7 @@ function describePromptFingerprints(): readonly PromptFingerprint[] {
 export type {
   GenerateDraftRequest,
   GenerateDraftResult,
-} from '#drafts/useCases/draftGenerationContract';
+} from '@storyboard/story-drafts';
 
 export interface GenerateDraftUseCaseDependencies {
   readonly logger: IStoryboardLogger;

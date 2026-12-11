@@ -13,7 +13,7 @@ import {
 } from '@storyboard/story-model';
 
 import type { CardManager } from '#app/cards/cardManager';
-import type { DraftManager, DraftReading } from '@storyboard/story-drafts';
+import type { DraftManager, DraftReading } from '#app/drafts/draftManager';
 import type { ProjectManager } from '#app/planning/projectManager';
 import type { InterviewManager } from '#app/interviews/interviewManager';
 import type { NoteManager } from '#app/notes/noteManager';

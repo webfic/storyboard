@@ -1,12 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { DraftManager, type DraftManagerDependencies } from '@storyboard/story-drafts';
-import {
-  GenerateDraftUseCase,
-  ReviseAfterGenerateGate,
-  type GenerateDraftRequest,
-  type GenerateDraftResult,
-} from '@storyboard/story-drafts';
+import { DraftManager, type DraftManagerDependencies } from '../../../packages/story-app/src/drafts/draftManager';
+import type { GenerateDraftRequest, GenerateDraftResult } from '@storyboard/story-drafts';
+import { GenerateDraftUseCase } from '../../../packages/story-app/src/drafts/generateDraftUseCase';
+import { ReviseAfterGenerateGate } from '../../../packages/story-app/src/drafts/reviseAfterGenerateGate';
 import { UsageMeter } from '@storyboard/story-ai';
 import { NodeUri, type StoryUri } from '@storyboard/story-model';
 

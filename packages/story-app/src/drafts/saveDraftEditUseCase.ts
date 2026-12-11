@@ -5,7 +5,7 @@ import {
   draftPath,
   type Draft,
 } from '@storyboard/story-model';
-import type { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';
+import type { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import type { IFileSystem } from '@storyboard/story-host';
 
 import type { IUseCase } from '@storyboard/story-model';

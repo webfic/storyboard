@@ -1,9 +1,8 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { IDraftRepository } from '#drafts/ports/draftRepositories';
+import type { IDraftRepository, SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { SceneContextReader } from '@storyboard/story-memory';
 import type { SceneInputHasher } from '@storyboard/story-memory';
 import type { StoryLedger } from '@storyboard/story-memory';
-import type { SceneNarrationResolver } from '#drafts/stores/sceneNarrationResolver';
 import type { GenerationTraceRecorder } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
@@ -19,8 +18,8 @@ import {
   SceneGenerationInputsLoader,
   type SceneGenerationInputsRequest,
   type SceneGenerationInputsResult,
-} from '#drafts/stores/sceneGenerationInputs';
-import { StoryStateRecorder } from '#drafts/useCases/updateStoryState';
+} from '#app/drafts/sceneGenerationInputs';
+import { StoryStateRecorder } from '#app/drafts/updateStoryState';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 
 export interface GenerateStoryStateRequest {

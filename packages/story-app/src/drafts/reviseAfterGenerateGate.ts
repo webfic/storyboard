@@ -10,14 +10,14 @@ import {
   parseSceneFileName,
 } from '@storyboard/story-model';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { RevisionPlanRecorder } from '#drafts/stores/revisionPlanRecorder';
+import type { RevisionPlanRecorder } from '@storyboard/story-drafts';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceLocator } from '@storyboard/story-host';
 import type {
   ReviseDraftUseCase,
   ReviseDraftWorkflowResult,
-} from '#drafts/useCases/reviseDraftUseCase';
+} from '#app/drafts/reviseDraftUseCase';
 
 export type ReviseGateHooks = {
   readonly onProgress?: (message: string) => void;

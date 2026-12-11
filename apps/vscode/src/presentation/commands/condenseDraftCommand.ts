@@ -7,8 +7,8 @@ import {
   type CondenseReviewLabels,
 } from '@/presentation/commands/condenseDraft';
 
-import type { CondenseDraftResult } from '@storyboard/story-drafts';
-import type { DraftManager } from '@storyboard/story-drafts';
+import type { CondenseDraftResult } from '@storyboard/story-app';
+import type { DraftManager } from '@storyboard/story-app';
 import {
   createDraft,
   parseDraft,

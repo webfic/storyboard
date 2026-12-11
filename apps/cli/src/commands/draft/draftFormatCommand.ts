@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { failure } from '@/commands/outcomes';
 import { resolveSceneStemFrom } from '@/commands/sceneArguments';
-import type { ApplyDraftFormatResult } from '@storyboard/story-drafts';
+import type { ApplyDraftFormatResult } from '@storyboard/story-app';
 
 export class DraftFormatCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

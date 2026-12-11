@@ -5,7 +5,8 @@ import {
   type UsageMeterSession,
 } from '@storyboard/story-ai';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type { DraftManager, RevisionPlanRecorder } from '@storyboard/story-drafts';
+import type { RevisionPlanRecorder } from '@storyboard/story-drafts';
+import type { DraftManager } from '#app/drafts/draftManager';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { ManuscriptManager } from '#app/manuscript/manuscriptManager';
 import type { ChapterSummaryLedger, MemoryManager } from '@storyboard/story-memory';

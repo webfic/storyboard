@@ -9,7 +9,7 @@ import type {
   StoryWorkspaceFolder,
   DraftGenerationStepId,
 } from '@storyboard/story-model';
-import type { IDraftRepository } from '#drafts/ports/draftRepositories';
+import { type ChapterNarrationDefaults, type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, resolveSceneBreakJoiner, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
 import type { SceneContextReader } from '@storyboard/story-memory';
 import type { SceneInputHasher } from '@storyboard/story-memory';
 import type { StoryLedger } from '@storyboard/story-memory';
@@ -20,17 +20,7 @@ import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceLocator } from '@storyboard/story-host';
 import type { ConfigBridge } from '@storyboard/story-settings';
 
-import type {
-  ChapterNarrationDefaults,
-  SceneNarrationResolver,
-  SceneThreadContext,
-} from '#drafts/stores/sceneNarrationResolver';
-import { resolveSceneBreakJoiner } from '#drafts/pipeline/sceneGenerationPolicies';
-import type {
-  GenerateDraftRequest,
-  GenerateDraftResult,
-} from '#drafts/useCases/draftGenerationContract';
-import { SceneBeatsResolver } from '#drafts/useCases/resolveSceneBeats';
+import { SceneBeatsResolver } from '#app/drafts/resolveSceneBeats';
 import { StoryMemoryAuditor, type StoryMemoryAudit } from '@storyboard/story-memory';
 import { ChapterMemoryAuditor, type ChapterMemoryAudit } from '@storyboard/story-memory';
 

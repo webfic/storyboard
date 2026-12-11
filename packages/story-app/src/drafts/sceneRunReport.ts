@@ -1,14 +1,14 @@
 import type { ConfigBridge } from '@storyboard/story-settings';
 import { parseDraft, type BeatLocation, type UsageRecord } from '@storyboard/story-model';
-import type { BeatLocator } from '#drafts/useCases/beatLocator';
-import type { GenerateDraftResult } from '#drafts/useCases/generateDraftUseCase';
+import type { BeatLocator } from '#app/drafts/beatLocator';
+import type { GenerateDraftResult } from '#app/drafts/generateDraftUseCase';
 import {
   isSeedHonouredByEveryCall,
   summarizeUsageByStage,
   type StageUsage,
 } from '@storyboard/story-ai';
 import type { UsageMeter, UsageMeterSession } from '@storyboard/story-ai';
-import { locateBeatRanges, type BeatRange } from '#drafts/pipeline/beatRanges';
+import { type BeatRange, locateBeatRanges } from '@storyboard/story-drafts';
 import type { IFileSystem } from '@storyboard/story-host';
 
 export interface SceneRunReport {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import * as vscode from "vscode"
 
-import { InlineCompleter } from "../../../../../../packages/story-drafts/src/useCases/inlineCompleter"
+import { InlineCompleter } from '../../../../../../packages/story-app/src/drafts/inlineCompleter';
 
 describe("InlineCompleter", () => {
   it("asks the inline completion provider for the scene and returns its text", async () => {

@@ -2,7 +2,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { DraftHistoryArchiver, SaveDraftEditUseCase } from '@storyboard/story-drafts';
+import { DraftHistoryArchiver } from '@storyboard/story-drafts';
+import { SaveDraftEditUseCase } from '../../../packages/story-app/src/drafts/saveDraftEditUseCase';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { createDraft, NodeUri, parseDraft, serializeDraft } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';

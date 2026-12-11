@@ -237,11 +237,9 @@ file; everything else derives from it.
 - Where two homes cannot be merged (manifest versus code), a test must fail when they disagree.
 - `scripts/architecture/check-workspace.mjs` (root `npm run lint`) fails the build when an owned
   literal appears outside its owner file; add the pair to `OWNED_LITERALS` when you give a value a single home.
-  The same check fails a package that imports a package not below it in `PACKAGE_ORDER` (an upward
-  import still to remove would wait in `UPWARD_IMPORTS_TO_REMOVE`, which only shrinks), 
-  It also fails a module package that imports another module package (only base packages are
-  allowed; what modules still import from each other is listed in
-  `scripts/architecture/siblingImportsToRemove.json`, which only shrinks), and a package that
+  The same check holds every package to its layer: `story-app` may import any package, a module
+  package (`MODULE_PACKAGES`) only base packages and never another module package, and a base
+  package only the base packages after it in `BASE_PACKAGE_ORDER`. It also fails a package that
   imports itself through its own package name.
 - Anything the webview reaches value-first must come from a narrow entry (`@storyboard/*/contracts`),
   never a package barrel: barrels export node-only modules and break the browser bundle.

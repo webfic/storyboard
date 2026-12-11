@@ -1067,12 +1067,13 @@ CLI에 없는 기능이 확장에 생기지 않도록 `apps/cli/test/parity.test
 
 ### 12.1 계층 구조
 
-내부 계층은 `packages/story-model`과 모듈 패키지에 있고 모든 앱이 공유한다. 패키지는 위에서 아래로만
-의존한다 — `story-app` ← `story-novel` ← `story-workspace` ← `story-studio` ←
-`story-interviews` ← `story-notes` ← `story-drafts` ← `story-memory` ← `story-planning` ← `story-scenes` ←
-`story-cards` ← `story-ai` ← `story-settings` ← `story-bundles` ← `story-cache` ← `story-host-node` ← `story-host` ←
-`story-model`. 아래 모듈이 위 모듈의 일을 불러야 하면 아래 모듈이 포트를 선언하고 `story-app`이 위 모듈의
-구현을 넣어 준다. 다른 모듈은 창구(매니저)로만 부른다. 앱에 남은 것은 호스트 어댑터와 그 호스트의 입출력뿐이다.
+내부 계층은 `packages/story-model`과 모듈 패키지에 있고 모든 앱이 공유한다. 패키지는 세 층이다 —
+맨 위의 `story-app`은 어느 패키지든 쓴다. 모듈 패키지(`story-cards`·`story-scenes`·`story-planning`·
+`story-memory`·`story-drafts`·`story-notes`·`story-interviews`·`story-studio`·`story-workspace`·`story-novel`)는
+나란히 놓여 서로를 모르고 바탕 패키지만 쓴다. 바탕 패키지는 `story-ai` ← `story-settings` ← `story-bundles` ←
+`story-cache` ← `story-host-node` ← `story-host` ← `story-model` 순서로 자기 뒤의 것만 쓴다. 한 모듈이 다른
+모듈의 저장소를 읽어야 하면 `story-model`의 `ports/`에 있는 계약을 생성자로 받고 `story-app`의 조립이 그 구현을
+넣어 준다. 다른 모듈의 일은 창구(매니저)로만 부른다. 앱에 남은 것은 호스트 어댑터와 그 호스트의 입출력뿐이다.
 
 ```text
 packages/story-model/src/
@@ -1129,11 +1130,9 @@ apps/vscode/src/extension.ts
 - `packages/story-model`: 자체 레이어 방향 — `element` 는 자기만, `format` 은 `format`/`element` 만,
   `contracts` 는 `contracts`/`format`/`element` 만, 이어서 `records`·`domain`·`paths`·`ports` 는 각각 자기보다 앞선 것만 import 한다. 확장↔웹뷰 계약 `rpc` 는 맨 바깥 층으로 `records` 와 그 앞만 쓰고, 다른 층은 `rpc` 를 import 하지 않는다. 순환도 막는다.
 - `packages/story-drafts`: `pipeline` 은 자기 폴더(와 다른 패키지)만 import 한다. 순환도 막는다.
-- 저장소 루트의 `scripts/architecture/check-workspace.mjs`: 패키지는 순서표(`PACKAGE_ORDER`)의 아래쪽만
-  import 한다.
-  모듈 패키지는 다른 모듈 패키지를 import 하지 않고 바탕 패키지만 쓴다. 지금 모듈끼리 가져오는 이름은
-  `scripts/architecture/siblingImportsToRemove.json`에 적혀 있고, 이 목록도 줄어들기만 한다. 패키지는
-  자기 이름으로 자기를 import 하지 않는다.
+- 저장소 루트의 `scripts/architecture/check-workspace.mjs`: 모든 패키지는 자기 층의 규칙대로만 import
+  한다 — `story-app`은 무엇이든, 모듈 패키지(`MODULE_PACKAGES`)는 바탕 패키지만(다른 모듈 패키지는 안 됨),
+  바탕 패키지는 `BASE_PACKAGE_ORDER`에서 자기 뒤의 바탕만. 패키지는 자기 이름으로 자기를 import 하지 않는다.
 - 앱은 모듈 패키지의 클래스를 직접 만들지 않는다(`refuseEngineConstruction`).
 
 - 350 LOC 초과 예외(근거 있는 유지): `packages/story-settings/src/stores/ConfigBridge.ts`(cohesive 어댑터, 함수 복잡도 낮음 — 길이만으로 분해하지 않음).

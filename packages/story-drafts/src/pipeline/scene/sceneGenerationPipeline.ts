@@ -18,7 +18,8 @@ import type {
   SceneStageWarning,
   SceneWarning,
 } from '#drafts/pipeline/sceneGenerationTypes';
-import { resolveScenePipelinePlan, type SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
+import { resolveScenePipelinePlan } from '#drafts/pipeline/sceneStageCatalog';
+import type { SceneStageId } from '@storyboard/story-model';
 
 export const sceneStages: Readonly<Record<SceneStageId, ISceneStage>> = {
   buildPersonas: new BuildPersonasStage(),

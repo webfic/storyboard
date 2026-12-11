@@ -1,11 +1,10 @@
 import { createHash } from 'node:crypto';
 
-import type { StoryUri } from '@storyboard/story-model';
+import type { SceneStageId, StoryUri } from '@storyboard/story-model';
 import { z } from 'zod';
 
 import type { IRunStore, IWorkspaceStores } from '@storyboard/story-cache';
 import type { SceneRunCheckpoint } from '#drafts/pipeline/sceneGenerationTypes';
-import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
 import type { DraftRunReuse, DraftRunStop } from '#drafts/useCases/draftGenerationContract';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 

@@ -5,9 +5,8 @@ import {
   buildGenerateOptions,
   withAttribution,
 } from '#drafts/pipeline/sceneGenerationStages';
-import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
 import type { GenerateTextOptions } from '@storyboard/story-ai';
-import type { CharacterCard } from '@storyboard/story-model';
+import type { CharacterCard, SceneStageId } from '@storyboard/story-model';
 
 export class BuildPersonasStage implements ISceneStage {
   public readonly id: SceneStageId = 'buildPersonas';

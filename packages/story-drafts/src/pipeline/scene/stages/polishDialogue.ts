@@ -20,14 +20,13 @@ import {
   violationKindsOf,
   type SectionViolation,
 } from '#drafts/pipeline/sectionValidation';
-import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
 import {
   characterCatchphrases,
   type GenerateTextOptions,
   type SceneDialoguePolishResult,
   type SceneDialogueRewrite,
 } from '@storyboard/story-ai';
-import { type CharacterCard, findBeatCoinedAddressTerms, type TraceDialogueLineChange } from '@storyboard/story-model';
+import { type CharacterCard, findBeatCoinedAddressTerms, type SceneStageId, type TraceDialogueLineChange } from '@storyboard/story-model';
 
 const firstAttemptNumber: number = 1;
 

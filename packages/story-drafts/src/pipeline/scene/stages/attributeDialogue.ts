@@ -3,10 +3,10 @@ import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { buildGenerateOptions, withAttribution } from '#drafts/pipeline/sceneGenerationStages';
 import type { ResolvedSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import { quotedDialoguePatternFor } from '#drafts/pipeline/sectionValidation';
-import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
 import type { GenerateTextOptions } from '@storyboard/story-ai';
 import {
   computeDraftBodyHash,
+  type SceneStageId,
   unknownDialogueSpeaker,
   type CharacterRef,
   type SceneDialogueRecord,

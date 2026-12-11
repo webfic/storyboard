@@ -37,7 +37,6 @@ import {
   validateExpandedSection,
   type SectionViolation,
 } from '#drafts/pipeline/sectionValidation';
-import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
 import type { SceneExpansionProgress, SceneWarning } from '#drafts/pipeline/sceneGenerationTypes';
 import {
   describeSentenceFrameBudget,
@@ -47,7 +46,7 @@ import {
 import { scopeBackgroundFacts } from '#drafts/pipeline/sectionBackgroundFacts';
 import { selectSectionCastFacts } from '#drafts/pipeline/sectionCastFacts';
 import type { GenerateTextOptions } from '@storyboard/story-ai';
-import { type CatchphraseBudget, describeCatchphraseBudget, findBeatCoinedAddressTerms, formatBackgroundFactConflict, planSectionCatchphraseBudgets, planSectionWithheldAddressTerms, resolveCraftContract, type Background, type CraftContract, type SceneBeat, type StyleDirective, type TraceCallTag } from '@storyboard/story-model';
+import { type CatchphraseBudget, describeCatchphraseBudget, findBeatCoinedAddressTerms, formatBackgroundFactConflict, planSectionCatchphraseBudgets, planSectionWithheldAddressTerms, resolveCraftContract, type Background, type CraftContract, type SceneBeat, type SceneStageId, type StyleDirective, type TraceCallTag } from '@storyboard/story-model';
 
 export interface CheckedSectionText {
   readonly text: string;

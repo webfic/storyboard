@@ -1,8 +1,12 @@
 import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { assertNotCancelled } from '#drafts/pipeline/sceneGenerationStages';
-import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
-import type { Background, BackgroundCard, IBackgroundMemoryStore } from '@storyboard/story-model';
+import type {
+  Background,
+  BackgroundCard,
+  IBackgroundMemoryStore,
+  SceneStageId,
+} from '@storyboard/story-model';
 
 export class DescribeBackgroundStage implements ISceneStage {
   public readonly id: SceneStageId = 'describeBackground';

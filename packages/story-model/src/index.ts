@@ -83,6 +83,7 @@ export * from '#model/domain/jsonRepair';
 export * from '#model/records/noteAbsorb';
 export * from '#model/format/interview';
 export * from '#model/records/novelRun';
+export * from '#model/records/sceneStage';
 export * from '#model/domain/slop';
 export * from '#model/domain/slopPhrases';
 export * from '#model/records/generationContractReadiness';

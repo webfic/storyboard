@@ -1,22 +1,32 @@
-import type {
-  AssembleManuscriptRequest,
-  AssembleManuscriptResult,
+import type { AiGateway } from '@storyboard/story-ai';
+import type { IStoryboardLogger } from '@storyboard/story-host';
+import type { ManuscriptAssemblyRepository } from '#manuscript/stores/manuscriptAssemblyRepository';
+import {
+  type AssembleManuscriptRequest,
+  type AssembleManuscriptResult,
   AssembleManuscriptUseCase,
 } from '#manuscript/useCases/assembleManuscriptUseCase';
-import type {
-  ExportManuscriptResult,
+import {
+  type ExportManuscriptResult,
   ExportManuscriptUseCase,
-  LoadExportSourceResult,
+  type LoadExportSourceResult,
 } from '#manuscript/useCases/exportManuscriptUseCase';
-import type {
-  ReviewManuscriptRequest,
-  ReviewManuscriptResult,
+import {
+  type ReviewManuscriptRequest,
+  type ReviewManuscriptResult,
   ReviewManuscriptUseCase,
 } from '#manuscript/useCases/reviewManuscriptUseCase';
 import type { RevisionPlanRecorder, StoredRevisionPlan } from '@storyboard/story-drafts';
 import type { ManuscriptExportFormat, StoryUri } from '@storyboard/story-model';
 
 export interface ManuscriptManagerDependencies {
+  readonly assembly: ManuscriptAssemblyRepository;
+  readonly logger: IStoryboardLogger;
+  readonly aiGateway: AiGateway;
+  readonly revisionPlanRecorder: RevisionPlanRecorder;
+}
+
+export interface ManuscriptManagerParts {
   readonly assembleManuscriptUseCase: AssembleManuscriptUseCase;
   readonly reviewManuscriptUseCase: ReviewManuscriptUseCase;
   readonly exportManuscriptUseCase: ExportManuscriptUseCase;
@@ -24,7 +34,11 @@ export interface ManuscriptManagerDependencies {
 }
 
 export class ManuscriptManager {
-  public constructor(private readonly deps: ManuscriptManagerDependencies) {}
+  private readonly deps: ManuscriptManagerParts;
+
+  public constructor(dependencies: ManuscriptManagerDependencies) {
+    this.deps = this.buildParts(dependencies);
+  }
 
   public get assembler(): AssembleManuscriptUseCase {
     return this.deps.assembleManuscriptUseCase;
@@ -52,5 +66,23 @@ export class ManuscriptManager {
     format: ManuscriptExportFormat,
   ): Promise<ExportManuscriptResult> {
     return this.deps.exportManuscriptUseCase.writeExport(targetUri, markdown, format);
+  }
+
+  private buildParts(dependencies: ManuscriptManagerDependencies): ManuscriptManagerParts {
+    const { assembly, logger, aiGateway } = dependencies;
+
+    return {
+      assembleManuscriptUseCase: new AssembleManuscriptUseCase({
+        logger,
+        manuscriptAssembly: assembly,
+      }),
+      reviewManuscriptUseCase: new ReviewManuscriptUseCase({
+        logger,
+        aiGateway,
+        manuscriptReview: assembly,
+      }),
+      exportManuscriptUseCase: new ExportManuscriptUseCase({ manuscriptExport: assembly }),
+      revisionPlanRecorder: dependencies.revisionPlanRecorder,
+    };
   }
 }

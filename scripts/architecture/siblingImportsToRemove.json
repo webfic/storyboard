@@ -26,9 +26,9 @@
   },
   "story-manuscript": {
     "story-drafts": ["DraftRepository", "RevisionPlanRecorder", "StoredRevisionPlan"],
-    "story-memory": ["ChapterSummaryLedger", "MemoryStores"],
+    "story-memory": ["ChapterSummaryLedger"],
     "story-planning": ["ProjectRepository"],
-    "story-scenes": ["CardFactReader", "ChapterOutlineStore", "SceneStores"]
+    "story-scenes": ["CardFactReader", "ChapterOutlineStore"]
   },
   "story-memory": {
     "story-cards": ["BackgroundFactConflictStore", "WorkspaceCards"],

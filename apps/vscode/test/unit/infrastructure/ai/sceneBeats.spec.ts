@@ -48,7 +48,7 @@ describe("SceneBeatsPrompt", () => {
 
 describe("mock scene beats", () => {
   it("returns a JSON string array so the beats step works with the mock provider", async () => {
-    const { MockAiProvider } = await import('@storyboard/story-ai')
+    const { MockAiProvider } = await import('../../../../../../packages/story-ai/src/providers/MockAiProvider')
     const response = await new MockAiProvider().generate({
       taskName: "sceneBeats",
       messages: [{ role: "user", content: "[씬 카드]\n[목적]\n진아가 엽서를 발견한다" }]

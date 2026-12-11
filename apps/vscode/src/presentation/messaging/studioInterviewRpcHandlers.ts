@@ -2,11 +2,8 @@ import * as vscode from 'vscode';
 
 import type { CardManager, CardReading } from '@storyboard/story-app';
 import { type InterviewManager, type InterviewStartResult } from '@storyboard/story-app';
-import {
-  parseCardIdFromPath,
-  type StoryboardRequestPayload,
-  type StoryboardResponsePayload,
-} from '@storyboard/story-model';
+import { parseCardIdFromPath } from '@storyboard/story-model';
+import type { StoryboardRequestPayload, StoryboardResponsePayload } from '@storyboard/story-rpc';
 import type { InterviewQuestion, StoryboardCard } from '@storyboard/story-format';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 

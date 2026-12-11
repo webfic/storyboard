@@ -13,7 +13,7 @@ import {
 } from '@/presentation/messaging/bridge';
 import { AiRpc, UsageRpc } from '@/presentation/messaging/aiRpcHandlers';
 import { type AiManager, type UsageLedgerRecorder } from '@storyboard/story-app';
-import type { StoryboardResponsePayload, SidebarCardsInitialData } from '@storyboard/story-model';
+import type { StoryboardResponsePayload, SidebarCardsInitialData } from '@storyboard/story-rpc';
 import type { UsageSummaryByEntity, SidebarCardSummary } from '@storyboard/story-contracts';
 import { createWebviewHtml, getWebviewDistRoot } from '@/presentation/providers/webviewHtml';
 import { cardEditorViewType, sidebarViewIds } from '@/contributionIds';

@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { createStoryboardErrorResponse, createStoryboardSuccessResponse, parseStoryboardRequestMessage } from "@storyboard/story-model"
-import { aiProvidersCheckConnectionResponsePayloadSchema } from "../../../../../packages/story-model/src/rpc/ai"
-import { storyboardMessageProtocolVersion } from "../../../../../packages/story-model/src/rpc/atoms"
+import {
+  createStoryboardErrorResponse,
+  createStoryboardSuccessResponse,
+  parseStoryboardRequestMessage,
+} from "@storyboard/story-rpc";
+import { aiProvidersCheckConnectionResponsePayloadSchema } from "../../../../../packages/story-rpc/src/ai"
+import { storyboardMessageProtocolVersion } from "../../../../../packages/story-rpc/src/atoms"
 
 describe("storyboard messaging protocol", () => {
   it("parses a supported cards.list request", () => {

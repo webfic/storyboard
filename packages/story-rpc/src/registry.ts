@@ -9,7 +9,7 @@ import {
   aiProvidersCheckConnectionResponsePayloadSchema,
   aiProvidersListRequestPayloadSchema,
   aiProvidersListResponsePayloadSchema,
-} from '#model/rpc/ai';
+} from '#rpc/ai';
 import {
   cardsDeleteRequestPayloadSchema,
   cardsDeleteResponsePayloadSchema,
@@ -22,17 +22,17 @@ import {
   cardsPendingRequestPayloadSchema,
   cardsPendingListResponsePayloadSchema,
   cardsPendingSettleResponsePayloadSchema,
-} from '#model/rpc/cards';
+} from '#rpc/cards';
 import {
   projectReadContractRequestPayloadSchema,
   projectReadContractResponsePayloadSchema,
   projectUpdateContractRequestPayloadSchema,
   projectUpdateContractResponsePayloadSchema,
-} from '#model/rpc/project';
+} from '#rpc/project';
 import {
   relationsListRequestPayloadSchema,
   relationsListResponsePayloadSchema,
-} from '#model/rpc/relations';
+} from '#rpc/relations';
 import {
   scenesGenerateDraftRequestPayloadSchema,
   scenesGenerateDraftResponsePayloadSchema,
@@ -42,13 +42,13 @@ import {
   scenesOpenDraftResponsePayloadSchema,
   scenesOpenSceneRequestPayloadSchema,
   scenesOpenSceneResponsePayloadSchema,
-} from '#model/rpc/scenes';
+} from '#rpc/scenes';
 import {
   secretsDeleteApiKeyRequestPayloadSchema,
   secretsDeleteApiKeyResponsePayloadSchema,
   secretsWriteApiKeyRequestPayloadSchema,
   secretsWriteApiKeyResponsePayloadSchema,
-} from '#model/rpc/secrets';
+} from '#rpc/secrets';
 import {
   settingsMutationOkResponsePayloadSchema,
   settingsReadRequestPayloadSchema,
@@ -58,7 +58,7 @@ import {
   settingsUpdateProviderModelRequestPayloadSchema,
   settingsUpdateSettingValueRequestPayloadSchema,
   settingsUpdateTaskAiConfigRequestPayloadSchema,
-} from '#model/rpc/settings';
+} from '#rpc/settings';
 import {
   studioCreateRequestPayloadSchema,
   studioCreateResponsePayloadSchema,
@@ -88,8 +88,8 @@ import {
   studioSessionSaveResponsePayloadSchema,
   studioStageRequestPayloadSchema,
   studioStageResponsePayloadSchema,
-} from '#model/rpc/studio';
-import { usageReadRequestPayloadSchema, usageReadResponsePayloadSchema } from '#model/rpc/usage';
+} from '#rpc/studio';
+import { usageReadRequestPayloadSchema, usageReadResponsePayloadSchema } from '#rpc/usage';
 import {
   interviewsAnswerRequestPayloadSchema,
   interviewsAnswerResponsePayloadSchema,
@@ -100,11 +100,11 @@ import {
   interviewsSessionRequestPayloadSchema,
   interviewsStartRequestPayloadSchema,
   interviewsStartResponsePayloadSchema,
-} from '#model/rpc/interviews';
+} from '#rpc/interviews';
 import {
   workspaceRunCommandRequestPayloadSchema,
   workspaceRunCommandResponsePayloadSchema,
-} from '#model/rpc/commands';
+} from '#rpc/commands';
 
 export const storyboardRequestPayloadSchemas = {
   'cards.list': cardsListRequestPayloadSchema,

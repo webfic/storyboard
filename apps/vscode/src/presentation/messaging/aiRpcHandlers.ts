@@ -1,6 +1,7 @@
 import type * as vscode from 'vscode';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
-import { emptyUsageSummary, type StoryboardResponsePayload } from '@storyboard/story-model';
+import { emptyUsageSummary } from '@storyboard/story-model';
+import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
 import { type StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { type AiManager, type UsageLedgerRecorder } from '@storyboard/story-app';
 

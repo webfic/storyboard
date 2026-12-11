@@ -13,7 +13,7 @@ import { fieldGroupClass, sbInputClass } from '@webview/components/settings/sett
 import type {
   ProviderRuntimeConfig,
   SettingsMutationOkResponsePayload,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-rpc';
 import {
   requiresApiKey,
   type AiProviderStatus,

@@ -10,7 +10,7 @@ import {
   type StoryboardRpcHandlers,
   type StoryboardWebviewBridge,
 } from '@/presentation/messaging/bridge';
-import type { StoryboardResponsePayload, StudioInitialData } from '@storyboard/story-model';
+import type { StoryboardResponsePayload, StudioInitialData } from '@storyboard/story-rpc';
 import type {
   StudioCreatableKind,
   StudioSessionSnapshot,

@@ -21,7 +21,7 @@ import {
   type SettingsReadSnapshot,
 } from '@webview/components/settings/settingsSnapshot';
 import type { VscodeApi } from '@webview/lib/vscodeApi';
-import type { SettingsMutationOkResponsePayload } from '@storyboard/story-model/contracts';
+import type { SettingsMutationOkResponsePayload } from '@storyboard/story-rpc';
 
 interface SavedNotice {
   readonly message: string;

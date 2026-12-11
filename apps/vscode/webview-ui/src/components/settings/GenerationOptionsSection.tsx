@@ -4,7 +4,7 @@ import { Button } from '@webview/components/ui/Button';
 import { SectionHeader } from '@webview/components/ui/SectionHeader';
 import type {
   SettingsMutationOkResponsePayload,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-rpc';
 import {
   decimalSettingStep,
   parseSettingNumberInput,

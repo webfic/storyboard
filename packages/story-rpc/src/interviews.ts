@@ -14,7 +14,7 @@ import {
   type InterviewQuestion,
   type InterviewSessionSummary,
 } from '@storyboard/story-format';
-import { uriStringSchema } from '#model/rpc/atoms';
+import { uriStringSchema } from '#rpc/atoms';
 
 export interface InterviewsStartRequestPayload {
   uri: string;

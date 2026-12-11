@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { RelationLink } from '@storyboard/story-format';
 import { RelationListCharacter } from '@storyboard/story-contracts';
-import { uriStringSchema } from '#model/rpc/atoms';
+import { uriStringSchema } from '#rpc/atoms';
 
 export interface RelationsListRequestPayload {
   [key: string]: never;

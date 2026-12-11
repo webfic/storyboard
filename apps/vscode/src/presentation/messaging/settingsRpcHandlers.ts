@@ -1,5 +1,5 @@
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
-import type { StoryboardResponsePayload, SettingsConfigFiles } from '@storyboard/story-model';
+import type { StoryboardResponsePayload, SettingsConfigFiles } from '@storyboard/story-rpc';
 import {
   type AiTaskName,
   type AiProviderStatus,

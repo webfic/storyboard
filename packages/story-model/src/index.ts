@@ -287,21 +287,3 @@ export {
   failedResult,
   runUseCase,
 } from '#model/domain/useCase';
-export { type SettingsConfigFiles } from '#model/rpc/settings';
-export {
-  type StoryboardRequestMethod,
-  type StoryboardRequestPayload,
-  type StoryboardResponsePayload,
-} from '#model/rpc/registry';
-export {
-  type StoryboardRequestMessage,
-  createStoryboardErrorResponse,
-  createStoryboardSuccessResponse,
-  parseStoryboardRequestMessage,
-} from '#model/rpc/envelope';
-export type {
-  RelationGraphInitialData,
-  SidebarCardsInitialData,
-  SidebarScenesInitialData,
-  StudioInitialData,
-} from '#model/rpc/initialData';

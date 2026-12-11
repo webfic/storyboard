@@ -1,5 +1,5 @@
 import { storyboardCommandIds } from '@/contributionIds';
-import type { SettingsConfigFiles } from '@storyboard/story-model';
+import type { SettingsConfigFiles } from '@storyboard/story-rpc';
 import type {
   ConfigValueOrigin,
   DisposableHandle,

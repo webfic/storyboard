@@ -4,7 +4,7 @@ import type * as vscode from 'vscode';
 import type { StudioProposalPreparation } from '@storyboard/story-app';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import type { ProposalReviewService } from '@/presentation/providers/proposalReviewService';
-import type { StoryboardResponsePayload } from '@storyboard/story-model';
+import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
 
 export interface StudioProposalRpcHandlersDependencies {
   readonly reviewService: ProposalReviewService;

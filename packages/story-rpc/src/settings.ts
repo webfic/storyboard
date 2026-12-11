@@ -12,8 +12,8 @@ import {
   isValidStoryboardSettingValue,
   type AiProviderStatus,
 } from '@storyboard/story-contracts';
-import { type ProviderId, providerIdSchema, aiTaskNameSchema } from '#model/rpc/atoms';
-import { aiProviderStatusSchema } from '#model/rpc/ai';
+import { type ProviderId, providerIdSchema, aiTaskNameSchema } from '#rpc/atoms';
+import { aiProviderStatusSchema } from '#rpc/ai';
 
 const providerModelOptionSchema: z.ZodType<ProviderModelOption> = z.object({
   id: z.string().trim().min(1),

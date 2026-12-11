@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { createWebviewBridge, type StoryboardWebviewLike } from "@/presentation/messaging/bridge"
 import { StudioSessionRpc } from "@/presentation/messaging/studioSessionRpcHandlers"
-import { storyboardMessageProtocolVersion } from "../../../../../../packages/story-model/src/rpc/atoms"
+import { storyboardMessageProtocolVersion } from "../../../../../../packages/story-rpc/src/atoms"
 import type { IStudioSessionRepository } from '@storyboard/story-studio';
 import type {
   StudioEntity,

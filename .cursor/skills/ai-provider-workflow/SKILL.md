@@ -21,7 +21,7 @@ Authoritative detail: [`ARCHITECTURE.md`](ARCHITECTURE.md) (settings and command
 
 ## Implementation boundaries
 
-- Shared RPC/message schemas: [`packages/story-model/src/rpc/`](packages/story-model/src/rpc/) and related zod schemas—extend in one place, validate at the extension boundary.
+- Shared RPC/message schemas: [`packages/story-rpc/src/`](packages/story-rpc/src/) and related zod schemas—extend in one place, validate at the extension boundary.
 - Provider registry: [`packages/story-ai/src/providers/providerRegistry.ts`](packages/story-ai/src/providers/providerRegistry.ts) resolves a provider id through the factory table in [`providerFactory.ts`](packages/story-ai/src/providers/providerFactory.ts); `SecretStore` + `ConfigBridge` reach a provider as the factory context.
 - New provider: add its catalog row (`providerCatalog.ts`), implement the shared `AiProvider` surface in `providers/<Name>Provider.ts`, call `registerProviderFactory` at the bottom of that module and import it from `providers/index.ts`. The registry itself is not edited. Add tests with injected clients (no real network in unit tests by default).
 

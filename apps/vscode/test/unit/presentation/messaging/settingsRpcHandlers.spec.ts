@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest"
 
 import { createWebviewBridge, type StoryboardWebviewLike } from "@/presentation/messaging/bridge"
-import { parseStoryboardRequestMessage } from "@storyboard/story-model";
+import { parseStoryboardRequestMessage } from "@storyboard/story-rpc";
 import {
   aiProviderIds,
   listAvailableProviderIds,
   aiTaskNames,
   storyboardModelCatalog,
 } from "@storyboard/story-contracts";
-import { settingsUpdateProviderModelRequestPayloadSchema, settingsUpdateSettingValueRequestPayloadSchema, settingsUpdateTaskAiConfigRequestPayloadSchema } from "../../../../../../packages/story-model/src/rpc/settings"
-import { storyboardMessageProtocolVersion } from "../../../../../../packages/story-model/src/rpc/atoms"
+import { settingsUpdateProviderModelRequestPayloadSchema, settingsUpdateSettingValueRequestPayloadSchema, settingsUpdateTaskAiConfigRequestPayloadSchema } from "../../../../../../packages/story-rpc/src/settings"
+import { storyboardMessageProtocolVersion } from "../../../../../../packages/story-rpc/src/atoms"
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { SettingsManager } from '../../../../../../packages/story-app/src/settings/settingsManager';
 import { createAiProviderRegistry } from '@storyboard/story-ai';

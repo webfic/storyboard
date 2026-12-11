@@ -1086,9 +1086,9 @@ packages/story-model/src/
   rpc/            # 확장↔웹뷰 계약(맨 바깥 층, 다른 층은 import 하지 않음)
 
 packages/story-<모듈>/src/    # cards·scenes·planning·memory·drafts·notes·interviews·manuscript·studio·workspace·novel
-  <모듈>Manager.ts  # 창구: 앱과 다른 모듈이 부르는 동사, 다른 모듈에 건네는 객체
-  <모듈>Module.ts   # 조립: buildXStores(다른 모듈이 먼저 받는 저장소) → buildXModule(창구)
-  useCases/       # 일 하나씩
+  <모듈>Manager.ts  # 창구(흐름이 아직 story-app 으로 올라가지 않은 모듈만): 앱과 다른 모듈이 부르는 동사
+  <모듈>Module.ts   # 조립: buildXStores(다른 모듈이 먼저 받는 저장소), 흐름이 남은 모듈은 buildXModule(창구)
+  useCases/       # 일 하나씩(흐름이 올라간 모듈에서는 부품만: 인터뷰 질문 전략, 노트 출처 포트)
   ports/          # 이 모듈만 쓰는 포트와 그 기록(다른 모듈과 나누는 것은 story-model 의 ports/)
   stores/         # 포트 구현: 번들, 리포지터리, 캐시 표
   stages/         # 파이프라인 단계(drafts 의 씬 파이프라인은 pipeline/, novel 의 장편 단계)
@@ -1099,7 +1099,8 @@ packages/story-bundles/src/     # 네 종류 요소가 함께 쓰는 번들 폴�
 packages/story-cache/src/       # 캐시 DB(.storyboard/cache/storyboard.db)와 그 표, WorkspaceCaches 창구
 
 packages/story-app/src/
-  storyboardApplication.ts   # 호스트 어댑터 6개 → 모듈마다 조립 함수를 한 번 불러 창구를 만드는 컴포지션 루트
+  storyboardApplication.ts   # 호스트 어댑터 6개 → 저장소를 한 번 만들고 매니저를 만드는 컴포지션 루트
+  scenes/ studio/ interviews/ notes/   # 도메인마다의 흐름: 매니저(생성자에서 자기 유즈케이스를 만듦)와 유즈케이스
   resourceOverrides.ts       # 작가 리소스 계층(prompts/·craftContract·promptVariants·compositionPresets·pipelines) 로더 — 작품 폴더 창구의 포트 구현
   parameterRegistry.ts       # 설정·생성 손잡이·프롬프트 온도를 출처와 함께 한 목록으로
   workspaceStatus.ts         # 여러 창구를 읽어 작품 상태와 다음 단계를 알려 준다
@@ -1126,8 +1127,7 @@ apps/vscode/src/extension.ts
   `contracts` 는 `contracts`/`format`/`element` 만, 이어서 `records`·`domain`·`paths`·`ports` 는 각각 자기보다 앞선 것만 import 한다. 확장↔웹뷰 계약 `rpc` 는 맨 바깥 층으로 `records` 와 그 앞만 쓰고, 다른 층은 `rpc` 를 import 하지 않는다. 순환도 막는다.
 - `packages/story-drafts`: `pipeline` 은 자기 폴더(와 다른 패키지)만 import 한다. 순환도 막는다.
 - 저장소 루트의 `scripts/architecture/check-workspace.mjs`: 패키지는 순서표(`PACKAGE_ORDER`)의 아래쪽만
-  import 하고, 모듈 패키지의 entry 는 창구와 조립 파일만 내놓는다. 지금 그 밖으로 내놓는 이름은
-  `scripts/architecture/nonDeskExportsToRemove.json`에 적혀 있고, 이 목록은 줄어들기만 한다.
+  import 한다.
   모듈 패키지는 다른 모듈 패키지를 import 하지 않고 바탕 패키지만 쓴다. 지금 모듈끼리 가져오는 이름은
   `scripts/architecture/siblingImportsToRemove.json`에 적혀 있고, 이 목록도 줄어들기만 한다. 패키지는
   자기 이름으로 자기를 import 하지 않는다.

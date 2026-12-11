@@ -2,7 +2,7 @@
   "name": "@storyboard/story-scenes",
   "version": "0.0.0",
   "private": true,
-  "description": "The scene module: scene cards and their bundles, the story structure and chapter plan, scene editing, and the SceneManager desk the apps and the other modules call",
+  "description": "The scene module: scene cards and their bundles, the story structure and chapter plan; its flow lives in story-app",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "imports": {

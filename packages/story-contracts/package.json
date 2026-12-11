@@ -1,0 +1,33 @@
+{
+  "name": "@storyboard/story-contracts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Storyboard's AI contracts and catalogs (providers, settings, generation knobs, response shapes) and the records the engine hands between modules, with no Node API so the webview can read them too",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "imports": {
+    "#contracts/*": "./src/*.ts"
+  },
+  "types": "src/index.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "zod": "^4.4.2"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.59.1",
+    "@typescript-eslint/parser": "^8.59.1",
+    "eslint": "^8.57.1",
+    "typescript": "^5.6.3"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "lint": "eslint \"src/**/*.ts\" && npm run typecheck && npm run check:architecture"
+  }
+}

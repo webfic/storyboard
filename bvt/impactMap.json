@@ -84,6 +84,17 @@
       ]
     },
     {
+      "id": "contracts-package",
+      "paths": [
+        "packages/story-contracts/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-contracts",
+        "npm run test --workspace storyboard-vscode -- test/unit/infrastructure/ai test/unit/shared",
+        "npm run test --workspace @storyboard/cli -- test/parameters.test.ts test/providerFactories.test.ts test/configuration.test.ts"
+      ]
+    },
+    {
       "id": "ai-prompts",
       "paths": [
         "packages/story-ai/src/prompts/**"
@@ -362,7 +373,8 @@
         "npm run check:architecture --workspace storyboard-vscode",
         "npm run check:architecture --workspace @storyboard/cli",
         "npm run check:architecture --workspace @storyboard/story-model",
-        "npm run check:architecture --workspace @storyboard/story-format"
+        "npm run check:architecture --workspace @storyboard/story-format",
+        "npm run check:architecture --workspace @storyboard/story-contracts"
       ]
     },
     {

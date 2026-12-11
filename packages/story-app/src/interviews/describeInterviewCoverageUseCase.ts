@@ -1,16 +1,6 @@
-import { describeInterviewSessionLocation } from '#interviews/stores/interviewRepository';
+import { chooseUpcomingScenes, collectBeatSituations, describeInterviewSessionLocation, type IInterviewRepository, type InterviewTuning, listCardAnsweredAxisIds, listOpenAxes, otherPlaceTokens, readSceneAxisScope, resolveInterviewTuning } from '@storyboard/story-interviews';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { IInterviewRepository } from '#interviews/ports/interviewRepository';
 import type { IFileSystem } from '@storyboard/story-host';
-import {
-  chooseUpcomingScenes,
-  collectBeatSituations,
-  listCardAnsweredAxisIds,
-  listOpenAxes,
-  readSceneAxisScope,
-  otherPlaceTokens,
-} from '#interviews/rules/interviewCoverage';
-import { resolveInterviewTuning, type InterviewTuning } from '#interviews/rules/interviewTuning';
 import { getStoryboardProjectPaths, type ICardSidebarRepository, type INoteAbsorbRepository, type ISceneRepository, type ISceneSidebarRepository, scenePath, type BibleSubjectKind, type InterviewAxesFile, type InterviewBeatSituation, type InterviewCardCoverage, type InterviewUnreadableWorkingModel, type InterviewWorkingModel, type SceneFile, type SceneListItem, type StoryboardCard, type StoryUri } from '@storyboard/story-model';
 
 export interface DescribeInterviewCoverageRequest {

@@ -5,26 +5,12 @@ import type { SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { IQuestionStrategy } from '#interviews/ports/questionStrategy';
-import { InterviewRepository } from '#interviews/stores/interviewRepository';
-import { BackgroundInterviewStrategy } from '#interviews/useCases/backgroundInterviewStrategy';
-import { CharacterInterviewStrategy } from '#interviews/useCases/characterInterviewStrategy';
+import { BackgroundInterviewStrategy, CharacterInterviewStrategy, type InterviewAnswerRequest, type InterviewConfirmRequest, type InterviewOpenSession, InterviewRepository, type InterviewResumeRequest, type InterviewSessionRequest, type InterviewStartRequest, type InterviewStartResult, type IQuestionStrategy, NarratorInterviewStrategy, type ReactionInterviewStrategyDependencies } from '@storyboard/story-interviews';
 import {
   type DescribeInterviewCoverageRequest,
   DescribeInterviewCoverageUseCase,
-} from '#interviews/useCases/describeInterviewCoverageUseCase';
-import { InterviewSessionProtocol } from '#interviews/useCases/interviewSessionProtocol';
-import { NarratorInterviewStrategy } from '#interviews/useCases/narratorInterviewStrategy';
-import type {
-  InterviewAnswerRequest,
-  InterviewConfirmRequest,
-  InterviewOpenSession,
-  InterviewResumeRequest,
-  InterviewSessionRequest,
-  InterviewStartRequest,
-  InterviewStartResult,
-  ReactionInterviewStrategyDependencies,
-} from '#interviews/useCases/reactionInterviewStrategy';
+} from '#app/interviews/describeInterviewCoverageUseCase';
+import { InterviewSessionProtocol } from '#app/interviews/interviewSessionProtocol';
 import type {
   ICardSidebarRepository,
   INoteAbsorbRepository,

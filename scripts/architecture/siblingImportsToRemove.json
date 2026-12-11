@@ -22,8 +22,7 @@
   },
   "story-interviews": {
     "story-cards": ["WorkspaceCards"],
-    "story-drafts": ["SceneNarrationResolver", "generationParameterDefault"],
-    "story-scenes": ["WorkspaceScenes"]
+    "story-drafts": ["SceneNarrationResolver", "generationParameterDefault"]
   },
   "story-manuscript": {
     "story-drafts": ["DraftRepository", "RevisionPlanRecorder", "StoredRevisionPlan"],

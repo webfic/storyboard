@@ -22,7 +22,6 @@
     "@storyboard/story-drafts": "*",
     "@storyboard/story-host": "*",
     "@storyboard/story-model": "*",
-    "@storyboard/story-scenes": "*",
     "@storyboard/story-settings": "*"
   },
   "devDependencies": {

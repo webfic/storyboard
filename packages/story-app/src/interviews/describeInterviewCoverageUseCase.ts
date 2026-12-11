@@ -1,5 +1,6 @@
 import { chooseUpcomingScenes, collectBeatSituations, describeInterviewSessionLocation, type IInterviewRepository, type InterviewTuning, listCardAnsweredAxisIds, listOpenAxes, otherPlaceTokens, readSceneAxisScope, resolveInterviewTuning } from '@storyboard/story-interviews';
 import type { ConfigBridge } from '@storyboard/story-settings';
+import { generationParameterDefault } from '@storyboard/story-drafts';
 import type { IFileSystem } from '@storyboard/story-host';
 import { getStoryboardProjectPaths, type ICardSidebarRepository, type INoteAbsorbRepository, type ISceneRepository, type ISceneSidebarRepository, scenePath, type BibleSubjectKind, type InterviewAxesFile, type InterviewBeatSituation, type InterviewCardCoverage, type InterviewUnreadableWorkingModel, type InterviewWorkingModel, type SceneFile, type SceneListItem, type StoryboardCard, type StoryUri } from '@storyboard/story-model';
 
@@ -29,6 +30,7 @@ export class DescribeInterviewCoverageUseCase {
   public async execute(request: DescribeInterviewCoverageRequest): Promise<InterviewCardCoverage[]> {
     const tuning: InterviewTuning = resolveInterviewTuning(
       this.dependencies.configBridge.getSceneGenerationTuning(),
+      generationParameterDefault,
     );
     const scenes: SceneFile[] = await this.loadUpcomingScenes(request, tuning);
     if (scenes.length === 0) {

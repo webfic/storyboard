@@ -12,7 +12,11 @@ import { type CardRoster, getStoryboardProjectPaths, type ICardRepository, type 
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IInterviewRepository } from '#interviews/ports/interviewRepository';
 import { chooseUpcomingScenes } from '#interviews/rules/interviewCoverage';
-import { resolveInterviewTuning, type InterviewTuning } from '#interviews/rules/interviewTuning';
+import {
+  type GenerationParameterDefault,
+  resolveInterviewTuning,
+  type InterviewTuning,
+} from '#interviews/rules/interviewTuning';
 import type {
   InterviewAnswerRequest,
   InterviewConfirmRequest,
@@ -129,6 +133,7 @@ export interface NarratorInterviewStrategyDependencies {
   readonly project: IProjectRepository;
   readonly interviews: IInterviewRepository;
   readonly sceneNarration: ISceneNarrationResolver;
+  readonly parameterDefault: GenerationParameterDefault;
 }
 
 export class NarratorInterviewStrategy implements IQuestionStrategy {
@@ -388,7 +393,10 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
     narrator: NarratorCard,
   ): Promise<NarratorInterviewContext> {
     const { workspaceRoot } = request;
-    const tuning: InterviewTuning = resolveInterviewTuning(this.dependencies.configBridge.getSceneGenerationTuning());
+    const tuning: InterviewTuning = resolveInterviewTuning(
+      this.dependencies.configBridge.getSceneGenerationTuning(),
+      this.dependencies.parameterDefault,
+    );
     const scenes: readonly SceneFile[] = await this.loadNarratedScenes(workspaceRoot, narrator, tuning, request.sceneStems);
 
     return {

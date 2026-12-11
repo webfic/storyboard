@@ -1,6 +1,6 @@
 import type { GenerationKnobs } from '@storyboard/story-model';
 
-import { generationParameterDefault } from '@storyboard/story-drafts';
+export type GenerationParameterDefault = (id: string) => number;
 
 export interface InterviewTuning {
   readonly optionCount: number;
@@ -17,25 +17,28 @@ export interface InterviewTuning {
   readonly distillEveryAnswers: number;
 }
 
-function knob(knobs: GenerationKnobs | undefined, leaf: keyof InterviewTuning): number {
-  const id: string = `generation.interview.${leaf}`;
+export function resolveInterviewTuning(
+  knobs: GenerationKnobs | undefined,
+  parameterDefault: GenerationParameterDefault,
+): InterviewTuning {
+  const knob = (leaf: keyof InterviewTuning): number => {
+    const id: string = `generation.interview.${leaf}`;
 
-  return knobs?.[id] ?? generationParameterDefault(id);
-}
+    return knobs?.[id] ?? parameterDefault(id);
+  };
 
-export function resolveInterviewTuning(knobs: GenerationKnobs | undefined): InterviewTuning {
   return {
-    optionCount: knob(knobs, 'optionCount'),
-    explorationOptions: knob(knobs, 'explorationOptions'),
-    offBeatQuestionsPerSession: knob(knobs, 'offBeatQuestionsPerSession'),
-    maxQuestionsPerSession: knob(knobs, 'maxQuestionsPerSession'),
-    upcomingScenes: knob(knobs, 'upcomingScenes'),
-    axesPerCardType: knob(knobs, 'axesPerCardType'),
-    chosenWeight: knob(knobs, 'chosenWeight'),
-    writtenWeight: knob(knobs, 'writtenWeight'),
-    distillMinimumWeight: knob(knobs, 'distillMinimumWeight'),
-    rebuildAfterWrittenStreak: knob(knobs, 'rebuildAfterWrittenStreak'),
-    skipsBeforeSetAside: knob(knobs, 'skipsBeforeSetAside'),
-    distillEveryAnswers: knob(knobs, 'distillEveryAnswers'),
+    optionCount: knob('optionCount'),
+    explorationOptions: knob('explorationOptions'),
+    offBeatQuestionsPerSession: knob('offBeatQuestionsPerSession'),
+    maxQuestionsPerSession: knob('maxQuestionsPerSession'),
+    upcomingScenes: knob('upcomingScenes'),
+    axesPerCardType: knob('axesPerCardType'),
+    chosenWeight: knob('chosenWeight'),
+    writtenWeight: knob('writtenWeight'),
+    distillMinimumWeight: knob('distillMinimumWeight'),
+    rebuildAfterWrittenStreak: knob('rebuildAfterWrittenStreak'),
+    skipsBeforeSetAside: knob('skipsBeforeSetAside'),
+    distillEveryAnswers: knob('distillEveryAnswers'),
   };
 }

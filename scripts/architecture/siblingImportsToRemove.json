@@ -2,9 +2,6 @@
   "story-interviews": {
     "story-drafts": ["SceneNarrationResolver", "generationParameterDefault"]
   },
-  "story-memory": {
-    "story-cards": ["BackgroundFactConflictStore"]
-  },
   "story-novel": {
     "story-drafts": ["DraftRepository"],
     "story-scenes": ["CardFactReader"]

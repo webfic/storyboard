@@ -1,14 +1,14 @@
 import {
+  type IBackgroundFactConflictStore,
   type ISceneMemoryStores,
   type SceneMemory,
   type StoryboardProjectPaths,
+  type StoryUri,
   type VoiceSampleSettings,
   type ICardRepository,
   type ISceneRepository,
 } from '@storyboard/story-model';
 
-import { BackgroundFactConflictStore } from '@storyboard/story-cards';
-import type { WorkspaceCaches } from '@storyboard/story-cache';
 import {
   BackgroundMemoryStore,
   PersonaMemoryStore,
@@ -20,8 +20,8 @@ export interface SceneMemoryStoresDependencies {
   readonly fileSystem: IFileSystem;
   readonly cards: ICardRepository;
   readonly scenes: ISceneRepository;
-  readonly caches: WorkspaceCaches;
   readonly voiceSamples: VoiceSampleSettings;
+  readonly openBackgroundFactConflicts: (workspaceRoot: StoryUri) => IBackgroundFactConflictStore;
 }
 
 export class SceneMemoryStores implements ISceneMemoryStores {
@@ -31,8 +31,7 @@ export class SceneMemoryStores implements ISceneMemoryStores {
     return {
       personaStore: new PersonaMemoryStore(this.dependencies, threadPaths, sceneStem),
       backgroundStore: new BackgroundMemoryStore(this.dependencies, threadPaths, sceneStem),
-      backgroundFactConflictStore: new BackgroundFactConflictStore(
-        this.dependencies.caches,
+      backgroundFactConflictStore: this.dependencies.openBackgroundFactConflicts(
         threadPaths.workspaceRoot,
       ),
       dialogueStore: new SceneDialogueStore(this.dependencies, threadPaths),

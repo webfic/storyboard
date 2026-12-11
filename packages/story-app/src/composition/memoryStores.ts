@@ -1,5 +1,5 @@
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type { WorkspaceCards } from '@storyboard/story-cards';
+import { BackgroundFactConflictStore, type WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { SceneStores } from '#app/composition/sceneStores';
@@ -50,6 +50,13 @@ export function buildMemoryStores(dependencies: MemoryStoresDependencies): Memor
     storyLedger: new StoryLedger({ scenes, cards }),
     sceneInputHasher: new SceneInputHasher({ fileSystem, cards, scenes, summaries }),
     draftInputRecord: new DraftInputRecord({ fileSystem, scenes, sceneCache }),
-    sceneMemory: new SceneMemoryStores({ fileSystem, cards, scenes, caches, voiceSamples }),
+    sceneMemory: new SceneMemoryStores({
+      fileSystem,
+      cards,
+      scenes,
+      voiceSamples,
+      openBackgroundFactConflicts: (workspaceRoot) =>
+        new BackgroundFactConflictStore(caches, workspaceRoot),
+    }),
   };
 }

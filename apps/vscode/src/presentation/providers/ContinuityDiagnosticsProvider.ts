@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 
 import { isTaskProviderReady } from '@/infrastructure/ai/providerReadiness';
 
-import type { CheckDraftResult } from '@storyboard/story-app';
+import { type CheckDraftResult, type ContinuityIssue } from '@storyboard/story-app';
 import { isDraftMarkdownFile, parseDraft } from '@storyboard/story-model';
 import {
   createDiagnostic,
@@ -13,7 +13,6 @@ import {
   type DiagnosticsProviderDependencies,
 } from '@/presentation/providers/diagnosticsShared';
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';
-import type { ContinuityIssue } from '@storyboard/story-ai';
 
 const continuitySource: string = 'storyboard-continuity';
 

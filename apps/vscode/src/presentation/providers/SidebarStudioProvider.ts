@@ -4,8 +4,6 @@ import * as vscode from 'vscode';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
-import type { IStudioSessionRepository } from '@storyboard/story-studio';
-import type { IStudioFollowUpRepository } from '@storyboard/story-studio';
 import type { ProposalReviewService } from '@/presentation/providers/proposalReviewService';
 import {
   createWebviewBridge,
@@ -22,7 +20,11 @@ import type {
 import type { StudioChatStage } from '@storyboard/story-app';
 import type { CardManager } from '@storyboard/story-app';
 import type { InterviewManager } from '@storyboard/story-app';
-import type { StudioManager } from '@storyboard/story-app';
+import {
+  type StudioManager,
+  type IStudioSessionRepository,
+  type IStudioFollowUpRepository,
+} from '@storyboard/story-app';
 import { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
 import { StudioCreateRpc } from '@/presentation/messaging/studioCreateRpcHandlers';
 import type { StudioLauncher } from '@/presentation/providers/studioLauncher';

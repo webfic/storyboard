@@ -2,8 +2,7 @@ import type * as vscode from 'vscode';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { emptyUsageSummary, type StoryboardResponsePayload } from '@storyboard/story-model';
 import { type StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
-import type { UsageLedgerRecorder } from '@storyboard/story-ai';
-import { type AiManager } from '@storyboard/story-app';
+import { type AiManager, type UsageLedgerRecorder } from '@storyboard/story-app';
 
 export interface AiRpcHandlersOptions {
   readonly onStreamChunk?: (requestId: string, delta: string) => Promise<void>;

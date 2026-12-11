@@ -7,7 +7,7 @@ import {
 } from '@/presentation/commands/augmentDraft';
 
 import type { AugmentDraftRequest, AugmentDraftResult } from '@storyboard/story-app';
-import type { DraftManager } from '@storyboard/story-app';
+import { type DraftManager, type DraftAugmentScope } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { deriveSceneUri } from '@/infrastructure/vscode/draftSceneLink';
 import {
@@ -19,7 +19,6 @@ import {
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';
 import type { Draft } from '@storyboard/story-model';
 import { VirtualDocumentStore } from '@/presentation/providers/virtualDocumentStore';
-import type { DraftAugmentScope } from '@storyboard/story-ai';
 import { resolveExpandRange } from '@/presentation/commands/expandDraftCommand';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';

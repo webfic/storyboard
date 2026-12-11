@@ -15,7 +15,7 @@ import {
   type StoryboardWebviewBridge,
 } from '@/presentation/messaging/bridge';
 import { AiRpc, UsageRpc } from '@/presentation/messaging/aiRpcHandlers';
-import { type AiManager } from '@storyboard/story-app';
+import { type AiManager, type UsageLedgerRecorder } from '@storyboard/story-app';
 import type {
   UsageSummaryByEntity,
   SidebarCardSummary,
@@ -23,7 +23,6 @@ import type {
   BibleSubjectKind,
   SidebarCardsInitialData,
 } from '@storyboard/story-model';
-import type { UsageLedgerRecorder } from '@storyboard/story-ai';
 import { createWebviewHtml, getWebviewDistRoot } from '@/presentation/providers/webviewHtml';
 import { cardEditorViewType, sidebarViewIds } from '@/contributionIds';
 

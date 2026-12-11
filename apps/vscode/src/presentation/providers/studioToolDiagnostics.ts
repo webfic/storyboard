@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import type { ContinuityIssue, GrammarIssue } from '@storyboard/story-ai';
+import { type ContinuityIssue, type GrammarIssue } from '@storyboard/story-app';
 
 import { mapContinuityIssuesToDiagnostics } from '@/presentation/providers/ContinuityDiagnosticsProvider';
 import { mapGrammarIssuesToDiagnostics } from '@/presentation/providers/GrammarDiagnosticsProvider';

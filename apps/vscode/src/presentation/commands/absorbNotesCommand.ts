@@ -4,13 +4,13 @@ import * as vscode from 'vscode';
 
 import type { NoteManager } from '@storyboard/story-app';
 import type { RunGate } from '@storyboard/story-app';
-import type { NoteLocation } from '@storyboard/story-notes';
-import type {
-  ApplyNoteAbsorbOutcome,
-  ApplyNoteAbsorbResult,
-  CollectNotesResult,
-  NoteAbsorbEstimate,
-  PlanNoteAbsorbResult,
+import {
+  type ApplyNoteAbsorbOutcome,
+  type ApplyNoteAbsorbResult,
+  type CollectNotesResult,
+  type NoteAbsorbEstimate,
+  type PlanNoteAbsorbResult,
+  type NoteLocation,
 } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {

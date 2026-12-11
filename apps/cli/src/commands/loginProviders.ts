@@ -1,5 +1,10 @@
-import { ChatGptOAuthError, type ChatGptLoginFlow, type FetchLike } from '@storyboard/story-ai';
-import { type AiManager, type ChatGptLoginOptions } from '@storyboard/story-app';
+import {
+  type AiManager,
+  type ChatGptLoginOptions,
+  ChatGptOAuthError,
+  type ChatGptLoginFlow,
+  type FetchLike,
+} from '@storyboard/story-app';
 import { extractErrorMessage, requiresApiKey, type AiProviderId } from '@storyboard/story-model';
 import { availableProviderIds } from '@/adapters/availableProviders';
 import { openBrowser } from '@/adapters/openBrowser';

@@ -15,14 +15,13 @@ import {
   type StoryboardWebviewBridge,
 } from '@/presentation/messaging/bridge';
 import { AiRpc, UsageRpc } from '@/presentation/messaging/aiRpcHandlers';
-import { type AiManager } from '@storyboard/story-app';
+import { type AiManager, type UsageLedgerRecorder } from '@storyboard/story-app';
 import type {
   UsageSummaryByEntity,
   StoryboardResponsePayload,
   SceneListItem,
   SidebarScenesInitialData,
 } from '@storyboard/story-model';
-import type { UsageLedgerRecorder } from '@storyboard/story-ai';
 import { createWebviewHtml, getWebviewDistRoot } from '@/presentation/providers/webviewHtml';
 import { sidebarViewIds, storyboardCommandIds } from '@/contributionIds';
 

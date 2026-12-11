@@ -2,9 +2,12 @@ import * as vscode from 'vscode';
 
 import { getStoryboardProjectPaths } from '@storyboard/story-model';
 import { type IStoryboardLogger } from '@storyboard/story-host';
-import { type UsageLedgerRecorder } from '@storyboard/story-ai';
-import { type AiManager, StoryboardApplication } from '@storyboard/story-app';
-import { type WorkspaceFormatCheck } from '@storyboard/story-planning';
+import {
+  type AiManager,
+  StoryboardApplication,
+  type UsageLedgerRecorder,
+  type WorkspaceFormatCheck,
+} from '@storyboard/story-app';
 import { NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import type { StoryboardConfigurationLike } from '@storyboard/story-settings';

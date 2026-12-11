@@ -3,7 +3,7 @@ import { DiagnosticsCheckCommand } from '@/presentation/providers/diagnosticsChe
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { CheckDraftResult } from '@storyboard/story-app';
+import { type CheckDraftResult, type GrammarIssue } from '@storyboard/story-app';
 import { isDraftMarkdownFile, STORYBOARD_GLOBS, parseDraft } from '@storyboard/story-model';
 import {
   createWarningDiagnostic,
@@ -12,7 +12,6 @@ import {
 } from '@/presentation/providers/diagnosticsShared';
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';
 import { LatestRequestGuard } from '@/presentation/providers/latestRequestGuard';
-import type { GrammarIssue } from '@storyboard/story-ai';
 import { isTaskProviderReady } from '@/infrastructure/ai/providerReadiness';
 
 const grammarSource: string = 'storyboard-grammar';

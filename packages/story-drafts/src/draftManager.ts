@@ -1,29 +1,33 @@
 import type { ConfigBridge } from '@storyboard/story-settings';
+import type { DraftStores } from '#drafts/draftsModule';
 import type { BeatRange } from '#drafts/pipeline/beatRanges';
 import { type ScenePassage, planScenePassages } from '#drafts/pipeline/sceneBreakPlan';
 import { type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import type { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';
 import type { SceneNarrationResolver, ChapterNarrationDefaults, SceneThreadContext } from '#drafts/stores/sceneNarrationResolver';
-import type { ApplyDraftFormatRequest, ApplyDraftFormatResult, ApplyDraftFormatUseCase } from '#drafts/useCases/applyDraftFormatUseCase';
-import type { ApplyAugmentedDraftRequest, AugmentDraftRequest, AugmentDraftResult, AugmentDraftUseCase } from '#drafts/useCases/augmentDraftUseCase';
-import type { CheckDraftRequest, CheckDraftResult, CheckDraftUseCase } from '#drafts/useCases/checkDraftUseCase';
-import type { CondenseDraftRequest, CondenseDraftResult, CondenseDraftUseCase } from '#drafts/useCases/condenseDraftUseCase';
+import { type ApplyDraftFormatRequest, type ApplyDraftFormatResult, ApplyDraftFormatUseCase } from '#drafts/useCases/applyDraftFormatUseCase';
+import { type ApplyAugmentedDraftRequest, type AugmentDraftRequest, type AugmentDraftResult, AugmentDraftUseCase } from '#drafts/useCases/augmentDraftUseCase';
+import { BeatLocator } from '#drafts/useCases/beatLocator';
+import { type CheckDraftRequest, type CheckDraftResult, CheckDraftUseCase } from '#drafts/useCases/checkDraftUseCase';
+import { type CondenseDraftRequest, type CondenseDraftResult, CondenseDraftUseCase } from '#drafts/useCases/condenseDraftUseCase';
 import type { GenerateDraftRequest, GenerateDraftResult } from '#drafts/useCases/draftGenerationContract';
-import type { ExpandDraftRequest, ExpandDraftResult, ExpandDraftUseCase } from '#drafts/useCases/expandDraftUseCase';
-import type { GenerateAllDraftsOptions, GenerateAllDraftsResult, GenerateAllDraftsUseCase } from '#drafts/useCases/generateAllDraftsUseCase';
-import type { GenerateDraftUseCase } from '#drafts/useCases/generateDraftUseCase';
-import type { GenerateSceneBeatsRequest, GenerateSceneBeatsResult, GenerateSceneBeatsUseCase } from '#drafts/useCases/generateSceneBeatsUseCase';
-import type { GenerateStoryStateRequest, GenerateStoryStateResult, GenerateStoryStateUseCase } from '#drafts/useCases/generateStoryStateUseCase';
-import type { ReviseAfterGenerateGate, ReviseGateHooks } from '#drafts/useCases/reviseAfterGenerateGate';
-import type { ReviseDraftRequest, ReviseDraftUseCase, ReviseDraftWorkflowResult } from '#drafts/useCases/reviseDraftUseCase';
-import type { SaveDraftEditRequest, SaveDraftEditResult, SaveDraftEditUseCase } from '#drafts/useCases/saveDraftEditUseCase';
-import type { MeasuredSceneRun, SceneRunReporter } from '#drafts/useCases/sceneRunReport';
-import type { InlineCompleter, InlineCompletionRequest } from '#drafts/useCases/inlineCompleter';
-import type { WorkspaceScenes } from '@storyboard/story-scenes';
-import type { StageUsage } from '@storyboard/story-ai';
-import type { IFileSystem } from '@storyboard/story-host';
+import { type ExpandDraftRequest, type ExpandDraftResult, ExpandDraftUseCase } from '#drafts/useCases/expandDraftUseCase';
+import { type GenerateAllDraftsOptions, type GenerateAllDraftsResult, GenerateAllDraftsUseCase } from '#drafts/useCases/generateAllDraftsUseCase';
+import { GenerateDraftUseCase } from '#drafts/useCases/generateDraftUseCase';
+import { type GenerateSceneBeatsRequest, type GenerateSceneBeatsResult, GenerateSceneBeatsUseCase } from '#drafts/useCases/generateSceneBeatsUseCase';
+import { type GenerateStoryStateRequest, type GenerateStoryStateResult, GenerateStoryStateUseCase } from '#drafts/useCases/generateStoryStateUseCase';
+import { ReviseAfterGenerateGate, type ReviseGateHooks } from '#drafts/useCases/reviseAfterGenerateGate';
+import { type ReviseDraftRequest, ReviseDraftUseCase, type ReviseDraftWorkflowResult } from '#drafts/useCases/reviseDraftUseCase';
+import { type SaveDraftEditRequest, type SaveDraftEditResult, SaveDraftEditUseCase } from '#drafts/useCases/saveDraftEditUseCase';
+import { type MeasuredSceneRun, SceneRunReporter } from '#drafts/useCases/sceneRunReport';
+import { InlineCompleter, type InlineCompletionRequest } from '#drafts/useCases/inlineCompleter';
+import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
+import type { AiGateway, StageUsage } from '@storyboard/story-ai';
+import type { IWorkspaceStores } from '@storyboard/story-cache';
+import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
+import type { MemoryManager, MemoryStores } from '@storyboard/story-memory';
 import { ProjectRepository } from '@storyboard/story-planning';
-import { draftPath, getStoryboardProjectPaths, type ISceneSidebarRepository, parseDraft, resolveCraftContract, resolveSceneTargetLengthWithOrigin, type Draft, type NarrationDirective, type SceneFile, type SceneRoster, type StoryboardProject, type StoryboardProjectPaths, type SceneListItem, type SceneTargetLength, type StoryUri, type BeatLocation } from '@storyboard/story-model';
+import { draftPath, getStoryboardProjectPaths, type IProjectRepository, type ISceneSidebarRepository, parseDraft, resolveCraftContract, resolveSceneTargetLengthWithOrigin, type Draft, type NarrationDirective, type SceneFile, type SceneRoster, type StoryboardProject, type StoryboardProjectPaths, type SceneListItem, type SceneTargetLength, type StoryUri, type BeatLocation } from '@storyboard/story-model';
 
 export interface DraftReading {
   readonly uri: StoryUri;
@@ -50,6 +54,32 @@ export interface GenerateAndReviseDraftResult {
 type GeneratedThenRevisedDraft = Pick<GenerateAndReviseDraftResult, 'generation' | 'revision'>;
 
 export interface DraftManagerDependencies {
+  readonly stores: DraftStores;
+  readonly fileSystem: IFileSystem;
+  readonly logger: IStoryboardLogger;
+  readonly workspaceLocator: IWorkspaceLocator;
+  readonly configBridge: ConfigBridge;
+  readonly generator: string;
+  readonly aiGateway: AiGateway;
+  readonly scenes: SceneStores;
+  readonly project: IProjectRepository;
+  readonly memoryStores: MemoryStores;
+  readonly memory: Pick<MemoryManager, 'summaryRefresher'>;
+  readonly workspaceStores: IWorkspaceStores;
+}
+
+type DraftEditingParts = Pick<
+  DraftManagerParts,
+  | 'applyDraftFormatUseCase'
+  | 'checkDraftUseCase'
+  | 'augmentDraftUseCase'
+  | 'condenseDraftUseCase'
+  | 'expandDraftUseCase'
+  | 'inlineCompleter'
+  | 'saveDraftEditUseCase'
+>;
+
+export interface DraftManagerParts {
   readonly generateDraftUseCase: GenerateDraftUseCase;
   readonly generateAllDraftsUseCase: GenerateAllDraftsUseCase;
   readonly generateSceneBeatsUseCase: GenerateSceneBeatsUseCase;
@@ -74,9 +104,11 @@ export interface DraftManagerDependencies {
 
 export class DraftManager {
   public readonly scenes: ISceneSidebarRepository;
+  private readonly deps: DraftManagerParts;
 
-  public constructor(private readonly deps: DraftManagerDependencies) {
-    this.scenes = deps.sceneSidebarRepository;
+  public constructor(dependencies: DraftManagerDependencies) {
+    this.deps = this.buildParts(dependencies);
+    this.scenes = this.deps.sceneSidebarRepository;
   }
 
   public get draftGenerator(): GenerateDraftUseCase {
@@ -288,5 +320,172 @@ export class DraftManager {
       scene.body,
       resolveCraftContract(project.setting?.craftContract).sceneLengthMultiplier,
     );
+  }
+
+  private buildParts(dependencies: DraftManagerDependencies): DraftManagerParts {
+    const { stores, fileSystem, logger, workspaceLocator, configBridge, aiGateway } = dependencies;
+    const sceneRunReporter: SceneRunReporter = this.createSceneRunReporter(dependencies);
+    const generateDraftUseCase: GenerateDraftUseCase = this.createGenerateDraftUseCase(dependencies);
+    const reviseDraftUseCase: ReviseDraftUseCase = this.createReviseDraftUseCase(dependencies);
+    const reviseAfterGenerateGate: ReviseAfterGenerateGate = new ReviseAfterGenerateGate({
+      logger,
+      fileSystem,
+      workspaceLocator,
+      configBridge,
+      revisionPlanRecorder: stores.revisionPlanRecorder,
+      reviseDraftUseCase,
+    });
+
+    return {
+      generateDraftUseCase,
+      generateAllDraftsUseCase: new GenerateAllDraftsUseCase({
+        logger,
+        sceneBatches: stores.sceneBatches,
+        generateDraftUseCase,
+        reviseAfterGenerateGate,
+        sceneRunReporter,
+        usageMeter: aiGateway.usage,
+      }),
+      generateSceneBeatsUseCase: new GenerateSceneBeatsUseCase({
+        logger,
+        configBridge,
+        aiGateway,
+        scenes: dependencies.scenes.bundles,
+        sceneContext: dependencies.memoryStores.sceneContext,
+      }),
+      generateStoryStateUseCase: this.createGenerateStoryStateUseCase(dependencies),
+      reviseDraftUseCase,
+      reviseAfterGenerateGate,
+      draftHistoryArchiver: stores.draftHistoryArchiver,
+      ...this.createEditingParts(dependencies),
+      configBridge,
+      sceneSidebarRepository: stores.sceneSidebar,
+      fileSystem,
+      scenes: dependencies.scenes.bundles,
+      sceneNarration: stores.sceneNarration,
+      sceneRunReporter,
+    };
+  }
+
+  private createSceneRunReporter(dependencies: DraftManagerDependencies): SceneRunReporter {
+    const { logger, aiGateway } = dependencies;
+
+    return new SceneRunReporter({
+      usageMeter: aiGateway.usage,
+      fileSystem: dependencies.fileSystem,
+      configBridge: dependencies.configBridge,
+      beatLocator: new BeatLocator({ logger, aiGateway, traceRecorder: aiGateway.traces }),
+    });
+  }
+
+  private createGenerateDraftUseCase(dependencies: DraftManagerDependencies): GenerateDraftUseCase {
+    const { stores, memoryStores, aiGateway } = dependencies;
+
+    return new GenerateDraftUseCase({
+      logger: dependencies.logger,
+      fileSystem: dependencies.fileSystem,
+      workspaceLocator: dependencies.workspaceLocator,
+      configBridge: dependencies.configBridge,
+      generator: dependencies.generator,
+      workspaceStores: dependencies.workspaceStores,
+      scenes: dependencies.scenes.bundles,
+      aiGateway,
+      traceRecorder: aiGateway.traces,
+      drafts: stores.drafts,
+      sceneCache: memoryStores.sceneCache,
+      project: dependencies.project,
+      sceneContext: memoryStores.sceneContext,
+      storyLedger: memoryStores.storyLedger,
+      sceneInputHasher: memoryStores.sceneInputHasher,
+      sceneNarration: stores.sceneNarration,
+      chapterOutlines: dependencies.scenes.chapters,
+      chapterSummaryLedger: memoryStores.summaries,
+      draftInputRecord: memoryStores.draftInputRecord,
+      sceneMemory: memoryStores.sceneMemory,
+      draftHistoryArchiver: stores.draftHistoryArchiver,
+      chapterSummaryRefresher: dependencies.memory.summaryRefresher,
+    });
+  }
+
+  private createReviseDraftUseCase(dependencies: DraftManagerDependencies): ReviseDraftUseCase {
+    const { stores, memoryStores, aiGateway } = dependencies;
+
+    return new ReviseDraftUseCase({
+      logger: dependencies.logger,
+      fileSystem: dependencies.fileSystem,
+      configBridge: dependencies.configBridge,
+      generator: dependencies.generator,
+      project: dependencies.project,
+      scenes: dependencies.scenes.bundles,
+      sceneContext: memoryStores.sceneContext,
+      storyLedger: memoryStores.storyLedger,
+      sceneNarration: stores.sceneNarration,
+      aiGateway,
+      providerRegistry: aiGateway.registry,
+      traceRecorder: aiGateway.traces,
+      sceneCache: memoryStores.sceneCache,
+      revisionPlanRecorder: stores.revisionPlanRecorder,
+      draftHistoryArchiver: stores.draftHistoryArchiver,
+    });
+  }
+
+  private createGenerateStoryStateUseCase(
+    dependencies: DraftManagerDependencies,
+  ): GenerateStoryStateUseCase {
+    const { stores, memoryStores, aiGateway } = dependencies;
+
+    return new GenerateStoryStateUseCase({
+      logger: dependencies.logger,
+      fileSystem: dependencies.fileSystem,
+      workspaceLocator: dependencies.workspaceLocator,
+      configBridge: dependencies.configBridge,
+      scenes: dependencies.scenes.bundles,
+      aiGateway,
+      traceRecorder: aiGateway.traces,
+      project: dependencies.project,
+      drafts: stores.drafts,
+      sceneContext: memoryStores.sceneContext,
+      storyLedger: memoryStores.storyLedger,
+      sceneInputHasher: memoryStores.sceneInputHasher,
+      sceneNarration: stores.sceneNarration,
+      chapterOutlines: dependencies.scenes.chapters,
+      chapterSummaryLedger: memoryStores.summaries,
+    });
+  }
+
+  private createEditingParts(dependencies: DraftManagerDependencies): DraftEditingParts {
+    const { logger, fileSystem, configBridge, aiGateway, project } = dependencies;
+    const scenes: WorkspaceScenes = dependencies.scenes.bundles;
+    const { sceneContext } = dependencies.memoryStores;
+    const { draftHistoryArchiver } = dependencies.stores;
+
+    return {
+      applyDraftFormatUseCase: new ApplyDraftFormatUseCase({
+        logger,
+        fileSystem,
+        generator: dependencies.generator,
+        aiGateway,
+        project,
+      }),
+      checkDraftUseCase: new CheckDraftUseCase({ logger, scenes, sceneContext, aiGateway }),
+      augmentDraftUseCase: new AugmentDraftUseCase({
+        logger,
+        scenes,
+        project,
+        sceneContext,
+        aiGateway,
+        draftHistoryArchiver,
+      }),
+      condenseDraftUseCase: new CondenseDraftUseCase({
+        logger,
+        configBridge,
+        scenes,
+        sceneContext,
+        aiGateway,
+      }),
+      expandDraftUseCase: new ExpandDraftUseCase({ logger, aiGateway }),
+      inlineCompleter: new InlineCompleter({ aiGateway }),
+      saveDraftEditUseCase: new SaveDraftEditUseCase({ fileSystem, draftHistoryArchiver }),
+    };
   }
 }

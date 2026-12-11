@@ -4,7 +4,7 @@ import type { BundleWarning } from '#model/records/elementBundle';
 import type { StatementSource, Statement } from '#model/element/statement';
 import type { StoryUri } from '#model/format/storyUri';
 import type { SceneStoryState } from '#model/format/bundleFiles';
-import type { SceneDialogueRecord } from '#model/format/files/sceneDialogue';
+import type { SceneDialogueRecord } from '#model/domain/files/sceneDialogue';
 import type { ChapterPlan } from '#model/format/outline';
 import type { GeneratedSceneSeed } from '#model/domain/sceneSeedFactory';
 import type { SceneHeader, Beat } from '#model/element/scene';

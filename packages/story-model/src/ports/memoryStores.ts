@@ -1,5 +1,5 @@
 import type { CharacterCard, BackgroundCard } from '#model/format/card';
-import type { SceneDialogueRecord, VoiceSeeds } from '#model/format/files/sceneDialogue';
+import type { SceneDialogueRecord, VoiceSeeds } from '#model/domain/files/sceneDialogue';
 
 export interface IPersonaMemoryStore {
   load(card: CharacterCard): Promise<string | undefined>;

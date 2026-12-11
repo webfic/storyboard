@@ -1,4 +1,4 @@
-import type { SceneDialogueRecord, SceneDialogueTurn } from '#model/format/files/sceneDialogue';
+import type { SceneDialogueRecord, SceneDialogueTurn } from '#model/domain/files/sceneDialogue';
 import { resolveSceneOrder } from '#model/format/scene';
 
 export interface VoiceSampleBounds {

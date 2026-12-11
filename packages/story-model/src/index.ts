@@ -47,7 +47,7 @@ export { normalizeCardListText, isSameStatementText } from '#model/element/state
 export type { StoryStateFacetId } from '#model/element/storyStateFacets';
 export type { StoryUri, StoryWorkspaceFolder } from '#model/format/storyUri';
 export { joinStoryPath } from '#model/format/storyUri';
-export { NodeUri } from '#model/format/nodeUri';
+export { NodeUri } from '#model/paths/nodeUri';
 export type { Character } from '#model/format/Character';
 export { createEmptyCharacter } from '#model/format/Character';
 export type { Background } from '#model/format/Background';
@@ -275,13 +275,13 @@ export {
 } from '#model/format/unknownValues';
 export { parseCard, serializeCard } from '#model/format/files/card';
 export type { ReadWriteFileSystem } from '#model/format/files/readWriteFileSystem';
-export { computePersonaCardHash, computeBackgroundCardHash } from '#model/format/files/cardMemory';
+export { computePersonaCardHash, computeBackgroundCardHash } from '#model/domain/files/cardMemory';
 export {
   computeInterviewContractHash,
   computeInterviewSceneHash,
   parseInterviewAxesFile,
   parseInterviewWorkingModel,
-} from '#model/format/files/interview';
+} from '#model/domain/files/interview';
 export {
   createDraft,
   serializeDraft,
@@ -308,12 +308,12 @@ export type {
   SceneDialogueTurn,
   SceneDialogueRecord,
   VoiceSeeds,
-} from '#model/format/files/sceneDialogue';
+} from '#model/domain/files/sceneDialogue';
 export {
   serializeSceneDialogue,
   parseSceneDialogue,
   computeDraftBodyHash,
-} from '#model/format/files/sceneDialogue';
+} from '#model/domain/files/sceneDialogue';
 export type { ChapterOutlineChapter, ChapterOutline } from '#model/format/chapterOutline';
 export {
   parseChapterOutline,
@@ -874,7 +874,7 @@ export type {
   IStoryFeatureRepository,
 } from '#model/ports/storyFeatureSource';
 
-export { unknownDialogueSpeaker } from '#model/format/files/sceneDialogue';
+export { unknownDialogueSpeaker } from '#model/domain/files/sceneDialogue';
 export {
   type IUseCase,
   type UseCaseFailure,

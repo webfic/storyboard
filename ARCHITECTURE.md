@@ -751,7 +751,7 @@ OpenAI 프로바이더는 노력을 보내는 호출에는 온도를 싣지 않�
 | `promptVariants.json` | xs·rich 변형 선택 규칙(압축 프로바이더·모델 패턴·작업, 출력 하한·장문 작업·상위 모델 키워드) | `packages/story-ai/src/prompts/promptVariants.params.json` |
 | `compositionPresets.json` | 구성 프리셋이 만드는 줄기 이름·편 수 | `packages/story-model/src/format/compositionPresets.params.json` |
 | `pipelines/scene.yaml` | 씬 초안 파이프라인의 단계 순서(`version: 1` + `stages` 목록, `{id, enabled: false}` 로 끄기) — 필수 단계는 뺄 수 없고 앞선 단계가 있어야 하는 단계는 순서를 검사. 카탈로그 행이 `replaces`로 가리키는 필수 단계는 그 행이 켜져 있으면 빠져도 되며(둘을 함께 켜면 거부), `isOptIn` 행은 명세가 이름할 때만 돈다 | `sceneStageCatalog`(`packages/story-drafts/src/pipeline/sceneStageCatalog.ts`)의 순서(opt-in 행 제외) |
-| `pipelines/novel.yaml` | 장편 파이프라인의 단계 순서 | `novelStageCatalog`(`packages/story-novel/src/rules/novelStageCatalog.ts`)의 순서 |
+| `pipelines/novel.yaml` | 장편 파이프라인의 단계 순서 | `novelStageCatalog`(`packages/story-app/src/novel/novelStageCatalog.ts`)의 순서 |
 
 프롬프트 문구는 Mustache 부분집합(`{{name}}`·`{{#name}}…{{/name}}`·`{{^name}}`·`{{> partial}}`·`{{! }}`)으로 쓰고,
 복합 블록(작법 계약·목소리·시점 지시)은 TS partial로 넘긴다. 번들 문구는 `scripts/build-prompt-resources.mjs`가
@@ -1068,7 +1068,7 @@ CLI에 없는 기능이 확장에 생기지 않도록 `apps/cli/test/parity.test
 ### 12.1 계층 구조
 
 내부 계층은 `packages/story-model`과 모듈 패키지에 있고 모든 앱이 공유한다. 패키지는 위에서 아래로만
-의존한다 — `story-app` ← `story-novel` ← `story-workspace` ← `story-studio` ← `story-manuscript` ←
+의존한다 — `story-app` ← `story-novel` ← `story-workspace` ← `story-studio` ←
 `story-interviews` ← `story-notes` ← `story-drafts` ← `story-memory` ← `story-planning` ← `story-scenes` ←
 `story-cards` ← `story-ai` ← `story-settings` ← `story-bundles` ← `story-cache` ← `story-host-node` ← `story-host` ←
 `story-model`. 아래 모듈이 위 모듈의 일을 불러야 하면 아래 모듈이 포트를 선언하고 `story-app`이 위 모듈의
@@ -1085,13 +1085,13 @@ packages/story-model/src/
   ports/          # 한 모듈이 구현하고 다른 모듈이 읽는 저장 약속과 그 레코드
   rpc/            # 확장↔웹뷰 계약(맨 바깥 층, 다른 층은 import 하지 않음)
 
-packages/story-<모듈>/src/    # cards·scenes·planning·memory·drafts·notes·interviews·manuscript·studio·workspace·novel
+packages/story-<모듈>/src/    # cards·scenes·planning·memory·drafts·notes·interviews·studio·workspace·novel
   <모듈>Manager.ts  # 창구(흐름이 아직 story-app 으로 올라가지 않은 모듈만): 앱과 다른 모듈이 부르는 동사
   <모듈>Module.ts   # 조립: buildXStores(다른 모듈이 먼저 받는 저장소), 흐름이 남은 모듈은 buildXModule(창구)
   useCases/       # 일 하나씩(흐름이 올라간 모듈에서는 부품만: 인터뷰 질문 전략, 노트 출처 포트)
   ports/          # 이 모듈만 쓰는 포트와 그 기록(다른 모듈과 나누는 것은 story-model 의 ports/)
   stores/         # 포트 구현: 번들, 리포지터리, 캐시 표
-  stages/         # 파이프라인 단계(drafts 의 씬 파이프라인은 pipeline/, novel 의 장편 단계)
+  stages/         # 파이프라인 단계(drafts 의 씬 파이프라인은 pipeline/; 장편 단계는 story-app/src/novel/)
   rules/          # 순수 계산
 
 packages/story-host/src/        # IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger, ISqlDatabaseHost, IUseCase
@@ -1100,7 +1100,8 @@ packages/story-cache/src/       # 캐시 DB(.storyboard/cache/storyboard.db)와 
 
 packages/story-app/src/
   storyboardApplication.ts   # 호스트 어댑터 6개 → 저장소를 한 번 만들고 매니저를 만드는 컴포지션 루트
-  scenes/ studio/ interviews/ notes/   # 도메인마다의 흐름: 매니저(생성자에서 자기 유즈케이스를 만듦)와 유즈케이스
+  scenes/ studio/ interviews/ notes/ manuscript/ workspace/   # 도메인마다의 흐름: 매니저(생성자에서 자기 유즈케이스를 만듦)와 유즈케이스
+  novel/                     # 장편 흐름: 매니저(생성자에서 파이프라인을 만듦), 파이프라인과 실행, 단계, 단계 순서표
   resourceOverrides.ts       # 작가 리소스 계층(prompts/·craftContract·promptVariants·compositionPresets·pipelines) 로더 — 작품 폴더 창구의 포트 구현
   parameterRegistry.ts       # 설정·생성 손잡이·프롬프트 온도를 출처와 함께 한 목록으로
   workspaceStatus.ts         # 여러 창구를 읽어 작품 상태와 다음 단계를 알려 준다

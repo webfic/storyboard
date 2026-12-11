@@ -2,7 +2,7 @@
   "name": "@storyboard/story-workspace",
   "version": "0.0.0",
   "private": true,
-  "description": "The workspace module: creating and repairing a work, the run lock and run gate, the bundle audit, and the WorkspaceManager desk the apps and the other modules call",
+  "description": "The workspace module's data: the run lock store and the AGENTS.md guide text; creating a work, the run gate and the WorkspaceManager desk live in story-app/src/workspace/",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "imports": {

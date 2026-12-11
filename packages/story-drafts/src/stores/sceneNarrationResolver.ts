@@ -1,4 +1,4 @@
-import { type ChapterNarrationDefaults, flattenChapterPlan, type IChapterOutlineStore, type INarratorCardRepository, type ISceneRepository, mainThreadId, resolveNarration, resolveThreadPaths } from '@storyboard/story-model';
+import { type ChapterNarrationDefaults, flattenChapterPlan, type IChapterOutlineStore, type INarratorCardRepository, type ISceneNarrationResolver, type ISceneRepository, mainThreadId, resolveNarration, resolveThreadPaths } from '@storyboard/story-model';
 import type {
   ChapterPlan,
   FlatChapterScene,
@@ -27,7 +27,7 @@ function hasDeclaredThreads(project: StoryboardProject): boolean {
   return threads !== undefined && Object.keys(threads).length > 0;
 }
 
-export class SceneNarrationResolver {
+export class SceneNarrationResolver implements ISceneNarrationResolver {
   public constructor(private readonly dependencies: SceneNarrationResolverDependencies) {}
 
   public async readChapterDefaults(

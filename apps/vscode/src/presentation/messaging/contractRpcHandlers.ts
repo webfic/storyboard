@@ -12,13 +12,10 @@ import {
   describeNarration,
   validateGenerationContract,
 } from '@storyboard/story-model';
-import {
-  buildCompositionPreset,
-  type CompositionPreset,
-  type UpdateProjectContractResult,
-} from '@storyboard/story-planning';
+import { buildCompositionPreset, type CompositionPreset } from '@storyboard/story-planning';
+import type { UpdateProjectContractResult } from '@storyboard/story-app';
 import type { CardManager } from '@storyboard/story-app';
-import type { ProjectManager } from '@storyboard/story-planning';
+import type { ProjectManager } from '@storyboard/story-app';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 
 type ProjectContractSnapshot = StoryboardResponsePayload<'project.readContract'>;

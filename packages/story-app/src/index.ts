@@ -100,3 +100,23 @@ export type {
   CardViewReading,
 } from '#app/cards/cardManager';
 export type { UnsetCardStatementResult } from '#app/cards/unsetCardStatementUseCase';
+export {
+  applyStoryCardChanges,
+  type BuildStoryCardsProposal,
+  type StoryCardTarget,
+} from '#app/planning/buildStoryCardsUseCase';
+export type {
+  ApplyStoryCardTargetsResult,
+  ProposeStoryCardTargetsResult,
+} from '#app/planning/applyStoryProposals';
+export {
+  mergeProjectSetting,
+  type UpdateProjectContractResult,
+} from '#app/planning/updateProjectContractUseCase';
+export type { GenerateOutlineResult } from '#app/planning/generateOutlineUseCase';
+export type {
+  CompletedStoryScene,
+  CompleteStoryScenesProposal,
+} from '#app/planning/completeStoryScenesUseCase';
+export type { SeedScenesResult } from '#app/planning/seedScenesUseCase';
+export type { ProjectManager } from '#app/planning/projectManager';

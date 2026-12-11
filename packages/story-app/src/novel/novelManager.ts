@@ -9,22 +9,28 @@ import type { DraftManager, RevisionPlanRecorder } from '@storyboard/story-draft
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { ManuscriptManager } from '#app/manuscript/manuscriptManager';
 import type { ChapterSummaryLedger, MemoryManager } from '@storyboard/story-memory';
+import type { PlanningStores } from '@storyboard/story-planning';
 import type {
   ApplyCompletedScenesResult,
   ApplyStoryProposals,
+} from '#app/planning/applyStoryProposals';
+import type {
   CompletedStoryScene,
   CompleteStoryScenesProposal,
   CompleteStoryScenesRequest,
   CompleteStoryScenesUseCase,
+} from '#app/planning/completeStoryScenesUseCase';
+import type {
   GenerateOutlineRequest,
   GenerateOutlineResult,
   GenerateOutlineUseCase,
-  PlanningStores,
-  ProjectManager,
+} from '#app/planning/generateOutlineUseCase';
+import type { ProjectManager } from '#app/planning/projectManager';
+import type {
   SeedScenesRequest,
   SeedScenesResult,
   SeedScenesUseCase,
-} from '@storyboard/story-planning';
+} from '#app/planning/seedScenesUseCase';
 import type { CardFactReader } from '@storyboard/story-scenes';
 import {
   type INovelRunStateRepository,

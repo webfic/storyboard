@@ -34,7 +34,8 @@ import type {
   StudioEntity,
   StudioValidationVerdict,
 } from '@storyboard/story-model';
-import type { ProjectManager, WorkspaceFormatCheck } from '@storyboard/story-planning';
+import type { WorkspaceFormatCheck } from '@storyboard/story-planning';
+import type { ProjectManager } from '#app/planning/projectManager';
 
 export interface StudioManagerDependencies {
   readonly context: StudioContextRepository;

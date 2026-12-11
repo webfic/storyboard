@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { WorkspaceInput, type ContractInput } from '@/commands/workspaceInput';
 import { failure, success } from '@/commands/outcomes';
-import type { UpdateProjectContractResult } from '@storyboard/story-planning';
+import type { UpdateProjectContractResult } from '@storyboard/story-app';
 
 export class ProjectSetCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

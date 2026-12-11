@@ -11,7 +11,7 @@ import {
   type CardCollectProposal,
   type CardCollectProposalDraft,
 } from '@storyboard/story-model';
-import { parseStoryResponse, StoryFeatureSourceError } from '#planning/ports/storyFeatureSource';
+import { parseStoryResponse, StoryFeatureSourceError } from '@storyboard/story-planning';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 
 const SCENE_CHUNK_SIZE: number = 40_000;

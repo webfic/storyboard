@@ -24,11 +24,8 @@ import {
 } from '@storyboard/story-drafts';
 import { WorkspaceStores } from '@storyboard/story-cache';
 import { type NoteHttpFetch } from '@storyboard/story-notes';
-import {
-  buildPlanningStores,
-  type PlanningStores,
-  ProjectManager,
-} from '@storyboard/story-planning';
+import { buildPlanningStores, type PlanningStores } from '@storyboard/story-planning';
+import { ProjectManager } from '#app/planning/projectManager';
 import { buildCardStores, type CardStores, type WorkspaceCards } from '@storyboard/story-cards';
 import { CardManager } from '#app/cards/cardManager';
 import {

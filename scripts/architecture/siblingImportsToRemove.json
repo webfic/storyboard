@@ -4,19 +4,17 @@
   },
   "story-memory": {
     "story-cards": ["BackgroundFactConflictStore"],
-    "story-planning": ["ProjectRepository"],
-    "story-scenes": ["ChapterOutlineStore"]
+    "story-planning": ["ProjectRepository"]
   },
   "story-notes": {
     "story-planning": ["ProjectRepository"]
   },
   "story-novel": {
     "story-drafts": ["DraftRepository"],
-    "story-memory": ["ChapterSummaryLedger"],
     "story-planning": ["ProjectRepository"],
     "story-scenes": ["CardFactReader"]
   },
   "story-planning": {
-    "story-scenes": ["CardFactReader", "ChapterOutlineStore"]
+    "story-scenes": ["CardFactReader"]
   }
 }

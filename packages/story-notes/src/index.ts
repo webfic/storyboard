@@ -26,10 +26,8 @@ export { ObsidianNoteSource } from '#notes/stores/obsidianNoteSource';
 export { NoteManager, type NoteManagerDependencies } from '#notes/noteManager';
 export {
   buildNoteStores,
-  buildNotesModule,
   type NoteStores,
   type NoteStoresDependencies,
-  type NotesModuleDependencies,
 } from '#notes/notesModule';
 export { NoteAbsorbRepository } from '#notes/stores/noteAbsorbRepository';
 export { NoteSourceProvider } from '#notes/stores/noteSourceProvider';

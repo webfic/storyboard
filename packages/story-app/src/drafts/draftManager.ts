@@ -1,5 +1,5 @@
 import type { ConfigBridge } from '@storyboard/story-settings';
-import { type BeatRange, type ChapterNarrationDefaults, type DraftHistoryArchiver, type GenerateDraftRequest, type GenerateDraftResult, planScenePassages, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, type SceneNarrationResolver, type ScenePassage, type SceneThreadContext } from '@storyboard/story-drafts';
+import { type BeatRange, type DraftHistoryArchiver, type GenerateDraftRequest, type GenerateDraftResult, planScenePassages, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, type SceneNarrationResolver, type ScenePassage, type SceneThreadContext } from '@storyboard/story-drafts';
 import type { DraftStores } from '#app/composition/draftStores';
 import { type ApplyDraftFormatRequest, type ApplyDraftFormatResult, ApplyDraftFormatUseCase } from '#app/drafts/applyDraftFormatUseCase';
 import { type ApplyAugmentedDraftRequest, type AugmentDraftRequest, type AugmentDraftResult, AugmentDraftUseCase } from '#app/drafts/augmentDraftUseCase';
@@ -24,7 +24,7 @@ import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storybo
 import type { MemoryStores } from '#app/composition/memoryStores';
 import type { MemoryManager } from '#app/memory/memoryManager';
 import { ProjectRepository } from '@storyboard/story-planning';
-import { draftPath, getStoryboardProjectPaths, type IProjectRepository, type ISceneSidebarRepository, parseDraft, resolveCraftContract, resolveSceneTargetLengthWithOrigin, type Draft, type NarrationDirective, type SceneFile, type SceneRoster, type StoryboardProject, type StoryboardProjectPaths, type SceneListItem, type SceneTargetLength, type StoryUri, type BeatLocation } from '@storyboard/story-model';
+import { type ChapterNarrationDefaults, draftPath, getStoryboardProjectPaths, type IProjectRepository, type ISceneSidebarRepository, parseDraft, resolveCraftContract, resolveSceneTargetLengthWithOrigin, type Draft, type NarrationDirective, type SceneFile, type SceneRoster, type StoryboardProject, type StoryboardProjectPaths, type SceneListItem, type SceneTargetLength, type StoryUri, type BeatLocation } from '@storyboard/story-model';
 
 export interface DraftReading {
   readonly uri: StoryUri;

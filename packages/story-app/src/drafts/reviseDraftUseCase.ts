@@ -1,6 +1,6 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import { findBeatCoinedAddressTerms, type IProjectRepository, type ISceneCacheRepository, type ISceneRepository, sceneCacheFilePath, type SceneCacheKey, type StoryUri, type NarrationDirective, type StoryboardProject, type UsageAttribution, type SceneFile, type SceneContext, type NarrativeContext, type StoryState, type Draft, type SceneCacheRecord, type ProjectSetting } from '@storyboard/story-model';
+import { type ChapterNarrationDefaults, findBeatCoinedAddressTerms, type IProjectRepository, type ISceneCacheRepository, type ISceneRepository, sceneCacheFilePath, type SceneCacheKey, type StoryUri, type NarrationDirective, type StoryboardProject, type UsageAttribution, type SceneFile, type SceneContext, type NarrativeContext, type StoryState, type Draft, type SceneCacheRecord, type ProjectSetting } from '@storyboard/story-model';
 import {
   sceneBeatText,
   sceneContextPaths,
@@ -25,7 +25,7 @@ import {
   extractErrorMessage,
 } from '@storyboard/story-model';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
-import { type ChapterNarrationDefaults, describeReviseRound, type DraftCandidateRejectionReason, type DraftHistoryArchiver, listSceneCoordinates, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
+import { describeReviseRound, type DraftCandidateRejectionReason, type DraftHistoryArchiver, listSceneCoordinates, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
 import {
   FinalBeatCoverageTracer,
   type FinalBeatCoverageRequest,

@@ -30,7 +30,6 @@ export {
   restoreSceneBreaks,
 } from '#drafts/pipeline/sceneBreakPlan';
 export {
-  type ChapterNarrationDefaults,
   SceneNarrationResolver,
   type SceneThreadContext,
 } from '#drafts/stores/sceneNarrationResolver';

@@ -1,16 +1,19 @@
 import { getStoryboardProjectPaths } from '@storyboard/story-model';
-import type { NovelRunState, StoryboardProject, StoryUri } from '@storyboard/story-model';
+import type {
+  IProjectRepository,
+  NovelRunState,
+  StoryboardProject,
+  StoryUri,
+} from '@storyboard/story-model';
 
-import { ProjectRepository } from '@storyboard/story-planning';
 import { RunStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type { IFileSystem } from '@storyboard/story-host';
 import type { INovelRunStateRepository } from '#novel/ports/novelPipelinePorts';
 
 export class NovelRunStateRepository implements INovelRunStateRepository {
   public constructor(
-    private readonly fileSystem: IFileSystem,
     private readonly caches: WorkspaceCaches,
+    private readonly project: IProjectRepository,
   ) {}
 
   public async readExisting(workspaceRoot: StoryUri): Promise<NovelRunState | undefined> {
@@ -22,9 +25,7 @@ export class NovelRunStateRepository implements INovelRunStateRepository {
   }
 
   public async loadProject(workspaceRoot: StoryUri): Promise<StoryboardProject> {
-    return await new ProjectRepository(this.fileSystem).read(
-      getStoryboardProjectPaths(workspaceRoot).projectJson,
-    );
+    return await this.project.read(getStoryboardProjectPaths(workspaceRoot).projectJson);
   }
 
   public async save(workspaceRoot: StoryUri, state: NovelRunState): Promise<void> {

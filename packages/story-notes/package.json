@@ -19,7 +19,6 @@
     "@storyboard/story-cache": "*",
     "@storyboard/story-host": "*",
     "@storyboard/story-model": "*",
-    "@storyboard/story-planning": "*",
     "@storyboard/story-settings": "*"
   },
   "devDependencies": {

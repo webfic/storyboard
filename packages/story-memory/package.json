@@ -20,8 +20,7 @@
     "@storyboard/story-cache": "*",
     "@storyboard/story-cards": "*",
     "@storyboard/story-host": "*",
-    "@storyboard/story-model": "*",
-    "@storyboard/story-planning": "*"
+    "@storyboard/story-model": "*"
   },
   "devDependencies": {
     "@types/node": "^20.12.12",

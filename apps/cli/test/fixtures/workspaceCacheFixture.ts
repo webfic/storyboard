@@ -1,5 +1,6 @@
 import { ChapterOutlineStore, WorkspaceScenes } from '@storyboard/story-scenes';
 import { ChapterSummaryLedger } from '@storyboard/story-memory';
+import { ProjectRepository } from '@storyboard/story-planning';
 import { WorkspaceRunLocks } from '@storyboard/story-workspace';
 import { WorkspaceStores } from '@storyboard/story-cache';
 import { WorkspaceCards } from '@storyboard/story-cards';
@@ -79,9 +80,9 @@ export function createWorkspaceStores(caches: WorkspaceCaches): WorkspaceStores 
 export function createChapterSummaryLedger(caches: WorkspaceCaches): ChapterSummaryLedger {
   const fileSystem: NodeFileSystem = new NodeFileSystem();
   return new ChapterSummaryLedger({
-    fileSystem,
     caches,
     chapters: new ChapterOutlineStore({ fileSystem, scenes: createWorkspaceScenes(caches), caches }),
+    project: new ProjectRepository(fileSystem),
   });
 }
 

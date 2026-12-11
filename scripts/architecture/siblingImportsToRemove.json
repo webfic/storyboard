@@ -3,15 +3,10 @@
     "story-drafts": ["SceneNarrationResolver", "generationParameterDefault"]
   },
   "story-memory": {
-    "story-cards": ["BackgroundFactConflictStore"],
-    "story-planning": ["ProjectRepository"]
-  },
-  "story-notes": {
-    "story-planning": ["ProjectRepository"]
+    "story-cards": ["BackgroundFactConflictStore"]
   },
   "story-novel": {
     "story-drafts": ["DraftRepository"],
-    "story-planning": ["ProjectRepository"],
     "story-scenes": ["CardFactReader"]
   },
   "story-planning": {

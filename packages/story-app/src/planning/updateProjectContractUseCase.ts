@@ -4,12 +4,14 @@ import {
   getStoryboardProjectPaths,
   type INarratorCardRepository,
   type IProjectRepository,
-  type NarratorCard,
-  type ProjectSetting,
-  type StoryboardProject,
   type StoryboardProjectPaths,
-  type StoryUri,
 } from '@storyboard/story-model';
+import type {
+  NarratorCard,
+  ProjectSetting,
+  StoryboardProject,
+  StoryUri,
+} from '@storyboard/story-format';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 

@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { parseSceneOrders } from '@/commands/state/sceneOrderRanges';
 import { failure, success } from '@/commands/outcomes';
-import { formatSceneOrderRanges } from '@storyboard/story-model';
+import { formatSceneOrderRanges } from '@storyboard/story-format';
 
 export class StateResealCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

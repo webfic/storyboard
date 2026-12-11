@@ -1,12 +1,14 @@
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
-  extractErrorMessage,
   storyboardModelCatalog,
   storyboardSettingCatalog,
   type AiProviderId,
   type ProviderModelOptions,
   type StoryboardSettingDefinition,
 } from '@storyboard/story-model';
+import {
+  extractErrorMessage,
+} from '@storyboard/story-format';
 
 import { commandCatalog, findCommandSpec } from '@/commands/index';
 import { PauseRequests } from '@/adapters/pauseRequests';

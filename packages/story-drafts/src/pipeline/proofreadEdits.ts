@@ -1,4 +1,5 @@
-import { findBrokenGlyphSpans, type ProofreadEdit } from '@storyboard/story-model';
+import type { ProofreadEdit } from '@storyboard/story-model';
+import { findBrokenGlyphSpans } from '@storyboard/story-format';
 
 export interface ProofreadLimits {
   readonly maxEditLength: number;

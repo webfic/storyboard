@@ -1,13 +1,15 @@
 import {
-  STORYBOARD_RELATIVE_PATHS,
   getStoryboardProjectPaths,
+  type StoryboardProjectPaths,
+} from '@storyboard/story-model';
+import {
+  STORYBOARD_RELATIVE_PATHS,
   mergeStoryboardGitignore,
   type NarratorCard,
   type ProjectSetting,
   type StoryboardProject,
-  type StoryboardProjectPaths,
   type StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import { createDefaultProjectJson } from '@storyboard/story-planning';

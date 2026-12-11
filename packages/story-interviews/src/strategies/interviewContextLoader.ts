@@ -1,6 +1,37 @@
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { StoryboardAiService } from '@storyboard/story-ai';
-import { computeInterviewContractHash, computeInterviewSceneHash, getStoryboardProjectPaths, type ICardSidebarRepository, type INoteAbsorbRepository, type IOutlineRepository, type IProjectRepository, type ISceneRepository, type ISceneSidebarRepository, sceneBeatText, scenePath, serializeCard, type BibleSubjectKind, type InterviewAxesFile, type InterviewAxis, type InterviewAxisSet, type InterviewCardValues, type InterviewRecord, type InterviewSceneAxes, type InterviewTallies, type InterviewWorkingModel, type OutlineSynopsis, type SceneFile, type SceneListItem, type StoryboardCard, type StoryboardProject, type StoryUri, type UsageAttribution } from '@storyboard/story-model';
+import {
+  computeInterviewContractHash,
+  computeInterviewSceneHash,
+  getStoryboardProjectPaths,
+  type ICardSidebarRepository,
+  type INoteAbsorbRepository,
+  type IOutlineRepository,
+  type IProjectRepository,
+  type ISceneRepository,
+  type ISceneSidebarRepository,
+  scenePath,
+  type SceneListItem,
+  type UsageAttribution,
+} from '@storyboard/story-model';
+import {
+  sceneBeatText,
+  serializeCard,
+  type BibleSubjectKind,
+  type InterviewAxesFile,
+  type InterviewAxis,
+  type InterviewAxisSet,
+  type InterviewCardValues,
+  type InterviewRecord,
+  type InterviewSceneAxes,
+  type InterviewTallies,
+  type InterviewWorkingModel,
+  type OutlineSynopsis,
+  type SceneFile,
+  type StoryboardCard,
+  type StoryboardProject,
+  type StoryUri,
+} from '@storyboard/story-format';
 
 import type { AiGateway } from '@storyboard/story-ai';
 import { withValue } from '#interviews/rules/interviewAxisValues';

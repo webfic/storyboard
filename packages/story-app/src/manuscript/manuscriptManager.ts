@@ -17,7 +17,8 @@ import {
   ReviewManuscriptUseCase,
 } from '#app/manuscript/reviewManuscriptUseCase';
 import type { RevisionPlanRecorder, StoredRevisionPlan } from '@storyboard/story-drafts';
-import type { ManuscriptExportFormat, StoryUri } from '@storyboard/story-model';
+import type { ManuscriptExportFormat } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 
 export interface ManuscriptManagerDependencies {
   readonly assembly: ManuscriptAssemblyRepository;

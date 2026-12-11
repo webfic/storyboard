@@ -5,8 +5,9 @@ import {
   coerceOutlineSynopsis,
   outlineVersion,
   toOutlineBrief,
-} from '@storyboard/story-model';
-import type { OutlineBrief, StoryboardProject } from '@storyboard/story-model';
+  type OutlineBrief,
+  type StoryboardProject,
+} from '@storyboard/story-format';
 const brief: OutlineBrief = {
   projectName: 'MagicBoy',
   format: 'novel',

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { SceneDialoguePolishPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneDialoguePolish"
 import { SceneSectionExpansionPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneSectionExpansion"
 import { SceneSkeletonPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneSkeleton"
-import { createEmptyBackground } from "@storyboard/story-model"
+import { createEmptyBackground } from "@storyboard/story-format";
 
 describe("산문 규약 주입", () => {
   const background = createEmptyBackground("scene-default", "미정")

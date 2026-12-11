@@ -4,7 +4,7 @@ import type {
   InterviewCardCoverage,
   InterviewRecord,
   InterviewSessionSummary,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import type { InterviewContext } from '#interviews/strategies/interviewContextLoader';
 import {

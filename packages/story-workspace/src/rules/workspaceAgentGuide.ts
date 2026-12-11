@@ -1,4 +1,4 @@
-import { STORYBOARD_RELATIVE_PATHS } from '@storyboard/story-model';
+import { STORYBOARD_RELATIVE_PATHS } from '@storyboard/story-format';
 
 const workspaceAgentGuideText: string = `# Storyboard 작품 저장소 — 에이전트 지침
 

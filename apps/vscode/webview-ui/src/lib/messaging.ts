@@ -26,8 +26,10 @@ import type {
 import {
   addUsageAmount,
   emptyUsageAmount,
-  type BibleSubjectKind,
 } from '@storyboard/story-model/contracts';
+import type {
+  BibleSubjectKind,
+} from '@storyboard/story-format';
 
 export function createRequestId(): string {
   return crypto.randomUUID();

@@ -18,7 +18,7 @@ import {
   type InterviewRecord,
   type InterviewTallies,
   type InterviewWorkingModel,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import { withValue } from '#interviews/rules/interviewAxisValues';
 import type { InterviewContext } from '#interviews/strategies/interviewContextLoader';

@@ -1,11 +1,11 @@
-import type { BackgroundCard } from '#model/format/card';
 import {
+  type BackgroundCard,
   sceneBeatText,
   sceneGroundingFieldKeys,
   type SceneBeat,
   type SceneFile,
   type SceneGrounding,
-} from '#model/format/scene';
+} from '@storyboard/story-format';
 
 const incidentSeparator: string = ': ';
 

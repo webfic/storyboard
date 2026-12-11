@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import { getElementDisplayName, isSceneSlug, type ElementHeader } from "@storyboard/story-model"
-import { beatSchema } from "../../../../../../packages/story-model/src/element/scene"
-import { elementHeaderSchemas } from "../../../../../../packages/story-model/src/element/elementHeader"
+import { getElementDisplayName, isSceneSlug, type ElementHeader } from "@storyboard/story-format";
+import { beatSchema } from "../../../../../../packages/story-format/src/element/scene"
+import { elementHeaderSchemas } from "../../../../../../packages/story-format/src/element/elementHeader"
 
 const elia = "3f9a2c1e-6b0d-4e7a-9c11-0d2f5a8b7e44"
 const sera = "7b1d2e90-4c3a-4f1b-8d2e-5a6b7c8d9e0f"

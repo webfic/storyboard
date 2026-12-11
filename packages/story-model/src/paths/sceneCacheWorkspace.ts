@@ -1,6 +1,11 @@
 import type { StoryboardProjectPaths } from '#model/paths/projectPaths';
-import { type StoryUri, joinStoryPath } from '#model/format/storyUri';
-import { sceneCacheRelativeDirectory, sceneGenerationCacheRelativePath, sceneReviseRoundsRelativePath } from '#model/format/bundlePaths';
+import {
+  type StoryUri,
+  joinStoryPath,
+  sceneCacheRelativeDirectory,
+  sceneGenerationCacheRelativePath,
+  sceneReviseRoundsRelativePath,
+} from '@storyboard/story-format';
 
 export interface SceneCacheKey {
   readonly sceneId?: string;

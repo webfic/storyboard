@@ -9,13 +9,14 @@ import { BundleWriteError } from '../../../packages/story-bundles/src/stores/ele
 import { WorkspaceCards } from '@storyboard/story-cards';
 import { StructureRepository } from '../../../packages/story-scenes/src/stores/structureRepository';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import { BundleFileError, type ElementBundle, NodeUri } from '@storyboard/story-model';
+import { type ElementBundle, NodeUri } from '@storyboard/story-model';
+import { BundleFileError } from '@storyboard/story-format';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';
 import { createWorkspaceCaches } from './fixtures/workspaceCacheFixture';
 
-const magicBoy: string = fileURLToPath(new URL('../../../packages/story-model/test/fixtures/bundles/magicboy/', import.meta.url));
+const magicBoy: string = fileURLToPath(new URL('../../../packages/story-format/test/fixtures/bundles/magicboy/', import.meta.url));
 const workspaces: TemporaryWorkspaces = new TemporaryWorkspaces();
 const fileSystem: NodeFileSystem = new NodeFileSystem();
 

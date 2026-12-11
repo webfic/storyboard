@@ -1,4 +1,23 @@
-import { type CardRoster, emptyInterviewAxesFile, interviewAxesFileSchema, interviewWorkingModelSchema, parseInterviewAxesFile, parseInterviewWorkingModel, replacePendingExclusions, replacePendingHeader, replacePendingStatements, type PendingHeaderChange, type InterviewAxesFile, type InterviewDistillExclusion, type InterviewWorkingModel, type Statement, type StoryUri, type ICardRepository } from '@storyboard/story-model';
+import {
+  type CardRoster,
+  parseInterviewAxesFile,
+  parseInterviewWorkingModel,
+  replacePendingExclusions,
+  replacePendingHeader,
+  replacePendingStatements,
+  type PendingHeaderChange,
+  type ICardRepository,
+} from '@storyboard/story-model';
+import {
+  emptyInterviewAxesFile,
+  interviewAxesFileSchema,
+  interviewWorkingModelSchema,
+  type InterviewAxesFile,
+  type InterviewDistillExclusion,
+  type InterviewWorkingModel,
+  type Statement,
+  type StoryUri,
+} from '@storyboard/story-format';
 
 import type { IInterviewRepository } from '#interviews/ports/interviewRepository';
 import type { SessionRecord } from '@storyboard/story-cache';

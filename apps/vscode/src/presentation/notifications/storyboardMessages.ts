@@ -1,4 +1,4 @@
-import { STORYBOARD_FILE_EXTENSIONS, STORYBOARD_RELATIVE_PATHS } from '@storyboard/story-model';
+import { STORYBOARD_FILE_EXTENSIONS, STORYBOARD_RELATIVE_PATHS } from '@storyboard/story-format';
 
 const outlineFileName: string | undefined = STORYBOARD_RELATIVE_PATHS.outlineChapters
   .split('/')

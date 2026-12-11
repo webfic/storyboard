@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest"
 
 import { ChapterPlanPrompt } from "../../../../../../../packages/story-ai/src/prompts/chapterPlan"
-import type { OutlineBrief, OutlineCharacterBrief, OutlineSynopsis } from "@storyboard/story-model"
+import type {
+  OutlineBrief,
+  OutlineCharacterBrief,
+  OutlineSynopsis,
+} from "@storyboard/story-format";
 
 describe("ChapterPlanPrompt golden", () => {
   const brief: OutlineBrief = {

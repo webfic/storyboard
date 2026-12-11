@@ -1,4 +1,4 @@
-import { extractErrorMessage } from '#model/format/unknownValues';
+import { extractErrorMessage } from '@storyboard/story-format';
 
 export interface UseCaseFailureLog {
   error(message: string, error?: unknown): void;

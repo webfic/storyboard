@@ -1,6 +1,9 @@
-import type { Background, SceneGrounding } from '@storyboard/story-model';
 import {
+  type Background,
+  type SceneGrounding,
   joinCardText,
+} from '@storyboard/story-format';
+import {
   craftContractLines,
   narrationStyleLines,
   proseConventionLines,

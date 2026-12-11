@@ -1,13 +1,15 @@
 import type {
   StoryboardProjectPaths,
-  StoryUri,
-  StoryWorkspaceFolder,
 } from '@storyboard/story-model';
 import {
-  draftPath,
+  type StoryUri,
+  type StoryWorkspaceFolder,
   extractErrorMessage,
-  getStoryboardProjectPaths,
   parseSceneFileName,
+} from '@storyboard/story-format';
+import {
+  draftPath,
+  getStoryboardProjectPaths,
 } from '@storyboard/story-model';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { RevisionPlanRecorder } from '@storyboard/story-drafts';

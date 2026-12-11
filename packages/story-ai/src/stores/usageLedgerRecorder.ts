@@ -2,11 +2,13 @@ import { randomUUID } from 'node:crypto';
 
 import type {
   DisposableHandle,
-  StoryUri,
   UsageLedgerEntry,
   UsageRecord,
   UsageSummaryByEntity,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+} from '@storyboard/story-format';
 
 import type { IUsageSink } from '@storyboard/story-host';
 import { UsageStore } from '#ai/stores/usageStore';

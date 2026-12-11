@@ -14,7 +14,7 @@ import {
   parseSceneStateFile,
   parseStatementsFile,
   type ElementKind,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { createDiagnostic } from '@/presentation/providers/diagnosticsShared';

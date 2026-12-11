@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { createDraft, extractDraftBody, parseDraft, serializeDraft } from '@storyboard/story-model';
-import { DraftParseError } from '../../../../../../packages/story-model/src/format/files/draft';
+import {
+  createDraft,
+  extractDraftBody,
+  parseDraft,
+  serializeDraft,
+} from '@storyboard/story-format';
+import { DraftParseError } from '../../../../../../packages/story-format/src/format/files/draft';
 
 describe("draft file codec", () => {
   it("serializes and parses a draft with stable frontmatter", () => {

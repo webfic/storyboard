@@ -1,5 +1,5 @@
 import type { WorkspaceNextStep, WorkspaceStatus } from '@storyboard/story-app';
-import { contractFieldLabels, type InterviewCardCoverage } from '@storyboard/story-model';
+import { contractFieldLabels, type InterviewCardCoverage } from '@storyboard/story-format';
 
 export const nextStepCommands: Readonly<Record<WorkspaceNextStep, string | undefined>> = {
   'fill-contract': 'project set',

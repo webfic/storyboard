@@ -1,4 +1,22 @@
-import { draftPath, isSceneRenameHoldingPath, joinStoryPath, mainThreadId, parseDraft, listMisnumberedScenes, planSceneRenames, type SceneRoster, type SceneRosterEntry, serializeDraft, STORYBOARD_FILE_EXTENSIONS, type SceneBundleOnDisk, type SceneRenameStep, type StoryStructure, type StoryUri } from '@storyboard/story-model';
+import {
+  draftPath,
+  isSceneRenameHoldingPath,
+  listMisnumberedScenes,
+  planSceneRenames,
+  type SceneRoster,
+  type SceneRosterEntry,
+  type SceneBundleOnDisk,
+  type SceneRenameStep,
+} from '@storyboard/story-model';
+import {
+  joinStoryPath,
+  mainThreadId,
+  parseDraft,
+  serializeDraft,
+  STORYBOARD_FILE_EXTENSIONS,
+  type StoryStructure,
+  type StoryUri,
+} from '@storyboard/story-format';
 
 import type { IFileSystem } from '@storyboard/story-host';
 import type { ISceneRenumberer, SceneStemChange } from '#scenes/ports/sceneRepositories';

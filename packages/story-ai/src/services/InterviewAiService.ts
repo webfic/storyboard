@@ -2,8 +2,10 @@ import {
   parseJsonObject,
   type AiGenerateResponse,
   type AiTaskName,
-  type InterviewAxis,
 } from '@storyboard/story-model';
+import type {
+  InterviewAxis,
+} from '@storyboard/story-format';
 
 import type { AiTextGateway } from '#ai/services/AiTextGateway';
 import { toPromptMessages } from '#ai/services/aiResponseCoercion';

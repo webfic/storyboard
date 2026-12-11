@@ -1,10 +1,14 @@
 import {
-  formatCardAttributes,
-  joinCardText,
   craftContractLines,
   type StyleDirective,
 } from '@storyboard/story-model';
-import type { BackgroundCard, CharacterCard, ProjectFormat } from '@storyboard/story-model';
+import {
+  formatCardAttributes,
+  joinCardText,
+  type BackgroundCard,
+  type CharacterCard,
+  type ProjectFormat,
+} from '@storyboard/story-format';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
 import { type PromptVariantId } from '@storyboard/story-model';

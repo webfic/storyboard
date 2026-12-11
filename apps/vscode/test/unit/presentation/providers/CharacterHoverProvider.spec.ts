@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import { workspace, type WorkspaceFolder } from "../../../stubs/vscode"
 import { buildCharacterHoverMarkdown, CharacterHoverProvider } from "@/presentation/providers/CharacterHoverProvider"
-import type { CharacterCard } from '@storyboard/story-model';
+import type { CharacterCard } from '@storyboard/story-format';
 
 vi.mock("@/infrastructure/vscode/workspace", () => ({
   hasStoryboardProject: vi.fn(async () => true)

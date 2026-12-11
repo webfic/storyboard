@@ -1,9 +1,11 @@
+import type {
+  INoteAbsorbRepository,
+  NoteSynopsisCandidate,
+} from '@storyboard/story-model';
 import {
-  type INoteAbsorbRepository,
-  type NoteSynopsisCandidate,
   parseSynopsisMarkdown,
   type StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export type ApplySynopsisCandidateResult =
   | { readonly ok: true; readonly location: string }

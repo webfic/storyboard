@@ -5,13 +5,16 @@ import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 
 import {
+  parseSceneDialogue,
+  serializeSceneDialogue,
+} from "@storyboard/story-model";
+import {
   BundleFileError,
   findStatementsOutsideKind,
   parseBeatsFile,
   parseChapterOutline,
   parseElementCard,
   parseElementMemory,
-  parseSceneDialogue,
   parseSceneStateFile,
   parseStatementsFile,
   parseStoryStructure,
@@ -19,15 +22,14 @@ import {
   serializeChapterOutline,
   serializeElementCard,
   serializeElementMemory,
-  serializeSceneDialogue,
   serializeSceneStateFile,
   serializeStatementsFile,
   serializeStoryStructure,
   type ElementKind,
-} from "@storyboard/story-model"
+} from "@storyboard/story-format";
 import { parseProjectJson, serializeProjectJson } from '../../../../../../packages/story-planning/src/rules/projectJson';
 
-const bundlesRoot = fileURLToPath(new URL("../../../../../../packages/story-model/test/fixtures/bundles/magicboy/", import.meta.url))
+const bundlesRoot = fileURLToPath(new URL("../../../../../../packages/story-format/test/fixtures/bundles/magicboy/", import.meta.url))
 
 const kindByDirectory: Record<string, ElementKind> = {
   character: "character",

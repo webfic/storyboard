@@ -1,18 +1,18 @@
+import type {
+  ICardWriterRepository,
+  INovelOutlineRepository,
+} from '@storyboard/story-model';
 import {
   createEmptyCharacter,
   emptyOutlineSynopsis,
   findUncastCharacters,
-  type ICardWriterRepository,
-  type INovelOutlineRepository,
   toOutlineBrief,
-} from '@storyboard/story-model';
-import type {
-  ChapterPlan,
-  OutlineCharacterDraft,
-  OutlineSynopsis,
-  StoryboardProject,
-  StoryUri,
-} from '@storyboard/story-model';
+  type ChapterPlan,
+  type OutlineCharacterDraft,
+  type OutlineSynopsis,
+  type StoryboardProject,
+  type StoryUri,
+} from '@storyboard/story-format';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 
 export interface PlanCastCardReport {

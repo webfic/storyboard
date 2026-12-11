@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { assembleManuscript, type ManuscriptDraftEntry } from '@storyboard/story-model'
-import type { ChapterPlan } from '@storyboard/story-model';
+import {
+  assembleManuscript,
+  type ManuscriptDraftEntry,
+  type ChapterPlan,
+} from '@storyboard/story-format';
 
 const plan: ChapterPlan = {
   version: "1.0.0",

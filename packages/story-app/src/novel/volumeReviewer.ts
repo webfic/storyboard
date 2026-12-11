@@ -1,11 +1,13 @@
 import {
-  assembleManuscript,
   buildManuscriptReviewMarkdown,
-  collectChapterPlanCharacterIds,
 } from '@storyboard/story-model';
+import {
+  assembleManuscript,
+  collectChapterPlanCharacterIds,
+  type AssembledManuscript,
+  type ChapterPlan,
+} from '@storyboard/story-format';
 import type {
-  AssembledManuscript,
-  ChapterPlan,
   ContinuityIssueLike,
   DraftCritiqueIssue,
 } from '@storyboard/story-model';

@@ -1,10 +1,12 @@
 import type { IStoryboardLogger } from '@storyboard/story-host';
+import type {
+  ICardRepository,
+} from '@storyboard/story-model';
 import {
   cardIdPattern,
   type BibleSubjectKind,
-  type ICardRepository,
   type StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 export interface RenameCardRequest {

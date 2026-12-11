@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest"
 
-import { findUnknownBeatCast, splitSceneNarrativeSource, parseScene, parseSceneFileName, parseSceneStem, renderSceneCardBody, serializeSceneCard, SceneParseError } from '@storyboard/story-model';
-import { canonicalizeSceneCardText } from '../../../../../../packages/story-model/src/format/files/scene';
-import { extractSceneNarrativeSource, resolveSceneOrder } from '../../../../../../packages/story-model/src/format/scene';
+import {
+  findUnknownBeatCast,
+  splitSceneNarrativeSource,
+  parseScene,
+  parseSceneFileName,
+  parseSceneStem,
+  renderSceneCardBody,
+  serializeSceneCard,
+  SceneParseError,
+} from '@storyboard/story-format';
+import { canonicalizeSceneCardText } from '../../../../../../packages/story-format/src/format/files/scene';
+import { extractSceneNarrativeSource, resolveSceneOrder } from '../../../../../../packages/story-format/src/format/scene';
 const sceneFixtures: Readonly<Record<string, string>> = {
   "01-prologue.card": "type: scene\nid: 01-prologue\ntitle: 프롤로그\ncharacters:\n  - sample\nlocation: sample\nsummary: 샘플 캐릭터가 샘플 배경 안에서 첫 장면을 시작한다.\n",
   "02-no-frontmatter.card": "type: scene\nid: 02-no-frontmatter\nsummary: |-\n  두 번째 장면은 frontmatter 없이 시작한다.\n\n  샘플 캐릭터는 조용히 다음 장소로 이동한다.\n",

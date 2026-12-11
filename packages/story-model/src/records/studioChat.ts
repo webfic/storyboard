@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import type { EntityKind } from '#model/contracts/aiTypes';
-import type { BibleSubjectKind } from '#model/format/bible';
-import type { RelationLink } from '#model/format/card';
+import type { BibleSubjectKind, RelationLink } from '@storyboard/story-format';
 import type {
   StudioValidationState,
   StudioValidationWarning,

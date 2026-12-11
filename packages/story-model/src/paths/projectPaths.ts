@@ -8,16 +8,14 @@ import {
   parseElementSlugFromCardPath,
   parseSceneBundleStemFromRelativePath,
   sceneCardRelativePath,
-} from '#model/format/bundlePaths';
-import {
   STORYBOARD_RELATIVE_PATHS,
   draftRelativePath,
   isDirectSceneCardRelativePath,
   isDraftMarkdownRelativePath,
   parseCardIdFromFileName,
   sceneRelativePath,
-} from '#model/format/paths';
-import { mainThreadId } from '#model/format/project';
+  mainThreadId,
+} from '@storyboard/story-format';
 import { joinStoryPath, type StoryUri, type StoryWorkspaceFolder } from '#model/paths/storyUri';
 
 

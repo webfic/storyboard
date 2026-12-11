@@ -1,11 +1,13 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
-  BibleSubjectKind,
   CardRecommendationInput,
   ICardRecommendationRepository,
-  StoryUri,
 } from '@storyboard/story-model';
+import type {
+  BibleSubjectKind,
+  StoryUri,
+} from '@storyboard/story-format';
 import type { IUseCase } from '@storyboard/story-model';
 import {
   buildCardRecommendations,

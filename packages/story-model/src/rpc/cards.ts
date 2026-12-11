@@ -1,9 +1,8 @@
-import { type CardType, cardTypes } from '#model/format/card';
+import { type CardType, cardTypes, cardSectionIds } from '@storyboard/story-format';
 import { z } from 'zod';
 import { uriStringSchema } from '#model/rpc/atoms';
 import { CardPendingOrigin, CardPendingChangeView } from '#model/records/sidebarCards';
 import type { CardViewLine, CardViewSection } from '#model/records/cardView';
-import { cardSectionIds } from '#model/element/facet';
 
 export interface CardsListRequestPayload {
   type?: CardType;

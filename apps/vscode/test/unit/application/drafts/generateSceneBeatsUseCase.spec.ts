@@ -7,7 +7,7 @@ vi.mock("@storyboard/story-model", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@storyboard/story-model")>())
 }))
 import { GenerateSceneBeatsUseCase } from '../../../../../../packages/story-app/src/drafts/generateSceneBeatsUseCase';
-import { planSceneBeatCount, SceneParseError } from "@storyboard/story-model"
+import { planSceneBeatCount, SceneParseError } from "@storyboard/story-format";
 
 const sceneUri = vscode.Uri.file("/workspace/scene/01-intro.card")
 const workspaceRoot = vscode.Uri.file("/workspace")

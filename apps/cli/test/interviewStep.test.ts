@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { InterviewWorkingModel } from '@storyboard/story-model';
+import type { InterviewWorkingModel } from '@storyboard/story-format';
 
 import { CommandDispatcher, type DispatchDependencies, type DispatchResult } from '@/commands/commandDispatcher';
 

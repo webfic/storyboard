@@ -1,10 +1,12 @@
 import type { InterviewDistillDraft } from '@storyboard/story-ai';
 import type {
-  BibleSubjectKind,
   CardCollectProposalDraft,
+} from '@storyboard/story-model';
+import type {
+  BibleSubjectKind,
   StoryboardCard,
   StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import { otherPlaceTokens, type BeatSituationOptions } from '#interviews/rules/interviewCoverage';
 import { ReactionInterviewStrategy } from '#interviews/strategies/reactionInterviewStrategy';

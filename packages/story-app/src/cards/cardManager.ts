@@ -46,7 +46,38 @@ import type { AiGateway } from '@storyboard/story-ai';
 import type { BundleReading } from '@storyboard/story-bundles';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
-import { BundleFileError, backgroundCardPath, buildCardView, characterCardPath, type CreateNarratorCardResult, type ElementBundle, getElementDisplayName, groupStatementsBySection, type CardPendingChangeView, type CardView, type CardViewLookup, type ElementKind, type BackgroundFactConflict, type CardCollectProposal, type IBackgroundFactConflictStore, type ICardRecommendationRepository, type ICardReferenceHolder, type ICardSidebarRepository, type INarratorCardRepository, type NarratorCard, type RemoveNarratorCardResult, type SidebarCardSummary, type StoryboardCard, type StoryUri, type BibleSubjectKind, type CharacterCard, type CharacterRef, type RelationListCharacter } from '@storyboard/story-model';
+import {
+  backgroundCardPath,
+  buildCardView,
+  characterCardPath,
+  type CreateNarratorCardResult,
+  type ElementBundle,
+  groupStatementsBySection,
+  type CardPendingChangeView,
+  type CardView,
+  type CardViewLookup,
+  type BackgroundFactConflict,
+  type CardCollectProposal,
+  type IBackgroundFactConflictStore,
+  type ICardRecommendationRepository,
+  type ICardReferenceHolder,
+  type ICardSidebarRepository,
+  type INarratorCardRepository,
+  type RemoveNarratorCardResult,
+  type SidebarCardSummary,
+  type RelationListCharacter,
+} from '@storyboard/story-model';
+import {
+  BundleFileError,
+  getElementDisplayName,
+  type ElementKind,
+  type NarratorCard,
+  type StoryboardCard,
+  type StoryUri,
+  type BibleSubjectKind,
+  type CharacterCard,
+  type CharacterRef,
+} from '@storyboard/story-format';
 
 export interface CardReading {
   readonly category: BibleSubjectKind;

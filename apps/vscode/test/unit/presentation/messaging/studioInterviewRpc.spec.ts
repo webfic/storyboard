@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { StoryboardCard } from '@storyboard/story-model';
+import type { StoryboardCard } from '@storyboard/story-format';
 
 import { StudioInterviewRpc } from '@/presentation/messaging/studioInterviewRpcHandlers';
 

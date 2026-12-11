@@ -1,16 +1,18 @@
 import {
   characterCardPath,
   getStoryboardProjectPaths,
+} from '@storyboard/story-model';
+import {
   isCharacterRole,
   parseDraft,
   readDraftFile,
-} from '@storyboard/story-model';
+  type CharacterRef,
+  type Draft,
+  type StoryUri,
+} from '@storyboard/story-format';
 import type {
-  CharacterRef,
   CharacterRosterEntry,
-  Draft,
   RelationListCharacter,
-  StoryUri,
 } from '@storyboard/story-model';
 import type { CollectDraft } from '#cards/rules/cardCollectBuilder';
 import type { ICardCollectRepository } from '#cards/ports/cardRepositories';

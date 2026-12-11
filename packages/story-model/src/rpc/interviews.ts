@@ -13,7 +13,7 @@ import {
   type InterviewOpening,
   type InterviewQuestion,
   type InterviewSessionSummary,
-} from '#model/format/interview';
+} from '@storyboard/story-format';
 import { uriStringSchema } from '#model/rpc/atoms';
 
 export interface InterviewsStartRequestPayload {

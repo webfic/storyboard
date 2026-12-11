@@ -1,4 +1,11 @@
-import type { CardRoster, ICardRepository, InterviewAnswerOutcome, InterviewCardKind, InterviewQuestion, InterviewSessionSummary, StoryUri } from '@storyboard/story-model';
+import type { CardRoster, ICardRepository } from '@storyboard/story-model';
+import type {
+  InterviewAnswerOutcome,
+  InterviewCardKind,
+  InterviewQuestion,
+  InterviewSessionSummary,
+  StoryUri,
+} from '@storyboard/story-format';
 
 import type { InterviewAnswerRequest, InterviewConfirmRequest, InterviewOpenSession, InterviewResumeRequest, InterviewSessionRequest, InterviewStartRequest, InterviewStartResult, IQuestionStrategy } from '@storyboard/story-interviews';
 

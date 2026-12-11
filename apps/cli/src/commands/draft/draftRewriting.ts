@@ -6,7 +6,8 @@ import {
   type SaveDraftEditResult,
   type DraftAugmentScope,
 } from '@storyboard/story-app';
-import { draftPath, scenePath, type StoryUri } from '@storyboard/story-model';
+import { draftPath, scenePath } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 import { LineRange, replaceLines, sliceLines } from '@/commands/draft/draftLines';
 
 export interface TransformedDraft {

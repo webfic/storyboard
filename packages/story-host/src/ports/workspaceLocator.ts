@@ -1,4 +1,4 @@
-import type { StoryUri, StoryWorkspaceFolder } from '@storyboard/story-model';
+import type { StoryUri, StoryWorkspaceFolder } from '@storyboard/story-format';
 
 export interface IWorkspaceLocator {
   folders(): readonly StoryWorkspaceFolder[];

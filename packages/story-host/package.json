@@ -16,6 +16,7 @@
     "src"
   ],
   "dependencies": {
+    "@storyboard/story-format": "*",
     "@storyboard/story-model": "*"
   },
   "devDependencies": {

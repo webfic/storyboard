@@ -1,4 +1,14 @@
-import { formatNumberedSceneStem, type ISceneRepository, type SceneRoster, type SceneRosterEntry, type StatementSource, type StoryUri, type WrittenScene } from '@storyboard/story-model';
+import type {
+  ISceneRepository,
+  SceneRoster,
+  SceneRosterEntry,
+  WrittenScene,
+} from '@storyboard/story-model';
+import {
+  formatNumberedSceneStem,
+  type StatementSource,
+  type StoryUri,
+} from '@storyboard/story-format';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 import type { ISceneRenumberer, SceneStemChange } from '@storyboard/story-scenes';

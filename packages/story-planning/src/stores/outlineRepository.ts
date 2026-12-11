@@ -1,21 +1,23 @@
 import { ProjectRepository } from '#planning/stores/projectRepository';
 import type {
   IOutlineRepository,
-  StoryUri,
-  ChapterPlan,
   GeneratedSceneSeed,
-  OutlineCharacterBrief,
-  OutlineSynopsis,
-  StoryboardProject,
   StoryboardProjectPaths,
-  NarratorCard,
   INarratorCardRepository,
 } from '@storyboard/story-model';
+import {
+  type StoryUri,
+  type ChapterPlan,
+  type OutlineCharacterBrief,
+  type OutlineSynopsis,
+  type StoryboardProject,
+  type NarratorCard,
+  parseSynopsisMarkdown,
+  writeSynopsisFile,
+} from '@storyboard/story-format';
 import type { IFileSystem } from '@storyboard/story-host';
 import {
   getStoryboardProjectPaths,
-  parseSynopsisMarkdown,
-  writeSynopsisFile,
   type ICardRepository,
   type IChapterOutlineStore,
 } from '@storyboard/story-model';

@@ -4,21 +4,23 @@ import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { ContinuityIssue, GrammarIssue } from '@storyboard/story-ai';
 import {
   analyzeSlop,
-  formatBibleFactLines,
-  formatCharacterProfileLines,
   getStoryboardProjectPaths,
   type ISceneRepository,
   sceneContextPaths,
   scenePath,
+  type SlopFinding,
+  type StoryboardProjectPaths,
+  type UsageAttribution,
+} from '@storyboard/story-model';
+import {
+  formatBibleFactLines,
+  formatCharacterProfileLines,
   type NarrativeContext,
   type SceneContext,
   type SceneContextWorkspacePaths,
   type SceneFile,
-  type SlopFinding,
-  type StoryboardProjectPaths,
   type StoryUri,
-  type UsageAttribution,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 

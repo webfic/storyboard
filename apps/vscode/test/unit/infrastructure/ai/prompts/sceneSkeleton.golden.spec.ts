@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { SceneSkeletonPrompt, type SceneSkeletonInput } from "../../../../../../../packages/story-ai/src/prompts/sceneSkeleton"
-import { createEmptyBackground } from "@storyboard/story-model"
+import { createEmptyBackground } from "@storyboard/story-format";
 
 describe("SceneSkeletonPrompt golden", () => {
   const emptyBackground = createEmptyBackground("scene-default", "미정")

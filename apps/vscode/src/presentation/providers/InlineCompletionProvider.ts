@@ -2,14 +2,16 @@ import type { DraftManager } from '@storyboard/story-app';
 import type { MemoryManager } from '@storyboard/story-app';
 import * as vscode from 'vscode';
 
-import { isDraftMarkdownFile, STORYBOARD_GLOBS, parseDraft } from '@storyboard/story-model';
-import type {
-  BackgroundCard,
-  CharacterCard,
-  SceneContext,
-  SceneFile,
-  SceneFileNameParts,
-} from '@storyboard/story-model';
+import { isDraftMarkdownFile } from '@storyboard/story-model';
+import {
+  STORYBOARD_GLOBS,
+  parseDraft,
+  type BackgroundCard,
+  type CharacterCard,
+  type SceneContext,
+  type SceneFile,
+  type SceneFileNameParts,
+} from '@storyboard/story-format';
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';
 import { type SettingsManager, type InlineCompletionContext } from '@storyboard/story-app';
 import { isTaskProviderReady } from '@/infrastructure/ai/providerReadiness';

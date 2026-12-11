@@ -2,20 +2,22 @@ import type { AiGateway } from '@storyboard/story-ai';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
-  Draft,
   IProjectRepository,
-  StoryboardProject,
   StoryboardProjectPaths,
-  StoryUri,
 } from '@storyboard/story-model';
-import { failedResult, type IUseCase } from '@storyboard/story-model';
 import {
-  draftPath,
-  getStoryboardProjectPaths,
+  type Draft,
+  type StoryboardProject,
+  type StoryUri,
   createDraft,
   parseDraft,
   readDraftFile,
   writeDraftFile,
+} from '@storyboard/story-format';
+import { failedResult, type IUseCase } from '@storyboard/story-model';
+import {
+  draftPath,
+  getStoryboardProjectPaths,
 } from '@storyboard/story-model';
 import type { TaskAiConfigResolved } from '@storyboard/story-settings';
 

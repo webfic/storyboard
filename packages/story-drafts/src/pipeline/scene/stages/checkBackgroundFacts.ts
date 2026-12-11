@@ -5,10 +5,12 @@ import {
   formatBackgroundFactConflict,
   type IBackgroundFactConflictStore,
   listBackgroundFactLines,
-  type BackgroundCard,
   type BackgroundFactConflict,
   type SceneStageId,
 } from '@storyboard/story-model';
+import type {
+  BackgroundCard,
+} from '@storyboard/story-format';
 
 export class CheckBackgroundFactsStage implements ISceneStage {
   public readonly id: SceneStageId = 'checkBackgroundFacts';

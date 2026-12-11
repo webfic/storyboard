@@ -7,7 +7,7 @@ import { InlineCompletionPrompt } from '../../../../../../packages/story-ai/src/
 import { PersonaGenerationPrompt } from '../../../../../../packages/story-ai/src/prompts/personaGeneration';
 import { SituationExtractionPrompt } from '../../../../../../packages/story-ai/src/prompts/situationExtraction';
 import { TraitsExtractionPrompt } from '../../../../../../packages/story-ai/src/prompts/traitsExtraction';
-import type { Character, ProjectFormat } from '@storyboard/story-model';
+import type { Character, ProjectFormat } from '@storyboard/story-format';
 
 describe("AI prompts", () => {
   const character: Character = {

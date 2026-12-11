@@ -1,4 +1,4 @@
-import { parseCard } from '@storyboard/story-model';
+import { parseCard } from '@storyboard/story-format';
 import * as vscode from 'vscode';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

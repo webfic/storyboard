@@ -26,7 +26,13 @@ import {
   type SceneDialoguePolishResult,
   type SceneDialogueRewrite,
 } from '@storyboard/story-ai';
-import { type CharacterCard, findBeatCoinedAddressTerms, type SceneStageId, type SceneWarning, type TraceDialogueLineChange } from '@storyboard/story-model';
+import {
+  findBeatCoinedAddressTerms,
+  type SceneStageId,
+  type SceneWarning,
+  type TraceDialogueLineChange,
+} from '@storyboard/story-model';
+import type { CharacterCard } from '@storyboard/story-format';
 
 const firstAttemptNumber: number = 1;
 

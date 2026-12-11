@@ -4,7 +4,7 @@ import type { CommandSpec } from '@/commands/catalog';
 import { failure, success } from '@/commands/outcomes';
 import { resolveSceneStemFrom } from '@/commands/sceneArguments';
 import type { DraftReading } from '@storyboard/story-app';
-import type { StoryUri } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 
 export class DraftShowCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

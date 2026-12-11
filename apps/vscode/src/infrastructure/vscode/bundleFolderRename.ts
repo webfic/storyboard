@@ -6,7 +6,7 @@ import {
   parseBundleDirectoryName,
   STORYBOARD_FILE_EXTENSIONS,
   type ElementKind,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export type RenamableBundleKind = Extract<ElementKind, 'character' | 'background' | 'scene'>;
 

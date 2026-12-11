@@ -6,13 +6,13 @@ const readProjectJsonMock = vi.fn();
 const buildSceneContextMock = vi.fn();
 const buildNarrativeContextMock = vi.fn();
 
-vi.mock('@storyboard/story-model', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@storyboard/story-model')>()),
+vi.mock('@storyboard/story-format', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@storyboard/story-format')>()),
   SceneParseError: class SceneParseError extends Error {},
   formatBibleFactLines: (): string[] => []
 }))
 import { AugmentDraftUseCase } from '../../../../../../packages/story-app/src/drafts/augmentDraftUseCase';
-import { SceneParseError } from '@storyboard/story-model';
+import { SceneParseError } from '@storyboard/story-format';
 
 function createUseCase(): {
   gateway: { createService: ReturnType<typeof vi.fn>; getTaskProvider: ReturnType<typeof vi.fn> };

@@ -5,12 +5,8 @@ import * as vscode from 'vscode';
 import type { DraftManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { ReviseDraftWorkflowResult } from '@storyboard/story-app';
-import {
-  draftPath,
-  extractErrorMessage,
-  parseSceneStem,
-  type StoryUri,
-} from '@storyboard/story-model';
+import { draftPath } from '@storyboard/story-model';
+import { extractErrorMessage, parseSceneStem, type StoryUri } from '@storyboard/story-format';
 import { hasStoryboardProject, uriExists } from '@/infrastructure/vscode/workspace';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';
 

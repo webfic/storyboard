@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
-import { STORYBOARD_RELATIVE_PATHS } from '#model/format/paths';
-import type { PipelineStageDefinition } from '#model/format/pipelineSpec';
+import { STORYBOARD_RELATIVE_PATHS, type PipelineStageDefinition } from '@storyboard/story-format';
 
 export const generationTraceFormatVersion: number = 1;
 

@@ -3,7 +3,7 @@ import type { IExtensionCommand } from '@/presentation/commands/extensionCommand
 import * as vscode from 'vscode';
 
 import type { NovelManager } from '@storyboard/story-app';
-import { extractErrorMessage, parseScene } from '@storyboard/story-model';
+import { extractErrorMessage, parseScene } from '@storyboard/story-format';
 import type { ProposalReviewService } from '@/presentation/providers/proposalReviewService';
 import type { CompletedStoryScene, CompleteStoryScenesProposal } from '@storyboard/story-app';
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { pointOfViews, type PointOfView } from '#model/format/project';
+import { pointOfViews, type PointOfView } from '@storyboard/story-format';
 
 const optionalText: z.ZodPreprocess<z.ZodCatch<z.ZodOptional<z.ZodString>>> = z.preprocess(
   (value) => (typeof value === 'string' && value.trim().length === 0 ? undefined : value),

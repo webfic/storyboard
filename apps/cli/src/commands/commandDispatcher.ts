@@ -3,9 +3,11 @@ import { join, resolve } from 'node:path';
 import {
   storyboardModelCatalog,
   type AiProviderId,
-  STORYBOARD_RELATIVE_PATHS,
   type ProviderModelOptions,
 } from '@storyboard/story-model';
+import {
+  STORYBOARD_RELATIVE_PATHS,
+} from '@storyboard/story-format';
 import { configurationTargets, type ConfigurationTarget } from '@storyboard/story-settings';
 import {
   flagBoolean,

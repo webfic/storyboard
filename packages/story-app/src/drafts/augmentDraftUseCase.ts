@@ -5,22 +5,24 @@ import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   IProjectRepository,
   ISceneRepository,
-  StoryUri,
-  BibleFact,
-  ProjectFormat,
-  SceneContext,
   StoryboardProjectPaths,
-  SceneContextWorkspacePaths,
-  NarrativeContext,
-  SceneFile,
-  StoryboardProject,
 } from '@storyboard/story-model';
+import {
+  type StoryUri,
+  type BibleFact,
+  type ProjectFormat,
+  type SceneContext,
+  type SceneContextWorkspacePaths,
+  type NarrativeContext,
+  type SceneFile,
+  type StoryboardProject,
+  formatBibleFactLines,
+  SceneParseError,
+} from '@storyboard/story-format';
 import { failedResult } from '@storyboard/story-model';
 import {
   sceneContextPaths,
   getStoryboardProjectPaths,
-  formatBibleFactLines,
-  SceneParseError,
 } from '@storyboard/story-model';
 import { formatAugmentCards } from '@storyboard/story-ai';
 import type { DraftAugmentScope } from '@storyboard/story-ai';

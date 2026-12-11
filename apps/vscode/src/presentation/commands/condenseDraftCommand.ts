@@ -9,12 +9,8 @@ import {
 
 import type { CondenseDraftResult } from '@storyboard/story-app';
 import type { DraftManager } from '@storyboard/story-app';
-import {
-  createDraft,
-  parseDraft,
-  serializeDraft,
-  isDraftMarkdownFile,
-} from '@storyboard/story-model';
+import { isDraftMarkdownFile } from '@storyboard/story-model';
+import { createDraft, parseDraft, serializeDraft } from '@storyboard/story-format';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';
 import { VirtualDocumentStore } from '@/presentation/providers/virtualDocumentStore';

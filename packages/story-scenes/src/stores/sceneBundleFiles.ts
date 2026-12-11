@@ -1,15 +1,17 @@
 import {
+  parseSceneDialogue,
+  serializeSceneDialogue,
+  type SceneDialogueRecord,
+} from '@storyboard/story-model';
+import {
   bundleFileRelativePath,
   parseBeatsFile,
-  parseSceneDialogue,
   parseSceneStateFile,
   serializeBeatsFile,
-  serializeSceneDialogue,
   serializeSceneStateFile,
   type Beat,
-  type SceneDialogueRecord,
   type SceneStoryState,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import type { BundleFileAccess } from '@storyboard/story-bundles';
 

@@ -5,7 +5,7 @@ import {
   type SceneBeat,
   type SceneFile,
   type StoryboardCard,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type {
   InterviewQuestionActor,
   InterviewQuestionPartner,

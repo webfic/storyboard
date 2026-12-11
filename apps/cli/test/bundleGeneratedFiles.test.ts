@@ -12,7 +12,7 @@ import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';
 
-const magicBoy: string = fileURLToPath(new URL('../../../packages/story-model/test/fixtures/bundles/magicboy/', import.meta.url));
+const magicBoy: string = fileURLToPath(new URL('../../../packages/story-format/test/fixtures/bundles/magicboy/', import.meta.url));
 const workspaces: TemporaryWorkspaces = new TemporaryWorkspaces();
 const fileSystem: NodeFileSystem = new NodeFileSystem();
 const elia = '3f9a2c1e-6b0d-4e7a-9c11-0d2f5a8b7e44';

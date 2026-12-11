@@ -1,12 +1,13 @@
 import * as vscode from 'vscode';
 
+import { isDraftMarkdownFile } from '@storyboard/story-model';
 import {
-  isDraftMarkdownFile,
   STORYBOARD_GLOBS,
   detectCharactersInText,
-} from '@storyboard/story-model';
+  type Character,
+  type CharacterCard,
+} from '@storyboard/story-format';
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';
-import type { Character, CharacterCard } from '@storyboard/story-model';
 import type { CardManager } from '@storyboard/story-app';
 const wordPattern: RegExp = /[0-9A-Za-z가-힣_-]+/;
 

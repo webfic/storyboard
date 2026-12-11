@@ -1,4 +1,10 @@
-import { type BundleWarning, type CardRoster, type ElementBundle, normalizeCardListText, type SceneRoster, type StoryUri } from '@storyboard/story-model';
+import type {
+  BundleWarning,
+  CardRoster,
+  ElementBundle,
+  SceneRoster,
+} from '@storyboard/story-model';
+import { normalizeCardListText, type StoryUri } from '@storyboard/story-format';
 
 import { SceneRenumberer } from '@storyboard/story-scenes';
 import type { WorkspaceCards } from '@storyboard/story-cards';

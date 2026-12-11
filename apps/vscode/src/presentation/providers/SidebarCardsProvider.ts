@@ -4,11 +4,8 @@ import { RunCommandRpc } from '@/presentation/messaging/runCommandRpcHandlers';
 import type { CardRemovalPrompt } from '@/presentation/providers/cardRemovalPrompt';
 
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
-import {
-  emptyUsageSummary,
-  type ICardSidebarRepository,
-  STORYBOARD_GLOBS,
-} from '@storyboard/story-model';
+import { emptyUsageSummary, type ICardSidebarRepository } from '@storyboard/story-model';
+import { STORYBOARD_GLOBS, type BibleSubjectKind } from '@storyboard/story-format';
 import {
   createWebviewBridge,
   type StoryboardRpcHandlers,
@@ -20,7 +17,6 @@ import type {
   UsageSummaryByEntity,
   SidebarCardSummary,
   StoryboardResponsePayload,
-  BibleSubjectKind,
   SidebarCardsInitialData,
 } from '@storyboard/story-model';
 import { createWebviewHtml, getWebviewDistRoot } from '@/presentation/providers/webviewHtml';

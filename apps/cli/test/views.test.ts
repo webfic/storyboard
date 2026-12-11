@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { serializeDraft } from '@storyboard/story-model';
+import { serializeDraft } from '@storyboard/story-format';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listDraftRevisions, writeSceneBundleFromYaml } from './fixtures/sceneBundles';
 

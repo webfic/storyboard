@@ -1,9 +1,11 @@
 import type {
   ICardWriterRepository,
+} from '@storyboard/story-model';
+import type {
   StatementSource,
   StoryUri,
   StoryboardCard,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import { characterProfilePath } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceCards } from '#cards/stores/workspaceCards';

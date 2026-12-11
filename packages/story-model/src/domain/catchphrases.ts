@@ -1,5 +1,4 @@
-import type { CharacterCard } from '#model/format/card';
-import { escapeRegExp } from '#model/format/regExp';
+import { type CharacterCard, escapeRegExp } from '@storyboard/story-format';
 
 export interface CatchphraseCount {
   readonly phrase: string;

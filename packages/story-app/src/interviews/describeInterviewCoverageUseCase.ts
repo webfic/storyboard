@@ -2,7 +2,26 @@ import { chooseUpcomingScenes, collectBeatSituations, describeInterviewSessionLo
 import type { ConfigBridge } from '@storyboard/story-settings';
 import { generationParameterDefault } from '@storyboard/story-drafts';
 import type { IFileSystem } from '@storyboard/story-host';
-import { getStoryboardProjectPaths, type ICardSidebarRepository, type INoteAbsorbRepository, type ISceneRepository, type ISceneSidebarRepository, scenePath, type BibleSubjectKind, type InterviewAxesFile, type InterviewBeatSituation, type InterviewCardCoverage, type InterviewUnreadableWorkingModel, type InterviewWorkingModel, type SceneFile, type SceneListItem, type StoryboardCard, type StoryUri } from '@storyboard/story-model';
+import {
+  getStoryboardProjectPaths,
+  type ICardSidebarRepository,
+  type INoteAbsorbRepository,
+  type ISceneRepository,
+  type ISceneSidebarRepository,
+  scenePath,
+  type SceneListItem,
+} from '@storyboard/story-model';
+import type {
+  BibleSubjectKind,
+  InterviewAxesFile,
+  InterviewBeatSituation,
+  InterviewCardCoverage,
+  InterviewUnreadableWorkingModel,
+  InterviewWorkingModel,
+  SceneFile,
+  StoryboardCard,
+  StoryUri,
+} from '@storyboard/story-format';
 
 export interface DescribeInterviewCoverageRequest {
   readonly workspaceRoot: StoryUri;

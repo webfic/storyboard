@@ -10,12 +10,14 @@ import {
 } from '#app/drafts/reviseDraftUseCase';
 import { addBeatSpansToWarnings, type DraftWarning, draftWarningMessages, type IUseCase } from '@storyboard/story-model';
 import type { IStoryboardLogger } from '@storyboard/story-host';
+import type {
+  BeatLocation,
+  DraftGenerationStepId,
+} from '@storyboard/story-model';
 import {
   STORYBOARD_FILE_EXTENSIONS,
-  type BeatLocation,
-  type DraftGenerationStepId,
   type StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type { SceneRunReport, SceneRunReporter } from '#app/drafts/sceneRunReport';
 import { summarizeUsageByStage, type StageUsage } from '@storyboard/story-ai';
 import type { UsageMeter, UsageMeterSession } from '@storyboard/story-ai';

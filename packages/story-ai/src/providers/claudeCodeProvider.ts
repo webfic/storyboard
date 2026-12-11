@@ -15,9 +15,11 @@ import {
   generationFailedMessage,
   getProviderDisplayName,
   missingModelMessage,
+} from '@storyboard/story-model';
+import {
   type JsonRecord,
   isJsonRecord,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import { NodeCliRunner } from '#ai/providers/nodeCliRunner';
 import type { CliProviderConfig, ProviderModelConfig } from '@storyboard/story-settings';
 

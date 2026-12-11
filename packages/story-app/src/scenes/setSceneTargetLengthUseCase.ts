@@ -1,4 +1,5 @@
-import type { ISceneRepository, SceneRosterEntry, StoryUri } from '@storyboard/story-model';
+import type { ISceneRepository, SceneRosterEntry } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 import type { IStoryboardLogger } from '@storyboard/story-host';

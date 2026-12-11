@@ -1,4 +1,4 @@
-import type { InterviewDistillExclusion } from '@storyboard/story-model';
+import type { InterviewDistillExclusion } from '@storyboard/story-format';
 
 export function describeInterviewExclusion(exclusion: InterviewDistillExclusion): string {
   const reason: string | undefined =

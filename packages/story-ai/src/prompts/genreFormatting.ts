@@ -1,4 +1,4 @@
-import type { ProjectFormat } from '@storyboard/story-model';
+import type { ProjectFormat } from '@storyboard/story-format';
 import {
   craftContractLines,
   narrativeStyleLines,

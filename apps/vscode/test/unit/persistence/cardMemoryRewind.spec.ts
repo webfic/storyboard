@@ -8,11 +8,13 @@ import {
   getStoryboardProjectPaths,
   computeBackgroundCardHash,
   computePersonaCardHash,
-  type BackgroundCard,
-  type CharacterCard,
-  type ElementMemory,
-  type SceneFile,
 } from '@storyboard/story-model';
+import type {
+  BackgroundCard,
+  CharacterCard,
+  ElementMemory,
+  SceneFile,
+} from '@storyboard/story-format';
 import { stubScenes } from '../../stubs/scenes';
 
 const paths = getStoryboardProjectPaths(vscode.Uri.file('/workspace'));

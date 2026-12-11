@@ -1,6 +1,4 @@
-import type { NarrationDirective } from '#model/format/narrator';
-import type { StoryboardProject } from '#model/format/project';
-import type { SceneFile } from '#model/format/scene';
+import type { NarrationDirective, StoryboardProject, SceneFile } from '@storyboard/story-format';
 import type { StoryboardProjectPaths } from '#model/paths/projectPaths';
 
 export interface ChapterNarrationDefaults {

@@ -2,7 +2,8 @@ import {
   computeBackgroundFactConflictKey,
   parseBackgroundFactConflictList,
 } from '#cards/rules/backgroundFactConflictRecords';
-import type { BackgroundCard, BackgroundFactConflict, IBackgroundFactConflictStore, StoryUri } from '@storyboard/story-model';
+import type { BackgroundFactConflict, IBackgroundFactConflictStore } from '@storyboard/story-model';
+import type { BackgroundCard, StoryUri } from '@storyboard/story-format';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
 
 import { FindingStore, type Finding, type FindingKind } from '#cards/stores/findingStore';

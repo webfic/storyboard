@@ -13,7 +13,7 @@ import {
   pushWindowTitle,
 } from '@/terminal/signals';
 import { runTui } from '@/tui/index';
-import { extractErrorMessage } from '@storyboard/story-model';
+import { extractErrorMessage } from '@storyboard/story-format';
 
 const version: string = '0.18.0';
 

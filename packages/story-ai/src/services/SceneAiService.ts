@@ -1,9 +1,12 @@
 import type {
   AiGenerateResponse,
+} from '@storyboard/story-model';
+import type {
   Background,
   Character,
   ProjectFormat,
-} from '@storyboard/story-model';
+  SceneGrounding,
+} from '@storyboard/story-format';
 import type { GenerateTextOptions } from '#ai/services/aiServiceTypes';
 import {
   toPromptMessages,
@@ -61,7 +64,6 @@ import {
   readBackgroundFactConflictResponse,
   type BackgroundFactConflict,
   sceneGroundingLines,
-  type SceneGrounding,
 } from '@storyboard/story-model';
 import {
   SceneSectionExpansionPrompt,

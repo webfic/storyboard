@@ -1,13 +1,4 @@
 import type {
-  Background,
-  Character,
-  ChapterPlan,
-  OutlineBrief,
-  OutlineCastMember,
-  OutlineCharacterBrief,
-  OutlineCharacterDraft,
-  OutlineSynopsis,
-  ProjectFormat,
   StudioCardSeed,
   AiGenerateResponse,
   AiStreamChunk,
@@ -18,12 +9,24 @@ import type {
   SceneCoverageIssue,
   StoryStateUpdateItem,
   AiMessageRole,
-  BibleSubjectKind,
 } from '@storyboard/story-model';
 import {
+  type Background,
+  type Character,
+  type ChapterPlan,
+  type OutlineBrief,
+  type OutlineCastMember,
+  type OutlineCharacterBrief,
+  type OutlineCharacterDraft,
+  type OutlineSynopsis,
+  type ProjectFormat,
+  type BibleSubjectKind,
   coerceChapterPlan,
   coerceOutlineCharacters,
   coerceOutlineSynopsis,
+  type InterviewAxis,
+} from '@storyboard/story-format';
+import {
   parseJsonObject,
   type NoteExtractionResult,
   type NoteExtractionKnownCard,
@@ -60,7 +63,6 @@ import type {
   InterviewRelationSpeechQuestion,
   InterviewRelationSpeechInput,
 } from '#ai/prompts/interviewRelationSpeech';
-import type { InterviewAxis } from '@storyboard/story-model';
 import {
   StudioAgentService,
   type StudioAgentRunInput,

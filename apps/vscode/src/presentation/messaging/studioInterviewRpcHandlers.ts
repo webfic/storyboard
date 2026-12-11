@@ -4,11 +4,10 @@ import type { CardManager, CardReading } from '@storyboard/story-app';
 import { type InterviewManager, type InterviewStartResult } from '@storyboard/story-app';
 import {
   parseCardIdFromPath,
-  type InterviewQuestion,
-  type StoryboardCard,
   type StoryboardRequestPayload,
   type StoryboardResponsePayload,
 } from '@storyboard/story-model';
+import type { InterviewQuestion, StoryboardCard } from '@storyboard/story-format';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 
 export interface StudioInterviewRpcDependencies {

@@ -2,7 +2,7 @@ import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
 import { type PromptVariantId } from '@storyboard/story-model';
 import { promptTuning } from '#ai/prompts/promptTuning';
-import { coerceOptionalString, coerceStringList } from '@storyboard/story-model';
+import { coerceOptionalString, coerceStringList } from '@storyboard/story-format';
 
 export interface BackgroundFactExtraction {
   readonly description: readonly string[];

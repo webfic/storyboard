@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import { isAbsolute, relative, sep } from 'node:path';
 
-import type { StoryUri } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 import * as vscode from 'vscode';
 
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';

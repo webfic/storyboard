@@ -11,7 +11,7 @@ import {
   type SceneFile,
   type SceneTargetLength,
   type SceneTargetLengthOrigin,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import { type ScenePassage, type SceneThreadContext } from '@storyboard/story-app';
 
 const targetLengthOriginLabels: Readonly<Record<SceneTargetLengthOrigin, string>> = {

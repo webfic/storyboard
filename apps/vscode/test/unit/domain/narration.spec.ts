@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { NarrationError, parseScene, resolveNarration, type NarratorCard } from '@storyboard/story-model';
-import { parseNarratorCard } from '../../../../../packages/story-model/src/format/files/card';
+import {
+  NarrationError,
+  parseScene,
+  resolveNarration,
+  type NarratorCard,
+} from '@storyboard/story-format';
+import { parseNarratorCard } from '../../../../../packages/story-format/src/format/files/card';
 
 const narratorFixture: string = "type: narrator\nid: hana-first\nname: 하나의 목소리\nperson: first\nknowledge: witnessed\ntense: past\nfocal: hana\nvoice:\n  - 건조한 단문\n  - 자기 비하 섞인 유머\n";
 const narratedSceneFixture: string = "type: scene\nid: 03-narrated\ntitle: 등불\ncharacters:\n  - hana\nlocation: night-market\nnarrator: hana-first\nthread: ep2\nsummary: 하나가 등불 아래에서 준을 기다린다.\n";

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { BackgroundCard } from '#model/format/card';
+import type { BackgroundCard } from '@storyboard/story-format';
 
 export interface BackgroundFactConflict {
   readonly items: readonly [string, string];

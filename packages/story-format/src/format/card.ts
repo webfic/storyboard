@@ -1,0 +1,218 @@
+import { z } from 'zod';
+
+import { characterRoles, type CharacterRole } from '#format/element/character';
+
+export const cardIdPattern: RegExp = /^[a-z0-9][a-z0-9-]*$/;
+
+export type CardType = 'character' | 'location';
+
+export const cardTypes: readonly CardType[] = ['character', 'location'];
+
+export const characterRoleSchema: z.ZodType<CharacterRole | undefined> = z.preprocess(
+  (value) => {
+    if (value === undefined || value === null) {
+      return undefined;
+    }
+
+    if (typeof value !== 'string') {
+      return value;
+    }
+
+    const normalized: string = value.trim().toLowerCase();
+    if (normalized.length === 0) {
+      return undefined;
+    }
+
+    if (normalized === 'support') {
+      return 'supporting';
+    }
+
+    return normalized;
+  },
+  z
+    .enum(characterRoles, {
+      message: "role은 'main' | 'supporting' | 'extra' 중 하나여야 합니다.",
+    })
+    .optional(),
+);
+
+const cardIdSchema: z.ZodType<string> = z.string().regex(cardIdPattern, {
+  message: 'Card id must use lowercase letters, numbers, and hyphens.',
+});
+
+const stringListSchema: z.ZodType<string[]> = z.array(z.string());
+const cardAttributeValueSchema: z.ZodType<string | number | boolean | null> = z.union([
+  z.string(),
+  z.number(),
+  z.boolean(),
+  z.null(),
+]);
+
+export interface CharacterRef {
+  readonly id: string;
+  readonly name: string;
+}
+
+export interface RelationLink {
+  readonly target: string;
+  readonly type: string;
+}
+
+export interface AttributeCandidate {
+  readonly key: string;
+  readonly value: string;
+}
+
+export interface CharacterRelation {
+  target: string;
+  type: string;
+  speech?: string;
+}
+
+export const characterRelationSchema: z.ZodType<CharacterRelation> = z.object({
+  target: cardIdSchema,
+  type: z.string().trim().min(1),
+  speech: z.string().trim().min(1).optional(),
+});
+
+export interface CharacterCard {
+  type: 'character';
+  id: string;
+  name: string;
+  profile?: string;
+  role?: CharacterRole;
+  attributes?: Record<string, string | number | boolean | null>;
+  aliases?: string[];
+  traits?: string[];
+  description?: string[];
+  voice?: string[];
+  catchphrases?: string[];
+  desire?: string[];
+  relations?: CharacterRelation[];
+  arc?: string;
+}
+
+interface BackgroundCardFields {
+  id: string;
+  name: string;
+  aliases?: string[];
+  description: string[];
+  characterIds: string[];
+  tags: string[];
+  time?: string;
+  weather?: string;
+  senses?: string[];
+  layout?: string[];
+  rules?: string[];
+}
+
+export interface LocationBackgroundCard extends BackgroundCardFields {
+  type: 'location';
+}
+
+export type BackgroundCard = LocationBackgroundCard;
+
+export type StoryboardCard = CharacterCard | BackgroundCard;
+
+const characterCardShape = {
+  type: z.literal('character'),
+  id: cardIdSchema,
+  name: z.string().trim().min(1),
+  profile: z.string().trim().min(1).optional(),
+  role: characterRoleSchema,
+  attributes: z.record(z.string(), cardAttributeValueSchema).optional(),
+  aliases: stringListSchema.optional(),
+  traits: stringListSchema.optional(),
+  description: stringListSchema.optional(),
+  voice: stringListSchema.optional(),
+  catchphrases: stringListSchema.optional(),
+  desire: stringListSchema.optional(),
+  relations: z.array(characterRelationSchema).optional(),
+  arc: z.string().trim().min(1).optional(),
+} satisfies z.ZodRawShape;
+
+const backgroundBaseShape = {
+  id: cardIdSchema,
+  name: z.string().trim().min(1),
+  aliases: stringListSchema.optional(),
+  description: stringListSchema.default([]),
+  characterIds: stringListSchema.default([]),
+  tags: stringListSchema.default([]),
+  time: z.string().trim().min(1).optional(),
+  weather: z.string().trim().min(1).optional(),
+  senses: stringListSchema.optional(),
+  layout: stringListSchema.optional(),
+  rules: stringListSchema.optional(),
+} satisfies z.ZodRawShape;
+
+const locationBackgroundShape = {
+  type: z.literal('location'),
+  ...backgroundBaseShape,
+} satisfies z.ZodRawShape;
+
+export const cardSchema: z.ZodType<StoryboardCard> = z.discriminatedUnion('type', [
+  z.object(characterCardShape),
+  z.object(locationBackgroundShape),
+]);
+
+export function isCardType(value: string): value is CardType {
+  return cardTypes.includes(value as CardType);
+}
+
+export function isBackgroundCard(card: StoryboardCard): card is BackgroundCard {
+  return card.type === 'location';
+}
+
+export function joinCardText(value: readonly string[] | undefined): string {
+  return (value ?? []).join('\n');
+}
+
+export function backgroundPlaceFacts(
+  card: Pick<BackgroundCard, 'layout' | 'rules'>,
+): { readonly layout?: string; readonly rules?: string } {
+  return {
+    ...((card.layout ?? []).length > 0 ? { layout: joinCardText(card.layout) } : {}),
+    ...((card.rules ?? []).length > 0 ? { rules: joinCardText(card.rules) } : {}),
+  };
+}
+
+export function splitCardTextToList(value: string): string[] {
+  return value
+    .split('\n')
+    .map((line) => line.replace(/^\s*[-*•]\s+/, '').trim())
+    .filter((line) => line.length > 0);
+}
+
+export function characterMatchTokens(card: CharacterCard): string[] {
+  const gamename: string | number | boolean | null | undefined = card.attributes?.['gamename'];
+  const tokens: string[] = [
+    card.name,
+    ...(card.aliases ?? []),
+    ...(typeof gamename === 'string' && gamename.trim().length > 0 ? [gamename.trim()] : []),
+  ];
+
+  return [...new Set(tokens.filter((token) => token.length > 0))];
+}
+
+export function formatCardAttributes(attributes: CharacterCard['attributes']): string {
+  if (!attributes) {
+    return '';
+  }
+
+  return Object.entries(attributes)
+    .filter((entry): entry is [string, string | number | boolean] => entry[1] !== null)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([key, value]) => `${key}=${value}`)
+    .join(', ');
+}
+
+export function formatCharacterProfileLines(character: CharacterCard): string[] {
+  const profileFields: readonly (readonly [label: string, value: string])[] = [
+    ['설명', (character.description ?? []).join(' / ')],
+    ['속성', formatCardAttributes(character.attributes)],
+  ];
+
+  return profileFields
+    .filter(([, value]) => value.trim().length > 0)
+    .map(([label, value]) => `${character.name} — ${label}: ${value}`);
+}

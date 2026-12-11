@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { MemoryManager, StoryMemoryAudit } from '@storyboard/story-app';
-import { formatSceneOrderRanges } from '@storyboard/story-model';
+import { formatSceneOrderRanges } from '@storyboard/story-format';
 import { getTargetWorkspaceFolder, hasStoryboardProject } from '@/infrastructure/vscode/workspace';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';
 

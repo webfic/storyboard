@@ -1,4 +1,4 @@
-import type { BibleSubjectKind, CharacterRole } from '@storyboard/story-model';
+import type { BibleSubjectKind, CharacterRole } from '@storyboard/story-format';
 
 export function describeCardBuild(writtenCount: number, needsId: readonly string[]): string {
   if (needsId.length === 0) {

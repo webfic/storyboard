@@ -2,7 +2,8 @@ import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { success } from '@/commands/outcomes';
-import { formatSceneNumber, mainThreadId, type SceneListItem } from '@storyboard/story-model';
+import type { SceneListItem } from '@storyboard/story-model';
+import { formatSceneNumber, mainThreadId } from '@storyboard/story-format';
 
 export const draftStatusLabels: Readonly<Record<SceneListItem['status'], string>> = {
   missing: '초안 없음',

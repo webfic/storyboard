@@ -1,4 +1,4 @@
-import type { StoryUri } from '#model/format/storyUri';
+import type { StoryUri } from '@storyboard/story-format';
 
 export interface CardRemovalLine {
   readonly path: string;

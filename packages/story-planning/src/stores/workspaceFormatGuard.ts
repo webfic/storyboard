@@ -1,10 +1,12 @@
 import type { IFileSystem } from '@storyboard/story-host';
 import {
-  assertSupportedProjectVersion,
   getStoryboardProjectPaths,
+} from '@storyboard/story-model';
+import {
+  assertSupportedProjectVersion,
   ProjectVersionError,
   type StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export type WorkspaceFormatCheck =
   | { readonly ok: true }

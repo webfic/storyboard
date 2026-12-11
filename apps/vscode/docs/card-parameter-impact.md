@@ -25,7 +25,7 @@
 - 진술마다 `source`(`author` / `agent` / `studio` / `interview`)가 남고, 작가의 줄(`author`)은 에이전트가 덮지 못합니다. 줄과 출처는 `storyboard card show <slug> --sources`로 봅니다.
 - 그림은 인물·배경 번들 안의 `profile.png` 하나입니다. 페르소나·배경 기억은 번들의 `memory/<줄기>.yaml`입니다.
 
-각 facet의 소비자(`consumers`)는 `packages/story-model/src/element/` 의 `character.ts` `background.ts` `scene.ts` `commonFacets.ts` 가 적어 둡니다.
+각 facet의 소비자(`consumers`)는 `packages/story-format/src/element/` 의 `character.ts` `background.ts` `scene.ts` `commonFacets.ts` 가 적어 둡니다.
 
 ## 인물 진술이 닿는 곳
 
@@ -106,6 +106,6 @@
 - 페르소나: `packages/story-ai/src/prompts/personaGeneration.ts` → `name` `voice` `description` `desire` `role` `attributes` `traits`
 - 배경 묘사: `backgroundDescription.ts` → `name` `description` `time` `weather` `senses` `tags`; 뼈대의 `layout`·`rules`는 `sceneSkeleton.ts`
 - 입버릇·상대별 말투: `characterCatchphrases.ts` `sceneBeatBlocks.ts` `sceneDialoguePolish.ts`, 상대별 말투 조립은 `packages/story-drafts/src/pipeline/scene/characterVoices.ts`
-- 인물 탐지·스코핑: `packages/story-model/src/format/sceneContext.ts`, `packages/story-drafts/src/pipeline/beatActors.ts`
+- 인물 탐지·스코핑: `packages/story-format/src/format/sceneContext.ts`, `packages/story-drafts/src/pipeline/beatActors.ts`
 - 번들 ↔ 카드 투영: `packages/story-model/src/domain/cardProjection.ts`
-- facet 어휘: `packages/story-model/src/element/`
+- facet 어휘: `packages/story-format/src/element/`

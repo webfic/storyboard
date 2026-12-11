@@ -3,12 +3,14 @@ import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import type { ResolvedSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import type { RunSceneGenerationPipelineInput } from '#drafts/pipeline/sceneGenerationTypes';
 import {
-  type CharacterCard,
   type SceneDialogueRecord,
   type SceneStageId,
   selectRepresentativeDialogue,
   type VoiceSampleBounds,
 } from '@storyboard/story-model';
+import type {
+  CharacterCard,
+} from '@storyboard/story-format';
 
 export async function buildVoiceSamples(
   characters: readonly CharacterCard[],

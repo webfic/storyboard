@@ -1,10 +1,12 @@
+import type {
+  StudioCardFieldChange,
+  StudioCardFieldValue,
+} from '@storyboard/story-model/contracts';
 import {
   cardSectionLabels,
   getStatementFacetRow,
   isStatementFacetId,
-  type StudioCardFieldChange,
-  type StudioCardFieldValue,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-format';
 
 export interface CardPatchSnapshotLine {
   readonly label: string;

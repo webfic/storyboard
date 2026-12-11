@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { createDefaultProjectJson } from '@storyboard/story-planning';
 import { parseProjectJson, serializeProjectJson } from '../../../../../../packages/story-planning/src/rules/projectJson';
-import type { StoryboardProject } from '@storyboard/story-model';
+import type { StoryboardProject } from '@storyboard/story-format';
 
 function baseProject(): StoryboardProject {
   return createDefaultProjectJson({ name: "MagicBoy" })

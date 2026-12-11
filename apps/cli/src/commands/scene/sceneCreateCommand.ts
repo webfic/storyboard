@@ -6,7 +6,7 @@ import { flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
 import type { StudioCreateResult } from '@storyboard/story-app';
-import { slugify, type StoryUri } from '@storyboard/story-model';
+import { slugify, type StoryUri } from '@storyboard/story-format';
 
 function describeFill(edit: Extract<StudioCreateResult, { readonly ok: true }>['edit']): string[] {
   if (!edit.ok) {

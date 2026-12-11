@@ -1,14 +1,16 @@
+import type {
+  INovelOutlineRepository,
+} from '@storyboard/story-model';
 import {
   flattenChapterPlan,
-  type INovelOutlineRepository,
   toOutlineBrief,
-} from '@storyboard/story-model';
+  type ChapterPlan,
+  type OutlineBrief,
+  type OutlineCharacterBrief,
+  type OutlineSynopsis,
+} from '@storyboard/story-format';
 import type {
-  ChapterPlan,
   NovelStageName,
-  OutlineBrief,
-  OutlineCharacterBrief,
-  OutlineSynopsis,
 } from '@storyboard/story-model';
 import { refuseChapterCountMismatch } from '@storyboard/story-planning';
 import type { INovelStage } from '#app/novel/novelStage';

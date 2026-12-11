@@ -1,7 +1,21 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import { formatBibleFactLines, getStoryboardProjectPaths, type ISceneRepository, sceneContextPaths, scenePath, type NarrativeContext, type ProjectFormat, type SceneContext, type SceneContextWorkspacePaths, type SceneFile, type StoryUri } from '@storyboard/story-model';
+import {
+  getStoryboardProjectPaths,
+  type ISceneRepository,
+  sceneContextPaths,
+  scenePath,
+} from '@storyboard/story-model';
+import {
+  formatBibleFactLines,
+  type NarrativeContext,
+  type ProjectFormat,
+  type SceneContext,
+  type SceneContextWorkspacePaths,
+  type SceneFile,
+  type StoryUri,
+} from '@storyboard/story-format';
 import { formatAugmentCards } from '@storyboard/story-ai';
 import { type ConfigBridge } from '@storyboard/story-settings';
 import { runUseCase, type IUseCase } from '@storyboard/story-model';

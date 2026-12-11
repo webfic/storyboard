@@ -1,4 +1,5 @@
-import type { DraftWarning, SceneStageId, StoryUri } from '@storyboard/story-model';
+import type { DraftWarning, SceneStageId } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 import type { SceneGenerationPipelineStage } from '#drafts/pipeline/sceneGenerationTypes';
 
 export function emptyDraftBodyMessage(sceneStem: string): string {

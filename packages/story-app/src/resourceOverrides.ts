@@ -22,7 +22,7 @@ import {
   resetCraftContractDefaults,
   type PipelineSpec,
   type StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type {
   IResourceOverrideLoader,
   ResourceOverrideKind,

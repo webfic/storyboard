@@ -8,8 +8,8 @@ import {
   getStoryboardProjectPaths,
   parseCardIdFromPath,
   type StoryboardProjectPaths,
-  type BibleSubjectKind,
 } from '@storyboard/story-model';
+import type { BibleSubjectKind } from '@storyboard/story-format';
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';
 import { resolveActiveFileUri } from '@/presentation/commands/activeFileUri';
 

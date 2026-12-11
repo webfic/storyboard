@@ -32,10 +32,12 @@ import {
   getStoryboardProjectPaths,
   type ICardWriterRepository,
   type INarratorCardRepository,
-  type StoryboardProject,
   type StoryFileSnapshot,
-  type StoryUri,
 } from '@storyboard/story-model';
+import type {
+  StoryboardProject,
+  StoryUri,
+} from '@storyboard/story-format';
 
 export interface ProjectManagerDependencies {
   readonly stores: PlanningStores;

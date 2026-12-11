@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import { buildCardCollectProposals } from '@storyboard/story-cards';
 import { filterDraftsForCard, type CardCollectAiService, type CollectDraft } from '../../../../../../packages/story-cards/src/rules/cardCollectBuilder';
-import type { CharacterCard } from '@storyboard/story-model';
-import { type LocationBackgroundCard } from '../../../../../../packages/story-model/src/format/card';
+import type { CharacterCard } from '@storyboard/story-format';
+import { type LocationBackgroundCard } from '../../../../../../packages/story-format/src/format/card';
 
 const roster = [
   { id: "elia", name: "엘리아" },

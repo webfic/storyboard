@@ -3,7 +3,7 @@ import {
   sceneBeatCoordinateLabels,
   type SceneBeat,
   type SceneBeatDetail,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import { countSharedShingles, normalizeForMatch } from '#drafts/pipeline/textMatch';
 

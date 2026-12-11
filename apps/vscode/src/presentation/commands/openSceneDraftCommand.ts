@@ -2,7 +2,8 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import { draftPath, type StoryUri } from '@storyboard/story-model';
+import { draftPath } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 import { hasStoryboardProject, uriExists } from '@/infrastructure/vscode/workspace';
 import {
   resolveSceneBundleTarget,

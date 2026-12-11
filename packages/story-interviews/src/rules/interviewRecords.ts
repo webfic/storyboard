@@ -3,7 +3,7 @@ import type {
   InterviewAxis,
   InterviewRecord,
   InterviewWorkingModel,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export function closeSessionRecords(model: InterviewWorkingModel, sessionId: string): InterviewWorkingModel {
   return {

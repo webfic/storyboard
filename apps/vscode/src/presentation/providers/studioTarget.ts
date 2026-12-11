@@ -2,7 +2,6 @@ import * as vscode from 'vscode';
 
 import {
   parseCardIdFromPath,
-  sceneStemPattern,
   draftPath,
   isDirectBackgroundCardFile,
   isDirectCharacterCardFile,
@@ -10,10 +9,11 @@ import {
   resolveSceneBundleStem,
   scenePath,
 } from '@storyboard/story-model';
+import { sceneStemPattern, type BibleSubjectKind, type StoryUri } from '@storyboard/story-format';
 
 import { deriveSceneUri } from '@/infrastructure/vscode/draftSceneLink';
 import { hasStoryboardProject, uriExists } from '@/infrastructure/vscode/workspace';
-import type { BibleSubjectKind, StoryUri, StudioTarget } from '@storyboard/story-model';
+import type { StudioTarget } from '@storyboard/story-model';
 
 export const noneStudioTarget: StudioTarget = { kind: 'none', hasSelection: false };
 

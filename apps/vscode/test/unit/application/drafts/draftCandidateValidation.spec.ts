@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { resolveMinimumDraftLength, validateDraftCandidate } from '@storyboard/story-drafts';
-import { resolveSceneTargetLength, resolveSceneTargetLengthWithOrigin } from '@storyboard/story-model';
+import {
+  resolveSceneTargetLength,
+  resolveSceneTargetLengthWithOrigin,
+} from '@storyboard/story-format';
 
 describe('draft candidate validation', () => {
   it('uses the configured compression limit when no scene target exists', () => {

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { formatAugmentCards } from '@storyboard/story-ai';
 import { DraftAugmentPrompt } from '../../../../../../packages/story-ai/src/prompts/draftAugment';
 import { type DraftAugmentInput } from '../../../../../../packages/story-ai/src/prompts/draftAugment';
-import type { BackgroundCard, CharacterCard } from '@storyboard/story-model';
+import type { BackgroundCard, CharacterCard } from '@storyboard/story-format';
 
 const baseInput: DraftAugmentInput = {
   target: "엘리아가 교실로 들어왔다.",

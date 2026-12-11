@@ -37,7 +37,13 @@ import {
   type SceneBeatProposal,
   type SceneBeatVerdict,
 } from '@storyboard/story-ai';
-import { type CoinedAddress, findBeatCoinedAddresses, listAddressTermsCoinedAfter, type SceneBeat, type SceneStageId } from '@storyboard/story-model';
+import {
+  type CoinedAddress,
+  findBeatCoinedAddresses,
+  listAddressTermsCoinedAfter,
+  type SceneStageId,
+} from '@storyboard/story-model';
+import type { SceneBeat } from '@storyboard/story-format';
 
 export interface ActorLineCaps {
   readonly lineMaxChars: number;

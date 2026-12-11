@@ -1,6 +1,6 @@
 import { clampIntegerSetting, integerSettingDefault } from '@storyboard/story-model';
 
-export { resolveSceneTargetLength } from '@storyboard/story-model';
+export { resolveSceneTargetLength } from '@storyboard/story-format';
 
 export type DraftCandidateRejectionReason =
   | 'empty'

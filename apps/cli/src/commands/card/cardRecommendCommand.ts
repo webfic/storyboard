@@ -4,7 +4,7 @@ import { type CommandSpec, cardCategories } from '@/commands/catalog';
 import { cardCategoryFrom, describeMissingCardCategory } from '@/commands/card/cardArguments';
 import { failure, success } from '@/commands/outcomes';
 import type { RecommendCardsResult } from '@storyboard/story-app';
-import type { BibleSubjectKind } from '@storyboard/story-model';
+import type { BibleSubjectKind } from '@storyboard/story-format';
 
 export class CardRecommendCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

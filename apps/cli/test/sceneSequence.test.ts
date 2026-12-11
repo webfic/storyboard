@@ -11,14 +11,16 @@ import { JournalStore } from '@storyboard/story-cache';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import {
-  createDraft,
   NodeUri,
+} from '@storyboard/story-model';
+import {
+  createDraft,
   parseChapterOutline,
   parseDraft,
   serializeChapterOutline,
   serializeDraft,
   STORYBOARD_RELATIVE_PATHS,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 

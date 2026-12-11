@@ -1,5 +1,6 @@
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { AssembledManuscript, ChapterSummary, ManuscriptAssemblySource, StoryUri } from '@storyboard/story-model';
+import type { ChapterSummary, ManuscriptAssemblySource } from '@storyboard/story-model';
+import type { AssembledManuscript, StoryUri } from '@storyboard/story-format';
 
 export interface IManuscriptAssemblyRepository {
   hasChapterPlan(workspaceRoot: StoryUri): Promise<boolean>;

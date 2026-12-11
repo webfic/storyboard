@@ -1,5 +1,4 @@
-import type { CharacterRole } from '#model/element/character';
-import type { RelationLink } from '#model/format/card';
+import type { CharacterRole, RelationLink } from '@storyboard/story-format';
 
 export interface CharacterRosterEntry {
   readonly id: string;

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import { ReviewManuscriptUseCase } from '../../../../../../packages/story-app/src/manuscript/reviewManuscriptUseCase';
 import type { IManuscriptReviewRepository, ManuscriptReviewSource } from '../../../../../../packages/story-app/src/manuscript/manuscriptRepositories';
-import type { ChapterPlan } from '@storyboard/story-model';
+import type { ChapterPlan } from '@storyboard/story-format';
 
 const plan: ChapterPlan = {
   version: "1.0.0",

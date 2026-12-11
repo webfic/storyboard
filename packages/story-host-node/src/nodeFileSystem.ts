@@ -2,7 +2,7 @@ import { promises as fs, type Dirent } from 'node:fs';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
-import type { StoryUri } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 
 async function writeAtomically(target: string, content: Uint8Array): Promise<void> {
   const temporary: string = `${target}.tmp-${Date.now().toString(36)}`;

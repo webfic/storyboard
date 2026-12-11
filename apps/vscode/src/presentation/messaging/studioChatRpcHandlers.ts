@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import type { StudioChatRequest, StudioChatStage } from '@storyboard/story-app';
 import type { CardManager } from '@storyboard/story-app';
 import type { StudioManager } from '@storyboard/story-app';
-import { extractDraftBody } from '@storyboard/story-model';
+import { extractDraftBody } from '@storyboard/story-format';
 
 import type { StudioEntityContext, StudioSceneFocus } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';

@@ -1,8 +1,13 @@
-import { flattenChapterPlan } from '#model/format/outline';
-import type { ChapterPlan, FlatChapterScene, ScenePlan } from '#model/format/outline';
-import type { SceneCard } from '#model/format/scene';
-import { reserveUniqueSlug, slugify } from '#model/format/slug';
-import { formatNumberedSceneStem } from '#model/format/bundlePaths';
+import {
+  flattenChapterPlan,
+  type ChapterPlan,
+  type FlatChapterScene,
+  type ScenePlan,
+  type SceneCard,
+  reserveUniqueSlug,
+  slugify,
+  formatNumberedSceneStem,
+} from '@storyboard/story-format';
 
 export interface GeneratedSceneSeed {
   readonly stem: string;

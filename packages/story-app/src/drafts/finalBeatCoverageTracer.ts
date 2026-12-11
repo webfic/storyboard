@@ -2,13 +2,15 @@ import type { AiGateway } from '@storyboard/story-ai';
 import type { GenerationTraceRecorder } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StoryboardAiService } from '@storyboard/story-ai';
+import type {
+  DraftGenerationStepId,
+  SceneCoverageIssue,
+  TraceBeatStatus,
+} from '@storyboard/story-model';
 import {
   extractErrorMessage,
-  type DraftGenerationStepId,
-  type SceneCoverageIssue,
   type StoryUri,
-  type TraceBeatStatus,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export interface FinalBeatCoverageRequest {
   readonly workspaceRoot: StoryUri;

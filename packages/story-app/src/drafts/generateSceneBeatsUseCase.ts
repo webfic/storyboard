@@ -4,16 +4,18 @@ import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type {
   ISceneRepository,
-  SceneContext,
-  SceneFile,
   StoryboardProjectPaths,
-  StoryUri,
 } from '@storyboard/story-model';
 import {
+  type SceneContext,
+  type SceneFile,
+  type StoryUri,
   SceneParseError,
+  type SceneBeat,
+} from '@storyboard/story-format';
+import {
   sceneContextPaths,
   getStoryboardProjectPaths,
-  type SceneBeat,
 } from '@storyboard/story-model';
 import { hasSceneBeats, SceneBeatsResolver } from '#app/drafts/resolveSceneBeats';
 

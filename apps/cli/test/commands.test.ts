@@ -13,16 +13,18 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import {
-  createDraft,
   NodeUri,
+  type UsageRecord,
+} from '@storyboard/story-model';
+import {
+  createDraft,
   parseDraft,
   parseSceneStem,
   parseStoryStructure,
   serializeDraft,
   serializeStoryStructure,
   STORYBOARD_RELATIVE_PATHS,
-  type UsageRecord,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { GenerateAndReviseDraftRequest } from '../../../packages/story-app/src/drafts/draftManager';

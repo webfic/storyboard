@@ -1,9 +1,7 @@
 import {
   joinStoryPath,
-} from '@storyboard/story-model';
-import type {
-  StoryUri,
-} from '@storyboard/story-model';
+  type StoryUri,
+} from '@storyboard/story-format';
 import type { FileSystemDirectoryEntry, IFileSystem } from '#host/ports/fileSystem';
 
 export interface ReadDirectoryFilesOptions<T> {

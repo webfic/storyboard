@@ -1,5 +1,4 @@
 import {
-  assembleManuscript,
   auditChapterSummaries,
   buildChapterSummariesMarkdown,
   computeDraftBodyHash,
@@ -9,11 +8,14 @@ import {
   type IChapterSummaryLedger,
   type IProjectRepository,
 } from '@storyboard/story-model';
+import {
+  assembleManuscript,
+  type AssembledManuscript,
+  type StoryboardProject,
+} from '@storyboard/story-format';
 import type {
-  AssembledManuscript,
   ChapterSummary,
   ChapterSummaryAudit,
-  StoryboardProject,
   StoryboardProjectPaths,
 } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';

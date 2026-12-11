@@ -50,13 +50,15 @@ import {
   formatBackgroundFactConflict,
   type CoverageStatus,
   listAddressTermsCoinedAfter,
-  type SceneBeat,
   type SceneCoverageIssue,
   type SceneWarning,
   type TraceBeatStatus,
   type TraceCallTag,
   withholdCatchphrases,
 } from '@storyboard/story-model';
+import type {
+  SceneBeat,
+} from '@storyboard/story-format';
 
 export interface CombinedSkeletonDraft {
   readonly text: string;

@@ -1,4 +1,5 @@
-import { deriveSceneGrounding, type SceneFile } from '@storyboard/story-model';
+import { deriveSceneGrounding } from '@storyboard/story-model';
+import type { SceneFile } from '@storyboard/story-format';
 
 export function describeSceneKind(scene: SceneFile): string {
   const parts: string[] = [

@@ -1,4 +1,4 @@
-import { cardIdPattern } from '@storyboard/story-model';
+import { cardIdPattern } from '@storyboard/story-format';
 
 export function needsCardIdPrompt(name: string): boolean {
   return suggestCardId(name) === fallbackCardId;

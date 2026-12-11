@@ -6,7 +6,7 @@ import {
   interviewWorkingModelSchema,
   type InterviewAxesFile,
   type InterviewWorkingModel,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 const axes: InterviewAxesFile = {
   version: 1,

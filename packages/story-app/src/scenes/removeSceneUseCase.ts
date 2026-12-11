@@ -1,17 +1,19 @@
 import {
   type CardRoster,
   draftPath,
-  draftRevisionRelativeDirectory,
   type ICardRepository,
   type ISceneRepository,
+  type SceneRosterEntry,
+} from '@storyboard/story-model';
+import {
+  draftRevisionRelativeDirectory,
   joinStoryPath,
   retargetRemovedSceneWindows,
   sceneCacheRelativeDirectory,
   type RemovedSceneNeighbours,
-  type SceneRosterEntry,
   type Statement,
   type StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 import type { ISceneRenumberer, SceneStemChange } from '@storyboard/story-scenes';

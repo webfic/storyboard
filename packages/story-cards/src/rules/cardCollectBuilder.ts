@@ -5,13 +5,15 @@ import {
   type CardCollectProposalDraft,
 } from '@storyboard/story-model';
 import type {
+  EntityRef,
+  UsageAttribution,
+} from '@storyboard/story-model';
+import type {
   BackgroundCard,
   CharacterCard,
   StoryboardCard,
-  EntityRef,
-  UsageAttribution,
   CharacterRef,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type {
   BackgroundFactExtraction,
   CardCandidateExtraction,

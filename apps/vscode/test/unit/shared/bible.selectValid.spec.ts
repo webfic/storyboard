@@ -3,9 +3,13 @@ import { fileURLToPath } from "node:url"
 
 import { describe, expect, it } from "vitest"
 
-import { selectInjectedFacts } from '@storyboard/story-model';
-import type { BibleFact, BibleFactSubject, StoryBible } from '@storyboard/story-model';
-import { type BibleFactStatus } from '../../../../../packages/story-model/src/format/bible';
+import {
+  selectInjectedFacts,
+  type BibleFact,
+  type BibleFactSubject,
+  type StoryBible,
+} from '@storyboard/story-format';
+import { type BibleFactStatus } from '../../../../../packages/story-format/src/format/bible';
 
 const elia: BibleFactSubject = { kind: "character", id: "elia" }
 
@@ -339,7 +343,7 @@ describe("selectInjectedFacts", () => {
   })
 
   it("QAS-C5-13: source stays vscode-free and AI-free, and calls are deterministic", () => {
-    const sourcePath = fileURLToPath(new URL("../../../../../packages/story-model/src/format/bible.ts", import.meta.url))
+    const sourcePath = fileURLToPath(new URL("../../../../../packages/story-format/src/format/bible.ts", import.meta.url))
     const source = readFileSync(sourcePath, "utf8")
 
     expect(source.length).toBeGreaterThan(0)

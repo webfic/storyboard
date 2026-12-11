@@ -1,5 +1,4 @@
-import type { BackgroundCard } from '#model/format/card';
-import type { SceneBeat, SceneFile } from '#model/format/scene';
+import type { BackgroundCard, SceneBeat, SceneFile } from '@storyboard/story-format';
 
 function placeTokensOf(background: BackgroundCard): ReadonlySet<string> {
   return new Set([background.id, background.name, ...(background.aliases ?? [])].map((token) => token.trim()));

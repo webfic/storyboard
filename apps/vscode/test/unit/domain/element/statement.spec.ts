@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { findStatementsOutsideKind, mergeStatements, statementSchema, type Statement } from "@storyboard/story-model"
-import { statementListSchema, storyStateStatementSchema } from "../../../../../../packages/story-model/src/element/statement"
+import {
+  findStatementsOutsideKind,
+  mergeStatements,
+  statementSchema,
+  type Statement,
+} from "@storyboard/story-format";
+import { statementListSchema, storyStateStatementSchema } from "../../../../../../packages/story-format/src/element/statement"
 
 const elia = "3f9a2c1e-6b0d-4e7a-9c11-0d2f5a8b7e44"
 const sera = "7b1d2e90-4c3a-4f1b-8d2e-5a6b7c8d9e0f"

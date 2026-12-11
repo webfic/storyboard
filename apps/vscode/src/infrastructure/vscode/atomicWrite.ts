@@ -1,4 +1,4 @@
-import type { StoryUri } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 import * as vscode from 'vscode';
 
 async function deleteTemporaryFileIfCreated(temporary: vscode.Uri): Promise<void> {

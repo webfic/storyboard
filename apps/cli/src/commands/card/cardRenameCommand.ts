@@ -5,7 +5,7 @@ import { cardCategoryFrom, describeMissingCardCategory } from '@/commands/card/c
 import { flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import type { RenameCardResult } from '@storyboard/story-app';
-import type { BibleSubjectKind } from '@storyboard/story-model';
+import type { BibleSubjectKind } from '@storyboard/story-format';
 
 export class CardRenameCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

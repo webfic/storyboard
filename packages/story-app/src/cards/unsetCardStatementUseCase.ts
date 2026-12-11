@@ -1,4 +1,5 @@
-import { type ElementBundle, type ICardRepository, isSameStatementText, type Statement, type StoryUri } from '@storyboard/story-model';
+import type { ElementBundle, ICardRepository } from '@storyboard/story-model';
+import { isSameStatementText, type Statement, type StoryUri } from '@storyboard/story-format';
 
 import type { IUseCase } from '@storyboard/story-model';
 import { resolveCardSlug } from '#app/cards/setCardStatementUseCase';

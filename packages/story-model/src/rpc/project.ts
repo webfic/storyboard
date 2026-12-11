@@ -9,7 +9,7 @@ import {
   compositionKinds,
   type ProjectFormat,
   projectFormats,
-} from '#model/format/project';
+} from '@storyboard/story-format';
 
 const generationContractReadinessSchema: z.ZodType<GenerationContractReadiness> = z.object({
   isReady: z.boolean(),

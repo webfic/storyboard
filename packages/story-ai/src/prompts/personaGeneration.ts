@@ -1,7 +1,9 @@
-import type { Character } from '@storyboard/story-model';
 import {
+  type Character,
   formatCardAttributes,
   joinCardText,
+} from '@storyboard/story-format';
+import {
   personaStyleLines,
   type StyleDirective,
 } from '@storyboard/story-model';

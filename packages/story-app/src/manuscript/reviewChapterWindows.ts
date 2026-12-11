@@ -1,11 +1,13 @@
 import type {
-  AssembledManuscript,
   AiProviderId,
   ContinuityIssueLike,
   DraftCritiqueIssue,
   ChapterSummary,
-  AssembledChapter,
 } from '@storyboard/story-model';
+import type {
+  AssembledManuscript,
+  AssembledChapter,
+} from '@storyboard/story-format';
 
 export interface ChapterWindowReviewAiService {
   checkContinuity(

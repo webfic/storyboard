@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { RelationLink } from '#model/format/card';
+import type { RelationLink } from '@storyboard/story-format';
 import { RelationListCharacter } from '#model/records/relationRoster';
 import { uriStringSchema } from '#model/rpc/atoms';
 

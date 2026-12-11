@@ -6,7 +6,29 @@ import { type AiGateway } from '@storyboard/story-ai';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import { applyNoteConsolidation, groupNoteConsolidationTargets, selectNoteConsolidationTargets } from '../../../packages/story-notes/src/rules/noteCardConsolidation';
 import { groupNotesIntoChunks, measureNoteAbsorbWorkload, noteChunkCharacterLimit } from '../../../packages/story-notes/src/rules/noteChunks';
-import { type INoteAbsorbRepository, type IStoryFeatureRepository, type NoteConsolidationTarget, buildNoteAbsorbPlan, describeNoteSource, type NoteAbsorbPlan, type NoteConsolidationResult, readNoteConsolidationResponse, listKnownNoteEntities, type NoteDocument, parseScene, type SceneFile, type StoryboardCard, coerceNoteSynthesis, emptyNoteSynthesis, type NoteExtraction, type NoteExtractionKnownCard, type NoteExtractionResponse, type NoteExtractionResult, type NoteBundle, NodeUri, parseJsonObject, readNoteExtractionResponse } from '@storyboard/story-model';
+import {
+  type INoteAbsorbRepository,
+  type IStoryFeatureRepository,
+  type NoteConsolidationTarget,
+  buildNoteAbsorbPlan,
+  describeNoteSource,
+  type NoteAbsorbPlan,
+  type NoteConsolidationResult,
+  readNoteConsolidationResponse,
+  listKnownNoteEntities,
+  type NoteDocument,
+  coerceNoteSynthesis,
+  emptyNoteSynthesis,
+  type NoteExtraction,
+  type NoteExtractionKnownCard,
+  type NoteExtractionResponse,
+  type NoteExtractionResult,
+  type NoteBundle,
+  NodeUri,
+  parseJsonObject,
+  readNoteExtractionResponse,
+} from '@storyboard/story-model';
+import { parseScene, type SceneFile, type StoryboardCard } from '@storyboard/story-format';
 import { listCharactersAtPlace } from '../../../packages/story-model/src/domain/placeCharacters';
 import { coerceNoteExtraction, type NoteExtractionEntity } from '../../../packages/story-model/src/contracts/noteExtraction';
 

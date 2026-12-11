@@ -2,9 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 
 import type { AiCallObservation } from '#ai/services/aiServiceTypes';
 import {
-  STORYBOARD_RELATIVE_PATHS,
   generationTraceFormatVersion,
-  joinStoryPath,
   traceBlobRelativePath,
   traceCallRelativePath,
   traceEventRelativePath,
@@ -13,7 +11,6 @@ import {
   traceRunHeaderRelativePath,
   traceRunHeaderSchema,
   traceRunRelativeDirectory,
-  type StoryUri,
   type TraceBeatVerdict,
   type TraceDialogueLineChange,
   type TraceCallRecord,
@@ -27,6 +24,11 @@ import {
   type TraceRunSubject,
   type TraceTextRef,
 } from '@storyboard/story-model';
+import {
+  STORYBOARD_RELATIVE_PATHS,
+  joinStoryPath,
+  type StoryUri,
+} from '@storyboard/story-format';
 
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';

@@ -17,6 +17,8 @@ import type {
   IOutlineRepository,
   IProjectRepository,
   ISceneSidebarRepository,
+} from '@storyboard/story-model';
+import type {
   InterviewAnswerOutcome,
   InterviewAxesFile,
   InterviewCardCoverage,
@@ -24,7 +26,7 @@ import type {
   InterviewQuestion,
   InterviewSessionSummary,
   StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export interface InterviewManagerDependencies {
   readonly fileSystem: IFileSystem;

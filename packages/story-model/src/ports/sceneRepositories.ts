@@ -1,13 +1,21 @@
-import type { SceneFile, SceneCard, SceneBeat, SceneBeatDetail } from '#model/format/scene';
-import type { StructureSceneEntry, StoryStructure } from '#model/format/structure';
+import type {
+  SceneFile,
+  SceneCard,
+  SceneBeat,
+  SceneBeatDetail,
+  StructureSceneEntry,
+  StoryStructure,
+  StatementSource,
+  Statement,
+  StoryUri,
+  SceneStoryState,
+  ChapterPlan,
+  SceneHeader,
+  Beat,
+} from '@storyboard/story-format';
 import type { BundleWarning } from '#model/records/elementBundle';
-import type { StatementSource, Statement } from '#model/element/statement';
-import type { StoryUri } from '#model/format/storyUri';
-import type { SceneStoryState } from '#model/format/bundleFiles';
 import type { SceneDialogueRecord } from '#model/domain/files/sceneDialogue';
-import type { ChapterPlan } from '#model/format/outline';
 import type { GeneratedSceneSeed } from '#model/domain/sceneSeedFactory';
-import type { SceneHeader, Beat } from '#model/element/scene';
 
 export interface SceneRosterEntry {
   readonly file: SceneFile;

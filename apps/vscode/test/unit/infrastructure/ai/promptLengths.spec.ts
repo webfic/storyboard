@@ -9,7 +9,7 @@ import { SituationExtractionPrompt } from '../../../../../../packages/story-ai/s
 import { TraitsExtractionPrompt } from '../../../../../../packages/story-ai/src/prompts/traitsExtraction';
 import { type PromptArtifact } from '../../../../../../packages/story-ai/src/prompts/types';
 import type { PromptVariantId } from '@storyboard/story-model';
-import type { Character, ProjectFormat } from '@storyboard/story-model';
+import type { Character, ProjectFormat } from '@storyboard/story-format';
 
 interface PromptLengthSample {
   readonly name: string

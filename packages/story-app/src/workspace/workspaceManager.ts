@@ -16,8 +16,10 @@ import { type WorkspaceCaches } from '@storyboard/story-cache';
 import {
   getStoryboardProjectPaths,
   type StoryboardProjectPaths,
-  type StoryUri,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+} from '@storyboard/story-format';
 import {
   type IResourceOverrideLoader,
   type ResourceOverrideReport,

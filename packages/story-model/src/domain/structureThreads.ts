@@ -1,6 +1,10 @@
-import { resolveCompositionPresetDefaults } from '#model/format/compositionPresets';
-import { mainThreadId, type StoryThread } from '#model/format/project';
-import type { StoryStructure, StructureThread } from '#model/format/structure';
+import {
+  resolveCompositionPresetDefaults,
+  mainThreadId,
+  type StoryThread,
+  type StoryStructure,
+  type StructureThread,
+} from '@storyboard/story-format';
 
 function defaultMainThread(): StructureThread {
   return { id: mainThreadId, title: resolveCompositionPresetDefaults().mainThreadTitle };

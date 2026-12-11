@@ -4,17 +4,14 @@ import {
   type ProjectSetting,
   type StoryThread,
   mainThreadId,
-} from '#model/format/project';
-import {
   type NarratorCard,
   type PointOfViewDerivation,
   deriveNarrationFromPointOfView,
-} from '#model/format/narrator';
-import {
   type CompositionPresetDefaults,
   resolveCompositionPresetDefaults,
-} from '#model/format/compositionPresets';
-import type { NarratorPerson, NarratorKnowledge } from '#model/element/narrator';
+  type NarratorPerson,
+  type NarratorKnowledge,
+} from '@storyboard/story-format';
 
 export interface CompositionPresetRequest {
   readonly composition: CompositionKind;

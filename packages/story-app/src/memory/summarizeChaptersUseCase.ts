@@ -2,19 +2,21 @@ import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   AiProviderId,
-  AssembledChapter,
-  AssembledManuscript,
   IChapterSummaryRepository,
   ManuscriptAssemblySource,
-  StoryUri,
 } from '@storyboard/story-model';
+import {
+  type AssembledChapter,
+  type AssembledManuscript,
+  type StoryUri,
+  assembleManuscript,
+} from '@storyboard/story-format';
 import { runUseCase, type IUseCase } from '@storyboard/story-model';
 import {
   auditChapterSummaries,
   buildChapterSummariesMarkdown,
   mergeChapterSummary,
   type ChapterSummary,
-  assembleManuscript,
   computeDraftBodyHash,
 } from '@storyboard/story-model';
 import type { StoryboardAiService } from '@storyboard/story-ai';

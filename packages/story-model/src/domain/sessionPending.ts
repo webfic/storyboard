@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
-import { statementListSchema, type Statement } from '#model/element/statement';
-import { interviewDistillExclusionSchema, type InterviewDistillExclusion } from '#model/format/interview';
+import {
+  statementListSchema,
+  type Statement,
+  interviewDistillExclusionSchema,
+  type InterviewDistillExclusion,
+} from '@storyboard/story-format';
 
 interface PendingStatementsEnvelope {
   readonly pendingStatements: readonly Statement[];

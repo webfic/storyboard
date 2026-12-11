@@ -1,6 +1,5 @@
 import {
   AiProviderError,
-  extractErrorMessage,
   getProviderTransport,
   hiddenProviderEnabledKey,
   hiddenProviderIds,
@@ -12,6 +11,9 @@ import {
   unknownProviderMessage,
   type AiProviderId,
 } from '@storyboard/story-model';
+import {
+  extractErrorMessage,
+} from '@storyboard/story-format';
 import { type ChatGptProvider, type FetchLike } from '@storyboard/story-app';
 import type { OAuthConnection } from '@storyboard/story-settings';
 import type { CliContainer } from '@/container';

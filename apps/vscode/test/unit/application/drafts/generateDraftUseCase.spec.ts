@@ -7,14 +7,16 @@ import * as vscode from "vscode"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
-  joinStoryPath,
   draftPath,
   computeSceneInputHash,
   computeDraftBodyHash,
+} from "@storyboard/story-model";
+import {
+  joinStoryPath,
   createDraft,
   parseDraft,
   serializeDraft,
-} from "@storyboard/story-model"
+} from "@storyboard/story-format";
 import { workspace, type WorkspaceFolder } from "../../../stubs/vscode"
 
 const buildSceneContextMock = vi.fn()

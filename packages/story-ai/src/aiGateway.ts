@@ -1,4 +1,5 @@
-import type { AiProviderId, AiTaskName, StoryUri, UsageRecord } from '@storyboard/story-model';
+import type { AiProviderId, AiTaskName, UsageRecord } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 import type { IStoryboardLogger, IUsageSink } from '@storyboard/story-host';
 import type { TaskAiConfigResolved } from '@storyboard/story-settings';
 

@@ -1,6 +1,11 @@
-import { contractFieldKeys, mainThreadId } from '#model/format/project';
-import { resolveCompositionPresetDefaults } from '#model/format/compositionPresets';
-import type { ContractFieldKey, ProjectSetting, StoryThread } from '#model/format/project';
+import {
+  contractFieldKeys,
+  mainThreadId,
+  resolveCompositionPresetDefaults,
+  type ContractFieldKey,
+  type ProjectSetting,
+  type StoryThread,
+} from '@storyboard/story-format';
 import type { GenerationContractReadiness } from '#model/records/generationContractReadiness';
 
 const minReasonableTargetWordCount: number = 1_000;

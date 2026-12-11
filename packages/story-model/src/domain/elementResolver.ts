@@ -1,6 +1,10 @@
-import { isElementId } from '#model/element/elementId';
-import { isElementKind, type ElementKind } from '#model/element/elementKind';
-import { parseNumberedSceneStem, type NumberedSceneStem } from '#model/format/bundlePaths';
+import {
+  isElementId,
+  isElementKind,
+  type ElementKind,
+  parseNumberedSceneStem,
+  type NumberedSceneStem,
+} from '@storyboard/story-format';
 
 export interface ElementIndexEntry {
   readonly id: string;

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { type CharacterCard, type SceneContext, type SceneFile, selectRepresentativeDialogue } from '@storyboard/story-model';
+import { selectRepresentativeDialogue } from '@storyboard/story-model';
+import type { CharacterCard, SceneContext, SceneFile } from '@storyboard/story-format';
 import { generationParameterDefault, pipelineDefaults, resolveSceneGenerationTuning, pipelineDefaults } from '@storyboard/story-drafts';
 import { condensePreviousContext } from '../../../../../../packages/story-drafts/src/pipeline/sceneGenerationPolicies';
 import { findRepeatedDialogueRun, findRepeatedDialogueRunBetween, validateExpandedSection, validatePolishedSkeleton, validateSceneSkeleton } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';

@@ -1,4 +1,17 @@
-import { joinStoryPath, type StoryUri, getStoryboardProjectPaths, mainThreadId, type ChapterSummary, type StoryboardProjectPaths, type ManuscriptDraftEntry, type IChapterSummaryLedger, type IChapterDraftSource, type ICardFactReader } from '@storyboard/story-model';
+import {
+  getStoryboardProjectPaths,
+  type ChapterSummary,
+  type StoryboardProjectPaths,
+  type IChapterSummaryLedger,
+  type IChapterDraftSource,
+  type ICardFactReader,
+} from '@storyboard/story-model';
+import {
+  joinStoryPath,
+  type StoryUri,
+  mainThreadId,
+  type ManuscriptDraftEntry,
+} from '@storyboard/story-format';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { INovelReviewRepository, NovelReviewSource } from '#novel/ports/novelPipelinePorts';
 export class NovelReviewRepository implements INovelReviewRepository {

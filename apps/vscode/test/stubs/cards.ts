@@ -1,8 +1,23 @@
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem } from '@storyboard/story-host';
-import { type CardRoster, type ElementBundle, getStoryboardProjectPaths, isBackgroundCard, joinStoryPath, parseCard, serializeCard, type CharacterCard, type NarratorCard, type Statement, type StoryboardCard, type StoryUri } from '@storyboard/story-model';
-import { parseNarratorCard } from '../../../../packages/story-model/src/format/files/card';
-import { type LocationBackgroundCard } from '../../../../packages/story-model/src/format/card';
+import {
+  type CardRoster,
+  type ElementBundle,
+  getStoryboardProjectPaths,
+} from '@storyboard/story-model';
+import {
+  isBackgroundCard,
+  joinStoryPath,
+  parseCard,
+  serializeCard,
+  type CharacterCard,
+  type NarratorCard,
+  type Statement,
+  type StoryboardCard,
+  type StoryUri,
+} from '@storyboard/story-format';
+import { parseNarratorCard } from '../../../../packages/story-format/src/format/files/card';
+import { type LocationBackgroundCard } from '../../../../packages/story-format/src/format/card';
 
 export interface StubCards {
   readonly characters?: readonly CharacterCard[]

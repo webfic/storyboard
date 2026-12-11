@@ -2,7 +2,7 @@ import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
 import { type PromptVariantId } from '@storyboard/story-model';
 import { promptTuning } from '#ai/prompts/promptTuning';
-import { coerceStringList } from '@storyboard/story-model';
+import { coerceStringList } from '@storyboard/story-format';
 
 export interface CardCandidateExtraction {
   readonly attributes: readonly { readonly key: string; readonly value: string }[];

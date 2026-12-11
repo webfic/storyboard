@@ -1,5 +1,5 @@
 import type { RelationListCharacter } from '#model/records/relationRoster';
-import type { BibleSubjectKind } from '#model/format/bible';
+import type { BibleSubjectKind } from '@storyboard/story-format';
 import type { SidebarCardSummary } from '#model/records/sidebarCards';
 import type { UsageSummaryByEntity } from '#model/contracts/ai';
 import type { SceneListItem } from '#model/records/sceneList';

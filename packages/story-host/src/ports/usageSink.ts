@@ -1,4 +1,5 @@
-import type { UsageRecord, StoryUri } from '@storyboard/story-model';
+import type { UsageRecord } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 
 export interface IUsageSink {
   record(workspaceRoot: StoryUri, usage: UsageRecord): Promise<void>;

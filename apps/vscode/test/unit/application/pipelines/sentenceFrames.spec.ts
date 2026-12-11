@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { countNarrationSentenceFrames, describeSentenceFrameBudget, findOverusedSentenceFrames, planSectionSentenceFrameBudgets } from '../../../../../../packages/story-drafts/src/pipeline/sentenceFrames';
 import { validateExpandedSection } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
-import { defaultCraftContract } from "../../../../../../packages/story-model/src/format/craftContract"
+import { defaultCraftContract } from "../../../../../../packages/story-format/src/format/craftContract"
 
 describe("countNarrationSentenceFrames", () => {
   it("counts the frames in narration and leaves dialogue out (#188)", () => {

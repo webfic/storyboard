@@ -35,8 +35,10 @@ import type {
   IStoryFeatureRepository,
   NoteBundle,
   NoteSynopsisCandidate,
-  StoryUri,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+} from '@storyboard/story-format';
 
 export interface NoteManagerDependencies {
   readonly stores: NoteStores;

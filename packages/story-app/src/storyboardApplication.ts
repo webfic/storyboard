@@ -55,7 +55,7 @@ import { loadResourceOverrides, ResourceOverrideLoader } from '#app/resourceOver
 import type { ResourceOverrideReport } from '#app/workspace/resourceOverrideLoader';
 import { describeWorkspaceStatus, type WorkspaceStatus } from '#app/workspaceStatus';
 import type { EngineFoundation } from '#app/composition/engineFoundation';
-import type { StoryUri } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 
 export interface StoryboardApplicationDependencies {
   readonly fileSystem: IFileSystem;

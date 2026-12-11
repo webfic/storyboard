@@ -1,4 +1,4 @@
-import { escapeRegExp } from '#model/format/regExp';
+import { escapeRegExp } from '@storyboard/story-format';
 
 export function parseJsonArray(response: string): unknown[] | null {
   const match: RegExpMatchArray | null = response.match(/\[[\s\S]*\]/);

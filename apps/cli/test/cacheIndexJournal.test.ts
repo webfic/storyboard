@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ElementIndexStore } from '@storyboard/story-bundles';
 import { type IndexedElement } from '../../../packages/story-bundles/src/stores/elementIndexStore';
 import { JournalStore } from '@storyboard/story-cache';
-import { planSceneRenames, type StoryStructure } from '@storyboard/story-model';
+import { planSceneRenames } from '@storyboard/story-model';
+import type { StoryStructure } from '@storyboard/story-format';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';
 

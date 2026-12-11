@@ -1,19 +1,23 @@
-import type { Beat, SceneBundleContent, SceneHeader } from '@storyboard/story-model';
-import type { StatementFacetId } from '@storyboard/story-model';
-import { isAuthorStatement, type Statement, type StatementSource } from '@storyboard/story-model';
-import { mergeStatements } from '@storyboard/story-model';
-import { isSameStatementText } from '@storyboard/story-model';
-import { formatSceneNumber } from '@storyboard/story-model';
-import { mainThreadId } from '@storyboard/story-model';
+import type { SceneBundleContent } from '@storyboard/story-model';
 import {
+  type Beat,
+  type SceneHeader,
+  type StatementFacetId,
+  isAuthorStatement,
+  type Statement,
+  type StatementSource,
+  mergeStatements,
+  isSameStatementText,
+  formatSceneNumber,
+  mainThreadId,
   renderSceneCardBody,
   toSceneFrontmatter,
   type SceneBeat,
   type SceneBeatDetail,
   type SceneCard,
   type SceneFile,
-} from '@storyboard/story-model';
-import type { StructureSceneEntry } from '@storyboard/story-model';
+  type StructureSceneEntry,
+} from '@storyboard/story-format';
 import type { ElementSlugLookup } from '@storyboard/story-model';
 
 export interface ScenePlacement {

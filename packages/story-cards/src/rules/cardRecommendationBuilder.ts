@@ -1,9 +1,11 @@
 import type { RecommendedEntity, StoryboardAiService } from '@storyboard/story-ai';
 import type {
-  BibleSubjectKind,
   RecommendationSource,
   UsageAttribution,
 } from '@storyboard/story-model';
+import type {
+  BibleSubjectKind,
+} from '@storyboard/story-format';
 
 interface EntityAccumulator {
   entity: RecommendedEntity;

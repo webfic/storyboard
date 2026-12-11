@@ -1,5 +1,4 @@
-import type { StoryUri } from '#model/format/storyUri';
-import type { SceneRename } from '#model/format/sceneReferenceRewriter';
+import type { StoryUri, SceneRename } from '@storyboard/story-format';
 
 export interface ISceneRenameFollower {
   followSceneRename(workspaceRoot: StoryUri, rename: SceneRename): Promise<void>;

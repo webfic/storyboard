@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest"
 
 import { findPolishedLineViolations, validateExpandedSection } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
-import { type CharacterCard, findBeatCoinedAddresses, findBeatCoinedAddressTerms, findKinshipAddressSubstitutions, listAddressTermsCoinedAfter, planRevisionWithheldAddressTerms, planSectionWithheldAddressTerms } from '@storyboard/story-model';
+import {
+  findBeatCoinedAddresses,
+  findBeatCoinedAddressTerms,
+  findKinshipAddressSubstitutions,
+  listAddressTermsCoinedAfter,
+  planRevisionWithheldAddressTerms,
+  planSectionWithheldAddressTerms,
+} from '@storyboard/story-model';
+import type { CharacterCard } from '@storyboard/story-format';
 
 const son: CharacterCard = {
   type: "character",

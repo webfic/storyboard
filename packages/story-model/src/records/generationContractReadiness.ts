@@ -1,4 +1,4 @@
-import type { ContractFieldKey } from '#model/format/project';
+import type { ContractFieldKey } from '@storyboard/story-format';
 
 export interface GenerationContractReadiness {
   readonly isReady: boolean;

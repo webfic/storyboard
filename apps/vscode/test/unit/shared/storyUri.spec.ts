@@ -2,7 +2,7 @@ import { posix } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { joinStoryPath, type StoryUri } from "@storyboard/story-model"
+import { joinStoryPath, type StoryUri } from "@storyboard/story-format";
 
 function uriWithPath(value: string): StoryUri {
   return {

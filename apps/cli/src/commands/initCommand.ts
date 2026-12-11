@@ -11,18 +11,20 @@ import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
 import { mergeProjectSetting } from '@storyboard/story-app';
 import {
+  getStoryboardProjectPaths,
+  type StoryboardProjectPaths,
+} from '@storyboard/story-model';
+import {
   compositionCatalog,
   compositionKinds,
   formatSceneOrderRanges,
   pointOfViewCatalog,
   type CompositionKind,
-  getStoryboardProjectPaths,
   type PointOfView,
   type ProjectSetting,
   type StoryboardProject,
-  type StoryboardProjectPaths,
   pointOfViews,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 function describeGitRepository(outcome: GitRepositoryOutcome): string {
   switch (outcome) {

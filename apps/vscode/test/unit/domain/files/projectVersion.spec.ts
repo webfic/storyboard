@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { ProjectVersionError, assertSupportedProjectVersion, storyboardProjectVersion } from "@storyboard/story-model"
-import { ProjectFieldError } from "../../../../../../packages/story-model/src/format/project"
+import {
+  ProjectVersionError,
+  assertSupportedProjectVersion,
+  storyboardProjectVersion,
+} from "@storyboard/story-format";
+import { ProjectFieldError } from "../../../../../../packages/story-format/src/format/project"
 import { createDefaultProjectJson } from '@storyboard/story-planning';
 import { parseProjectJson, serializeProjectJson } from '../../../../../../packages/story-planning/src/rules/projectJson';
 

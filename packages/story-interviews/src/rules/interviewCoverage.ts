@@ -2,6 +2,9 @@ import {
   computeBackgroundCardHash,
   computeInterviewSceneHash,
   computePersonaCardHash,
+  type SceneListItem,
+} from '@storyboard/story-model';
+import {
   normalizeCardListText,
   sceneBeatText,
   type InterviewAxis,
@@ -12,9 +15,8 @@ import {
   type InterviewWorkingModel,
   type SceneBeat,
   type SceneFile,
-  type SceneListItem,
   type StoryboardCard,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export function chooseUpcomingScenes(
   scenes: readonly SceneListItem[],

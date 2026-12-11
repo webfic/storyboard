@@ -371,6 +371,7 @@
     "@storyboard/story-cache": "*",
     "@storyboard/story-cards": "*",
     "@storyboard/story-drafts": "*",
+    "@storyboard/story-format": "*",
     "@storyboard/story-host": "*",
     "@storyboard/story-host-node": "*",
     "@storyboard/story-interviews": "*",

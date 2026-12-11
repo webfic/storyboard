@@ -3,7 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { MockAiProvider } from '../../../packages/story-ai/src/providers/MockAiProvider';
-import { AiProviderError, parseDraft, type AiGenerateRequest, type AiGenerateResponse } from '@storyboard/story-model';
+import {
+  AiProviderError,
+  type AiGenerateRequest,
+  type AiGenerateResponse,
+} from '@storyboard/story-model';
+import { parseDraft } from '@storyboard/story-format';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { writeSceneBundleFromYaml } from './fixtures/sceneBundles';
 

@@ -8,9 +8,9 @@ import {
   sceneCardPath,
   type StoryboardRequestPayload,
   type StoryboardResponsePayload,
-  type StoryUri,
   type StudioCreatableKind,
 } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import type { StudioLauncher } from '@/presentation/providers/studioLauncher';
 import { cardEditorViewType } from '@/contributionIds';

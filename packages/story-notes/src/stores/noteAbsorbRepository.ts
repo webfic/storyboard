@@ -1,9 +1,42 @@
-import { type CardRoster, type INoteAbsorbRepository, type NoteSynopsisCandidate, parseSceneFileName, serializeSynopsisMarkdown, type OutlineSynopsis, type SceneCard, type StoryUri, type StoryboardCard, type StoryboardProject, getStoryboardProjectPaths, mainThreadId, replacePendingHeader, replacePendingStatements, describeNoteSource, type NoteBundle, type NoteSourceKind, type NoteVoiceSeed, type NoteExtractionResponse, type Statement, type PendingHeaderChange } from '@storyboard/story-model';
+import {
+  type CardRoster,
+  type INoteAbsorbRepository,
+  type NoteSynopsisCandidate,
+  getStoryboardProjectPaths,
+  replacePendingHeader,
+  replacePendingStatements,
+  describeNoteSource,
+  type NoteBundle,
+  type NoteSourceKind,
+  type NoteVoiceSeed,
+  type NoteExtractionResponse,
+  type PendingHeaderChange,
+} from '@storyboard/story-model';
+import {
+  parseSceneFileName,
+  serializeSynopsisMarkdown,
+  type OutlineSynopsis,
+  type SceneCard,
+  type StoryUri,
+  type StoryboardCard,
+  type StoryboardProject,
+  mainThreadId,
+  type Statement,
+  type BibleSubjectKind,
+  type StatementSource,
+  type ElementMemory,
+  type VoiceSampleLine,
+} from '@storyboard/story-format';
 
 import type { SessionRecord } from '@storyboard/story-cache';
 import { SessionStore } from '@storyboard/story-cache';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import { type BibleSubjectKind, type NoteAbsorbPlan, type StatementSource, type ElementMemory, type VoiceSampleLine, type ICardRepository, type IProjectRepository, type ISceneRepository } from '@storyboard/story-model';
+import type {
+  NoteAbsorbPlan,
+  ICardRepository,
+  IProjectRepository,
+  ISceneRepository,
+} from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
 
 const absorbedSource: StatementSource = { origin: 'studio' };

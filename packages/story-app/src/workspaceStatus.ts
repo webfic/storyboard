@@ -2,15 +2,17 @@ import { manuscriptReviewFileName } from '#app/manuscript/manuscriptAssemblyRepo
 import { type IFileSystem } from '@storyboard/story-host';
 import {
   getStoryboardProjectPaths,
-  joinStoryPath,
   validateGenerationContract,
+  type SceneListItem,
+  type StoryboardProjectPaths,
+} from '@storyboard/story-model';
+import {
+  joinStoryPath,
   type ContractFieldKey,
   type InterviewCardCoverage,
-  type SceneListItem,
   type StoryboardProject,
-  type StoryboardProjectPaths,
   type StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import type { CardManager } from '#app/cards/cardManager';
 import type { DraftManager, DraftReading } from '#app/drafts/draftManager';

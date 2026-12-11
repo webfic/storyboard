@@ -1,14 +1,18 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { ISceneRepository, SceneCard, StoryUri } from '@storyboard/story-model';
+import type { ISceneRepository } from '@storyboard/story-model';
 import {
+  type SceneCard,
+  type StoryUri,
   planSceneBeatCount,
   renderSceneCardBody,
   resolveSceneTargetLength,
   type SceneBeat,
-  type ExpandedSceneBeat,
   type SceneFile,
+} from '@storyboard/story-format';
+import type {
+  ExpandedSceneBeat,
 } from '@storyboard/story-model';
 
 export interface SceneBeatsResolverDependencies {

@@ -1,6 +1,6 @@
 import type { ParsedArguments } from '@/cliArguments';
 import { cardCategories } from '@/commands/catalog';
-import type { BibleSubjectKind } from '@storyboard/story-model';
+import type { BibleSubjectKind } from '@storyboard/story-format';
 
 export const cardIdPattern: RegExp = /^[a-z0-9][a-z0-9-]*$/;
 

@@ -1,6 +1,4 @@
 import {
-  joinStoryPath,
-  type StoryUri,
   addFollowUps,
   parseStudioFollowUps,
   removeFollowUp,
@@ -10,6 +8,10 @@ import {
   type StudioFollowUp,
   getStoryboardProjectPaths,
 } from '@storyboard/story-model';
+import {
+  joinStoryPath,
+  type StoryUri,
+} from '@storyboard/story-format';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { StoryboardProjectPaths, StudioEntity } from '@storyboard/story-model';
 

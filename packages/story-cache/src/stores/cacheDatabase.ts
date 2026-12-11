@@ -1,8 +1,10 @@
 import {
   getStoryboardProjectPaths,
   type StoryboardProjectPaths,
-  type StoryUri,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+} from '@storyboard/story-format';
 
 import type { IFileSystem } from '@storyboard/story-host';
 import type { ISqlDatabase, ISqlDatabaseHost, SqlRow, SqlValue } from '@storyboard/story-host';

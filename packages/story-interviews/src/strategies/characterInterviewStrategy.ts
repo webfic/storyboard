@@ -1,9 +1,11 @@
 import type { InterviewDistillDraft } from '@storyboard/story-ai';
 import type {
-  BibleSubjectKind,
   CardCollectProposalDraft,
-  InterviewQuestion,
 } from '@storyboard/story-model';
+import type {
+  BibleSubjectKind,
+  InterviewQuestion,
+} from '@storyboard/story-format';
 
 import type { InterviewContext } from '#interviews/strategies/interviewContextLoader';
 import type { InterviewSessionRequest } from '#interviews/ports/questionStrategy';

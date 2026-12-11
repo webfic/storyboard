@@ -2,14 +2,15 @@ import { createHash } from 'node:crypto';
 
 import type { z } from 'zod';
 
-import type { ProjectSetting } from '#model/format/project';
-import { sceneBeatText, type SceneFile } from '#model/format/scene';
 import {
+  type ProjectSetting,
+  sceneBeatText,
+  type SceneFile,
   interviewAxesFileSchema,
   interviewWorkingModelSchema,
   type InterviewAxesFile,
   type InterviewWorkingModel,
-} from '#model/format/interview';
+} from '@storyboard/story-format';
 
 export function computeInterviewContractHash(setting: ProjectSetting | undefined): string {
   const digestSource: Readonly<Record<string, unknown>> = {

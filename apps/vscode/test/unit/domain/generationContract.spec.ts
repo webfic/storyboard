@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { validateGenerationContract, compositionPresetDefaults } from "@storyboard/story-model"
-import type { ProjectSetting } from '@storyboard/story-model';
+import { validateGenerationContract } from "@storyboard/story-model";
+import { compositionPresetDefaults, type ProjectSetting } from "@storyboard/story-format";
 
 function buildSetting(overrides: Partial<ProjectSetting> = {}): ProjectSetting {
   return {

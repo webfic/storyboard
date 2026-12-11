@@ -1,4 +1,5 @@
-import type { StoryUri, StudioChatTurn, StudioEntity } from '@storyboard/story-model';
+import type { StudioChatTurn, StudioEntity } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 
 export type StudioProposalApplyResult =
   | { readonly status: 'applied'; readonly message: string }

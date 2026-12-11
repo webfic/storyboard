@@ -1,28 +1,49 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import { type ChapterNarrationDefaults, findBeatCoinedAddressTerms, type IProjectRepository, type ISceneCacheRepository, type ISceneRepository, sceneCacheFilePath, type SceneCacheKey, type StoryUri, type NarrationDirective, type StoryboardProject, type UsageAttribution, type SceneFile, type SceneContext, type NarrativeContext, type StoryState, type Draft, type SceneCacheRecord, type ProjectSetting } from '@storyboard/story-model';
 import {
+  type ChapterNarrationDefaults,
+  findBeatCoinedAddressTerms,
+  type IProjectRepository,
+  type ISceneCacheRepository,
+  type ISceneRepository,
+  sceneCacheFilePath,
+  type SceneCacheKey,
+  type UsageAttribution,
+  type SceneCacheRecord,
+} from '@storyboard/story-model';
+import {
+  type StoryUri,
+  type NarrationDirective,
+  type StoryboardProject,
+  type SceneFile,
+  type SceneContext,
+  type NarrativeContext,
+  type StoryState,
+  type Draft,
+  type ProjectSetting,
   sceneBeatText,
-  sceneContextPaths,
-  type StoryboardProjectPaths,
   createDraft,
   formatBibleFactLines,
   formatCharacterProfileLines,
   storyStateFactLines,
-  computeDraftBodyHash,
   parseDraft,
-  scenePath,
   serializeDraft,
   readDraftFile,
   writeDraftFile,
   resolveSceneTargetLength,
-  buildStyleDirective,
   type SceneBeat,
+  extractErrorMessage,
+} from '@storyboard/story-format';
+import {
+  sceneContextPaths,
+  type StoryboardProjectPaths,
+  computeDraftBodyHash,
+  scenePath,
+  buildStyleDirective,
   type DraftGenerationStepId,
   type TraceRunStatus,
   draftGenerationTraceKind,
   draftRevisionTraceKind,
-  extractErrorMessage,
 } from '@storyboard/story-model';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
 import { describeReviseRound, type DraftCandidateRejectionReason, type DraftHistoryArchiver, listSceneCoordinates, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';

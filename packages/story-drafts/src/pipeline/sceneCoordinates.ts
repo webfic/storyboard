@@ -2,7 +2,7 @@ import {
   formatSceneBeatCoordinates,
   sceneBeatText,
   type SceneBeat,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 import { placeWords } from '#drafts/pipeline/sceneBreakPlan';
 

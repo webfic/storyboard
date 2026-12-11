@@ -5,7 +5,8 @@ import {
   type ChatGptLoginFlow,
   type FetchLike,
 } from '@storyboard/story-app';
-import { extractErrorMessage, requiresApiKey, type AiProviderId } from '@storyboard/story-model';
+import { requiresApiKey, type AiProviderId } from '@storyboard/story-model';
+import { extractErrorMessage } from '@storyboard/story-format';
 import { availableProviderIds } from '@/adapters/availableProviders';
 import { openBrowser } from '@/adapters/openBrowser';
 

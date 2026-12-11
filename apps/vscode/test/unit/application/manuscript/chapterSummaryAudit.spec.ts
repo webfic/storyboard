@@ -8,10 +8,12 @@ import { createDefaultProjectJson, ProjectRepository } from '@storyboard/story-p
 import { serializeProjectJson } from '../../../../../../packages/story-planning/src/rules/projectJson';
 import {
   getStoryboardProjectPaths,
-  createDraft,
-  serializeDraft,
   type ChapterSummary,
 } from '@storyboard/story-model';
+import {
+  createDraft,
+  serializeDraft,
+} from '@storyboard/story-format';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { memorySummaries } from '../../../stubs/summaries';

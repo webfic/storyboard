@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import type { ProjectFormat, StoryboardProject } from '@storyboard/story-model';
 import {
+  type ProjectFormat,
+  type StoryboardProject,
   assertNoRetiredProjectFields,
   assertSupportedProjectVersion,
   storyboardProjectSchema,
   storyboardProjectVersion,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export interface CreateProjectJsonInput {
   readonly name: string;

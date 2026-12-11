@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 import type { ApplyDraftFormatResult } from '@storyboard/story-app';
 import type { DraftManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import { extractErrorMessage } from '@storyboard/story-model';
+import { extractErrorMessage } from '@storyboard/story-format';
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';

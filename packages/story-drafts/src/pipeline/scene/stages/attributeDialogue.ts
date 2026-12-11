@@ -8,9 +8,11 @@ import {
   computeDraftBodyHash,
   type SceneStageId,
   unknownDialogueSpeaker,
-  type CharacterRef,
   type SceneDialogueRecord,
 } from '@storyboard/story-model';
+import type {
+  CharacterRef,
+} from '@storyboard/story-format';
 
 export function extractDialogueLines(
   text: string,

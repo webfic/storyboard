@@ -5,9 +5,11 @@ import type {
   ICardRepository,
   ISceneRepository,
   SceneRoster,
+} from '@storyboard/story-model';
+import type {
   StoryBible,
   StoryUri,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 
 export interface CardFactReaderDependencies {
   readonly cards: ICardRepository;

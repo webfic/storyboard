@@ -6,7 +6,7 @@ import {
   type WorkspaceRunLockOwner,
   type WorkspaceRunLockRecord,
 } from '@storyboard/story-model';
-import type { StoryUri } from '@storyboard/story-model';
+import type { StoryUri } from '@storyboard/story-format';
 
 export interface RunGateDependencies {
   readonly runLocks: WorkspaceRunLocks;

@@ -4,17 +4,20 @@ import type {
   ICardWriterRepository,
   INovelOutlineRepository,
   IOutlineRepository,
-  StoryUri,
-  ChapterPlan,
-  ContractFieldKey,
-  OutlineCharacterBrief,
-  OutlineSynopsis,
-  StoryboardProject,
   GenerationContractReadiness,
-  OutlineBrief,
 } from '@storyboard/story-model';
+import {
+  type StoryUri,
+  type ChapterPlan,
+  type ContractFieldKey,
+  type OutlineCharacterBrief,
+  type OutlineSynopsis,
+  type StoryboardProject,
+  type OutlineBrief,
+  toOutlineBrief,
+} from '@storyboard/story-format';
 import { runUseCase, type IUseCase } from '@storyboard/story-model';
-import { validateGenerationContract, toOutlineBrief } from '@storyboard/story-model';
+import { validateGenerationContract } from '@storyboard/story-model';
 import { refuseChapterCountMismatch } from '@storyboard/story-planning';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import { PlanCastCardWriter, type PlanCastCardReport } from '#app/planning/planCastCardWriter';

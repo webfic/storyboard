@@ -2,7 +2,7 @@ import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
 import { type PromptVariantId } from '@storyboard/story-model';
 import { promptTuning } from '#ai/prompts/promptTuning';
-import type { CharacterRef } from '@storyboard/story-model';
+import type { CharacterRef } from '@storyboard/story-format';
 
 export interface SceneDialogueAttributionInput {
   readonly skeleton: string;

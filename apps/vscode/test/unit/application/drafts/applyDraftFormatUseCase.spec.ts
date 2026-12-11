@@ -8,8 +8,8 @@ const parseDraftMock = vi.fn();
 const createDraftMock = vi.fn();
 const writeDraftFileMock = vi.fn();
 
-vi.mock('@storyboard/story-model', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@storyboard/story-model')>()),
+vi.mock('@storyboard/story-format', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@storyboard/story-format')>()),
   readDraftFile: (...args: unknown[]): unknown => readDraftFileMock(...args),
   parseDraft: (...args: unknown[]): unknown => parseDraftMock(...args),
   createDraft: (...args: unknown[]): unknown => createDraftMock(...args),

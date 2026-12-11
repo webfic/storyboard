@@ -1,6 +1,10 @@
-import type { StoryUri } from '#model/format/storyUri';
-import type { StoryboardProject } from '#model/format/project';
-import type { OutlineCharacterBrief, ChapterPlan, OutlineSynopsis } from '#model/format/outline';
+import type {
+  StoryUri,
+  StoryboardProject,
+  OutlineCharacterBrief,
+  ChapterPlan,
+  OutlineSynopsis,
+} from '@storyboard/story-format';
 import type { GeneratedSceneSeed } from '#model/domain/sceneSeedFactory';
 
 export interface IProjectRepository {

@@ -1,5 +1,6 @@
 import { buildSceneSeeds } from '@storyboard/story-model';
-import type { ChapterPlan, GeneratedSceneSeed, NovelStageName } from '@storyboard/story-model';
+import type { GeneratedSceneSeed, NovelStageName } from '@storyboard/story-model';
+import type { ChapterPlan } from '@storyboard/story-format';
 import type { INovelStage } from '#app/novel/novelStage';
 import type { NovelPipelineResult } from '#app/novel/novelPipelineContract';
 import type { NovelRun } from '#app/novel/novelRun';

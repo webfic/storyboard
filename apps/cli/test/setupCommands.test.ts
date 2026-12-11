@@ -19,7 +19,8 @@ import { ProjectRepository } from '@storyboard/story-planning';
 import { FindingStore } from '../../../packages/story-cards/src/stores/findingStore';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
 import { computeBackgroundFactConflictKey } from '../../../packages/story-cards/src/rules/backgroundFactConflictRecords';
-import { NodeUri, getStoryboardProjectPaths, type BackgroundCard } from '@storyboard/story-model';
+import { NodeUri, getStoryboardProjectPaths } from '@storyboard/story-model';
+import type { BackgroundCard, SceneStoryState } from '@storyboard/story-format';
 
 import { createCliContainer } from '@/container';
 import { commands } from '@/commands/index';
@@ -36,7 +37,6 @@ import {
 } from './fixtures/workspaceCacheFixture';
 import { writeCardBundleFromYaml } from './fixtures/cardBundles';
 import { readSceneState, writeSceneBundleFromYaml, writeSceneState } from './fixtures/sceneBundles';
-import type { SceneStoryState } from '@storyboard/story-model';
 
 let home: string;
 let workspace: string;

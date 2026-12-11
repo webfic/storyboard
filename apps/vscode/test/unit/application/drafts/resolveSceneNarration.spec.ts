@@ -1,15 +1,20 @@
 import { legacyCards } from '../../../stubs/cards';
 import { stubScenes } from '../../../stubs/scenes';
 import { cachesWithPendingChapterPlan, unseededOutlineYaml } from '../../../stubs/chapterOutline';
-import { joinStoryPath } from '@storyboard/story-model';
+import {
+  joinStoryPath,
+  parseScene,
+  type SceneFile,
+  type StoryboardProject,
+  type StoryUri,
+} from '@storyboard/story-format';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { getStoryboardProjectPaths, NodeUri, parseScene } from '@storyboard/story-model';
+import { getStoryboardProjectPaths, NodeUri } from '@storyboard/story-model';
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { SceneNarrationResolver } from '@storyboard/story-drafts';
 import { NarratorCardRepository } from '@storyboard/story-cards';
 import { type IFileSystem } from '@storyboard/story-host';
-import type { SceneFile, StoryboardProject, StoryUri } from '@storyboard/story-model';
 import { createMemoryCaches } from '../../../stubs/caches';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 

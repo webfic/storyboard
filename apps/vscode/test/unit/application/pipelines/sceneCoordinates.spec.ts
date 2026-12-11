@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { listSceneCoordinates, sceneCoordinatesFromBeats } from '@storyboard/story-drafts';
 import { countMissingSceneCoordinates, extractSceneCoordinates, placeWordSet, sectionPlaces, sectionSceneCoordinates } from '../../../../../../packages/story-drafts/src/pipeline/sceneCoordinates';
-import type { SceneBeat } from '@storyboard/story-model';
+import type { SceneBeat } from '@storyboard/story-format';
 
 const morning = '시각: 아침 / 장소: 거실 / 있는 사람: 나, 은하';
 const afternoon = '시각: 방과 후 / 장소: 교문 앞 / 있는 사람: 나';

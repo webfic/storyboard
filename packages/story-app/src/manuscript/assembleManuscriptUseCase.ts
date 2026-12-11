@@ -1,8 +1,12 @@
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { ManuscriptAssemblySource, StoryUri } from '@storyboard/story-model';
+import type { ManuscriptAssemblySource } from '@storyboard/story-model';
+import {
+  type StoryUri,
+  assembleManuscript,
+  type AssembledManuscript,
+} from '@storyboard/story-format';
 import type { ForeshadowingChapter } from '#app/manuscript/foreshadowingTracker';
 import { runUseCase, type IUseCase } from '@storyboard/story-model';
-import { assembleManuscript, type AssembledManuscript } from '@storyboard/story-model';
 import {
   buildForeshadowingMarkdown,
   collectForeshadowing,

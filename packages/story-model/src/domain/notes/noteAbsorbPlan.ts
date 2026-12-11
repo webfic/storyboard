@@ -5,22 +5,28 @@ import type {
   NoteExtractionScene,
 } from '#model/contracts/noteExtraction';
 import type { NoteSynthesis, NoteSynthesisSetting } from '#model/contracts/noteSynthesis';
-import type { CharacterRole } from '#model/element/character';
-import { cardIdPattern, type StoryboardCard } from '#model/format/card';
-import { outlineSynopsisSchema, type OutlineSynopsis } from '#model/format/outline';
-import { sceneFileNamePattern, type SceneCard, type SceneFile } from '#model/format/scene';
+import {
+  type CharacterRole,
+  cardIdPattern,
+  type StoryboardCard,
+  outlineSynopsisSchema,
+  type OutlineSynopsis,
+  sceneFileNamePattern,
+  type SceneCard,
+  type SceneFile,
+  normalizeCardListText,
+  slugify,
+  formatNumberedSceneStem,
+  normalizeEntityName,
+} from '@storyboard/story-format';
 
 import { addUniqueCardListText, shouldProposeCardCollect } from '#model/domain/cardCollect';
-import { normalizeCardListText } from '#model/element/statementText';
 import {
   cardCollectProposalId,
   type CardCollectProposal,
   type CardCollectProposalDraft,
 } from '#model/records/cardCollect';
 import type { NoteDocument, SkippedNote } from '#model/records/noteAbsorb';
-import { slugify } from '#model/format/slug';
-import { formatNumberedSceneStem } from '#model/format/bundlePaths';
-import { normalizeEntityName } from '#model/format/entityName';
 
 export interface NoteCardFact {
   readonly key: string;

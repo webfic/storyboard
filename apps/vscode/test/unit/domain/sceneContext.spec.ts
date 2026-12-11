@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest"
 
-import { formatBibleFactLines, serializeCard } from '@storyboard/story-model';
+import {
+  formatBibleFactLines,
+  serializeCard,
+  type BackgroundCard,
+  type CharacterCard,
+  type SceneContext,
+  type SceneFile,
+  type StoryStateStatement,
+} from '@storyboard/story-format';
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import { SceneContextReader } from '../../../../../packages/story-app/src/memory/sceneContextReader';
 import { type WorkspaceScenes } from '@storyboard/story-scenes';
@@ -16,7 +24,6 @@ function cardDirectoriesOf(_fileSystem: unknown): Parameters<typeof legacyCards>
     joinPath: (base: never, ...segments: string[]): string => `${base as string}/${segments.join("/")}`
   }
 }
-import type { BackgroundCard, CharacterCard, SceneContext, SceneFile, StoryStateStatement } from '@storyboard/story-model';
 const eliaCard: CharacterCard = {
   type: "character",
   id: "elia",

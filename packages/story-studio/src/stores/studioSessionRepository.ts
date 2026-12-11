@@ -4,7 +4,6 @@ import {
   parseStudioSession,
   serializeStudioSession,
   studioSessionVersion,
-  type StoryUri,
   type StudioEntity,
   type StudioSession,
   type StudioSessionSaveRequestPayload,
@@ -13,6 +12,9 @@ import {
   type ICardRepository,
   type ISceneRepository,
 } from '@storyboard/story-model';
+import type {
+  StoryUri,
+} from '@storyboard/story-format';
 
 import type { SessionRecord } from '@storyboard/story-cache';
 import { SessionStore } from '@storyboard/story-cache';

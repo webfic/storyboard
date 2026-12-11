@@ -1,10 +1,12 @@
 import {
-  type NarratorCard,
   describeNarration,
+} from '@storyboard/story-model';
+import {
+  type NarratorCard,
   type NarrationDirective,
   type SceneFile,
   extractErrorMessage,
-} from '@storyboard/story-model';
+} from '@storyboard/story-format';
 import type { CliContainer } from '@/container';
 
 export function describeCard(card: NarratorCard): string {

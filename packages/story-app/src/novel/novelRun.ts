@@ -1,10 +1,12 @@
 import { getStoryboardProjectPaths } from '@storyboard/story-model';
 import type {
-  ChapterPlan,
   NovelRunState,
   NovelStageName,
   StoryboardProjectPaths,
 } from '@storyboard/story-model';
+import type {
+  ChapterPlan,
+} from '@storyboard/story-format';
 import { groupChapterStems, type ChapterGroup } from '@storyboard/story-planning';
 import type {
   NovelAiService,

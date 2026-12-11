@@ -6,6 +6,7 @@ import type { StoryUri } from '#model/format/storyUri';
 import type { SceneStoryState } from '#model/format/bundleFiles';
 import type { SceneDialogueRecord } from '#model/format/files/sceneDialogue';
 import type { ChapterPlan } from '#model/format/outline';
+import type { GeneratedSceneSeed } from '#model/domain/sceneSeedFactory';
 import type { SceneHeader, Beat } from '#model/element/scene';
 
 export interface SceneRosterEntry {
@@ -74,6 +75,12 @@ export interface ISceneRepository {
 
 export interface IChapterOutlineStore {
   load(workspaceRoot: StoryUri): Promise<ChapterPlan>;
+  save(workspaceRoot: StoryUri, plan: ChapterPlan): Promise<void>;
+  recordSeeded(
+    workspaceRoot: StoryUri,
+    plan: ChapterPlan,
+    seeds: readonly GeneratedSceneSeed[],
+  ): Promise<void>;
 }
 
 export interface SceneBundleContent {

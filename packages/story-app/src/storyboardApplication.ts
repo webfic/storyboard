@@ -65,8 +65,7 @@ import {
 } from '@storyboard/story-manuscript';
 import {
   buildNoteStores,
-  buildNotesModule,
-  type NoteManager,
+  NoteManager,
   type NoteStores,
 } from '@storyboard/story-notes';
 import { InterviewManager } from '#app/interviews/interviewManager';
@@ -296,7 +295,7 @@ function buildServices(
     aiGateway: foundation.aiGateway,
     revisionPlanRecorder: foundation.draftStores.revisionPlanRecorder,
   });
-  const noteDesk: NoteManager = buildNotesModule({
+  const noteDesk: NoteManager = new NoteManager({
     stores: foundation.noteStores,
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,

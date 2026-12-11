@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { parseJsonArray } from '#model/contracts/aiResponseParser';
+import { parseJsonArray } from '#contracts/contracts/aiResponseParser';
 
 export type BeatLocation =
   | { readonly beat: number; readonly isLocated: true; readonly start: number; readonly end: number }

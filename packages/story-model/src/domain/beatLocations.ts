@@ -1,4 +1,4 @@
-import type { BeatLocation } from '#model/contracts/beatLocation';
+import type { BeatLocation } from '@storyboard/story-contracts';
 
 export interface TextSpan {
   readonly start: number;

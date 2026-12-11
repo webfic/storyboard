@@ -6,7 +6,7 @@ import {
   type ProjectSetting,
   type StoryThread,
 } from '@storyboard/story-format';
-import type { GenerationContractReadiness } from '#model/records/generationContractReadiness';
+import type { GenerationContractReadiness } from '@storyboard/story-contracts';
 
 const minReasonableTargetWordCount: number = 1_000;
 const maxReasonableTargetWordCount: number = 2_000_000;

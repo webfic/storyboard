@@ -1,6 +1,6 @@
 import {
   describeNarration,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   type NarratorCard,
   type NarrationDirective,

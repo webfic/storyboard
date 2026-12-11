@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { GenreFormattingPrompt } from "../../../../../../../packages/story-ai/src/prompts/genreFormatting"
-import { type StyleDirective } from "@storyboard/story-model"
+import type { StyleDirective } from "@storyboard/story-contracts";
 
 describe("GenreFormattingPrompt golden", () => {
   const dialogue = "조만재: 안녕\n엘리아: 반가워"

@@ -1,10 +1,16 @@
-import type {
-  NoteExtraction,
-  NoteExtractionEntity,
-  NoteExtractionKnownCard,
-  NoteExtractionScene,
-} from '#model/contracts/noteExtraction';
-import type { NoteSynthesis, NoteSynthesisSetting } from '#model/contracts/noteSynthesis';
+import {
+  type NoteExtraction,
+  type NoteExtractionEntity,
+  type NoteExtractionKnownCard,
+  type NoteExtractionScene,
+  type NoteSynthesis,
+  type NoteSynthesisSetting,
+  cardCollectProposalId,
+  type CardCollectProposal,
+  type CardCollectProposalDraft,
+  type NoteDocument,
+  type SkippedNote,
+} from '@storyboard/story-contracts';
 import {
   type CharacterRole,
   cardIdPattern,
@@ -21,12 +27,6 @@ import {
 } from '@storyboard/story-format';
 
 import { addUniqueCardListText, shouldProposeCardCollect } from '#model/domain/cardCollect';
-import {
-  cardCollectProposalId,
-  type CardCollectProposal,
-  type CardCollectProposalDraft,
-} from '#model/records/cardCollect';
-import type { NoteDocument, SkippedNote } from '#model/records/noteAbsorb';
 
 export interface NoteCardFact {
   readonly key: string;

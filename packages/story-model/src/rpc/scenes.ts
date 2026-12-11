@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SceneListItem } from '#model/records/sceneList';
+import { SceneListItem } from '@storyboard/story-contracts';
 import { uriStringSchema } from '#model/rpc/atoms';
 
 export interface ScenesListRequestPayload {

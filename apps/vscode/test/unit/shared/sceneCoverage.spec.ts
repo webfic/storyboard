@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { coerceSceneCoverage } from '@storyboard/story-model';
-import { summarizeSceneCoverage } from '../../../../../packages/story-model/src/contracts/sceneCoverage';
-import type { SceneCoverageIssue } from '@storyboard/story-model';
+import { coerceSceneCoverage, type SceneCoverageIssue } from '@storyboard/story-contracts';
+import { summarizeSceneCoverage } from '../../../../../packages/story-contracts/src/contracts/sceneCoverage';
 
 describe("coerceSceneCoverage", () => {
   it("parses a JSON array of valid issues with optional notes", () => {

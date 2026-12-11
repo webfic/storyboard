@@ -1,4 +1,4 @@
-import type { AiProviderId } from '@storyboard/story-model';
+import type { AiProviderId } from '@storyboard/story-contracts';
 import type { GenerateTextOptions } from '@storyboard/story-ai';
 import {
   SceneGenerationPipelineCancelledError,

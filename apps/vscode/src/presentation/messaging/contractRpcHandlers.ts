@@ -12,7 +12,8 @@ import {
   type StoryboardProject,
   contractFieldKeys,
 } from '@storyboard/story-format';
-import { describeNarration, validateGenerationContract } from '@storyboard/story-model';
+import { validateGenerationContract } from '@storyboard/story-model';
+import { describeNarration } from '@storyboard/story-contracts';
 import type { UpdateProjectContractResult } from '@storyboard/story-app';
 import type { CardManager } from '@storyboard/story-app';
 import type { ProjectManager } from '@storyboard/story-app';

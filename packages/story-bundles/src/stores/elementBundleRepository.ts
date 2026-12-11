@@ -1,7 +1,7 @@
 import type {
   BundleWarning,
   ElementBundle,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   BundleFileError,
   bundleFileNames,

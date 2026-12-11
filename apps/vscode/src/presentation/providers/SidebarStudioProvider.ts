@@ -10,13 +10,12 @@ import {
   type StoryboardRpcHandlers,
   type StoryboardWebviewBridge,
 } from '@/presentation/messaging/bridge';
+import type { StoryboardResponsePayload, StudioInitialData } from '@storyboard/story-model';
 import type {
-  StoryboardResponsePayload,
   StudioCreatableKind,
-  StudioInitialData,
   StudioSessionSnapshot,
   StudioTarget,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type { StudioChatStage } from '@storyboard/story-app';
 import type { CardManager } from '@storyboard/story-app';
 import type { InterviewManager } from '@storyboard/story-app';

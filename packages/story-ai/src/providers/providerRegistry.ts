@@ -1,4 +1,25 @@
-import { acceptsSeed, getProviderDisplayName, AiProviderError, type AiConnectionResult, type AiStreamChunk, type AiGenerateRequest, type AiGenerateResponse, type AiProvider, type AiProviderId, type AiProviderStatus, type AiTaskName, getProviderTransport, hiddenProviderRunWarning, isHiddenProvider, missingProviderMessage, requiresApiKey, requiresSubscriptionRiskNotice, riskNotAcknowledgedMessage, unknownProviderMessage } from '@storyboard/story-model';
+import {
+  acceptsSeed,
+  getProviderDisplayName,
+  AiProviderError,
+  type AiConnectionResult,
+  type AiStreamChunk,
+  type AiGenerateRequest,
+  type AiGenerateResponse,
+  type AiProvider,
+  type AiProviderId,
+  type AiProviderStatus,
+  type AiTaskName,
+  getProviderTransport,
+  hiddenProviderRunWarning,
+  isHiddenProvider,
+  missingProviderMessage,
+  requiresApiKey,
+  requiresSubscriptionRiskNotice,
+  riskNotAcknowledgedMessage,
+  unknownProviderMessage,
+  type PromptVariantId,
+} from '@storyboard/story-contracts';
 import '#ai/providers/index';
 import {
   createRegisteredProvider,
@@ -11,7 +32,6 @@ import {
   type ProviderModelConfig,
   type TaskAiConfigResolved,
 } from '@storyboard/story-settings';
-import type { PromptVariantId } from '@storyboard/story-model';
 
 export interface AiProviderRegistryOptions extends ProviderClientFactories {
   readonly secretStore: SecretStore;

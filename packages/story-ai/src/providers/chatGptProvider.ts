@@ -20,7 +20,7 @@ import {
   providerCatalog,
   usageLimitMessage,
   type ReasoningEffort,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   isJsonRecord,
   type JsonRecord,

@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { AiProviderError, type ContinuityIssueLike, type DraftCritiqueIssue } from '@storyboard/story-model';
+import {
+  AiProviderError,
+  type ContinuityIssueLike,
+  type DraftCritiqueIssue,
+} from '@storyboard/story-contracts';
 import { describeReviseRound, ReviseLoop, type ReviseLoopResult, type ReviseRound } from '@storyboard/story-drafts';
 import { joinDraftSections, locateQuoteSection, replaceSectionText, splitDraftSections } from '../../../../../packages/story-drafts/src/pipeline/revisionSections';
 import { planSectionRevisions } from '../../../../../packages/story-drafts/src/pipeline/reviseLoop';

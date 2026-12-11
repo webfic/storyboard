@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { RelationLink } from '@storyboard/story-format';
-import { RelationListCharacter } from '#model/records/relationRoster';
+import { RelationListCharacter } from '@storyboard/story-contracts';
 import { uriStringSchema } from '#model/rpc/atoms';
 
 export interface RelationsListRequestPayload {

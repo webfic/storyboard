@@ -5,7 +5,13 @@ import {
   generationParameterCatalog,
   storyboardModelPricing,
   storyboardSettingCatalog,
-} from '@storyboard/story-model';
+  type PromptVariantId,
+  type AiProviderId,
+  type AiTaskName,
+  type ConfigValueOrigin,
+  type GenerationKnobs,
+  type ModelPricePerMillion,
+} from '@storyboard/story-contracts';
 import {
   promptResourceKeys,
   promptResources,
@@ -13,15 +19,7 @@ import {
   type PromptConfig,
 } from '@storyboard/story-ai';
 import { type ConfigBridge, type TaskAiConfigResolved } from '@storyboard/story-settings';
-import { type PromptVariantId } from '@storyboard/story-model';
 import { generationParameterDefault } from '@storyboard/story-drafts';
-import type {
-  AiProviderId,
-  AiTaskName,
-  ConfigValueOrigin,
-  GenerationKnobs,
-  ModelPricePerMillion,
-} from '@storyboard/story-model';
 import type {
   StoryUri,
 } from '@storyboard/story-format';

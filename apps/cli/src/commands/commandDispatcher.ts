@@ -4,7 +4,7 @@ import {
   storyboardModelCatalog,
   type AiProviderId,
   type ProviderModelOptions,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   STORYBOARD_RELATIVE_PATHS,
 } from '@storyboard/story-format';

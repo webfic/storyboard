@@ -9,13 +9,16 @@ import { groupNotesIntoChunks, measureNoteAbsorbWorkload, noteChunkCharacterLimi
 import {
   type INoteAbsorbRepository,
   type IStoryFeatureRepository,
-  type NoteConsolidationTarget,
   buildNoteAbsorbPlan,
-  describeNoteSource,
   type NoteAbsorbPlan,
+  listKnownNoteEntities,
+  NodeUri,
+} from '@storyboard/story-model';
+import {
+  type NoteConsolidationTarget,
+  describeNoteSource,
   type NoteConsolidationResult,
   readNoteConsolidationResponse,
-  listKnownNoteEntities,
   type NoteDocument,
   coerceNoteSynthesis,
   emptyNoteSynthesis,
@@ -24,13 +27,12 @@ import {
   type NoteExtractionResponse,
   type NoteExtractionResult,
   type NoteBundle,
-  NodeUri,
   parseJsonObject,
   readNoteExtractionResponse,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import { parseScene, type SceneFile, type StoryboardCard } from '@storyboard/story-format';
 import { listCharactersAtPlace } from '../../../packages/story-model/src/domain/placeCharacters';
-import { coerceNoteExtraction, type NoteExtractionEntity } from '../../../packages/story-model/src/contracts/noteExtraction';
+import { coerceNoteExtraction, type NoteExtractionEntity } from '../../../packages/story-contracts/src/contracts/noteExtraction';
 
 function note(id: string, body = '본문', origin: NoteDocument['origin'] = 'tree'): NoteDocument {
   return { id, title: id.replace(/\.md$/, ''), path: [], body, origin };

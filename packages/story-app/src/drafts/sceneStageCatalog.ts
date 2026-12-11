@@ -1,6 +1,6 @@
 import type {
   SceneStageId,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   resolvePipelinePlan,
   type PipelineSpec,

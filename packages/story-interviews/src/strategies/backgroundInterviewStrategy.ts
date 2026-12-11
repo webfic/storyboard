@@ -1,7 +1,7 @@
 import type { InterviewDistillDraft } from '@storyboard/story-ai';
 import type {
   CardCollectProposalDraft,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type {
   BibleSubjectKind,
   StoryboardCard,

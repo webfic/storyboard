@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { applyStudioPatch } from "@storyboard/story-model"
-import type { StudioPatch } from "@storyboard/story-model"
+import type { StudioPatch } from "@storyboard/story-contracts";
 
 const characterCard = [
   "type: character",

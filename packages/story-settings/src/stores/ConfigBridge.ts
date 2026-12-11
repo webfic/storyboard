@@ -1,5 +1,6 @@
-import { promptVariantIds, type PromptVariantId } from '@storyboard/story-model';
 import {
+  promptVariantIds,
+  type PromptVariantId,
   aiProviderIds,
   aiTaskNames,
   type AiProviderId,
@@ -25,12 +26,10 @@ import {
   integerSettingDefault,
   isValidStoryboardSettingValue,
   stringSettingDefault,
-} from '@storyboard/story-model';
-import type {
-  ConfigValueOrigin,
-  DisposableHandle,
-  StoryboardSettingDefinition,
-} from '@storyboard/story-model';
+  type ConfigValueOrigin,
+  type DisposableHandle,
+  type StoryboardSettingDefinition,
+} from '@storyboard/story-contracts';
 
 const userConfigurationTarget: number = 1;
 const workspaceConfigurationTarget: number = 2;

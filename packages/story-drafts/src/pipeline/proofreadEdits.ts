@@ -1,4 +1,4 @@
-import type { ProofreadEdit } from '@storyboard/story-model';
+import type { ProofreadEdit } from '@storyboard/story-contracts';
 import { findBrokenGlyphSpans } from '@storyboard/story-format';
 
 export interface ProofreadLimits {

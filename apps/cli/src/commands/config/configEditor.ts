@@ -15,7 +15,7 @@ import {
   isModelInCatalogForProvider,
   type AiProviderId,
   type ConfigValueOrigin,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 export class ConfigEditor {
   public constructor(private readonly container: CliContainer) {}

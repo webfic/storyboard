@@ -2,9 +2,11 @@ import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem } from '@storyboard/story-host';
 import {
   type CardRoster,
-  type ElementBundle,
   getStoryboardProjectPaths,
 } from '@storyboard/story-model';
+import type {
+  ElementBundle,
+} from '@storyboard/story-contracts';
 import {
   isBackgroundCard,
   joinStoryPath,

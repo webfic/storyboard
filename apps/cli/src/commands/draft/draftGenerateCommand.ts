@@ -20,11 +20,13 @@ import type { GenerateAndReviseDraftResult, ReadyDraft } from '@storyboard/story
 import { type WorkspaceStatus, type BeatRange, type DraftRunReuse, type GenerateDraftResult, type StageUsage } from '@storyboard/story-app';
 import {
   addBeatSpansToWarnings,
-  type BeatLocation,
-  type DraftGenerationStepId,
   type DraftWarning,
   draftWarningMessages,
 } from '@storyboard/story-model';
+import type {
+  BeatLocation,
+  DraftGenerationStepId,
+} from '@storyboard/story-contracts';
 import type { StoryUri } from '@storyboard/story-format';
 
 export class DraftGenerateCommand implements ICommandHandler {

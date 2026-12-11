@@ -4,8 +4,10 @@ import type {
   ICardWriterRepository,
   INovelOutlineRepository,
   IOutlineRepository,
-  GenerationContractReadiness,
 } from '@storyboard/story-model';
+import type {
+  GenerationContractReadiness,
+} from '@storyboard/story-contracts';
 import {
   type StoryUri,
   type ChapterPlan,

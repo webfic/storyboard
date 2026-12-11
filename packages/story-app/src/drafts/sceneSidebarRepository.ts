@@ -4,11 +4,13 @@ import {
   type ISceneCacheRepository,
   type ISceneSidebarRepository,
   sceneCacheFilePath,
-  type SceneListItem,
   type SceneRoster,
   type SceneRosterEntry,
   type StoryboardProjectPaths,
 } from '@storyboard/story-model';
+import type {
+  SceneListItem,
+} from '@storyboard/story-contracts';
 import {
   joinStoryPath,
   type StoryboardProject,

@@ -11,13 +11,15 @@ import {
   type SettingsReadSnapshot,
 } from '@webview/components/settings/settingsSnapshot';
 import { sbSelectClass, sectionCardClass } from '@webview/components/settings/settingsStyles';
+import type {
+  SettingsMutationOkResponsePayload,
+} from '@storyboard/story-model/contracts';
 import {
   isAiProviderId,
   type AiProviderId,
   type AiProviderStatus,
   type ProviderModelOption,
-  type SettingsMutationOkResponsePayload,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-contracts';
 
 export function DefaultProviderSection({
   snapshot,

@@ -8,7 +8,8 @@ import {
   personaStyleLines,
   proseConventionLines,
   voiceStyleLines,
-} from '@storyboard/story-model';
+  type StyleDirective,
+} from '@storyboard/story-contracts';
 import {
   resolveNarration,
   type Character,
@@ -17,9 +18,6 @@ import {
 import { GenreFormattingPrompt } from '../../../../../packages/story-ai/src/prompts/genreFormatting';
 import { SceneDialoguePolishPrompt } from '../../../../../packages/story-ai/src/prompts/sceneDialoguePolish';
 import { PersonaGenerationPrompt } from '../../../../../packages/story-ai/src/prompts/personaGeneration';
-import type {
-  StyleDirective,
-} from '@storyboard/story-model';
 function settingOf(overrides: Partial<ProjectSetting>): ProjectSetting {
   return { tags: [], prohibitions: [], styleConstraints: [], qualityCriteria: [], ...overrides }
 }

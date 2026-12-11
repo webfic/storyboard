@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { AiProviderError } from '@storyboard/story-model';
+import { AiProviderError } from '@storyboard/story-contracts';
 import { computeCostUsd } from '@storyboard/story-ai';
 import { ClaudeProvider } from '../../../../../../packages/story-ai/src/providers/ClaudeProvider';
 import { type ClaudeClientLike } from '../../../../../../packages/story-ai/src/providers/ClaudeProvider';

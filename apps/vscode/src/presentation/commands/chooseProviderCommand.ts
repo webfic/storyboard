@@ -2,8 +2,12 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import { listSelectableProviderIds, requiresApiKey } from '@storyboard/story-model';
-import type { AiProviderId, AiProviderStatus } from '@storyboard/story-model';
+import {
+  listSelectableProviderIds,
+  requiresApiKey,
+  type AiProviderId,
+  type AiProviderStatus,
+} from '@storyboard/story-contracts';
 import { type SettingsManager, type AiManager } from '@storyboard/story-app';
 
 export interface ChooseProviderDependencies {

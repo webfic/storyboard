@@ -2,7 +2,8 @@ import {
   parseJsonObject,
   type AiGenerateResponse,
   type AiTaskName,
-} from '@storyboard/story-model';
+  type PromptVariantId,
+} from '@storyboard/story-contracts';
 import type {
   InterviewAxis,
 } from '@storyboard/story-format';
@@ -61,7 +62,6 @@ import {
   type NarratorInterviewQuestionInput,
 } from '#ai/prompts/narratorInterviewQuestion';
 import type { PromptArtifact, PromptConfig } from '#ai/prompts/types';
-import type { PromptVariantId } from '@storyboard/story-model';
 
 export class InterviewAiService {
   public constructor(private readonly gateway: AiTextGateway) {}

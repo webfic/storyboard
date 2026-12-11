@@ -1,9 +1,11 @@
 import type {
-  BundleWarning,
   CardRoster,
-  ElementBundle,
   SceneRoster,
 } from '@storyboard/story-model';
+import type {
+  BundleWarning,
+  ElementBundle,
+} from '@storyboard/story-contracts';
 import { normalizeCardListText, type StoryUri } from '@storyboard/story-format';
 
 import { SceneRenumberer } from '@storyboard/story-scenes';

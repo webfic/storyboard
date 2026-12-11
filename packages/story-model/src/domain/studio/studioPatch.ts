@@ -11,7 +11,7 @@ import type {
   StudioCardFieldChange,
   StudioDraftReplacement,
   StudioPatch,
-} from '#model/contracts/studioAgent';
+} from '@storyboard/story-contracts';
 import type { ZodSafeParseResult } from 'zod';
 
 export type StudioPatchTarget = 'entityCard' | 'sceneCard' | 'draft';

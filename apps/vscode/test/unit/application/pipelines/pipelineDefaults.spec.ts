@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { pipelineDefaults } from '@storyboard/story-drafts';
 import { DIALOGUE_PRESERVED_RATIO, PADDING_PARAGRAPH_RATIO } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
 import { SECTION_OUTPUT_LIMIT } from '../../../../../../packages/story-drafts/src/pipeline/sectionPlanning';
-import { integerSettingDefault } from "@storyboard/story-model"
+import { integerSettingDefault } from "@storyboard/story-contracts";
 
 describe("pipeline defaults data file", () => {
   it("keeps the skeleton ratio exactly one third", () => {

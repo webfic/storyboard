@@ -1,4 +1,4 @@
-import type { CacheTtl, ReasoningEffort } from '@storyboard/story-model';
+import type { CacheTtl, ReasoningEffort } from '@storyboard/story-contracts';
 
 export interface PromptArtifact {
   readonly system: string;

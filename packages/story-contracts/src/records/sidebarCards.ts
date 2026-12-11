@@ -1,5 +1,5 @@
 import { cardTypes, characterRoles } from '@storyboard/story-format';
-import type { CardViewSection } from '#model/records/cardView';
+import type { CardViewSection } from '#contracts/records/cardView';
 
 export type SidebarCardSummary = {
   type: (typeof cardTypes)[number];

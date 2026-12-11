@@ -3,11 +3,8 @@ import * as vscode from 'vscode';
 import { type IStudioFollowUpRepository } from '@storyboard/story-app';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { isSafeStudioEntityKey } from '@storyboard/story-model';
-import type {
-  StoryboardResponsePayload,
-  StudioEntity,
-  StudioFollowUp,
-} from '@storyboard/story-model';
+import type { StoryboardResponsePayload, StudioFollowUp } from '@storyboard/story-model';
+import type { StudioEntity } from '@storyboard/story-contracts';
 
 export interface StudioFollowUpRpcHandlersDependencies {
   readonly repository: IStudioFollowUpRepository;

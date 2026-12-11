@@ -1,4 +1,4 @@
-import type { StudioChatTurn } from '#model/records/studioChat';
+import type { StudioChatTurn } from '@storyboard/story-contracts';
 
 export function countPendingProposals(turns: readonly StudioChatTurn[]): number {
   return turns.filter(

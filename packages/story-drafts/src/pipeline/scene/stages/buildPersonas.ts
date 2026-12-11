@@ -6,7 +6,7 @@ import {
   withAttribution,
 } from '#drafts/pipeline/sceneGenerationStages';
 import type { GenerateTextOptions } from '@storyboard/story-ai';
-import type { SceneStageId } from '@storyboard/story-model';
+import type { SceneStageId } from '@storyboard/story-contracts';
 import type { CharacterCard } from '@storyboard/story-format';
 
 export class BuildPersonasStage implements ISceneStage {

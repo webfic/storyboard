@@ -1,6 +1,11 @@
-import { type ModelPricePerMillion, storyboardModelPricing } from '@storyboard/story-model';
+import {
+  type ModelPricePerMillion,
+  storyboardModelPricing,
+  type AiGenerateResponse,
+  type AiProviderId,
+  type AiUsage,
+} from '@storyboard/story-contracts';
 
-import type { AiGenerateResponse, AiProviderId, AiUsage } from '@storyboard/story-model';
 
 export function aiGenerateResponseWithUsage(params: {
   readonly providerId: AiProviderId;

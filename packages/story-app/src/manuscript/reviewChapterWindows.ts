@@ -1,9 +1,11 @@
 import type {
+  ChapterSummary,
+} from '@storyboard/story-model';
+import type {
   AiProviderId,
   ContinuityIssueLike,
   DraftCritiqueIssue,
-  ChapterSummary,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type {
   AssembledManuscript,
   AssembledChapter,

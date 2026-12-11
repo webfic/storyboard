@@ -4,7 +4,7 @@ import type { CommandSpec } from '@/commands/catalog';
 import { availableProviderIds } from '@/adapters/availableProviders';
 import { failure, success } from '@/commands/outcomes';
 import { askLine, askSecret, readStdin } from '@/commands/prompt';
-import { requiresApiKey, type AiProviderId } from '@storyboard/story-model';
+import { requiresApiKey, type AiProviderId } from '@storyboard/story-contracts';
 import { extractErrorMessage } from '@storyboard/story-format';
 import type { CliContainer } from '@/container';
 

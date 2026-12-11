@@ -6,7 +6,7 @@ import {
   type ProviderModelOptions,
   storyboardSettingCatalog,
   aiTaskCatalog,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   compositionKindLabels,
   compositionKinds,

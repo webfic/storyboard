@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import type { SceneStageId } from '@storyboard/story-model';
+import type { SceneStageId } from '@storyboard/story-contracts';
 import type { StoryUri } from '@storyboard/story-format';
 import { z } from 'zod';
 

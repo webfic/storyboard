@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { aiProviderIds } from '@storyboard/story-model';
+import { aiProviderIds } from '@storyboard/story-contracts';
 import { createAiProviderRegistry } from '@storyboard/story-ai';
 import { registeredProviderIds } from '../../../packages/story-ai/src/providers/providerFactory';
 

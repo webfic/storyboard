@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import { StudioChatUseCase, hashBaseline, type StudioChatRequest } from '../../../../../../packages/story-app/src/studio/studioChatUseCase';
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { StudioChatTurn } from "@storyboard/story-model"
+import type { StudioChatTurn } from "@storyboard/story-contracts";
 
 interface FakeServiceOptions {
   readonly action: unknown

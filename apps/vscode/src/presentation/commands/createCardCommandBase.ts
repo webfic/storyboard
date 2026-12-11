@@ -1,7 +1,7 @@
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { StudioCreatableKind } from '@storyboard/story-model';
+import type { StudioCreatableKind } from '@storyboard/story-contracts';
 import { getTargetWorkspaceFolder } from '@/infrastructure/vscode/workspace';
 import type { StudioLauncher } from '@/presentation/providers/studioLauncher';
 

@@ -5,7 +5,7 @@ import {
   AiProviderError,
   type ContinuityIssueLike,
   type DraftCritiqueIssue,
-} from "@storyboard/story-model";
+} from "@storyboard/story-contracts";
 import type { SceneFile } from "@storyboard/story-format";
 import type { DraftRevisionAnswer } from "@storyboard/story-ai";
 import { stubScenes } from "../../../stubs/scenes";

@@ -7,7 +7,7 @@ import {
   AiProviderError,
   type AiGenerateRequest,
   type AiGenerateResponse,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import { parseDraft } from '@storyboard/story-format';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { writeSceneBundleFromYaml } from './fixtures/sceneBundles';

@@ -11,7 +11,7 @@ import type {
   AiProvider,
   StudioChatTurn,
   StudioEntity,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 import {
   StudioContextRepository,

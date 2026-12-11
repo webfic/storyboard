@@ -13,7 +13,7 @@ import {
 import type {
   CharacterRosterEntry,
   RelationListCharacter,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type { CollectDraft } from '#cards/rules/cardCollectBuilder';
 import type { ICardCollectRepository } from '#cards/ports/cardRepositories';
 import { WorkspaceFiles } from '@storyboard/story-host';

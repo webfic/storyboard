@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { hasForeignScript, type StoryStateSection } from '@storyboard/story-format';
 
-import { parseJsonObject } from '#model/contracts/aiResponseParser';
+import { parseJsonObject } from '#contracts/contracts/aiResponseParser';
 
 export const storyStateUpdateSections: readonly [StoryStateSection, ...StoryStateSection[]] = [
   'facts',

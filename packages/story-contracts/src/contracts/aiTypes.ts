@@ -1,4 +1,4 @@
-import type { AiProviderId, AiTaskName } from '#model/contracts/ai';
+import type { AiProviderId, AiTaskName } from '#contracts/contracts/ai';
 
 export {
   aiProviderIds,
@@ -7,14 +7,14 @@ export {
   aiTaskNames,
   isAiProviderId,
   requiresApiKey,
-} from '#model/contracts/ai';
+} from '#contracts/contracts/ai';
 export type {
   AiProviderId,
   AiTaskCatalogEntry,
   AiTaskName,
   UsageAmount,
   UsageSummaryByEntity,
-} from '#model/contracts/ai';
+} from '#contracts/contracts/ai';
 
 export type AiMessageRole = 'system' | 'user' | 'assistant';
 

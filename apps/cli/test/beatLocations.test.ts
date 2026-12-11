@@ -1,5 +1,6 @@
 import { numberParagraphsForPrompt, placeBeatsByParagraph, splitDraftParagraphs, type ParagraphSpan } from '@storyboard/story-drafts';
-import { addBeatSpansToWarnings, coerceBeatParagraphs, type BeatLocation } from '@storyboard/story-model';
+import { addBeatSpansToWarnings } from '@storyboard/story-model';
+import { coerceBeatParagraphs, type BeatLocation } from '@storyboard/story-contracts';
 import { describe, expect, it } from 'vitest';
 
 const body: string = [

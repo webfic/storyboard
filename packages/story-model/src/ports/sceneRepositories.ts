@@ -13,7 +13,7 @@ import type {
   SceneHeader,
   Beat,
 } from '@storyboard/story-format';
-import type { BundleWarning } from '#model/records/elementBundle';
+import type { BundleWarning } from '@storyboard/story-contracts';
 import type { SceneDialogueRecord } from '#model/domain/files/sceneDialogue';
 import type { GeneratedSceneSeed } from '#model/domain/sceneSeedFactory';
 

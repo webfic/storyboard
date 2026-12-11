@@ -28,10 +28,12 @@ import {
 } from '@storyboard/story-ai';
 import {
   findBeatCoinedAddressTerms,
-  type SceneStageId,
   type SceneWarning,
-  type TraceDialogueLineChange,
 } from '@storyboard/story-model';
+import type {
+  SceneStageId,
+  TraceDialogueLineChange,
+} from '@storyboard/story-contracts';
 import type { CharacterCard } from '@storyboard/story-format';
 
 const firstAttemptNumber: number = 1;

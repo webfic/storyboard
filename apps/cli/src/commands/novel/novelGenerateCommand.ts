@@ -6,12 +6,14 @@ import { flagString } from '@/cliArguments';
 import { describeMissingChapterSummaries, WorkspaceInput, cancelledBeforeRun } from '@/commands/workspaceInput';
 import type { NovelRunResult } from '@storyboard/story-app';
 import { novelStageLabel, resolveNovelPipelinePlan } from '@storyboard/story-app';
+import type {
+  NovelRunState,
+} from '@storyboard/story-model';
 import {
   formatUsd,
   type NovelRunMode,
-  type NovelRunState,
   type NovelStageName,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type {
   StoryboardProject,
 } from '@storyboard/story-format';

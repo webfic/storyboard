@@ -3,11 +3,11 @@ import {
   type NoteAliasCarrier,
   type NoteConsolidatedValues,
   type NoteConsolidationTarget,
-} from '@storyboard/story-model';
+  type PromptVariantId,
+} from '@storyboard/story-contracts';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { promptTuning } from '#ai/prompts/promptTuning';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
-import { type PromptVariantId } from '@storyboard/story-model';
 
 const cardKindLabels: Readonly<Record<NoteConsolidationTarget['type'], string>> = {
   character: '인물',

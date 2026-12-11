@@ -3,7 +3,7 @@ import {
   sectionViolationKinds,
   type GenerationKnobs,
   type ViolationWeights,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 import { pipelineDefaults } from '#drafts/pipeline/pipelineDefaults';
 
@@ -11,7 +11,7 @@ export {
   sectionViolationKinds,
   type SectionViolationKind,
   type ViolationWeights,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 export type SceneGenerationTuning = GenerationKnobs;
 

@@ -6,10 +6,12 @@ import { quotedDialoguePatternFor } from '#drafts/pipeline/sectionValidation';
 import type { GenerateTextOptions } from '@storyboard/story-ai';
 import {
   computeDraftBodyHash,
-  type SceneStageId,
   unknownDialogueSpeaker,
   type SceneDialogueRecord,
 } from '@storyboard/story-model';
+import type {
+  SceneStageId,
+} from '@storyboard/story-contracts';
 import type {
   CharacterRef,
 } from '@storyboard/story-format';

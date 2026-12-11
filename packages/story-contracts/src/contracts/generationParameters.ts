@@ -1,4 +1,4 @@
-import { sectionViolationKinds } from '#model/contracts/sectionViolationKinds';
+import { sectionViolationKinds } from '#contracts/contracts/sectionViolationKinds';
 
 export type GenerationParameterKind = 'ratio' | 'count' | 'chars' | 'weight';
 

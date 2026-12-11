@@ -6,7 +6,7 @@ import {
   serializeStudioSession,
   type StudioSession
 } from "@storyboard/story-model"
-import type { StudioChatTurn } from "@storyboard/story-model"
+import type { StudioChatTurn } from "@storyboard/story-contracts";
 
 const turns: StudioChatTurn[] = [
   { id: "u1", role: "user", text: "맞춤법 봐줘" },

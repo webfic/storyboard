@@ -1,4 +1,4 @@
-import type { ReasoningEffort } from '@storyboard/story-model';
+import type { ReasoningEffort } from '@storyboard/story-contracts';
 
 import { promptResourceKeys, promptResources } from '#ai/prompts/promptResource';
 import type { PromptConfig } from '#ai/prompts/types';

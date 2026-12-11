@@ -13,7 +13,7 @@ import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
   BeatLocation,
   DraftGenerationStepId,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   STORYBOARD_FILE_EXTENSIONS,
   type StoryUri,

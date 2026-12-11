@@ -1,4 +1,4 @@
-import { integerSettingDefault } from '@storyboard/story-model';
+import { integerSettingDefault } from '@storyboard/story-contracts';
 
 export const SECTION_OUTPUT_LIMIT: number = integerSettingDefault('generation.section.outputLimit');
 

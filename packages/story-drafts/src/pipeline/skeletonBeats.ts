@@ -3,7 +3,7 @@ import {
   splitDraftParagraphs,
   type ParagraphSpan,
 } from '#drafts/pipeline/beatLocations';
-import type { BeatLocation } from '@storyboard/story-model';
+import type { BeatLocation } from '@storyboard/story-contracts';
 
 export interface SkeletonCallParagraphs {
   readonly beatNumbers: readonly number[];

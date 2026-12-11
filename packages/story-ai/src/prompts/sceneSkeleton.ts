@@ -10,13 +10,13 @@ import {
   sceneGroundingLines,
   voiceStyleLines,
   type StyleDirective,
-} from '@storyboard/story-model';
+  type PromptVariantId,
+} from '@storyboard/story-contracts';
 import { personaCatchphraseView } from '#ai/prompts/characterCatchphrases';
 import { personaKnowledgeView } from '#ai/prompts/characterKnowledge';
 import { personaSpeechView } from '#ai/prompts/characterSpeech';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
-import { type PromptVariantId } from '@storyboard/story-model';
 import { promptTuning } from '#ai/prompts/promptTuning';
 
 export interface SceneSkeletonInput {

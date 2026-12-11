@@ -32,7 +32,7 @@
     {
       "id": "model-contracts",
       "paths": [
-        "packages/story-model/src/contracts/**"
+        "packages/story-contracts/src/contracts/**"
       ],
       "checks": [
         "npm run test --workspace storyboard-vscode -- test/unit/infrastructure/ai test/unit/shared/settingDefaults.spec.ts test/unit/shared/parameterMap.spec.ts test/unit/shared/models.spec.ts",
@@ -42,7 +42,7 @@
     {
       "id": "model-records-rpc",
       "paths": [
-        "packages/story-model/src/records/**",
+        "packages/story-contracts/src/records/**",
         "packages/story-model/src/rpc/**"
       ],
       "checks": [

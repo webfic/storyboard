@@ -1,4 +1,5 @@
-import type { CardRoster, ElementBundle, ICardRepository } from '@storyboard/story-model';
+import type { CardRoster, ICardRepository } from '@storyboard/story-model';
+import type { ElementBundle } from '@storyboard/story-contracts';
 import {
   isStatementFacetId,
   isStatementFacetOf,

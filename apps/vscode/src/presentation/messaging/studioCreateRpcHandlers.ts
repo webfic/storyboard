@@ -8,8 +8,8 @@ import {
   sceneCardPath,
   type StoryboardRequestPayload,
   type StoryboardResponsePayload,
-  type StudioCreatableKind,
 } from '@storyboard/story-model';
+import type { StudioCreatableKind } from '@storyboard/story-contracts';
 import type { StoryUri } from '@storyboard/story-format';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import type { StudioLauncher } from '@/presentation/providers/studioLauncher';

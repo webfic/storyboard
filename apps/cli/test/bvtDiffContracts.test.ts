@@ -88,7 +88,7 @@ describe('diff contracts', () => {
     expect(statusOf({ changed: [schema, 'apps/cli/test/configuration.test.ts'] }, 'config-schema-test')).toBe('passed');
     expect(
       statusOf(
-        { changed: ['packages/story-model/src/contracts/settingCatalog.ts', 'apps/vscode/test/unit/infrastructure/settings/settings.spec.ts'] },
+        { changed: ['packages/story-contracts/src/contracts/settingCatalog.ts', 'apps/vscode/test/unit/infrastructure/settings/settings.spec.ts'] },
         'config-schema-test',
       ),
     ).toBe('passed');

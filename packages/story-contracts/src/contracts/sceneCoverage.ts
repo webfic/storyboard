@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { parseJsonArray } from '#model/contracts/aiResponseParser';
+import { parseJsonArray } from '#contracts/contracts/aiResponseParser';
 
 export type CoverageStatus = 'missing' | 'out-of-order' | 'reversed';
 

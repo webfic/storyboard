@@ -7,7 +7,7 @@ import { StudioSessionRepository } from '@storyboard/story-studio';
 import { type WorkspaceScenes } from '@storyboard/story-scenes';
 import { type WorkspaceCards } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import type { StudioChatTurn, StudioEntity } from "@storyboard/story-model"
+import type { StudioChatTurn, StudioEntity } from "@storyboard/story-contracts";
 
 const workspaceRoot = vscode.Uri.file("/workspace")
 

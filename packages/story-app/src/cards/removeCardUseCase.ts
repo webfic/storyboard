@@ -5,7 +5,6 @@ import {
   type CardReferenceRemoval,
   type CardRemovalLine,
   type CardRoster,
-  type ElementBundle,
   type ICardReferenceHolder,
   type ICardRepository,
   type PlannedWrite,
@@ -15,6 +14,9 @@ import {
   removeCardFromLines,
   type CardLineRemoval,
 } from '@storyboard/story-model';
+import type {
+  ElementBundle,
+} from '@storyboard/story-contracts';
 import type { Statement, StoryUri } from '@storyboard/story-format';
 
 import type { IUseCase } from '@storyboard/story-model';

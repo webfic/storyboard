@@ -1,7 +1,7 @@
 import {
   novelStageNames,
   type NovelStageName,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   pipelineStageEntries,
   resolvePipelinePlan,

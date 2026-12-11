@@ -1,6 +1,6 @@
 import { ClaudeProvider, GoogleProvider, OpenAiProvider } from '@storyboard/story-ai';
 import { SecretStore } from '@storyboard/story-settings';
-import { getDefaultModelId, type AiProvider, type AiProviderId } from '@storyboard/story-model';
+import { getDefaultModelId, type AiProvider, type AiProviderId } from '@storyboard/story-contracts';
 import { createFileSecretStorage, resolveStoryboardHomePaths } from '@storyboard/story-settings';
 
 const harnessProviderIds = ['claude', 'openai', 'google'] as const;

@@ -15,7 +15,7 @@ import {
   missingModelMessage,
   providerCatalog,
   type AiUsage,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   type OpenAiChatCompletionResponse,
   type OpenAiClientLike,

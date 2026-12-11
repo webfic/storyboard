@@ -6,7 +6,7 @@ import {
   type StoryState,
 } from '@storyboard/story-format';
 import type { StoryboardAiService } from '@storyboard/story-ai';
-import type { StoryStateUpdateItem } from '@storyboard/story-model';
+import type { StoryStateUpdateItem } from '@storyboard/story-contracts';
 import type { AiGateway } from '@storyboard/story-ai';
 import type { StoryLedger } from '@storyboard/story-memory';
 import type { SceneGenerationInputs } from '#app/drafts/sceneGenerationInputs';

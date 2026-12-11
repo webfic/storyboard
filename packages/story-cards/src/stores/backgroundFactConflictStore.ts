@@ -2,7 +2,8 @@ import {
   computeBackgroundFactConflictKey,
   parseBackgroundFactConflictList,
 } from '#cards/rules/backgroundFactConflictRecords';
-import type { BackgroundFactConflict, IBackgroundFactConflictStore } from '@storyboard/story-model';
+import type { IBackgroundFactConflictStore } from '@storyboard/story-model';
+import type { BackgroundFactConflict } from '@storyboard/story-contracts';
 import type { BackgroundCard, StoryUri } from '@storyboard/story-format';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
 

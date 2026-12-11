@@ -1,4 +1,4 @@
-import { providerCatalog } from '#model/contracts/providerCatalog';
+import { providerCatalog } from '#contracts/contracts/providerCatalog';
 
 export type {
   AiProviderId,
@@ -8,7 +8,7 @@ export type {
   ProviderModelOption,
   ProviderModelOptions,
   ProviderTransport,
-} from '#model/contracts/providerCatalog';
+} from '#contracts/contracts/providerCatalog';
 export {
   acceptsSeed,
   acceptsTemperature,
@@ -25,9 +25,9 @@ export {
   providerCatalog,
   storyboardModelCatalog,
   storyboardModelPricing,
-} from '#model/contracts/providerCatalog';
+} from '#contracts/contracts/providerCatalog';
 
-import type { AiProviderId } from '#model/contracts/providerCatalog';
+import type { AiProviderId } from '#contracts/contracts/providerCatalog';
 
 export type AiTaskName =
   | 'sceneBeats'

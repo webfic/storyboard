@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 
 import type { OAuthRegistration, SecretStore } from '@storyboard/story-settings';
 import type { OAuthConnection } from '@storyboard/story-settings';
-import type { AiProviderId } from '@storyboard/story-model';
+import type { AiProviderId } from '@storyboard/story-contracts';
 import {
   ChatGptOAuthClient,
   ChatGptOAuthError,

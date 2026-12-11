@@ -1,5 +1,5 @@
 import { extractErrorMessage } from '@storyboard/story-format';
-import type { NovelStageName } from '@storyboard/story-model';
+import type { NovelStageName } from '@storyboard/story-contracts';
 import { NovelRun } from '#app/novel/novelRun';
 import type { INovelStage } from '#app/novel/novelStage';
 import { resolveNovelPipelinePlan } from '#app/novel/novelStageCatalog';

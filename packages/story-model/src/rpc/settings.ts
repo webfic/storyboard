@@ -1,15 +1,18 @@
 import { z } from 'zod';
-import { type ProviderModelOption, storyboardModelCatalog } from '#model/contracts/providerCatalog';
-import { type ProviderId, providerIdSchema, aiTaskNameSchema } from '#model/rpc/atoms';
-import type { AiProviderId, AiTaskName, AiTaskCatalogEntry } from '#model/contracts/ai';
-import { ConfigValueOrigin } from '#model/records/configValueOrigin';
 import {
+  type ProviderModelOption,
+  storyboardModelCatalog,
+  type AiProviderId,
+  type AiTaskName,
+  type AiTaskCatalogEntry,
+  ConfigValueOrigin,
   type StoryboardSettingKind,
   type StoryboardSettingDefinition,
   findStoryboardSetting,
   isValidStoryboardSettingValue,
-} from '#model/contracts/settingCatalog';
-import type { AiProviderStatus } from '#model/contracts/aiTypes';
+  type AiProviderStatus,
+} from '@storyboard/story-contracts';
+import { type ProviderId, providerIdSchema, aiTaskNameSchema } from '#model/rpc/atoms';
 import { aiProviderStatusSchema } from '#model/rpc/ai';
 
 const providerModelOptionSchema: z.ZodType<ProviderModelOption> = z.object({

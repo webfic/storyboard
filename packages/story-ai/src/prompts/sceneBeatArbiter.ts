@@ -4,13 +4,13 @@ import {
   sceneGroundingLines,
   voiceStyleLines,
   type StyleDirective,
-} from '@storyboard/story-model';
+  type PromptVariantId,
+} from '@storyboard/story-contracts';
 import type {
   SceneGrounding,
 } from '@storyboard/story-format';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
-import { type PromptVariantId } from '@storyboard/story-model';
 import { promptTuning } from '#ai/prompts/promptTuning';
 import type { SceneBeatProposal } from '#ai/prompts/sceneBeatActor';
 import {

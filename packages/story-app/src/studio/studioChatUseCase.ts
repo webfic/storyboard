@@ -4,19 +4,21 @@ import { createHash } from 'node:crypto';
 import type { IUseCase } from '@storyboard/story-model';
 
 import type {
+  StudioPatchTarget,
+} from '@storyboard/story-model';
+import type {
   StudioAgentAction,
   StudioAgentFollowUp,
   StudioAgentInvokeRequest,
   StudioAgentLookupRequest,
   StudioAgentToolName,
   UsageAttribution,
-  StudioPatchTarget,
   StudioChatTurn,
   StudioFollowUpTarget,
   StudioPatch,
   StudioValidationVerdict,
   StudioAgentEntityKind,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type {
   StoryUri,
 } from '@storyboard/story-format';

@@ -1,10 +1,12 @@
+import type {
+  StudioPatchTarget,
+} from '@storyboard/story-model';
 import {
   isSpanRequiredTool,
   studioToolNamesByShape,
   type StudioAgentEntityKind,
   type StudioAgentToolName,
-  type StudioPatchTarget,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { promptTuning } from '#ai/prompts/promptTuning';
 import type { PromptArtifact, PromptModule } from '#ai/prompts/types';

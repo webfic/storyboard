@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
   applyCardCollectProposals,
   shouldProposeCardCollect,
+} from '@storyboard/story-model';
+import {
   cardCollectProposalId,
   type CardCollectProposal,
   type CardCollectProposalDraft,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type { CharacterCard } from '@storyboard/story-format';
 import { type LocationBackgroundCard } from '../../../../../packages/story-format/src/format/card';
 

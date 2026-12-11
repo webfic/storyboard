@@ -16,244 +16,6 @@ export {
   parseSceneDialogue,
   computeDraftBodyHash,
 } from '#model/domain/files/sceneDialogue';
-export type {
-  AiProviderId,
-  ModelPricePerMillion,
-  ProviderModelOptions,
-} from '#model/contracts/providerCatalog';
-export {
-  aiProviderIds,
-  getProviderDisplayName,
-  listSelectableProviderIds,
-  providerCatalog,
-  storyboardModelCatalog,
-  acceptsSeed,
-  acceptsTemperature,
-  connectionCheckFailedMessage,
-  generationFailedMessage,
-  missingApiKeyMarker,
-  missingApiKeyMessage,
-  missingModelMessage,
-  getDefaultModelId,
-  isModelInCatalogForProvider,
-  storyboardModelPricing,
-} from '#model/contracts/providerCatalog';
-export type {
-  AiTaskName,
-  UsageCacheAmount,
-  UsageAmount,
-  UsageSummaryByEntity,
-} from '#model/contracts/ai';
-export {
-  aiTaskCatalog,
-  aiTaskNames,
-  usageCacheHitRate,
-  formatUsd,
-  emptyUsageAmount,
-  addUsageAmount,
-  requiresApiKey,
-} from '#model/contracts/ai';
-export type { AiProviderErrorCode } from '#model/contracts/aiProviderError';
-export {
-  AiProviderError,
-  isTimeoutErrorCode,
-  isRetryableErrorCode,
-} from '#model/contracts/aiProviderError';
-export {
-  parseJsonArray,
-  parseJsonObject,
-  parseBulletList,
-} from '#model/contracts/aiResponseParser';
-export type {
-  AiMessageRole,
-  CacheTtl,
-  AiMessage,
-  ReasoningEffort,
-  AiGenerateRequest,
-  AiStreamChunk,
-  AiUsage,
-  AiGenerateResponse,
-  EntityRef,
-  UsageAttribution,
-  AiConnectionResult,
-  AiProvider,
-  UsageRecord,
-  AiProviderStatus,
-} from '#model/contracts/aiTypes';
-export { cacheTtls, reasoningEfforts, projectUsageAttribution } from '#model/contracts/aiTypes';
-export type { BackgroundFactConflict } from '#model/contracts/backgroundFactConflicts';
-export {
-  listBackgroundFactLines,
-  readBackgroundFactConflictResponse,
-  formatBackgroundFactConflict,
-} from '#model/contracts/backgroundFactConflicts';
-export type {
-  CritiqueCategory,
-  Severity,
-  DraftCritiqueIssue,
-  ContinuityIssueLike,
-  CritiqueScore,
-} from '#model/contracts/draftReview';
-export {
-  critiqueCategories,
-  coerceCritiqueIssues,
-  countBlockingIssues,
-  scoreCritique,
-  shouldPassRevise,
-  buildRevisionInstructions,
-} from '#model/contracts/draftReview';
-export type { GenerationKnobs } from '#model/contracts/generationParameters';
-export {
-  generationParameterCatalog,
-  generationParameterIds,
-  findGenerationParameter,
-  sectionOutputLimitParameterId,
-} from '#model/contracts/generationParameters';
-export {
-  generationTraceFormatVersion,
-  draftGenerationTraceKind,
-  draftRevisionTraceKind,
-  traceRunHeaderSchema,
-  traceRunRelativeDirectory,
-  traceRunHeaderRelativePath,
-  traceCallRelativePath,
-  tracePlanRelativePath,
-  traceStageRelativePath,
-  traceEventRelativePath,
-  traceBlobRelativePath,
-} from '#model/contracts/generationTrace';
-export type {
-  TraceRunStatus,
-  TraceRunSubject,
-  TraceRunHeader,
-  TraceCallTag,
-  TraceTextRef,
-  TraceCallRecord,
-  TracePipelinePlan,
-  DraftGenerationStepId,
-  TraceStageRecord,
-  TraceEventKind,
-  TraceBeatStatus,
-  TraceBeatVerdict,
-  TraceDialogueLineChange,
-  TraceSectionLengthName,
-  TraceEventRecord,
-} from '#model/contracts/generationTrace';
-export type { ModelMeasurement, ModelProfile } from '#model/contracts/modelProfiles';
-export { findModelProfile } from '#model/contracts/modelProfiles';
-export type {
-  NoteConsolidatedField,
-  NoteConsolidatedValues,
-  NoteAliasCarrier,
-  NoteSharedAlias,
-  NoteConsolidationTarget,
-  NoteConsolidatedLists,
-  NoteConsolidationResult,
-} from '#model/contracts/noteConsolidation';
-export {
-  noteConsolidatedFields,
-  readNoteConsolidationResponse,
-} from '#model/contracts/noteConsolidation';
-export type {
-  NoteExtractionNote,
-  NoteExtractionKnownCard,
-  NoteExtraction,
-  NoteResponseFailure,
-  NoteExtractionResult,
-  NoteExtractionResponse,
-} from '#model/contracts/noteExtraction';
-export { readNoteExtractionResponse } from '#model/contracts/noteExtraction';
-export type { NoteSynthesisSetting, NoteSynthesis } from '#model/contracts/noteSynthesis';
-export { emptyNoteSynthesis, coerceNoteSynthesis } from '#model/contracts/noteSynthesis';
-export type { PromptVariantId } from '#model/contracts/promptVariantIds';
-export { promptVariantIds } from '#model/contracts/promptVariantIds';
-export {
-  isHiddenProvider,
-  hiddenProviderIds,
-  hiddenProviderEnabledKey,
-  hiddenProviderRiskAcknowledgedKey,
-  listAvailableProviderIds,
-  acceptsReasoningEffort,
-  acceptsMaxTokens,
-  getProviderTransport,
-  requiresSubscriptionRiskNotice,
-  emptyTruncatedResponseMessage,
-  truncatedReviewMessage,
-  subscriptionRiskNoticeTitle,
-  subscriptionRiskNoticeItems,
-  subscriptionRiskNoticeQuestion,
-  formatSubscriptionRiskNotice,
-  hiddenProviderRunWarning,
-  loginRequiredMessage,
-  usageLimitMessage,
-  unknownProviderMessage,
-  riskNotAcknowledgedMessage,
-} from '#model/contracts/providerCatalog';
-export type { CoverageStatus, SceneCoverageIssue } from '#model/contracts/sceneCoverage';
-export { coerceSceneCoverage } from '#model/contracts/sceneCoverage';
-export type { BeatLocation } from '#model/contracts/beatLocation';
-export { coerceBeatParagraphs } from '#model/contracts/beatLocation';
-export type { DialogueAttribution } from '#model/contracts/sceneDialogueAttribution';
-export { coerceDialogueAttribution } from '#model/contracts/sceneDialogueAttribution';
-export type { ProofreadEdit } from '#model/contracts/sceneProofread';
-export { coerceProofreadEdits } from '#model/contracts/sceneProofread';
-export type {
-  SectionViolationKind,
-  ViolationWeights,
-} from '#model/contracts/sectionViolationKinds';
-export { sectionViolationKinds } from '#model/contracts/sectionViolationKinds';
-export type {
-  StoryboardSettingKind,
-  StoryboardSettingDefinition,
-} from '#model/contracts/settingCatalog';
-export {
-  decimalSettingStep,
-  storyboardSettingCatalog,
-  findStoryboardSetting,
-  isValidStoryboardSettingValue,
-  isOnDecimalStep,
-  booleanSettingDefault,
-  integerSettingDefault,
-  decimalSettingDefault,
-  stringSettingDefault,
-  clampIntegerSetting,
-  clampDecimalSetting,
-} from '#model/contracts/settingCatalog';
-export { coerceStoryStateUpdate } from '#model/contracts/storyStateUpdate';
-export type { StoryStateUpdateItem } from '#model/contracts/storyStateUpdate';
-export type { ExpandedSceneBeat } from '#model/contracts/expandedSceneBeat';
-export { coerceExpandedSceneBeats } from '#model/contracts/expandedSceneBeat';
-export type {
-  StudioAgentEntityKind,
-  StudioAgentLookupRequest,
-  StudioAgentToolSpan,
-  StudioAgentInvokeRequest,
-  StudioPatch,
-  StudioAgentFollowUp,
-  StudioAgentAction,
-  StudioAgentToolName,
-} from '#model/contracts/studioAgent';
-export {
-  coerceStudioAgentAction,
-  isSpanRequiredTool,
-  studioToolNamesByShape,
-} from '#model/contracts/studioAgent';
-export type { StudioCardSeed } from '#model/contracts/studioCardSeed';
-export { coerceStudioCardSeed } from '#model/contracts/studioCardSeed';
-export type { StudioValidationVerdict } from '#model/contracts/studioValidation';
-export { coerceStudioValidationVerdict } from '#model/contracts/studioValidation';
-export type { StyleDirective } from '#model/contracts/styleDirective';
-export {
-  buildStyleDirective,
-  craftContractLines,
-  sceneGroundingLines,
-  describeNarration,
-  narrationStyleLines,
-  narrativeStyleLines,
-  proseConventionLines,
-  personaStyleLines,
-  voiceStyleLines,
-} from '#model/contracts/styleDirective';
 export type { ElementSlugLookup, ElementBundleContent } from '#model/domain/cardProjection';
 export {
   projectCharacterCard,
@@ -278,8 +40,6 @@ export {
   archiveExistingDraft,
 } from '#model/domain/files/draftHistory';
 export type { DraftHistoryFileSystem } from '#model/domain/files/draftHistory';
-export { novelStageNames } from '#model/records/novelRun';
-export type { NovelRunMode, NovelStageName } from '#model/records/novelRun';
 export type { NovelRunState } from '#model/domain/files/novelRunState';
 export { parseNovelRunState, serializeNovelRunState } from '#model/domain/files/novelRunState';
 export type { RevisionPlanEntry, RevisionPlan } from '#model/domain/files/revisionPlan';
@@ -441,20 +201,6 @@ export {
   sceneCacheFilePath,
   sceneReviseRoundsPath,
 } from '#model/paths/sceneCacheWorkspace';
-export type { CardCollectProposal, CardCollectProposalDraft } from '#model/records/cardCollect';
-export { cardCollectProposalId } from '#model/records/cardCollect';
-export type { CardView, CardViewLookup } from '#model/records/cardView';
-export { groupStatementsBySection, buildCardView } from '#model/records/cardView';
-export type { DisposableHandle } from '#model/records/disposableHandle';
-export type {
-  NoteSourceKind,
-  NoteOrigin,
-  NoteDocument,
-  SkippedNote,
-  NoteBundle,
-} from '#model/records/noteAbsorb';
-export { describeNoteSource } from '#model/records/noteAbsorb';
-export type { SceneStageId } from '#model/records/sceneStage';
 export type { SlopFinding } from '#model/domain/slop';
 export { analyzeSlop } from '#model/domain/slop';
 export type { CompositionPreset } from '#model/domain/compositionPresets';
@@ -463,8 +209,6 @@ export type { TextSpan } from '#model/domain/beatLocations';
 export { addBeatSpansToWarnings } from '#model/domain/beatLocations';
 export type { DraftWarning, SceneWarning } from '#model/domain/draftWarnings';
 export { draftWarningMessages } from '#model/domain/draftWarnings';
-export { missingProviderMessage } from '#model/contracts/missingProvider';
-export type { BundleWarning, ElementBundle } from '#model/records/elementBundle';
 export type { IBackgroundFactConflictStore } from '#model/ports/backgroundFactConflicts';
 export type { ICardFactReader } from '#model/ports/cardFactReader';
 export type {
@@ -543,25 +287,7 @@ export {
   failedResult,
   runUseCase,
 } from '#model/domain/useCase';
-export type { SceneListItem } from '#model/records/sceneList';
 export { type SettingsConfigFiles } from '#model/rpc/settings';
-export { type ConfigValueOrigin } from '#model/records/configValueOrigin';
-export type {
-  StudioCardStage,
-  StudioChatTurn,
-  StudioCreatableKind,
-  StudioEntity,
-  StudioFollowUpTarget,
-  StudioProposalTurn,
-  StudioSceneStage,
-  StudioSessionSaveRequestPayload,
-  StudioSessionSnapshot,
-  StudioSessionSummary,
-  StudioStage,
-  StudioStageCard,
-  StudioTarget,
-} from '#model/records/studioChat';
-export type { GenerationContractReadiness } from '#model/records/generationContractReadiness';
 export {
   type StoryboardRequestMethod,
   type StoryboardRequestPayload,
@@ -573,11 +299,9 @@ export {
   createStoryboardSuccessResponse,
   parseStoryboardRequestMessage,
 } from '#model/rpc/envelope';
-export type { CardPendingChangeView, SidebarCardSummary } from '#model/records/sidebarCards';
 export type {
   RelationGraphInitialData,
   SidebarCardsInitialData,
   SidebarScenesInitialData,
   StudioInitialData,
 } from '#model/rpc/initialData';
-export type { CharacterRosterEntry, RelationListCharacter } from '#model/records/relationRoster';

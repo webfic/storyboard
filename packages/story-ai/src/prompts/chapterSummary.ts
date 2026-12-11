@@ -1,7 +1,7 @@
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { promptTuning } from '#ai/prompts/promptTuning';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
-import { type PromptVariantId } from '@storyboard/story-model';
+import type { PromptVariantId } from '@storyboard/story-contracts';
 
 export interface ChapterSummaryInput {
   readonly chapterTitle: string;

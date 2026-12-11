@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 
 import { describe, expect, it } from "vitest"
 
-import { parseCharacterTraitSections } from '../../../../../packages/story-model/src/contracts/aiResponseParser';
+import { parseCharacterTraitSections } from '../../../../../packages/story-contracts/src/contracts/aiResponseParser';
 import { calculateSimilarity, reconcileCharacterTraits, removeDuplicateTraits, removeExistingTraits, validateTraits } from '../../../../../packages/story-model/src/domain/traitsProcessor';
 
 describe("traitsProcessor", () => {

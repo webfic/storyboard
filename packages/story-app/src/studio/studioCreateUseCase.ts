@@ -1,9 +1,11 @@
 import type {
   ICardRepository,
+} from '@storyboard/story-model';
+import type {
   StudioCardSeed,
   StudioCreatableKind,
   UsageAttribution,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import { createEmptyCard, slugify, type StoryUri } from '@storyboard/story-format';
 
 import type { AiGateway } from '@storyboard/story-ai';

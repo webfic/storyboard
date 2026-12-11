@@ -2,11 +2,13 @@ import type { SceneCoordinateLedger } from '#drafts/pipeline/sceneCoordinates';
 import type { DialoguePolishSummary, SaveSceneRunCheckpoint, SceneCoordinateSnapshot, SceneExpansionProgress, SceneRunCheckpoint, SceneRunSnapshot, SceneStageWarning } from '#drafts/pipeline/sceneGenerationTypes';
 import type { SkeletonCallParagraphs } from '#drafts/pipeline/skeletonBeats';
 import type {
-  BackgroundFactConflict,
   SceneDialogueRecord,
-  SceneStageId,
   SceneWarning,
 } from '@storyboard/story-model';
+import type {
+  BackgroundFactConflict,
+  SceneStageId,
+} from '@storyboard/story-contracts';
 import type { Background } from '@storyboard/story-format';
 
 export interface SceneRunState {

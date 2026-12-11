@@ -1,4 +1,5 @@
-import type { ElementBundle, ICardRepository } from '@storyboard/story-model';
+import type { ICardRepository } from '@storyboard/story-model';
+import type { ElementBundle } from '@storyboard/story-contracts';
 import { isSameStatementText, type Statement, type StoryUri } from '@storyboard/story-format';
 
 import type { IUseCase } from '@storyboard/story-model';

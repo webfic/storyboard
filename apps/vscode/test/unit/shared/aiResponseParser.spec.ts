@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { parseBulletList, parseJsonArray, parseJsonObject } from '@storyboard/story-model';
-import { detectCharactersFromDialogue, parseCharacterTraitSections, parseJsonNestedArray, parseMBTI } from '../../../../../packages/story-model/src/contracts/aiResponseParser';
+import { parseBulletList, parseJsonArray, parseJsonObject } from '@storyboard/story-contracts';
+import { detectCharactersFromDialogue, parseCharacterTraitSections, parseJsonNestedArray, parseMBTI } from '../../../../../packages/story-contracts/src/contracts/aiResponseParser';
 
 describe("aiResponseParser", () => {
   it("extracts JSON arrays and objects embedded in prose", () => {

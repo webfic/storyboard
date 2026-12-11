@@ -1,13 +1,15 @@
 import type { InterviewDistillDraft } from '@storyboard/story-ai';
 import {
   applyCardCollectProposals,
-  cardCollectProposalId,
   type ICardRepository,
   type PlannedCardChanges,
   shouldProposeCardCollect,
+} from '@storyboard/story-model';
+import {
+  cardCollectProposalId,
   type CardCollectProposal,
   type CardCollectProposalDraft,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   serializeCard,
   type InterviewAnswer,

@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 
 import {
   type CardRoster,
-  type ElementBundle,
   type ISceneRepository,
   type SceneBundleContent,
   type SceneRoster,
@@ -13,6 +12,9 @@ import {
   type WrittenScene,
   type ICardRepository,
 } from '@storyboard/story-model';
+import type {
+  ElementBundle,
+} from '@storyboard/story-contracts';
 import {
   STORYBOARD_RELATIVE_PATHS,
   bundleFileNames,

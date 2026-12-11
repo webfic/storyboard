@@ -8,16 +8,18 @@ import type { BackgroundFactConflictReport, CardReading } from '@storyboard/stor
 import type { ResourceOverrideReport } from '@storyboard/story-app';
 import { type WorkspaceBundleAudit, type WorkspaceFormatCheck, type SceneRenameJournal } from '@storyboard/story-app';
 import {
-  type BundleWarning,
   computeInterviewContractHash,
-  formatBackgroundFactConflict,
   getStoryboardProjectPaths,
+  type StoryboardProjectPaths,
+} from '@storyboard/story-model';
+import {
+  type BundleWarning,
+  formatBackgroundFactConflict,
   isHiddenProvider,
   requiresApiKey,
   type AiProviderId,
   type ModelMeasurement,
-  type StoryboardProjectPaths,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   backgroundCardRelativePath,
   formatSceneOrderRanges,

@@ -1,4 +1,4 @@
-import type { SectionViolationKind } from '#model/contracts/sectionViolationKinds';
+import type { SectionViolationKind } from '@storyboard/story-contracts';
 
 export interface DraftWarning extends SceneWarning {
   readonly stage?: string;

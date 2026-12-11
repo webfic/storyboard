@@ -1,4 +1,4 @@
-import { parseJsonObject } from '#model/contracts/aiResponseParser';
+import { parseJsonObject } from '#contracts/contracts/aiResponseParser';
 
 type UntypedFields = Readonly<Record<string, unknown>>;
 

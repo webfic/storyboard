@@ -1,10 +1,12 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
-  AiProviderId,
   IChapterSummaryRepository,
   ManuscriptAssemblySource,
 } from '@storyboard/story-model';
+import type {
+  AiProviderId,
+} from '@storyboard/story-contracts';
 import {
   type AssembledChapter,
   type AssembledManuscript,

@@ -9,7 +9,7 @@ import {
   type AiTaskName,
   type StoryboardSettingDefinition,
   type StoryboardSettingKind,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 export function describeOutOfRange(
   definition: StoryboardSettingDefinition,

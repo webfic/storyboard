@@ -1,4 +1,4 @@
-import { findGenerationParameter, type GenerationKnobs } from '@storyboard/story-model';
+import { findGenerationParameter, type GenerationKnobs } from '@storyboard/story-contracts';
 import { promptResourceKeys, type PromptTuningOverrides } from '@storyboard/story-ai';
 
 export type RunParametersErrorCode = 'unknown-prompt' | 'invalid-value' | 'out-of-range';

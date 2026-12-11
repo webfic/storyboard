@@ -1,4 +1,4 @@
-import type { NoteResponseFailure } from '#model/contracts/noteExtraction';
+import type { NoteResponseFailure } from '#contracts/contracts/noteExtraction';
 import type { BibleSubjectKind } from '@storyboard/story-format';
 import { z } from 'zod';
 

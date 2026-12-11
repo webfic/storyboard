@@ -1,3 +1,8 @@
+import type {
+  ProviderRuntimeConfig,
+  SettingsConfigFiles,
+  SettingsMutationOkResponsePayload,
+} from '@storyboard/story-model/contracts';
 import {
   aiProviderIds,
   isAiProviderId,
@@ -6,13 +11,10 @@ import {
   type AiTaskCatalogEntry,
   type ConfigValueOrigin,
   type ProviderModelOption,
-  type ProviderRuntimeConfig,
-  type SettingsConfigFiles,
-  type SettingsMutationOkResponsePayload,
   type StoryboardSettingKind,
-} from '@storyboard/story-model/contracts';
+  listSelectableProviderIds,
+} from '@storyboard/story-contracts';
 
-import { listSelectableProviderIds } from '@storyboard/story-model/contracts';
 import { readPayloadFields, type PayloadFields } from '@webview/lib/payloadFields';
 
 export function listSnapshotSelectableProviderIds(

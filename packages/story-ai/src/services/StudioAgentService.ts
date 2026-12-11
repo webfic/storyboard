@@ -11,6 +11,9 @@ import {
   type StudioValidationPromptInput,
 } from '#ai/prompts/studioValidation';
 import type { GenerateTextOptions } from '#ai/services/aiServiceTypes';
+import type {
+  StudioPatchTarget,
+} from '@storyboard/story-model';
 import {
   coerceStudioAgentAction,
   type StudioAgentAction,
@@ -22,8 +25,7 @@ import {
   coerceStudioValidationVerdict,
   type StudioValidationVerdict,
   type AiGenerateResponse,
-  type StudioPatchTarget,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type { PromptArtifact } from '#ai/prompts/types';
 
 export interface StudioAgentMessage {

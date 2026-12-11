@@ -1,6 +1,5 @@
 import {
   countPendingProposals,
-  type ElementBundle,
   type ICardRepository,
   parseStudioSession,
   readPendingExclusions,
@@ -11,11 +10,14 @@ import {
   replacePendingStatements,
   type PendingHeaderChange,
   serializeStudioSession,
-  type StudioChatTurn,
-  type StudioEntity,
-  type StudioProposalTurn,
   type StudioSession,
 } from '@storyboard/story-model';
+import type {
+  ElementBundle,
+  StudioChatTurn,
+  StudioEntity,
+  StudioProposalTurn,
+} from '@storyboard/story-contracts';
 import {
   mergeStatements,
   type InterviewDistillExclusion,

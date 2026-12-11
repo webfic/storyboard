@@ -6,7 +6,7 @@ import {
   requestIdSchema,
   type ProviderId,
 } from '#model/rpc/atoms';
-import type { AiMessage, AiProviderStatus, AiTaskName, AiUsage } from '#model/contracts/aiTypes';
+import type { AiMessage, AiProviderStatus, AiTaskName, AiUsage } from '@storyboard/story-contracts';
 
 const aiMessageSchema: z.ZodType<AiMessage> = z.object({
   role: z.enum(['system', 'user', 'assistant']),

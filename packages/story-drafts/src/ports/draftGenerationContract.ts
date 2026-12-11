@@ -1,4 +1,5 @@
-import type { DraftWarning, SceneStageId } from '@storyboard/story-model';
+import type { DraftWarning } from '@storyboard/story-model';
+import type { SceneStageId } from '@storyboard/story-contracts';
 import type { StoryUri } from '@storyboard/story-format';
 import type { SceneGenerationPipelineStage } from '#drafts/pipeline/sceneGenerationTypes';
 

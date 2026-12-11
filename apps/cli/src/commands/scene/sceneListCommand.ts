@@ -2,7 +2,7 @@ import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { success } from '@/commands/outcomes';
-import type { SceneListItem } from '@storyboard/story-model';
+import type { SceneListItem } from '@storyboard/story-contracts';
 import { formatSceneNumber, mainThreadId } from '@storyboard/story-format';
 
 export const draftStatusLabels: Readonly<Record<SceneListItem['status'], string>> = {

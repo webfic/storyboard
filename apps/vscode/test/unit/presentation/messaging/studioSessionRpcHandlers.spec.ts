@@ -8,8 +8,8 @@ import type {
   StudioEntity,
   StudioSessionSaveRequestPayload,
   StudioSessionSnapshot,
-  StudioSessionSummary
-} from "@storyboard/story-model"
+  StudioSessionSummary,
+} from "@storyboard/story-contracts";
 
 const fakeRoot = { toString: () => "file:///workspace" } as never
 

@@ -1,7 +1,7 @@
 import { pointOfViewLabels, type OutlineBrief } from '@storyboard/story-format';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
-import { type PromptVariantId } from '@storyboard/story-model';
+import type { PromptVariantId } from '@storyboard/story-contracts';
 import { promptTuning } from '#ai/prompts/promptTuning';
 
 export const OutlineSynopsisPrompt: PromptModule<[brief: OutlineBrief, variant?: PromptVariantId]> =

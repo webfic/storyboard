@@ -6,7 +6,7 @@ import {
 import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { buildGenerateOptions, withAttribution } from '#drafts/pipeline/sceneGenerationStages';
-import { AiProviderError, type SceneStageId } from '@storyboard/story-model';
+import { AiProviderError, type SceneStageId } from '@storyboard/story-contracts';
 import { sceneBeatText, type SceneBeat } from '@storyboard/story-format';
 
 export class LocateSkeletonBeatsStage implements ISceneStage {

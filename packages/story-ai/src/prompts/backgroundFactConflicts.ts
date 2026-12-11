@@ -1,9 +1,8 @@
 import type { Background } from '@storyboard/story-format';
-import { listBackgroundFactLines } from '@storyboard/story-model';
+import { listBackgroundFactLines, type PromptVariantId } from '@storyboard/story-contracts';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { promptTuning } from '#ai/prompts/promptTuning';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
-import { type PromptVariantId } from '@storyboard/story-model';
 
 export const BackgroundFactConflictsPrompt: PromptModule<
   [background: Background, variant?: PromptVariantId]

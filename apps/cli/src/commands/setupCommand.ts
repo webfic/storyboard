@@ -6,7 +6,7 @@ import {
   listSelectableProviderIds,
   requiresApiKey,
   type AiProviderId,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import { flagString } from '@/cliArguments';
 import type { CliContainer } from '@/container';
 import { LoginCommand } from '@/commands/loginCommand';

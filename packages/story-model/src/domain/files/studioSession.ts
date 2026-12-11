@@ -6,7 +6,7 @@ import {
   type StudioChatTurn,
   type StudioEntity,
   type StudioUserTurn,
-} from '#model/records/studioChat';
+} from '@storyboard/story-contracts';
 
 export const studioSessionVersion: string = '2.0.0';
 

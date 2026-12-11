@@ -1,15 +1,24 @@
-import type {
-  StudioCardSeed,
-  AiGenerateResponse,
-  AiStreamChunk,
-  AiTaskName,
-  StudioAgentAction,
-  StudioValidationVerdict,
-  DraftCritiqueIssue,
-  SceneCoverageIssue,
-  StoryStateUpdateItem,
-  AiMessageRole,
-} from '@storyboard/story-model';
+import {
+  type StudioCardSeed,
+  type AiGenerateResponse,
+  type AiStreamChunk,
+  type AiTaskName,
+  type StudioAgentAction,
+  type StudioValidationVerdict,
+  type DraftCritiqueIssue,
+  type SceneCoverageIssue,
+  type StoryStateUpdateItem,
+  type AiMessageRole,
+  parseJsonObject,
+  type NoteExtractionResult,
+  type NoteExtractionKnownCard,
+  type NoteExtractionNote,
+  type ExpandedSceneBeat,
+  type NoteConsolidationResult,
+  type NoteConsolidationTarget,
+  type NoteSynthesis,
+  type PromptVariantId,
+} from '@storyboard/story-contracts';
 import {
   type Background,
   type Character,
@@ -26,13 +35,6 @@ import {
   coerceOutlineSynopsis,
   type InterviewAxis,
 } from '@storyboard/story-format';
-import {
-  parseJsonObject,
-  type NoteExtractionResult,
-  type NoteExtractionKnownCard,
-  type NoteExtractionNote,
-  type ExpandedSceneBeat,
-} from '@storyboard/story-model';
 import { AiTextGateway } from '#ai/services/AiTextGateway';
 import {
   CardAiService,
@@ -83,13 +85,7 @@ import { OutlineSynopsisPrompt } from '#ai/prompts/outlineSynopsis';
 import { type CardCandidateExtraction } from '#ai/prompts/cardCandidateExtraction';
 import { type BackgroundFactExtraction } from '#ai/prompts/backgroundFactExtraction';
 import { type RecommendedEntity } from '#ai/prompts/cardRecommendation';
-import {
-  type NoteConsolidationResult,
-  type NoteConsolidationTarget,
-  type NoteSynthesis,
-} from '@storyboard/story-model';
 import { type PromptArtifact, type PromptConfig } from '#ai/prompts/types';
-import { type PromptVariantId } from '@storyboard/story-model';
 import type { StoryStateUpdateInput } from '#ai/prompts/storyStateUpdate';
 import {
   toPromptMessages,

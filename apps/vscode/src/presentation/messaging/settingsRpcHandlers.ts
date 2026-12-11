@@ -1,20 +1,17 @@
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
-import type {
-  StoryboardResponsePayload,
-  AiTaskName,
-  AiProviderStatus,
-  AiProviderId,
-  ProviderModelOptions,
-  ConfigValueOrigin,
-  SettingsConfigFiles,
-} from '@storyboard/story-model';
+import type { StoryboardResponsePayload, SettingsConfigFiles } from '@storyboard/story-model';
 import {
+  type AiTaskName,
+  type AiProviderStatus,
+  type AiProviderId,
+  type ProviderModelOptions,
+  type ConfigValueOrigin,
   aiProviderIds,
   aiTaskCatalog,
   aiTaskNames,
   storyboardModelCatalog,
   storyboardSettingCatalog,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type { ProviderModelConfig, TaskAiConfigOverride } from '@storyboard/story-settings';
 import { type SettingsManager, type AiManager } from '@storyboard/story-app';
 

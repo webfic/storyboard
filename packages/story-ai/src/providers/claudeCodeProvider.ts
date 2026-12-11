@@ -15,7 +15,7 @@ import {
   generationFailedMessage,
   getProviderDisplayName,
   missingModelMessage,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   type JsonRecord,
   isJsonRecord,

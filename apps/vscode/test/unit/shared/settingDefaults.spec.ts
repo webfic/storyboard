@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest"
 
 import { ConfigBridge, type StoryboardConfigurationLike } from '@storyboard/story-settings';
-import { storyboardSettingCatalog, type StoryboardSettingDefinition } from "@storyboard/story-model"
+import {
+  storyboardSettingCatalog,
+  type StoryboardSettingDefinition,
+} from "@storyboard/story-contracts";
 
 const readers: Readonly<Record<string, (bridge: ConfigBridge) => boolean | number | string | undefined>> = {
   "revise.loop.afterGenerate": (bridge) => bridge.isReviseAfterGenerateEnabled(),

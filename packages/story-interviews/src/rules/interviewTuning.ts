@@ -1,4 +1,4 @@
-import type { GenerationKnobs } from '@storyboard/story-model';
+import type { GenerationKnobs } from '@storyboard/story-contracts';
 
 export type GenerationParameterDefault = (id: string) => number;
 

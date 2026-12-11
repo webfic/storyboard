@@ -1,4 +1,4 @@
-import { acceptsSeed, type AiTaskName, type UsageRecord } from '@storyboard/story-model';
+import { acceptsSeed, type AiTaskName, type UsageRecord } from '@storyboard/story-contracts';
 
 export interface StageUsage {
   readonly stage?: string;

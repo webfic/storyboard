@@ -16,8 +16,8 @@ import {
   type AiProviderId,
   storyboardSettingCatalog,
   type StoryboardSettingDefinition,
-} from '@storyboard/story-model';
-import { promptVariantIds } from '@storyboard/story-model';
+  promptVariantIds,
+} from '@storyboard/story-contracts';
 
 import { ConfigFileError } from '#settings/stores/configFileError';
 

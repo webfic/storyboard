@@ -1,7 +1,7 @@
 import { storyboardCommandIds } from '@/contributionIds';
 import * as vscode from 'vscode';
 
-import { missingApiKeyMarker, missingProviderMessage } from '@storyboard/story-model';
+import { missingApiKeyMarker, missingProviderMessage } from '@storyboard/story-contracts';
 
 interface FailureAction {
   readonly label: string;

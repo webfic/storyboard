@@ -25,19 +25,10 @@ import {
   type NoteConsolidationResult,
   type NoteConsolidationTarget,
   type NoteSynthesis,
-} from '@storyboard/story-model';
-import { TraitsExtractionPrompt } from '#ai/prompts/traitsExtraction';
-import type { PromptArtifact, PromptConfig } from '#ai/prompts/types';
-import type { PromptVariantId } from '@storyboard/story-model';
-import type {
-  AiGenerateResponse,
-  UsageAttribution,
-  AiTaskName,
-} from '@storyboard/story-model';
-import type {
-  BibleSubjectKind,
-} from '@storyboard/story-format';
-import {
+  type PromptVariantId,
+  type AiGenerateResponse,
+  type UsageAttribution,
+  type AiTaskName,
   parseBulletList,
   parseJsonArray,
   parseJsonObject,
@@ -45,7 +36,12 @@ import {
   type NoteExtractionResult,
   type NoteExtractionKnownCard,
   type NoteExtractionNote,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
+import { TraitsExtractionPrompt } from '#ai/prompts/traitsExtraction';
+import type { PromptArtifact, PromptConfig } from '#ai/prompts/types';
+import type {
+  BibleSubjectKind,
+} from '@storyboard/story-format';
 
 export type ExtractTraitsByCharacterOptions = GenerateTextOptions & {
   readonly aliases?: readonly string[];

@@ -2,8 +2,10 @@ import {
   computeBackgroundCardHash,
   computeInterviewSceneHash,
   computePersonaCardHash,
-  type SceneListItem,
 } from '@storyboard/story-model';
+import type {
+  SceneListItem,
+} from '@storyboard/story-contracts';
 import {
   normalizeCardListText,
   sceneBeatText,

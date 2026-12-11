@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { aiProviderIds } from "@storyboard/story-model"
+import { aiProviderIds } from "@storyboard/story-contracts";
 
 import {
   formatResolvedTaskAi,

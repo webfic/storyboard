@@ -2,9 +2,8 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import { aiProviderIds, requiresApiKey } from '@storyboard/story-model';
+import { aiProviderIds, requiresApiKey, type AiProviderId } from '@storyboard/story-contracts';
 import type { SettingsManager } from '@storyboard/story-app';
-import type { AiProviderId } from '@storyboard/story-model';
 const apiKeyProviderIds: AiProviderId[] = aiProviderIds.filter(requiresApiKey);
 
 export interface SetApiKeyCommandDependencies {

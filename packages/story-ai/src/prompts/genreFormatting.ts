@@ -3,10 +3,10 @@ import {
   craftContractLines,
   narrativeStyleLines,
   type StyleDirective,
-} from '@storyboard/story-model';
+  type PromptVariantId,
+} from '@storyboard/story-contracts';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
-import { type PromptVariantId } from '@storyboard/story-model';
 import { promptTuning } from '#ai/prompts/promptTuning';
 
 export const GenreFormattingPrompt: PromptModule<

@@ -30,7 +30,7 @@ import {
 } from '@storyboard/story-format';
 import type {
   DraftGenerationStepId,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import { type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, resolveSceneBreakJoiner, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
 import type { SceneInputHasher } from '#app/memory/sceneInputHasher';

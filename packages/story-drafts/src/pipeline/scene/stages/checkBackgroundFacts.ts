@@ -1,13 +1,15 @@
 import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { assertNotCancelled } from '#drafts/pipeline/sceneGenerationStages';
+import type {
+  IBackgroundFactConflictStore,
+} from '@storyboard/story-model';
 import {
   formatBackgroundFactConflict,
-  type IBackgroundFactConflictStore,
   listBackgroundFactLines,
   type BackgroundFactConflict,
   type SceneStageId,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type {
   BackgroundCard,
 } from '@storyboard/story-format';

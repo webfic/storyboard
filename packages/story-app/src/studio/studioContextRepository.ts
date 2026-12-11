@@ -38,18 +38,20 @@ import type {
   RevisionPlan,
   RevisionPlanEntry,
   StoryboardProjectPaths,
+  StudioPatchTarget,
+} from '@storyboard/story-model';
+import type {
   StudioAgentEntityKind,
   StudioAgentFollowUp,
   StudioAgentLookupRequest,
   StudioCardStage,
   StudioEntity,
   StudioFollowUpTarget,
-  StudioPatchTarget,
   StudioSceneStage,
   StudioStage,
   StudioStageCard,
   StudioTarget,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { RevisionPlanRecorder } from '@storyboard/story-drafts';
 import type { WorkspaceCards } from '@storyboard/story-cards';

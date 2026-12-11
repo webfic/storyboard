@@ -3,7 +3,7 @@ import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { Theme } from '@/terminal/theme';
 
 import type { LiveArea } from '@/adapters/liveArea';
-import { formatUsd } from '@storyboard/story-model';
+import { formatUsd } from '@storyboard/story-contracts';
 
 export interface ProgressUnit {
   readonly current: number;

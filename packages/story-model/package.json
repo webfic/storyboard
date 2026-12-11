@@ -17,6 +17,7 @@
     "src"
   ],
   "dependencies": {
+    "@storyboard/story-contracts": "*",
     "@storyboard/story-format": "*",
     "js-yaml": "^4.1.1",
     "zod": "^4.4.2"

@@ -9,9 +9,10 @@ import {
   countBlockingIssues,
   scoreCritique,
   shouldPassRevise,
-} from '@storyboard/story-model';
+  type ContinuityIssueLike,
+  type DraftCritiqueIssue,
+} from '@storyboard/story-contracts';
 import { toContinuityIssue } from '../../../../../packages/story-ai/src/services/aiResponseCoercion';
-import type { ContinuityIssueLike, DraftCritiqueIssue } from '@storyboard/story-model';
 
 describe("coerceCritiqueIssues", () => {
   it("parses a JSON array of valid issues", () => {
@@ -236,7 +237,7 @@ describe("shouldPassRevise", () => {
 
 describe("draftReview module purity", () => {
   it("QAS-C3-08: source has no vscode, AI service, or network imports", () => {
-    const sourcePath = fileURLToPath(new URL("../../../../../packages/story-model/src/contracts/draftReview.ts", import.meta.url))
+    const sourcePath = fileURLToPath(new URL("../../../../../packages/story-contracts/src/contracts/draftReview.ts", import.meta.url))
     const source = readFileSync(sourcePath, "utf8")
 
     expect(source.length).toBeGreaterThan(0)

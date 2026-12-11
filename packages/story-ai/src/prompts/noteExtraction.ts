@@ -1,8 +1,11 @@
-import type { NoteExtractionKnownCard, NoteExtractionNote } from '@storyboard/story-model';
+import type {
+  NoteExtractionKnownCard,
+  NoteExtractionNote,
+  PromptVariantId,
+} from '@storyboard/story-contracts';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { promptTuning } from '#ai/prompts/promptTuning';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
-import { type PromptVariantId } from '@storyboard/story-model';
 
 function renderNote(note: NoteExtractionNote): string {
   return [

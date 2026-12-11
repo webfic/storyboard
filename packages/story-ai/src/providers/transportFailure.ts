@@ -1,4 +1,4 @@
-import { type AiProviderErrorCode } from '@storyboard/story-model';
+import type { AiProviderErrorCode } from '@storyboard/story-contracts';
 
 type GenerationFailureCode = Extract<AiProviderErrorCode, 'generation-failed' | 'transport-failed'>;
 

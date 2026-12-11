@@ -20,11 +20,13 @@ import type {
 } from '#drafts/pipeline/sceneGenerationTypes';
 import type {
   SceneWarning,
+  SceneDialogueRecord,
+} from '@storyboard/story-model';
+import type {
   BackgroundFactConflict,
   EntityRef,
-  SceneDialogueRecord,
   StyleDirective,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   createEmptyBackground,
   renderSceneCardBody,

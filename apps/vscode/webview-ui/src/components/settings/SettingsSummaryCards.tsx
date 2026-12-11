@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Button } from '@webview/components/ui/Button';
 import { getProviderStatus, hasTaskOverride, type AiProviderId, type SettingsReadSnapshot } from '@webview/components/settings/settingsSnapshot';
-import { aiProviderIds, requiresApiKey, type AiProviderStatus } from '@storyboard/story-model/contracts';
+import { aiProviderIds, requiresApiKey, type AiProviderStatus } from '@storyboard/story-contracts';
 
 const summaryCardClass: string =
   'flex flex-col gap-1 rounded-lg border border-sb-border bg-sb-bg-widget/70 px-3 py-2.5';

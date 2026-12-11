@@ -13,7 +13,8 @@ import {
   type StoryUri,
 } from '@storyboard/story-format';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { StoryboardProjectPaths, StudioEntity } from '@storyboard/story-model';
+import type { StoryboardProjectPaths } from '@storyboard/story-model';
+import type { StudioEntity } from '@storyboard/story-contracts';
 
 export interface IStudioFollowUpRepository {
   list(workspaceRoot: StoryUri, target: StudioEntity): Promise<readonly StudioFollowUp[]>;

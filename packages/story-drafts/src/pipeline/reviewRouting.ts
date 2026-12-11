@@ -1,10 +1,10 @@
-import { critiqueCategories } from '@storyboard/story-model';
-import type {
-  ContinuityIssueLike,
-  CritiqueCategory,
-  DraftCritiqueIssue,
-  Severity,
-} from '@storyboard/story-model';
+import {
+  critiqueCategories,
+  type ContinuityIssueLike,
+  type CritiqueCategory,
+  type DraftCritiqueIssue,
+  type Severity,
+} from '@storyboard/story-contracts';
 
 export type ReviewAgent = 'canon' | 'persona' | 'narrator' | 'setting';
 

@@ -6,7 +6,7 @@ import { GrammarCheckPrompt } from '../../../../../../packages/story-ai/src/prom
 import { InlineCompletionPrompt } from '../../../../../../packages/story-ai/src/prompts/inlineCompletion';
 import { OutlineSynopsisPrompt } from '../../../../../../packages/story-ai/src/prompts/outlineSynopsis';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
-import type { AiGenerateRequest, AiGenerateResponse } from '@storyboard/story-model';
+import type { AiGenerateRequest, AiGenerateResponse } from '@storyboard/story-contracts';
 import { type OpenAiClientLike } from '../../../../../../packages/story-ai/src/providers/OpenAiProvider';
 import type {
   StoryboardConfigurationLike,

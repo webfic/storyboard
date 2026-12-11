@@ -1,4 +1,4 @@
-import { AiProviderError, type AiProviderId } from '@storyboard/story-model';
+import { AiProviderError, type AiProviderId } from '@storyboard/story-contracts';
 
 const millisecondsPerMinute: number = 60 * 1000;
 

@@ -10,12 +10,14 @@ import {
   type SettingsReadSnapshot,
 } from '@webview/components/settings/settingsSnapshot';
 import { fieldGroupClass, sbInputClass } from '@webview/components/settings/settingsStyles';
+import type {
+  ProviderRuntimeConfig,
+  SettingsMutationOkResponsePayload,
+} from '@storyboard/story-model/contracts';
 import {
   requiresApiKey,
   type AiProviderStatus,
-  type ProviderRuntimeConfig,
-  type SettingsMutationOkResponsePayload,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-contracts';
 
 interface ConnectionCheckResponse {
   readonly ok?: boolean;

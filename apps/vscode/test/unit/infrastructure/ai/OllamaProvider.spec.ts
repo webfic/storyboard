@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { AiProviderError } from '@storyboard/story-model';
+import { AiProviderError } from '@storyboard/story-contracts';
 import { OllamaProvider } from '../../../../../../packages/story-ai/src/providers/OllamaProvider';
 import { type OllamaClientLike } from '../../../../../../packages/story-ai/src/providers/OllamaProvider';
 describe("OllamaProvider", () => {

@@ -5,7 +5,7 @@ import type {
   StudioEntity,
   StudioProposalTurn,
   UsageAttribution,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type {
   StoryUri,
 } from '@storyboard/story-format';

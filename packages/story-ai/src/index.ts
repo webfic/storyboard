@@ -92,10 +92,6 @@ export {
 } from '#ai/rules/stageUsage';
 export { UsageStore } from '#ai/stores/usageStore';
 export { GenerationTraceRecorder, type TraceRunSession } from '#ai/stores/generationTraceRecorder';
-export {
-  AiGateway,
-  type AiGatewayDependencies,
-  type ChatGptLoginOptions,
-} from '#ai/aiGateway';
+export { AiGateway, type AiGatewayDependencies } from '#ai/aiGateway';
 export { recordUsageWithoutFailingPaidGeneration } from '#ai/rules/usageSinks';
 export { UsageLedgerRecorder } from '#ai/stores/usageLedgerRecorder';

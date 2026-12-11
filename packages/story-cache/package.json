@@ -2,7 +2,7 @@
   "name": "@storyboard/story-cache",
   "version": "0.0.0",
   "private": true,
-  "description": "The workspace cache database (.storyboard/cache/storyboard.db): its schema, opening and rebuilding it, and the desk the modules open it through",
+  "description": "The workspace cache database (.storyboard/cache/storyboard.db): its schema, opening and rebuilding it, and WorkspaceCaches, which opens one database per workspace",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "imports": {

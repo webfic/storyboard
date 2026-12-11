@@ -1054,7 +1054,7 @@ ReviewIssue {
 
 저장소 루트는 `apps/*`·`packages/*`를 워크스페이스로 두는 private npm workspaces 매니페스트(`storyboard-monorepo`)이고, 패키지 잠금 파일(`package-lock.json`)은 루트 하나만 둔다. **버전도 루트 하나**이며 `npm run version:sync`가 두 앱에 복제한다.
 
-앱은 둘이고 서로를 모른다. 모두 모듈 패키지(`packages/story-*`: 도메인마다 하나, 저장소·순수 규칙·부품을 둔다)와 그 아래 `packages/story-model`(파일 포맷·계약·도메인 정책·경로 규칙)을 소비하며, 다른 것은 호스트 어댑터뿐이다 — 파일시스템, 워크스페이스 탐색, 로거, 비밀 저장소, 설정, 사용량 기록. Node 위에서 도는 앱이 똑같이 쓰는 파일시스템(`NodeFileSystem`)과 워크스페이스 탐색(`NodeWorkspaceLocator`)은 `packages/story-host-node`에 한 벌만 둔다. 어댑터를 받아 모듈마다 저장소 조립 함수(`buildXStores`)를 한 번씩 부르고 도메인마다 창구를 만드는 컴포지션 루트는 `packages/story-app`의 `StoryboardApplication`이고(창구와 유즈케이스, 곧 도메인의 흐름은 `packages/story-app/src/<도메인>/`에 있고 창구가 생성자에서 자기 유즈케이스를 만든다), 각 앱의 컨테이너는 자기 어댑터만 만들어 넘긴다. 앱은 그 창구(매니저: `drafts`·`manuscript`·`cards`·`scenes`·`memory`·`novel`·`project`·`workspace`·`studio`·`notes`·`interviews`·`settings`·`aiGateway`)의 동사만 부르고, 유즈케이스는 `IUseCase<Request, Result>` 한 형태(`execute(request)`)를 구현한다.
+앱은 둘이고 서로를 모른다. 모두 모듈 패키지(`packages/story-*`: 도메인마다 하나, 저장소·순수 규칙·부품을 둔다)와 그 아래 `packages/story-model`(파일 포맷·계약·도메인 정책·경로 규칙)을 소비하며, 다른 것은 호스트 어댑터뿐이다 — 파일시스템, 워크스페이스 탐색, 로거, 비밀 저장소, 설정, 사용량 기록. Node 위에서 도는 앱이 똑같이 쓰는 파일시스템(`NodeFileSystem`)과 워크스페이스 탐색(`NodeWorkspaceLocator`)은 `packages/story-host-node`에 한 벌만 둔다. 어댑터를 받아 모듈마다 저장소 조립 함수(`buildXStores`, `packages/story-app/src/composition/`)를 한 번씩 부르고 도메인마다 창구를 만드는 컴포지션 루트는 `packages/story-app`의 `StoryboardApplication`이고(창구와 유즈케이스, 곧 도메인의 흐름은 `packages/story-app/src/<도메인>/`에 있고 창구가 생성자에서 자기 유즈케이스를 만든다), 각 앱의 컨테이너는 자기 어댑터만 만들어 넘긴다. 앱은 그 창구(매니저: `drafts`·`manuscript`·`cards`·`scenes`·`memory`·`novel`·`project`·`workspace`·`studio`·`notes`·`interviews`·`settings`·`ai`)의 동사만 부르고, 유즈케이스는 `IUseCase<Request, Result>` 한 형태(`execute(request)`)를 구현한다.
 
 | 앱 | 워크스페이스 | 실행 이름 |
 |---|---|---|
@@ -1086,7 +1086,6 @@ packages/story-model/src/
   rpc/            # 확장↔웹뷰 계약(맨 바깥 층, 다른 층은 import 하지 않음)
 
 packages/story-<모듈>/src/    # cards·scenes·planning·memory·drafts·notes·interviews·studio·workspace·novel
-  <모듈>Module.ts   # 조립: buildXStores(다른 모듈이 먼저 받는 저장소)
   useCases/       # 흐름이 올라가고 남은 부품만: 인터뷰 질문 전략, 노트 출처 포트, 초안 생성 계약
   ports/          # 이 모듈만 쓰는 포트와 그 기록(다른 모듈과 나누는 것은 story-model 의 ports/)
   stores/         # 포트 구현: 번들, 리포지터리, 캐시 표
@@ -1095,12 +1094,15 @@ packages/story-<모듈>/src/    # cards·scenes·planning·memory·drafts·notes
 
 packages/story-host/src/        # IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger, ISqlDatabaseHost, IUseCase
 packages/story-bundles/src/     # 네 종류 요소가 함께 쓰는 번들 폴더: 읽기·쓰기, 요소 색인, 내용 해시
-packages/story-cache/src/       # 캐시 DB(.storyboard/cache/storyboard.db)와 그 표, WorkspaceCaches 창구
+packages/story-cache/src/       # 캐시 DB(.storyboard/cache/storyboard.db)와 그 표, 작품마다 DB 를 여는 WorkspaceCaches
 
 packages/story-app/src/
-  storyboardApplication.ts   # 호스트 어댑터 6개 → 저장소를 한 번 만들고 매니저를 만드는 컴포지션 루트
-  cards/ scenes/ planning/ memory/ studio/ interviews/ notes/ manuscript/ workspace/   # 도메인마다의 흐름: 매니저(생성자에서 자기 유즈케이스를 만듦)와 유즈케이스
-  drafts/                    # 초안 흐름: 매니저와 유즈케이스, 씬 생성 실행기와 단계 순서표
+  storyboardApplication.ts   # 호스트 어댑터 6개 → 캐시·설정 창구·AI 게이트웨이와 저장소를 한 번 만들고 매니저를 만드는 컴포지션 루트
+  composition/               # 모듈마다의 저장소 조립(buildCardStores·buildSceneStores·buildPlanningStores·buildMemoryStores·buildDraftStores·buildNoteStores)
+  cards/ scenes/ planning/ studio/ interviews/ notes/ manuscript/ workspace/ settings/   # 도메인마다의 흐름: 매니저(생성자에서 자기 유즈케이스를 만듦)와 유즈케이스
+  memory/                    # 기억 흐름: 매니저와 유즈케이스, 여러 곳을 모아 읽는 씬 맥락 읽기와 입력 지문
+  drafts/                    # 초안 흐름: 매니저와 유즈케이스, 씬 목록 읽기, 씬 생성 실행기와 단계 순서표
+  ai/                        # 앱이 부르는 AI 창구 AiManager(프로바이더 목록·연결 확인·직접 생성·로그인)
   novel/                     # 장편 흐름: 매니저(생성자에서 파이프라인을 만듦), 파이프라인과 실행, 단계, 단계 순서표
   resourceOverrides.ts       # 작가 리소스 계층(prompts/·craftContract·promptVariants·compositionPresets·pipelines) 로더 — 작품 폴더 창구의 포트 구현
   parameterRegistry.ts       # 설정·생성 손잡이·프롬프트 온도를 출처와 함께 한 목록으로

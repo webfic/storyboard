@@ -54,10 +54,11 @@ of a class builds an instance).
   that flow becomes one manager verb. `refuseEngineConstruction` in
   `scripts/architecture/runner.mjs` fails an app that `new`s an engine class.
 - An app never calls the AI service itself. `AiGateway.createService` and `getTaskProvider` are for
-  the module packages; an AI call an app needs is a verb of the desk that owns the work
-  (`drafts.completeInline`, `drafts.check`, `studio.auditCard`), which also decides the task's
-  provider. What an app may call on the AI desk is its own verbs: the provider list, the connection
-  check, the webview's direct generate calls and the login flow.
+  the flows in `story-app`, and `StoryboardApplication` does not hand the gateway to the apps; an AI
+  call an app needs is a verb of the desk that owns the work (`drafts.completeInline`,
+  `drafts.check`, `studio.auditCard`), which also decides the task's provider. What an app may call
+  on the AI desk (`AiManager`, `StoryboardApplication.ai`) is its own verbs: the provider list, the
+  connection check, the webview's direct generate calls and the login flow.
 - Adapters keep external APIs and runtime-specific details out of domain code.
 - Abstraction follows variation: an `I`-port, a Strategy or a Factory needs at least two real
   implementations or a defined extension point. A single-use behaviour is a plain class (when it

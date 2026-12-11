@@ -2,7 +2,7 @@
   "name": "@storyboard/story-app",
   "version": "0.0.0",
   "private": true,
-  "description": "The composition root every Storyboard app shares: builds the engine's object graph once from a host's adapters",
+  "description": "The composition root every Storyboard app shares: builds the engine's object graph once from a host's adapters, and holds every domain's flow and the desks the apps call",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "imports": {

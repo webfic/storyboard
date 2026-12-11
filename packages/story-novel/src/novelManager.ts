@@ -1,4 +1,14 @@
-import { isRunBudgetExceeded, type UsageMeter, type UsageMeterSession } from '@storyboard/story-ai';
+import {
+  type AiGateway,
+  isRunBudgetExceeded,
+  type UsageMeter,
+  type UsageMeterSession,
+} from '@storyboard/story-ai';
+import type { WorkspaceCaches } from '@storyboard/story-cache';
+import type { DraftManager, RevisionPlanRecorder } from '@storyboard/story-drafts';
+import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
+import type { ManuscriptManager } from '@storyboard/story-manuscript';
+import type { ChapterSummaryLedger, MemoryManager } from '@storyboard/story-memory';
 import type {
   ApplyCompletedScenesResult,
   ApplyStoryProposals,
@@ -9,19 +19,25 @@ import type {
   GenerateOutlineRequest,
   GenerateOutlineResult,
   GenerateOutlineUseCase,
+  PlanningStores,
+  ProjectManager,
   SeedScenesRequest,
   SeedScenesResult,
   SeedScenesUseCase,
 } from '@storyboard/story-planning';
+import type { CardFactReader } from '@storyboard/story-scenes';
 import { type INovelRunStateRepository } from '#novel/ports/novelPipelinePorts';
-import { type NovelPipeline } from '#novel/useCases/novelPipeline';
+import { NovelReviewRepository } from '#novel/stores/novelReviewRepository';
+import { NovelRunStateRepository } from '#novel/stores/novelRunStateRepository';
+import { NovelPipeline } from '#novel/useCases/novelPipeline';
 import {
   type NovelPipelineResult,
   type NovelPipelineRunOptions,
 } from '#novel/ports/novelPipelineContract';
-import { type WorkspaceRunLocks } from '@storyboard/story-workspace';
+import type { WorkspaceManager, WorkspaceRunLocks } from '@storyboard/story-workspace';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import {
+  type ICardWriterRepository,
   type INovelOutlineRepository,
   isResumable,
   type NovelRunState,
@@ -34,6 +50,27 @@ import {
 } from '@storyboard/story-model';
 
 export interface NovelManagerDependencies {
+  readonly fileSystem: IFileSystem;
+  readonly logger: IStoryboardLogger;
+  readonly caches: WorkspaceCaches;
+  readonly configBridge: ConfigBridge;
+  readonly aiGateway: AiGateway;
+  readonly cardFacts: CardFactReader;
+  readonly summaries: ChapterSummaryLedger;
+  readonly planning: PlanningStores;
+  readonly cardWriter: ICardWriterRepository;
+  readonly revisionPlanRecorder: RevisionPlanRecorder;
+  readonly project: Pick<
+    ProjectManager,
+    'outlineGenerator' | 'sceneSeeder' | 'sceneCompleter' | 'storyProposals'
+  >;
+  readonly manuscript: Pick<ManuscriptManager, 'assembler'>;
+  readonly drafts: Pick<DraftManager, 'draftGenerator' | 'draftReviser'>;
+  readonly memory: Pick<MemoryManager, 'summarizer'>;
+  readonly workspace: Pick<WorkspaceManager, 'runLocks'>;
+}
+
+export interface NovelManagerParts {
   readonly novelPipeline: NovelPipeline;
   readonly generateOutlineUseCase: GenerateOutlineUseCase;
   readonly completeStoryScenesUseCase: CompleteStoryScenesUseCase;
@@ -65,9 +102,11 @@ export interface NovelRunResult extends NovelPipelineResult {
 
 export class NovelManager {
   public readonly runState: INovelRunStateRepository;
+  private readonly deps: NovelManagerParts;
 
-  public constructor(private readonly deps: NovelManagerDependencies) {
-    this.runState = deps.novelRunStateRepository;
+  public constructor(dependencies: NovelManagerDependencies) {
+    this.deps = this.buildParts(dependencies);
+    this.runState = this.deps.novelRunStateRepository;
   }
 
   public async run(request: NovelRunRequest): Promise<NovelRunResult> {
@@ -156,5 +195,45 @@ export class NovelManager {
 
   public hasCurrentCompletionSources(snapshots: readonly StoryFileSnapshot[]): Promise<boolean> {
     return this.deps.completeStoryScenesUseCase.hasCurrentSources(snapshots);
+  }
+
+  private buildParts(dependencies: NovelManagerDependencies): NovelManagerParts {
+    const { fileSystem, caches, configBridge, aiGateway, planning, project } = dependencies;
+    const novelRunState: NovelRunStateRepository = new NovelRunStateRepository(fileSystem, caches);
+    const novelPipeline: NovelPipeline = new NovelPipeline({
+      logger: dependencies.logger,
+      configBridge,
+      aiGateway,
+      providerRegistry: aiGateway.registry,
+      novelRunState,
+      novelOutline: planning.outline,
+      sceneSeeds: planning.sceneSeeds,
+      novelReviews: new NovelReviewRepository(
+        fileSystem,
+        dependencies.cardFacts,
+        dependencies.summaries,
+      ),
+      cardWriter: dependencies.cardWriter,
+      revisionPlanRecorder: dependencies.revisionPlanRecorder,
+      collaborators: {
+        assembleManuscriptUseCase: dependencies.manuscript.assembler,
+        generateDraftUseCase: dependencies.drafts.draftGenerator,
+        reviseDraftUseCase: dependencies.drafts.draftReviser,
+        summarizeChaptersUseCase: dependencies.memory.summarizer,
+      },
+    });
+
+    return {
+      novelPipeline,
+      generateOutlineUseCase: project.outlineGenerator,
+      completeStoryScenesUseCase: project.sceneCompleter,
+      seedScenesUseCase: project.sceneSeeder,
+      applyStoryProposals: project.storyProposals,
+      novelRunStateRepository: novelRunState,
+      novelOutline: planning.outline,
+      configBridge,
+      usageMeter: aiGateway.usage,
+      runLocks: dependencies.workspace.runLocks,
+    };
   }
 }

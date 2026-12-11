@@ -1,4 +1,5 @@
-import type { ManuscriptDraftEntry, StoryboardProjectPaths } from '@storyboard/story-model';
+import type { StoryboardProjectPaths } from '#model/paths/projectPaths';
+import type { ManuscriptDraftEntry } from '#model/format/manuscriptAssembly';
 
 export interface IChapterDraftSource {
   collectByOrder(

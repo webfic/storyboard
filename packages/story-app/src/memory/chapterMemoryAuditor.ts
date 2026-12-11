@@ -1,10 +1,10 @@
-import type { IChapterDraftSource } from '@storyboard/story-memory';
 import {
   assembleManuscript,
   auditChapterSummaries,
   buildChapterSummariesMarkdown,
   computeDraftBodyHash,
   formatChapterSummaryStaleWarning,
+  type IChapterDraftSource,
   type IChapterOutlineStore,
   type IChapterSummaryLedger,
   type IProjectRepository,

@@ -97,6 +97,7 @@ export * from '#model/ports/backgroundFactConflicts';
 export * from '#model/ports/cardReferenceHolder';
 export * from '#model/ports/cardRepositories';
 export * from '#model/ports/cardSidebarRepository';
+export * from '#model/ports/chapterDraftSource';
 export * from '#model/ports/memoryRepositories';
 export * from '#model/ports/memoryStores';
 export * from '#model/ports/narratorCardRepository';

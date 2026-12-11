@@ -7,7 +7,7 @@ import {
 } from '@storyboard/story-model';
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';
 import type { Character, CharacterCard } from '@storyboard/story-model';
-import type { CardManager } from '@storyboard/story-cards';
+import type { CardManager } from '@storyboard/story-app';
 const wordPattern: RegExp = /[0-9A-Za-z가-힣_-]+/;
 
 export interface CharacterHoverProviderDependencies {

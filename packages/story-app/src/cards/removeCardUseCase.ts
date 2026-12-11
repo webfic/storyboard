@@ -4,12 +4,7 @@ import { type CardBundleKind, type CardRoster, type ElementBundle, type ICardRep
 
 import type { IUseCase } from '@storyboard/story-model';
 import type { ISessionStore, IWorkspaceStores } from '@storyboard/story-cache';
-import type {
-  CardReferenceRemoval,
-  CardRemovalLine,
-  ICardReferenceHolder,
-  PlannedWrite,
-} from '#cards/ports/cardReferenceHolder';
+import type { CardReferenceRemoval, CardRemovalLine, ICardReferenceHolder, PlannedWrite } from '@storyboard/story-cards';
 
 export interface RemoveCardUseCaseDependencies {
   readonly cards: ICardRepository;

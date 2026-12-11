@@ -79,3 +79,24 @@ export type { RunGate, WorkspaceHoldResult } from '#app/workspace/runGate';
 export type { WorkspaceBundleAudit } from '#app/workspace/workspaceBundleAuditor';
 export type { WorkspaceManager, WorkspaceRepairResult } from '#app/workspace/workspaceManager';
 export type { CreateWorkspaceResult } from '#app/workspace/workspaceInitializer';
+export type {
+  CardPendingApplyReport,
+  CardPendingResult,
+  CardSessionSummary,
+  PendingCardChanges,
+  PendingCardSummary,
+} from '#app/cards/cardPendingChanges';
+export type { RecommendCardsResult } from '#app/cards/recommendCardsUseCase';
+export type { CardRemovalPlan, RemoveCardResult } from '#app/cards/removeCardUseCase';
+export type { RenameCardResult } from '#app/cards/renameCardUseCase';
+export type {
+  CardStatementOrigin,
+  SetCardStatementResult,
+} from '#app/cards/setCardStatementUseCase';
+export type {
+  BackgroundFactConflictReport,
+  CardManager,
+  CardReading,
+  CardViewReading,
+} from '#app/cards/cardManager';
+export type { UnsetCardStatementResult } from '#app/cards/unsetCardStatementUseCase';

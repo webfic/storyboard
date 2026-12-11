@@ -4,11 +4,7 @@ import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 import type { IUseCase } from '@storyboard/story-model';
-import type {
-  CardIdCollisionPolicy,
-  CreateCardResult,
-  CreateCardUseCase,
-} from '@storyboard/story-cards';
+import type { CardIdCollisionPolicy, CreateCardResult, CreateCardUseCase } from '#app/cards/createCardUseCase';
 import type { CreateSceneResult, CreateSceneUseCase } from '#app/scenes/createSceneUseCase';
 import type { StudioEditResult, StudioEditUseCase } from '#app/studio/studioEditUseCase';
 

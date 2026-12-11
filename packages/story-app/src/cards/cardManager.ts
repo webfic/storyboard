@@ -1,42 +1,38 @@
 import {
   type CollectCardProposalsRequest,
   CollectCardProposalsUseCase,
-} from '#cards/useCases/collectCardProposalsUseCase';
+} from '#app/cards/collectCardProposalsUseCase';
 import {
   CreateCardUseCase,
   type CreateCardRequest,
   type CreateCardResult,
-} from '#cards/useCases/createCardUseCase';
+} from '#app/cards/createCardUseCase';
 import {
   type RecommendCardsRequest,
   type RecommendCardsResult,
   RecommendCardsUseCase,
-} from '#cards/useCases/recommendCardsUseCase';
+} from '#app/cards/recommendCardsUseCase';
 import {
   type RenameCardRequest,
   type RenameCardResult,
   RenameCardUseCase,
-} from '#cards/useCases/renameCardUseCase';
-import type { CardStores } from '#cards/cardsModule';
-import type { ICardReferenceHolder } from '#cards/ports/cardReferenceHolder';
-import type { IStudioProposalApplier } from '#cards/ports/studioProposalApplier';
-import type { CardCollectRepository } from '#cards/stores/cardCollectRepository';
-import type { WorkspaceCards } from '#cards/stores/workspaceCards';
+} from '#app/cards/renameCardUseCase';
+import { BackgroundFactConflictStore, type CardCollectRepository, type CardStores, type ICardReferenceHolder, type IStudioProposalApplier, type WorkspaceCards } from '@storyboard/story-cards';
 import {
   type SetCardStatementRequest,
   type SetCardStatementResult,
   SetCardStatementUseCase,
-} from '#cards/useCases/setCardStatementUseCase';
+} from '#app/cards/setCardStatementUseCase';
 import {
   type UnsetCardStatementRequest,
   type UnsetCardStatementResult,
   UnsetCardStatementUseCase,
-} from '#cards/useCases/unsetCardStatementUseCase';
+} from '#app/cards/unsetCardStatementUseCase';
 import {
   type RemoveCardRequest,
   type RemoveCardResult,
   RemoveCardUseCase,
-} from '#cards/useCases/removeCardUseCase';
+} from '#app/cards/removeCardUseCase';
 import {
   CardPendingChangesDesk,
   type CardPendingResult,
@@ -44,12 +40,11 @@ import {
   type PendingCardChanges,
   type PendingCardSummary,
   type CardSessionSummary,
-} from '#cards/useCases/cardPendingChanges';
+} from '#app/cards/cardPendingChanges';
 import type { AiGateway } from '@storyboard/story-ai';
 import type { BundleReading } from '@storyboard/story-bundles';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
-import { BackgroundFactConflictStore } from '#cards/stores/backgroundFactConflictStore';
 import { BundleFileError, backgroundCardPath, buildCardView, characterCardPath, type CreateNarratorCardResult, type ElementBundle, getElementDisplayName, groupStatementsBySection, type CardPendingChangeView, type CardView, type CardViewLookup, type ElementKind, type BackgroundFactConflict, type CardCollectProposal, type IBackgroundFactConflictStore, type ICardRecommendationRepository, type ICardSidebarRepository, type INarratorCardRepository, type NarratorCard, type RemoveNarratorCardResult, type SidebarCardSummary, type StoryboardCard, type StoryUri, type BibleSubjectKind, type CharacterCard, type CharacterRef, type RelationListCharacter } from '@storyboard/story-model';
 
 export interface CardReading {

@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 
-import type { CardManager } from '@storyboard/story-cards';
+import type { CardManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { RenameCardResult } from '@storyboard/story-cards';
+import type { RenameCardResult } from '@storyboard/story-app';
 import type { RenameSceneResult, SceneManager } from '@storyboard/story-app';
 import {
   parseBundleFolderRename,

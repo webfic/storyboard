@@ -30,12 +30,8 @@ import {
   type PlanningStores,
   type ProjectManager,
 } from '@storyboard/story-planning';
-import {
-  buildCardStores,
-  CardManager,
-  type CardStores,
-  type WorkspaceCards,
-} from '@storyboard/story-cards';
+import { buildCardStores, type CardStores, type WorkspaceCards } from '@storyboard/story-cards';
+import { CardManager } from '#app/cards/cardManager';
 import {
   buildCacheModule,
   type IWorkspaceStores,

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import type { CardManager, CardViewReading } from '@storyboard/story-cards';
+import type { CardManager, CardViewReading } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   bundleFileNames,

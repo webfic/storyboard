@@ -20,7 +20,7 @@ import type {
   StudioTarget,
 } from '@storyboard/story-model';
 import type { StudioChatStage } from '@storyboard/story-app';
-import type { CardManager } from '@storyboard/story-cards';
+import type { CardManager } from '@storyboard/story-app';
 import type { InterviewManager } from '@storyboard/story-app';
 import type { StudioManager } from '@storyboard/story-app';
 import { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';

@@ -4,7 +4,7 @@ import type { CommandSpec } from '@/commands/catalog';
 import { cardIdPattern } from '@/commands/card/cardArguments';
 import { failure, success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
-import type { PendingCardSummary } from '@storyboard/story-cards';
+import type { PendingCardSummary } from '@storyboard/story-app';
 
 export class CardDiscardCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

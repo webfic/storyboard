@@ -1,7 +1,7 @@
 import { type ElementBundle, type ICardRepository, isSameStatementText, type Statement, type StoryUri } from '@storyboard/story-model';
 
 import type { IUseCase } from '@storyboard/story-model';
-import { resolveCardSlug } from '#cards/useCases/setCardStatementUseCase';
+import { resolveCardSlug } from '#app/cards/setCardStatementUseCase';
 
 export interface UnsetCardStatementRequest {
   readonly workspaceRoot: StoryUri;

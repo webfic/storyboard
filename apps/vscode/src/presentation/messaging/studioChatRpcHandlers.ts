@@ -2,7 +2,7 @@ import type { StudioDocumentManagers } from '@/presentation/messaging/studioTool
 import * as vscode from 'vscode';
 
 import type { StudioChatRequest, StudioChatStage } from '@storyboard/story-app';
-import type { CardManager } from '@storyboard/story-cards';
+import type { CardManager } from '@storyboard/story-app';
 import type { StudioManager } from '@storyboard/story-app';
 import { extractDraftBody } from '@storyboard/story-model';
 

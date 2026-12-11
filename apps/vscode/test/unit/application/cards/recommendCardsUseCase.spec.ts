@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { RecommendCardsUseCase, type ICardRecommendationAiGateway } from '@storyboard/story-cards';
+import { RecommendCardsUseCase, type ICardRecommendationAiGateway } from '../../../../../../packages/story-app/src/cards/recommendCardsUseCase';
 import type { ICardRecommendationRepository } from '@storyboard/story-model';
 
 describe("RecommendCardsUseCase", () => {

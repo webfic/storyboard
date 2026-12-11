@@ -11,7 +11,7 @@ import {
   buildCardRecommendations,
   type CardRecommendationAiService,
   type RecommendedCard,
-} from '#cards/rules/cardRecommendationBuilder';
+} from '@storyboard/story-cards';
 
 export interface ICardRecommendationAiGateway {
   createService(workspaceRoot: StoryUri): CardRecommendationAiService;

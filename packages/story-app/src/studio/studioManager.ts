@@ -1,10 +1,7 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import type {
-  CreateCardUseCase,
-  StudioProposalApplyResult,
-  WorkspaceCards,
-} from '@storyboard/story-cards';
+import type { StudioProposalApplyResult, WorkspaceCards } from '@storyboard/story-cards';
+import type { CreateCardUseCase } from '#app/cards/createCardUseCase';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { CreateSceneUseCase } from '#app/scenes/createSceneUseCase';

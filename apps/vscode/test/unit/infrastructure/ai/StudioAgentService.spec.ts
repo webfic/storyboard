@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import { StudioAgentService } from "@storyboard/story-ai"
-import type { AiTextGateway, StudioAgentRunInput } from "@storyboard/story-ai"
+import { StudioAgentService } from "../../../../../../packages/story-ai/src/services/StudioAgentService"
+import { type AiTextGateway } from "../../../../../../packages/story-ai/src/services/AiTextGateway"
+import { type StudioAgentRunInput } from "../../../../../../packages/story-ai/src/services/StudioAgentService"
 
 interface RecordedCall {
   readonly taskName: string

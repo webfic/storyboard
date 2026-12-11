@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { CardRecommendationPrompt, coerceCardRecommendations } from '@storyboard/story-ai';
+import { CardRecommendationPrompt, coerceCardRecommendations } from '../../../../../../packages/story-ai/src/prompts/cardRecommendation';
 
 describe("coerceCardRecommendations", () => {
   it("returns empty when the parsed value is null", () => {

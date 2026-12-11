@@ -1,27 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  findForeignScriptSpans,
-  hasForeignScript,
-  stripForeignScript,
-  storyStateFactLines,
-  auditStoryState,
-  createEmptyStoryState,
-  formatSceneOrderRanges,
-  formatStoryStateForPrompt,
-  formatStoryStateStaleWarning,
-  mergeStoryState,
-  sealStoryState,
-  parseStoryState,
-  selectCharacterKnowledge,
-  selectCharacterRelations,
-  serializeStoryState,
-  storyStateSceneOrders,
-  type StoryState,
-  type StoryStateEntry,
-  coerceStoryStateUpdate,
-} from '@storyboard/story-model';
-import { StoryStateUpdatePrompt } from '@storyboard/story-ai';
+import { findForeignScriptSpans, stripForeignScript, storyStateFactLines, auditStoryState, formatSceneOrderRanges, formatStoryStateForPrompt, formatStoryStateStaleWarning, mergeStoryState, sealStoryState, selectCharacterKnowledge, selectCharacterRelations, serializeStoryState, storyStateSceneOrders, type StoryState, type StoryStateEntry, coerceStoryStateUpdate } from '@storyboard/story-model';
+import { hasForeignScript } from '../../../../../packages/story-model/src/format/foreignScript';
+import { createEmptyStoryState, parseStoryState } from '../../../../../packages/story-model/src/format/storyState';
+import { StoryStateUpdatePrompt } from '../../../../../packages/story-ai/src/prompts/storyStateUpdate';
 
 const inputHash = `sha256:${"a".repeat(64)}`
 const otherInputHash = `sha256:${"b".repeat(64)}`

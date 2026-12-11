@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { GenreFormattingPrompt } from "@storyboard/story-ai"
+import { GenreFormattingPrompt } from "../../../../../../../packages/story-ai/src/prompts/genreFormatting"
 import { type StyleDirective } from "@storyboard/story-model"
 
 describe("GenreFormattingPrompt golden", () => {

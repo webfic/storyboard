@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { RunStore } from '@storyboard/story-cache';
 import { SessionStore } from '@storyboard/story-cache';
-import { UsageStore } from '@storyboard/story-ai';
+import { UsageStore } from '../../../packages/story-ai/src/stores/usageStore';
 import type { NovelRunState, UsageLedgerEntry } from '@storyboard/story-model';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';

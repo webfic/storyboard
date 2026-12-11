@@ -5,28 +5,8 @@ import { join } from 'node:path';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import { WorkspaceCards } from '@storyboard/story-cards';
 import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
-import {
-  NodeUri,
-  bundleFileNames,
-  bundleRelativePath,
-  formatBundleDirectoryName,
-  isBackgroundCard,
-  parseCard,
-  parseNarratorCard,
-  planBackgroundBundle,
-  planCharacterBundle,
-  planNarratorBundle,
-  serializeCard,
-  serializeElementCard,
-  serializeStatementsFile,
-  type ElementBundleContent,
-  type ElementHeader,
-  type ElementKind,
-  type ElementSlugLookup,
-  type NarratorCard,
-  type StatementSource,
-  type StoryboardCard,
-} from '@storyboard/story-model';
+import { NodeUri, bundleFileNames, bundleRelativePath, formatBundleDirectoryName, isBackgroundCard, parseCard, planBackgroundBundle, planCharacterBundle, planNarratorBundle, serializeCard, serializeElementCard, serializeStatementsFile, type ElementBundleContent, type ElementHeader, type ElementKind, type ElementSlugLookup, type NarratorCard, type StatementSource, type StoryboardCard } from '@storyboard/story-model';
+import { parseNarratorCard } from '../../../../packages/story-model/src/format/files/card';
 
 const fixtureSource: StatementSource = { origin: 'studio' };
 

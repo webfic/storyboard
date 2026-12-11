@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
 import { GenerateOutlineUseCase } from '../../../../../../packages/story-app/src/planning/generateOutlineUseCase';
-import { parseProjectJson } from '@storyboard/story-planning';
+import { parseProjectJson } from '../../../../../../packages/story-planning/src/rules/projectJson';
 import type { IOutlineRepository } from '@storyboard/story-model';
 
 function project(): ReturnType<typeof parseProjectJson> {

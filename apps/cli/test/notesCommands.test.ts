@@ -12,12 +12,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-  buildNoteAbsorbPlan,
-  coerceNoteExtraction,
-  NodeUri,
-  type NoteAbsorbPlan,
-} from '@storyboard/story-model';
+import { buildNoteAbsorbPlan, NodeUri, type NoteAbsorbPlan } from '@storyboard/story-model';
+import { coerceNoteExtraction } from '../../../packages/story-model/src/contracts/noteExtraction';
 import type { PlanNoteAbsorbRequest } from '../../../packages/story-app/src/notes/planNoteAbsorbUseCase';
 
 import type { ParsedArguments } from '@/cliArguments';

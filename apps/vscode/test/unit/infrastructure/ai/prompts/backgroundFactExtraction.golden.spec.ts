@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { BackgroundFactExtractionPrompt } from "@storyboard/story-ai"
+import { BackgroundFactExtractionPrompt } from "../../../../../../../packages/story-ai/src/prompts/backgroundFactExtraction"
 
 describe("BackgroundFactExtractionPrompt golden", () => {
   const body = "새벽 안개가 부두를 덮었다.\n엘리아가 등대 아래 섰다."

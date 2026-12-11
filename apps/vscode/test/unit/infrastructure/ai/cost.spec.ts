@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { aiGenerateResponseWithUsage, computeCostUsd } from '@storyboard/story-ai';
+import { computeCostUsd } from '@storyboard/story-ai';
+import { aiGenerateResponseWithUsage } from '../../../../../../packages/story-ai/src/rules/cost';
 
 describe("computeCostUsd", () => {
   it("returns undefined when model is missing from the catalog", () => {

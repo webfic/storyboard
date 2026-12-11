@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  RevisionPlanParseError,
-  createEmptyRevisionPlan,
-  parseRevisionPlan,
-  serializeRevisionPlan,
-  upsertRevisionEntry,
-  type RevisionPlanEntry
-} from "@storyboard/story-model"
+import { createEmptyRevisionPlan, parseRevisionPlan, serializeRevisionPlan, upsertRevisionEntry, type RevisionPlanEntry } from "@storyboard/story-model"
+import { RevisionPlanParseError } from "../../../../../../packages/story-model/src/domain/files/revisionPlan"
 
 const entry = (sceneStem: string, remainingBlocking: number): RevisionPlanEntry => ({
   sceneStem,

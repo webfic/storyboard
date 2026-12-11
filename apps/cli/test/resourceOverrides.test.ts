@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { loadResourceOverrides } from '@storyboard/story-app';
+import { loadResourceOverrides } from '../../../packages/story-app/src/resourceOverrides';
 import { resolveNovelPipelinePlan } from '../../../packages/story-app/src/novel/novelStageCatalog';
 import {
   resolveScenePipelinePlan,
@@ -15,14 +15,12 @@ import {
   novelStageNames,
   NodeUri,
   resolveCraftContract,
-  defaultCraftContract,
 } from '@storyboard/story-model';
-import {
-  ChapterSummaryPrompt,
-  GrammarCheckPrompt,
-  promptResources,
-  selectPromptVariant,
-} from '@storyboard/story-ai';
+import { defaultCraftContract } from '../../../packages/story-model/src/format/craftContract';
+import { promptResources } from '@storyboard/story-ai';
+import { ChapterSummaryPrompt } from '../../../packages/story-ai/src/prompts/chapterSummary';
+import { GrammarCheckPrompt } from '../../../packages/story-ai/src/prompts/grammarCheck';
+import { selectPromptVariant } from '../../../packages/story-ai/src/prompts/promptVariants';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 let root: string;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { CardRecommendationPrompt } from "@storyboard/story-ai"
+import { CardRecommendationPrompt } from "../../../../../../../packages/story-ai/src/prompts/cardRecommendation"
 
 describe("CardRecommendationPrompt golden", () => {
   const body = "엘리아와 준이 항구 등대 아래서 만났다."

@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url"
 
 import { describe, expect, it } from "vitest"
 
-import { parsePromptResource, promptResourceKeys, promptResources } from "@storyboard/story-ai"
+import { promptResourceKeys, promptResources } from "@storyboard/story-ai"
+import { parsePromptResource } from "../../../../../packages/story-ai/src/prompts/promptResource"
 
 const promptsDirectory = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

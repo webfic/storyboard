@@ -13,13 +13,8 @@ import { vscodeFileSystem } from "@/infrastructure/vscode/vscodeFileSystem"
 import { createWebviewBridge, type StoryboardWebviewLike } from "@/presentation/messaging/bridge"
 import { StudioProposalRpc } from "@/presentation/messaging/studioProposalRpcHandlers"
 import type { ProposalReviewService } from "@/presentation/providers/proposalReviewService"
-import {
-  parseCard,
-  parseSceneCard,
-  serializeCard,
-  serializeSceneCard,
-  storyboardMessageProtocolVersion
-} from "@storyboard/story-model"
+import { parseCard, parseSceneCard, serializeCard, serializeSceneCard } from "@storyboard/story-model"
+import { storyboardMessageProtocolVersion } from "../../../../../../packages/story-model/src/rpc/atoms"
 import type { StudioChatTurn, StudioEntity } from "@storyboard/story-model"
 
 const workspaceRoot = vscode.Uri.file("/workspace")

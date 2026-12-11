@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  NarratorInterviewDistillPrompt,
-  NarratorInterviewQuestionPrompt,
-  coerceNarratorInterviewDistill,
-  coerceNarratorInterviewQuestion,
-  type NarratorInterviewVoice
-} from "@storyboard/story-ai"
+import { type NarratorInterviewVoice } from "@storyboard/story-ai"
+import { NarratorInterviewDistillPrompt, coerceNarratorInterviewDistill } from "../../../../../../../packages/story-ai/src/prompts/narratorInterviewDistill"
+import { NarratorInterviewQuestionPrompt, coerceNarratorInterviewQuestion } from "../../../../../../../packages/story-ai/src/prompts/narratorInterviewQuestion"
 
 const narrator: NarratorInterviewVoice = {
   name: "하나의 시점",

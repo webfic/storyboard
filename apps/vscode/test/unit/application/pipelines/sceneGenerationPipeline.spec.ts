@@ -14,20 +14,26 @@ import {
 } from '@storyboard/story-model';
 import { AiProviderError, computeDraftBodyHash } from '@storyboard/story-model';
 import {
+  type SceneGenerationPipelineStage,
+  SceneGenerationPipelineCancelledError,
+} from '@storyboard/story-drafts';
+import {
   planSectionCount,
   planSectionTargetLengths,
   splitSkeletonIntoSections,
+  extractSectionOpening,
+} from '../../../../../../packages/story-drafts/src/pipeline/sectionPlanning';
+import {
   validateExpandedSection,
   validatePolishedSkeleton,
   validateSceneSkeleton,
-  extractSectionOpening,
   findCatchphraseOveruse,
   findRepeatedDialogueRun,
+} from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
+import {
   type SceneGenerationPipelineAiService,
-  type SceneGenerationPipelineStage,
   type SceneRunCheckpoint,
-  SceneGenerationPipelineCancelledError,
-} from '@storyboard/story-drafts';
+} from '../../../../../../packages/story-drafts/src/pipeline/sceneGenerationTypes';
 import {
   overrideScenePipelinePlan,
   resetScenePipelinePlan,

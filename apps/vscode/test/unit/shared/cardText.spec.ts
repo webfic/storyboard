@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { joinCardText, splitCardTextToList } from '@storyboard/story-model';
+import { joinCardText } from '@storyboard/story-model';
+import { splitCardTextToList } from '../../../../../packages/story-model/src/format/card';
 
 describe("joinCardText", () => {
   it("returns an empty string for undefined or empty input", () => {

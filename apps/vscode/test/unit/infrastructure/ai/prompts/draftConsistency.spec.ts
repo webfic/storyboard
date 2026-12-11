@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { DraftConsistencyPrompt } from "@storyboard/story-ai"
+import { DraftConsistencyPrompt } from "../../../../../../../packages/story-ai/src/prompts/draftConsistency"
 
 describe("DraftConsistencyPrompt (#260)", () => {
   it.each(["generic", "xs"] as const)("asks for statements that cannot both be true for the %s variant", (variant) => {

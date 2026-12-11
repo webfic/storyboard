@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import { DraftAugmentPrompt, formatAugmentCards } from '@storyboard/story-ai';
-import type { DraftAugmentInput } from '@storyboard/story-ai';
+import { formatAugmentCards } from '@storyboard/story-ai';
+import { DraftAugmentPrompt } from '../../../../../../packages/story-ai/src/prompts/draftAugment';
+import { type DraftAugmentInput } from '../../../../../../packages/story-ai/src/prompts/draftAugment';
 import type { BackgroundCard, CharacterCard } from '@storyboard/story-model';
 
 const baseInput: DraftAugmentInput = {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { MockAiProvider } from '@storyboard/story-ai';
+import { MockAiProvider } from '../../../../../../packages/story-ai/src/providers/MockAiProvider';
 
 describe("MockAiProvider", () => {
   it("always reports a successful connection", async () => {

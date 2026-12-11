@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { SceneCoveragePrompt } from "@storyboard/story-ai"
+import { SceneCoveragePrompt } from "../../../../../../../packages/story-ai/src/prompts/sceneCoverage"
 
 describe("SceneCoveragePrompt golden", () => {
   const beats = ["하나가 문을 연다", "경비가 소리친다", "하나가 달아난다"]

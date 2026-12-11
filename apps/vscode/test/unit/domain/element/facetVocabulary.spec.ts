@@ -1,26 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  cardSectionLabels,
-  elementDefinitions,
-  elementKinds,
-  projectBackgroundCard,
-  projectCharacterCard,
-  projectNarratorCard,
-  type ElementKind,
-  type ElementSlugLookup,
-  type Statement,
-  type StatementFacetId,
-  getStatementFacetRow,
-  isStatementFacetId,
-  isStatementFacetOf,
-  isStoryStateFacetId,
-  listSectionFacets,
-  listStatementFacetsOf,
-  promptFacetConsumers,
-  statementFacetCatalog,
-  storyStateFacetRows,
-} from '@storyboard/story-model';
+import { elementKinds, projectBackgroundCard, projectCharacterCard, projectNarratorCard, type ElementKind, type ElementSlugLookup, type Statement, type StatementFacetId, isStatementFacetId, isStatementFacetOf, listStatementFacetsOf } from '@storyboard/story-model';
+import { cardSectionLabels, promptFacetConsumers } from '../../../../../../packages/story-model/src/element/facet';
+import { elementDefinitions, getStatementFacetRow, listSectionFacets, statementFacetCatalog } from '../../../../../../packages/story-model/src/element/facetCatalog';
+import { isStoryStateFacetId, storyStateFacetRows } from '../../../../../../packages/story-model/src/element/storyStateFacets';
 import { projectCardFacts } from '../../../../../../packages/story-scenes/src/rules/cardFacts';
 import { projectSceneCard } from '../../../../../../packages/story-scenes/src/rules/sceneProjection';
 

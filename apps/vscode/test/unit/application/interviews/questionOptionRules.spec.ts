@@ -1,11 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  CatchphraseRule,
-  EarlyAddressTermRule,
-  PresentPeopleRule,
-  type IQuestionOptionRule,
-} from '@storyboard/story-interviews';
+import { CatchphraseRule } from '../../../../../../packages/story-interviews/src/rules/optionRules/catchphraseRule';
+import { EarlyAddressTermRule } from '../../../../../../packages/story-interviews/src/rules/optionRules/earlyAddressTermRule';
+import { PresentPeopleRule } from '../../../../../../packages/story-interviews/src/rules/optionRules/presentPeopleRule';
+import { type IQuestionOptionRule } from '../../../../../../packages/story-interviews/src/rules/optionRules/questionOptionRule';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import type { InterviewQuestionDraft } from '@storyboard/story-ai';
 

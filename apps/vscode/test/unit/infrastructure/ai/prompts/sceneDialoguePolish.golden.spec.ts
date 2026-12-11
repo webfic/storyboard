@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { SceneDialoguePolishPrompt, type SceneDialoguePolishInput } from "@storyboard/story-ai"
+import { SceneDialoguePolishPrompt, type SceneDialoguePolishInput } from "../../../../../../../packages/story-ai/src/prompts/sceneDialoguePolish"
 
 describe("SceneDialoguePolishPrompt golden", () => {
   const full: SceneDialoguePolishInput = {

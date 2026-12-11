@@ -1,11 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as vscode from 'vscode';
 
-import {
-  BackgroundMemoryStore,
-  PersonaMemoryStore,
-  type CardMemoryStoreDependencies,
-} from '@storyboard/story-memory';
+import { BackgroundMemoryStore, PersonaMemoryStore, type CardMemoryStoreDependencies } from '../../../../../packages/story-memory/src/stores/cardMemoryStores';
 import { type WorkspaceCards } from '@storyboard/story-cards';
 import { promptResourceFingerprint, promptResources } from '@storyboard/story-ai';
 import {

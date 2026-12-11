@@ -1,6 +1,10 @@
 import { createSign, generateKeyPairSync, type KeyObject } from 'node:crypto';
 
-import { chatGptIssuer, chatGptTokenUrl, type FetchLike } from '@storyboard/story-ai';
+import { type FetchLike } from '@storyboard/story-ai';
+import {
+  chatGptIssuer,
+  chatGptTokenUrl,
+} from '../../../../packages/story-ai/src/providers/chatGptOAuth';
 import type { StoryboardSecretStorageLike } from '@storyboard/story-settings';
 
 export const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });

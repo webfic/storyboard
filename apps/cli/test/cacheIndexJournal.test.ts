@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ElementIndexStore, type IndexedElement } from '@storyboard/story-bundles';
+import { ElementIndexStore } from '@storyboard/story-bundles';
+import { type IndexedElement } from '../../../packages/story-bundles/src/stores/elementIndexStore';
 import { JournalStore } from '@storyboard/story-cache';
 import { planSceneRenames, type StoryStructure } from '@storyboard/story-model';
 

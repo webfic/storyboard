@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { SceneSectionExpansionPrompt, type SceneSectionExpansionInput } from "@storyboard/story-ai"
+import { SceneSectionExpansionPrompt, type SceneSectionExpansionInput } from "../../../../../../../packages/story-ai/src/prompts/sceneSectionExpansion"
 
 describe("SceneSectionExpansionPrompt golden", () => {
   const full: SceneSectionExpansionInput = {

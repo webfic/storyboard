@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest"
 
-import { DraftExpansionPrompt, GenreFormattingPrompt, GrammarCheckPrompt, InlineCompletionPrompt, PersonaGenerationPrompt, SituationExtractionPrompt, TraitsExtractionPrompt } from '@storyboard/story-ai';
-import type { PromptArtifact } from '@storyboard/story-ai';
+import { DraftExpansionPrompt } from '../../../../../../packages/story-ai/src/prompts/draftExpansion';
+import { GenreFormattingPrompt } from '../../../../../../packages/story-ai/src/prompts/genreFormatting';
+import { GrammarCheckPrompt } from '../../../../../../packages/story-ai/src/prompts/grammarCheck';
+import { InlineCompletionPrompt } from '../../../../../../packages/story-ai/src/prompts/inlineCompletion';
+import { PersonaGenerationPrompt } from '../../../../../../packages/story-ai/src/prompts/personaGeneration';
+import { SituationExtractionPrompt } from '../../../../../../packages/story-ai/src/prompts/situationExtraction';
+import { TraitsExtractionPrompt } from '../../../../../../packages/story-ai/src/prompts/traitsExtraction';
+import { type PromptArtifact } from '../../../../../../packages/story-ai/src/prompts/types';
 import type { PromptVariantId } from '@storyboard/story-model';
 import type { Character, ProjectFormat } from '@storyboard/story-model';
 

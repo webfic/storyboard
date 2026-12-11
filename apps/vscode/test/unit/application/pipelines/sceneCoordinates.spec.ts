@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  countMissingSceneCoordinates,
-  extractSceneCoordinates,
-  listSceneCoordinates,
-  placeWordSet,
-  sceneCoordinatesFromBeats,
-  sectionPlaces,
-  sectionSceneCoordinates,
-} from '@storyboard/story-drafts';
+import { listSceneCoordinates, sceneCoordinatesFromBeats } from '@storyboard/story-drafts';
+import { countMissingSceneCoordinates, extractSceneCoordinates, placeWordSet, sectionPlaces, sectionSceneCoordinates } from '../../../../../../packages/story-drafts/src/pipeline/sceneCoordinates';
 import type { SceneBeat } from '@storyboard/story-model';
 
 const morning = '시각: 아침 / 장소: 거실 / 있는 사람: 나, 은하';

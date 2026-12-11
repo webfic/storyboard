@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { SceneRenumberer, WorkspaceScenes, type SceneRenumbererDependencies } from '@storyboard/story-scenes';
+import { SceneRenumberer, WorkspaceScenes } from '@storyboard/story-scenes';
+import { type SceneRenumbererDependencies } from '../../../packages/story-scenes/src/stores/sceneRenumberer';
 import { CreateSceneUseCase } from '../../../packages/story-app/src/scenes/createSceneUseCase';
 import { MoveSceneUseCase } from '../../../packages/story-app/src/scenes/moveSceneUseCase';
 import { RemoveSceneUseCase, type RemoveSceneUseCaseDependencies } from '../../../packages/story-app/src/scenes/removeSceneUseCase';

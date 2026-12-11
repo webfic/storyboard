@@ -1,17 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import {
-  AiProviderRegistry,
-  createAiProviderRegistry,
-  DraftRevisionPrompt,
-  GrammarCheckPrompt,
-  InlineCompletionPrompt,
-  OutlineSynopsisPrompt,
-  StoryboardAiService,
-} from '@storyboard/story-ai';
+import { AiProviderRegistry, createAiProviderRegistry, StoryboardAiService } from '@storyboard/story-ai';
+import { DraftRevisionPrompt } from '../../../../../../packages/story-ai/src/prompts/draftRevision';
+import { GrammarCheckPrompt } from '../../../../../../packages/story-ai/src/prompts/grammarCheck';
+import { InlineCompletionPrompt } from '../../../../../../packages/story-ai/src/prompts/inlineCompletion';
+import { OutlineSynopsisPrompt } from '../../../../../../packages/story-ai/src/prompts/outlineSynopsis';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import type { AiGenerateRequest, AiGenerateResponse } from '@storyboard/story-model';
-import type { OpenAiClientLike } from '@storyboard/story-ai';
+import { type OpenAiClientLike } from '../../../../../../packages/story-ai/src/providers/OpenAiProvider';
 import type {
   StoryboardConfigurationLike,
   StoryboardSecretStorageLike,

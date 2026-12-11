@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  countRecapPhrases,
-  findPlacesOffCoordinates,
-  findRunAheadDialogue,
-  planSectionTargetLengths,
-  resolveSceneGenerationTuning,
-  splitSkeletonIntoSections,
-  trimRunAheadDialogue,
-} from '@storyboard/story-drafts';
+import { resolveSceneGenerationTuning } from '@storyboard/story-drafts';
+import { countRecapPhrases, findPlacesOffCoordinates, findRunAheadDialogue, trimRunAheadDialogue } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
+import { planSectionTargetLengths, splitSkeletonIntoSections } from '../../../../../../packages/story-drafts/src/pipeline/sectionPlanning';
 
 describe("splitSkeletonIntoSections — 고른 분할", () => {
   const paragraph = (n: number): string => `문단${n} ${"가".repeat(200)}`

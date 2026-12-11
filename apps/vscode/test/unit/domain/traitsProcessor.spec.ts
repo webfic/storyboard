@@ -2,14 +2,8 @@ import { readFileSync } from "node:fs"
 
 import { describe, expect, it } from "vitest"
 
-import {
-  parseCharacterTraitSections,
-  calculateSimilarity,
-  reconcileCharacterTraits,
-  removeDuplicateTraits,
-  removeExistingTraits,
-  validateTraits,
-} from '@storyboard/story-model';
+import { parseCharacterTraitSections } from '../../../../../packages/story-model/src/contracts/aiResponseParser';
+import { calculateSimilarity, reconcileCharacterTraits, removeDuplicateTraits, removeExistingTraits, validateTraits } from '../../../../../packages/story-model/src/domain/traitsProcessor';
 
 describe("traitsProcessor", () => {
   it("calculates simple word-overlap similarity", () => {

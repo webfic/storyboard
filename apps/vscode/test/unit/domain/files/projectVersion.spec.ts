@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { ProjectFieldError, ProjectVersionError, assertSupportedProjectVersion, storyboardProjectVersion } from "@storyboard/story-model"
-import {
-  createDefaultProjectJson,
-  parseProjectJson,
-  serializeProjectJson,
-} from '@storyboard/story-planning';
+import { ProjectVersionError, assertSupportedProjectVersion, storyboardProjectVersion } from "@storyboard/story-model"
+import { ProjectFieldError } from "../../../../../../packages/story-model/src/format/project"
+import { createDefaultProjectJson } from '@storyboard/story-planning';
+import { parseProjectJson, serializeProjectJson } from '../../../../../../packages/story-planning/src/rules/projectJson';
 
 describe("project format version", () => {
   it("writes and opens a 2.0.0 work", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { GrammarCheckPrompt } from "@storyboard/story-ai"
+import { GrammarCheckPrompt } from "../../../../../../../packages/story-ai/src/prompts/grammarCheck"
 
 describe("GrammarCheckPrompt golden", () => {
   const body = "그는 학교에 갔다 . 그리고나서 밥을 먹었다"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { StoryStateUpdatePrompt, type StoryStateUpdateInput } from "@storyboard/story-ai"
+import { StoryStateUpdatePrompt, type StoryStateUpdateInput } from "../../../../../../../packages/story-ai/src/prompts/storyStateUpdate"
 
 describe("StoryStateUpdatePrompt golden", () => {
   const full: StoryStateUpdateInput = {

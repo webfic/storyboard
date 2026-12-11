@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { renderManuscriptExport, toPlainText } from "@storyboard/story-model"
+import { renderManuscriptExport } from "@storyboard/story-model"
+import { toPlainText } from "../../../../../packages/story-model/src/domain/manuscriptExport"
 
 describe("toPlainText", () => {
   it("strips heading markers, blockquotes, bold, and inline code", () => {

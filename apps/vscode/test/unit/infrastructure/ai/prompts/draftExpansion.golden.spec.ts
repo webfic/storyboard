@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { DraftExpansionPrompt, type DraftExpansionPromptContext } from "@storyboard/story-ai"
+import { DraftExpansionPrompt, type DraftExpansionPromptContext } from "../../../../../../../packages/story-ai/src/prompts/draftExpansion"
 
 describe("DraftExpansionPrompt golden", () => {
   const selection = "그는 문을 열었다.\n바람이 불었다."

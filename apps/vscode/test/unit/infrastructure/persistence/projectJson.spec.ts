@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  createDefaultProjectJson,
-  parseProjectJson,
-  serializeProjectJson,
-} from '@storyboard/story-planning';
+import { createDefaultProjectJson } from '@storyboard/story-planning';
+import { parseProjectJson, serializeProjectJson } from '../../../../../../packages/story-planning/src/rules/projectJson';
 import type { StoryboardProject } from '@storyboard/story-model';
 
 function baseProject(): StoryboardProject {

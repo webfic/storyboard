@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import { AiProviderError } from '@storyboard/story-model';
-import { ClaudeProvider, computeCostUsd } from '@storyboard/story-ai';
-import type { ClaudeClientLike } from '@storyboard/story-ai';
+import { computeCostUsd } from '@storyboard/story-ai';
+import { ClaudeProvider } from '../../../../../../packages/story-ai/src/providers/ClaudeProvider';
+import { type ClaudeClientLike } from '../../../../../../packages/story-ai/src/providers/ClaudeProvider';
 describe("ClaudeProvider", () => {
   it("requires an API key", () => {
     expect(() => new ClaudeProvider({ apiKey: undefined, model: "claude-sonnet-4-6" })).toThrow(

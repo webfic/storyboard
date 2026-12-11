@@ -13,16 +13,10 @@ import {
   listSelectableProviderIds,
   type AiStreamChunk,
 } from '@storyboard/story-model';
-import {
-  ClaudeCodeProvider,
-  NodeCliRunner,
-  computeCostUsd,
-  createAiProviderRegistry,
-  splitCliPrompt,
-  type CliRunRequest,
-  type CliRunResult,
-  type ICliRunner,
-} from '@storyboard/story-ai';
+import { computeCostUsd, createAiProviderRegistry } from '@storyboard/story-ai';
+import { ClaudeCodeProvider, splitCliPrompt } from '../../../packages/story-ai/src/providers/claudeCodeProvider';
+import { NodeCliRunner } from '../../../packages/story-ai/src/providers/nodeCliRunner';
+import { type CliRunRequest, type CliRunResult, type ICliRunner } from '../../../packages/story-ai/src/ports/cliRunner';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { ConfigFileError, createFileConfiguration } from '@storyboard/story-settings';
 

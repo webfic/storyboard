@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { ChapterSummaryPrompt } from "@storyboard/story-ai"
+import { ChapterSummaryPrompt } from "../../../../../../../packages/story-ai/src/prompts/chapterSummary"
 
 describe("ChapterSummaryPrompt golden", () => {
   const input = { chapterTitle: "3장 폭우", body: "비가 쏟아졌다.\n\n엘리아는 창가에 서 있었다." }

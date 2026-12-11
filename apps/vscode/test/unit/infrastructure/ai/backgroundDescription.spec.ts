@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { BackgroundDescriptionPrompt } from '@storyboard/story-ai';
+import { BackgroundDescriptionPrompt } from '../../../../../../packages/story-ai/src/prompts/backgroundDescription';
 import type { Background } from '@storyboard/story-model';
 const baseBackground: Background = {
   type: "location",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { SceneSkeletonPrompt, type SceneSkeletonInput } from "@storyboard/story-ai"
+import { SceneSkeletonPrompt, type SceneSkeletonInput } from "../../../../../../../packages/story-ai/src/prompts/sceneSkeleton"
 import { createEmptyBackground } from "@storyboard/story-model"
 
 describe("SceneSkeletonPrompt golden", () => {

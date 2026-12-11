@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { StudioAgentPrompt, type StudioAgentPromptInput } from "@storyboard/story-ai"
+import { StudioAgentPrompt, type StudioAgentPromptInput } from "../../../../../../../packages/story-ai/src/prompts/studioAgent"
 
 describe("StudioAgentPrompt golden", () => {
   const draft: StudioAgentPromptInput = {

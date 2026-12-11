@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { DraftCondensePrompt, type DraftCondenseInput } from "@storyboard/story-ai"
+import { DraftCondensePrompt, type DraftCondenseInput } from "../../../../../../../packages/story-ai/src/prompts/draftCondense"
 
 describe("DraftCondensePrompt golden", () => {
   const full: DraftCondenseInput = {

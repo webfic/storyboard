@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  isSpanRequiredTool,
-  studioAgentToolNames,
-  studioToolNamesByShape,
-} from '@storyboard/story-model';
+import { isSpanRequiredTool, studioToolNamesByShape } from '@storyboard/story-model';
+import { studioAgentToolNames } from '../../../../../packages/story-model/src/rpc/catalogs';
 
 import { findTool, isToolTarget, slashToken, toolCandidates } from '@webview/lib/studioTools';
 import type { StudioTarget } from '@webview/lib/types';

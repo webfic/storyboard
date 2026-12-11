@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { InlineCompletionPrompt, type InlineCompletionPromptContext } from "@storyboard/story-ai"
+import { InlineCompletionPrompt, type InlineCompletionPromptContext } from "../../../../../../../packages/story-ai/src/prompts/inlineCompletion"
 
 describe("InlineCompletionPrompt golden", () => {
   const prefix = "그는 창밖을 봤다.\n비가 내렸다."

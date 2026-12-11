@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url"
 
 import { describe, expect, it } from "vitest"
 
-import { analyzeSlop, type SlopFinding, slopPhrases } from "@storyboard/story-model"
+import { analyzeSlop, type SlopFinding } from "@storyboard/story-model"
+import { slopPhrases } from "../../../../../packages/story-model/src/domain/slopPhrases"
 
 function findingsByKind(findings: SlopFinding[], kind: SlopFinding["kind"]): SlopFinding[] {
   return findings.filter((finding) => finding.kind === kind)

@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  parseScene,
-  computeSceneInputHash,
-  parseSceneCache,
-  sceneNarrationHashInput,
-  serializeSceneCache,
-  type SceneCacheRecord,
-} from '@storyboard/story-model';
+import { parseScene, computeSceneInputHash, sceneNarrationHashInput, type SceneCacheRecord } from '@storyboard/story-model';
+import { parseSceneCache, serializeSceneCache } from '../../../../../../packages/story-model/src/domain/files/sceneCache';
 import type { BackgroundCard, CharacterCard } from '@storyboard/story-model';
 
 const sampleCharacter: CharacterCard = {

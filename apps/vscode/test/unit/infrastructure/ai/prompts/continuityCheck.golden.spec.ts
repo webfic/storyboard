@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { ContinuityCheckPrompt } from "@storyboard/story-ai"
+import { ContinuityCheckPrompt } from "../../../../../../../packages/story-ai/src/prompts/continuityCheck"
 
 describe("ContinuityCheckPrompt golden", () => {
   const body = "<!-- scene: 001 -->\n엘리아는 변호사였다."

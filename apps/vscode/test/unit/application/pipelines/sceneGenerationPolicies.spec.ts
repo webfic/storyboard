@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { mergeSituationsToSourceBlockLimit } from '@storyboard/story-drafts';
+import { mergeSituationsToSourceBlockLimit } from '../../../../../../packages/story-drafts/src/pipeline/sceneGenerationPolicies';
 
 describe('mergeSituationsToSourceBlockLimit', () => {
   it('merges the shortest adjacent situations until it matches source block count', () => {

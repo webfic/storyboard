@@ -16,7 +16,7 @@ import { ChapterMemoryAuditor } from '../../../packages/story-app/src/memory/cha
 import { DraftRepository } from '@storyboard/story-drafts';
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ProjectRepository } from '@storyboard/story-planning';
-import { FindingStore } from '@storyboard/story-cards';
+import { FindingStore } from '../../../packages/story-cards/src/stores/findingStore';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
 import { computeBackgroundFactConflictKey } from '../../../packages/story-cards/src/rules/backgroundFactConflictRecords';
 import { NodeUri, getStoryboardProjectPaths, type BackgroundCard } from '@storyboard/story-model';

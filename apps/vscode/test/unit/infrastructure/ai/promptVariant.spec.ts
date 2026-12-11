@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { selectPromptVariant } from '@storyboard/story-ai';
+import { selectPromptVariant } from '../../../../../../packages/story-ai/src/prompts/promptVariants';
 
 describe("selectPromptVariant", () => {
   it("lets a configured override beat the model-name rule", () => {

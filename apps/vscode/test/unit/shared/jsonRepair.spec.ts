@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { extractCompleteObjectsFromJsonArray, findFirstJsonArray } from "@storyboard/story-model"
+import { extractCompleteObjectsFromJsonArray, findFirstJsonArray } from "../../../../../packages/story-model/src/domain/jsonRepair"
 
 describe("jsonRepair", () => {
   it("finds the first balanced JSON array while respecting strings", () => {

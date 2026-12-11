@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { TraitsExtractionPrompt } from "@storyboard/story-ai"
+import { TraitsExtractionPrompt } from "../../../../../../../packages/story-ai/src/prompts/traitsExtraction"
 
 describe("TraitsExtractionPrompt golden", () => {
   const script = "엘리아: 괜찮아요.\n엘리아가 붕대를 감았다."

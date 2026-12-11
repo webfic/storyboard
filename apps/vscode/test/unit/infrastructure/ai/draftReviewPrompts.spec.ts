@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { DraftCritiquePrompt, DraftRevisionPrompt } from '@storyboard/story-ai';
+import { DraftCritiquePrompt } from '../../../../../../packages/story-ai/src/prompts/draftCritique';
+import { DraftRevisionPrompt } from '../../../../../../packages/story-ai/src/prompts/draftRevision';
 
 const userText = (artifact: { userPrefix?: string; user: string }): string => [artifact.userPrefix ?? "", artifact.user].join("\n")
 

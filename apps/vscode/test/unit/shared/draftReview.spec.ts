@@ -10,7 +10,7 @@ import {
   scoreCritique,
   shouldPassRevise,
 } from '@storyboard/story-model';
-import { toContinuityIssue } from '@storyboard/story-ai';
+import { toContinuityIssue } from '../../../../../packages/story-ai/src/services/aiResponseCoercion';
 import type { ContinuityIssueLike, DraftCritiqueIssue } from '@storyboard/story-model';
 
 describe("coerceCritiqueIssues", () => {

@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { MockAiProvider } from '@storyboard/story-ai';
+import { MockAiProvider } from '../../../packages/story-ai/src/providers/MockAiProvider';
 import { AiProviderError, parseDraft, type AiGenerateRequest, type AiGenerateResponse } from '@storyboard/story-model';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { writeSceneBundleFromYaml } from './fixtures/sceneBundles';

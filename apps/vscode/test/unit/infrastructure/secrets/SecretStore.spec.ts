@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import { createApiKeySecretKey, SecretStore } from '@storyboard/story-settings';
-import type {
-  StoryboardSecretStorageChangeEvent,
-  StoryboardSecretStorageLike,
-} from '@storyboard/story-settings';
+import type { StoryboardSecretStorageLike } from '@storyboard/story-settings';
+import { type StoryboardSecretStorageChangeEvent } from '../../../../../../packages/story-settings/src/stores/SecretStore';
 
 class FakeSecretStorage implements StoryboardSecretStorageLike {
   public readonly values = new Map<string, string>()

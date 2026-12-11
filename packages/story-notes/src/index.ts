@@ -3,9 +3,7 @@ export {
   type NoteLocation,
   NoteSourceError,
 } from '#notes/ports/noteSource';
-export { NotionExportNoteSource } from '#notes/stores/notionExportNoteSource';
-export { type NoteHttpFetch, NotionNoteSource } from '#notes/stores/notionNoteSource';
-export { ObsidianNoteSource } from '#notes/stores/obsidianNoteSource';
+export { type NoteHttpFetch } from '#notes/stores/notionNoteSource';
 export { NoteAbsorbRepository } from '#notes/stores/noteAbsorbRepository';
 export { NoteSourceProvider } from '#notes/stores/noteSourceProvider';
 export type { CollectedNotes, INoteSource } from '#notes/ports/noteSource';

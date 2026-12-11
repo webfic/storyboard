@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest"
 import * as vscode from "vscode"
 
-import { UsageLedgerRecorder, UsageStore } from '@storyboard/story-ai';
+import { UsageLedgerRecorder } from '@storyboard/story-ai';
+import { UsageStore } from '../../../../../../packages/story-ai/src/stores/usageStore';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import { type IFileSystem } from '@storyboard/story-host';
-import { MemorySqlDatabaseHost } from "@storyboard/story-host-node"
+import { MemorySqlDatabaseHost } from "../../../../../../packages/story-host-node/src/nodeSqlDatabase"
 
 function createCaches(): WorkspaceCaches {
   const fileSystem = { createDirectory: async (): Promise<void> => undefined } as unknown as IFileSystem

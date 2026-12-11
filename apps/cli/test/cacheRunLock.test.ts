@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CacheDatabase } from '@storyboard/story-cache';
-import { RunLockStore } from '@storyboard/story-workspace';
+import { RunLockStore } from '../../../packages/story-workspace/src/stores/runLockStore';
 import { NodeUri, type WorkspaceRunLockHolder } from '@storyboard/story-model';
 import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 

@@ -17,7 +17,6 @@ export {
   type OAuthRegistration,
   type OAuthTokens,
   SecretStore,
-  type StoryboardSecretStorageChangeEvent,
   type StoryboardSecretStorageLike,
   createApiKeySecretKey,
 } from '#settings/stores/SecretStore';

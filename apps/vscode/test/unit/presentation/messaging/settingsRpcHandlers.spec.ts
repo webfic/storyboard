@@ -1,21 +1,17 @@
 import { describe, expect, it } from "vitest"
 
 import { createWebviewBridge, type StoryboardWebviewLike } from "@/presentation/messaging/bridge"
-import {
-  parseStoryboardRequestMessage,
-  settingsUpdateProviderModelRequestPayloadSchema,
-  settingsUpdateSettingValueRequestPayloadSchema,
-  settingsUpdateTaskAiConfigRequestPayloadSchema,
-  storyboardMessageProtocolVersion,
-  aiProviderIds,
-  listAvailableProviderIds,
-  aiTaskNames,
-  storyboardModelCatalog,
-} from "@storyboard/story-model"
+import { parseStoryboardRequestMessage, aiProviderIds, listAvailableProviderIds, aiTaskNames, storyboardModelCatalog } from "@storyboard/story-model"
+import { settingsUpdateProviderModelRequestPayloadSchema, settingsUpdateSettingValueRequestPayloadSchema, settingsUpdateTaskAiConfigRequestPayloadSchema } from "../../../../../../packages/story-model/src/rpc/settings"
+import { storyboardMessageProtocolVersion } from "../../../../../../packages/story-model/src/rpc/atoms"
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { SettingsManager } from '../../../../../../packages/story-app/src/settings/settingsManager';
 import { createAiProviderRegistry } from '@storyboard/story-ai';
-import type { AiProviderRegistry, ClaudeClientLike, GoogleClientLike, OllamaClientLike, OpenAiClientLike } from '@storyboard/story-ai';
+import type { AiProviderRegistry } from '@storyboard/story-ai';
+import { type ClaudeClientLike } from '../../../../../../packages/story-ai/src/providers/ClaudeProvider';
+import { type GoogleClientLike } from '../../../../../../packages/story-ai/src/providers/GoogleProvider';
+import { type OllamaClientLike } from '../../../../../../packages/story-ai/src/providers/OllamaProvider';
+import { type OpenAiClientLike } from '../../../../../../packages/story-ai/src/providers/OpenAiProvider';
 import { type AiManager } from '@storyboard/story-app';
 import type {
   StoryboardConfigurationLike,

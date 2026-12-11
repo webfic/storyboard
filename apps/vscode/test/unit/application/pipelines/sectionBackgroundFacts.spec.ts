@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { scopeBackgroundFacts } from '@storyboard/story-drafts';
+import { scopeBackgroundFacts } from '../../../../../../packages/story-drafts/src/pipeline/sectionBackgroundFacts';
 
 describe('scopeBackgroundFacts', () => {
   const scenePlaces = ['집 거실, 발코니 앞 가림막', '형제 방', '학교 교문 앞', '옥상 발코니'];

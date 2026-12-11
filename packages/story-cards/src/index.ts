@@ -29,13 +29,7 @@ export {
   type CardReading,
   type CardViewReading,
 } from '#cards/cardManager';
-export {
-  buildCardStores,
-  buildCardsModule,
-  type CardStores,
-  type CardStoresDependencies,
-  type CardsModuleDependencies,
-} from '#cards/cardsModule';
+export { buildCardStores, type CardStores, type CardStoresDependencies } from '#cards/cardsModule';
 export type {
   CardReferenceRemoval,
   CardRemovalLine,

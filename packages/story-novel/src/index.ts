@@ -5,7 +5,6 @@ export {
   type NovelRunResult,
   type NovelRunSpending,
 } from '#novel/novelManager';
-export { buildNovelModule, type NovelModuleDependencies } from '#novel/novelModule';
 export {
   novelStageLabel,
   overrideNovelPipelinePlan,

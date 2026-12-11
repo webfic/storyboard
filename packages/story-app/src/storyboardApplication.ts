@@ -71,7 +71,7 @@ import {
   type RunGate,
   type WorkspaceManager,
 } from '@storyboard/story-workspace';
-import { buildNovelModule, type NovelManager } from '@storyboard/story-novel';
+import { NovelManager } from '@storyboard/story-novel';
 import { StudioFollowUpRepository } from '@storyboard/story-studio';
 import { StudioContextRepository } from '#app/studio/studioContextRepository';
 import { StudioManager } from '#app/studio/studioManager';
@@ -346,7 +346,7 @@ function buildServices(
     }),
     lockOwner: options.lockOwner,
   });
-  const novelDesk: NovelManager = buildNovelModule({
+  const novelDesk: NovelManager = new NovelManager({
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,
     caches: foundation.caches,

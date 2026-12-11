@@ -61,34 +61,11 @@ const PACKAGE_INTERNAL_PREFIXES = {
   'story-novel': '#novel/',
 };
 
-// A package imports only the packages below it, so two packages never lean on each other. The
-// first entry is the top. An upward import that a later change removes is listed until then.
-const PACKAGE_ORDER = [
-  'story-app',
-  'story-novel',
-  'story-workspace',
-  'story-studio',
-  'story-interviews',
-  'story-notes',
-  'story-drafts',
-  'story-memory',
-  'story-planning',
-  'story-scenes',
-  'story-cards',
-  'story-ai',
-  'story-settings',
-  'story-bundles',
-  'story-cache',
-  'story-host-node',
-  'story-host',
-  'story-model',
-];
-const UPWARD_IMPORTS_TO_REMOVE = [];
-
-// A module package knows only the base packages below it, never another module package: what two
-// modules share is a contract in story-model, and a flow that needs two modules lives in story-app.
-// The names a module still imports from another are listed in siblingImportsToRemove.json, which
-// only shrinks.
+// Three layers. story-app, the composition root that holds every flow, may import any package. A
+// module package imports only base packages, never another module package: what two modules share
+// is a contract in story-model, and a flow that needs two modules lives in story-app. A base
+// package imports only the base packages after it in BASE_PACKAGE_ORDER.
+const APP_PACKAGE = 'story-app';
 const MODULE_PACKAGES = [
   'story-novel',
   'story-workspace',
@@ -101,87 +78,38 @@ const MODULE_PACKAGES = [
   'story-scenes',
   'story-cards',
 ];
-const SIBLING_IMPORTS_FILE = path.join(REPO_ROOT, 'scripts', 'architecture', 'siblingImportsToRemove.json');
-const SIBLING_IMPORTS_TO_REMOVE = JSON.parse(fs.readFileSync(SIBLING_IMPORTS_FILE, 'utf8'));
-
-function listImportedNames(statement) {
-  if (ts.isImportDeclaration(statement)) {
-    const clause = statement.importClause;
-    if (!clause) {
-      return ['*'];
-    }
-    const names = clause.name ? ['default'] : [];
-    const bindings = clause.namedBindings;
-    if (bindings && ts.isNamespaceImport(bindings)) {
-      names.push('*');
-    }
-    if (bindings && ts.isNamedImports(bindings)) {
-      names.push(...bindings.elements.map((element) => (element.propertyName ?? element.name).text));
-    }
-    return names;
-  }
-
-  if (statement.exportClause && ts.isNamedExports(statement.exportClause)) {
-    return statement.exportClause.elements.map((element) => (element.propertyName ?? element.name).text);
-  }
-  return ['*'];
-}
-
-function checkSiblingImport(name, statement, importPath, relative, seenSiblingNames, failures) {
-  const imported = packageNameOf(importPath);
-  const isSiblingImport =
-    imported !== null && imported !== name && MODULE_PACKAGES.includes(name) && MODULE_PACKAGES.includes(imported);
-
-  if (!isSiblingImport) {
-    return;
-  }
-
-  const listed = SIBLING_IMPORTS_TO_REMOVE[name]?.[imported] ?? [];
-  for (const importedName of listImportedNames(statement)) {
-    if (listed.includes(importedName)) {
-      seenSiblingNames.add(`${name}:${imported}:${importedName}`);
-    } else {
-      failures.push(
-        `${name} imports ${importedName} from the module ${imported}; a module imports only base packages (put the contract in story-model, or the flow in story-app): ${relative}`,
-      );
-    }
-  }
-}
-
-function checkSiblingImportsStillExist(seenSiblingNames, failures) {
-  for (const [name, byImported] of Object.entries(SIBLING_IMPORTS_TO_REMOVE)) {
-    for (const [imported, names] of Object.entries(byImported)) {
-      for (const importedName of names.filter((listedName) => !seenSiblingNames.has(`${name}:${imported}:${listedName}`))) {
-        failures.push(
-          `${name} no longer imports ${importedName} from ${imported}; remove it from siblingImportsToRemove.json`,
-        );
-      }
-    }
-  }
-}
-
-function countSiblingImportsToRemove() {
-  return Object.values(SIBLING_IMPORTS_TO_REMOVE)
-    .flatMap((byImported) => Object.values(byImported))
-    .reduce((sum, names) => sum + names.length, 0);
-}
+const BASE_PACKAGE_ORDER = [
+  'story-ai',
+  'story-settings',
+  'story-bundles',
+  'story-cache',
+  'story-host-node',
+  'story-host',
+  'story-model',
+];
 
 function packageNameOf(importPath) {
   const match = /^@storyboard\/([^/]+)/.exec(importPath);
   return match ? match[1] : null;
 }
 
-function isListedUpwardImport(from, to) {
-  return UPWARD_IMPORTS_TO_REMOVE.some((edge) => edge.from === from && edge.to === to);
+function layerOf(name) {
+  if (name === APP_PACKAGE) {
+    return 'app';
+  }
+  if (MODULE_PACKAGES.includes(name)) {
+    return 'module';
+  }
+  return BASE_PACKAGE_ORDER.includes(name) ? 'base' : undefined;
 }
 
-function checkPackageIsOrdered(name, failures) {
-  if (!PACKAGE_ORDER.includes(name)) {
-    failures.push(`${name} is not in PACKAGE_ORDER`);
+function checkPackageHasLayer(name, failures) {
+  if (layerOf(name) === undefined) {
+    failures.push(`${name} is in no layer: add it to MODULE_PACKAGES or BASE_PACKAGE_ORDER`);
   }
 }
 
-function checkImportOrder(name, importPath, relative, seenUpwardImports, failures) {
+function checkImportLayer(name, importPath, relative, failures) {
   const imported = packageNameOf(importPath);
 
   if (!imported) {
@@ -195,22 +123,29 @@ function checkImportOrder(name, importPath, relative, seenUpwardImports, failure
     return;
   }
 
-  if (isListedUpwardImport(name, imported)) {
-    seenUpwardImports.add(`${name}->${imported}`);
+  const importerLayer = layerOf(name);
+  const importedLayer = layerOf(imported);
+
+  if (importerLayer === 'app') {
     return;
   }
 
-  const isImportedBelow = PACKAGE_ORDER.indexOf(imported) > PACKAGE_ORDER.indexOf(name);
-  if (!isImportedBelow) {
-    failures.push(`${name} imports ${imported}, which is not below it in PACKAGE_ORDER: ${relative}`);
+  if (importedLayer === 'module' && importerLayer === 'module') {
+    failures.push(
+      `${name} imports the module ${imported}; a module imports only base packages (put the contract in story-model, or the flow in story-app): ${relative}`,
+    );
+    return;
   }
-}
 
-function checkUpwardImportsStillExist(seenUpwardImports, failures) {
-  for (const { from, to } of UPWARD_IMPORTS_TO_REMOVE) {
-    if (!seenUpwardImports.has(`${from}->${to}`)) {
-      failures.push(`${from} no longer imports ${to}; remove the pair from UPWARD_IMPORTS_TO_REMOVE`);
-    }
+  if (importedLayer !== 'base') {
+    failures.push(`${name} imports ${imported}, which is not in a layer below it: ${relative}`);
+    return;
+  }
+
+  const isBaseImportedBelow =
+    BASE_PACKAGE_ORDER.indexOf(imported) > BASE_PACKAGE_ORDER.indexOf(name);
+  if (importerLayer === 'base' && !isBaseImportedBelow) {
+    failures.push(`${name} imports ${imported}, which is not below it in BASE_PACKAGE_ORDER: ${relative}`);
   }
 }
 
@@ -247,11 +182,8 @@ function isBarrelImportAllowed(statement, importerSubpath, entryModules) {
 const summary = [];
 
 function checkSharedPackages(failures) {
-  const seenUpwardImports = new Set();
-  const seenSiblingNames = new Set();
-
   for (const name of SHARED_PACKAGES) {
-    checkPackageIsOrdered(name, failures);
+    checkPackageHasLayer(name, failures);
     const packageRoot = path.join(PACKAGES_ROOT, name, 'src');
 
     if (!fs.existsSync(packageRoot)) {
@@ -287,8 +219,7 @@ function checkSharedPackages(failures) {
           failures.push(`${name} imports vscode: ${relative}`);
         }
 
-        checkImportOrder(name, importPath, relative, seenUpwardImports, failures);
-        checkSiblingImport(name, statement, importPath, relative, seenSiblingNames, failures);
+        checkImportLayer(name, importPath, relative, failures);
 
         if (importPath.startsWith('@/') || importPath.startsWith('@webview/')) {
           failures.push(`${name} imports an app module: ${relative} -> ${importPath}`);
@@ -317,9 +248,6 @@ function checkSharedPackages(failures) {
       }
     }
   }
-
-  checkUpwardImportsStillExist(seenUpwardImports, failures);
-  checkSiblingImportsStillExist(seenSiblingNames, failures);
 }
 
 // 값 하나를 한 파일만 갖게 만들어 두어도, 다음 사람이 급할 때 리터럴을 다시 적으면 원래대로
@@ -418,6 +346,6 @@ if (failures.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `Workspace architecture check passed: ${summary.join(', ')}, ${OWNED_LITERALS.length} owned literals, ${countSiblingImportsToRemove()} sibling module imports still to remove.`,
+    `Workspace architecture check passed: ${summary.join(', ')}, ${OWNED_LITERALS.length} owned literals.`,
   );
 }

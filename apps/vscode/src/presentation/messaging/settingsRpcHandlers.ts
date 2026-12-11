@@ -16,11 +16,8 @@ import {
   storyboardSettingCatalog,
 } from '@storyboard/story-model';
 import type { AiGateway } from '@storyboard/story-ai';
-import type {
-  ProviderModelConfig,
-  SettingsManager,
-  TaskAiConfigOverride,
-} from '@storyboard/story-settings';
+import type { ProviderModelConfig, TaskAiConfigOverride } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-app';
 
 export interface SettingsRpcHandlersDependencies {
   readonly settings: SettingsManager;

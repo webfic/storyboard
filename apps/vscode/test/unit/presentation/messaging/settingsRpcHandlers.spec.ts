@@ -12,7 +12,8 @@ import {
   aiTaskNames,
   storyboardModelCatalog,
 } from "@storyboard/story-model"
-import { ConfigBridge, SecretStore, SettingsManager } from '@storyboard/story-settings';
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import { SettingsManager } from '../../../../../../packages/story-app/src/settings/settingsManager';
 import { createAiProviderRegistry } from '@storyboard/story-ai';
 import type {
   AiGateway,

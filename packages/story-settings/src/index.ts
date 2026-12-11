@@ -1,9 +1,4 @@
 export {
-  SettingsManager,
-  type SettingsManagerDependencies,
-  type TaskAiConfigUpdate,
-} from '#settings/settingsManager';
-export {
   type ConfigurationTarget,
   type FileConfiguration,
   configurationTargets,

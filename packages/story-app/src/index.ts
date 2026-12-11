@@ -155,3 +155,4 @@ export type { GenerateStoryStateResult } from '#app/drafts/generateStoryStateUse
 export type { SummarizeChaptersResult } from '#app/memory/summarizeChaptersUseCase';
 export type { MemoryManager } from '#app/memory/memoryManager';
 export type { StoryMemoryAudit } from '#app/memory/storyMemoryAuditor';
+export type { SettingsManager } from '#app/settings/settingsManager';

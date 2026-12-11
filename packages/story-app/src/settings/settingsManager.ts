@@ -9,10 +9,11 @@ import type {
 import type {
   CliProviderConfig,
   ConfigBridge,
+  OAuthConnection,
   ProviderModelConfig,
+  SecretStore,
   TaskAiConfigOverride,
-} from '#settings/stores/ConfigBridge';
-import type { OAuthConnection, SecretStore } from '#settings/stores/SecretStore';
+} from '@storyboard/story-settings';
 
 export interface SettingsManagerDependencies {
   readonly configBridge: ConfigBridge;

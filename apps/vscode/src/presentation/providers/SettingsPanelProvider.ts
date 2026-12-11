@@ -5,7 +5,7 @@ import { createWebviewBridge, type StoryboardRpcHandlers } from '@/presentation/
 import { AiRpc } from '@/presentation/messaging/aiRpcHandlers';
 import { aiProviderIds } from '@storyboard/story-model';
 import type { AiGateway } from '@storyboard/story-ai';
-import type { SettingsManager } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-app';
 import {
   ContractRpc,
   type ContractRpcDependencies,

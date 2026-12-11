@@ -1,7 +1,6 @@
-import { buildChapterSummariesMarkdown, flattenChapterPlan, getStoryboardProjectPaths, type ChapterPlan, type ChapterSummary, type IChapterSummaryLedger, type StoryboardProject, type StoryUri } from '@storyboard/story-model';
+import { buildChapterSummariesMarkdown, flattenChapterPlan, getStoryboardProjectPaths, type ChapterPlan, type ChapterSummary, type IChapterSummaryLedger, type StoryboardProject, type StoryUri, type IChapterOutlineStore } from '@storyboard/story-model';
 
 import type { IFileSystem } from '@storyboard/story-host';
-import type { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ChapterSummaryStore, type CachedChapterSummary } from '#memory/stores/chapterSummaryStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { ProjectRepository } from '@storyboard/story-planning';
@@ -9,7 +8,7 @@ import { ProjectRepository } from '@storyboard/story-planning';
 export interface ChapterSummaryLedgerDependencies {
   readonly fileSystem: IFileSystem;
   readonly caches: WorkspaceCaches;
-  readonly chapters: ChapterOutlineStore;
+  readonly chapters: IChapterOutlineStore;
 }
 
 const unsealedHash: string = '';

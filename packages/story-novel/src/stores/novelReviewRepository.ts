@@ -1,13 +1,4 @@
-import type { ChapterSummaryLedger } from '@storyboard/story-memory';
-import {
-  joinStoryPath,
-  type StoryUri,
-  getStoryboardProjectPaths,
-  mainThreadId,
-  type ChapterSummary,
-  type StoryboardProjectPaths,
-  type ManuscriptDraftEntry,
-} from '@storyboard/story-model';
+import { joinStoryPath, type StoryUri, getStoryboardProjectPaths, mainThreadId, type ChapterSummary, type StoryboardProjectPaths, type ManuscriptDraftEntry, type IChapterSummaryLedger } from '@storyboard/story-model';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { INovelReviewRepository, NovelReviewSource } from '#novel/ports/novelPipelinePorts';
 import { DraftRepository } from '@storyboard/story-drafts';
@@ -16,7 +7,7 @@ export class NovelReviewRepository implements INovelReviewRepository {
   public constructor(
     private readonly fileSystem: IFileSystem,
     private readonly facts: CardFactReader,
-    private readonly summaries: ChapterSummaryLedger,
+    private readonly summaries: IChapterSummaryLedger,
   ) {}
 
   public async loadReviewSource(workspaceRoot: StoryUri): Promise<NovelReviewSource> {

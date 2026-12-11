@@ -5,6 +5,9 @@
       "node"
     ],
     "paths": {
+      "@storyboard/story-rpc": [
+        "../story-rpc/src/index.ts"
+      ],
       "@storyboard/story-contracts": [
         "../story-contracts/src/index.ts"
       ],

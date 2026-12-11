@@ -78,4 +78,24 @@ describe('refuseEnginePackages', () => {
 
     expect(reports).toEqual([]);
   });
+
+  it('refuses the webview RPC contract to an app that has no webview', () => {
+    const reports: string[] = reportsFor(
+      ["import type { StoryboardRequestMethod } from '@storyboard/story-rpc';", ''].join('\n'),
+      refuseEnginePackages('CLI'),
+    );
+
+    expect(reports).toEqual([
+      'CLI imports @storyboard/story-rpc; only the extension speaks the webview RPC contract',
+    ]);
+  });
+
+  it('lets the extension import the webview RPC contract', () => {
+    const reports: string[] = reportsFor(
+      ["import type { StoryboardRequestMethod } from '@storyboard/story-rpc';", ''].join('\n'),
+      refuseEnginePackages('Extension', { canImportRpcContract: true }),
+    );
+
+    expect(reports).toEqual([]);
+  });
 });

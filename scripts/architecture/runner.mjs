@@ -87,9 +87,19 @@ const APP_IMPORTABLE_PACKAGES = new Set([
   '@storyboard/story-host-node',
   '@storyboard/story-settings',
 ]);
+// The RPC contract is what the extension host and its webview say to each other; no other app has a
+// webview to speak it with.
+const RPC_CONTRACT_PACKAGE = '@storyboard/story-rpc';
 
-export function refuseEnginePackages(appName) {
+export function refuseEnginePackages(appName, { canImportRpcContract = false } = {}) {
   return (filePath, importPath, _statement, report) => {
+    if (importPath === RPC_CONTRACT_PACKAGE) {
+      if (!canImportRpcContract) {
+        report(`${appName} imports ${importPath}; only the extension speaks the webview RPC contract`, filePath);
+      }
+      return;
+    }
+
     if (!importPath.startsWith('@storyboard/') || APP_IMPORTABLE_PACKAGES.has(importPath)) {
       return;
     }

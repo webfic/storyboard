@@ -20,9 +20,6 @@
       "@storyboard/story-ai": [
         "../story-ai/src/index.ts"
       ],
-      "@storyboard/story-model/contracts": [
-        "../story-model/src/contracts.ts"
-      ],
       "@storyboard/story-cache": [
         "../story-cache/src/index.ts"
       ],

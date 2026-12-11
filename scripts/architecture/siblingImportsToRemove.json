@@ -1,11 +1,5 @@
 {
   "story-interviews": {
     "story-drafts": ["SceneNarrationResolver", "generationParameterDefault"]
-  },
-  "story-novel": {
-    "story-scenes": ["CardFactReader"]
-  },
-  "story-planning": {
-    "story-scenes": ["CardFactReader"]
   }
 }

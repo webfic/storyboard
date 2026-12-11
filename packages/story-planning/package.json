@@ -17,8 +17,7 @@
   ],
   "dependencies": {
     "@storyboard/story-host": "*",
-    "@storyboard/story-model": "*",
-    "@storyboard/story-scenes": "*"
+    "@storyboard/story-model": "*"
   },
   "devDependencies": {
     "@types/node": "^20.12.12",

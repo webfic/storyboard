@@ -5,9 +5,8 @@ import type {
   InterviewQuestionInput,
   InterviewRelationSpeechQuestion,
 } from '@storyboard/story-ai';
-import { extractQuotedAddressTerms, findBeatCoinedAddresses, getStoryboardProjectPaths, type INoteAbsorbRepository, listAddressTermsCoinedAfter, NarrationError, type CharacterCard, type CharacterRelation, type InterviewAxis, type InterviewBeatSituation, type NarrationDirective, type SceneFile, type StoryboardCard, type StoryboardProjectPaths, type StoryUri } from '@storyboard/story-model';
+import { extractQuotedAddressTerms, findBeatCoinedAddresses, getStoryboardProjectPaths, type INoteAbsorbRepository, listAddressTermsCoinedAfter, NarrationError, type CharacterCard, type CharacterRelation, type InterviewAxis, type InterviewBeatSituation, type NarrationDirective, type SceneFile, type StoryboardCard, type StoryboardProjectPaths, type StoryUri, type ISceneNarrationResolver } from '@storyboard/story-model';
 
-import type { SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { InterviewContext } from '#interviews/useCases/interviewContextLoader';
 import { describeBeatSituation, unseenValueIds } from '#interviews/rules/interviewCoverage';
 import {
@@ -78,7 +77,7 @@ function listInterviewPartners(context: InterviewContext): InterviewPartner[] {
 export interface InterviewQuestionWriterDependencies {
   readonly logger: IStoryboardLogger;
   readonly noteAbsorb: INoteAbsorbRepository;
-  readonly sceneNarration: SceneNarrationResolver;
+  readonly sceneNarration: ISceneNarrationResolver;
 }
 
 export class InterviewQuestionWriter {
@@ -192,7 +191,7 @@ export class InterviewQuestionWriter {
     }
 
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(context.workspaceRoot);
-    const resolver: SceneNarrationResolver = this.dependencies.sceneNarration;
+    const resolver: ISceneNarrationResolver = this.dependencies.sceneNarration;
     try {
       const narration: NarrationDirective | undefined = await resolver.resolveNarration(
         paths,

@@ -1,5 +1,5 @@
 {
   "story-interviews": {
-    "story-drafts": ["SceneNarrationResolver", "generationParameterDefault"]
+    "story-drafts": ["generationParameterDefault"]
   }
 }

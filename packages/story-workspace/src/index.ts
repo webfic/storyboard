@@ -5,7 +5,6 @@ export type {
   ResourceOverrideProblem,
   ResourceOverrideReport,
 } from '#workspace/ports/resourceOverrideLoader';
-export { buildWorkspaceModule, type WorkspaceModuleDependencies } from '#workspace/workspaceModule';
 export {
   RunGate,
   type RunGateDependencies,

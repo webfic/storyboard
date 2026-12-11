@@ -69,7 +69,10 @@ An npm-workspaces monorepo. Packages expose TypeScript source with no build step
 | [`apps/cli`](apps/cli/) | `@storyboard/cli` | The CLI (`storyboard`): the headline product and reference implementation |
 | [`packages/story-app`](packages/story-app/) | `@storyboard/story-app` | The composition root and manager facades every app shares, and every domain's flow: cards, scenes, planning, memory, drafts (with the scene runner), studio, interviews, notes, the manuscript, the workspace folder and the novel pipeline |
 | [`packages/story-*`](packages/) | `@storyboard/story-*` | Module packages: cards, scenes, planning, memory, drafts (the scene pipeline's stages), notes, interviews, studio, the workspace folder and the novel run record, plus the cache database and the host ports |
-| [`packages/story-model`](packages/story-model/) | `@storyboard/story-model` | File format (schemas, codecs, path conventions, shared fixtures), contracts, pure policies |
+| [`packages/story-format`](packages/story-format/) | `@storyboard/story-format` | Element vocabulary and file format (schemas, codecs, path conventions, shared fixtures); the webview reads it too |
+| [`packages/story-contracts`](packages/story-contracts/) | `@storyboard/story-contracts` | AI contracts and catalogs, the records modules hand between them; the webview reads it too |
+| [`packages/story-rpc`](packages/story-rpc/) | `@storyboard/story-rpc` | The contract between the extension and its webview |
+| [`packages/story-model`](packages/story-model/) | `@storyboard/story-model` | Pure policies, path rules, the storage contracts modules share |
 | [`packages/story-ai`](packages/story-ai/) | `@storyboard/story-ai` | AI engine: provider registry, prompt catalog, ports |
 | [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | The shared home (`~/.storyboard`): config layers, the secrets file, watchers |
 | [`packages/story-host-node`](packages/story-host-node/) | `@storyboard/story-host-node` | Node host adapters: file system, workspace locator |

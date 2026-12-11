@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { type CardRoster, type ElementBundle, type ISceneRepository, type SceneBundleContent, type SceneRoster, type SceneRosterEntry, STORYBOARD_RELATIVE_PATHS, bundleFileNames, bundleFileRelativePath, elementKindDirectories, formatBundleDirectoryName, joinStoryPath, parseBundleDirectoryName, structureWithProjectThreads, type Beat, type BundleDirectoryNameParts, type SceneBeat, type SceneBeatDetail, SceneParseError, type SceneCard, type SceneFile, type SceneHeader, type SceneDialogueRecord, type SceneStoryState, type StoryStructure, type StoryUri, type StructureSceneEntry, type WriteSceneCardOptions, type WrittenScene } from '@storyboard/story-model';
+import { type CardRoster, type ElementBundle, type ISceneRepository, type SceneBundleContent, type SceneRoster, type SceneRosterEntry, STORYBOARD_RELATIVE_PATHS, bundleFileNames, bundleFileRelativePath, elementKindDirectories, formatBundleDirectoryName, joinStoryPath, parseBundleDirectoryName, structureWithProjectThreads, type Beat, type BundleDirectoryNameParts, type SceneBeat, type SceneBeatDetail, SceneParseError, type SceneCard, type SceneFile, type SceneHeader, type SceneDialogueRecord, type SceneStoryState, type StoryStructure, type StoryUri, type StructureSceneEntry, type WriteSceneCardOptions, type WrittenScene, type ICardRepository } from '@storyboard/story-model';
 import { planSceneBundle, projectSceneFile, type PlannedSceneBundle, type SceneCastResolvers, type SceneProjectionLookup } from '#scenes/rules/sceneProjection';
 
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
@@ -10,12 +10,11 @@ import { BundleFileAccess } from '@storyboard/story-bundles';
 import { ElementBundleRepository, type BundleListing } from '@storyboard/story-bundles';
 import { SceneBundleFiles } from '#scenes/stores/sceneBundleFiles';
 import { StructureRepository } from '#scenes/stores/structureRepository';
-import type { WorkspaceCards } from '@storyboard/story-cards';
 
 export interface WorkspaceScenesDependencies {
   readonly fileSystem: IFileSystem;
   readonly caches: WorkspaceCaches;
-  readonly cards: WorkspaceCards;
+  readonly cards: ICardRepository;
 }
 
 type SceneBundle = ElementBundle & { readonly header: SceneHeader };

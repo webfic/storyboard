@@ -4,13 +4,13 @@ import {
   type GeneratedSceneSeed,
   type StatementSource,
   type StoryUri,
+  type ISceneRepository,
 } from '@storyboard/story-model';
-import type { WorkspaceScenes } from '@storyboard/story-scenes';
 
 const seedSource: StatementSource = { origin: 'studio' };
 
 export class SceneSeedRepository implements ISceneSeedRepository {
-  public constructor(private readonly scenes: WorkspaceScenes) {}
+  public constructor(private readonly scenes: ISceneRepository) {}
 
   public async saveSeeds(
     workspaceRoot: StoryUri,

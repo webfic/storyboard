@@ -1,14 +1,13 @@
-import { hasStoryboardProjectAt, type StoryUri } from '@storyboard/story-model';
+import { hasStoryboardProjectAt, type StoryUri, type ISceneRepository } from '@storyboard/story-model';
 import type { IWorkspaceLocator } from '@storyboard/story-host';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { BatchSceneList, ISceneBatchRepository } from '#drafts/ports/draftRepositories';
 
 export class SceneBatchRepository implements ISceneBatchRepository {
   public constructor(
     private readonly fileSystem: IFileSystem,
     private readonly workspaceLocator: IWorkspaceLocator,
-    private readonly scenes: WorkspaceScenes,
+    private readonly scenes: ISceneRepository,
   ) {}
 
   public async listStoryboardScenes(): Promise<BatchSceneList> {

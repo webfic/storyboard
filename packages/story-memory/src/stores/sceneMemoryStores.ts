@@ -1,13 +1,13 @@
-import type {
-  ISceneMemoryStores,
-  SceneMemory,
-  StoryboardProjectPaths,
-  VoiceSampleSettings,
+import {
+  type ISceneMemoryStores,
+  type SceneMemory,
+  type StoryboardProjectPaths,
+  type VoiceSampleSettings,
+  type ICardRepository,
+  type ISceneRepository,
 } from '@storyboard/story-model';
 
 import { BackgroundFactConflictStore } from '@storyboard/story-cards';
-import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import {
   BackgroundMemoryStore,
@@ -18,8 +18,8 @@ import type { IFileSystem } from '@storyboard/story-host';
 
 export interface SceneMemoryStoresDependencies {
   readonly fileSystem: IFileSystem;
-  readonly cards: WorkspaceCards;
-  readonly scenes: WorkspaceScenes;
+  readonly cards: ICardRepository;
+  readonly scenes: ISceneRepository;
   readonly caches: WorkspaceCaches;
   readonly voiceSamples: VoiceSampleSettings;
 }

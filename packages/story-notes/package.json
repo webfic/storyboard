@@ -17,11 +17,9 @@
   ],
   "dependencies": {
     "@storyboard/story-cache": "*",
-    "@storyboard/story-cards": "*",
     "@storyboard/story-host": "*",
     "@storyboard/story-model": "*",
     "@storyboard/story-planning": "*",
-    "@storyboard/story-scenes": "*",
     "@storyboard/story-settings": "*"
   },
   "devDependencies": {

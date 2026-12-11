@@ -13,15 +13,15 @@ import {
   type Draft,
   type StoryboardCard,
   type BibleSubjectKind,
+  type ICardRepository,
 } from '@storyboard/story-model';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
-import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { WorkspaceScenes } from '#scenes/stores/workspaceScenes';
 
 export class CardRecommendationRepository implements ICardRecommendationRepository {
   public constructor(
     private readonly fileSystem: IFileSystem,
-    private readonly cards: WorkspaceCards,
+    private readonly cards: ICardRepository,
     private readonly scenes: WorkspaceScenes,
   ) {}
 

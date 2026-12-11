@@ -1,20 +1,14 @@
 {
-  "story-drafts": {
-    "story-scenes": ["WorkspaceScenes"]
-  },
   "story-interviews": {
-    "story-cards": ["WorkspaceCards"],
     "story-drafts": ["SceneNarrationResolver", "generationParameterDefault"]
   },
   "story-memory": {
-    "story-cards": ["BackgroundFactConflictStore", "WorkspaceCards"],
+    "story-cards": ["BackgroundFactConflictStore"],
     "story-planning": ["ProjectRepository"],
-    "story-scenes": ["ChapterOutlineStore", "WorkspaceScenes"]
+    "story-scenes": ["ChapterOutlineStore"]
   },
   "story-notes": {
-    "story-cards": ["WorkspaceCards"],
-    "story-planning": ["ProjectRepository"],
-    "story-scenes": ["WorkspaceScenes"]
+    "story-planning": ["ProjectRepository"]
   },
   "story-novel": {
     "story-drafts": ["DraftRepository"],
@@ -23,14 +17,6 @@
     "story-scenes": ["CardFactReader"]
   },
   "story-planning": {
-    "story-cards": ["WorkspaceCards"],
-    "story-scenes": ["CardFactReader", "ChapterOutlineStore", "WorkspaceScenes"]
-  },
-  "story-scenes": {
-    "story-cards": ["WorkspaceCards"]
-  },
-  "story-studio": {
-    "story-cards": ["WorkspaceCards"],
-    "story-scenes": ["WorkspaceScenes"]
+    "story-scenes": ["CardFactReader", "ChapterOutlineStore"]
   }
 }

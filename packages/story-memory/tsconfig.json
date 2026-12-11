@@ -11,9 +11,6 @@
       "@storyboard/story-cache": [
         "../story-cache/src/index.ts"
       ],
-      "@storyboard/story-cards": [
-        "../story-cards/src/index.ts"
-      ],
       "@storyboard/story-host": [
         "../story-host/src/index.ts"
       ],
@@ -23,17 +20,8 @@
       "@storyboard/story-model/contracts": [
         "../story-model/src/contracts.ts"
       ],
-      "@storyboard/story-planning": [
-        "../story-planning/src/index.ts"
-      ],
-      "@storyboard/story-scenes": [
-        "../story-scenes/src/index.ts"
-      ],
       "@storyboard/story-settings": [
         "../story-settings/src/index.ts"
-      ],
-      "@storyboard/story-bundles": [
-        "../story-bundles/src/index.ts"
       ]
     }
   },

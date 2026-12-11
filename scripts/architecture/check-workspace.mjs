@@ -333,11 +333,90 @@ function checkWebviewAliases(failures) {
   }
 }
 
+// A package entry is the package's public surface, so it names what it exports and exports only
+// what another package or an app actually imports from it. A name only tests use stays in its
+// module, and the test imports that module directly.
+const APP_SOURCE_ROOTS = ['apps/cli/src', 'apps/vscode/src', 'apps/vscode/webview-ui/src'];
+
+function listPackageEntries(name) {
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(PACKAGES_ROOT, name, 'package.json'), 'utf8'),
+  );
+  return Object.entries(manifest.exports ?? {})
+    .map(([subpath, target]) => ({
+      specifier: subpath === '.' ? `@storyboard/${name}` : `@storyboard/${name}/${subpath.replace(/^\.\//, '')}`,
+      file: path.join(PACKAGES_ROOT, name, typeof target === 'string' ? target : target.default),
+    }))
+    .filter((entry) => fs.existsSync(entry.file));
+}
+
+function collectImportedEntryNames() {
+  const importedNames = new Map();
+  const roots = [
+    ...SHARED_PACKAGES.map((name) => ({ owner: name, root: path.join(PACKAGES_ROOT, name, 'src') })),
+    ...APP_SOURCE_ROOTS.map((root) => ({ owner: root, root: path.join(REPO_ROOT, root) })),
+  ];
+
+  for (const { owner, root } of roots) {
+    for (const filePath of collectSourceFiles(root)) {
+      for (const statement of parseSourceFile(filePath).statements) {
+        const importPath = getImportPath(statement);
+        if (!importPath?.startsWith('@storyboard/') || packageNameOf(importPath) === owner) {
+          continue;
+        }
+        const bindings = ts.isImportDeclaration(statement)
+          ? statement.importClause?.namedBindings
+          : statement.exportClause;
+        const names =
+          bindings && (ts.isNamedImports(bindings) || ts.isNamedExports(bindings))
+            ? bindings.elements.map((element) => (element.propertyName ?? element.name).text)
+            : ['*'];
+        const seen = importedNames.get(importPath) ?? new Set();
+        names.forEach((importedName) => seen.add(importedName));
+        importedNames.set(importPath, seen);
+      }
+    }
+  }
+  return importedNames;
+}
+
+function checkEntryExportsAreUsed(failures) {
+  const importedNames = collectImportedEntryNames();
+
+  for (const name of SHARED_PACKAGES) {
+    for (const { specifier, file } of listPackageEntries(name)) {
+      const seen = importedNames.get(specifier) ?? new Set();
+      const relative = path.relative(REPO_ROOT, file);
+
+      for (const statement of parseSourceFile(file).statements) {
+        if (!ts.isExportDeclaration(statement)) {
+          continue;
+        }
+        if (!statement.exportClause) {
+          failures.push(`${relative} re-exports a whole module; name what the entry exports`);
+          continue;
+        }
+        if (!ts.isNamedExports(statement.exportClause) || seen.has('*')) {
+          continue;
+        }
+        for (const element of statement.exportClause.elements) {
+          if (!seen.has(element.name.text)) {
+            failures.push(
+              `${relative} exports ${element.name.text}, which no other package or app source imports; drop it from the entry (a test imports its module directly)`,
+            );
+          }
+        }
+      }
+    }
+  }
+}
+
 const failures = [];
 
 checkSharedPackages(failures);
 checkWebviewAliases(failures);
 checkOwnedLiterals(failures);
+checkEntryExportsAreUsed(failures);
 
 if (failures.length > 0) {
   for (const failure of failures) {

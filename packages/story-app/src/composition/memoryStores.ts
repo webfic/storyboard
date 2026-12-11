@@ -1,14 +1,17 @@
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
-import { ChapterSummaryLedger } from '#memory/stores/chapterSummaryLedger';
-import { DraftInputRecord } from '#memory/stores/draftInputRecord';
-import { SceneCacheRepository } from '#memory/stores/sceneCacheRepository';
-import { SceneContextReader } from '#memory/stores/sceneContextReader';
-import { SceneInputHasher } from '#memory/stores/sceneInputHasher';
-import { SceneMemoryStores } from '#memory/stores/sceneMemoryStores';
-import { StoryLedger } from '#memory/stores/storyLedger';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
+import type { SceneStores } from '#app/composition/sceneStores';
+import {
+  ChapterSummaryLedger,
+  DraftInputRecord,
+  SceneCacheRepository,
+  SceneContextReader,
+  SceneInputHasher,
+  SceneMemoryStores,
+  StoryLedger,
+} from '@storyboard/story-memory';
 import type { VoiceSampleSettings } from '@storyboard/story-model';
 
 export interface MemoryStoresDependencies {

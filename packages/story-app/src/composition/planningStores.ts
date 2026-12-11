@@ -1,10 +1,12 @@
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem } from '@storyboard/story-host';
-import type { SceneStores } from '@storyboard/story-scenes';
-import { OutlineRepository } from '#planning/stores/outlineRepository';
-import { ProjectRepository } from '#planning/stores/projectRepository';
-import { SceneSeedRepository } from '#planning/stores/sceneSeedRepository';
-import { StoryFeatureRepository } from '#planning/stores/storyFeatureRepository';
+import type { SceneStores } from '#app/composition/sceneStores';
+import {
+  OutlineRepository,
+  ProjectRepository,
+  SceneSeedRepository,
+  StoryFeatureRepository,
+} from '@storyboard/story-planning';
 import type { IProjectRepository } from '@storyboard/story-model';
 
 export interface PlanningStoresDependencies {

@@ -4,13 +4,12 @@
     "story-memory": [
       "ChapterSummaryLedger",
       "DraftInputRecord",
-      "MemoryStores",
       "SceneInputHashSettings",
       "SceneInputHasher",
       "memoizeFileReads"
     ],
     "story-planning": ["ProjectRepository"],
-    "story-scenes": ["ISceneRenameFollower", "SceneStores", "WorkspaceScenes"]
+    "story-scenes": ["ISceneRenameFollower", "WorkspaceScenes"]
   },
   "story-interviews": {
     "story-cards": ["WorkspaceCards"],
@@ -19,7 +18,7 @@
   "story-memory": {
     "story-cards": ["BackgroundFactConflictStore", "WorkspaceCards"],
     "story-planning": ["ProjectRepository"],
-    "story-scenes": ["CardFactReader", "ChapterOutlineStore", "SceneStores", "WorkspaceScenes"]
+    "story-scenes": ["CardFactReader", "ChapterOutlineStore", "WorkspaceScenes"]
   },
   "story-notes": {
     "story-cards": ["WorkspaceCards"],
@@ -34,7 +33,7 @@
   },
   "story-planning": {
     "story-cards": ["NarratorCardRepository", "WorkspaceCards"],
-    "story-scenes": ["CardFactReader", "ChapterOutlineStore", "SceneStores", "WorkspaceScenes"]
+    "story-scenes": ["CardFactReader", "ChapterOutlineStore", "WorkspaceScenes"]
   },
   "story-scenes": {
     "story-cards": [

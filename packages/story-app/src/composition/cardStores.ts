@@ -1,10 +1,12 @@
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
-import { CardCollectRepository } from '#cards/stores/cardCollectRepository';
-import { CardSidebarRepository } from '#cards/stores/cardSidebarRepository';
-import { CardWriterRepository } from '#cards/stores/cardWriterRepository';
-import { NarratorCardRepository } from '#cards/stores/narratorCardRepository';
-import { WorkspaceCards } from '#cards/stores/workspaceCards';
+import {
+  CardCollectRepository,
+  CardSidebarRepository,
+  CardWriterRepository,
+  NarratorCardRepository,
+  WorkspaceCards,
+} from '@storyboard/story-cards';
 import type {
   ICardSidebarRepository,
   ICardWriterRepository,

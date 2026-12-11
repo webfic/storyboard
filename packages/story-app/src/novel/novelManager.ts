@@ -11,7 +11,7 @@ import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { ManuscriptManager } from '#app/manuscript/manuscriptManager';
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import type { MemoryManager } from '#app/memory/memoryManager';
-import type { PlanningStores } from '@storyboard/story-planning';
+import type { PlanningStores } from '#app/composition/planningStores';
 import type {
   ApplyCompletedScenesResult,
   ApplyStoryProposals,

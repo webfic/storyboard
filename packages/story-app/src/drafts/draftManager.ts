@@ -1,5 +1,6 @@
 import type { ConfigBridge } from '@storyboard/story-settings';
-import { type BeatRange, type ChapterNarrationDefaults, type DraftHistoryArchiver, type DraftStores, type GenerateDraftRequest, type GenerateDraftResult, planScenePassages, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, type SceneNarrationResolver, type ScenePassage, type SceneThreadContext } from '@storyboard/story-drafts';
+import { type BeatRange, type ChapterNarrationDefaults, type DraftHistoryArchiver, type GenerateDraftRequest, type GenerateDraftResult, planScenePassages, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, type SceneNarrationResolver, type ScenePassage, type SceneThreadContext } from '@storyboard/story-drafts';
+import type { DraftStores } from '#app/composition/draftStores';
 import { type ApplyDraftFormatRequest, type ApplyDraftFormatResult, ApplyDraftFormatUseCase } from '#app/drafts/applyDraftFormatUseCase';
 import { type ApplyAugmentedDraftRequest, type AugmentDraftRequest, type AugmentDraftResult, AugmentDraftUseCase } from '#app/drafts/augmentDraftUseCase';
 import { BeatLocator } from '#app/drafts/beatLocator';
@@ -15,11 +16,12 @@ import { type ReviseDraftRequest, ReviseDraftUseCase, type ReviseDraftWorkflowRe
 import { type SaveDraftEditRequest, type SaveDraftEditResult, SaveDraftEditUseCase } from '#app/drafts/saveDraftEditUseCase';
 import { type MeasuredSceneRun, SceneRunReporter } from '#app/drafts/sceneRunReport';
 import { InlineCompleter, type InlineCompletionRequest } from '#app/drafts/inlineCompleter';
-import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
+import type { SceneStores } from '#app/composition/sceneStores';
 import type { AiGateway, StageUsage } from '@storyboard/story-ai';
 import type { IWorkspaceStores } from '@storyboard/story-cache';
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
-import type { MemoryStores } from '@storyboard/story-memory';
+import type { MemoryStores } from '#app/composition/memoryStores';
 import type { MemoryManager } from '#app/memory/memoryManager';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { draftPath, getStoryboardProjectPaths, type IProjectRepository, type ISceneSidebarRepository, parseDraft, resolveCraftContract, resolveSceneTargetLengthWithOrigin, type Draft, type NarrationDirective, type SceneFile, type SceneRoster, type StoryboardProject, type StoryboardProjectPaths, type SceneListItem, type SceneTargetLength, type StoryUri, type BeatLocation } from '@storyboard/story-model';

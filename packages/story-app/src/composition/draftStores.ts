@@ -1,16 +1,19 @@
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IWorkspaceLocator } from '@storyboard/story-host';
-import type { MemoryStores } from '@storyboard/story-memory';
-import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
+import type { MemoryStores } from '#app/composition/memoryStores';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
+import type { SceneStores } from '#app/composition/sceneStores';
 import type { ConfigBridge } from '@storyboard/story-settings';
-import { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';
-import { DraftRepository } from '#drafts/stores/draftRepository';
-import { RevisionPlanRecorder } from '#drafts/stores/revisionPlanRecorder';
-import { SceneBatchRepository } from '#drafts/stores/sceneBatchRepository';
-import { SceneBreakFormat } from '#drafts/stores/sceneBreakFormat';
-import { SceneNarrationResolver } from '#drafts/stores/sceneNarrationResolver';
-import { SceneSidebarRepository } from '#drafts/stores/sceneSidebarRepository';
+import {
+  DraftHistoryArchiver,
+  DraftRepository,
+  RevisionPlanRecorder,
+  SceneBatchRepository,
+  SceneBreakFormat,
+  SceneNarrationResolver,
+  SceneSidebarRepository,
+} from '@storyboard/story-drafts';
 import type { INarratorCardRepository } from '@storyboard/story-model';
 
 export interface DraftStoresDependencies {

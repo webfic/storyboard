@@ -1,6 +1,6 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
-import type { SceneStores } from '@storyboard/story-scenes';
+import type { SceneStores } from '#app/composition/sceneStores';
 import {
   getStoryboardProjectPaths,
   type IChapterOutlineStore,
@@ -19,11 +19,11 @@ import {
 } from '@storyboard/story-model';
 import type {
   IChapterDraftSource,
-  MemoryStores,
   SceneContextReader,
   SceneInputHasher,
   StoryLedger,
 } from '@storyboard/story-memory';
+import type { MemoryStores } from '#app/composition/memoryStores';
 import { ChapterMemoryAuditor, type ChapterMemoryAudit } from '#app/memory/chapterMemoryAuditor';
 import { ChapterSummaryRefresher } from '#app/memory/chapterSummaryRefresher';
 import { StoryMemoryAuditor, type StoryMemoryAudit } from '#app/memory/storyMemoryAuditor';

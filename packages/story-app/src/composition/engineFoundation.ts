@@ -4,13 +4,17 @@ import type {
   UsageLedgerRecorder,
   UsageMeter,
 } from '@storyboard/story-ai';
-import type { ChapterSummaryLedger, MemoryStores } from '@storyboard/story-memory';
-import type { DraftStores, SceneNarrationResolver } from '@storyboard/story-drafts';
+import type { ChapterSummaryLedger } from '@storyboard/story-memory';
+import type { MemoryStores } from '#app/composition/memoryStores';
+import type { SceneNarrationResolver } from '@storyboard/story-drafts';
+import type { DraftStores } from '#app/composition/draftStores';
 import type { ManuscriptAssemblyRepository } from '#app/manuscript/manuscriptAssemblyRepository';
-import type { NoteStores } from '@storyboard/story-notes';
-import type { SceneStores, WorkspaceScenes } from '@storyboard/story-scenes';
-import type { PlanningStores } from '@storyboard/story-planning';
-import type { CardStores, WorkspaceCards } from '@storyboard/story-cards';
+import type { NoteStores } from '#app/composition/noteStores';
+import type { WorkspaceScenes } from '@storyboard/story-scenes';
+import type { SceneStores } from '#app/composition/sceneStores';
+import type { PlanningStores } from '#app/composition/planningStores';
+import type { WorkspaceCards } from '@storyboard/story-cards';
+import type { CardStores } from '#app/composition/cardStores';
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
 import type { IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
 import type { AiProviderRegistry } from '@storyboard/story-ai';

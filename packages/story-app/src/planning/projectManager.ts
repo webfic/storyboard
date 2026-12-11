@@ -4,11 +4,11 @@ import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import {
-  type PlanningStores,
   ProjectRepository,
   type WorkspaceFormatCheck,
   WorkspaceFormatGuard,
 } from '@storyboard/story-planning';
+import type { PlanningStores } from '#app/composition/planningStores';
 import {
   type ApplyStoryCardTargetsResult,
   ApplyStoryProposals,

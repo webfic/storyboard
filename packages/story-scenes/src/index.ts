@@ -8,8 +8,3 @@ export { SceneRenumberer, type SceneRenumbererDependencies } from '#scenes/store
 export { CardFactReader } from '#scenes/stores/cardFactReader';
 export { CardRecommendationRepository } from '#scenes/stores/cardRecommendationRepository';
 export type { ISceneRenameFollower } from '#scenes/ports/sceneRenameFollower';
-export {
-  buildSceneStores,
-  type SceneStores,
-  type SceneStoresDependencies,
-} from '#scenes/scenesModule';

@@ -1,4 +1,4 @@
-import type { StudioChatTurn, StudioEntity } from '@storyboard/story-model';
+import type { StudioChatTurn, StudioEntity } from '@storyboard/story-contracts';
 import type { StoryUri } from '@storyboard/story-format';
 
 export type StudioProposalApplyResult =

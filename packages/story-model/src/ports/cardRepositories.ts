@@ -10,7 +10,7 @@ import type {
   BibleSubjectKind,
   ElementMemory,
 } from '@storyboard/story-format';
-import type { ElementBundle, BundleWarning } from '#model/records/elementBundle';
+import type { ElementBundle, BundleWarning } from '@storyboard/story-contracts';
 import type { ElementSlugLookup } from '#model/domain/cardProjection';
 
 export type CardBundleKind = 'character' | 'background' | 'narrator';

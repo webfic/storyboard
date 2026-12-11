@@ -5,7 +5,7 @@ import {
 } from '#drafts/pipeline/sceneBreakPlan';
 import type { ResolvedSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import type { SectionViolation } from '#drafts/pipeline/sectionValidation';
-import type { StyleDirective } from '@storyboard/story-model';
+import type { StyleDirective } from '@storyboard/story-contracts';
 import type { SceneBeat } from '@storyboard/story-format';
 
 export function beatText(beat: SceneBeat | undefined): string | undefined {

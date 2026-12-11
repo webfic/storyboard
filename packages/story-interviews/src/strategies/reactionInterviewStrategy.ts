@@ -32,7 +32,8 @@ import { closeSessionRecords, isRelationRecord } from '#interviews/rules/intervi
 import { failedResult, type ICardRepository, type ICardSidebarRepository, type INoteAbsorbRepository, type IOutlineRepository, type IProjectRepository, type ISceneRepository, type ISceneSidebarRepository } from '@storyboard/story-model';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { InterviewDistillDraft, InterviewQuestionDraft } from '@storyboard/story-ai';
-import type { CardCollectProposalDraft, ISceneNarrationResolver } from '@storyboard/story-model';
+import type { ISceneNarrationResolver } from '@storyboard/story-model';
+import type { CardCollectProposalDraft } from '@storyboard/story-contracts';
 import type {
   BibleSubjectKind,
   InterviewAnswer,

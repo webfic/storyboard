@@ -15,10 +15,12 @@ import {
   type ISceneRepository,
   type ISceneSidebarRepository,
   scenePath,
-  type SceneListItem,
   type StoryboardProjectPaths,
-  type UsageAttribution,
 } from '@storyboard/story-model';
+import type {
+  SceneListItem,
+  UsageAttribution,
+} from '@storyboard/story-contracts';
 import {
   narrativeTenseLabels,
   narratorKnowledgeLabels,

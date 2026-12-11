@@ -2,11 +2,8 @@ import type * as vscode from 'vscode';
 
 import type { CardManager } from '@storyboard/story-app';
 import type { CardPendingApplyReport, CardPendingResult } from '@storyboard/story-app';
-import type {
-  CardPendingChangeView,
-  StoryboardRequestPayload,
-  StoryboardResponsePayload,
-} from '@storyboard/story-model';
+import type { StoryboardRequestPayload, StoryboardResponsePayload } from '@storyboard/story-model';
+import type { CardPendingChangeView } from '@storyboard/story-contracts';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 
 export interface StudioPendingRpcDependencies {

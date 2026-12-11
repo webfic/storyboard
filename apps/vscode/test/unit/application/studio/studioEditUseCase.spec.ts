@@ -14,7 +14,11 @@ import type { CreateSceneUseCase } from '../../../../../../packages/story-app/sr
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { CreateCardUseCase } from '../../../../../../packages/story-app/src/cards/createCardUseCase';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import type { StudioChatTurn, StudioEntity, StudioSessionSnapshot } from "@storyboard/story-model"
+import type {
+  StudioChatTurn,
+  StudioEntity,
+  StudioSessionSnapshot,
+} from "@storyboard/story-contracts";
 
 const workspaceRoot = vscode.Uri.file("/workspace")
 const entity: StudioEntity = { kind: "character", key: "seorin" }

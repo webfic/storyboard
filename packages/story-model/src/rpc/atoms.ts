@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
-import { aiProviderIds, type AiProviderId } from '#model/contracts/providerCatalog';
-import { aiTaskNames, type AiTaskName } from '#model/contracts/ai';
+import {
+  aiProviderIds,
+  type AiProviderId,
+  aiTaskNames,
+  type AiTaskName,
+} from '@storyboard/story-contracts';
 
 export const storyboardMessageProtocolVersion: string = '1.0.0';
 

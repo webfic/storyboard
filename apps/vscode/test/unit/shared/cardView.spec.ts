@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { buildCardView, type CardViewLookup } from "@storyboard/story-model";
+import { buildCardView, type CardViewLookup } from "@storyboard/story-contracts";
 import type { Statement } from "@storyboard/story-format";
 
 const hanaId = "11111111-1111-4111-8111-111111111111"

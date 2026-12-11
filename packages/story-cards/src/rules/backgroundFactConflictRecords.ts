@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 
-import { listBackgroundFactLines, type BackgroundFactConflict } from '@storyboard/story-model';
+import { listBackgroundFactLines, type BackgroundFactConflict } from '@storyboard/story-contracts';
 import type { BackgroundCard } from '@storyboard/story-format';
 
 export interface BackgroundFactConflictRecord {

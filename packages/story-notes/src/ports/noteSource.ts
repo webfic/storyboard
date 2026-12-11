@@ -1,4 +1,4 @@
-import type { NoteDocument, NoteSourceKind, SkippedNote } from '@storyboard/story-model';
+import type { NoteDocument, NoteSourceKind, SkippedNote } from '@storyboard/story-contracts';
 import type { StoryUri } from '@storyboard/story-format';
 
 

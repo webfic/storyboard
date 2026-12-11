@@ -14,7 +14,7 @@ import type {
   AiProviderId,
   AiProviderStatus,
   AiStreamChunk,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 
 export interface AiManagerDependencies {

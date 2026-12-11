@@ -29,7 +29,7 @@ import { Button } from '@webview/components/ui/Button';
 import { CostBadge } from '@webview/components/ui/CostBadge';
 import { EmptyState } from '@webview/components/ui/EmptyState';
 import type { VscodeApi } from '@webview/lib/vscodeApi';
-import { emptyUsageAmount } from '@storyboard/story-model/contracts';
+import { emptyUsageAmount } from '@storyboard/story-contracts';
 
 function sceneStatusPresentation(status: SceneListItem['status']): {
   readonly Icon: LucideIcon;

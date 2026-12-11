@@ -48,9 +48,17 @@ import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
 import {
   backgroundCardPath,
-  buildCardView,
   characterCardPath,
   type CreateNarratorCardResult,
+  type IBackgroundFactConflictStore,
+  type ICardRecommendationRepository,
+  type ICardReferenceHolder,
+  type ICardSidebarRepository,
+  type INarratorCardRepository,
+  type RemoveNarratorCardResult,
+} from '@storyboard/story-model';
+import {
+  buildCardView,
   type ElementBundle,
   groupStatementsBySection,
   type CardPendingChangeView,
@@ -58,15 +66,9 @@ import {
   type CardViewLookup,
   type BackgroundFactConflict,
   type CardCollectProposal,
-  type IBackgroundFactConflictStore,
-  type ICardRecommendationRepository,
-  type ICardReferenceHolder,
-  type ICardSidebarRepository,
-  type INarratorCardRepository,
-  type RemoveNarratorCardResult,
   type SidebarCardSummary,
   type RelationListCharacter,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   BundleFileError,
   getElementDisplayName,

@@ -1,5 +1,5 @@
 import { aiTaskLabels } from "@storyboard/story-model"
-import type { AiTaskName, UsageRecord } from "@storyboard/story-model"
+import type { AiTaskName, UsageRecord } from "@storyboard/story-contracts";
 
 interface TaskTotals {
   calls: number

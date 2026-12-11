@@ -6,7 +6,7 @@ import type {
   DraftGenerationStepId,
   SceneCoverageIssue,
   TraceBeatStatus,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   extractErrorMessage,
   type StoryUri,

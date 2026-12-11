@@ -15,7 +15,7 @@ import {
 } from '@storyboard/story-format';
 import type {
   SidebarCardSummary,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type { WorkspaceCards } from '#cards/stores/workspaceCards';
 
 export class CardSidebarRepository implements ICardSidebarRepository {

@@ -14,8 +14,10 @@ import { dirname, join } from 'node:path';
 
 import {
   NodeUri,
-  type UsageRecord,
 } from '@storyboard/story-model';
+import type {
+  UsageRecord,
+} from '@storyboard/story-contracts';
 import {
   createDraft,
   parseDraft,

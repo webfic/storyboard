@@ -4,7 +4,7 @@ import {
   coerceStudioAgentAction,
   coerceStudioCardSeed,
   coerceStudioValidationVerdict,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 describe('coerceStudioAgentAction', () => {
   it('reads a JSON object out of surrounding prose', () => {

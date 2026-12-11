@@ -1,17 +1,17 @@
 import { z } from 'zod';
-import type { EntityKind } from '#model/contracts/aiTypes';
+import type { EntityKind } from '#contracts/contracts/aiTypes';
 import type { BibleSubjectKind, RelationLink } from '@storyboard/story-format';
 import type {
   StudioValidationState,
   StudioValidationWarning,
   StudioValidationVerdict,
-} from '#model/contracts/studioValidation';
+} from '#contracts/contracts/studioValidation';
 import type {
   StudioCardFieldChange,
   StudioDraftReplacement,
   StudioPatch,
   StudioAgentEntityKind,
-} from '#model/contracts/studioAgent';
+} from '#contracts/contracts/studioAgent';
 
 export const studioEntityKindSchema: z.ZodType<EntityKind> = z.enum([
   'character',

@@ -2,11 +2,13 @@ import React, { useMemo, useState } from 'react';
 
 import { Button } from '@webview/components/ui/Button';
 import { SectionHeader } from '@webview/components/ui/SectionHeader';
+import type {
+  SettingsMutationOkResponsePayload,
+} from '@storyboard/story-model/contracts';
 import {
   decimalSettingStep,
   parseSettingNumberInput,
-  type SettingsMutationOkResponsePayload,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-contracts';
 
 import { OriginPill } from '@webview/components/settings/SettingsPrimitives';
 import {

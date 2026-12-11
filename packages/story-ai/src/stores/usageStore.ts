@@ -3,8 +3,10 @@ import {
   parseUsageLedgerEntry,
   serializeUsageLedgerEntry,
   type UsageLedgerEntry,
-  type UsageSummaryByEntity,
 } from '@storyboard/story-model';
+import type {
+  UsageSummaryByEntity,
+} from '@storyboard/story-contracts';
 
 import type { CacheDatabase } from '@storyboard/story-cache';
 

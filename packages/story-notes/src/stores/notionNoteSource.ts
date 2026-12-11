@@ -21,7 +21,7 @@ import type {
   NoteOrigin,
   NoteSourceKind,
   SkippedNote,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 const notionApiBase: string = 'https://api.notion.com/v1';
 const notionApiVersion: string = '2022-06-28';

@@ -17,6 +17,7 @@
     "src"
   ],
   "dependencies": {
+    "@storyboard/story-format": "*",
     "zod": "^4.4.2"
   },
   "devDependencies": {

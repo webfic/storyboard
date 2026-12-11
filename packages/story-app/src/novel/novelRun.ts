@@ -1,9 +1,11 @@
 import { getStoryboardProjectPaths } from '@storyboard/story-model';
 import type {
   NovelRunState,
-  NovelStageName,
   StoryboardProjectPaths,
 } from '@storyboard/story-model';
+import type {
+  NovelStageName,
+} from '@storyboard/story-contracts';
 import type {
   ChapterPlan,
 } from '@storyboard/story-format';

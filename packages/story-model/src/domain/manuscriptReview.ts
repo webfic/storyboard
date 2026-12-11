@@ -1,9 +1,10 @@
-import { critiqueCategoryLabels, scoreCritique } from '#model/contracts/draftReview';
-import type {
-  ContinuityIssueLike,
-  CritiqueScore,
-  DraftCritiqueIssue,
-} from '#model/contracts/draftReview';
+import {
+  critiqueCategoryLabels,
+  scoreCritique,
+  type ContinuityIssueLike,
+  type CritiqueScore,
+  type DraftCritiqueIssue,
+} from '@storyboard/story-contracts';
 export interface ManuscriptReviewInput {
   readonly projectName: string;
   readonly sceneCount: number;

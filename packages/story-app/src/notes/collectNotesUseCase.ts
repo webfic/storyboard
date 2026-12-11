@@ -1,8 +1,10 @@
 import {
   canonicalNotionPageUrl,
   type INoteAbsorbRepository,
-  type NoteBundle,
 } from '@storyboard/story-model';
+import type {
+  NoteBundle,
+} from '@storyboard/story-contracts';
 import type {
   StoryUri,
 } from '@storyboard/story-format';

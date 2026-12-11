@@ -1,14 +1,13 @@
 import { storyboardCommandIds } from '@/contributionIds';
+import type { SettingsConfigFiles } from '@storyboard/story-model';
 import type {
   ConfigValueOrigin,
   DisposableHandle,
-  SettingsConfigFiles,
-} from '@storyboard/story-model';
+  AiProviderId,
+} from '@storyboard/story-contracts';
 import * as vscode from 'vscode';
 
 import type { SettingsManager } from '@storyboard/story-app';
-
-import type { AiProviderId } from '@storyboard/story-model';
 
 export interface ProviderStatusBarDependencies {
   readonly settings: SettingsManager;

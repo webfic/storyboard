@@ -5,7 +5,7 @@ import {
   type AiProviderId,
   type ProviderModelOptions,
   type StoryboardSettingDefinition,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   extractErrorMessage,
 } from '@storyboard/story-format';

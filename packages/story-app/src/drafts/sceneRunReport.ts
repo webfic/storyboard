@@ -1,5 +1,5 @@
 import type { ConfigBridge } from '@storyboard/story-settings';
-import type { BeatLocation, UsageRecord } from '@storyboard/story-model';
+import type { BeatLocation, UsageRecord } from '@storyboard/story-contracts';
 import { parseDraft } from '@storyboard/story-format';
 import type { BeatLocator } from '#app/drafts/beatLocator';
 import type { GenerateDraftResult } from '#app/drafts/generateDraftUseCase';

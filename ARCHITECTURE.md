@@ -664,7 +664,7 @@ statements: []
 | `events/NNNNN.json` | 호출 사이에 본문에 일어난 일 한 건: `output-rejected`(반려된 시도와 그 까닭, 반려된 본문), `output-kept-despite-violations`(재시도가 다해 위반이 남은 채 채택한 판, `attempt` 가 그 판의 시도 번호), `text-trimmed`(잘라내기 전후 본문과 규칙), `scene-breaks-restored`(장면 구분을 되살린 전후), `section-measured`(구간의 목표·뼈대·살붙임·최종 글자 수와, 그 구간이 쓴 비트 번호 `beatNumbers`. 비트는 `locateSkeletonBeats` 가 찾은 뼈대 문단에서 셈하고, 찾지 못하면 뼈대 호출마다 쓴 문단으로 대신 센다(호출 하나의 비트가 두 구간에 모두 적힐 수 있다). `startOffset` 은 살붙임이 끝난 원고에서 그 구간이 시작하는 글자 위치), `text-measured`(스테이지가 작업 중인 원고의 길이를 바꿨을 때 그 전후 글자 수 `lengths.before`·`after`. 검수 루프도 시작과 끝의 길이를 한 건 남긴다), `beats-checked`(뼈대가 비트를 담았는지 본 판정: 비트 번호·글·`present`/`missing`/`reversed`. 뼈대 기준이다. `trace.checkFinalBeats` 를 켜면 끝난 원고 기준의 판정이 `rule: final-draft` 로 한 건 더 남는다. 검수 루프가 이어지는 생성에서는 그 루프가 끝난 원고가 대상이고, 루프가 중단되거나 실패하면 판정하지 않는다), `dialogue-polished`(인물 한 명의 대사 다듬기 응답 하나: `subject` 가 인물, `lines` 에 번호별 뼈대 대사·다듬은 대사·반영 여부와 줄 단위 반려 까닭, `reasons` 에 장면 단위 반려 까닭), `revision-checked`(검수 회차의 검사 결과 한 줄과 재작성 지시, `attempt` 가 회차), `revision-accepted`·`revision-rejected`(검수가 다시 쓴 구간의 전후 본문과, 기각이면 `rule` 에 까닭; `revisionSectionIndex` 는 장면 구분으로 나눈 검수 구간 번호), `stage-reused`(멈춘 실행을 이어 할 때 건너뛴 스테이지 하나, `subject` 가 스테이지 id), `section-reused`(이어 한 살붙임이 그대로 쓴 구간 하나, `expansionSectionIndex`), `warning`(스테이지가 낸 경고 한 줄). 스테이지 id·그 단계의 구간 번호(`skeletonCallIndex`·`expansionSectionIndex`·`revisionSectionIndex`)·시도 번호가 붙는다 |
 | `blobs/<sha256>.txt` | 프롬프트·응답 본문. 같은 본문은 한 번만 저장한다 |
 
-생성 직후 이어 도는 검수 루프는 같은 run 에 이어 적는다. 모델 호출이 한 번도 없던 run(캐시 적중 등)은 끝날 때 지운다. 호출이 끝날 때마다 파일 하나를 쓰므로 실패하거나 중단된 run 도 그때까지의 기록이 남는다. 본문에 원고가 들어가므로 캐시에만 두며, 같은 종류·같은 씬의 run 은 최근 `trace.keepRuns`(기본 3)회만 남긴다. 기록은 생성에 영향을 주지 않고, 쓰지 못하면 경고만 남기고 생성은 계속된다. 형식의 스키마는 `packages/story-model/src/contracts/generationTrace.ts` 에 있다.
+생성 직후 이어 도는 검수 루프는 같은 run 에 이어 적는다. 모델 호출이 한 번도 없던 run(캐시 적중 등)은 끝날 때 지운다. 호출이 끝날 때마다 파일 하나를 쓰므로 실패하거나 중단된 run 도 그때까지의 기록이 남는다. 본문에 원고가 들어가므로 캐시에만 두며, 같은 종류·같은 씬의 run 은 최근 `trace.keepRuns`(기본 3)회만 남긴다. 기록은 생성에 영향을 주지 않고, 쓰지 못하면 경고만 남기고 생성은 계속된다. 형식의 스키마는 `packages/story-contracts/src/contracts/generationTrace.ts` 에 있다.
 
 ## 5. 명령어 (확정)
 
@@ -719,7 +719,7 @@ Storyboard 워크스페이스는 git 저장소 그 자체이며, 교환용 아�
 - `providers.ollama.baseUrl`
 - `providers.ollama.model`: 기본 `gemma4:12b`(카탈로그는 제안일 뿐, 받아 둔 어떤 태그든 받는다)
 
-모델 목록·요금·기본 모델은 `packages/story-model/src/contracts/providerCatalog.ts` 한 곳이 갖는다. 기본값이 아닌
+모델 목록·요금·기본 모델은 `packages/story-contracts/src/contracts/providerCatalog.ts` 한 곳이 갖는다. 기본값이 아닌
 `temperature`를 거부하는 모델(Claude 4.7 이후, GPT-6, GPT-5.5·5.6, Gemini 3.x)은 그 행에 `acceptsTemperature: false`를 적고,
 프로바이더는 그 모델에 `temperature`를 보내지 않는다. OpenAI 는 `reasoning_effort` 를 함께 보내면 GPT-5.x 모두가
 기본값이 아닌 `temperature` 를 거부하므로(2026-11-22 실측: GPT-5.1·5.2·5.4·5.4-mini·5.4-nano 는 온도만이면 받고 노력과 함께면 400),

@@ -12,7 +12,7 @@ import {
   listAvailableProviderIds,
   listSelectableProviderIds,
   type AiStreamChunk,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import { computeCostUsd, createAiProviderRegistry } from '@storyboard/story-ai';
 import { ClaudeCodeProvider, splitCliPrompt } from '../../../packages/story-ai/src/providers/claudeCodeProvider';
 import { NodeCliRunner } from '../../../packages/story-ai/src/providers/nodeCliRunner';

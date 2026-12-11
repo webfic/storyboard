@@ -1,16 +1,23 @@
 import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
 import {
-  AiProviderError,
   findWithheldAddressTermsUsed,
   formatWithheldAddressFact,
   formatWithheldAddressInstruction,
+  planRevisionWithheldAddressTerms,
+} from '@storyboard/story-model';
+import {
+  AiProviderError,
   isTimeoutErrorCode,
   buildRevisionInstructions,
   countBlockingIssues,
-  planRevisionWithheldAddressTerms,
   scoreCritique,
   shouldPassRevise,
-} from '@storyboard/story-model';
+  type ContinuityIssueLike,
+  type CritiqueScore,
+  type DraftCritiqueIssue,
+  type StyleDirective,
+  type UsageAttribution,
+} from '@storyboard/story-contracts';
 import { findBrokenHangulSpans, findRareHangulSyllableSpans } from '@storyboard/story-format';
 import type {
   AiProviderRegistry,
@@ -18,13 +25,6 @@ import type {
   DraftRevisionInput,
   StoryboardAiService,
 } from '@storyboard/story-ai';
-import type {
-  ContinuityIssueLike,
-  CritiqueScore,
-  DraftCritiqueIssue,
-  StyleDirective,
-  UsageAttribution,
-} from '@storyboard/story-model';
 
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import {

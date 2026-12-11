@@ -5,7 +5,7 @@ import { createAiProviderRegistry } from '@storyboard/story-ai';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import { type ClaudeClientLike } from '../../../../../../packages/story-ai/src/providers/ClaudeProvider';
 import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
-import { AiProviderError, type AiGenerateResponse } from '@storyboard/story-model';
+import { AiProviderError, type AiGenerateResponse } from '@storyboard/story-contracts';
 
 interface ClaudeCall {
   readonly signal?: AbortSignal;

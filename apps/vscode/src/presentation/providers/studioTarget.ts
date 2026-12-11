@@ -13,7 +13,7 @@ import { sceneStemPattern, type BibleSubjectKind, type StoryUri } from '@storybo
 
 import { deriveSceneUri } from '@/infrastructure/vscode/draftSceneLink';
 import { hasStoryboardProject, uriExists } from '@/infrastructure/vscode/workspace';
-import type { StudioTarget } from '@storyboard/story-model';
+import type { StudioTarget } from '@storyboard/story-contracts';
 
 export const noneStudioTarget: StudioTarget = { kind: 'none', hasSelection: false };
 

@@ -41,8 +41,10 @@ import {
   type CoinedAddress,
   findBeatCoinedAddresses,
   listAddressTermsCoinedAfter,
-  type SceneStageId,
 } from '@storyboard/story-model';
+import type {
+  SceneStageId,
+} from '@storyboard/story-contracts';
 import type { SceneBeat } from '@storyboard/story-format';
 
 export interface ActorLineCaps {

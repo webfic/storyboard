@@ -7,7 +7,7 @@ import {
   draftGenerationTraceKind,
   type BeatLocation,
   type DraftGenerationStepId,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   extractErrorMessage,
 } from '@storyboard/story-format';

@@ -15,10 +15,11 @@ import {
   StudioSessionSnapshot,
   StudioSessionSummary,
   StudioSessionSaveRequestPayload,
-} from '#model/records/studioChat';
+  type StudioAgentToolName,
+  studioAgentToolNames,
+} from '@storyboard/story-contracts';
 import { uriStringSchema } from '#model/rpc/atoms';
 import type { RelationLink, BibleSubjectKind } from '@storyboard/story-format';
-import { type StudioAgentToolName, studioAgentToolNames } from '#model/contracts/studioAgent';
 
 export const studioTargetSchema: z.ZodType<StudioTarget> = z.object({
   kind: z.enum(['draft', 'scene', 'character', 'background', 'project', 'none']),

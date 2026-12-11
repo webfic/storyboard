@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
 import type {
-  DisposableHandle,
   UsageLedgerEntry,
+} from '@storyboard/story-model';
+import type {
+  DisposableHandle,
   UsageRecord,
   UsageSummaryByEntity,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type {
   StoryUri,
 } from '@storyboard/story-format';

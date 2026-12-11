@@ -24,9 +24,10 @@ import { SceneCoveragePrompt } from '#ai/prompts/sceneCoverage';
 import { BeatLocationPrompt } from '#ai/prompts/beatLocation';
 import { StoryStateUpdatePrompt, type StoryStateUpdateInput } from '#ai/prompts/storyStateUpdate';
 import type { PromptArtifact, PromptConfig } from '#ai/prompts/types';
-import type { PromptVariantId } from '@storyboard/story-model';
-import type { AiGenerateResponse, AiTaskName } from '@storyboard/story-model';
 import {
+  type PromptVariantId,
+  type AiGenerateResponse,
+  type AiTaskName,
   AiProviderError,
   coerceCritiqueIssues,
   type DraftCritiqueIssue,
@@ -37,7 +38,7 @@ import {
   type StoryStateUpdateItem,
   parseJsonArray,
   truncatedReviewMessage,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 export type InlineCompletionContext = {
   readonly activeCharacter?: string;

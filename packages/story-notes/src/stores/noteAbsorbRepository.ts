@@ -5,13 +5,15 @@ import {
   getStoryboardProjectPaths,
   replacePendingHeader,
   replacePendingStatements,
+  type NoteVoiceSeed,
+  type PendingHeaderChange,
+} from '@storyboard/story-model';
+import {
   describeNoteSource,
   type NoteBundle,
   type NoteSourceKind,
-  type NoteVoiceSeed,
   type NoteExtractionResponse,
-  type PendingHeaderChange,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   parseSceneFileName,
   serializeSynopsisMarkdown,

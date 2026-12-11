@@ -4,7 +4,7 @@ import type {
   ConfigValueOrigin,
   DisposableHandle,
   ModelProfile,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 import type {
   CliProviderConfig,

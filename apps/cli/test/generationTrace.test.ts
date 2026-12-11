@@ -8,14 +8,16 @@ import { GenerationTraceRecorder, type TraceRunSession } from '@storyboard/story
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import {
   NodeUri,
+} from '@storyboard/story-model';
+import {
   traceRunHeaderSchema,
   type TraceCallRecord,
   type TraceEventRecord,
   type TraceRunHeader,
   type TraceStageRecord,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import { STORYBOARD_RELATIVE_PATHS, type StoryUri } from '@storyboard/story-format';
-import { traceCallRecordSchema, traceEventRecordSchema, tracePipelinePlanSchema, traceStageRecordSchema } from '../../../packages/story-model/src/contracts/generationTrace';
+import { traceCallRecordSchema, traceEventRecordSchema, tracePipelinePlanSchema, traceStageRecordSchema } from '../../../packages/story-contracts/src/contracts/generationTrace';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';

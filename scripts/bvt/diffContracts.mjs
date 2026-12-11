@@ -73,7 +73,7 @@ export const diffContractRules = [
     title: '설정 스키마·설정 카탈로그가 바뀌면 설정 테스트가 함께 바뀐다',
     trigger: ({ changed }) =>
       changed.includes('packages/story-settings/src/rules/configSchema.ts') ||
-      changed.includes('packages/story-model/src/contracts/settingCatalog.ts'),
+      changed.includes('packages/story-contracts/src/contracts/settingCatalog.ts'),
     check: ({ changed }) => {
       const tests = [
         'apps/cli/test/configuration.test.ts',

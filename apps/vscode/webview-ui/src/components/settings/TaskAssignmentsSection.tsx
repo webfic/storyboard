@@ -18,11 +18,13 @@ import {
   type TaskAiAssignment,
 } from '@webview/components/settings/settingsSnapshot';
 import { sbInlineSelectClass, sbInputClass, sectionCardClass } from '@webview/components/settings/settingsStyles';
+import type {
+  SettingsMutationOkResponsePayload,
+} from '@storyboard/story-model/contracts';
 import {
   isAiProviderId,
   type AiTaskCatalogEntry,
-  type SettingsMutationOkResponsePayload,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-contracts';
 
 export function TaskAssignmentsSection({
   snapshot,

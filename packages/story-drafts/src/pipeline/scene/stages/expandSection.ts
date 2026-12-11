@@ -50,14 +50,16 @@ import {
   type CatchphraseBudget,
   describeCatchphraseBudget,
   findBeatCoinedAddressTerms,
-  formatBackgroundFactConflict,
   planSectionCatchphraseBudgets,
   planSectionWithheldAddressTerms,
-  type SceneStageId,
   type SceneWarning,
+} from '@storyboard/story-model';
+import {
+  formatBackgroundFactConflict,
+  type SceneStageId,
   type StyleDirective,
   type TraceCallTag,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   resolveCraftContract,
   type Background,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import type { DraftCritiqueIssue } from '@storyboard/story-model';
+import type { DraftCritiqueIssue } from '@storyboard/story-contracts';
 import { adaptContinuityIssues, adaptCritiqueIssues, buildScopedInstructions, resolveAgent, routeReviewIssues, type ReviewIssue } from '../../../../../packages/story-drafts/src/pipeline/reviewRouting';
 
 const characters = [

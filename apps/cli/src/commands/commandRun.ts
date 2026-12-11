@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { usageCacheHitRate } from '@storyboard/story-model';
+import { usageCacheHitRate } from '@storyboard/story-contracts';
 import type { ConfigurationTarget } from '@storyboard/story-settings';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import type { ResourceOverrideReport, WorkspaceHoldResult } from '@storyboard/story-app';

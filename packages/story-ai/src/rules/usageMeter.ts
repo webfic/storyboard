@@ -1,6 +1,11 @@
-import type { UsageAmount, UsageRecord } from '@storyboard/story-model';
+import {
+  type UsageAmount,
+  type UsageRecord,
+  addUsageAmount,
+  emptyUsageAmount,
+} from '@storyboard/story-contracts';
 
-import { addUsageAmount, emptyUsageAmount, usageAmountOfEntry } from '@storyboard/story-model';
+import { usageAmountOfEntry } from '@storyboard/story-model';
 import type { IUsageSink } from '@storyboard/story-host';
 
 export interface UsageMeterSession {

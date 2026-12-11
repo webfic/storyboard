@@ -3,8 +3,13 @@ import type {
   IStoryFeatureRepository,
   StoryFeatureSource,
   StoryFileSnapshot,
-  AiGenerateResponse,
 } from '@storyboard/story-model';
+import {
+  type AiGenerateResponse,
+  cardCollectProposalId,
+  type CardCollectProposal,
+  type CardCollectProposalDraft,
+} from '@storyboard/story-contracts';
 import {
   type StoryUri,
   type SceneFile,
@@ -20,9 +25,6 @@ import { z } from 'zod';
 import {
   applyCardCollectProposals,
   shouldProposeCardCollect,
-  cardCollectProposalId,
-  type CardCollectProposal,
-  type CardCollectProposalDraft,
 } from '@storyboard/story-model';
 import { parseStoryResponse, StoryFeatureSourceError } from '@storyboard/story-planning';
 import type { StoryboardAiService } from '@storyboard/story-ai';

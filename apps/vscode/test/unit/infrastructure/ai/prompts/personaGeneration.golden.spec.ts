@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { PersonaGenerationPrompt } from "../../../../../../../packages/story-ai/src/prompts/personaGeneration"
-import { type StyleDirective } from "@storyboard/story-model"
+import type { StyleDirective } from "@storyboard/story-contracts";
 import type { Character } from "@storyboard/story-format";
 
 describe("PersonaGenerationPrompt golden", () => {

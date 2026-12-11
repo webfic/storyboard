@@ -1,4 +1,5 @@
-import type { BeatLocation, TextSpan } from '@storyboard/story-model';
+import type { TextSpan } from '@storyboard/story-model';
+import type { BeatLocation } from '@storyboard/story-contracts';
 
 export interface ParagraphSpan {
   readonly start: number;

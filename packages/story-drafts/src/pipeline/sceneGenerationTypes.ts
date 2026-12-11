@@ -1,19 +1,21 @@
 import type {
-  BackgroundFactConflict,
   IBackgroundFactConflictStore,
   IBackgroundMemoryStore,
   IPersonaMemoryStore,
   ISceneDialogueCorpus,
   SceneDialogueRecord,
+  SceneWarning,
+} from '@storyboard/story-model';
+import type {
+  BackgroundFactConflict,
   AiProviderId,
   SceneStageId,
-  SceneWarning,
   StyleDirective,
   TraceBeatVerdict,
   TraceDialogueLineChange,
   TraceEventKind,
   TraceSectionLengthName,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type {
   Background,
   ProjectFormat,

@@ -8,20 +8,28 @@ import {
   computeCostUsd,
 } from '@storyboard/story-ai';
 import {
-  type AiProviderId,
-  emptyNoteSynthesis,
   type INoteAbsorbRepository,
   type IStoryFeatureRepository,
+  buildNoteAbsorbPlan,
+  type NoteAbsorbPlan,
+  listKnownNoteEntities,
+  type StoryFeatureSource,
+} from '@storyboard/story-model';
+import {
+  type AiProviderId,
+  emptyNoteSynthesis,
   type NoteExtraction,
   type NoteResponseFailure,
   type NoteExtractionKnownCard,
   type NoteExtractionResponse,
-  buildNoteAbsorbPlan,
-  type NoteAbsorbPlan,
-  listKnownNoteEntities,
   type NoteConsolidatedLists,
-  type StoryFeatureSource,
-} from '@storyboard/story-model';
+  type NoteDocument,
+  type NoteBundle,
+  type NoteExtractionResult,
+  type NoteSynthesis,
+  type NoteConsolidationTarget,
+  type NoteConsolidationResult,
+} from '@storyboard/story-contracts';
 import {
   applyNoteConsolidation,
   groupNoteConsolidationTargets,
@@ -31,14 +39,6 @@ import {
   type NoteConsolidationOutcome,
   selectNoteConsolidationTargets,
 } from '@storyboard/story-notes';
-import type {
-  NoteDocument,
-  NoteBundle,
-  NoteExtractionResult,
-  NoteSynthesis,
-  NoteConsolidationTarget,
-  NoteConsolidationResult,
-} from '@storyboard/story-model';
 import type {
   StoryUri,
   StoryboardCard,

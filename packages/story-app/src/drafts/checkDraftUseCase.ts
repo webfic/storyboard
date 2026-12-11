@@ -10,8 +10,10 @@ import {
   scenePath,
   type SlopFinding,
   type StoryboardProjectPaths,
-  type UsageAttribution,
 } from '@storyboard/story-model';
+import type {
+  UsageAttribution,
+} from '@storyboard/story-contracts';
 import {
   formatBibleFactLines,
   formatCharacterProfileLines,

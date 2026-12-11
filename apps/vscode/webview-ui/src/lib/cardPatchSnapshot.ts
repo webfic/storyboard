@@ -1,7 +1,7 @@
 import type {
   StudioCardFieldChange,
   StudioCardFieldValue,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-contracts';
 import {
   cardSectionLabels,
   getStatementFacetRow,

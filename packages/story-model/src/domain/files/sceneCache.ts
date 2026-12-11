@@ -11,13 +11,15 @@ import {
   joinCardText,
   type ReadWriteFileSystem,
 } from '@storyboard/story-format';
-import type { AiProviderId } from '#model/contracts/providerCatalog';
-import type { AiTaskName } from '#model/contracts/ai';
+import {
+  type AiProviderId,
+  type AiTaskName,
+  aiProviderIds,
+  aiTaskCatalog,
+} from '@storyboard/story-contracts';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 
-import { aiProviderIds } from '#model/contracts/providerCatalog';
-import { aiTaskCatalog } from '#model/contracts/ai';
 
 interface SceneCacheBackgroundSnapshot {
   readonly id: string;

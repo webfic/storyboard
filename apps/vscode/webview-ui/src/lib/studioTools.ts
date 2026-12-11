@@ -2,7 +2,7 @@ import {
   isSpanRequiredTool,
   studioToolNamesByShape,
   type StudioAgentToolName,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-contracts';
 
 import type { StudioTarget } from '@webview/lib/types';
 

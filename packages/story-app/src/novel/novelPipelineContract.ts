@@ -3,10 +3,12 @@ import type {
   ICardWriterRepository,
   INovelOutlineRepository,
   ISceneSeedRepository,
-  NovelRunMode,
   NovelRunState,
-  NovelStageName,
 } from '@storyboard/story-model';
+import type {
+  NovelRunMode,
+  NovelStageName,
+} from '@storyboard/story-contracts';
 import type {
   StoryUri,
   StoryboardProject,

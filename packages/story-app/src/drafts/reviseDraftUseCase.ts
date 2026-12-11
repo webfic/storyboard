@@ -8,9 +8,16 @@ import {
   type ISceneRepository,
   sceneCacheFilePath,
   type SceneCacheKey,
-  type UsageAttribution,
   type SceneCacheRecord,
 } from '@storyboard/story-model';
+import {
+  type UsageAttribution,
+  buildStyleDirective,
+  type DraftGenerationStepId,
+  type TraceRunStatus,
+  draftGenerationTraceKind,
+  draftRevisionTraceKind,
+} from '@storyboard/story-contracts';
 import {
   type StoryUri,
   type NarrationDirective,
@@ -39,11 +46,6 @@ import {
   type StoryboardProjectPaths,
   computeDraftBodyHash,
   scenePath,
-  buildStyleDirective,
-  type DraftGenerationStepId,
-  type TraceRunStatus,
-  draftGenerationTraceKind,
-  draftRevisionTraceKind,
 } from '@storyboard/story-model';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
 import { describeReviseRound, type DraftCandidateRejectionReason, type DraftHistoryArchiver, listSceneCoordinates, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';

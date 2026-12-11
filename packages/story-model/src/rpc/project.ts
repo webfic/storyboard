@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GenerationContractReadiness } from '#model/records/generationContractReadiness';
+import { GenerationContractReadiness } from '@storyboard/story-contracts';
 import {
   contractFieldKeys,
   type StoryThreadEntry,

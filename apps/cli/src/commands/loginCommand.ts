@@ -14,7 +14,7 @@ import { type ChatGptLoginFlow } from '@storyboard/story-app';
 import {
   getProviderDisplayName,
   type AiProviderId,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   extractErrorMessage,
 } from '@storyboard/story-format';

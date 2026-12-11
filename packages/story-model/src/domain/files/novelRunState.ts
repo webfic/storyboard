@@ -5,7 +5,7 @@ import {
   novelStageNames,
   type NovelRunMode,
   type NovelStageName,
-} from '#model/records/novelRun';
+} from '@storyboard/story-contracts';
 
 const novelRunStateVersion: string = '1.0.0';
 

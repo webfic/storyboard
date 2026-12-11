@@ -1,9 +1,12 @@
-import type { RelationListCharacter } from '#model/records/relationRoster';
+import type {
+  RelationListCharacter,
+  SidebarCardSummary,
+  UsageSummaryByEntity,
+  SceneListItem,
+  StudioTarget,
+  StudioSessionSnapshot,
+} from '@storyboard/story-contracts';
 import type { BibleSubjectKind } from '@storyboard/story-format';
-import type { SidebarCardSummary } from '#model/records/sidebarCards';
-import type { UsageSummaryByEntity } from '#model/contracts/ai';
-import type { SceneListItem } from '#model/records/sceneList';
-import type { StudioTarget, StudioSessionSnapshot } from '#model/records/studioChat';
 
 export interface RelationGraphInitialData {
   readonly title: string;

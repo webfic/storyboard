@@ -1,13 +1,13 @@
 import {
   shouldProposeCardCollect,
+} from '@storyboard/story-model';
+import {
   cardCollectProposalId,
   type CardCollectProposal,
   type CardCollectProposalDraft,
-} from '@storyboard/story-model';
-import type {
-  EntityRef,
-  UsageAttribution,
-} from '@storyboard/story-model';
+  type EntityRef,
+  type UsageAttribution,
+} from '@storyboard/story-contracts';
 import type {
   BackgroundCard,
   CharacterCard,

@@ -3,8 +3,10 @@ import type {
   IStoryFeatureRepository,
   StoryFeatureSource,
   StoryFileSnapshot,
-  AiGenerateResponse,
 } from '@storyboard/story-model';
+import type {
+  AiGenerateResponse,
+} from '@storyboard/story-contracts';
 import {
   type StoryUri,
   type SceneCard,

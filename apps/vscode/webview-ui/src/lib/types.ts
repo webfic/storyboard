@@ -1,6 +1,13 @@
 import type {
-  StudioValidationVerdict,
   NarratorSummary,
+  SidebarCardsInitialData,
+  SidebarScenesInitialData,
+  StudioInitialData,
+  StoryboardRequestMethod,
+  StudioPendingFollowUp,
+} from '@storyboard/story-model/contracts';
+import type {
+  StudioValidationVerdict,
   CharacterRosterEntry,
   UsageCacheAmount,
   UsageAmount,
@@ -8,20 +15,15 @@ import type {
   StudioValidationWarning,
   StudioCardFieldChange,
   StudioDraftReplacement,
-  SidebarCardsInitialData,
-  SidebarScenesInitialData,
-  StudioInitialData,
   StudioValidationState,
   CardCollectProposal,
   EntityKind,
   SceneListItem,
   SidebarCardSummary,
-  StoryboardRequestMethod,
   StudioCardStage,
   StudioChatTurn,
   StudioEntity,
   StudioFollowUpTarget,
-  StudioPendingFollowUp,
   StudioProposalStatus,
   StudioProposalTurn,
   StudioSceneStage,
@@ -31,7 +33,7 @@ import type {
   StudioStageCard,
   StudioTarget,
   CardView,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-contracts';
 import type {
   RelationLink,
   SceneGrounding,
@@ -144,7 +146,7 @@ export type { NarratorCard };
 
 export type EditorCard = StoryboardCard | SceneCard | NarratorCard;
 
-export type { CardView, CardViewLine, CardViewSection } from '@storyboard/story-model/contracts';
+export type { CardView, CardViewLine, CardViewSection } from '@storyboard/story-contracts';
 
 export interface CardViewerData {
   readonly documentUri: string;

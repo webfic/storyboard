@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { studioEntitySchema, type StudioEntity } from '#model/records/studioChat';
+import { studioEntitySchema, type StudioEntity } from '@storyboard/story-contracts';
 
 export const studioFollowUpVersion: string = '1.0.0';
 

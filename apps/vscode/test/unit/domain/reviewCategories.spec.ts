@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { critiqueCategories } from "@storyboard/story-model"
-import { critiqueCategoryLabels, critiqueScoring } from "../../../../../packages/story-model/src/contracts/draftReview"
+import { critiqueCategories } from "@storyboard/story-contracts";
+import { critiqueCategoryLabels, critiqueScoring } from "../../../../../packages/story-contracts/src/contracts/draftReview"
 import { resolveAgent, reviewCategories } from '../../../../../packages/story-drafts/src/pipeline/reviewRouting';
 
 describe("review categories", () => {

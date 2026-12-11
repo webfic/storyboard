@@ -3,8 +3,10 @@ import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { assertNotCancelled } from '#drafts/pipeline/sceneGenerationStages';
 import type {
   IBackgroundMemoryStore,
-  SceneStageId,
 } from '@storyboard/story-model';
+import type {
+  SceneStageId,
+} from '@storyboard/story-contracts';
 import type {
   Background,
   BackgroundCard,

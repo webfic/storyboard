@@ -4,7 +4,11 @@ import { stubSummaries } from '../../../stubs/summaries';
 import { createSwitchedOffTraceRecorder } from '../../../stubs/traceRecorder';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ContinuityIssueLike, DraftCritiqueIssue, StyleDirective } from '@storyboard/story-model';
+import type {
+  ContinuityIssueLike,
+  DraftCritiqueIssue,
+  StyleDirective,
+} from '@storyboard/story-contracts';
 import {
   NodeUri,
   getStoryboardProjectPaths,

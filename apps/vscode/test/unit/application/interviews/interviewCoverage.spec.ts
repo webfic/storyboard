@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { chooseUpcomingScenes, collectBeatSituations, listCardAnsweredAxisIds, listOpenAxes, otherPlaceTokens } from '@storyboard/story-interviews';
 import { describeBeatSituation, computeInterviewCardHash, isAxisDecided, unseenValueIds } from '../../../../../../packages/story-interviews/src/rules/interviewCoverage';
-import type { SceneListItem } from '@storyboard/story-model';
+import type { SceneListItem } from '@storyboard/story-contracts';
 import type {
   CharacterCard,
   InterviewAxis,

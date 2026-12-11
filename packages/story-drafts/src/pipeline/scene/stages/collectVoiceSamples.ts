@@ -4,10 +4,12 @@ import type { ResolvedSceneGenerationTuning } from '#drafts/pipeline/sceneGenera
 import type { RunSceneGenerationPipelineInput } from '#drafts/pipeline/sceneGenerationTypes';
 import {
   type SceneDialogueRecord,
-  type SceneStageId,
   selectRepresentativeDialogue,
   type VoiceSampleBounds,
 } from '@storyboard/story-model';
+import type {
+  SceneStageId,
+} from '@storyboard/story-contracts';
 import type {
   CharacterCard,
 } from '@storyboard/story-format';

@@ -20,10 +20,17 @@ import {
   type ISceneRepository,
   sceneCacheDirectoryPath,
   type SceneMemory,
+} from '@storyboard/story-model';
+import {
   type AiProviderId,
   type AiTaskName,
   type StyleDirective,
-} from '@storyboard/story-model';
+  AiProviderError,
+  buildStyleDirective,
+  type DraftGenerationStepId,
+  type TraceRunStatus,
+  draftGenerationTraceKind,
+} from '@storyboard/story-contracts';
 import {
   type StoryUri,
   type BackgroundCard,
@@ -37,13 +44,8 @@ import {
   extractErrorMessage,
 } from '@storyboard/story-format';
 import {
-  AiProviderError,
   computeDraftBodyHash,
-  buildStyleDirective,
-  type DraftGenerationStepId,
   type SceneCacheRecord,
-  type TraceRunStatus,
-  draftGenerationTraceKind,
 } from '@storyboard/story-model';
 import {
   promptResourceFingerprint,

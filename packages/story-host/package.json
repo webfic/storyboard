@@ -16,8 +16,8 @@
     "src"
   ],
   "dependencies": {
-    "@storyboard/story-format": "*",
-    "@storyboard/story-model": "*"
+    "@storyboard/story-contracts": "*",
+    "@storyboard/story-format": "*"
   },
   "devDependencies": {
     "@types/node": "^20.12.12",

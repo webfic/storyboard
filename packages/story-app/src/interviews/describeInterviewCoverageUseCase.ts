@@ -9,8 +9,10 @@ import {
   type ISceneRepository,
   type ISceneSidebarRepository,
   scenePath,
-  type SceneListItem,
 } from '@storyboard/story-model';
+import type {
+  SceneListItem,
+} from '@storyboard/story-contracts';
 import type {
   BibleSubjectKind,
   InterviewAxesFile,

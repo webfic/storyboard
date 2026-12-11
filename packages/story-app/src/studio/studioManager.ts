@@ -32,7 +32,7 @@ import type {
   StudioChatTurn,
   StudioEntity,
   StudioValidationVerdict,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import type {
   StoryUri,
 } from '@storyboard/story-format';

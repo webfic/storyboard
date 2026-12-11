@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest"
 
-import { aiProviderIds, findModelProfile, isHiddenProvider, listAvailableProviderIds, providerCatalog, storyboardModelCatalog, storyboardModelPricing } from '@storyboard/story-model';
+import {
+  aiProviderIds,
+  findModelProfile,
+  isHiddenProvider,
+  listAvailableProviderIds,
+  providerCatalog,
+  storyboardModelCatalog,
+  storyboardModelPricing,
+  type AiProviderId,
+} from '@storyboard/story-contracts';
 import { ConfigBridge } from '@storyboard/story-settings';
-import type { AiProviderId } from '@storyboard/story-model';
 import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
 describe("storyboardModelCatalog vs package.json defaults", () => {
   it("offers the current Claude models", () => {

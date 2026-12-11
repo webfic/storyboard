@@ -1,5 +1,5 @@
 import type { BibleSubjectKind } from '@storyboard/story-format';
-import { parseJsonObject } from '#model/contracts/aiResponseParser';
+import { parseJsonObject } from '#contracts/contracts/aiResponseParser';
 
 export interface StudioCardSeed {
   readonly kind: BibleSubjectKind;

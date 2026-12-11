@@ -1,5 +1,5 @@
 import { readEnabledHiddenProviderIds } from '@storyboard/story-settings';
-import { listAvailableProviderIds, type AiProviderId } from '@storyboard/story-model';
+import { listAvailableProviderIds, type AiProviderId } from '@storyboard/story-contracts';
 
 import { resolveCliPaths } from '@/adapters/paths';
 

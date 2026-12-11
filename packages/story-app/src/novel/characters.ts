@@ -1,4 +1,4 @@
-import type { NovelStageName } from '@storyboard/story-model';
+import type { NovelStageName } from '@storyboard/story-contracts';
 import type { ChapterPlan } from '@storyboard/story-format';
 import type { INovelStage } from '#app/novel/novelStage';
 import type { NovelPipelineResult } from '#app/novel/novelPipelineContract';

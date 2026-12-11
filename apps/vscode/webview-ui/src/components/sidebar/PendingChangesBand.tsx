@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 
 import { Button } from '@webview/components/ui/Button';
 import { callRpc } from '@webview/lib/rpcClient';
-import type { CardPendingChangeView, CardPendingOrigin } from '@storyboard/story-model/contracts';
+import type { CardPendingChangeView, CardPendingOrigin } from '@storyboard/story-contracts';
 import type { VscodeApi } from '@webview/lib/vscodeApi';
 
 const originLabels: Readonly<Record<CardPendingOrigin, string>> = {

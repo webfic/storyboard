@@ -1,4 +1,4 @@
-import { aiProviderIds, type AiProviderId } from '@storyboard/story-model';
+import { aiProviderIds, type AiProviderId } from '@storyboard/story-contracts';
 import { createApiKeySecretKey } from '@storyboard/story-settings';
 import type {
   ConfigurationInspection,

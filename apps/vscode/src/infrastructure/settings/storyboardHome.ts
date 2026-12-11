@@ -1,4 +1,4 @@
-import type { DisposableHandle } from '@storyboard/story-model';
+import type { DisposableHandle } from '@storyboard/story-contracts';
 import * as vscode from 'vscode';
 
 import type {

@@ -4,7 +4,7 @@ import { type CommandSpec, providerKeys } from '@/commands/catalog';
 import { ConfigEditor } from '@/commands/config/configEditor';
 import { availableProviderIds } from '@/adapters/availableProviders';
 import type { ProviderModelConfig, TaskAiConfigOverride } from '@storyboard/story-settings';
-import { aiTaskNames, storyboardSettingCatalog } from '@storyboard/story-model';
+import { aiTaskNames, storyboardSettingCatalog } from '@storyboard/story-contracts';
 import { success } from '@/commands/outcomes';
 import type { CliContainer } from '@/container';
 

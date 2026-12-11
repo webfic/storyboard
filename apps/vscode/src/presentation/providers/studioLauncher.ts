@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import type { StudioCreatableKind } from '@storyboard/story-model';
+import type { StudioCreatableKind } from '@storyboard/story-contracts';
 import { sidebarViewIds } from '@/contributionIds';
 
 export class StudioLauncher implements vscode.Disposable {

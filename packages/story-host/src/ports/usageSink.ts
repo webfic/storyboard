@@ -1,4 +1,4 @@
-import type { UsageRecord } from '@storyboard/story-model';
+import type { UsageRecord } from '@storyboard/story-contracts';
 import type { StoryUri } from '@storyboard/story-format';
 
 export interface IUsageSink {

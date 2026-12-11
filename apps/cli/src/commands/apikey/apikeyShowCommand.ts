@@ -4,7 +4,11 @@ import type { CommandSpec } from '@/commands/catalog';
 import { availableProviderIds } from '@/adapters/availableProviders';
 import { success } from '@/commands/outcomes';
 import type { OAuthConnection } from '@storyboard/story-settings';
-import { getProviderTransport, requiresApiKey, type AiProviderId } from '@storyboard/story-model';
+import {
+  getProviderTransport,
+  requiresApiKey,
+  type AiProviderId,
+} from '@storyboard/story-contracts';
 
 export class ApikeyShowCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

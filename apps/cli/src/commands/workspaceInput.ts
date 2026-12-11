@@ -2,9 +2,11 @@ import {
   buildCompositionPreset,
   type CompositionPreset,
   NodeUri,
-  type AiProviderId,
   type SceneRoster,
 } from '@storyboard/story-model';
+import type {
+  AiProviderId,
+} from '@storyboard/story-contracts';
 import {
   BundleFileError,
   type SceneCard,

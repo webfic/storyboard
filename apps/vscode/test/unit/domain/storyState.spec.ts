@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { coerceStoryStateUpdate } from '@storyboard/story-model';
+import { coerceStoryStateUpdate } from '@storyboard/story-contracts';
 import {
   findForeignScriptSpans,
   stripForeignScript,

@@ -8,7 +8,7 @@ import { findRepeatedDialogueRun, findRepeatedDialogueRunBetween, validateExpand
 import { type SceneGenerationPipelineAiService } from '../../../../../../packages/story-drafts/src/pipeline/sceneGenerationTypes';
 import { runSceneGenerationPipeline } from '../../../../../../packages/story-app/src/drafts/sceneGenerationPipeline';
 import { resolveInterviewTuning } from '@storyboard/story-interviews';
-import { sectionViolationKinds } from "@storyboard/story-model"
+import { sectionViolationKinds } from "@storyboard/story-contracts";
 
 const defaults = resolveSceneGenerationTuning()
 

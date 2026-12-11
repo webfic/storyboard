@@ -53,11 +53,13 @@ import {
   isResumable,
   type NovelRunState,
   type StoryFileSnapshot,
-  type UsageAmount,
-  type UsageCacheAmount,
   type WorkspaceRunLockRecord,
   type IChapterDraftSource,
 } from '@storyboard/story-model';
+import type {
+  UsageAmount,
+  UsageCacheAmount,
+} from '@storyboard/story-contracts';
 import type {
   ChapterPlan,
   StoryUri,

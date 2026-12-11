@@ -17,7 +17,7 @@ import {
   getProviderDisplayName,
   missingApiKeyMessage,
   missingModelMessage,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import { requestOptionsOf, type AiRequestOptions } from '#ai/providers/requestDeadline';
 import { generationFailureCodeOf } from '#ai/providers/transportFailure';
 import {

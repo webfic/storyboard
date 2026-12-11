@@ -7,7 +7,7 @@ import {
   type AiTaskName,
   type AiUsage,
   getProviderDisplayName,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import { registerProviderFactory } from '#ai/providers/providerFactory';
 
 const mockCatalogModelId: string = 'mock-default';

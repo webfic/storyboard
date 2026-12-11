@@ -5,10 +5,10 @@ import {
   aiTaskNames,
   type AiProviderId,
   type AiTaskName,
-} from '@storyboard/story-model';
+  type PromptVariantId,
+} from '@storyboard/story-contracts';
 
 import promptVariantRulesData from './promptVariants.params.json';
-import { type PromptVariantId } from '@storyboard/story-model';
 
 export interface XsVariantRule {
   readonly providers: readonly AiProviderId[];

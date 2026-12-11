@@ -15,7 +15,7 @@ import {
   AiProviderError,
   type ProofreadEdit,
   type SceneStageId,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   characterMatchTokens,
   findBrokenGlyphSpans,

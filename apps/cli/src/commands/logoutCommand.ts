@@ -9,7 +9,7 @@ import {
   resolveLoginProvider,
 } from '@/commands/loginProviders';
 import { type ChatGptLogoutResult } from '@storyboard/story-app';
-import type { AiProviderId } from '@storyboard/story-model';
+import type { AiProviderId } from '@storyboard/story-contracts';
 import type { CliContainer } from '@/container';
 import { failure, success } from '@/commands/outcomes';
 

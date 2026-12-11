@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { applyProofreadEdits, splitIntoProofreadChunks, type ProofreadLimits } from '../../../../../../packages/story-drafts/src/pipeline/proofreadEdits';
-import { coerceProofreadEdits } from "@storyboard/story-model"
+import { coerceProofreadEdits } from "@storyboard/story-contracts";
 
 const limits: ProofreadLimits = { maxEditLength: 20, maxEditDistance: 3 }
 

@@ -10,8 +10,10 @@ import { createRequestId } from '@webview/lib/messaging';
 import { shortenLineSegment, type LineSegment } from '@webview/lib/lineSegment';
 import type {
   RelationGraphInitialData,
-  RelationListCharacter,
 } from '@storyboard/story-model/contracts';
+import type {
+  RelationListCharacter,
+} from '@storyboard/story-contracts';
 
 const NODE_CARD_W: number = 112;
 const NODE_CARD_H: number = 52;

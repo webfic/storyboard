@@ -1,4 +1,4 @@
-import { type AiProviderId } from '#model/contracts/aiTypes';
+import { type AiProviderId } from '#contracts/contracts/aiTypes';
 
 export type AiProviderErrorCode =
   | 'missing-provider'

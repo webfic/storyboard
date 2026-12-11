@@ -17,7 +17,7 @@ import {
   hiddenProviderEnabledKey,
   hiddenProviderIds,
   type AiProviderId,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 import { ConfigFileError } from '#settings/stores/configFileError';
 import { validateConfigSettings, type ConfigKeyWarning } from '#settings/rules/configSchema';

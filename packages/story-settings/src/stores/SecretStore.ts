@@ -1,4 +1,4 @@
-import { type AiProviderId, type DisposableHandle } from '@storyboard/story-model';
+import type { AiProviderId, DisposableHandle } from '@storyboard/story-contracts';
 import { z } from 'zod';
 
 export interface OAuthRegistration {

@@ -5,7 +5,7 @@ import { ConfigEditor } from '@/commands/config/configEditor';
 import { findUnsettableKeyProblem, isTaskName, taskKeyPattern } from '@/commands/config/configKeys';
 import { flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { ConfigValueOrigin } from '@storyboard/story-model';
+import type { ConfigValueOrigin } from '@storyboard/story-contracts';
 
 export class ConfigUnsetCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {

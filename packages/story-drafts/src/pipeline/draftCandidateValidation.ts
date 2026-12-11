@@ -1,4 +1,4 @@
-import { clampIntegerSetting, integerSettingDefault } from '@storyboard/story-model';
+import { clampIntegerSetting, integerSettingDefault } from '@storyboard/story-contracts';
 
 export { resolveSceneTargetLength } from '@storyboard/story-format';
 

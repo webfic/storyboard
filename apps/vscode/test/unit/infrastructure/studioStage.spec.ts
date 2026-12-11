@@ -16,7 +16,8 @@ import * as vscode from "vscode"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { StudioContextRepository } from '../../../../../packages/story-app/src/studio/studioContextRepository';
-import type { RevisionPlan, StudioTarget } from "@storyboard/story-model"
+import type { RevisionPlan } from "@storyboard/story-model";
+import type { StudioTarget } from "@storyboard/story-contracts";
 
 const workspaceRoot = vscode.Uri.file("/workspace")
 

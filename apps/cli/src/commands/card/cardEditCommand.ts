@@ -4,7 +4,7 @@ import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import type { StudioEditResult, StudioProposalDiff } from '@storyboard/story-app';
-import type { ElementBundle } from '@storyboard/story-model';
+import type { ElementBundle } from '@storyboard/story-contracts';
 
 type EditableKind = 'character' | 'background';
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { SceneBeatsPrompt } from '../../../../../../packages/story-ai/src/prompts/sceneBeats';
-import { coerceExpandedSceneBeats } from '@storyboard/story-model';
+import { coerceExpandedSceneBeats } from '@storyboard/story-contracts';
 
 describe("SceneBeatsPrompt", () => {
   const base = {

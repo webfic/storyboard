@@ -8,11 +8,11 @@ import type { RunGate } from '@storyboard/story-app';
 import {
   validateGenerationContract,
   getStoryboardProjectPaths,
-  type NovelRunMode,
   type NovelRunState,
 } from '@storyboard/story-model';
+import type { NovelRunMode, GenerationContractReadiness } from '@storyboard/story-contracts';
 import { resolveStoryboardWorkspaceRoot, uriExists } from '@/infrastructure/vscode/workspace';
-import type { GenerationContractReadiness, StoryboardProjectPaths } from '@storyboard/story-model';
+import type { StoryboardProjectPaths } from '@storyboard/story-model';
 import type { ContractFieldKey, StoryboardProject } from '@storyboard/story-format';
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';
 import { runHoldingWorkspaceLock } from '@/presentation/commands/workspaceRunLock';

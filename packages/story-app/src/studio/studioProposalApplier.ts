@@ -3,11 +3,13 @@ import { randomUUID } from 'node:crypto';
 import {
   applyStudioPatch,
   isSafeStudioEntityKey,
-  type StudioChatTurn,
-  type StudioEntity,
   type StudioPatchResult,
-  type StudioProposalTurn,
 } from '@storyboard/story-model';
+import type {
+  StudioChatTurn,
+  StudioEntity,
+  StudioProposalTurn,
+} from '@storyboard/story-contracts';
 import {
   extractDraftBody,
   parseDraft,

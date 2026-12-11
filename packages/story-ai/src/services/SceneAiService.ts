@@ -1,6 +1,19 @@
-import type {
-  AiGenerateResponse,
-} from '@storyboard/story-model';
+import {
+  type AiGenerateResponse,
+  coerceDialogueAttribution,
+  coerceProofreadEdits,
+  type DialogueAttribution,
+  type ProofreadEdit,
+  listBackgroundFactLines,
+  parseJsonArray,
+  coerceExpandedSceneBeats,
+  type ExpandedSceneBeat,
+  parseJsonObject,
+  readBackgroundFactConflictResponse,
+  type BackgroundFactConflict,
+  sceneGroundingLines,
+  type PromptVariantId,
+} from '@storyboard/story-contracts';
 import type {
   Background,
   Character,
@@ -52,26 +65,11 @@ import {
   type SceneDialoguePolishResult,
 } from '#ai/prompts/sceneDialoguePolish';
 import {
-  coerceDialogueAttribution,
-  coerceProofreadEdits,
-  type DialogueAttribution,
-  type ProofreadEdit,
-  listBackgroundFactLines,
-  parseJsonArray,
-  coerceExpandedSceneBeats,
-  type ExpandedSceneBeat,
-  parseJsonObject,
-  readBackgroundFactConflictResponse,
-  type BackgroundFactConflict,
-  sceneGroundingLines,
-} from '@storyboard/story-model';
-import {
   SceneSectionExpansionPrompt,
   type SceneSectionExpansionInput,
 } from '#ai/prompts/sceneSectionExpansion';
 import { SituationExtractionPrompt } from '#ai/prompts/situationExtraction';
 import type { PromptArtifact } from '#ai/prompts/types';
-import type { PromptVariantId } from '@storyboard/story-model';
 
 export class SceneAiService {
   public constructor(private readonly gateway: AiTextGateway) {}

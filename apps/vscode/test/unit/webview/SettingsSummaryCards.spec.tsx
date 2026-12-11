@@ -3,7 +3,7 @@ import React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { SettingsSummaryCards } from "@webview/components/settings/SettingsSummaryCards"
-import { aiProviderIds } from "@storyboard/story-model/contracts"
+import { aiProviderIds } from "@storyboard/story-contracts";
 import type { SettingsReadSnapshot } from "@webview/components/settings/settingsSnapshot"
 
 function buildSnapshot(): SettingsReadSnapshot {

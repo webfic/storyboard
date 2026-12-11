@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import profileData from './modelProfiles.params.json';
 
-import { modelProfileKnobIds } from '#model/contracts/generationParameters';
+import { modelProfileKnobIds } from '#contracts/contracts/generationParameters';
 
 export interface ModelMeasurement {
   date: string;

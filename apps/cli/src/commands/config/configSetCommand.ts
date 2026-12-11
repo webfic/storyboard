@@ -19,7 +19,7 @@ import {
   isOnDecimalStep,
   storyboardSettingCatalog,
   type StoryboardSettingDefinition,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   extractErrorMessage,
 } from '@storyboard/story-format';

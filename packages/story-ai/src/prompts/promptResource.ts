@@ -1,11 +1,15 @@
 import { z } from 'zod';
 
-import { cacheTtls, reasoningEfforts, type CacheTtl } from '@storyboard/story-model';
+import {
+  cacheTtls,
+  reasoningEfforts,
+  type CacheTtl,
+  type PromptVariantId,
+} from '@storyboard/story-contracts';
 
 import { promptResourceSources } from '#ai/prompts/resources.generated';
 import { renderTemplate, type TemplatePartials, type TemplateView } from '#ai/prompts/template';
 import type { PromptArtifact, PromptConfig } from '#ai/prompts/types';
-import type { PromptVariantId } from '@storyboard/story-model';
 
 export type PromptSectionName = 'system' | 'prefix' | 'user';
 

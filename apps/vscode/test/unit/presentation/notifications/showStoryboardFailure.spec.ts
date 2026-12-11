@@ -2,7 +2,7 @@ import * as vscode from "vscode"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { showStoryboardFailure } from "@/presentation/notifications/showStoryboardFailure"
-import { missingProviderMessage } from '@storyboard/story-model';
+import { missingProviderMessage } from '@storyboard/story-contracts';
 
 afterEach(() => {
   vi.restoreAllMocks()

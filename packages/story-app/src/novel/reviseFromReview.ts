@@ -1,5 +1,5 @@
-import { draftPath, integerSettingDefault } from '@storyboard/story-model';
-import type { NovelStageName } from '@storyboard/story-model';
+import { draftPath } from '@storyboard/story-model';
+import { integerSettingDefault, type NovelStageName } from '@storyboard/story-contracts';
 import type { ReviseDraftWorkflowResult } from '#app/drafts/reviseDraftUseCase';
 import type { INovelStage } from '#app/novel/novelStage';
 import type { NovelPipelineResult } from '#app/novel/novelPipelineContract';

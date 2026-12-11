@@ -13,7 +13,7 @@ import {
 } from '@storyboard/story-format';
 import type {
   ExpandedSceneBeat,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 export interface SceneBeatsResolverDependencies {
   readonly logger: IStoryboardLogger;

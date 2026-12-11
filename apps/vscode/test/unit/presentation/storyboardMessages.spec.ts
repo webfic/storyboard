@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest"
 import {
   missingApiKeyMarker,
   missingApiKeyMessage,
-} from "@storyboard/story-model";
+} from "@storyboard/story-contracts";
 import {
   STORYBOARD_RELATIVE_PATHS,
 } from "@storyboard/story-format";

@@ -1,5 +1,5 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { StudioValidationVerdict } from '@storyboard/story-model';
+import type { StudioValidationVerdict } from '@storyboard/story-contracts';
 import type { StoryUri } from '@storyboard/story-format';
 
 export interface StudioCardAuditRequest {

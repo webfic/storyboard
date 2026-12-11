@@ -1,17 +1,20 @@
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
-  ElementBundle,
   ICardRepository,
   ICardWriterRepository,
   INoteAbsorbRepository,
   PlannedCardChanges,
-  NoteSynthesisSetting,
   NoteAbsorbPlan,
-  SkippedNote,
   NoteCardFact,
   NoteCardPlan,
-  NoteSourceKind,
 } from '@storyboard/story-model';
+import {
+  type ElementBundle,
+  type NoteSynthesisSetting,
+  type SkippedNote,
+  type NoteSourceKind,
+  describeNoteSource,
+} from '@storyboard/story-contracts';
 import {
   type ProjectSetting,
   type StoryUri,
@@ -25,7 +28,6 @@ import {
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 import {
   applyCardCollectProposals,
-  describeNoteSource,
 } from '@storyboard/story-model';
 
 export function toFactStatements(

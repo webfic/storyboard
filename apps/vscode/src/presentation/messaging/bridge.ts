@@ -1,8 +1,7 @@
-import type { DisposableHandle } from '@storyboard/story-model';
+import { type DisposableHandle, AiProviderError } from '@storyboard/story-contracts';
 import { ZodError } from 'zod';
 
 import {
-  AiProviderError,
   createStoryboardErrorResponse,
   createStoryboardSuccessResponse,
   parseStoryboardRequestMessage,

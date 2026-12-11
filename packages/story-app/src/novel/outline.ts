@@ -11,7 +11,7 @@ import {
 } from '@storyboard/story-format';
 import type {
   NovelStageName,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import { refuseChapterCountMismatch } from '@storyboard/story-planning';
 import type { INovelStage } from '#app/novel/novelStage';
 import type { NovelAiService, NovelPipelineResult } from '#app/novel/novelPipelineContract';

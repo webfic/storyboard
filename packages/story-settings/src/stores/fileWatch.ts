@@ -1,4 +1,4 @@
-import type { DisposableHandle } from '@storyboard/story-model';
+import type { DisposableHandle } from '@storyboard/story-contracts';
 import { existsSync, watch, type FSWatcher } from 'node:fs';
 import { basename, dirname } from 'node:path';
 

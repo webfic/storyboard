@@ -1,4 +1,4 @@
-import { parseJsonObject } from '@storyboard/story-model';
+import { parseJsonObject } from '@storyboard/story-contracts';
 
 export interface SceneBeatCharacter {
   readonly name: string;

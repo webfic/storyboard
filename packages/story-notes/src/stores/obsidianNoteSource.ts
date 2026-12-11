@@ -14,7 +14,7 @@ import type {
   NoteOrigin,
   NoteSourceKind,
   SkippedNote,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 const vaultMarkerDirectory: string = '.obsidian';
 const outsideVaultReason: string = '볼트 밖을 가리키는 링크라 읽지 않았습니다';

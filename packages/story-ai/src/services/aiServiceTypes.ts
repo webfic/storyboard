@@ -8,7 +8,7 @@ import type {
   TraceCallTag,
   UsageAttribution,
   UsageRecord,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 
 export interface GenerateTextOptions {
   readonly providerId?: AiProviderId;

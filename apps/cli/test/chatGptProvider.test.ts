@@ -13,7 +13,7 @@ import {
   listAvailableProviderIds,
   requiresSubscriptionRiskNotice,
   type AiStreamChunk,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   ChatGptLoginFlow,
   ChatGptOAuthError,

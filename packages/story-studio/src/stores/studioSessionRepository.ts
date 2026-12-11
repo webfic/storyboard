@@ -4,14 +4,16 @@ import {
   parseStudioSession,
   serializeStudioSession,
   studioSessionVersion,
-  type StudioEntity,
   type StudioSession,
-  type StudioSessionSaveRequestPayload,
-  type StudioSessionSnapshot,
-  type StudioSessionSummary,
   type ICardRepository,
   type ISceneRepository,
 } from '@storyboard/story-model';
+import type {
+  StudioEntity,
+  StudioSessionSaveRequestPayload,
+  StudioSessionSnapshot,
+  StudioSessionSummary,
+} from '@storyboard/story-contracts';
 import type {
   StoryUri,
 } from '@storyboard/story-format';

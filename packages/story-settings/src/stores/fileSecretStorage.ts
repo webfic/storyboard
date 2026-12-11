@@ -7,7 +7,7 @@ import type {
 } from '#settings/stores/SecretStore';
 
 import { watchFiles } from '#settings/stores/fileWatch';
-import type { DisposableHandle } from '@storyboard/story-model';
+import type { DisposableHandle } from '@storyboard/story-contracts';
 
 type SecretChangeListener = (event: StoryboardSecretStorageChangeEvent) => void;
 

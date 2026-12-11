@@ -10,7 +10,7 @@ import {
 import type {
   ContinuityIssueLike,
   DraftCritiqueIssue,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import { reviewChapterWindows } from '#app/manuscript/reviewChapterWindows';
 import type { INovelReviewRepository } from '@storyboard/story-novel';
 import type { NovelRun } from '#app/novel/novelRun';

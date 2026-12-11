@@ -3,14 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
   NovelRunState,
-  NovelStageName,
 } from '@storyboard/story-model';
+import {
+  type NovelStageName,
+  novelStageNames,
+} from '@storyboard/story-contracts';
 import type {
   ChapterPlan,
   StoryboardProject,
 } from '@storyboard/story-format';
 import {
-  novelStageNames,
   parseNovelRunState,
   serializeNovelRunState,
 } from '@storyboard/story-model';

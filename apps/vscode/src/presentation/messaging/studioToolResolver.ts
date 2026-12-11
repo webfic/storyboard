@@ -12,7 +12,7 @@ import {
 } from '@storyboard/story-app';
 import type * as vscode from 'vscode';
 
-import type { StudioAgentInvokeRequest, StudioAgentToolSpan } from '@storyboard/story-model';
+import type { StudioAgentInvokeRequest, StudioAgentToolSpan } from '@storyboard/story-contracts';
 import {
   type ProjectFormat,
   type StoryboardProject,

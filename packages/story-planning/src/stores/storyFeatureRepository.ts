@@ -1,5 +1,4 @@
 import {
-  type BundleWarning,
   type CardRoster,
   type IStoryFeatureRepository,
   type SceneRoster,
@@ -7,6 +6,9 @@ import {
   type StoryFileSnapshot,
   getStoryboardProjectPaths,
 } from '@storyboard/story-model';
+import type {
+  BundleWarning,
+} from '@storyboard/story-contracts';
 import {
   STORYBOARD_RELATIVE_PATHS,
   bundleFileNames,

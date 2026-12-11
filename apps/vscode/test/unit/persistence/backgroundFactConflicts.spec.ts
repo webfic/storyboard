@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 
 import { BackgroundFactConflictStore } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import { readBackgroundFactConflictResponse } from '@storyboard/story-model';
+import { readBackgroundFactConflictResponse } from '@storyboard/story-contracts';
 import type { BackgroundCard } from '@storyboard/story-format';
 
 import { createMemoryCaches } from '../../stubs/caches';

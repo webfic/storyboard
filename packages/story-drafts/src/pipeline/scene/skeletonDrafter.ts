@@ -47,15 +47,17 @@ import {
   type CoinedAddress,
   findBeatCoinedAddresses,
   findWithheldAddressTermsUsed,
-  formatBackgroundFactConflict,
-  type CoverageStatus,
   listAddressTermsCoinedAfter,
-  type SceneCoverageIssue,
   type SceneWarning,
-  type TraceBeatStatus,
-  type TraceCallTag,
   withholdCatchphrases,
 } from '@storyboard/story-model';
+import {
+  formatBackgroundFactConflict,
+  type CoverageStatus,
+  type SceneCoverageIssue,
+  type TraceBeatStatus,
+  type TraceCallTag,
+} from '@storyboard/story-contracts';
 import type {
   SceneBeat,
 } from '@storyboard/story-format';

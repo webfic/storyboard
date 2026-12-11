@@ -13,14 +13,8 @@ import {
   type NoteLocation,
 } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import {
-  formatUsd,
-  isNotionUrl,
-  type NoteAbsorbPlan,
-  type NoteBundle,
-  type NoteCardPlan,
-  type NoteSourceKind,
-} from '@storyboard/story-model';
+import { isNotionUrl, type NoteAbsorbPlan, type NoteCardPlan } from '@storyboard/story-model';
+import { formatUsd, type NoteBundle, type NoteSourceKind } from '@storyboard/story-contracts';
 import { getTargetWorkspaceFolder, hasStoryboardProject } from '@/infrastructure/vscode/workspace';
 import { runHoldingWorkspaceLock } from '@/presentation/commands/workspaceRunLock';
 

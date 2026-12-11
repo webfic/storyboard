@@ -1,9 +1,9 @@
-import type { DisposableHandle, SettingsConfigFiles } from '@storyboard/story-model';
+import type { SettingsConfigFiles } from '@storyboard/story-model';
+import { type DisposableHandle, aiProviderIds } from '@storyboard/story-contracts';
 import * as vscode from 'vscode';
 
 import { createWebviewBridge, type StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { AiRpc } from '@/presentation/messaging/aiRpcHandlers';
-import { aiProviderIds } from '@storyboard/story-model';
 import { type SettingsManager, type AiManager } from '@storyboard/story-app';
 import {
   ContractRpc,

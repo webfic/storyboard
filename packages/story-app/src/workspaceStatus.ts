@@ -3,9 +3,11 @@ import { type IFileSystem } from '@storyboard/story-host';
 import {
   getStoryboardProjectPaths,
   validateGenerationContract,
-  type SceneListItem,
   type StoryboardProjectPaths,
 } from '@storyboard/story-model';
+import type {
+  SceneListItem,
+} from '@storyboard/story-contracts';
 import {
   joinStoryPath,
   type ContractFieldKey,

@@ -32,9 +32,11 @@ import {
   type ISceneSidebarRepository,
   type SceneRoster,
   type StoryboardProjectPaths,
-  type SceneListItem,
-  type BeatLocation,
 } from '@storyboard/story-model';
+import type {
+  SceneListItem,
+  BeatLocation,
+} from '@storyboard/story-contracts';
 import {
   parseDraft,
   resolveCraftContract,

@@ -1,10 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
 import {
-  type BundleWarning,
   type CardBundleKind,
   type CardRoster,
-  type ElementBundle,
   type ICardRepository,
   planBackgroundBundle,
   planCharacterBundle,
@@ -16,6 +14,10 @@ import {
   type ElementBundleContent,
   type ElementSlugLookup,
 } from '@storyboard/story-model';
+import type {
+  BundleWarning,
+  ElementBundle,
+} from '@storyboard/story-contracts';
 import {
   BundleFileError,
   bundleFileNames,

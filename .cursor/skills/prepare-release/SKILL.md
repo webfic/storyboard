@@ -51,7 +51,7 @@ and scan the section for them, for the phrases that give one away, and for perso
 
 ```bash
 hidden=$(node -e '
-const s=require("fs").readFileSync("packages/story-model/src/contracts/providerCatalog.ts","utf8");
+const s=require("fs").readFileSync("packages/story-contracts/src/contracts/providerCatalog.ts","utf8");
 const rows=[...s.matchAll(/\n  (?:\x27([a-z0-9-]+)\x27|([a-z0-9-]+)): \{/g)];
 console.log(rows.filter((m,i)=>s.slice(m.index,(rows[i+1]?.index)??s.length).includes("isHidden: true")).map(m=>m[1]??m[2]).join("|"))')
 for f in CHANGELOG.md CHANGELOG.en.md; do

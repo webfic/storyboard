@@ -10,7 +10,7 @@ import {
 } from '@storyboard/story-app';
 import type { ProjectManager } from '@storyboard/story-app';
 import { serializeCard, extractErrorMessage, type StoryboardCard } from '@storyboard/story-format';
-import type { CardCollectProposal } from '@storyboard/story-model';
+import type { CardCollectProposal } from '@storyboard/story-contracts';
 import type { ProposalReviewService } from '@/presentation/providers/proposalReviewService';
 
 interface SelectedChange {

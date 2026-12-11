@@ -1,4 +1,4 @@
-import type { AiProvider, AiProviderId } from '@storyboard/story-model';
+import type { AiProvider, AiProviderId } from '@storyboard/story-contracts';
 import type { ConfigBridge, ProviderModelConfig } from '@storyboard/story-settings';
 import type { ICliRunner } from '#ai/ports/cliRunner';
 import type { SecretStore } from '@storyboard/story-settings';

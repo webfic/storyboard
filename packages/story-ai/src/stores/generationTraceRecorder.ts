@@ -23,7 +23,7 @@ import {
   type TraceRunStatus,
   type TraceRunSubject,
   type TraceTextRef,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   STORYBOARD_RELATIVE_PATHS,
   joinStoryPath,

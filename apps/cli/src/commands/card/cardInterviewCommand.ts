@@ -27,7 +27,7 @@ import {
   type InterviewConfirmation,
   type InterviewOpening,
 } from '@storyboard/story-format';
-import type { SceneListItem } from '@storyboard/story-model';
+import type { SceneListItem } from '@storyboard/story-contracts';
 
 type InterviewChoice = InterviewAnswerInput | { readonly kind: 'stop' };
 

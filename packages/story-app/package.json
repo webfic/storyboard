@@ -24,6 +24,7 @@
     "@storyboard/story-bundles": "*",
     "@storyboard/story-cache": "*",
     "@storyboard/story-cards": "*",
+    "@storyboard/story-contracts": "*",
     "@storyboard/story-drafts": "*",
     "@storyboard/story-format": "*",
     "@storyboard/story-host": "*",

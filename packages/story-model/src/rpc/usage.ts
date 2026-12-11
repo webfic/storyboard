@@ -1,4 +1,4 @@
-import type { UsageAmount, UsageSummaryByEntity } from '#model/contracts/ai';
+import type { UsageAmount, UsageSummaryByEntity } from '@storyboard/story-contracts';
 import { z } from 'zod';
 
 const usageAmountSchema: z.ZodType<UsageAmount> = z.object({

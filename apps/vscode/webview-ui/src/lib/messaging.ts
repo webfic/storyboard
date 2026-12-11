@@ -26,7 +26,7 @@ import type {
 import {
   addUsageAmount,
   emptyUsageAmount,
-} from '@storyboard/story-model/contracts';
+} from '@storyboard/story-contracts';
 import type {
   BibleSubjectKind,
 } from '@storyboard/story-format';

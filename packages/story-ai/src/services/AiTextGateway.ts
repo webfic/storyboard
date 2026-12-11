@@ -1,21 +1,19 @@
 import type { AiProviderRegistry } from '#ai/providers/providerRegistry';
-import type {
-  AiGenerateResponse,
-  AiMessage,
-  AiStreamChunk,
-  UsageAttribution,
-  UsageRecord,
-  AiTaskName,
-} from '@storyboard/story-model';
 import {
+  type AiGenerateResponse,
+  type AiMessage,
+  type AiStreamChunk,
+  type UsageAttribution,
+  type UsageRecord,
+  type AiTaskName,
   isRetryableErrorCode,
   AiProviderError,
   emptyTruncatedResponseMessage,
   projectUsageAttribution,
-} from '@storyboard/story-model';
+  type PromptVariantId,
+} from '@storyboard/story-contracts';
 import { isAttributed } from '#ai/services/aiResponseCoercion';
 import { selectPromptVariant } from '#ai/prompts/promptVariants';
-import type { PromptVariantId } from '@storyboard/story-model';
 import type {
   AiCallObservation,
   GenerateTextOptions,

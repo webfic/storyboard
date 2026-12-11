@@ -1,4 +1,4 @@
-import type { ViolationWeights } from '@storyboard/story-model';
+import type { ViolationWeights } from '@storyboard/story-contracts';
 import { z } from 'zod';
 
 import defaultsData from './pipelineDefaults.params.json';

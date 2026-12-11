@@ -1,8 +1,10 @@
 import type { RecommendedEntity, StoryboardAiService } from '@storyboard/story-ai';
 import type {
   RecommendationSource,
-  UsageAttribution,
 } from '@storyboard/story-model';
+import type {
+  UsageAttribution,
+} from '@storyboard/story-contracts';
 import type {
   BibleSubjectKind,
 } from '@storyboard/story-format';

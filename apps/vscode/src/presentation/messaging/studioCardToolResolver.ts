@@ -5,7 +5,7 @@ import type {
   StudioValidationVerdict,
   CardCollectProposal,
   StudioEntity,
-} from '@storyboard/story-model';
+} from '@storyboard/story-contracts';
 import {
   type StoryboardCard,
   type SceneCard,

@@ -12,9 +12,11 @@ import {
 } from '../../../packages/story-app/src/drafts/sceneStageCatalog';
 import {
   buildCompositionPreset,
-  novelStageNames,
   NodeUri,
 } from '@storyboard/story-model';
+import {
+  novelStageNames,
+} from '@storyboard/story-contracts';
 import {
   resolveCraftContract,
 } from '@storyboard/story-format';

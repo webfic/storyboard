@@ -2,10 +2,12 @@ import { resolve } from 'node:path';
 import {
   isNotionUrl,
   type NoteAbsorbPlan,
-  type NoteBundle,
   NodeUri,
-  formatUsd,
 } from '@storyboard/story-model';
+import {
+  type NoteBundle,
+  formatUsd,
+} from '@storyboard/story-contracts';
 import { type ApplyNoteAbsorbOutcome, type ApplyNoteAbsorbResult, type CollectNotesResult, type NoteAbsorbEstimate, type PlanNoteAbsorbResult, type NoteLocation } from '@storyboard/story-app';
 import { flagBoolean, type ParsedArguments } from '@/cliArguments';
 import type { IPrompter } from '@/adapters/prompter';

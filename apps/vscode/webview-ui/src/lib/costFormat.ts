@@ -1,4 +1,4 @@
-import { formatUsd } from '@storyboard/story-model/contracts';
+import { formatUsd } from '@storyboard/story-contracts';
 import type { UsageAmount } from '@webview/lib/types';
 
 export function formatTokenCount(tokens: number): string {

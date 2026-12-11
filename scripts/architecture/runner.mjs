@@ -73,11 +73,12 @@ export function refusePipelineAssembly(appName) {
 }
 
 // An app reaches the engine only through the managers StoryboardApplication builds, so the engine's
-// own packages are out of its reach: besides story-app it imports the vocabulary (story-model), the
-// host ports and their Node implementations, and the shared settings files its composition root
-// builds. A record or class an app needs from the engine is re-exported by story-app.
+// own packages are out of its reach: besides story-app it imports the vocabulary (story-format,
+// story-model), the host ports and their Node implementations, and the shared settings files its
+// composition root builds. A record or class an app needs from the engine is re-exported by story-app.
 const APP_IMPORTABLE_PACKAGES = new Set([
   '@storyboard/story-app',
+  '@storyboard/story-format',
   '@storyboard/story-model',
   '@storyboard/story-model/contracts',
   '@storyboard/story-host',
@@ -92,7 +93,7 @@ export function refuseEnginePackages(appName) {
     }
 
     report(
-      `${appName} imports ${importPath}; an app imports only story-app, story-model, the host packages and story-settings`,
+      `${appName} imports ${importPath}; an app imports only story-app, story-format, story-model, the host packages and story-settings`,
       filePath,
     );
   };

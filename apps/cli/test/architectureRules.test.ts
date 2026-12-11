@@ -56,16 +56,16 @@ describe('refuseEnginePackages', () => {
     );
 
     expect(reports).toEqual([
-      'CLI imports @storyboard/story-planning; an app imports only story-app, story-model, the host packages and story-settings',
-      'CLI imports @storyboard/story-ai; an app imports only story-app, story-model, the host packages and story-settings',
+      'CLI imports @storyboard/story-planning; an app imports only story-app, story-format, story-model, the host packages and story-settings',
+      'CLI imports @storyboard/story-ai; an app imports only story-app, story-format, story-model, the host packages and story-settings',
     ]);
   });
 
-  it('lets story-app, story-model, the host packages and story-settings through', () => {
+  it('lets story-app, story-format, story-model, the host packages and story-settings through', () => {
     const reports: string[] = reportsFor(
       [
         "import { StoryboardApplication } from '@storyboard/story-app';",
-        "import type { StoryUri } from '@storyboard/story-model';",
+        "import type { StoryUri } from '@storyboard/story-format';",
         "import { cardCategories } from '@storyboard/story-model/contracts';",
         "import type { IFileSystem } from '@storyboard/story-host';",
         "import { NodeFileSystem } from '@storyboard/story-host-node';",

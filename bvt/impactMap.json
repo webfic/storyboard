@@ -73,6 +73,17 @@
       ]
     },
     {
+      "id": "format-package",
+      "paths": [
+        "packages/story-format/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-format",
+        "npm run test --workspace storyboard-vscode -- test/unit/domain test/unit/shared",
+        "npm run bvt:golden"
+      ]
+    },
+    {
       "id": "ai-prompts",
       "paths": [
         "packages/story-ai/src/prompts/**"
@@ -350,7 +361,8 @@
         "npm run check:architecture",
         "npm run check:architecture --workspace storyboard-vscode",
         "npm run check:architecture --workspace @storyboard/cli",
-        "npm run check:architecture --workspace @storyboard/story-model"
+        "npm run check:architecture --workspace @storyboard/story-model",
+        "npm run check:architecture --workspace @storyboard/story-format"
       ]
     },
     {

@@ -69,7 +69,7 @@ import {
   type NoteManager,
   type NoteStores,
 } from '@storyboard/story-notes';
-import { buildInterviewsModule, type InterviewManager } from '@storyboard/story-interviews';
+import { InterviewManager } from '@storyboard/story-interviews';
 import {
   buildWorkspaceModule,
   type RunGate,
@@ -308,7 +308,7 @@ function buildServices(
     storyFeatures: foundation.planningStores.storyFeatures,
     outline: foundation.planningStores.outline,
   });
-  const interviewDesk: InterviewManager = buildInterviewsModule({
+  const interviewDesk: InterviewManager = new InterviewManager({
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,
     caches: foundation.caches,

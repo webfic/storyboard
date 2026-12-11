@@ -8,10 +8,6 @@ export type {
 export { InterviewRepository } from '#interviews/stores/interviewRepository';
 export { InterviewManager, type InterviewManagerDependencies } from '#interviews/interviewManager';
 export {
-  buildInterviewsModule,
-  type InterviewsModuleDependencies,
-} from '#interviews/interviewsModule';
-export {
   chooseUpcomingScenes,
   collectBeatSituations,
   computeInterviewCardHash,

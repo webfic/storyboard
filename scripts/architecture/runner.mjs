@@ -72,48 +72,29 @@ export function refusePipelineAssembly(appName) {
   };
 }
 
-// An app reaches the engine through the managers StoryboardApplication builds. Constructing an engine
-// class itself is how an app starts its own copy of a flow another app already has, so it fails.
-// The module packages behind the desks: an app builds none of their classes.
-const ENGINE_PACKAGES = [
-  '@storyboard/story-cache',
-  '@storyboard/story-bundles',
-  '@storyboard/story-ai',
-  '@storyboard/story-cards',
-  '@storyboard/story-scenes',
-  '@storyboard/story-planning',
-  '@storyboard/story-memory',
-  '@storyboard/story-drafts',
-  '@storyboard/story-notes',
-  '@storyboard/story-interviews',
-  '@storyboard/story-studio',
-  '@storyboard/story-workspace',
-  '@storyboard/story-novel',
-];
+// An app reaches the engine only through the managers StoryboardApplication builds, so the engine's
+// own packages are out of its reach: besides story-app it imports the vocabulary (story-model), the
+// host ports and their Node implementations, and the shared settings files its composition root
+// builds. A record or class an app needs from the engine is re-exported by story-app.
+const APP_IMPORTABLE_PACKAGES = new Set([
+  '@storyboard/story-app',
+  '@storyboard/story-model',
+  '@storyboard/story-model/contracts',
+  '@storyboard/story-host',
+  '@storyboard/story-host-node',
+  '@storyboard/story-settings',
+]);
 
-export function refuseEngineConstruction(appName) {
-  return (filePath, importPath, statement, report) => {
-    if (!ENGINE_PACKAGES.includes(importPath) || !ts.isImportDeclaration(statement)) {
+export function refuseEnginePackages(appName) {
+  return (filePath, importPath, _statement, report) => {
+    if (!importPath.startsWith('@storyboard/') || APP_IMPORTABLE_PACKAGES.has(importPath)) {
       return;
     }
 
-    const clause = statement.importClause;
-    const bindings = clause?.namedBindings;
-
-    if (!clause || clause.isTypeOnly || !bindings || !ts.isNamedImports(bindings)) {
-      return;
-    }
-
-    const text = fs.readFileSync(filePath, 'utf8');
-
-    for (const element of bindings.elements) {
-      const localName = element.name.text;
-      const isConstructed = new RegExp(`\\bnew\\s+${localName}\\s*[(<]`).test(text);
-
-      if (!element.isTypeOnly && isConstructed) {
-        report(`${appName} constructs the engine's ${localName}; call a manager verb instead`, filePath);
-      }
-    }
+    report(
+      `${appName} imports ${importPath}; an app imports only story-app, story-model, the host packages and story-settings`,
+      filePath,
+    );
   };
 }
 

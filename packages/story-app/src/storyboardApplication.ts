@@ -1,9 +1,11 @@
 import {
-  buildAiModule,
-  type AiGateway,
-  type GenerationTraceRecorder,
-  type UsageLedgerRecorder,
-  type UsageMeter,
+  AiGateway,
+  type AiProviderRegistry,
+  createAiProviderRegistry,
+  GenerationTraceRecorder,
+  recordUsageWithoutFailingPaidGeneration,
+  UsageLedgerRecorder,
+  UsageMeter,
 } from '@storyboard/story-ai';
 import { buildSceneStores, type SceneStores, type WorkspaceScenes } from '@storyboard/story-scenes';
 import { SceneManager } from '#app/scenes/sceneManager';
@@ -391,16 +393,34 @@ function buildEngineFoundation(
     voiceSamples: pipelineDefaults.voiceSamples,
   });
   const summaries: ChapterSummaryLedger = memoryStores.summaries;
-  const aiGateway: AiGateway = buildAiModule({
-    settings,
-    caches,
+  const providerRegistry: AiProviderRegistry = createAiProviderRegistry({
+    secretStore,
+    configBridge,
+    requireConfiguredProvider: true,
+    onRiskWarning: (message) => logger.warn(message),
+  });
+  const usageLedger: UsageLedgerRecorder = new UsageLedgerRecorder({ caches });
+  const usageMeter: UsageMeter = new UsageMeter();
+  const usageSink: IUsageSink = usageMeter.wrap(
+    recordUsageWithoutFailingPaidGeneration([usageLedger, dependencies.usageObserver], logger),
+  );
+  const traceRecorder: GenerationTraceRecorder = new GenerationTraceRecorder({
     fileSystem,
     logger,
-    ...(dependencies.usageObserver === undefined
-      ? {}
-      : { usageObserver: dependencies.usageObserver }),
+    isEnabled: () => configBridge.isTraceEnabled(),
+    keepRunCount: () => configBridge.getTraceKeepRuns(),
+    isFinalBeatCheckEnabled: () => configBridge.isTraceFinalBeatCheckEnabled(),
   });
-  const traceRecorder: GenerationTraceRecorder = aiGateway.traces;
+  const aiGateway: AiGateway = new AiGateway({
+    providerRegistry,
+    usageSink,
+    logger,
+    traceRecorder,
+    usageMeter,
+    usageLedger,
+    configBridge,
+    secretStore,
+  });
   const workspaceStores: IWorkspaceStores = new WorkspaceStores({ caches });
   const draftStores: DraftStores = buildDraftStores({
     fileSystem,

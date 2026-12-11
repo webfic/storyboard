@@ -97,5 +97,5 @@ export {
   type AiGatewayDependencies,
   type ChatGptLoginOptions,
 } from '#ai/aiGateway';
-export { buildAiModule, type AiModuleDependencies } from '#ai/aiModule';
+export { recordUsageWithoutFailingPaidGeneration } from '#ai/rules/usageSinks';
 export { UsageLedgerRecorder } from '#ai/stores/usageLedgerRecorder';

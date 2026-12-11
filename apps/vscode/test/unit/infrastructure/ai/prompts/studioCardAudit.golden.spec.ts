@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { StudioCardAuditPrompt } from "@storyboard/story-ai"
+import { StudioCardAuditPrompt } from "../../../../../../../packages/story-ai/src/prompts/studioCardAudit"
 
 describe("StudioCardAuditPrompt golden", () => {
   it("renders the card and the reference material", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { findCopiedElementIds, resolveElement, type ElementIndexEntry } from "@storyboard/story-model"
+import { findCopiedElementIds, resolveElement, type ElementIndexEntry } from "../../../../../packages/story-model/src/domain/elementResolver"
 
 const elia = "3f9a2c1e-6b0d-4e7a-9c11-0d2f5a8b7e44"
 const eliaNarrator = "e1f0a2b3-c4d5-4e6f-8a7b-9c0d1e2f3a4b"

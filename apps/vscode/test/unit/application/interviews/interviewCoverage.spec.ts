@@ -1,24 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  chooseUpcomingScenes,
-  collectBeatSituations,
-  describeBeatSituation,
-  computeInterviewCardHash,
-  isAxisDecided,
-  listCardAnsweredAxisIds,
-  listOpenAxes,
-  otherPlaceTokens,
-  unseenValueIds,
-} from '@storyboard/story-interviews';
-import type {
-  CharacterCard,
-  InterviewAxis,
-  InterviewWorkingModel,
-  LocationBackgroundCard,
-  SceneFile,
-  SceneListItem,
-} from '@storyboard/story-model';
+import { chooseUpcomingScenes, collectBeatSituations, listCardAnsweredAxisIds, listOpenAxes, otherPlaceTokens } from '@storyboard/story-interviews';
+import { describeBeatSituation, computeInterviewCardHash, isAxisDecided, unseenValueIds } from '../../../../../../packages/story-interviews/src/rules/interviewCoverage';
+import type { CharacterCard, InterviewAxis, InterviewWorkingModel, SceneFile, SceneListItem } from '@storyboard/story-model';
+import { type LocationBackgroundCard } from '../../../../../../packages/story-model/src/format/card';
 
 const hana: CharacterCard = { type: 'character', id: 'hana', name: '하나', aliases: ['등대 아이'] };
 const tavern: LocationBackgroundCard = {

@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  SceneDialoguePolishPrompt,
-  SceneSkeletonPrompt,
-  StoryStateUpdatePrompt
-} from "@storyboard/story-ai"
+import { SceneDialoguePolishPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneDialoguePolish"
+import { SceneSkeletonPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneSkeleton"
+import { StoryStateUpdatePrompt } from "../../../../../../packages/story-ai/src/prompts/storyStateUpdate"
 import { createEmptyBackground } from "@storyboard/story-model"
 
 const personas = new Map([["서하", '나는 서하다. "추출 뒤에는 되돌릴 수 없습니다."']])

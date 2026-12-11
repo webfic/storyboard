@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { renameCardIdInBackgroundCard, renameCardIdInCharacterCard, rewriteCardIdReferences, setCardId } from '@storyboard/story-model';
+import { renameCardIdInBackgroundCard, renameCardIdInCharacterCard, rewriteCardIdReferences, setCardId } from '../../../../../packages/story-model/src/format/cardReferenceRewriter';
 import type { BackgroundCard, CharacterCard } from '@storyboard/story-model';
 const hero: CharacterCard = {
   type: "character",

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { createAiProviderRegistry } from '@storyboard/story-ai';
-import type { AiProviderRegistry, ClaudeClientLike, OpenAiClientLike } from '@storyboard/story-ai';
+import type { AiProviderRegistry } from '@storyboard/story-ai';
+import { type ClaudeClientLike } from '../../../../../../packages/story-ai/src/providers/ClaudeProvider';
+import { type OpenAiClientLike } from '../../../../../../packages/story-ai/src/providers/OpenAiProvider';
 import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
 
 interface SentRequests {

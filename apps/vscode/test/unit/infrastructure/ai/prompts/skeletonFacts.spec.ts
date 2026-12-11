@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { SceneSectionExpansionPrompt, SkeletonFactsPrompt } from "@storyboard/story-ai"
+import { SceneSectionExpansionPrompt } from "../../../../../../../packages/story-ai/src/prompts/sceneSectionExpansion"
+import { SkeletonFactsPrompt } from "../../../../../../../packages/story-ai/src/prompts/skeletonFacts"
 
 describe("SkeletonFactsPrompt (#260)", () => {
   it.each(["generic", "xs"] as const)("asks for the facts the skeleton stated beyond the cards for the %s variant", (variant) => {

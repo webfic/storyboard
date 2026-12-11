@@ -4,11 +4,8 @@ import * as vscode from 'vscode';
 import { ChapterMemoryAuditor, type ChapterSummaryAuditRequest } from '../../../../../../packages/story-app/src/memory/chapterMemoryAuditor';
 import { DraftRepository } from '@storyboard/story-drafts';
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
-import {
-  createDefaultProjectJson,
-  ProjectRepository,
-  serializeProjectJson,
-} from '@storyboard/story-planning';
+import { createDefaultProjectJson, ProjectRepository } from '@storyboard/story-planning';
+import { serializeProjectJson } from '../../../../../../packages/story-planning/src/rules/projectJson';
 import {
   getStoryboardProjectPaths,
   createDraft,

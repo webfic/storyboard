@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { renderTemplate, TemplateSyntaxError } from "@storyboard/story-ai"
+import { renderTemplate, TemplateSyntaxError } from "../../../../../../../packages/story-ai/src/prompts/template"
 
 describe("renderTemplate", () => {
   it("inserts values verbatim and keeps text as is", () => {

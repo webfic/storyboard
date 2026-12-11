@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import { AiProviderError } from '@storyboard/story-model';
-import { computeCostUsd, OpenAiProvider } from '@storyboard/story-ai';
-import type { OpenAiClientLike } from '@storyboard/story-ai';
+import { computeCostUsd } from '@storyboard/story-ai';
+import { OpenAiProvider } from '../../../../../../packages/story-ai/src/providers/OpenAiProvider';
+import { type OpenAiClientLike } from '../../../../../../packages/story-ai/src/providers/OpenAiProvider';
 describe("OpenAiProvider", () => {
   it("requires an API key", () => {
     expect(() => new OpenAiProvider({ apiKey: undefined, model: "gpt-5.4-mini" })).toThrow(AiProviderError)

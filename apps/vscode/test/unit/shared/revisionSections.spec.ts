@@ -1,17 +1,9 @@
 import { describe, expect, it, vi } from "vitest"
 
 import { AiProviderError, type ContinuityIssueLike, type DraftCritiqueIssue } from '@storyboard/story-model';
-import {
-  joinDraftSections,
-  locateQuoteSection,
-  planSectionRevisions,
-  replaceSectionText,
-  describeReviseRound,
-  ReviseLoop,
-  splitDraftSections,
-  type ReviseLoopResult,
-  type ReviseRound,
-} from '@storyboard/story-drafts';
+import { describeReviseRound, ReviseLoop, type ReviseLoopResult, type ReviseRound } from '@storyboard/story-drafts';
+import { joinDraftSections, locateQuoteSection, replaceSectionText, splitDraftSections } from '../../../../../packages/story-drafts/src/pipeline/revisionSections';
+import { planSectionRevisions } from '../../../../../packages/story-drafts/src/pipeline/reviseLoop';
 
 const body = [
   "아침 식탁에서 만재는 백과사전을 펼쳤다. 엄마가 손뼉을 짝 쳤다.",

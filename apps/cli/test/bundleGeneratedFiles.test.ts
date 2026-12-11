@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { BundleFileAccess, ElementIndexStore } from '@storyboard/story-bundles';
-import { ElementMemoryRepository } from '@storyboard/story-cards';
-import { SceneBundleFiles } from '@storyboard/story-scenes';
+import { ElementMemoryRepository } from '../../../packages/story-cards/src/stores/elementMemoryRepository';
+import { SceneBundleFiles } from '../../../packages/story-scenes/src/stores/sceneBundleFiles';
 import { NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 

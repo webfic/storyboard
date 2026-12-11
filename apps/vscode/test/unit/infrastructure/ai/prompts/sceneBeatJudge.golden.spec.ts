@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  SceneBeatJudgePrompt,
-  coerceBeatVerdict,
-  parseBeatJsonObject,
-  type SceneBeatJudgeInput
-} from "@storyboard/story-ai"
+import { SceneBeatJudgePrompt, coerceBeatVerdict, type SceneBeatJudgeInput } from "../../../../../../../packages/story-ai/src/prompts/sceneBeatJudge"
+import { parseBeatJsonObject } from "../../../../../../../packages/story-ai/src/prompts/sceneBeatBlocks"
 
 describe("SceneBeatJudgePrompt golden", () => {
   const full: SceneBeatJudgeInput = {

@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  findSeamRepeat,
-  findSeamRepeatViolations,
-  resolveSceneGenerationTuning,
-  validateExpandedSection,
-} from '@storyboard/story-drafts';
+import { resolveSceneGenerationTuning } from '@storyboard/story-drafts';
+import { findSeamRepeat } from '../../../../../../packages/story-drafts/src/pipeline/seamRepeats';
+import { findSeamRepeatViolations, validateExpandedSection } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
 
 const options = { windowChars: 400, minimumRunWords: 3, ignoredPhrases: [] as string[] }
 const walkedHome: string =

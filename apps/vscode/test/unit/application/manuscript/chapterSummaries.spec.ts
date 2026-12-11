@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { SummarizeChaptersUseCase } from '../../../../../../packages/story-app/src/memory/summarizeChaptersUseCase';
-import {
-  auditChapterSummaries,
-  buildChapterSummariesMarkdown,
-  formatChapterSummaryStaleWarning,
-  mergeChapterSummary,
-  parseChapterSummariesMarkdown,
-  type ChapterSummary,
-} from '@storyboard/story-model';
+import { auditChapterSummaries, buildChapterSummariesMarkdown, formatChapterSummaryStaleWarning, mergeChapterSummary, type ChapterSummary } from '@storyboard/story-model';
+import { parseChapterSummariesMarkdown } from '../../../../../../packages/story-model/src/domain/chapterSummaries';
 
 describe('chapter summaries markdown', () => {
   it('round-trips what it renders', () => {

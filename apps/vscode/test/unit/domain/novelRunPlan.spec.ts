@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { isResumable, planRemainingStages } from "@storyboard/story-model"
+import { isResumable } from "@storyboard/story-model"
+import { planRemainingStages } from "../../../../../packages/story-model/src/domain/novelRunPlan"
 import type { NovelRunState } from "@storyboard/story-model"
 
 const baseState: NovelRunState = {

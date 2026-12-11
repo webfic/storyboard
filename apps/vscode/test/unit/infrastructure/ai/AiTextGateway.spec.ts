@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { AiTextGateway, type AiCallObservation, type AiProviderRegistry } from '@storyboard/story-ai';
+import { type AiProviderRegistry } from '@storyboard/story-ai';
+import { AiTextGateway } from '../../../../../../packages/story-ai/src/services/AiTextGateway';
+import { type AiCallObservation } from '../../../../../../packages/story-ai/src/services/aiServiceTypes';
 import { AiProviderError, type AiGenerateResponse, type UsageRecord } from '@storyboard/story-model';
 
 const response: AiGenerateResponse = {

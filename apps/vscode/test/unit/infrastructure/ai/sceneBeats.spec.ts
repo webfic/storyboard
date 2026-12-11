@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { SceneBeatsPrompt } from '@storyboard/story-ai';
+import { SceneBeatsPrompt } from '../../../../../../packages/story-ai/src/prompts/sceneBeats';
 import { coerceExpandedSceneBeats } from '@storyboard/story-model';
 
 describe("SceneBeatsPrompt", () => {

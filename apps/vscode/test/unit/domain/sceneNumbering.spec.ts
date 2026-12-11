@@ -1,15 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  deriveSceneNumber,
-  deriveSceneStem,
-  expectedSceneDirectoryName,
-  listMisnumberedScenes,
-  planSceneRenames,
-  type SceneBundleOnDisk,
-  type SceneRenameStep,
-  type StoryStructure,
-} from "@storyboard/story-model"
+import { listMisnumberedScenes, planSceneRenames, type SceneBundleOnDisk, type SceneRenameStep, type StoryStructure } from "@storyboard/story-model"
+import { deriveSceneNumber, deriveSceneStem, expectedSceneDirectoryName } from "../../../../../packages/story-model/src/domain/sceneNumbering"
 
 const arrival = "9d41b2c3-4d5e-4f6a-8b7c-1d2e3f4a5b6c"
 const rooftop = "c2e8a1b4-9d7c-4e3f-a2b1-0c9d8e7f6a5b"

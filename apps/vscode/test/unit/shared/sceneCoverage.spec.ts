@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { coerceSceneCoverage, summarizeSceneCoverage } from '@storyboard/story-model';
+import { coerceSceneCoverage } from '@storyboard/story-model';
+import { summarizeSceneCoverage } from '../../../../../packages/story-model/src/contracts/sceneCoverage';
 import type { SceneCoverageIssue } from '@storyboard/story-model';
 
 describe("coerceSceneCoverage", () => {

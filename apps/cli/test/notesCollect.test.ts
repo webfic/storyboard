@@ -5,13 +5,10 @@ import { deflateRawSync } from 'node:zlib';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-  NoteSourceError,
-  NotionExportNoteSource,
-  NotionNoteSource,
-  ObsidianNoteSource,
-  type NoteHttpFetch,
-} from '@storyboard/story-notes';
+import { NoteSourceError, type NoteHttpFetch } from '@storyboard/story-notes';
+import { NotionExportNoteSource } from '../../../packages/story-notes/src/stores/notionExportNoteSource';
+import { NotionNoteSource } from '../../../packages/story-notes/src/stores/notionNoteSource';
+import { ObsidianNoteSource } from '../../../packages/story-notes/src/stores/obsidianNoteSource';
 import {
   canonicalNotionPageUrl,
   isNotionUrl,

@@ -1,5 +1,6 @@
-import { selectSectionCastFacts } from '@storyboard/story-drafts';
-import { SceneSectionExpansionPrompt, type PromptArtifact } from '@storyboard/story-ai';
+import { selectSectionCastFacts } from '../../../packages/story-drafts/src/pipeline/sectionCastFacts';
+import { SceneSectionExpansionPrompt } from '../../../packages/story-ai/src/prompts/sceneSectionExpansion';
+import { type PromptArtifact } from '../../../packages/story-ai/src/prompts/types';
 import { formatCharacterProfileLines, type CharacterCard, type SceneBeat } from '@storyboard/story-model';
 import { describe, expect, it } from 'vitest';
 

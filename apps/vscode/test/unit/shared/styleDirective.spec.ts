@@ -10,11 +10,9 @@ import {
   voiceStyleLines,
   resolveNarration,
 } from '@storyboard/story-model';
-import {
-  GenreFormattingPrompt,
-  SceneDialoguePolishPrompt,
-  PersonaGenerationPrompt,
-} from '@storyboard/story-ai';
+import { GenreFormattingPrompt } from '../../../../../packages/story-ai/src/prompts/genreFormatting';
+import { SceneDialoguePolishPrompt } from '../../../../../packages/story-ai/src/prompts/sceneDialoguePolish';
+import { PersonaGenerationPrompt } from '../../../../../packages/story-ai/src/prompts/personaGeneration';
 import type {
   StyleDirective,
   Character,

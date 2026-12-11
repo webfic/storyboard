@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { DraftRevisionPrompt, type DraftRevisionInput } from "@storyboard/story-ai"
+import { type DraftRevisionInput } from "@storyboard/story-ai"
+import { DraftRevisionPrompt } from "../../../../../../../packages/story-ai/src/prompts/draftRevision"
 
 describe("DraftRevisionPrompt golden", () => {
   const full: DraftRevisionInput = {

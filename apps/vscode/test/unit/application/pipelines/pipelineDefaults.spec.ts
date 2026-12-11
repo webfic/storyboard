@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  DIALOGUE_PRESERVED_RATIO,
-  PADDING_PARAGRAPH_RATIO,
-  SECTION_OUTPUT_LIMIT,
-  pipelineDefaults,
-} from '@storyboard/story-drafts';
+import { pipelineDefaults } from '@storyboard/story-drafts';
+import { DIALOGUE_PRESERVED_RATIO, PADDING_PARAGRAPH_RATIO } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
+import { SECTION_OUTPUT_LIMIT } from '../../../../../../packages/story-drafts/src/pipeline/sectionPlanning';
 import { integerSettingDefault } from "@storyboard/story-model"
 
 describe("pipeline defaults data file", () => {

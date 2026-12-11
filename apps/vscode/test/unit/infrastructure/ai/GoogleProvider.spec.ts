@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import { AiProviderError } from '@storyboard/story-model';
-import { computeCostUsd, GoogleProvider } from '@storyboard/story-ai';
-import type { GoogleClientLike } from '@storyboard/story-ai';
+import { computeCostUsd } from '@storyboard/story-ai';
+import { GoogleProvider } from '../../../../../../packages/story-ai/src/providers/GoogleProvider';
+import { type GoogleClientLike } from '../../../../../../packages/story-ai/src/providers/GoogleProvider';
 describe("GoogleProvider", () => {
   it("requires an API key", () => {
     expect(() => new GoogleProvider({ apiKey: undefined, model: "gemini-2.5-flash" })).toThrow(

@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  mergeStoryboardGitignore,
-  readMissingGitignoreEntries,
-  storyboardGitignoreEntries,
-} from '@storyboard/story-model';
+import { mergeStoryboardGitignore, readMissingGitignoreEntries } from '@storyboard/story-model';
+import { storyboardGitignoreEntries } from '../../../../../packages/story-model/src/format/gitignore';
 
 describe('mergeStoryboardGitignore', () => {
   it('writes the whole block into a missing file', () => {

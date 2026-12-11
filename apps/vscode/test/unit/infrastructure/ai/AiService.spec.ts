@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { createAiProviderRegistry, StoryboardAiService } from '@storyboard/story-ai';
 import type { AiMessage } from '@storyboard/story-model';
-import type { OpenAiClientLike } from '@storyboard/story-ai';
+import { type OpenAiClientLike } from '../../../../../../packages/story-ai/src/providers/OpenAiProvider';
 import type {
   StoryboardConfigurationLike,
   StoryboardSecretStorageLike,

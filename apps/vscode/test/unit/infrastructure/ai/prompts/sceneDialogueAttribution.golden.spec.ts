@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { SceneDialogueAttributionPrompt, type SceneDialogueAttributionInput } from "@storyboard/story-ai"
+import { SceneDialogueAttributionPrompt, type SceneDialogueAttributionInput } from "../../../../../../../packages/story-ai/src/prompts/sceneDialogueAttribution"
 
 describe("SceneDialogueAttributionPrompt golden", () => {
   const full: SceneDialogueAttributionInput = {

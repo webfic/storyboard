@@ -3,23 +3,11 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { AiCallObservation } from '@storyboard/story-ai';
+import { type AiCallObservation } from '../../../packages/story-ai/src/services/aiServiceTypes';
 import { GenerationTraceRecorder, type TraceRunSession } from '@storyboard/story-ai';
 import { type IStoryboardLogger } from '@storyboard/story-host';
-import {
-  NodeUri,
-  STORYBOARD_RELATIVE_PATHS,
-  traceCallRecordSchema,
-  traceEventRecordSchema,
-  tracePipelinePlanSchema,
-  traceRunHeaderSchema,
-  traceStageRecordSchema,
-  type StoryUri,
-  type TraceCallRecord,
-  type TraceEventRecord,
-  type TraceRunHeader,
-  type TraceStageRecord,
-} from '@storyboard/story-model';
+import { NodeUri, STORYBOARD_RELATIVE_PATHS, traceRunHeaderSchema, type StoryUri, type TraceCallRecord, type TraceEventRecord, type TraceRunHeader, type TraceStageRecord } from '@storyboard/story-model';
+import { traceCallRecordSchema, traceEventRecordSchema, tracePipelinePlanSchema, traceStageRecordSchema } from '../../../packages/story-model/src/contracts/generationTrace';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';

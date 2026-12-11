@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  computeUsageSummaryFromEntries,
-  mergeUsageLedgerEntryIntoSummary,
-  parseUsageLedgerEntry,
-  serializeUsageLedgerEntry,
-  type UsageLedgerEntry,
-  storyboardModelPricing
-} from "@storyboard/story-model"
+import { computeUsageSummaryFromEntries, parseUsageLedgerEntry, serializeUsageLedgerEntry, type UsageLedgerEntry, storyboardModelPricing } from "@storyboard/story-model"
+import { mergeUsageLedgerEntryIntoSummary } from "../../../../../../packages/story-model/src/domain/files/usageLedger"
 
 function entry(partial: Omit<UsageLedgerEntry, "id" | "recordedAt"> & { readonly id?: string; readonly recordedAt?: string }): UsageLedgerEntry {
   return {

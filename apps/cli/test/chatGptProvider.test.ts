@@ -16,20 +16,22 @@ import {
 } from '@storyboard/story-model';
 import {
   ChatGptLoginFlow,
-  ChatGptOAuthClient,
   ChatGptOAuthError,
   ChatGptProvider,
-  chatGptTokenUrl,
   computeCostUsd,
   createAiProviderRegistry,
+  type FetchLike,
+} from '@storyboard/story-ai';
+import {
+  ChatGptOAuthClient,
+  chatGptTokenUrl,
   createAuthorizationAttempt,
   readAuthorizationCallback,
   shouldRefreshTokens,
-  toResponsesInput,
   tokensFromResponse,
   validateIdToken,
-  type FetchLike,
-} from '@storyboard/story-ai';
+} from '../../../packages/story-ai/src/providers/chatGptOAuth';
+import { toResponsesInput } from '../../../packages/story-ai/src/providers/chatGptProvider';
 import { ConfigBridge, SecretStore, type OAuthConnection } from '@storyboard/story-settings';
 import { createFileConfiguration } from '@storyboard/story-settings';
 

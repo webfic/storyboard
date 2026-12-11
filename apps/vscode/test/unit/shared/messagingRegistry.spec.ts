@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { isStoryboardRequestMethod } from '../../../../../packages/story-model/src/rpc/envelope';
 import {
-  isStoryboardRequestMethod,
   storyboardRequestPayloadSchemas,
   storyboardResponsePayloadSchemas,
-} from '@storyboard/story-model';
+} from '../../../../../packages/story-model/src/rpc/registry';
 
 const expectedMethods = [
   'ai.generate',

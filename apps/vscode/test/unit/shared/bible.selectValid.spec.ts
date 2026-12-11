@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 
 import { selectInjectedFacts } from '@storyboard/story-model';
-import type { BibleFact, BibleFactStatus, BibleFactSubject, StoryBible } from '@storyboard/story-model';
+import type { BibleFact, BibleFactSubject, StoryBible } from '@storyboard/story-model';
+import { type BibleFactStatus } from '../../../../../packages/story-model/src/format/bible';
 
 const elia: BibleFactSubject = { kind: "character", id: "elia" }
 

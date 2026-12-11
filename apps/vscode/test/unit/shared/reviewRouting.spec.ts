@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { DraftCritiqueIssue } from '@storyboard/story-model';
-import {
-  adaptContinuityIssues,
-  adaptCritiqueIssues,
-  buildScopedInstructions,
-  resolveAgent,
-  routeReviewIssues,
-  type ReviewIssue,
-} from '@storyboard/story-drafts';
+import { adaptContinuityIssues, adaptCritiqueIssues, buildScopedInstructions, resolveAgent, routeReviewIssues, type ReviewIssue } from '../../../../../packages/story-drafts/src/pipeline/reviewRouting';
 
 const characters = [
   { id: "elia", name: "엘리아", aliases: ["엘리"] },

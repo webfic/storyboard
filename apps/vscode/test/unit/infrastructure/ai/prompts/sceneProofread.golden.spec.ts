@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { SceneProofreadPrompt, type SceneProofreadInput } from "@storyboard/story-ai"
+import { SceneProofreadPrompt, type SceneProofreadInput } from "../../../../../../../packages/story-ai/src/prompts/sceneProofread"
 
 describe("SceneProofreadPrompt golden", () => {
   const withSuspects: SceneProofreadInput = {

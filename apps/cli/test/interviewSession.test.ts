@@ -12,7 +12,7 @@ import {
 } from './fixtures/interviewSessions';
 import type { InterviewStartResult } from '@storyboard/story-interviews';
 import { ConfigBridge } from '@storyboard/story-settings';
-import { MockAiProvider } from '@storyboard/story-ai';
+import { MockAiProvider } from '../../../packages/story-ai/src/providers/MockAiProvider';
 
 import type { ParsedArguments } from '@/cliArguments';
 import { findCommand } from '@/commands/index';

@@ -1,20 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import type { SceneBeat } from '@storyboard/story-model';
-import {
-  applyPlannedSceneBreaks,
-  countMissingSegmentMarkers,
-  countSceneBreakLines,
-  ensureLeadingMarker,
-  findThinDialogueBeats,
-  findThinExpansionSpots,
-  isTimeJump,
-  keepOnlyMarkers,
-  planSceneBreaks,
-  planSkeletonCalls,
-  renderPlannedNarrative,
-  restoreSceneBreaks,
-} from '@storyboard/story-drafts';
+import { applyPlannedSceneBreaks, countMissingSegmentMarkers, countSceneBreakLines, ensureLeadingMarker, findThinDialogueBeats, isTimeJump, keepOnlyMarkers, planSceneBreaks, planSkeletonCalls, renderPlannedNarrative, restoreSceneBreaks } from '../../../../../../packages/story-drafts/src/pipeline/sceneBreakPlan';
+import { findThinExpansionSpots } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
 
 const name = (ref: string): string => ref
 

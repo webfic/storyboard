@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { ClaudeProvider, OpenAiProvider, isTransportFailure } from '@storyboard/story-ai';
-import type { ClaudeClientLike, OpenAiClientLike } from '@storyboard/story-ai';
+import { ClaudeProvider } from '../../../../../../packages/story-ai/src/providers/ClaudeProvider';
+import { OpenAiProvider } from '../../../../../../packages/story-ai/src/providers/OpenAiProvider';
+import { isTransportFailure } from '../../../../../../packages/story-ai/src/providers/transportFailure';
+import { type ClaudeClientLike } from '../../../../../../packages/story-ai/src/providers/ClaudeProvider';
+import { type OpenAiClientLike } from '../../../../../../packages/story-ai/src/providers/OpenAiProvider';
 
 function namedError(name: string, message: string, facts: Record<string, unknown> = {}): Error {
   const error: Error = new Error(message);

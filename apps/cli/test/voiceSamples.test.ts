@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { pipelineDefaults } from '@storyboard/story-drafts';
-import { SceneDialogueStore } from '@storyboard/story-memory';
+import { SceneDialogueStore } from '../../../packages/story-memory/src/stores/cardMemoryStores';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 import { getStoryboardProjectPaths, NodeUri, type SceneDialogueRecord } from '@storyboard/story-model';

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  ChapterPlanParseError,
   parseChapterPlan,
   parseSynopsisMarkdown,
   serializeChapterPlan,
   serializeSynopsisMarkdown,
 } from '@storyboard/story-model';
+import { ChapterPlanParseError } from '../../../../../../packages/story-model/src/format/files/outline';
 import type { ChapterPlan, OutlineSynopsis } from '@storyboard/story-model';
 const plan: ChapterPlan = {
   version: '1.0.0',

@@ -4,9 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { BundleWriteError, ElementBundleRepository, ElementIndexStore } from '@storyboard/story-bundles';
+import { ElementBundleRepository, ElementIndexStore } from '@storyboard/story-bundles';
+import { BundleWriteError } from '../../../packages/story-bundles/src/stores/elementBundleRepository';
 import { WorkspaceCards } from '@storyboard/story-cards';
-import { StructureRepository } from '@storyboard/story-scenes';
+import { StructureRepository } from '../../../packages/story-scenes/src/stores/structureRepository';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { BundleFileError, type ElementBundle, NodeUri } from '@storyboard/story-model';
 import { NodeFileSystem } from '@storyboard/story-host-node';

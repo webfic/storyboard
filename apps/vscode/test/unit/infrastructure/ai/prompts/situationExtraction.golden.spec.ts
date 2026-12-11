@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { SituationExtractionPrompt } from "@storyboard/story-ai"
+import { SituationExtractionPrompt } from "../../../../../../../packages/story-ai/src/prompts/situationExtraction"
 
 describe("SituationExtractionPrompt golden", () => {
   const input = "엘리아가 항구에 도착했다.\n준이 그녀를 맞았다."

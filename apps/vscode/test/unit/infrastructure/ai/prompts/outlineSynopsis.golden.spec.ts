@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { OutlineBrief } from "@storyboard/story-model"
-import { OutlineSynopsisPrompt } from "@storyboard/story-ai"
+import { OutlineSynopsisPrompt } from "../../../../../../../packages/story-ai/src/prompts/outlineSynopsis"
 
 describe("OutlineSynopsisPrompt golden", () => {
   const full: OutlineBrief = {

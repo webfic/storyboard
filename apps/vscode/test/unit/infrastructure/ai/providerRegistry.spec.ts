@@ -3,12 +3,10 @@ import { describe, expect, it } from "vitest"
 import { AiProviderError } from '@storyboard/story-model';
 import { AiProviderRegistry, createAiProviderRegistry } from '@storyboard/story-ai';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
-import type {
-  ClaudeClientLike,
-  GoogleClientLike,
-  OllamaClientLike,
-  OpenAiClientLike,
-} from '@storyboard/story-ai';
+import { type ClaudeClientLike } from '../../../../../../packages/story-ai/src/providers/ClaudeProvider';
+import { type GoogleClientLike } from '../../../../../../packages/story-ai/src/providers/GoogleProvider';
+import { type OllamaClientLike } from '../../../../../../packages/story-ai/src/providers/OllamaProvider';
+import { type OpenAiClientLike } from '../../../../../../packages/story-ai/src/providers/OpenAiProvider';
 import type {
   StoryboardConfigurationLike,
   StoryboardSecretStorageLike,

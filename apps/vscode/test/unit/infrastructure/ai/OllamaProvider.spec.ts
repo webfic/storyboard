@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import { AiProviderError } from '@storyboard/story-model';
-import { OllamaProvider } from '@storyboard/story-ai';
-import type { OllamaClientLike } from '@storyboard/story-ai';
+import { OllamaProvider } from '../../../../../../packages/story-ai/src/providers/OllamaProvider';
+import { type OllamaClientLike } from '../../../../../../packages/story-ai/src/providers/OllamaProvider';
 describe("OllamaProvider", () => {
   it("requires a base URL", () => {
     expect(() => new OllamaProvider({ baseUrl: undefined, model: "llama3.3" })).toThrow(AiProviderError)

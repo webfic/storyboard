@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import { AiProviderError } from '@storyboard/story-model';
-import { computeCostUsd, GrokProvider } from '@storyboard/story-ai';
-import type { OpenAiClientLike } from '@storyboard/story-ai';
+import { computeCostUsd } from '@storyboard/story-ai';
+import { GrokProvider } from '../../../../../../packages/story-ai/src/providers/GrokProvider';
+import { type OpenAiClientLike } from '../../../../../../packages/story-ai/src/providers/OpenAiProvider';
 describe("GrokProvider", () => {
   it("requires an API key and a model", () => {
     expect(() => new GrokProvider({ apiKey: undefined, model: "grok-4.6" })).toThrow(AiProviderError)

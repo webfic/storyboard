@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  DraftCritiquePrompt,
-  DraftRevisionPrompt,
-  SceneDialoguePolishPrompt,
-  SceneSectionExpansionPrompt,
-  parsePromptResource,
-  toPromptMessages,
-  type PromptArtifact
-} from "@storyboard/story-ai"
+import { DraftCritiquePrompt } from "../../../../../../../packages/story-ai/src/prompts/draftCritique"
+import { DraftRevisionPrompt } from "../../../../../../../packages/story-ai/src/prompts/draftRevision"
+import { SceneDialoguePolishPrompt } from "../../../../../../../packages/story-ai/src/prompts/sceneDialoguePolish"
+import { SceneSectionExpansionPrompt } from "../../../../../../../packages/story-ai/src/prompts/sceneSectionExpansion"
+import { parsePromptResource } from "../../../../../../../packages/story-ai/src/prompts/promptResource"
+import { toPromptMessages } from "../../../../../../../packages/story-ai/src/services/aiResponseCoercion"
+import { type PromptArtifact } from "../../../../../../../packages/story-ai/src/prompts/types"
 
 describe("prompt resource prefix section", () => {
   it("reads a ## prefix section and its cache ttl from the front-matter", () => {

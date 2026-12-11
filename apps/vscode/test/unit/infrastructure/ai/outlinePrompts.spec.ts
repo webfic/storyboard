@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { ChapterPlanPrompt, OutlineSynopsisPrompt } from '@storyboard/story-ai';
+import { ChapterPlanPrompt } from '../../../../../../packages/story-ai/src/prompts/chapterPlan';
+import { OutlineSynopsisPrompt } from '../../../../../../packages/story-ai/src/prompts/outlineSynopsis';
 import type { OutlineBrief, OutlineCharacterBrief, OutlineSynopsis } from '@storyboard/story-model';
 
 const brief: OutlineBrief = {

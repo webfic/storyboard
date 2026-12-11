@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { StudioValidationPrompt } from "@storyboard/story-ai"
+import { StudioValidationPrompt } from "../../../../../../../packages/story-ai/src/prompts/studioValidation"
 
 describe("StudioValidationPrompt golden", () => {
   it("renders the proposal against the material", () => {

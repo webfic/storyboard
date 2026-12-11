@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { BackgroundFactExtractionPrompt, coerceBackgroundFactExtraction } from '@storyboard/story-ai';
-import { cardCollectProposalSchema } from "@storyboard/story-model"
+import { BackgroundFactExtractionPrompt, coerceBackgroundFactExtraction } from '../../../../../../packages/story-ai/src/prompts/backgroundFactExtraction';
+import { cardCollectProposalSchema } from "../../../../../../packages/story-model/src/records/cardCollect"
 
 describe("coerceBackgroundFactExtraction", () => {
   it("trims string lists and drops empty scalars", () => {

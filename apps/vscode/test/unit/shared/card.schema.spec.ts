@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cardSchema, isCardType } from '@storyboard/story-model';
+import { cardSchema, isCardType } from '../../../../../packages/story-model/src/format/card';
 
 describe('card schema', () => {
   it('parses a minimal character card', () => {

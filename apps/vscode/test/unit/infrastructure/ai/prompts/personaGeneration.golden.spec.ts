@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { PersonaGenerationPrompt } from "@storyboard/story-ai"
+import { PersonaGenerationPrompt } from "../../../../../../../packages/story-ai/src/prompts/personaGeneration"
 import { type StyleDirective } from "@storyboard/story-model"
 import type { Character } from "@storyboard/story-model"
 

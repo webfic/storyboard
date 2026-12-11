@@ -1,21 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  InterviewAxesPrompt,
-  InterviewAxisScenesPrompt,
-  InterviewCardAnswersPrompt,
-  InterviewDistillPrompt,
-  InterviewQuestionPrompt,
-  InterviewRelationSpeechPrompt,
-  InterviewUpdatePrompt,
-  coerceInterviewAxes,
-  coerceInterviewAxisScenes,
-  coerceInterviewCardAnswers,
-  coerceInterviewDistill,
-  coerceInterviewQuestion,
-  coerceInterviewRelationSpeech,
-  coerceInterviewUpdate,
-} from '@storyboard/story-ai';
+import { InterviewAxesPrompt, coerceInterviewAxes } from '../../../../../../../packages/story-ai/src/prompts/interviewAxes';
+import { InterviewAxisScenesPrompt, coerceInterviewAxisScenes } from '../../../../../../../packages/story-ai/src/prompts/interviewAxisScenes';
+import { InterviewCardAnswersPrompt, coerceInterviewCardAnswers } from '../../../../../../../packages/story-ai/src/prompts/interviewCardAnswers';
+import { InterviewDistillPrompt, coerceInterviewDistill } from '../../../../../../../packages/story-ai/src/prompts/interviewDistill';
+import { InterviewQuestionPrompt, coerceInterviewQuestion } from '../../../../../../../packages/story-ai/src/prompts/interviewQuestion';
+import { InterviewRelationSpeechPrompt, coerceInterviewRelationSpeech } from '../../../../../../../packages/story-ai/src/prompts/interviewRelationSpeech';
+import { InterviewUpdatePrompt, coerceInterviewUpdate } from '../../../../../../../packages/story-ai/src/prompts/interviewUpdate';
 import type { InterviewAxis } from '@storyboard/story-model';
 
 const axis: InterviewAxis = {

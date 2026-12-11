@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { BackgroundDescriptionPrompt } from "@storyboard/story-ai"
+import { BackgroundDescriptionPrompt } from "../../../../../../../packages/story-ai/src/prompts/backgroundDescription"
 import { createEmptyBackground, type Background } from "@storyboard/story-model"
 
 describe("BackgroundDescriptionPrompt golden", () => {

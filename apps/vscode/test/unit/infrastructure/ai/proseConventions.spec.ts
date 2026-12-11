@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  SceneDialoguePolishPrompt,
-  SceneSectionExpansionPrompt,
-  SceneSkeletonPrompt
-} from "@storyboard/story-ai"
+import { SceneDialoguePolishPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneDialoguePolish"
+import { SceneSectionExpansionPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneSectionExpansion"
+import { SceneSkeletonPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneSkeleton"
 import { createEmptyBackground } from "@storyboard/story-model"
 
 describe("산문 규약 주입", () => {

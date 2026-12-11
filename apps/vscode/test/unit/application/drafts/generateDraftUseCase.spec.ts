@@ -55,7 +55,7 @@ import { SceneInputHasher } from '../../../../../../packages/story-app/src/memor
 import { ChapterSummaryRefresher } from '../../../../../../packages/story-app/src/memory/chapterSummaryRefresher';
 import { DraftHistoryArchiver, DraftRepository, type IDraftRepository, type GenerateDraftRequest, type GenerateDraftResult, SceneGenerationPipelineCancelledError, SceneNarrationResolver } from '@storyboard/story-drafts';
 import { GenerateDraftUseCase, type GenerateDraftUseCaseDependencies } from '../../../../../../packages/story-app/src/drafts/generateDraftUseCase';
-import { NarratorCardRepository } from '@storyboard/story-cards';
+import { BackgroundFactConflictStore, NarratorCardRepository } from '@storyboard/story-cards';
 
 const workspaceRoot = vscode.Uri.file("/ws")
 
@@ -242,7 +242,12 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
     chapterOutlines,
     chapterSummaryLedger: undefined as never,
     draftInputRecord: new DraftInputRecord({ fileSystem, scenes, sceneCache: sceneCache as never }),
-    sceneMemory: new SceneMemoryStores({ fileSystem, cards, scenes, caches }),
+    sceneMemory: new SceneMemoryStores({
+      fileSystem,
+      cards,
+      scenes,
+      openBackgroundFactConflicts: (workspaceRoot) => new BackgroundFactConflictStore(caches, workspaceRoot)
+    }),
     aiGateway: {
       createService: () => aiServiceStub,
       getTaskProvider: (task: string) => `provider:${task}`,

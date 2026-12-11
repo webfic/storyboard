@@ -1,19 +1,8 @@
 import { describe, expect, it, vi } from "vitest"
 
 import { type CharacterCard, type SceneContext, type SceneFile, selectRepresentativeDialogue } from '@storyboard/story-model';
-import {
-  condensePreviousContext,
-  findRepeatedDialogueRun,
-  findRepeatedDialogueRunBetween,
-  pipelineDefaults,
-  resolveSceneGenerationTuning,
-  pipelineDefaults,
-  runSceneGenerationPipeline,
-  validateExpandedSection,
-  validatePolishedSkeleton,
-  validateSceneSkeleton,
-  type SceneGenerationPipelineAiService,
-} from '@storyboard/story-drafts';
+import { condensePreviousContext, findRepeatedDialogueRun, findRepeatedDialogueRunBetween, pipelineDefaults, resolveSceneGenerationTuning, pipelineDefaults, validateExpandedSection, validatePolishedSkeleton, validateSceneSkeleton, type SceneGenerationPipelineAiService } from '@storyboard/story-drafts';
+import { runSceneGenerationPipeline } from '../../../../../../packages/story-app/src/drafts/sceneGenerationPipeline';
 import { resolveInterviewTuning } from '@storyboard/story-interviews';
 import { sectionViolationKinds } from "@storyboard/story-model"
 

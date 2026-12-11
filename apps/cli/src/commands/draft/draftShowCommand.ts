@@ -3,7 +3,7 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { failure, success } from '@/commands/outcomes';
 import { resolveSceneStemFrom } from '@/commands/sceneArguments';
-import type { DraftReading } from '@storyboard/story-drafts';
+import type { DraftReading } from '@storyboard/story-app';
 import type { StoryUri } from '@storyboard/story-model';
 
 export class DraftShowCommand implements ICommandHandler {

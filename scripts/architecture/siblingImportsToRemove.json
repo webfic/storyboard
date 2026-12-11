@@ -2,19 +2,11 @@
   "story-drafts": {
     "story-cards": ["WorkspaceCards"],
     "story-memory": [
-      "ChapterMemoryAudit",
-      "ChapterMemoryAuditor",
       "ChapterSummaryLedger",
-      "ChapterSummaryRefresher",
       "DraftInputRecord",
-      "MemoryManager",
       "MemoryStores",
-      "SceneContextReader",
       "SceneInputHashSettings",
       "SceneInputHasher",
-      "StoryLedger",
-      "StoryMemoryAudit",
-      "StoryMemoryAuditor",
       "memoizeFileReads"
     ],
     "story-planning": ["ProjectRepository"],

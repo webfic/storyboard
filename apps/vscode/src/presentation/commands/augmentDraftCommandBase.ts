@@ -6,8 +6,8 @@ import {
   type AugmentLabels,
 } from '@/presentation/commands/augmentDraft';
 
-import type { AugmentDraftRequest, AugmentDraftResult } from '@storyboard/story-drafts';
-import type { DraftManager } from '@storyboard/story-drafts';
+import type { AugmentDraftRequest, AugmentDraftResult } from '@storyboard/story-app';
+import type { DraftManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { deriveSceneUri } from '@/infrastructure/vscode/draftSceneLink';
 import {

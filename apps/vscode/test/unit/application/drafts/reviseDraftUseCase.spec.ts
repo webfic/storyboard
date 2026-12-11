@@ -41,15 +41,8 @@ vi.mock("@storyboard/story-model", async (importOriginal) => ({
   formatBibleFactLines: (): unknown[] => []
 }))
 import { AiGateway } from '@storyboard/story-ai';
-import {
-  describeReviseOutcome,
-  DraftHistoryArchiver,
-  ReviseDraftUseCase,
-  RevisionPlanRecorder,
-  type ReviseDraftRequest,
-  type ReviseDraftUseCaseDependencies,
-  type ReviseDraftWorkflowResult,
-} from '@storyboard/story-drafts';
+import { DraftHistoryArchiver, RevisionPlanRecorder } from '@storyboard/story-drafts';
+import { describeReviseOutcome, ReviseDraftUseCase, type ReviseDraftRequest, type ReviseDraftUseCaseDependencies, type ReviseDraftWorkflowResult } from '../../../../../../packages/story-app/src/drafts/reviseDraftUseCase';
 import { StoryLedger, type SceneContextReader } from '@storyboard/story-memory';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { type IFileSystem } from '@storyboard/story-host';

@@ -15,7 +15,7 @@ import {
   getStoryboardProjectPaths,
   type SceneBeat,
 } from '@storyboard/story-model';
-import { hasSceneBeats, SceneBeatsResolver } from '#drafts/useCases/resolveSceneBeats';
+import { hasSceneBeats, SceneBeatsResolver } from '#app/drafts/resolveSceneBeats';
 
 export interface GenerateSceneBeatsRequest {
   readonly workspaceRoot: StoryUri;

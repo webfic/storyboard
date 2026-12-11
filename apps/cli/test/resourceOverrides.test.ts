@@ -7,7 +7,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadResourceOverrides } from '@storyboard/story-app';
 import { buildCompositionPreset } from '@storyboard/story-planning';
 import { resolveNovelPipelinePlan } from '../../../packages/story-app/src/novel/novelStageCatalog';
-import { resolveScenePipelinePlan, sceneDefaultStageIds } from '@storyboard/story-drafts';
+import {
+  resolveScenePipelinePlan,
+  sceneDefaultStageIds,
+} from '../../../packages/story-app/src/drafts/sceneStageCatalog';
 import {
   novelStageNames,
   NodeUri,

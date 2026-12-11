@@ -2,8 +2,8 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { ApplyDraftFormatResult } from '@storyboard/story-drafts';
-import type { DraftManager } from '@storyboard/story-drafts';
+import type { ApplyDraftFormatResult } from '@storyboard/story-app';
+import type { DraftManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { extractErrorMessage } from '@storyboard/story-model';
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';

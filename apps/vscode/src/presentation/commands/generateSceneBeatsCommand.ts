@@ -2,11 +2,11 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { DraftManager } from '@storyboard/story-drafts';
+import type { DraftManager } from '@storyboard/story-app';
 import { isDirectSceneCardFile } from '@storyboard/story-model';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';
-import type { GenerateSceneBeatsRequest, GenerateSceneBeatsResult } from '@storyboard/story-drafts';
+import type { GenerateSceneBeatsRequest, GenerateSceneBeatsResult } from '@storyboard/story-app';
 import { resolveSceneUriFromInvocation } from '@/presentation/commands/sceneInvocation';
 
 export interface GenerateSceneBeatsCommandDependencies {

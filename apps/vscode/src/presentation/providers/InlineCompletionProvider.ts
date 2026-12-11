@@ -1,4 +1,4 @@
-import type { DraftManager } from '@storyboard/story-drafts';
+import type { DraftManager } from '@storyboard/story-app';
 import type { MemoryManager } from '@storyboard/story-memory';
 import * as vscode from 'vscode';
 

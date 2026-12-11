@@ -1,6 +1,6 @@
 import { draftPath, integerSettingDefault } from '@storyboard/story-model';
 import type { NovelStageName } from '@storyboard/story-model';
-import type { ReviseDraftWorkflowResult } from '@storyboard/story-drafts';
+import type { ReviseDraftWorkflowResult } from '#app/drafts/reviseDraftUseCase';
 import type { INovelStage } from '#app/novel/novelStage';
 import type { NovelPipelineResult } from '#app/novel/novelPipelineContract';
 import type { NovelRun } from '#app/novel/novelRun';

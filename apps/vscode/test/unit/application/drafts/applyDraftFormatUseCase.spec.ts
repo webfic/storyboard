@@ -16,7 +16,7 @@ vi.mock('@storyboard/story-model', async (importOriginal) => ({
   writeDraftFile: (...args: unknown[]): unknown => writeDraftFileMock(...args),
 }));
 
-import { ApplyDraftFormatUseCase } from '@storyboard/story-drafts';
+import { ApplyDraftFormatUseCase } from '../../../../../../packages/story-app/src/drafts/applyDraftFormatUseCase';
 
 function createUseCase(): {
   gateway: { createService: ReturnType<typeof vi.fn>; getTaskProvider: ReturnType<typeof vi.fn> };

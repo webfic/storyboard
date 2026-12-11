@@ -1,15 +1,14 @@
-import type { SceneGenerationPipelineStage } from '#drafts/pipeline/sceneGenerationTypes';
+import { addBeatSpansToWarnings, type BatchSceneList, type BeatRange, type DraftWarning, draftWarningMessages, type ISceneBatchRepository, type SceneGenerationPipelineStage } from '@storyboard/story-drafts';
 import type {
   GenerateDraftResult,
   GenerateDraftUseCase,
-} from '#drafts/useCases/generateDraftUseCase';
-import type { ReviseAfterGenerateGate } from '#drafts/useCases/reviseAfterGenerateGate';
+} from '#app/drafts/generateDraftUseCase';
+import type { ReviseAfterGenerateGate } from '#app/drafts/reviseAfterGenerateGate';
 import {
   describeReviseOutcome,
   type ReviseDraftWorkflowResult,
-} from '#drafts/useCases/reviseDraftUseCase';
+} from '#app/drafts/reviseDraftUseCase';
 import type { IUseCase } from '@storyboard/story-model';
-import type { BatchSceneList, ISceneBatchRepository } from '#drafts/ports/draftRepositories';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import {
   STORYBOARD_FILE_EXTENSIONS,
@@ -17,12 +16,9 @@ import {
   type DraftGenerationStepId,
   type StoryUri,
 } from '@storyboard/story-model';
-import { draftWarningMessages, type DraftWarning } from '#drafts/useCases/draftGenerationContract';
-import type { SceneRunReport, SceneRunReporter } from '#drafts/useCases/sceneRunReport';
+import type { SceneRunReport, SceneRunReporter } from '#app/drafts/sceneRunReport';
 import { summarizeUsageByStage, type StageUsage } from '@storyboard/story-ai';
 import type { UsageMeter, UsageMeterSession } from '@storyboard/story-ai';
-import type { BeatRange } from '#drafts/pipeline/beatRanges';
-import { addBeatSpansToWarnings } from '#drafts/pipeline/beatLocations';
 
 export type GenerateAllDraftsProgress = {
   readonly current: number;

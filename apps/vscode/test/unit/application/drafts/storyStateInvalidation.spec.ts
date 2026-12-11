@@ -15,7 +15,7 @@ import { type FileSystemDirectoryEntry, type IFileSystem } from '@storyboard/sto
 import {
   StoryMemoryAuditor,
 } from "../../../../../../packages/story-memory/src/useCases/storyMemoryAuditor"
-import { StoryStateRecorder, toStoryStateEntries } from "../../../../../../packages/story-drafts/src/useCases/updateStoryState"
+import { StoryStateRecorder, toStoryStateEntries } from '../../../../../../packages/story-app/src/drafts/updateStoryState';
 import { legacyCards, stubCards } from "../../../stubs/cards"
 import { legacyScenesUnder, stubScenes, type StubSceneStates } from "../../../stubs/scenes"
 

@@ -5,13 +5,7 @@ import { formatBibleFactLines, getStoryboardProjectPaths, type ISceneRepository,
 import { formatAugmentCards } from '@storyboard/story-ai';
 import { type ConfigBridge } from '@storyboard/story-settings';
 import { runUseCase, type IUseCase } from '@storyboard/story-model';
-import {
-  resolveMinimumDraftLength,
-  validateDraftCandidate,
-  type DraftCandidateLengthPolicy,
-  type DraftCandidateRejectionReason,
-  type DraftCandidateValidation,
-} from '#drafts/pipeline/draftCandidateValidation';
+import { type DraftCandidateLengthPolicy, type DraftCandidateRejectionReason, type DraftCandidateValidation, resolveMinimumDraftLength, validateDraftCandidate } from '@storyboard/story-drafts';
 
 export interface CondenseDraftRequest {
   readonly workspaceRoot: StoryUri;

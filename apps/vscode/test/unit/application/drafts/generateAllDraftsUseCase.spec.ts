@@ -1,12 +1,9 @@
 import * as vscode from "vscode"
 import { describe, expect, it, vi } from "vitest"
 
-import {
-  GenerateAllDraftsUseCase,
-  SceneRunReporter,
-  type GenerateAllDraftsUseCaseDependencies,
-  type ISceneBatchRepository,
-} from '@storyboard/story-drafts';
+import type { ISceneBatchRepository } from '@storyboard/story-drafts';
+import { GenerateAllDraftsUseCase, type GenerateAllDraftsUseCaseDependencies } from '../../../../../../packages/story-app/src/drafts/generateAllDraftsUseCase';
+import { SceneRunReporter } from '../../../../../../packages/story-app/src/drafts/sceneRunReport';
 import { UsageMeter } from '@storyboard/story-ai';
 
 const firstScene = vscode.Uri.file("/workspace/.storyboard/scene/01-opening.txt")

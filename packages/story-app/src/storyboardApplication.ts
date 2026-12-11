@@ -16,11 +16,11 @@ import {
 } from '@storyboard/story-memory';
 import {
   buildDraftStores,
-  DraftManager,
   pipelineDefaults,
   type DraftStores,
   type SceneNarrationResolver,
 } from '@storyboard/story-drafts';
+import { DraftManager } from '#app/drafts/draftManager';
 import { WorkspaceStores } from '@storyboard/story-cache';
 import { type NoteHttpFetch } from '@storyboard/story-notes';
 import { buildPlanningStores, type PlanningStores } from '@storyboard/story-planning';

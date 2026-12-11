@@ -6,7 +6,7 @@ const buildSceneContextMock = vi.fn()
 vi.mock("@storyboard/story-model", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@storyboard/story-model")>())
 }))
-import { GenerateSceneBeatsUseCase } from '@storyboard/story-drafts';
+import { GenerateSceneBeatsUseCase } from '../../../../../../packages/story-app/src/drafts/generateSceneBeatsUseCase';
 import { planSceneBeatCount, SceneParseError } from "@storyboard/story-model"
 
 const sceneUri = vscode.Uri.file("/workspace/scene/01-intro.card")

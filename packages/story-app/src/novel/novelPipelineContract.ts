@@ -12,8 +12,8 @@ import type {
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { AssembleManuscriptUseCase } from '#app/manuscript/assembleManuscriptUseCase';
-import type { GenerateDraftUseCase } from '@storyboard/story-drafts';
-import type { ReviseDraftUseCase } from '@storyboard/story-drafts';
+import type { GenerateDraftUseCase } from '#app/drafts/generateDraftUseCase';
+import type { ReviseDraftUseCase } from '#app/drafts/reviseDraftUseCase';
 import type { SummarizeChaptersUseCase } from '@storyboard/story-memory';
 import type { INovelReviewRepository, INovelRunStateRepository } from '@storyboard/story-novel';
 import type { RevisionPlanRecorder } from '@storyboard/story-drafts';

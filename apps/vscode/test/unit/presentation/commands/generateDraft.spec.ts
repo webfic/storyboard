@@ -18,12 +18,8 @@ vi.mock("@/infrastructure/vscode/workspace", () => ({
   hasStoryboardProject: async (): Promise<boolean> => true,
   uriExists: async (): Promise<boolean> => false
 }))
-import {
-  GenerateDraftUseCase,
-  type GenerateDraftResult,
-  type GenerateDraftRequest,
-  type GenerateDraftUseCaseDependencies,
-} from '@storyboard/story-drafts';
+import type { GenerateDraftResult, GenerateDraftRequest } from '@storyboard/story-drafts';
+import { GenerateDraftUseCase, type GenerateDraftUseCaseDependencies } from '../../../../../../packages/story-app/src/drafts/generateDraftUseCase';
 
 const workspaceRoot = vscode.Uri.file("/ws")
 

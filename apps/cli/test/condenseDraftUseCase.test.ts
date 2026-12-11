@@ -3,10 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  CondenseDraftUseCase,
-  type CondenseDraftUseCaseDependencies,
-} from '@storyboard/story-drafts';
+import { CondenseDraftUseCase, type CondenseDraftUseCaseDependencies } from '../../../packages/story-app/src/drafts/condenseDraftUseCase';
 import { WorkspaceInitializer } from '../../../packages/story-app/src/workspace/workspaceInitializer';
 import { SceneContextReader } from '@storyboard/story-memory';
 import { type WorkspaceScenes } from '@storyboard/story-scenes';

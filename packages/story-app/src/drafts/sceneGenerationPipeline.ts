@@ -1,24 +1,5 @@
-import { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
-import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
-import { ActBeatsStage } from '#drafts/pipeline/scene/stages/actBeats';
-import { AttributeDialogueStage } from '#drafts/pipeline/scene/stages/attributeDialogue';
-import { BuildPersonasStage } from '#drafts/pipeline/scene/stages/buildPersonas';
-import { CheckBackgroundFactsStage } from '#drafts/pipeline/scene/stages/checkBackgroundFacts';
-import { CollectVoiceSamplesStage } from '#drafts/pipeline/scene/stages/collectVoiceSamples';
-import { DescribeBackgroundStage } from '#drafts/pipeline/scene/stages/describeBackground';
-import { DraftSkeletonStage } from '#drafts/pipeline/scene/stages/draftSkeleton';
-import { ExpandSectionStage } from '#drafts/pipeline/scene/stages/expandSection';
-import { LocateSkeletonBeatsStage } from '#drafts/pipeline/scene/stages/locateSkeletonBeats';
-import { PolishDialogueStage } from '#drafts/pipeline/scene/stages/polishDialogue';
-import { ProofreadDraftStage } from '#drafts/pipeline/scene/stages/proofreadDraft';
-import { listSceneCoordinates, segmentBeatNumbers } from '#drafts/pipeline/sceneCoordinates';
-import type {
-  RunSceneGenerationPipelineInput,
-  RunSceneGenerationPipelineResult,
-  SceneStageWarning,
-  SceneWarning,
-} from '#drafts/pipeline/sceneGenerationTypes';
-import { resolveScenePipelinePlan } from '#drafts/pipeline/sceneStageCatalog';
+import { ActBeatsStage, AttributeDialogueStage, BuildPersonasStage, CheckBackgroundFactsStage, CollectVoiceSamplesStage, DescribeBackgroundStage, DraftSkeletonStage, ExpandSectionStage, type ISceneStage, listSceneCoordinates, LocateSkeletonBeatsStage, PolishDialogueStage, ProofreadDraftStage, type RunSceneGenerationPipelineInput, type RunSceneGenerationPipelineResult, SceneGenerationRun, type SceneStageWarning, type SceneWarning, segmentBeatNumbers } from '@storyboard/story-drafts';
+import { resolveScenePipelinePlan } from '#app/drafts/sceneStageCatalog';
 import type { SceneStageId } from '@storyboard/story-model';
 
 export const sceneStages: Readonly<Record<SceneStageId, ISceneStage>> = {

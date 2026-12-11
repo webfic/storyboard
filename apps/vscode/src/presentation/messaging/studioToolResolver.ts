@@ -4,7 +4,7 @@ import type {
   CondenseDraftResult,
   DraftManager,
   ExpandDraftResult,
-} from '@storyboard/story-drafts';
+} from '@storyboard/story-app';
 import type { ProjectManager } from '@storyboard/story-app';
 import type * as vscode from 'vscode';
 

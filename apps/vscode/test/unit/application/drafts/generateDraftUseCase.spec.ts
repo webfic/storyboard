@@ -34,10 +34,10 @@ vi.mock("../../../../../../packages/story-model/src/domain/files/draftHistory", 
   >()),
   archiveExistingDraft: (...args: unknown[]): unknown => archiveExistingDraftMock(...args)
 }))
-vi.mock('../../../../../../packages/story-drafts/src/pipeline/scene/sceneGenerationPipeline', async () => {
+vi.mock('../../../../../../packages/story-app/src/drafts/sceneGenerationPipeline', async () => {
   const actual = await vi.importActual<
-    typeof import('../../../../../../packages/story-drafts/src/pipeline/scene/sceneGenerationPipeline')
-  >('../../../../../../packages/story-drafts/src/pipeline/scene/sceneGenerationPipeline')
+    typeof import('../../../../../../packages/story-app/src/drafts/sceneGenerationPipeline')
+  >('../../../../../../packages/story-app/src/drafts/sceneGenerationPipeline')
   return {
     ...actual,
     SceneGenerationPipeline: class {
@@ -57,17 +57,8 @@ import {
   SceneMemoryStores,
   StoryLedger,
 } from '@storyboard/story-memory';
-import {
-  DraftHistoryArchiver,
-  DraftRepository,
-  GenerateDraftUseCase,
-  type IDraftRepository,
-  type GenerateDraftRequest,
-  type GenerateDraftResult,
-  type GenerateDraftUseCaseDependencies,
-  SceneGenerationPipelineCancelledError,
-  SceneNarrationResolver,
-} from '@storyboard/story-drafts';
+import { DraftHistoryArchiver, DraftRepository, type IDraftRepository, type GenerateDraftRequest, type GenerateDraftResult, SceneGenerationPipelineCancelledError, SceneNarrationResolver } from '@storyboard/story-drafts';
+import { GenerateDraftUseCase, type GenerateDraftUseCaseDependencies } from '../../../../../../packages/story-app/src/drafts/generateDraftUseCase';
 import { NarratorCardRepository } from '@storyboard/story-cards';
 
 const workspaceRoot = vscode.Uri.file("/ws")

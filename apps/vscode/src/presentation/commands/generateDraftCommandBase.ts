@@ -2,12 +2,8 @@ import * as vscode from 'vscode';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import { stageProgressLabel } from '@/presentation/commands/sceneStageLabels';
 
-import { describeReviseOutcome, type ReviseDraftWorkflowResult } from '@storyboard/story-drafts';
-import type {
-  DraftManager,
-  GenerateAndReviseDraftResult,
-  ReadyDraft,
-} from '@storyboard/story-drafts';
+import { describeReviseOutcome, type ReviseDraftWorkflowResult } from '@storyboard/story-app';
+import type { DraftManager, GenerateAndReviseDraftResult, ReadyDraft } from '@storyboard/story-app';
 import type { RunGate } from '@storyboard/story-app';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';

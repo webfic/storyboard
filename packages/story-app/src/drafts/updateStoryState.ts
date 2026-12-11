@@ -8,7 +8,7 @@ import type { StoryboardAiService } from '@storyboard/story-ai';
 import type { StoryState, StoryStateUpdateItem } from '@storyboard/story-model';
 import type { AiGateway } from '@storyboard/story-ai';
 import type { StoryLedger } from '@storyboard/story-memory';
-import type { SceneGenerationInputs } from '#drafts/stores/sceneGenerationInputs';
+import type { SceneGenerationInputs } from '#app/drafts/sceneGenerationInputs';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 export interface StoryStateEntryMapping {

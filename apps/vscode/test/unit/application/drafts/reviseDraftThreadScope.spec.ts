@@ -44,12 +44,8 @@ vi.mock('../../../../../../packages/story-ai/src/services/AiService', async (imp
 }));
 
 import { AiGateway } from '@storyboard/story-ai';
-import {
-  DraftHistoryArchiver,
-  ReviseDraftUseCase,
-  RevisionPlanRecorder,
-  SceneNarrationResolver,
-} from '@storyboard/story-drafts';
+import { DraftHistoryArchiver, RevisionPlanRecorder, SceneNarrationResolver } from '@storyboard/story-drafts';
+import { ReviseDraftUseCase } from '../../../../../../packages/story-app/src/drafts/reviseDraftUseCase';
 import { SceneContextReader, StoryLedger } from '@storyboard/story-memory';
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ProjectRepository } from '@storyboard/story-planning';

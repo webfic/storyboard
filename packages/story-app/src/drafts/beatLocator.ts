@@ -1,13 +1,7 @@
 import type { AiGateway } from '@storyboard/story-ai';
-import type { BeatLocationSource } from '#drafts/useCases/draftGenerationContract';
+import { type BeatLocationSource, numberParagraphsForPrompt, type ParagraphSpan, placeBeatsByParagraph, splitDraftParagraphs } from '@storyboard/story-drafts';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
-import {
-  numberParagraphsForPrompt,
-  placeBeatsByParagraph,
-  splitDraftParagraphs,
-  type ParagraphSpan,
-} from '#drafts/pipeline/beatLocations';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import {
   draftGenerationTraceKind,

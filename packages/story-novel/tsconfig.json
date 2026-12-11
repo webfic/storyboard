@@ -38,9 +38,6 @@
       "@storyboard/story-scenes": [
         "../story-scenes/src/index.ts"
       ],
-      "@storyboard/story-manuscript": [
-        "../story-manuscript/src/index.ts"
-      ],
       "@storyboard/story-workspace": [
         "../story-workspace/src/index.ts"
       ],

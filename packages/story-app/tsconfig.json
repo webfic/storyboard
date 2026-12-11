@@ -38,9 +38,6 @@
       "@storyboard/story-drafts": [
         "../story-drafts/src/index.ts"
       ],
-      "@storyboard/story-manuscript": [
-        "../story-manuscript/src/index.ts"
-      ],
       "@storyboard/story-interviews": [
         "../story-interviews/src/index.ts"
       ],

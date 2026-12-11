@@ -26,7 +26,6 @@
     "@storyboard/story-drafts": "*",
     "@storyboard/story-host": "*",
     "@storyboard/story-interviews": "*",
-    "@storyboard/story-manuscript": "*",
     "@storyboard/story-memory": "*",
     "@storyboard/story-model": "*",
     "@storyboard/story-notes": "*",

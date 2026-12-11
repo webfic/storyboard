@@ -3,6 +3,7 @@ import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { SceneStores } from '#app/composition/sceneStores';
 import {
   getStoryboardProjectPaths,
+  type IChapterDraftSource,
   type IChapterOutlineStore,
   type IChapterSummaryLedger,
   type IChapterSummaryRepository,
@@ -17,7 +18,7 @@ import {
   type StoryboardProjectPaths,
   type StoryUri,
 } from '@storyboard/story-model';
-import type { IChapterDraftSource, StoryLedger } from '@storyboard/story-memory';
+import type { StoryLedger } from '@storyboard/story-memory';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
 import type { SceneInputHasher } from '#app/memory/sceneInputHasher';
 import type { MemoryStores } from '#app/composition/memoryStores';

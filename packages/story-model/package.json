@@ -2,7 +2,7 @@
   "name": "@storyboard/story-model",
   "version": "0.0.0",
   "private": true,
-  "description": "Storyboard's model: path conventions, pure policies, and the contracts every app speaks, over the file format in story-format",
+  "description": "Storyboard's model: pure policies, path conventions and the storage contracts one module implements and another reads, over story-format and story-contracts",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "imports": {

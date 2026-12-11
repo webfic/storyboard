@@ -238,8 +238,6 @@ export {
 } from '#drafts/draftManager';
 export {
   buildDraftStores,
-  buildDraftsModule,
   type DraftStores,
   type DraftStoresDependencies,
-  type DraftsModuleDependencies,
 } from '#drafts/draftsModule';

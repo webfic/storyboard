@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DraftManager, type DraftManagerDependencies } from '@storyboard/story-drafts';
 import {
-  SceneRunReporter,
+  GenerateDraftUseCase,
+  ReviseAfterGenerateGate,
   type GenerateDraftRequest,
   type GenerateDraftResult,
 } from '@storyboard/story-drafts';
@@ -14,29 +15,35 @@ const draftUri: StoryUri = NodeUri.file('/ws/draft/01-first.md');
 const revision = { passed: true, revisionCount: 1, remainingBlocking: 0, cancelled: false };
 
 function createManager(generation: GenerateDraftResult, events: string[]): DraftManager {
+  vi.spyOn(GenerateDraftUseCase.prototype, 'execute').mockImplementation(
+    async (request: GenerateDraftRequest) => {
+      events.push(`generate ${Object.keys(request).sort().join(',')}`);
+      return generation;
+    },
+  );
+  vi.spyOn(ReviseAfterGenerateGate.prototype, 'maybeRunAfterGenerate').mockImplementation(
+    async (uri: StoryUri, hooks: { shouldCancel?: () => boolean }) => {
+      events.push(`revise ${uri.path} cancel=${String(hooks.shouldCancel?.())}`);
+      return revision;
+    },
+  );
+
   return new DraftManager({
-    generateDraftUseCase: {
-      execute: vi.fn(async (request: GenerateDraftRequest) => {
-        events.push(`generate ${Object.keys(request).sort().join(',')}`);
-        return generation;
-      }),
-    },
-    reviseAfterGenerateGate: {
-      maybeRunAfterGenerate: vi.fn(async (uri: StoryUri, hooks: { shouldCancel?: () => boolean }) => {
-        events.push(`revise ${uri.path} cancel=${String(hooks.shouldCancel?.())}`);
-        return revision;
-      }),
-    },
-    sceneRunReporter: new SceneRunReporter({
-      usageMeter: new UsageMeter(),
-      fileSystem: {} as never,
-      configBridge: { getSeed: () => undefined },
-      beatLocator: {} as never,
-    }),
+    stores: {},
+    scenes: {},
+    memoryStores: {},
+    memory: {},
+    aiGateway: { usage: new UsageMeter() },
+    fileSystem: {},
+    configBridge: { getSeed: () => undefined },
   } as unknown as DraftManagerDependencies);
 }
 
 describe('DraftManager.generateAndRevise', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('shows the new draft, then reviews it with the same cancel signal', async () => {
     const events: string[] = [];
     const manager = createManager(

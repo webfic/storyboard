@@ -16,9 +16,8 @@ import {
 } from '@storyboard/story-memory';
 import {
   buildDraftStores,
-  buildDraftsModule,
+  DraftManager,
   pipelineDefaults,
-  type DraftManager,
   type DraftStores,
   type SceneNarrationResolver,
 } from '@storyboard/story-drafts';
@@ -210,7 +209,7 @@ function buildServices(
     chapterDrafts: foundation.draftStores.drafts,
     sceneBreakFormat: foundation.draftStores.sceneBreakFormat,
   });
-  const draftDesk: DraftManager = buildDraftsModule({
+  const draftDesk: DraftManager = new DraftManager({
     stores: foundation.draftStores,
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,

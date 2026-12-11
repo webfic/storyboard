@@ -244,8 +244,10 @@ Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a 
   module's store takes its `story-model` port through the constructor, and `story-app`'s
   `composition/` hands in the implementation (a per-work store as an opener function).
   Inside a package, never import the package's own name: import the defining module through its prefix.
-- **Every imported workspace package must be declared in that consumer's `package.json`** — do not
-  rely on app-level aliases happening to resolve it.
+- **Every imported workspace package must be declared in that consumer's `package.json`**, and
+  every declared one must be imported — do not rely on app-level aliases happening to resolve it.
+  An app counts its tests and scripts too (`checkDeclaredWorkspaceDependencies` in
+  `scripts/architecture/check-workspace.mjs`).
 - App-specific bans are build failures: the CLI must not import the engine's pipeline assembly
   symbols (`refusePipelineAssembly` in `scripts/architecture/runner.mjs` owns the list), and no app
   imports a package outside `APP_IMPORTABLE_PACKAGES` (`story-app`, `story-model` and its

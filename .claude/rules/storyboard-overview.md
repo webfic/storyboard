@@ -115,7 +115,9 @@ What each check actually enforces, so a green run is not read as more than it is
   every app and package; no package imports itself through its own package name; and every
   package entry names what it exports (no `export *`) and exports only names another package or
   an app source imports (`checkEntryExportsAreUsed`; a name only tests use stays in its module and
-  the test imports that module by relative path).
+  the test imports that module by relative path); and every workspace declares in its
+  `package.json` exactly the `@storyboard/*` packages it imports, an app counting its tests and
+  scripts (`checkDeclaredWorkspaceDependencies`).
 - `apps/vscode/scripts/check-architecture.mjs` — the extension entry may import only `vscode` and
   `@/bootstrap/*`; `infrastructure` may not import `presentation` or `bootstrap`; no import cycles.
   The inner layers left for the engine, so nothing here validates them any more.

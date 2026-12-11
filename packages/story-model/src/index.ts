@@ -94,6 +94,7 @@ export * from '#model/records/sidebarCards';
 export * from '#model/records/studioChat';
 export * from '#model/records/elementBundle';
 export * from '#model/ports/backgroundFactConflicts';
+export * from '#model/ports/cardFactReader';
 export * from '#model/ports/cardReferenceHolder';
 export * from '#model/ports/cardRepositories';
 export * from '#model/ports/cardSidebarRepository';

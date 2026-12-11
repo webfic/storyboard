@@ -1,6 +1,7 @@
 import { projectCardFacts } from '#scenes/rules/cardFacts';
 import type {
   CardRoster,
+  ICardFactReader,
   ICardRepository,
   ISceneRepository,
   SceneRoster,
@@ -13,7 +14,7 @@ export interface CardFactReaderDependencies {
   readonly scenes: ISceneRepository;
 }
 
-export class CardFactReader {
+export class CardFactReader implements ICardFactReader {
   public constructor(private readonly dependencies: CardFactReaderDependencies) {}
 
   public async readFacts(workspaceRoot: StoryUri): Promise<StoryBible> {

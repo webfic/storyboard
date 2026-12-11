@@ -11,8 +11,8 @@ const packageRoot = path.dirname(fileURLToPath(import.meta.url))
 export default defineConfig({
   root: "webview-ui",
   resolve: {
-    // Contracts only — the engine barrel would drag node-only modules into the browser bundle,
-    // which is why the webview tsconfig maps that one entry and not the package root.
+    // Browser-safe packages only (story-format, story-contracts, story-rpc): the engine packages
+    // would drag node-only modules into the browser bundle, so the webview tsconfig maps none of them.
     alias: aliasesFromTsconfig(path.join(packageRoot, "webview-ui", "tsconfig.json"))
   },
   plugins: [react()],

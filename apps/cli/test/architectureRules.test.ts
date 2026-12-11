@@ -67,7 +67,7 @@ describe('refuseEnginePackages', () => {
         "import { StoryboardApplication } from '@storyboard/story-app';",
         "import type { StoryUri } from '@storyboard/story-format';",
         "import type { AiProviderId } from '@storyboard/story-contracts';",
-        "import { cardCategories } from '@storyboard/story-model/contracts';",
+        "import type { IProjectRepository } from '@storyboard/story-model';",
         "import type { IFileSystem } from '@storyboard/story-host';",
         "import { NodeFileSystem } from '@storyboard/story-host-node';",
         "import { ConfigBridge } from '@storyboard/story-settings';",

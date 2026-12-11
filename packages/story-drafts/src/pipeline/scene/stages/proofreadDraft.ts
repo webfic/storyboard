@@ -5,7 +5,6 @@ import {
   buildGenerateOptions,
   withAttribution,
 } from '#drafts/pipeline/sceneGenerationStages';
-import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
 import {
   applyProofreadEdits,
   splitIntoProofreadChunks,
@@ -18,6 +17,7 @@ import {
   findBrokenGlyphSpans,
   type BrokenHangulSpan,
   type ProofreadEdit,
+  type SceneStageId,
 } from '@storyboard/story-model';
 
 export class ProofreadDraftStage implements ISceneStage {

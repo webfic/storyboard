@@ -9,9 +9,8 @@ import type {
   SceneStageWarning,
   SceneWarning,
 } from '#drafts/pipeline/sceneGenerationTypes';
-import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
 import type { SkeletonCallParagraphs } from '#drafts/pipeline/skeletonBeats';
-import type { Background, BackgroundFactConflict, SceneDialogueRecord } from '@storyboard/story-model';
+import type { Background, BackgroundFactConflict, SceneDialogueRecord, SceneStageId } from '@storyboard/story-model';
 
 export interface SceneRunState {
   personasUsed: Map<string, string>;
@@ -29,7 +28,6 @@ export interface SceneRunState {
   dialogueRecord: SceneDialogueRecord | undefined;
   readonly warnings: SceneWarning[];
 }
-
 
 function captureSceneCoordinates(ledger: SceneCoordinateLedger): SceneCoordinateSnapshot {
   return {

@@ -28,7 +28,6 @@ import {
   withAttribution,
 } from '#drafts/pipeline/sceneGenerationStages';
 import type { SceneGenerationPipelineTaskProviders } from '#drafts/pipeline/sceneGenerationTypes';
-import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
 import {
   characterCatchphrases,
   type GenerateTextOptions,
@@ -38,7 +37,7 @@ import {
   type SceneBeatProposal,
   type SceneBeatVerdict,
 } from '@storyboard/story-ai';
-import { type CoinedAddress, findBeatCoinedAddresses, listAddressTermsCoinedAfter, type SceneBeat } from '@storyboard/story-model';
+import { type CoinedAddress, findBeatCoinedAddresses, listAddressTermsCoinedAfter, type SceneBeat, type SceneStageId } from '@storyboard/story-model';
 
 export interface ActorLineCaps {
   readonly lineMaxChars: number;

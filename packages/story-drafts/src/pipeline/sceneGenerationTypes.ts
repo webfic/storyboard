@@ -9,6 +9,7 @@ import type {
   SceneContext,
   SceneDialogueRecord,
   AiProviderId,
+  SceneStageId,
   SectionViolationKind,
   StyleDirective,
   TraceBeatVerdict,
@@ -18,7 +19,6 @@ import type {
 } from '@storyboard/story-model';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import type { SceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
-import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
 import type { SkeletonCallParagraphs } from '#drafts/pipeline/skeletonBeats';
 export type SceneGenerationPipelineAiService = Pick<
   StoryboardAiService,

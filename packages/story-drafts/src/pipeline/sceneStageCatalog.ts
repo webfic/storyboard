@@ -2,20 +2,8 @@ import {
   resolvePipelinePlan,
   type PipelineSpec,
   type PipelineStageDefinition,
+  type SceneStageId,
 } from '@storyboard/story-model';
-
-export type SceneStageId =
-  | 'buildPersonas'
-  | 'describeBackground'
-  | 'checkBackgroundFacts'
-  | 'collectVoiceSamples'
-  | 'draftSkeleton'
-  | 'actBeats'
-  | 'polishDialogue'
-  | 'locateSkeletonBeats'
-  | 'expandSection'
-  | 'proofreadDraft'
-  | 'attributeDialogue';
 
 export const sceneStageCatalog = [
   { id: 'buildPersonas', label: '인물 기억', required: true },

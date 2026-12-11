@@ -6,8 +6,7 @@ import {
 import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { buildGenerateOptions, withAttribution } from '#drafts/pipeline/sceneGenerationStages';
-import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
-import { AiProviderError, sceneBeatText, type SceneBeat } from '@storyboard/story-model';
+import { AiProviderError, sceneBeatText, type SceneBeat, type SceneStageId } from '@storyboard/story-model';
 
 export class LocateSkeletonBeatsStage implements ISceneStage {
   public readonly id: SceneStageId = 'locateSkeletonBeats';

@@ -1,9 +1,8 @@
-import type { StoryUri } from '@storyboard/story-model';
+import type { SceneStageId, StoryUri } from '@storyboard/story-model';
 import type {
   SceneGenerationPipelineStage,
   SceneWarning,
 } from '#drafts/pipeline/sceneGenerationTypes';
-import type { SceneStageId } from '#drafts/pipeline/sceneStageCatalog';
 
 export function emptyDraftBodyMessage(sceneStem: string): string {
   return `모델이 빈 본문을 돌려줘 초안을 저장하지 않았습니다. 기존 초안은 그대로입니다: ${sceneStem}`;

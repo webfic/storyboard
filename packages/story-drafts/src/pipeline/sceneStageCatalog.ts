@@ -4,6 +4,19 @@ import {
   type PipelineStageDefinition,
 } from '@storyboard/story-model';
 
+export type SceneStageId =
+  | 'buildPersonas'
+  | 'describeBackground'
+  | 'checkBackgroundFacts'
+  | 'collectVoiceSamples'
+  | 'draftSkeleton'
+  | 'actBeats'
+  | 'polishDialogue'
+  | 'locateSkeletonBeats'
+  | 'expandSection'
+  | 'proofreadDraft'
+  | 'attributeDialogue';
+
 export const sceneStageCatalog = [
   { id: 'buildPersonas', label: '인물 기억', required: true },
   { id: 'describeBackground', label: '배경 묘사', required: true },
@@ -27,9 +40,7 @@ export const sceneStageCatalog = [
   { id: 'expandSection', label: '살붙임', required: true, requires: ['draftSkeleton'] },
   { id: 'proofreadDraft', label: '교정', requires: ['expandSection'] },
   { id: 'attributeDialogue', label: '화자 붙이기', requires: ['expandSection'] },
-] as const satisfies readonly PipelineStageDefinition[];
-
-export type SceneStageId = (typeof sceneStageCatalog)[number]['id'];
+] as const satisfies readonly (PipelineStageDefinition & { readonly id: SceneStageId })[];
 
 export const sceneStageIds: readonly SceneStageId[] = sceneStageCatalog.map(
   (definition) => definition.id,

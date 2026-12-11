@@ -44,7 +44,7 @@ const PIPELINE_ASSEMBLY_SYMBOLS = new Set([
   'ReviseLoop',
 ]);
 
-const PIPELINE_PACKAGES = new Set(['@storyboard/story-drafts']);
+const PIPELINE_PACKAGES = new Set(['@storyboard/story-drafts', '@storyboard/story-app']);
 
 export function refusePipelineAssembly(appName) {
   return (filePath, importPath, statement, report) => {

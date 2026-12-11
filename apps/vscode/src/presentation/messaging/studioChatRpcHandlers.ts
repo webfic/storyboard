@@ -1,12 +1,12 @@
 import type { StudioDocumentManagers } from '@/presentation/messaging/studioToolResolver';
 import * as vscode from 'vscode';
 
-import type { StudioChatRequest, StudioChatStage } from '@storyboard/story-studio';
+import type { StudioChatRequest, StudioChatStage } from '@storyboard/story-app';
 import type { CardManager } from '@storyboard/story-cards';
-import type { StudioManager } from '@storyboard/story-studio';
+import type { StudioManager } from '@storyboard/story-app';
 import { extractDraftBody } from '@storyboard/story-model';
 
-import { type StudioEntityContext, type StudioSceneFocus } from '@storyboard/story-studio';
+import type { StudioEntityContext, StudioSceneFocus } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { StudioCardInvokeResolver } from '@/presentation/messaging/studioCardToolResolver';

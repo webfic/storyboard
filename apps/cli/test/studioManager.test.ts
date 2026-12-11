@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { StudioChatUseCase } from '../../../packages/story-app/src/studio/studioChatUseCase';
 import {
-  StudioChatUseCase,
   StudioManager,
   type StudioManagerDependencies,
-} from '@storyboard/story-studio';
+} from '../../../packages/story-app/src/studio/studioManager';
 
 describe('StudioManager.chat', () => {
   afterEach(() => {

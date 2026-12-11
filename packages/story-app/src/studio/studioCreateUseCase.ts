@@ -10,7 +10,7 @@ import type {
   CreateCardUseCase,
 } from '@storyboard/story-cards';
 import type { CreateSceneResult, CreateSceneUseCase } from '@storyboard/story-scenes';
-import type { StudioEditResult, StudioEditUseCase } from '#studio/useCases/studioEditUseCase';
+import type { StudioEditResult, StudioEditUseCase } from '#app/studio/studioEditUseCase';
 
 export interface StudioCreateUseCaseDependencies {
   readonly createCard: CreateCardUseCase;

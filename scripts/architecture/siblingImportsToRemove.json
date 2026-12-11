@@ -103,18 +103,8 @@
     ]
   },
   "story-studio": {
-    "story-cards": [
-      "CardIdCollisionPolicy",
-      "CreateCardResult",
-      "CreateCardUseCase",
-      "IStudioProposalApplier",
-      "StudioProposalApplyResult",
-      "WorkspaceCards"
-    ],
-    "story-drafts": ["DraftHistoryArchiver", "RevisionPlanRecorder"],
-    "story-memory": ["ChapterSummaryLedger", "SceneContextReader"],
-    "story-planning": ["ProjectManager", "WorkspaceFormatCheck"],
-    "story-scenes": ["CreateSceneResult", "CreateSceneUseCase", "WorkspaceScenes"]
+    "story-cards": ["WorkspaceCards"],
+    "story-scenes": ["WorkspaceScenes"]
   },
   "story-workspace": {
     "story-cards": ["WorkspaceCards"],

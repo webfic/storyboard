@@ -4,7 +4,7 @@ import { createMemoryRevisionPlans } from "../../stubs/caches"
 import * as vscode from "vscode"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { StudioContextRepository } from '@storyboard/story-studio';
+import { StudioContextRepository } from '../../../../../packages/story-app/src/studio/studioContextRepository';
 
 const workspaceRoot = vscode.Uri.file("/workspace")
 

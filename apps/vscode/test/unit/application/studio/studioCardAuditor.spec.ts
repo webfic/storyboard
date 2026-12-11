@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import * as vscode from "vscode"
 
-import { StudioCardAuditor } from "../../../../../../packages/story-studio/src/useCases/studioCardAuditor"
+import { StudioCardAuditor } from '../../../../../../packages/story-app/src/studio/studioCardAuditor';
 
 describe("StudioCardAuditor", () => {
   it("asks the studio validation provider to audit the card against its context", async () => {

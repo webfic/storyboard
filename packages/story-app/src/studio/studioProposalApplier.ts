@@ -13,7 +13,7 @@ import {
   type StudioProposalTurn,
 } from '@storyboard/story-model';
 
-import { hashBaseline } from '#studio/useCases/studioChatUseCase';
+import { hashBaseline } from '#app/studio/studioChatUseCase';
 import type { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { IStoryboardLogger } from '@storyboard/story-host';
@@ -21,8 +21,8 @@ import type {
   StudioContextRepository,
   StudioEntityContext,
   StudioSceneFocus,
-} from '#studio/stores/studioContextRepository';
-import type { IStudioFollowUpRepository } from '#studio/stores/studioFollowUpRepository';
+} from '#app/studio/studioContextRepository';
+import type { IStudioFollowUpRepository } from '@storyboard/story-studio';
 import type { IStudioProposalApplier, StudioProposalApplyResult } from '@storyboard/story-cards';
 
 export interface StudioProposalApplierDependencies {

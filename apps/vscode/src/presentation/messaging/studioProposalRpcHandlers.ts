@@ -1,7 +1,7 @@
-import type { StudioManager } from '@storyboard/story-studio';
+import type { StudioManager } from '@storyboard/story-app';
 import type * as vscode from 'vscode';
 
-import type { StudioProposalPreparation } from '@storyboard/story-studio';
+import type { StudioProposalPreparation } from '@storyboard/story-app';
 import type { StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import type { ProposalReviewService } from '@/presentation/providers/proposalReviewService';
 import type { StoryboardResponsePayload } from '@storyboard/story-model';

@@ -3,15 +3,12 @@ import * as vscode from "vscode"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { SessionStore } from '@storyboard/story-cache';
-import {
-  StudioCreateUseCase,
-  StudioEditUseCase,
-  StudioSessionRepository,
-  type StudioChatUseCase,
-  type StudioContextRepository,
-  type StudioEditResult,
-  type StudioProposalApplier,
-} from '@storyboard/story-studio';
+import { StudioSessionRepository } from '@storyboard/story-studio';
+import { StudioCreateUseCase } from '../../../../../../packages/story-app/src/studio/studioCreateUseCase';
+import { StudioEditUseCase, type StudioEditResult } from '../../../../../../packages/story-app/src/studio/studioEditUseCase';
+import type { StudioChatUseCase } from '../../../../../../packages/story-app/src/studio/studioChatUseCase';
+import type { StudioContextRepository } from '../../../../../../packages/story-app/src/studio/studioContextRepository';
+import type { StudioProposalApplier } from '../../../../../../packages/story-app/src/studio/studioProposalApplier';
 import { type CreateSceneUseCase, type WorkspaceScenes } from '@storyboard/story-scenes';
 import { type CreateCardUseCase, type WorkspaceCards } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';

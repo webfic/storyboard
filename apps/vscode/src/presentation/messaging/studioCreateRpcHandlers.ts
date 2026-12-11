@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
-import type { StudioManager } from '@storyboard/story-studio';
-import type { StudioCreateResult, StudioEditResult } from '@storyboard/story-studio';
+import type { StudioManager } from '@storyboard/story-app';
+import type { StudioCreateResult, StudioEditResult } from '@storyboard/story-app';
 import {
   backgroundCardPath,
   characterCardPath,

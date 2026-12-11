@@ -17,7 +17,7 @@ import {
 
 import type { CardManager } from '@storyboard/story-cards';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { StudioManager } from '@storyboard/story-studio';
+import type { StudioManager } from '@storyboard/story-app';
 
 export interface StudioCardToolResolverDependencies {
   readonly studio: Pick<StudioManager, 'auditCard'>;

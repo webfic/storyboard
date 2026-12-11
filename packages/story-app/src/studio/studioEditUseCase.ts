@@ -9,17 +9,17 @@ import type {
 } from '@storyboard/story-model';
 
 import type { IUseCase } from '@storyboard/story-model';
-import type { StudioChatUseCase } from '#studio/useCases/studioChatUseCase';
+import type { StudioChatUseCase } from '#app/studio/studioChatUseCase';
 import type {
   StudioProposalApplier,
   StudioProposalPreparation,
-} from '#studio/useCases/studioProposalApplier';
+} from '#app/studio/studioProposalApplier';
 import type { StudioProposalApplyResult } from '@storyboard/story-cards';
 import type {
   StudioContextRepository,
   StudioEntityContext,
-} from '#studio/stores/studioContextRepository';
-import type { StudioSessionRepository } from '#studio/stores/studioSessionRepository';
+} from '#app/studio/studioContextRepository';
+import type { StudioSessionRepository } from '@storyboard/story-studio';
 
 export interface StudioEditUseCaseDependencies {
   readonly chat: StudioChatUseCase;

@@ -80,12 +80,10 @@ import {
   type WorkspaceManager,
 } from '@storyboard/story-workspace';
 import { buildNovelModule, type NovelManager } from '@storyboard/story-novel';
-import {
-  StudioContextRepository,
-  StudioFollowUpRepository,
-  StudioManager,
-  StudioProposalApplier,
-} from '@storyboard/story-studio';
+import { StudioFollowUpRepository } from '@storyboard/story-studio';
+import { StudioContextRepository } from '#app/studio/studioContextRepository';
+import { StudioManager } from '#app/studio/studioManager';
+import { StudioProposalApplier } from '#app/studio/studioProposalApplier';
 import { describeParameters, type ParameterReport } from '#app/parameterRegistry';
 import { emptyRunParameters, type RunParameters } from '#app/runParameters';
 import { loadResourceOverrides, ResourceOverrideLoader } from '#app/resourceOverrides';

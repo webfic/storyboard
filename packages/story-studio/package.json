@@ -16,16 +16,11 @@
     "src"
   ],
   "dependencies": {
-    "@storyboard/story-ai": "*",
     "@storyboard/story-cache": "*",
     "@storyboard/story-cards": "*",
-    "@storyboard/story-drafts": "*",
     "@storyboard/story-host": "*",
-    "@storyboard/story-memory": "*",
     "@storyboard/story-model": "*",
-    "@storyboard/story-planning": "*",
-    "@storyboard/story-scenes": "*",
-    "@storyboard/story-settings": "*"
+    "@storyboard/story-scenes": "*"
   },
   "devDependencies": {
     "@types/node": "^20.12.12",

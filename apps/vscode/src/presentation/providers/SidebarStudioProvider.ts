@@ -19,10 +19,10 @@ import type {
   StudioSessionSnapshot,
   StudioTarget,
 } from '@storyboard/story-model';
-import type { StudioChatStage } from '@storyboard/story-studio';
+import type { StudioChatStage } from '@storyboard/story-app';
 import type { CardManager } from '@storyboard/story-cards';
 import type { InterviewManager } from '@storyboard/story-interviews';
-import type { StudioManager } from '@storyboard/story-studio';
+import type { StudioManager } from '@storyboard/story-app';
 import { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
 import { StudioCreateRpc } from '@/presentation/messaging/studioCreateRpcHandlers';
 import type { StudioLauncher } from '@/presentation/providers/studioLauncher';

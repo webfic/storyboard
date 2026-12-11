@@ -411,12 +411,80 @@ function checkEntryExportsAreUsed(failures) {
   }
 }
 
+// A workspace's package.json names the packages it stands on: every package it imports is declared
+// there and every package declared there is imported. An app counts its tests and scripts too.
+const WORKSPACE_SOURCE_FOLDERS = {
+  'apps/cli': ['src', 'test', 'scripts'],
+  'apps/vscode': ['src', 'test', 'scripts', 'webview-ui/src'],
+  ...Object.fromEntries(SHARED_PACKAGES.map((name) => [`packages/${name}`, ['src']])),
+};
+
+function collectImportedPackageNames(filePath) {
+  const names = new Set();
+  const addPackageOf = (specifier) => {
+    const name = packageNameOf(specifier);
+    if (name) {
+      names.add(name);
+    }
+  };
+  const visit = (node) => {
+    const importPath = getImportPath(node);
+    if (importPath) {
+      addPackageOf(importPath);
+    }
+    const isModuleCall =
+      ts.isCallExpression(node) &&
+      (node.expression.kind === ts.SyntaxKind.ImportKeyword || node.expression.getText() === 'vi.mock') &&
+      node.arguments.length > 0 &&
+      ts.isStringLiteral(node.arguments[0]);
+    if (isModuleCall) {
+      addPackageOf(node.arguments[0].text);
+    }
+    if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) {
+      addPackageOf(node.argument.literal.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(parseSourceFile(filePath));
+  return names;
+}
+
+function checkDeclaredWorkspaceDependencies(failures) {
+  for (const [workspace, folders] of Object.entries(WORKSPACE_SOURCE_FOLDERS)) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, workspace, 'package.json'), 'utf8'));
+    const declared = new Set(
+      Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })
+        .map(packageNameOf)
+        .filter(Boolean),
+    );
+    const imported = new Set();
+    for (const folder of folders) {
+      for (const filePath of collectSourceFiles(path.join(REPO_ROOT, workspace, folder))) {
+        collectImportedPackageNames(filePath).forEach((name) => imported.add(name));
+      }
+    }
+    imported.delete(packageNameOf(manifest.name));
+
+    for (const name of imported) {
+      if (!declared.has(name)) {
+        failures.push(`${workspace} imports @storyboard/${name}, which its package.json does not declare`);
+      }
+    }
+    for (const name of declared) {
+      if (!imported.has(name)) {
+        failures.push(`${workspace} declares @storyboard/${name} in its package.json but imports nothing from it`);
+      }
+    }
+  }
+}
+
 const failures = [];
 
 checkSharedPackages(failures);
 checkWebviewAliases(failures);
 checkOwnedLiterals(failures);
 checkEntryExportsAreUsed(failures);
+checkDeclaredWorkspaceDependencies(failures);
 
 if (failures.length > 0) {
   for (const failure of failures) {

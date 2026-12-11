@@ -10,9 +10,9 @@ import type {
   DraftCritiqueIssue,
 } from '@storyboard/story-model';
 import { reviewChapterWindows } from '@storyboard/story-manuscript';
-import type { INovelReviewRepository } from '#novel/ports/novelPipelinePorts';
-import type { NovelRun } from '#novel/useCases/novelRun';
-import type { ReviewStageResult, ReviewTarget } from '#novel/ports/novelPipelineContract';
+import type { INovelReviewRepository } from '@storyboard/story-novel';
+import type { NovelRun } from '#app/novel/novelRun';
+import type { ReviewStageResult, ReviewTarget } from '#app/novel/novelPipelineContract';
 
 interface SceneReviewIssues {
   continuity: ContinuityIssueLike[];

@@ -11,9 +11,9 @@ import type {
   OutlineSynopsis,
 } from '@storyboard/story-model';
 import { refuseChapterCountMismatch } from '@storyboard/story-planning';
-import type { INovelStage } from '#novel/stages/novelStage';
-import type { NovelAiService, NovelPipelineResult } from '#novel/ports/novelPipelineContract';
-import type { NovelRun } from '#novel/useCases/novelRun';
+import type { INovelStage } from '#app/novel/novelStage';
+import type { NovelAiService, NovelPipelineResult } from '#app/novel/novelPipelineContract';
+import type { NovelRun } from '#app/novel/novelRun';
 
 export class OutlineStage implements INovelStage {
   public readonly id: NovelStageName = 'outline';

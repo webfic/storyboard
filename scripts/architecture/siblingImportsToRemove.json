@@ -41,52 +41,10 @@
     "story-scenes": ["WorkspaceScenes"]
   },
   "story-novel": {
-    "story-drafts": [
-      "DraftManager",
-      "DraftRepository",
-      "GenerateDraftResult",
-      "GenerateDraftUseCase",
-      "ReviseDraftUseCase",
-      "ReviseDraftWorkflowResult",
-      "ReviseSeedIssues",
-      "RevisionPlanRecorder"
-    ],
-    "story-manuscript": [
-      "AssembleManuscriptResult",
-      "AssembleManuscriptUseCase",
-      "ManuscriptManager",
-      "reviewChapterWindows"
-    ],
-    "story-memory": [
-      "ChapterSummaryLedger",
-      "MemoryManager",
-      "SummarizeChaptersResult",
-      "SummarizeChaptersUseCase"
-    ],
-    "story-planning": [
-      "ApplyCompletedScenesResult",
-      "ApplyStoryProposals",
-      "ChapterGroup",
-      "CompleteStoryScenesProposal",
-      "CompleteStoryScenesRequest",
-      "CompleteStoryScenesUseCase",
-      "CompletedStoryScene",
-      "GenerateOutlineRequest",
-      "GenerateOutlineResult",
-      "GenerateOutlineUseCase",
-      "PlanCastCardReport",
-      "PlanCastCardWriter",
-      "PlanningStores",
-      "ProjectManager",
-      "ProjectRepository",
-      "SeedScenesRequest",
-      "SeedScenesResult",
-      "SeedScenesUseCase",
-      "groupChapterStems",
-      "refuseChapterCountMismatch"
-    ],
-    "story-scenes": ["CardFactReader"],
-    "story-workspace": ["WorkspaceManager", "WorkspaceRunLocks"]
+    "story-drafts": ["DraftRepository"],
+    "story-memory": ["ChapterSummaryLedger"],
+    "story-planning": ["ProjectRepository"],
+    "story-scenes": ["CardFactReader"]
   },
   "story-planning": {
     "story-cards": ["NarratorCardRepository", "WorkspaceCards"],

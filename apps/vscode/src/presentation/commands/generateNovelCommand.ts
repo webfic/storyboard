@@ -2,8 +2,8 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import { type NovelApprovalKind, type NovelPipelineResult } from '@storyboard/story-novel';
-import type { NovelManager, NovelRunResult } from '@storyboard/story-novel';
+import type { NovelApprovalKind, NovelPipelineResult } from '@storyboard/story-app';
+import type { NovelManager, NovelRunResult } from '@storyboard/story-app';
 import type { RunGate } from '@storyboard/story-workspace';
 import {
   validateGenerationContract,

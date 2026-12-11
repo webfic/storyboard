@@ -15,10 +15,7 @@ import type { AssembleManuscriptUseCase } from '@storyboard/story-manuscript';
 import type { GenerateDraftUseCase } from '@storyboard/story-drafts';
 import type { ReviseDraftUseCase } from '@storyboard/story-drafts';
 import type { SummarizeChaptersUseCase } from '@storyboard/story-memory';
-import type {
-  INovelReviewRepository,
-  INovelRunStateRepository,
-} from '#novel/ports/novelPipelinePorts';
+import type { INovelReviewRepository, INovelRunStateRepository } from '@storyboard/story-novel';
 import type { RevisionPlanRecorder } from '@storyboard/story-drafts';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { ReviseSeedIssues } from '@storyboard/story-drafts';

@@ -1,6 +1,6 @@
 import type { NovelStageName } from '@storyboard/story-model';
-import type { NovelPipelineResult } from '#novel/ports/novelPipelineContract';
-import type { NovelRun } from '#novel/useCases/novelRun';
+import type { NovelPipelineResult } from '#app/novel/novelPipelineContract';
+import type { NovelRun } from '#app/novel/novelRun';
 
 export interface INovelStage {
   readonly id: NovelStageName;

@@ -1,4 +1,4 @@
-import type { NovelManager } from '@storyboard/story-novel';
+import type { NovelManager } from '@storyboard/story-app';
 import type { SeedScenesResult } from '@storyboard/story-planning';
 import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';

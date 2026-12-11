@@ -13,7 +13,7 @@ import type {
   NovelPipelineRunOptions,
   NovelRunDependencies,
   ReviewStageResult,
-} from '#novel/ports/novelPipelineContract';
+} from '#app/novel/novelPipelineContract';
 
 export interface ApprovalRequest {
   readonly kind: NovelApprovalKind;

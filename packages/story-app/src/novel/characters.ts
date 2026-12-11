@@ -1,7 +1,7 @@
 import type { ChapterPlan, NovelStageName } from '@storyboard/story-model';
-import type { INovelStage } from '#novel/stages/novelStage';
-import type { NovelPipelineResult } from '#novel/ports/novelPipelineContract';
-import type { NovelRun } from '#novel/useCases/novelRun';
+import type { INovelStage } from '#app/novel/novelStage';
+import type { NovelPipelineResult } from '#app/novel/novelPipelineContract';
+import type { NovelRun } from '#app/novel/novelRun';
 import { PlanCastCardWriter, type PlanCastCardReport } from '@storyboard/story-planning';
 
 export class CharactersStage implements INovelStage {

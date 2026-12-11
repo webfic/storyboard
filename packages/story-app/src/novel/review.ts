@@ -1,9 +1,9 @@
 import type { NovelStageName } from '@storyboard/story-model';
-import type { INovelStage } from '#novel/stages/novelStage';
-import type { NovelPipelineResult } from '#novel/ports/novelPipelineContract';
-import type { NovelRun } from '#novel/useCases/novelRun';
-import type { ReviewStageResult } from '#novel/ports/novelPipelineContract';
-import { VolumeReviewer } from '#novel/stages/volumeReviewer';
+import type { INovelStage } from '#app/novel/novelStage';
+import type { NovelPipelineResult } from '#app/novel/novelPipelineContract';
+import type { NovelRun } from '#app/novel/novelRun';
+import type { ReviewStageResult } from '#app/novel/novelPipelineContract';
+import { VolumeReviewer } from '#app/novel/volumeReviewer';
 
 export class ReviewStage implements INovelStage {
   public readonly id: NovelStageName = 'review';

@@ -3,7 +3,7 @@ import type { IExtensionCommand } from '@/presentation/commands/extensionCommand
 import * as vscode from 'vscode';
 
 import type { GenerateOutlineResult } from '@storyboard/story-planning';
-import type { NovelManager } from '@storyboard/story-novel';
+import type { NovelManager } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { contractFieldLabels } from '@storyboard/story-model';

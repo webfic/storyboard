@@ -1,6 +1,6 @@
 {
   "story-drafts": {
-    "story-scenes": ["ISceneRenameFollower", "WorkspaceScenes"]
+    "story-scenes": ["WorkspaceScenes"]
   },
   "story-interviews": {
     "story-cards": ["WorkspaceCards"],
@@ -27,13 +27,7 @@
     "story-scenes": ["CardFactReader", "ChapterOutlineStore", "WorkspaceScenes"]
   },
   "story-scenes": {
-    "story-cards": [
-      "CardReferenceRemoval",
-      "CardRemovalLine",
-      "ICardReferenceHolder",
-      "PlannedWrite",
-      "WorkspaceCards"
-    ]
+    "story-cards": ["WorkspaceCards"]
   },
   "story-studio": {
     "story-cards": ["WorkspaceCards"],

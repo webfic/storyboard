@@ -7,4 +7,3 @@ export { ChapterOutlineStore } from '#scenes/stores/chapterOutlineStore';
 export { SceneRenumberer, type SceneRenumbererDependencies } from '#scenes/stores/sceneRenumberer';
 export { CardFactReader } from '#scenes/stores/cardFactReader';
 export { CardRecommendationRepository } from '#scenes/stores/cardRecommendationRepository';
-export type { ISceneRenameFollower } from '#scenes/ports/sceneRenameFollower';

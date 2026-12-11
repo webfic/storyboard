@@ -8,7 +8,7 @@ import type {
   GenerateAndReviseDraftResult,
   ReadyDraft,
 } from '@storyboard/story-drafts';
-import type { RunGate } from '@storyboard/story-workspace';
+import type { RunGate } from '@storyboard/story-app';
 import { showStoryboardFailure } from '@/presentation/notifications/showStoryboardFailure';
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';
 import { runHoldingWorkspaceLock } from '@/presentation/commands/workspaceRunLock';

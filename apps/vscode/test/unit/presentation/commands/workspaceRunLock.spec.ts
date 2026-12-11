@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import { WorkspaceRunLocks } from '@storyboard/story-workspace';
 import { type IFileSystem } from '@storyboard/story-host';
-import { RunGate } from '@storyboard/story-workspace';
+import { RunGate } from '../../../../../../packages/story-app/src/workspace/runGate';
 import { MemorySqlDatabaseHost } from "@storyboard/story-host-node"
 import { runHoldingWorkspaceLock } from "@/presentation/commands/workspaceRunLock"
 

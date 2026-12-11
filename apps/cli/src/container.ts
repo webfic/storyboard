@@ -15,7 +15,7 @@ import {
   type RunParameters,
   type WorkspaceStatus,
 } from '@storyboard/story-app';
-import { type ResourceOverrideReport } from '@storyboard/story-workspace';
+import type { ResourceOverrideReport } from '@storyboard/story-app';
 import {
   ConfigBridge,
   type ConfigBridgeDependencies,

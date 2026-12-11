@@ -24,11 +24,7 @@ import type {
   StoryUri,
 } from '@storyboard/story-model';
 
-import type {
-  ResourceOverrideApplied,
-  ResourceOverrideProblem,
-  ResourceOverrideReport,
-} from '@storyboard/story-workspace';
+import type { ResourceOverrideApplied, ResourceOverrideProblem, ResourceOverrideReport } from '#app/workspace/resourceOverrideLoader';
 import { emptyRunParameters, listRunParameterKeys, type RunParameters } from '#app/runParameters';
 
 export type ParameterKind = 'setting' | 'generation' | 'prompt';

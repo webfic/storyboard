@@ -3,11 +3,11 @@ import {
   WorkspaceInitializer,
   type CreateWorkspaceRequest,
   type CreateWorkspaceResult,
-} from '#workspace/useCases/workspaceInitializer';
+} from '#app/workspace/workspaceInitializer';
 import {
   WorkspaceBundleAuditor,
   type WorkspaceBundleAudit,
-} from '#workspace/useCases/workspaceBundleAuditor';
+} from '#app/workspace/workspaceBundleAuditor';
 import { type WorkspaceScenes, SceneRenumberer } from '@storyboard/story-scenes';
 import { type SceneRenameJournal } from '@storyboard/story-cache';
 import { type WorkspaceCards } from '@storyboard/story-cards';
@@ -21,9 +21,9 @@ import {
 import {
   type IResourceOverrideLoader,
   type ResourceOverrideReport,
-} from '#workspace/ports/resourceOverrideLoader';
-import type { RunGate } from '#workspace/useCases/runGate';
-import type { WorkspaceRunLocks } from '#workspace/stores/workspaceRunLock';
+} from '#app/workspace/resourceOverrideLoader';
+import type { RunGate } from '#app/workspace/runGate';
+import type { WorkspaceRunLocks } from '@storyboard/story-workspace';
 import { WorkspaceFormatGuard, type WorkspaceFormatCheck } from '@storyboard/story-planning';
 
 export interface WorkspaceManagerDependencies {

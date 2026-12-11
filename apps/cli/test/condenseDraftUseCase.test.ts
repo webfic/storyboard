@@ -7,7 +7,7 @@ import {
   CondenseDraftUseCase,
   type CondenseDraftUseCaseDependencies,
 } from '@storyboard/story-drafts';
-import { WorkspaceInitializer } from '@storyboard/story-workspace';
+import { WorkspaceInitializer } from '../../../packages/story-app/src/workspace/workspaceInitializer';
 import { SceneContextReader } from '@storyboard/story-memory';
 import { type WorkspaceScenes } from '@storyboard/story-scenes';
 import { type WorkspaceCards } from '@storyboard/story-cards';

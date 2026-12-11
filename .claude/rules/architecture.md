@@ -66,15 +66,17 @@ of a class builds an instance).
 
 ## Pipelines Are Data
 
-- Both generation loops are stage lists: the scene pipeline (`packages/story-drafts/src/pipeline/scene`,
-  one `ISceneStage` class per file under `stages/` over a `SceneGenerationRun`) and the novel pipeline (`packages/story-app/src/novel`,
+- Both generation loops are stage lists: the scene pipeline (its stages in `packages/story-drafts/src/pipeline/scene`,
+  one `ISceneStage` class per file under `stages/` over a `SceneGenerationRun`; its runner and stage order in
+  `packages/story-app/src/drafts`) and the novel pipeline (`packages/story-app/src/novel`,
   one `INovelStage` class per file over the run context). A runner walks the plan in force and calls each stage.
 - The plan is the stage catalog's order until an author's `pipelines/{scene,novel}.yaml` is laid
   over it (`@storyboard/story-model`'s `pipelineSpec`); the catalog (`id`, `label`, `required`,
   `requires`) is what the file is validated against. New behaviour in a loop is a new stage with
   a catalog row, not a branch inside an existing one.
 - Stage ids are contract: the novel ids are `novelStageNames` (every host's stage rail), the scene
-  progress ids are what the hosts label. Rename one and every host changes.
+  progress ids (`SceneStageId`, in story-model's `records/`) are what the hosts label. Rename one and
+  every host changes.
 
 ## Structural Source of Truth
 

@@ -2,7 +2,7 @@
   "name": "@storyboard/story-memory",
   "version": "0.0.0",
   "private": true,
-  "description": "The memory module: the story-state ledger, scene context, chapter summaries, persona and background memory, input fingerprints, and the MemoryManager desk the apps and the other modules call",
+  "description": "The memory module's parts and data: the story-state ledger, scene context, chapter summaries, persona and background memory and input fingerprints; the memory flow and the MemoryManager desk live in story-app/src/memory/",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "imports": {

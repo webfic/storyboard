@@ -7,7 +7,7 @@ import type {
 } from '@storyboard/story-ai';
 import { extractQuotedAddressTerms, findBeatCoinedAddresses, getStoryboardProjectPaths, type INoteAbsorbRepository, listAddressTermsCoinedAfter, NarrationError, type CharacterCard, type CharacterRelation, type InterviewAxis, type InterviewBeatSituation, type NarrationDirective, type SceneFile, type StoryboardCard, type StoryboardProjectPaths, type StoryUri, type ISceneNarrationResolver } from '@storyboard/story-model';
 
-import type { InterviewContext } from '#interviews/useCases/interviewContextLoader';
+import type { InterviewContext } from '#interviews/strategies/interviewContextLoader';
 import { describeBeatSituation, unseenValueIds } from '#interviews/rules/interviewCoverage';
 import {
   collectAbsentPartnerTerms,

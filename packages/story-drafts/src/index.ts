@@ -4,7 +4,7 @@ export {
   type GenerateDraftRequest,
   type GenerateDraftResult,
   draftWarningMessages,
-} from '#drafts/useCases/draftGenerationContract';
+} from '#drafts/ports/draftGenerationContract';
 export { type BeatRange, locateBeatRanges } from '#drafts/pipeline/beatRanges';
 export {
   type ParagraphSpan,
@@ -152,7 +152,7 @@ export {
   type BeatLocationSource,
   type DraftRunStop,
   emptyDraftBodyMessage,
-} from '#drafts/useCases/draftGenerationContract';
+} from '#drafts/ports/draftGenerationContract';
 export type {
   DraftCandidateLengthPolicy,
   DraftCandidateRejectionReason,

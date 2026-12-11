@@ -11,7 +11,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-model';
 
-import { NoteSourceError, type CollectedNotes, type INoteSource } from '#notes/useCases/noteSource';
+import { NoteSourceError, type CollectedNotes, type INoteSource } from '#notes/ports/noteSource';
 import type { IFileSystem } from '@storyboard/story-host';
 import { readZipEntries, ZipArchiveError, type ZipEntry } from '#notes/stores/zipArchive';
 

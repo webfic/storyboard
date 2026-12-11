@@ -5,7 +5,7 @@ import {
   type INoteSource,
   type INoteSourceProvider,
   type NoteLocation,
-} from '#notes/useCases/noteSource';
+} from '#notes/ports/noteSource';
 import { NotionExportNoteSource } from '#notes/stores/notionExportNoteSource';
 import { NotionNoteSource, type NoteHttpFetch } from '#notes/stores/notionNoteSource';
 import { ObsidianNoteSource } from '#notes/stores/obsidianNoteSource';

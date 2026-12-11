@@ -1,4 +1,4 @@
-import { NoteSourceError, type CollectedNotes, type INoteSource } from '#notes/useCases/noteSource';
+import { NoteSourceError, type CollectedNotes, type INoteSource } from '#notes/ports/noteSource';
 import {
   asNotionRecord,
   extractErrorMessage,

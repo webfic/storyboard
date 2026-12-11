@@ -4,7 +4,7 @@ export type {
   InterviewSessionRequest,
   InterviewStartResult,
   ReactionInterviewStrategyDependencies,
-} from '#interviews/useCases/reactionInterviewStrategy';
+} from '#interviews/strategies/reactionInterviewStrategy';
 export { InterviewRepository } from '#interviews/stores/interviewRepository';
 export {
   chooseUpcomingScenes,
@@ -22,9 +22,9 @@ export { EarlyAddressTermRule } from '#interviews/rules/optionRules/earlyAddress
 export { PresentPeopleRule } from '#interviews/rules/optionRules/presentPeopleRule';
 export type { IQuestionOptionRule } from '#interviews/rules/optionRules/questionOptionRule';
 export { resolveInterviewTuning } from '#interviews/rules/interviewTuning';
-export { BackgroundInterviewStrategy } from '#interviews/useCases/backgroundInterviewStrategy';
-export { CharacterInterviewStrategy } from '#interviews/useCases/characterInterviewStrategy';
-export { NarratorInterviewStrategy } from '#interviews/useCases/narratorInterviewStrategy';
+export { BackgroundInterviewStrategy } from '#interviews/strategies/backgroundInterviewStrategy';
+export { CharacterInterviewStrategy } from '#interviews/strategies/characterInterviewStrategy';
+export { NarratorInterviewStrategy } from '#interviews/strategies/narratorInterviewStrategy';
 export type { IInterviewRepository } from '#interviews/ports/interviewRepository';
 export type { InterviewAnswerRequest, InterviewConfirmRequest, InterviewResumeRequest, InterviewStartRequest, IQuestionStrategy } from '#interviews/ports/questionStrategy';
 export { describeInterviewSessionLocation } from '#interviews/stores/interviewRepository';

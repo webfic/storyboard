@@ -7,7 +7,7 @@ import type {
 } from '@storyboard/story-model';
 
 import { otherPlaceTokens, type BeatSituationOptions } from '#interviews/rules/interviewCoverage';
-import { ReactionInterviewStrategy } from '#interviews/useCases/reactionInterviewStrategy';
+import { ReactionInterviewStrategy } from '#interviews/strategies/reactionInterviewStrategy';
 
 export class BackgroundInterviewStrategy extends ReactionInterviewStrategy {
   protected readonly cardKind: BibleSubjectKind = 'background';

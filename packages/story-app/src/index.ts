@@ -54,3 +54,4 @@ export type {
   SetSceneTargetLengthResult,
 } from '#app/scenes/setSceneTargetLengthUseCase';
 export type { SceneManager } from '#app/scenes/sceneManager';
+export type { InterviewManager } from '#app/interviews/interviewManager';

@@ -69,7 +69,7 @@ import {
   type NoteManager,
   type NoteStores,
 } from '@storyboard/story-notes';
-import { InterviewManager } from '@storyboard/story-interviews';
+import { InterviewManager } from '#app/interviews/interviewManager';
 import {
   buildWorkspaceModule,
   type RunGate,

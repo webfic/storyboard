@@ -1,15 +1,6 @@
 import type { CardRoster, ICardRepository, InterviewAnswerOutcome, InterviewCardKind, InterviewQuestion, InterviewSessionSummary, StoryUri } from '@storyboard/story-model';
 
-import type {
-  InterviewAnswerRequest,
-  InterviewConfirmRequest,
-  InterviewOpenSession,
-  InterviewResumeRequest,
-  InterviewSessionRequest,
-  InterviewStartRequest,
-  InterviewStartResult,
-  IQuestionStrategy,
-} from '#interviews/ports/questionStrategy';
+import type { InterviewAnswerRequest, InterviewConfirmRequest, InterviewOpenSession, InterviewResumeRequest, InterviewSessionRequest, InterviewStartRequest, InterviewStartResult, IQuestionStrategy } from '@storyboard/story-interviews';
 
 export interface InterviewSessionProtocolDependencies {
   readonly cards: ICardRepository;

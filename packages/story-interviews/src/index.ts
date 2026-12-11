@@ -6,7 +6,6 @@ export type {
   ReactionInterviewStrategyDependencies,
 } from '#interviews/useCases/reactionInterviewStrategy';
 export { InterviewRepository } from '#interviews/stores/interviewRepository';
-export { InterviewManager, type InterviewManagerDependencies } from '#interviews/interviewManager';
 export {
   chooseUpcomingScenes,
   collectBeatSituations,
@@ -25,9 +24,9 @@ export type { IQuestionOptionRule } from '#interviews/rules/optionRules/question
 export { resolveInterviewTuning } from '#interviews/rules/interviewTuning';
 export { BackgroundInterviewStrategy } from '#interviews/useCases/backgroundInterviewStrategy';
 export { CharacterInterviewStrategy } from '#interviews/useCases/characterInterviewStrategy';
-export {
-  DescribeInterviewCoverageUseCase,
-} from '#interviews/useCases/describeInterviewCoverageUseCase';
-export { InterviewSessionProtocol } from '#interviews/useCases/interviewSessionProtocol';
 export { NarratorInterviewStrategy } from '#interviews/useCases/narratorInterviewStrategy';
 export type { IInterviewRepository } from '#interviews/ports/interviewRepository';
+export type { InterviewAnswerRequest, InterviewConfirmRequest, InterviewResumeRequest, InterviewStartRequest, IQuestionStrategy } from '#interviews/ports/questionStrategy';
+export { describeInterviewSessionLocation } from '#interviews/stores/interviewRepository';
+export { readSceneAxisScope } from '#interviews/rules/interviewCoverage';
+export type { InterviewTuning } from '#interviews/rules/interviewTuning';

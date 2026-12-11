@@ -74,3 +74,8 @@ export type {
 } from '#app/manuscript/exportManuscriptUseCase';
 export type { ReviewManuscriptResult } from '#app/manuscript/reviewManuscriptUseCase';
 export type { ManuscriptManager } from '#app/manuscript/manuscriptManager';
+export type { ResourceOverrideReport } from '#app/workspace/resourceOverrideLoader';
+export type { RunGate, WorkspaceHoldResult } from '#app/workspace/runGate';
+export type { WorkspaceBundleAudit } from '#app/workspace/workspaceBundleAuditor';
+export type { WorkspaceManager, WorkspaceRepairResult } from '#app/workspace/workspaceManager';
+export type { CreateWorkspaceResult } from '#app/workspace/workspaceInitializer';

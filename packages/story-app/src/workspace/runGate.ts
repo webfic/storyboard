@@ -1,7 +1,6 @@
 import { hostname } from 'node:os';
 
-import type { AcquireWorkspaceRunLockResult } from '#workspace/stores/runLockStore';
-import type { WorkspaceRunLocks } from '#workspace/stores/workspaceRunLock';
+import type { AcquireWorkspaceRunLockResult, WorkspaceRunLocks } from '@storyboard/story-workspace';
 import {
   describeWorkspaceRunLockHolder,
   type WorkspaceRunLockOwner,

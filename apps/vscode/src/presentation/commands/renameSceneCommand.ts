@@ -2,7 +2,7 @@ import { storyboardCommandIds } from '@/contributionIds';
 import type { IExtensionCommand } from '@/presentation/commands/extensionCommand';
 import * as vscode from 'vscode';
 
-import type { RunGate } from '@storyboard/story-workspace';
+import type { RunGate } from '@storyboard/story-app';
 import {
   getStoryboardProjectPaths,
   sceneCardPath,

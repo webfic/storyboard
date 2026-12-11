@@ -56,16 +56,5 @@
   "story-studio": {
     "story-cards": ["WorkspaceCards"],
     "story-scenes": ["WorkspaceScenes"]
-  },
-  "story-workspace": {
-    "story-cards": ["WorkspaceCards"],
-    "story-memory": ["MemoryManager"],
-    "story-planning": [
-      "ProjectRepository",
-      "WorkspaceFormatCheck",
-      "WorkspaceFormatGuard",
-      "createDefaultProjectJson"
-    ],
-    "story-scenes": ["SceneRenumberer", "WorkspaceScenes"]
   }
 }

@@ -29,7 +29,7 @@ import type {
   ResourceOverrideApplied,
   ResourceOverrideProblem,
   ResourceOverrideReport,
-} from '@storyboard/story-workspace';
+} from '#app/workspace/resourceOverrideLoader';
 
 interface ResourceLayout {
   readonly promptDirectory: string;

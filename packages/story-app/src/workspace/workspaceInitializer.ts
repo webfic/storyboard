@@ -12,10 +12,7 @@ import type { IFileSystem } from '@storyboard/story-host';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import { createDefaultProjectJson } from '@storyboard/story-planning';
 import { ProjectRepository } from '@storyboard/story-planning';
-import {
-  createWorkspaceAgentGuide,
-  workspaceClaudeGuide,
-} from '#workspace/rules/workspaceAgentGuide';
+import { createWorkspaceAgentGuide, workspaceClaudeGuide } from '@storyboard/story-workspace';
 
 export function createWorkspaceReadme(projectName: string): string {
   return `# ${projectName}

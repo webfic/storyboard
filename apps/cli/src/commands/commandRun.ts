@@ -3,7 +3,7 @@ import { usageCacheHitRate } from '@storyboard/story-model';
 import type { ConfigurationTarget } from '@storyboard/story-settings';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import { type UsageMeterSession } from '@storyboard/story-ai';
-import type { ResourceOverrideReport, WorkspaceHoldResult } from '@storyboard/story-workspace';
+import type { ResourceOverrideReport, WorkspaceHoldResult } from '@storyboard/story-app';
 import type { RunParameters } from '@storyboard/story-app';
 import { flagBoolean, flagString } from '@/cliArguments';
 import { LineRunProgress, RailRunProgress, type IRunProgress } from '@/adapters/runProgress';

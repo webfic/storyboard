@@ -3,7 +3,7 @@ import type { IExtensionCommand } from '@/presentation/commands/extensionCommand
 import * as vscode from 'vscode';
 
 import type { NoteManager } from '@storyboard/story-app';
-import type { RunGate } from '@storyboard/story-workspace';
+import type { RunGate } from '@storyboard/story-app';
 import type { NoteLocation } from '@storyboard/story-notes';
 import type {
   ApplyNoteAbsorbOutcome,

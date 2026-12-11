@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import type { RunGate, WorkspaceHoldResult } from '@storyboard/story-workspace';
+import type { RunGate, WorkspaceHoldResult } from '@storyboard/story-app';
 
 export async function runHoldingWorkspaceLock(
   runGate: Pick<RunGate, 'hold'>,

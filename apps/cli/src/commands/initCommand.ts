@@ -1,4 +1,4 @@
-import type { WorkspaceRepairResult } from '@storyboard/story-workspace';
+import type { WorkspaceRepairResult } from '@storyboard/story-app';
 import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';

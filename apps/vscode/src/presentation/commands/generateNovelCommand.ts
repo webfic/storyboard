@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 
 import type { NovelApprovalKind, NovelPipelineResult } from '@storyboard/story-app';
 import type { NovelManager, NovelRunResult } from '@storyboard/story-app';
-import type { RunGate } from '@storyboard/story-workspace';
+import type { RunGate } from '@storyboard/story-app';
 import {
   validateGenerationContract,
   getStoryboardProjectPaths,

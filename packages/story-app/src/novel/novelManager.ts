@@ -36,7 +36,8 @@ import {
   type NovelPipelineResult,
   type NovelPipelineRunOptions,
 } from '#app/novel/novelPipelineContract';
-import type { WorkspaceManager, WorkspaceRunLocks } from '@storyboard/story-workspace';
+import type { WorkspaceRunLocks } from '@storyboard/story-workspace';
+import type { WorkspaceManager } from '#app/workspace/workspaceManager';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import {
   type ICardWriterRepository,

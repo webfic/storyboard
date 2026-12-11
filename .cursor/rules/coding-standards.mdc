@@ -182,8 +182,8 @@ exactly one file; everything else derives from it.
 - **Record why a measured value is what it is** next to the value, as `modelProfiles.params.json` does with
   its `measured` block. A number with no provenance cannot be re-tuned.
 - **The webview reads the real tables**, not copies: `@storyboard/story-model/contracts` re-exports
-  the browser-safe catalogs through `packages/story-model/src/rpc/catalogs.ts`. Add a re-export
-  there rather than a second declaration under `webview-ui`.
+  the browser-safe catalogs from the modules that define them. Add a re-export there rather than a
+  second declaration under `webview-ui`.
 - **Two homes that cannot be merged** (`package.json` contributions versus code constants, or the
   webview security allowlist) get a test that fails when they disagree — see
   `apps/vscode/test/unit/presentation/manifest.spec.ts`.

@@ -15,14 +15,8 @@ import {
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { SettingsManager } from '../../../../../../packages/story-app/src/settings/settingsManager';
 import { createAiProviderRegistry } from '@storyboard/story-ai';
-import type {
-  AiGateway,
-  AiProviderRegistry,
-  ClaudeClientLike,
-  GoogleClientLike,
-  OllamaClientLike,
-  OpenAiClientLike,
-} from '@storyboard/story-ai';
+import type { AiProviderRegistry, ClaudeClientLike, GoogleClientLike, OllamaClientLike, OpenAiClientLike } from '@storyboard/story-ai';
+import { type AiManager } from '@storyboard/story-app';
 import type {
   StoryboardConfigurationLike,
   StoryboardSecretStorageLike,
@@ -134,8 +128,8 @@ function createFakeOllamaClient(): OllamaClientLike {
   }
 }
 
-function gatewayOver(registry: AiProviderRegistry): AiGateway {
-  return { listProviders: () => registry.listProviders() } as unknown as AiGateway
+function gatewayOver(registry: AiProviderRegistry): AiManager {
+  return { listProviders: () => registry.listProviders() } as unknown as AiManager
 }
 
 function createTestRegistry(configuration: Map<string, unknown>, secretValues: Map<string, string>): AiProviderRegistry {
@@ -170,7 +164,7 @@ describe("createSettingsRpcHandlers", () => {
     const configBridge = new ConfigBridge({
       getConfiguration: (): StoryboardConfigurationLike => new MutableFakeConfiguration(configuration)
     })
-    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), aiGateway: gatewayOver(registry), configFiles }).handlers()
+    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers()
 
     const snapshot = await handlers["settings.read"]!({}, {} as never)
 
@@ -202,7 +196,7 @@ describe("createSettingsRpcHandlers", () => {
     const configBridge = new ConfigBridge({
       getConfiguration: (): StoryboardConfigurationLike => new MutableFakeConfiguration(configuration)
     })
-    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), aiGateway: gatewayOver(registry), configFiles }).handlers()
+    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers()
 
     const snapshot = await handlers["settings.read"]!({}, {} as never)
 
@@ -224,7 +218,7 @@ describe("createSettingsRpcHandlers", () => {
     const configBridge = new ConfigBridge({
       getConfiguration: (): StoryboardConfigurationLike => new MutableFakeConfiguration(configuration)
     })
-    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), aiGateway: gatewayOver(registry), configFiles }).handlers()
+    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers()
 
     await handlers["settings.updateDefaultProvider"]!({ providerId: "openai" }, {} as never)
     expect(configuration.get("ai.provider.default")).toBe("openai")
@@ -267,7 +261,7 @@ describe("createSettingsRpcHandlers", () => {
         }
       })
     })
-    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), aiGateway: gatewayOver(registry), configFiles }).handlers()
+    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers()
 
     const snapshot = await handlers["settings.read"]!({}, {} as never)
 
@@ -306,7 +300,7 @@ describe("createSettingsRpcHandlers", () => {
     const configBridge = new ConfigBridge({
       getConfiguration: (): StoryboardConfigurationLike => new MutableFakeConfiguration(configuration)
     })
-    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), aiGateway: gatewayOver(registry), configFiles }).handlers()
+    const handlers = new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers()
 
     const writeResult = await handlers["secrets.writeApiKey"]!({ providerId: "openai", apiKey: "new-secret" }, {} as never)
     expect(writeResult).toEqual({ hasApiKey: true })
@@ -405,7 +399,7 @@ describe("settings RPC via webview bridge", () => {
     })
     const webview = new FakeWebview()
 
-    createWebviewBridge(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), aiGateway: gatewayOver(registry), configFiles }).handlers())
+    createWebviewBridge(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers())
 
     await webview.receive({
       protocolVersion: storyboardMessageProtocolVersion,
@@ -434,7 +428,7 @@ describe("settings RPC via webview bridge", () => {
     })
     const webview = new FakeWebview()
 
-    createWebviewBridge(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), aiGateway: gatewayOver(registry), configFiles }).handlers())
+    createWebviewBridge(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers())
 
     await webview.receive({
       protocolVersion: storyboardMessageProtocolVersion,
@@ -463,7 +457,7 @@ describe("settings RPC via webview bridge", () => {
     })
     const webview = new FakeWebview()
 
-    createWebviewBridge(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), aiGateway: gatewayOver(registry), configFiles }).handlers())
+    createWebviewBridge(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers())
 
     await webview.receive({
       protocolVersion: storyboardMessageProtocolVersion,

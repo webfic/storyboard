@@ -4,8 +4,7 @@ import * as vscode from 'vscode';
 import { createWebviewBridge, type StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
 import { AiRpc } from '@/presentation/messaging/aiRpcHandlers';
 import { aiProviderIds } from '@storyboard/story-model';
-import type { AiGateway } from '@storyboard/story-ai';
-import type { SettingsManager } from '@storyboard/story-app';
+import { type SettingsManager, type AiManager } from '@storyboard/story-app';
 import {
   ContractRpc,
   type ContractRpcDependencies,
@@ -17,7 +16,7 @@ import { createWebviewHtml, getWebviewDistRoot } from '@/presentation/providers/
 const panelViewType: string = 'storyboard.settings';
 
 export interface SettingsPanelDependencies {
-  readonly aiGateway: AiGateway;
+  readonly ai: AiManager;
   readonly settings: SettingsManager;
   readonly configFiles: () => SettingsConfigFiles;
   readonly contract: ContractRpcDependencies;
@@ -36,7 +35,7 @@ export class SettingsPanelProvider implements ISettingsPanel {
   public constructor(private readonly dependencies: SettingsPanelDependencies) {
     this.settingsRpc = new SettingsRpc({
       settings: dependencies.settings,
-      aiGateway: dependencies.aiGateway,
+      ai: dependencies.ai,
       configFiles: dependencies.configFiles,
     });
   }
@@ -115,7 +114,7 @@ export class SettingsPanelProvider implements ISettingsPanel {
 
   private createHandlers(): StoryboardRpcHandlers {
     return {
-      ...new AiRpc(this.dependencies.aiGateway).handlers(),
+      ...new AiRpc(this.dependencies.ai).handlers(),
       ...this.settingsRpc.handlers(),
       ...new ContractRpc(this.dependencies.contract).handlers(),
     };

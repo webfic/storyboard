@@ -2,7 +2,8 @@ import type * as vscode from 'vscode';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { emptyUsageSummary, type StoryboardResponsePayload } from '@storyboard/story-model';
 import { type StoryboardRpcHandlers } from '@/presentation/messaging/bridge';
-import type { AiGateway, UsageLedgerRecorder } from '@storyboard/story-ai';
+import type { UsageLedgerRecorder } from '@storyboard/story-ai';
+import { type AiManager } from '@storyboard/story-app';
 
 export interface AiRpcHandlersOptions {
   readonly onStreamChunk?: (requestId: string, delta: string) => Promise<void>;
@@ -10,21 +11,21 @@ export interface AiRpcHandlersOptions {
 
 export class AiRpc {
   public constructor(
-    private readonly aiGateway: AiGateway,
+    private readonly ai: AiManager,
     private readonly options: AiRpcHandlersOptions = {},
   ) {}
 
   public handlers(): StoryboardRpcHandlers {
     return {
       'ai.providers.list': async (): Promise<StoryboardResponsePayload<'ai.providers.list'>> => ({
-        providers: await this.aiGateway.listProviders(),
+        providers: await this.ai.listProviders(),
       }),
       'ai.providers.checkConnection': async (
         payload,
       ): Promise<StoryboardResponsePayload<'ai.providers.checkConnection'>> =>
-        this.aiGateway.checkConnection(payload.providerId),
+        this.ai.checkConnection(payload.providerId),
       'ai.generate': async (payload): Promise<StoryboardResponsePayload<'ai.generate'>> =>
-        this.aiGateway.generateWithProvider(payload.providerId, {
+        this.ai.generateWithProvider(payload.providerId, {
           taskName: payload.taskName,
           messages: payload.messages,
           temperature: payload.temperature,
@@ -36,7 +37,7 @@ export class AiRpc {
       ): Promise<StoryboardResponsePayload<'ai.generateStream'>> => {
         let finalResponse: StoryboardResponsePayload<'ai.generateStream'> | undefined;
 
-        for await (const chunk of this.aiGateway.generateStreamWithProvider(payload.providerId, {
+        for await (const chunk of this.ai.generateStreamWithProvider(payload.providerId, {
           taskName: payload.taskName,
           messages: payload.messages,
           temperature: payload.temperature,

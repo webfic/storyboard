@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { SettingsManager } from '../../../../../../packages/story-app/src/settings/settingsManager';
-import type { AiGateway } from '@storyboard/story-ai';
+import { type AiManager } from '@storyboard/story-app';
 import type {
   StoryboardConfigurationLike,
   StoryboardSecretStorageLike,
@@ -36,16 +36,16 @@ function createSecretStore(): SecretStore & { values: Map<string, string> } {
 }
 
 function chooserWith(configBridge: ConfigBridge, secretStore: SecretStore): ProviderChooser {
-  return new ProviderChooser({ settings: new SettingsManager({ configBridge, secretStore }), aiGateway })
+  return new ProviderChooser({ settings: new SettingsManager({ configBridge, secretStore }), ai })
 }
 
-const aiGateway = {
+const ai = {
   listProviders: async () => [
     { providerId: "openai", displayName: "OpenAI", hasApiKey: false, isAvailable: true },
     { providerId: "ollama", displayName: "Ollama", hasApiKey: true, isAvailable: true, model: "llama3.3" },
     { providerId: "mock", displayName: "Mock", hasApiKey: false, isAvailable: true }
   ]
-} as unknown as AiGateway
+} as unknown as AiManager
 
 afterEach(() => {
   vi.restoreAllMocks()

@@ -15,13 +15,12 @@ import {
   storyboardModelCatalog,
   storyboardSettingCatalog,
 } from '@storyboard/story-model';
-import type { AiGateway } from '@storyboard/story-ai';
 import type { ProviderModelConfig, TaskAiConfigOverride } from '@storyboard/story-settings';
-import type { SettingsManager } from '@storyboard/story-app';
+import { type SettingsManager, type AiManager } from '@storyboard/story-app';
 
 export interface SettingsRpcHandlersDependencies {
   readonly settings: SettingsManager;
-  readonly aiGateway: AiGateway;
+  readonly ai: AiManager;
   readonly configFiles: () => SettingsConfigFiles;
 }
 
@@ -106,8 +105,8 @@ export class SettingsRpc {
   }
 
   private async buildSettingsReadSnapshot(): Promise<StoryboardResponsePayload<'settings.read'>> {
-    const { settings, aiGateway } = this.deps;
-    const providers: AiProviderStatus[] = await aiGateway.listProviders();
+    const { settings, ai } = this.deps;
+    const providers: AiProviderStatus[] = await ai.listProviders();
     const defaultProvider: AiProviderId = settings.getDefaultProvider();
 
     const providerConfigs: StoryboardResponsePayload<'settings.read'>['providerConfigs'] =

@@ -29,4 +29,4 @@ export type { IInterviewRepository } from '#interviews/ports/interviewRepository
 export type { InterviewAnswerRequest, InterviewConfirmRequest, InterviewResumeRequest, InterviewStartRequest, IQuestionStrategy } from '#interviews/ports/questionStrategy';
 export { describeInterviewSessionLocation } from '#interviews/stores/interviewRepository';
 export { readSceneAxisScope } from '#interviews/rules/interviewCoverage';
-export type { InterviewTuning } from '#interviews/rules/interviewTuning';
+export type { GenerationParameterDefault, InterviewTuning } from '#interviews/rules/interviewTuning';

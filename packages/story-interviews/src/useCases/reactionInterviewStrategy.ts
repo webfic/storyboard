@@ -18,6 +18,7 @@ import {
   type InterviewContext,
 } from '#interviews/useCases/interviewContextLoader';
 import type { BeatSituationOptions } from '#interviews/rules/interviewCoverage';
+import type { GenerationParameterDefault } from '#interviews/rules/interviewTuning';
 import { InterviewDistiller } from '#interviews/useCases/interviewDistiller';
 import {
   InterviewQuestionPlanner,
@@ -70,6 +71,7 @@ export interface ReactionInterviewStrategyDependencies {
   readonly noteAbsorb: INoteAbsorbRepository;
   readonly interviews: IInterviewRepository;
   readonly sceneNarration: ISceneNarrationResolver;
+  readonly parameterDefault: GenerationParameterDefault;
 }
 
 export abstract class ReactionInterviewStrategy implements IQuestionStrategy {

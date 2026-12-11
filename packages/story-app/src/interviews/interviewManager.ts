@@ -1,7 +1,7 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import type { WorkspaceCards } from '@storyboard/story-cards';
-import type { SceneNarrationResolver } from '@storyboard/story-drafts';
+import { generationParameterDefault, type SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { ConfigBridge } from '@storyboard/story-settings';
@@ -124,6 +124,7 @@ export class InterviewManager {
       noteAbsorb: dependencies.noteAbsorb,
       interviews,
       sceneNarration,
+      parameterDefault: generationParameterDefault,
     };
 
     return {
@@ -139,6 +140,7 @@ export class InterviewManager {
         project,
         interviews,
         sceneNarration,
+        parameterDefault: generationParameterDefault,
       }),
     };
   }

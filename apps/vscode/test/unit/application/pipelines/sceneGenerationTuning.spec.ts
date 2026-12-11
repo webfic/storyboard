@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
 import { type CharacterCard, type SceneContext, type SceneFile, selectRepresentativeDialogue } from '@storyboard/story-model';
-import { condensePreviousContext, findRepeatedDialogueRun, findRepeatedDialogueRunBetween, pipelineDefaults, resolveSceneGenerationTuning, pipelineDefaults, validateExpandedSection, validatePolishedSkeleton, validateSceneSkeleton, type SceneGenerationPipelineAiService } from '@storyboard/story-drafts';
+import { condensePreviousContext, findRepeatedDialogueRun, findRepeatedDialogueRunBetween, generationParameterDefault, pipelineDefaults, resolveSceneGenerationTuning, pipelineDefaults, validateExpandedSection, validatePolishedSkeleton, validateSceneSkeleton, type SceneGenerationPipelineAiService } from '@storyboard/story-drafts';
 import { runSceneGenerationPipeline } from '../../../../../../packages/story-app/src/drafts/sceneGenerationPipeline';
 import { resolveInterviewTuning } from '@storyboard/story-interviews';
 import { sectionViolationKinds } from "@storyboard/story-model"
@@ -81,7 +81,7 @@ describe("resolveSceneGenerationTuning", () => {
       Object.keys(defaults.violationWeights).length
 
     expect(exposed).toBe(expected.length)
-    expect(Object.keys(resolveInterviewTuning(undefined)).sort()).toEqual(
+    expect(Object.keys(resolveInterviewTuning(undefined, generationParameterDefault)).sort()).toEqual(
       interviewLeaves.map((leaf) => leaf.slice("interview.".length)).sort()
     )
   })

@@ -15,7 +15,11 @@ import {
 } from '#interviews/rules/interviewCoverage';
 import type { IInterviewRepository } from '#interviews/ports/interviewRepository';
 import { describeSceneKind } from '#interviews/rules/interviewSceneDescription';
-import { resolveInterviewTuning, type InterviewTuning } from '#interviews/rules/interviewTuning';
+import {
+  type GenerationParameterDefault,
+  resolveInterviewTuning,
+  type InterviewTuning,
+} from '#interviews/rules/interviewTuning';
 import type { InterviewSceneRequest } from '#interviews/ports/questionStrategy';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
@@ -67,6 +71,7 @@ export interface InterviewContextLoaderDependencies {
   readonly cardSidebar: ICardSidebarRepository;
   readonly noteAbsorb: INoteAbsorbRepository;
   readonly interviews: IInterviewRepository;
+  readonly parameterDefault: GenerationParameterDefault;
   readonly now: () => Date;
   readonly situationOptionsFor: (workspaceRoot: StoryUri, card: StoryboardCard) => Promise<BeatSituationOptions>;
 }
@@ -98,6 +103,7 @@ export class InterviewContextLoader {
     const cardType: BibleSubjectKind = cardTypeOf(card);
     const tuning: InterviewTuning = resolveInterviewTuning(
       this.dependencies.configBridge.getSceneGenerationTuning(),
+      this.dependencies.parameterDefault,
     );
     const project: StoryboardProject = await this.dependencies.project.read(
       getStoryboardProjectPaths(workspaceRoot).projectJson,

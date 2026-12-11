@@ -48,11 +48,6 @@
     ]
   },
   "story-studio": {
-    "stores/studioContextRepository": [
-      "StudioContextRepository",
-      "StudioEntityContext",
-      "StudioSceneFocus"
-    ],
     "stores/studioFollowUpRepository": [
       "IStudioFollowUpRepository",
       "StudioFollowUpRepository"
@@ -60,25 +55,6 @@
     "stores/studioSessionRepository": [
       "IStudioSessionRepository",
       "StudioSessionRepository"
-    ],
-    "useCases/studioChatUseCase": [
-      "StudioChatRequest",
-      "StudioChatStage",
-      "StudioChatUseCase",
-      "hashBaseline"
-    ],
-    "useCases/studioCreateUseCase": [
-      "StudioCreateResult",
-      "StudioCreateUseCase"
-    ],
-    "useCases/studioEditUseCase": [
-      "StudioEditResult",
-      "StudioEditUseCase",
-      "StudioProposalDiff"
-    ],
-    "useCases/studioProposalApplier": [
-      "StudioProposalApplier",
-      "StudioProposalPreparation"
     ]
   },
   "story-manuscript": {

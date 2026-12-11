@@ -34,3 +34,9 @@ export {
   type WorkspaceStatus,
 } from '#app/workspaceStatus';
 export { loadResourceOverrides, resourceLayout } from '#app/resourceOverrides';
+export type { StudioCreateResult } from '#app/studio/studioCreateUseCase';
+export type { StudioEditResult, StudioProposalDiff } from '#app/studio/studioEditUseCase';
+export { StudioManager, type StudioManagerDependencies } from '#app/studio/studioManager';
+export type { StudioChatRequest, StudioChatStage } from '#app/studio/studioChatUseCase';
+export type { StudioEntityContext, StudioSceneFocus } from '#app/studio/studioContextRepository';
+export type { StudioProposalPreparation } from '#app/studio/studioProposalApplier';

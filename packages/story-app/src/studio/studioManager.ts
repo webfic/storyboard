@@ -7,28 +7,28 @@ import type {
 } from '@storyboard/story-cards';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { CreateSceneUseCase, WorkspaceScenes } from '@storyboard/story-scenes';
-import type { IStudioFollowUpRepository } from '#studio/stores/studioFollowUpRepository';
 import {
+  type IStudioFollowUpRepository,
   type IStudioSessionRepository,
   StudioSessionRepository,
-} from '#studio/stores/studioSessionRepository';
-import { type StudioChatRequest, StudioChatUseCase } from '#studio/useCases/studioChatUseCase';
-import type { StudioContextRepository } from '#studio/stores/studioContextRepository';
+} from '@storyboard/story-studio';
+import { type StudioChatRequest, StudioChatUseCase } from '#app/studio/studioChatUseCase';
+import type { StudioContextRepository } from '#app/studio/studioContextRepository';
 import {
   type StudioCreateRequest,
   type StudioCreateResult,
   StudioCreateUseCase,
-} from '#studio/useCases/studioCreateUseCase';
+} from '#app/studio/studioCreateUseCase';
 import {
   type StudioEditRequest,
   type StudioEditResult,
   StudioEditUseCase,
-} from '#studio/useCases/studioEditUseCase';
+} from '#app/studio/studioEditUseCase';
 import type {
   StudioProposalApplier,
   StudioProposalPreparation,
-} from '#studio/useCases/studioProposalApplier';
-import { StudioCardAuditor, type StudioCardAuditRequest } from '#studio/useCases/studioCardAuditor';
+} from '#app/studio/studioProposalApplier';
+import { StudioCardAuditor, type StudioCardAuditRequest } from '#app/studio/studioCardAuditor';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type {
   StoryUri,

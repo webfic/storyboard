@@ -1,7 +1,8 @@
 import * as vscode from "vscode"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { ConfigBridge, SecretStore, SettingsManager } from '@storyboard/story-settings';
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import { SettingsManager } from '../../../../../../packages/story-app/src/settings/settingsManager';
 import type { AiGateway } from '@storyboard/story-ai';
 import type {
   StoryboardConfigurationLike,

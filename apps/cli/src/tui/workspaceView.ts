@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
-import { ConfigFileError, type SettingsManager } from '@storyboard/story-settings';
+import { ConfigFileError } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-app';
 import type { WorkspaceStatus } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import { STORYBOARD_RELATIVE_PATHS, type AiProviderId } from '@storyboard/story-model';

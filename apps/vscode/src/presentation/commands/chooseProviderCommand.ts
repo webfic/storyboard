@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 import { listSelectableProviderIds, requiresApiKey } from '@storyboard/story-model';
 import type { AiProviderId, AiProviderStatus } from '@storyboard/story-model';
 import type { AiGateway } from '@storyboard/story-ai';
-import type { SettingsManager } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-app';
 
 export interface ChooseProviderDependencies {
   readonly settings: SettingsManager;

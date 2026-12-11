@@ -6,7 +6,7 @@ import type {
 } from '@storyboard/story-model';
 import * as vscode from 'vscode';
 
-import type { SettingsManager } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-app';
 
 import type { AiProviderId } from '@storyboard/story-model';
 

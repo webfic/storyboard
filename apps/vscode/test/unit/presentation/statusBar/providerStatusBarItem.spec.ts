@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { ConfigBridge, SecretStore, SettingsManager } from '@storyboard/story-settings';
+import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import { SettingsManager } from '../../../../../../packages/story-app/src/settings/settingsManager';
 import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
 
 import { ProviderStatusBarItem, describeProviderStatus } from "@/presentation/statusBar/providerStatusBarItem"

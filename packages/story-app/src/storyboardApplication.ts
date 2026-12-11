@@ -38,7 +38,8 @@ import {
 } from '@storyboard/story-host';
 import { type WorkspaceRunLockOwner } from '@storyboard/story-model';
 import { applyPromptTuningOverrides } from '@storyboard/story-ai';
-import { type ConfigBridge, type SecretStore, SettingsManager } from '@storyboard/story-settings';
+import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import { SettingsManager } from '#app/settings/settingsManager';
 import { ManuscriptAssemblyRepository } from '#app/manuscript/manuscriptAssemblyRepository';
 import { ManuscriptManager } from '#app/manuscript/manuscriptManager';
 import { buildNoteStores, type NoteStores } from '@storyboard/story-notes';

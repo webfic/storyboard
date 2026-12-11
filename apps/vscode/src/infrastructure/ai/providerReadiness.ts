@@ -1,5 +1,5 @@
 import type { AiTaskName } from '@storyboard/story-model';
-import type { SettingsManager } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-app';
 
 export function isTaskProviderReady(settings: SettingsManager, taskName: AiTaskName): boolean {
   return (

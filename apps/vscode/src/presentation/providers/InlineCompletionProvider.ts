@@ -11,7 +11,7 @@ import type {
   SceneFileNameParts,
 } from '@storyboard/story-model';
 import { hasStoryboardProject } from '@/infrastructure/vscode/workspace';
-import type { SettingsManager } from '@storyboard/story-settings';
+import type { SettingsManager } from '@storyboard/story-app';
 import { isTaskProviderReady } from '@/infrastructure/ai/providerReadiness';
 import type { InlineCompletionContext } from '@storyboard/story-ai';
 import { parseDraftSceneParts } from '@/infrastructure/vscode/draftSceneLink';

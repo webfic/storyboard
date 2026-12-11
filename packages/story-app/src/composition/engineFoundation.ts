@@ -14,7 +14,8 @@ import type { CardStores, WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
 import type { IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
-import type { ConfigBridge, SecretStore, SettingsManager } from '@storyboard/story-settings';
+import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
+import type { SettingsManager } from '#app/settings/settingsManager';
 
 export interface EngineFoundation {
   readonly fileSystem: IFileSystem;

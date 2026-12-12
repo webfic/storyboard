@@ -16,11 +16,8 @@ import {
   type ProofreadEdit,
   type SceneStageId,
 } from '@storyboard/story-contracts';
-import {
-  characterMatchTokens,
-  findBrokenGlyphSpans,
-  type BrokenHangulSpan,
-} from '@storyboard/story-format';
+import { characterMatchTokens } from '@storyboard/story-format';
+import { findBrokenGlyphSpans, type BrokenHangulSpan } from '#drafts/pipeline/brokenHangul';
 
 export class ProofreadDraftStage implements ISceneStage {
   public readonly id: SceneStageId = 'proofreadDraft';

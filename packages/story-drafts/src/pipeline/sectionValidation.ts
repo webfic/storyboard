@@ -11,12 +11,11 @@ import {
 } from '@storyboard/story-model';
 import {
   characterMatchTokens,
-  findBrokenHangulSpans,
   findForeignScriptSpans,
-  type BrokenHangulSpan,
   type CharacterCard,
   type ForeignScriptSpan,
 } from '@storyboard/story-format';
+import { findBrokenHangulSpans, type BrokenHangulSpan } from '#drafts/pipeline/brokenHangul';
 
 import { pipelineDefaults } from '#drafts/pipeline/pipelineDefaults';
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';

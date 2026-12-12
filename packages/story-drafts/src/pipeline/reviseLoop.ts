@@ -18,7 +18,7 @@ import {
   type StyleDirective,
   type UsageAttribution,
 } from '@storyboard/story-contracts';
-import { findBrokenHangulSpans, findRareHangulSyllableSpans } from '@storyboard/story-format';
+import { findBrokenHangulSpans, findRareHangulSyllableSpans } from '#drafts/pipeline/brokenHangul';
 import type {
   AiProviderRegistry,
   DraftRevisionAnswer,

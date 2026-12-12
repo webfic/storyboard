@@ -42,6 +42,13 @@ describe('command catalog', () => {
     expect([...catalogVerbs].filter((verb) => !implemented.has(verb))).toEqual([]);
   });
 
+  it('gives each verb to one command only', () => {
+    const verbs: string[] = commandCatalog.map((spec) => spec.verb);
+    const claimedMoreThanOnce: string[] = verbs.filter((verb, index) => verbs.indexOf(verb) !== index);
+
+    expect(claimedMoreThanOnce).toEqual([]);
+  });
+
   it('is the only source of the commands doctor and setup tell users to run', () => {
     const catalogVerbs = new Set(commandCatalog.map((spec) => spec.verb));
 

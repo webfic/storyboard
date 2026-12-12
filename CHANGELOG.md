@@ -9,6 +9,8 @@ Storyboard의 주요 변경 사항을 한국어로 기록합니다.
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-12
+
 ### 추가
 
 - **CLI가 `claude` 키를 환경 변수에서 읽습니다 (#307).** 파일을 둘 수 없는 곳(클라우드 세션, CI)에서도 `STORYBOARD_ANTHROPIC_KEY`에 키를 넣으면 `secrets.json` 없이 생성과 `doctor`, `apikey show`가 그 키를 씁니다. 파일과 환경 변수에 키가 둘 다 있으면 환경 변수를 씁니다. `apikey set`은 지금처럼 파일에만 쓰고, 확장은 그대로 파일에서만 읽습니다.

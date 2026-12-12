@@ -10,6 +10,8 @@ after the first public release.
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-12
+
 ### Added
 
 - **The CLI reads the `claude` key from the environment (#307).** Where no file can hold the key (a cloud session, CI), setting `STORYBOARD_ANTHROPIC_KEY` lets generation, `doctor` and `apikey show` use it without a `secrets.json`. When both the file and the variable hold a key, the variable wins. `apikey set` still writes only the file, and the extension still reads only the file.

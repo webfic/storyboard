@@ -10,10 +10,6 @@ const readSceneFileMock = vi.fn()
 const readProjectJsonMock = vi.fn()
 const buildSceneContextMock = vi.fn()
 
-vi.mock("@storyboard/story-model", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@storyboard/story-model")>()),
-  readSceneFile: (...args: unknown[]): unknown => readSceneFileMock(...args)
-}))
 vi.mock("@/infrastructure/vscode/workspace", () => ({
   hasStoryboardProject: async (): Promise<boolean> => true,
   uriExists: async (): Promise<boolean> => false

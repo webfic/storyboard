@@ -85,7 +85,7 @@ export {
   parseElementMemory,
   serializeElementMemory,
 } from '#format/format/bundleFiles';
-export type { BundleDirectoryNameParts, NumberedSceneStem } from '#format/format/bundlePaths';
+export type { BundleDirectoryNameParts } from '#format/format/bundlePaths';
 export {
   bundleFileNames,
   bundleMemoryDirectoryName,
@@ -405,4 +405,3 @@ export { cardSectionLabels, cardSectionIds } from '#format/element/facet';
 export type { CardSectionId } from '#format/element/facet';
 export type { ChapterInputMark } from '#format/format/chapterSummaryMarks';
 export type { CompositionPresetDefaults } from '#format/format/compositionPresets';
-export { isElementId } from '#format/element/elementId';

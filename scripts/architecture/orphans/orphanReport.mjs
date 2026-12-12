@@ -1,4 +1,4 @@
-import ts from 'typescript';
+import ts from './orphanTypescript.mjs';
 
 import { isDeclarationFile, isScriptFile, matchesAny, OrphanRepository } from './orphanImports.mjs';
 import { MemberUsageCollector } from './orphanMembers.mjs';

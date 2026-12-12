@@ -56,7 +56,7 @@ Verbs read and write the work through manager verbs, not the file system: reads
 `WorkspaceNextStep`; `nextStepCommands` in `apps/cli/src/commands/workspaceNextStep.ts` owns the command for
 each), `drafts.readScene`, `drafts.resolveSceneNarration`/`resolveSceneThread`/`resolveSceneTargetLength`; writes
 `novel.seedScenes`, `project.updateContract`, `memory.resealStoryState`,
-`cards.create`, `cards.rename`, `cards.createNarrator`/`removeNarrator`,
+`cards.create`, `cards.rename`, `cards.createNarrator`,
 `cards.setStatement`/`unsetStatement`, `cards.remove`, `cards.applyPending`/`discardPending`,
 `studio.create`/`studio.edit`, `scenes.rename`/`move`/`remove`/`setTargetLength`/`editBeat`,
 `project.applyCardTargets`, `novel.applyCompletedScenes`, `drafts.saveEdit` and

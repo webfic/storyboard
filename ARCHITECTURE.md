@@ -1114,7 +1114,7 @@ packages/story-app/src/
   workspaceStatus.ts         # 여러 창구를 읽어 작품 상태와 다음 단계를 알려 준다
 
 apps/vscode/src/extension.ts
-  -> bootstrap/                 # StoryboardApplication, lifecycle, DI 그래프
+  -> bootstrap/                 # ExtensionApplication, lifecycle, DI 그래프
        -> presentation/         # commands, providers, messaging(웹뷰 RPC)
        -> infrastructure/       # VSCode 어댑터: fs·settings·secrets·usage
 ```

@@ -129,7 +129,7 @@ apps/vscode/                  # `storyboard-vscode` workspace: the VSCode extens
   package.json                 # Extension manifest, scripts, and version
   src/
     extension.ts               # Thin VS Code entry point
-    bootstrap/                 # StoryboardApplication, lifecycle, feature modules
+    bootstrap/                 # ExtensionApplication, lifecycle, feature modules
     application/               # Use cases, pipelines, ports, application-owned gateways
     infrastructure/            # VS Code and persistence port implementations
     presentation/              # Commands, providers, and webview messaging

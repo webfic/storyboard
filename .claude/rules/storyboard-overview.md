@@ -126,10 +126,18 @@ What each check actually enforces, so a green run is not read as more than it is
   (`OWNED_LITERALS`) appears only in its owner file across
   every app and package; no package imports itself through its own package name; and every
   package entry names what it exports (no `export *`) and exports only names another package or
-  an app source imports (`checkEntryExportsAreUsed`; a name only tests use stays in its module and
-  the test imports that module by relative path); and every workspace declares in its
+  an app source imports (`checkEntryExportsAreUsed`); and every workspace declares in its
   `package.json` exactly the `@storyboard/*` packages it imports, an app counting its tests and
   scripts (`checkDeclaredWorkspaceDependencies`).
+- `scripts/architecture/check-orphans.mjs` (the last step of the root `npm run lint`, set up in
+  `scripts/architecture/orphans.config.json`) — follows the imports, name by name through the
+  package entries, from the apps' entry points and the harness (a user like an app) and from the
+  tests, and fails on a source file, an exported name or a public class member that nothing uses
+  or that only the tests use. A test helper therefore lives under the app's `test/`. Kept by rule:
+  the extension's `activate`/`deactivate`, any `dispose`, the fields of an error class and a
+  member that implements a library interface. A member TypeScript's reference search cannot see
+  (handed over through a structural type, without `implements`) is listed with its reason in
+  `scripts/architecture/orphanExceptions.json`, and an exception that matches nothing fails too.
 - `apps/vscode/scripts/check-architecture.mjs` — the extension entry may import only `vscode` and
   `@/bootstrap/*`; `infrastructure` may not import `presentation` or `bootstrap`; no import cycles.
   The inner layers left for the engine, so nothing here validates them any more.

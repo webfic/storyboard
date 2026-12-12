@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Added
+
+- **The CLI reads the `claude` key from the environment (#307).** Where no file can hold the key (a cloud session, CI), setting `STORYBOARD_ANTHROPIC_KEY` lets generation, `doctor` and `apikey show` use it without a `secrets.json`. When both the file and the variable hold a key, the variable wins. `apikey set` still writes only the file, and the extension still reads only the file.
+
 ### Fixed
 
 - **An extension panel no longer waits forever on a malformed request (#271).** When a request from a panel failed its schema, the extension answered with the id `unknown` instead of the request's own, so the panel never recognised the answer and kept waiting. The answer now carries the request's id and method whenever they can be read, so the panel receives the validation error.

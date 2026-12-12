@@ -31,5 +31,6 @@ export {
   type TaskAiConfigOverride,
   type TaskAiConfigResolved,
 } from '#settings/stores/ConfigBridge';
+export { createEnvironmentSecretStorage } from '#settings/stores/environmentSecretStorage';
 export { createFileSecretStorage } from '#settings/stores/fileSecretStorage';
 export { watchFiles } from '#settings/stores/fileWatch';

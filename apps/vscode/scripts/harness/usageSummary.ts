@@ -1,4 +1,4 @@
-import { aiTaskLabels } from "@storyboard/story-model"
+import { aiTaskLabels } from "../../../../packages/story-contracts/src/contracts/ai"
 import type { AiTaskName, UsageRecord } from "@storyboard/story-contracts";
 
 interface TaskTotals {

@@ -22,9 +22,11 @@ for schema-first types and the error-class template. Generic readability and ver
   construct ones no command or handler calls.
 - A package's public contract is its entry (`index.ts`) only; deep imports into `src/` are not
   part of the contract. The entry names what it exports (no
-  `export *`) and exports only what another package or an app source imports — a name only tests
-  use stays in its module, and the test imports that module by relative path
-  (`checkEntryExportsAreUsed` in `scripts/architecture/check-workspace.mjs`). Inside a package,
+  `export *`) and exports only what another package or an app source imports
+  (`checkEntryExportsAreUsed` in `scripts/architecture/check-workspace.mjs`). Code only tests use
+  does not stay in a package or an app source either: a test helper lives under the app's `test/`
+  (`scripts/architecture/check-orphans.mjs` fails a file, a name or a class member that nothing
+  uses or only tests use). Inside a package,
   organize by role. A domain's flow — its manager (`XManager`) and its
   use cases — lives in `story-app/src/<domain>/`, where the manager builds its use cases in its
   constructor, and `story-app/src/composition/` builds every module's stores once; the domain

@@ -1141,6 +1141,7 @@ apps/vscode/src/extension.ts
   Node 모듈을 import 하지 않고, 웹뷰는 그 셋 말고 다른 `@storyboard` 패키지를 import 하지 않는다. 각 워크스페이스는
   import 하는 `@storyboard` 패키지를 `package.json` 에 정확히 선언한다(`checkDeclaredWorkspaceDependencies`).
 - 앱은 `story-app`·`story-format`·`story-contracts`·`story-model`·`story-host`·`story-host-node`·`story-settings` 만 import 하고, 확장만 `story-rpc` 도 import 한다(`refuseEnginePackages`). 엔진의 기록이나 클래스가 필요하면 `story-app` 이 다시 내놓는다.
-- 패키지 entry 는 내놓는 이름을 나열하고(`export *` 금지) 다른 패키지나 앱 소스가 쓰는 이름만 내놓는다(`checkEntryExportsAreUsed`). 테스트만 쓰는 이름은 모듈에 남고, 테스트가 그 모듈을 상대 경로로 가져온다.
+- 패키지 entry 는 내놓는 이름을 나열하고(`export *` 금지) 다른 패키지나 앱 소스가 쓰는 이름만 내놓는다(`checkEntryExportsAreUsed`).
+- 아무도 쓰지 않거나 테스트만 쓰는 소스 파일·export 이름·클래스 공개 멤버는 두지 않는다. `scripts/architecture/check-orphans.mjs`(루트 `npm run lint`의 마지막 단계, 설정은 `orphans.config.json`)가 앱 진입점·하니스·테스트에서 import 를 따라가 실패시킨다. 테스트 도우미는 앱의 `test/`에 두고, 구조적 타입으로 넘겨 참조 찾기가 보지 못하는 멤버는 `orphanExceptions.json`에 사유와 함께 적는다.
 
 - 350 LOC 초과 예외(근거 있는 유지): `packages/story-settings/src/stores/ConfigBridge.ts`(cohesive 어댑터, 함수 복잡도 낮음 — 길이만으로 분해하지 않음).

@@ -242,10 +242,13 @@ file; everything else derives from it.
   package only the base packages after it in `BASE_PACKAGE_ORDER` (`… host ← model ← rpc ←
   contracts ← format`). It also fails a package that imports itself through its own package name
   or imports `story-rpc`, and a package entry that re-exports a whole module (`export *`) or
-  exports a name no other package or app source imports — a name only tests use stays in its
-  module, and the test imports that module by relative path. Every workspace declares in its
+  exports a name no other package or app source imports. Every workspace declares in its
   `package.json` exactly the `@storyboard/*` packages it imports
   (`checkDeclaredWorkspaceDependencies`).
+- `scripts/architecture/check-orphans.mjs` (the last step of the root `npm run lint`) fails a
+  source file, an exported name or a public class member that nothing uses or only tests use; a
+  test helper lives under the app's `test/`. A member handed over through a structural type is
+  listed with its reason in `scripts/architecture/orphanExceptions.json`.
 - An app imports only `story-app`, `story-format`, `story-contracts`, `story-model`, `story-host`,
   `story-host-node` and `story-settings`, and the extension also `story-rpc`
   (`refuseEnginePackages` in `scripts/architecture/runner.mjs`); a record or class an app needs

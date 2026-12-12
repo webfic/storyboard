@@ -48,6 +48,7 @@ const expansionTask: string = 'sceneSectionExpansion';
 const skeletonTask: string = 'sceneSkeleton';
 const personaTask: string = 'personaGeneration';
 const failingExpansionCall: number = 7;
+const threeFullGenerationsTimeoutMs: number = 20_000;
 
 let home: string;
 let workspace: string;
@@ -158,7 +159,7 @@ afterEach(() => {
   rmSync(workspace, { recursive: true, force: true });
 });
 
-describe('draft generate after a failed run', () => {
+describe('draft generate after a failed run', { timeout: threeFullGenerationsTimeoutMs }, () => {
   it('says where it stopped and that running it again continues', async () => {
     const stopped: JsonReport<StoppedSceneData> = await failInExpansion();
 

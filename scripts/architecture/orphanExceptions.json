@@ -1,0 +1,18 @@
+[
+  {
+    "target": "packages/story-planning/src/stores/outlineRepository.ts#OutlineRepository.hasChapterPlan",
+    "reason": "story-app이 OutlineRepository를 implements 없이 INovelOutlineRepository로 넘겨 장편 흐름이 부른다. 참조 찾기는 구조적 타입을 따라가지 못한다."
+  },
+  {
+    "target": "packages/story-planning/src/stores/outlineRepository.ts#OutlineRepository.loadChapterPlan",
+    "reason": "story-app이 OutlineRepository를 implements 없이 INovelOutlineRepository로 넘겨 장편 흐름이 부른다. 참조 찾기는 구조적 타입을 따라가지 못한다."
+  },
+  {
+    "target": "packages/story-planning/src/stores/outlineRepository.ts#OutlineRepository.recordSeeded",
+    "reason": "story-app이 OutlineRepository를 implements 없이 INovelOutlineRepository로 넘겨 씬 씨앗 흐름이 부른다. 참조 찾기는 구조적 타입을 따라가지 못한다."
+  },
+  {
+    "target": "apps/vscode/src/presentation/providers/ContinuityDiagnosticsProvider.ts#ContinuityDiagnosticsController.runForDocument",
+    "reason": "진단 명령이 컨트롤러를 implements 없이 diagnosticsShared의 실행기 모양으로 넘겨 부른다. 참조 찾기는 구조적 타입을 따라가지 못한다."
+  }
+]

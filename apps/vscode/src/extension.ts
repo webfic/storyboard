@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
 
-import { StoryboardApplication } from '@/bootstrap/storyboardApplication';
+import { ExtensionApplication } from '@/bootstrap/extensionApplication';
 
-let application: StoryboardApplication | undefined;
+let application: ExtensionApplication | undefined;
 
 export function activate(context: vscode.ExtensionContext): void {
-  application = new StoryboardApplication();
+  application = new ExtensionApplication();
   application.initialize(context);
 }
 

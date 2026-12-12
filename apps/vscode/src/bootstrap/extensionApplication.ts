@@ -13,12 +13,12 @@ type ApplicationState =
   | { readonly status: 'initialized'; readonly modules: readonly IApplicationModule[] }
   | { readonly status: 'disposed' };
 
-export class StoryboardApplication implements vscode.Disposable {
+export class ExtensionApplication implements vscode.Disposable {
   private state: ApplicationState = { status: 'created' };
 
   public initialize(context: vscode.ExtensionContext): void {
     if (this.state.status !== 'created') {
-      throw new Error(`StoryboardApplication cannot initialize from ${this.state.status}.`);
+      throw new Error(`ExtensionApplication cannot initialize from ${this.state.status}.`);
     }
 
     const platformModule: PlatformModule = new PlatformModule();

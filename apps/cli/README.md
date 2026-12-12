@@ -496,8 +496,11 @@ workflows to API keys, which is exactly what this app is for. A config file that
 refuses until you pick one, because the metered replacement bills at a different rate.
 
 API keys live in `~/.storyboard/secrets.json` at mode 0600, shared by both apps. `STORYBOARD_HOME`
-moves the whole directory. The pre-0.8 `cli.json` / `cli-secrets.json` are no longer read: rename
-them to `config.json` / `secrets.json`, or run `storyboard setup` again.
+moves the whole directory. Where a file cannot hold the key (a cloud session, CI), the CLI reads the
+`claude` key from the `STORYBOARD_ANTHROPIC_KEY` environment variable instead; when both are set,
+the variable wins. `apikey set` still writes only the file. The pre-0.8 `cli.json` /
+`cli-secrets.json` are no longer read: rename them to `config.json` / `secrets.json`, or run
+`storyboard setup` again.
 
 ## Generated text and provider policies
 

@@ -33,6 +33,7 @@ import { LineRunProgress, type IRunProgress } from '@/adapters/runProgress';
 import { resolveCliPaths, type CliPaths } from '@/adapters/paths';
 import {
   configurationTargets,
+  createEnvironmentSecretStorage,
   createFileConfiguration,
   createFileSecretStorage,
   resolveStoryboardHomePaths,
@@ -119,7 +120,9 @@ export function createCliContainer(options: CliContainerOptions): CliContainer {
   const folder: StoryWorkspaceFolder = { uri: workspaceRoot, name: 'workspace' };
 
   const fileSystem: NodeFileSystem = new NodeFileSystem();
-  const secretStore: SecretStore = new SecretStore(createFileSecretStorage(paths.secretsFile));
+  const secretStore: SecretStore = new SecretStore(
+    createEnvironmentSecretStorage(createFileSecretStorage(paths.secretsFile)),
+  );
   const isWorkspace: boolean = existsSync(
     join(options.workspacePath, STORYBOARD_RELATIVE_PATHS.projectJson),
   );

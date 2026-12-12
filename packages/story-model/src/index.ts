@@ -39,7 +39,6 @@ export {
   nextDraftHistoryRevision,
   archiveExistingDraft,
 } from '#model/domain/files/draftHistory';
-export type { DraftHistoryFileSystem } from '#model/domain/files/draftHistory';
 export type { NovelRunState } from '#model/domain/files/novelRunState';
 export { parseNovelRunState, serializeNovelRunState } from '#model/domain/files/novelRunState';
 export type { RevisionPlanEntry, RevisionPlan } from '#model/domain/files/revisionPlan';

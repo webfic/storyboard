@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { archiveExistingDraft, nextDraftHistoryRevision, parseDraftHistoryRevision, type DraftHistoryFileSystem } from "@storyboard/story-model"
-import { draftHistoryArchiveFileName, formatDraftHistoryTimestamp } from "../../../../../../packages/story-model/src/domain/files/draftHistory"
+import { archiveExistingDraft, nextDraftHistoryRevision, parseDraftHistoryRevision } from "@storyboard/story-model"
+import { draftHistoryArchiveFileName, formatDraftHistoryTimestamp, type DraftHistoryFileSystem } from "../../../../../../packages/story-model/src/domain/files/draftHistory"
 
 describe("draft history naming", () => {
   it("formats the timestamp as yyyy-mm-dd-hh-mm in local time", () => {

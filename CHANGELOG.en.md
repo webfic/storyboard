@@ -10,6 +10,14 @@ after the first public release.
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-12
+
+### Internal
+
+- **The flow of each domain lives in `story-app`.** Each domain's desk (its manager) and its use cases sit in `story-app/src/<domain>/`, and the domain packages keep only their parts and data. Domain packages no longer import one another; a domain reads and writes another domain's data through a contract in `story-model`. Storing the bundle folders every element kind shares moved to a new base package, `story-bundles`, and `story-manuscript`, left with nothing, is gone. The apps import only `story-app`, the shared vocabulary, the host packages and `story-settings`. The files written and the results of every command are unchanged. (#284–#295)
+- **The shared vocabulary is split by who reads it.** The single `story-model` became `story-format` (the element vocabulary and the work's file format), `story-contracts` (AI contracts and catalogs, and the records the modules hand each other), `story-rpc` (the contract between the extension and its webview) and `story-model` (the rules, paths and storage contracts the engine agrees on). The webview imports only the first three, which use no Node module, and a check keeps it that way. Each workspace declares in its `package.json` exactly the packages it imports. (#296–#301)
+- **Unused code is gone, and lint keeps it from coming back.** Files, functions and class members that nothing used, or that only the tests used, were removed, and test helpers moved under the tests. The last step of `npm run lint` (`check:orphans`) now fails on such code. The broken-Hangul check moved to `story-drafts`, which uses it, and the extension's entry class is now `ExtensionApplication`, so its name no longer clashes with the engine's composition root. (#304, #305)
+
 ## [0.18.0] - 2026-12-10
 
 ### Added

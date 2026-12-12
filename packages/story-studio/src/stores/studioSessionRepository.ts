@@ -143,13 +143,6 @@ export class StudioSessionRepository implements IStudioSessionRepository {
     return latest === undefined ? undefined : toSnapshot(latest);
   }
 
-  public async listSessions(
-    workspaceRoot: StoryUri,
-    entity: StudioEntity,
-  ): Promise<readonly StudioSession[]> {
-    return await this.readAll(workspaceRoot, entity);
-  }
-
   private async readAll(
     workspaceRoot: StoryUri,
     entity: StudioEntity,

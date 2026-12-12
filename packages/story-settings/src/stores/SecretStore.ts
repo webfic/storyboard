@@ -101,10 +101,6 @@ export class SecretStore {
     await this.secretStorage.store(createOAuthSecretKey(providerId), JSON.stringify(connection));
   }
 
-  public async deleteOAuthConnection(providerId: AiProviderId): Promise<void> {
-    await this.secretStorage.delete(createOAuthSecretKey(providerId));
-  }
-
   public async setNotionToken(token: string): Promise<void> {
     const normalizedToken: string = token.trim();
 

@@ -55,12 +55,4 @@ export class WorkspaceFiles {
     return parsedFiles;
   }
 
-  public async loadText(uri: StoryUri): Promise<string> {
-    return new TextDecoder().decode(await this.fileSystem.readFile(uri));
-  }
-
-  public async saveText(uri: StoryUri, text: string): Promise<void> {
-    await this.fileSystem.writeFile(uri, new TextEncoder().encode(text));
-  }
-
 }

@@ -14,7 +14,6 @@ import {
   type StoryboardProjectPaths,
 } from '@storyboard/story-model';
 import type {
-  NarrativeContext,
   SceneContext,
   SceneFile,
   StoryboardProject,
@@ -81,16 +80,6 @@ export class MemoryManager {
     return this.deps.sceneContext.build(
       sceneContextPaths(getStoryboardProjectPaths(workspaceRoot)),
       scene,
-    );
-  }
-
-  public readSceneNarrative(
-    workspaceRoot: StoryUri,
-    context: SceneContext,
-  ): Promise<NarrativeContext> {
-    return this.deps.sceneContext.buildNarrative(
-      sceneContextPaths(getStoryboardProjectPaths(workspaceRoot)),
-      context,
     );
   }
 

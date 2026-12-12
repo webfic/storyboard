@@ -2,7 +2,6 @@ import type { AiProviderRegistry } from '#ai/providers/providerRegistry';
 import {
   type AiGenerateResponse,
   type AiMessage,
-  type AiStreamChunk,
   type UsageAttribution,
   type UsageRecord,
   type AiTaskName,
@@ -57,36 +56,6 @@ export class AiTextGateway {
       );
     }
     return response;
-  }
-
-  public async *generateStream(
-    taskName: AiTaskName,
-    messages: readonly AiMessage[],
-    options: GenerateTextOptions,
-  ): AsyncIterable<AiStreamChunk> {
-    const stream: AsyncIterable<AiStreamChunk> = options.providerId
-      ? this.registry.generateStreamWithProvider(options.providerId, {
-          taskName,
-          messages,
-          temperature: options.temperature,
-          maxTokens: options.maxTokens,
-        })
-      : this.registry.generateStream({
-          taskName,
-          messages,
-          temperature: options.temperature,
-          maxTokens: options.maxTokens,
-        });
-
-    const startedAt: Date = new Date();
-
-    for await (const chunk of stream) {
-      if (chunk.type === 'done') {
-        this.emitUsageIfNeeded(taskName, chunk.response, options.attribution);
-        this.emitCall(taskName, messages, options, startedAt, { response: chunk.response });
-      }
-      yield chunk;
-    }
   }
 
   public resolvePromptVariant(taskName: AiTaskName, options: GenerateTextOptions): PromptVariantId {

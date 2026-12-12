@@ -12,7 +12,7 @@ import { GenerateDraftUseCase } from '#app/drafts/generateDraftUseCase';
 import { type GenerateSceneBeatsRequest, type GenerateSceneBeatsResult, GenerateSceneBeatsUseCase } from '#app/drafts/generateSceneBeatsUseCase';
 import { type GenerateStoryStateRequest, type GenerateStoryStateResult, GenerateStoryStateUseCase } from '#app/drafts/generateStoryStateUseCase';
 import { ReviseAfterGenerateGate, type ReviseGateHooks } from '#app/drafts/reviseAfterGenerateGate';
-import { type ReviseDraftRequest, ReviseDraftUseCase, type ReviseDraftWorkflowResult } from '#app/drafts/reviseDraftUseCase';
+import { ReviseDraftUseCase, type ReviseDraftWorkflowResult } from '#app/drafts/reviseDraftUseCase';
 import { type SaveDraftEditRequest, type SaveDraftEditResult, SaveDraftEditUseCase } from '#app/drafts/saveDraftEditUseCase';
 import { type MeasuredSceneRun, SceneRunReporter } from '#app/drafts/sceneRunReport';
 import { InlineCompleter, type InlineCompletionRequest } from '#app/drafts/inlineCompleter';
@@ -178,10 +178,6 @@ export class DraftManager {
 
   public generateBeats(request: GenerateSceneBeatsRequest): Promise<GenerateSceneBeatsResult> {
     return this.deps.generateSceneBeatsUseCase.execute(request);
-  }
-
-  public revise(request: ReviseDraftRequest): Promise<ReviseDraftWorkflowResult> {
-    return this.deps.reviseDraftUseCase.execute(request);
   }
 
   public async generateAndRevise(

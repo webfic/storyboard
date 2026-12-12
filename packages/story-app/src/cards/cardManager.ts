@@ -55,7 +55,6 @@ import {
   type ICardReferenceHolder,
   type ICardSidebarRepository,
   type INarratorCardRepository,
-  type RemoveNarratorCardResult,
 } from '@storyboard/story-model';
 import {
   buildCardView,
@@ -78,7 +77,6 @@ import {
   type StoryUri,
   type BibleSubjectKind,
   type CharacterCard,
-  type CharacterRef,
 } from '@storyboard/story-format';
 
 export interface CardReading {
@@ -186,10 +184,6 @@ export class CardManager {
     return reports;
   }
 
-  public loadCharacterRoster(workspaceRoot: StoryUri): Promise<readonly CharacterRef[]> {
-    return this.deps.cardCollectRepository.loadCharacterRoster(workspaceRoot);
-  }
-
   public listRelationCharacters(workspaceRoot: StoryUri): Promise<RelationListCharacter[]> {
     return this.deps.cardCollectRepository.listRelationCharacters(workspaceRoot);
   }
@@ -207,10 +201,6 @@ export class CardManager {
     card: NarratorCard,
   ): Promise<CreateNarratorCardResult> {
     return this.deps.narratorCardRepository.create(workspaceRoot, card);
-  }
-
-  public removeNarrator(workspaceRoot: StoryUri, id: string): Promise<RemoveNarratorCardResult> {
-    return this.deps.narratorCardRepository.remove(workspaceRoot, id);
   }
 
   public create(request: CreateCardRequest): Promise<CreateCardResult> {

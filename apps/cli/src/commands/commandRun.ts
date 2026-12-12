@@ -93,6 +93,14 @@ export class CommandRun {
   }
 
   public async execute(): Promise<DispatchResult> {
+    try {
+      return await this.executeInWorkspace();
+    } finally {
+      await this.container.dispose();
+    }
+  }
+
+  private async executeInWorkspace(): Promise<DispatchResult> {
     if (this.deps.target.needsWorkspace) {
       await this.prepareWorkspace();
     }

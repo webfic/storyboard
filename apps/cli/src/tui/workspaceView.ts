@@ -44,6 +44,15 @@ export function describeHeader(cwd: string, version: string): TuiHeaderInfo {
 
 export async function readWorkspaceView(cwd: string, version: string): Promise<WorkspaceView> {
   const container: CliContainer = createViewContainer(cwd, version);
+
+  try {
+    return await readWorkspaceViewFrom(cwd, container);
+  } finally {
+    await container.dispose();
+  }
+}
+
+async function readWorkspaceViewFrom(cwd: string, container: CliContainer): Promise<WorkspaceView> {
   const header: TuiHeaderInfo = describeHeaderFromSettings(cwd, container.settings);
 
   if (!isWorkspace(cwd)) {

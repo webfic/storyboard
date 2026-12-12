@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The CLI closes the work's cache database when a command is done (#303).** Until now the cache database a command opened (`.storyboard/cache/storyboard.db`) was never closed. A one-shot command was cleaned up when its process ended, but in the TUI, which stays open, every command and every redraw of the dashboard left one more connection open. The engine is now closed after each command and each dashboard read. The extension already closed the engine when it was deactivated; a test now guards that.
+
 ## [0.19.1] - 2026-12-12
 
 ### Added

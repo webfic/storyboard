@@ -67,6 +67,7 @@ export interface CliContainer extends Pick<
   readonly loadResourceOverrides: () => Promise<ResourceOverrideReport>;
   readonly describeParameters: () => Promise<ParameterReport>;
   readonly describeWorkspace: () => Promise<WorkspaceStatus>;
+  readonly dispose: () => Promise<void>;
   readonly workspaceConfigFile: string | undefined;
   readonly configWriteFile: string;
   readonly canPrompt: boolean;
@@ -193,6 +194,7 @@ export function createCliContainer(options: CliContainerOptions): CliContainer {
     loadResourceOverrides: () => application.loadResourceOverrides(),
     describeParameters: () => application.describeParameters(),
     describeWorkspace: () => application.describeWorkspace(workspaceRoot),
+    dispose: () => application.dispose(),
     workspaceConfigFile,
     configWriteFile:
       configuration.targetFile(options.configWriteTarget ?? configurationTargets.user) ??

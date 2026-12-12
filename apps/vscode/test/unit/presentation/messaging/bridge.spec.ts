@@ -99,6 +99,31 @@ describe("webview bridge", () => {
     })
   })
 
+  it("answers a request with a payload its schema rejects under the request's own id", async () => {
+    const webview = new FakeWebview()
+
+    createWebviewBridge(webview, {
+      "cards.open": async () => ({})
+    })
+
+    await webview.receive({
+      protocolVersion: storyboardMessageProtocolVersion,
+      type: "request",
+      id: "request-7",
+      method: "cards.open",
+      payload: { uri: 42 }
+    })
+
+    expect(webview.postedMessages).toHaveLength(1)
+    expect(webview.postedMessages[0]).toMatchObject({
+      type: "response",
+      id: "request-7",
+      method: "cards.open",
+      ok: false,
+      error: { code: "validation-error" }
+    })
+  })
+
   it("disposes the message listener", async () => {
     const webview = new FakeWebview()
     const bridge = createWebviewBridge(webview, {

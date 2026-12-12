@@ -413,8 +413,8 @@ describe("settings RPC via webview bridge", () => {
 
     expect(webview.postedMessages).toHaveLength(1)
     expect(webview.postedMessages[0]).toMatchObject({
-      id: "unknown",
-      method: "unknown",
+      id: "bad-model",
+      method: "settings.updateProviderModel",
       ok: false,
       error: { code: "validation-error" }
     })
@@ -442,8 +442,8 @@ describe("settings RPC via webview bridge", () => {
 
     expect(webview.postedMessages).toHaveLength(1)
     expect(webview.postedMessages[0]).toMatchObject({
-      id: "unknown",
-      method: "unknown",
+      id: "bad-base-url",
+      method: "settings.updateProviderBaseUrl",
       ok: false,
       error: { code: "validation-error" }
     })
@@ -471,8 +471,8 @@ describe("settings RPC via webview bridge", () => {
 
     expect(webview.postedMessages).toHaveLength(1)
     expect(webview.postedMessages[0]).toMatchObject({
-      id: "unknown",
-      method: "unknown",
+      id: "bad-task-ai",
+      method: "settings.updateTaskAiConfig",
       ok: false,
       error: { code: "validation-error" }
     })

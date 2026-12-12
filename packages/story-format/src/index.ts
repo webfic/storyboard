@@ -321,12 +321,6 @@ export {
   hasForeignScript,
 } from '#format/format/foreignScript';
 export type { ForeignScriptSpan } from '#format/format/foreignScript';
-export type { BrokenHangulSpan } from '#format/format/brokenHangul';
-export {
-  findBrokenHangulSpans,
-  findRareHangulSyllableSpans,
-  findBrokenGlyphSpans,
-} from '#format/format/brokenHangul';
 export { escapeRegExp } from '#format/format/regExp';
 export { slugify, reserveUniqueSlug } from '#format/format/slug';
 export type { JsonRecord } from '#format/format/unknownValues';

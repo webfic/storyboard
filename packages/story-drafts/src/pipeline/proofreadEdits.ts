@@ -1,5 +1,5 @@
 import type { ProofreadEdit } from '@storyboard/story-contracts';
-import { findBrokenGlyphSpans } from '@storyboard/story-format';
+import { findBrokenGlyphSpans } from '#drafts/pipeline/brokenHangul';
 
 export interface ProofreadLimits {
   readonly maxEditLength: number;

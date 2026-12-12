@@ -28,7 +28,6 @@ export * from '#format/format/storyState';
 export * from '#format/format/storyStateFacts';
 export * from '#format/format/entityName';
 export * from '#format/format/foreignScript';
-export * from '#format/format/brokenHangul';
 export * from '#format/format/regExp';
 export * from '#format/format/slug';
 export * from '#format/format/unknownValues';

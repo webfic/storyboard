@@ -1,4 +1,4 @@
-import { commonHangulSyllables } from '#format/format/commonHangulSyllables';
+import { commonHangulSyllables } from '#drafts/pipeline/commonHangulSyllables';
 
 export interface BrokenHangulSpan {
   readonly index: number;

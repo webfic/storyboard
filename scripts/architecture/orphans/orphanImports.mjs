@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import ts from 'typescript';
+import ts from './orphanTypescript.mjs';
 
 const SCRIPT_FILE = /\.(?:[cm]?[jt]sx?)$/;
 const RESOLVE_SUFFIXES = [

@@ -381,6 +381,8 @@
       ],
       "checks": [
         "npm run check:architecture",
+        "npm run check:orphans",
+        "npm run test --workspace @storyboard/cli -- test/orphanCheck.test.ts",
         "npm run check:architecture --workspace storyboard-vscode",
         "npm run check:architecture --workspace @storyboard/cli",
         "npm run check:architecture --workspace @storyboard/story-model",

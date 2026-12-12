@@ -1,0 +1,33 @@
+{
+  "projects": [
+    { "tsconfig": "apps/cli/tsconfig.json", "owns": "apps/cli/" },
+    { "tsconfig": "apps/vscode/tsconfig.json", "owns": "apps/vscode/" },
+    { "tsconfig": "apps/vscode/webview-ui/tsconfig.json", "owns": "apps/vscode/webview-ui/" }
+  ],
+  "aliases": [
+    {
+      "files": ["apps/vscode/test/**", "apps/vscode/scripts/**"],
+      "specifier": "vscode",
+      "target": "apps/vscode/test/stubs/vscode.ts"
+    }
+  ],
+  "productRoots": [
+    "apps/cli/src/index.ts",
+    "apps/vscode/src/extension.ts",
+    "apps/vscode/webview-ui/src/main.tsx"
+  ],
+  "toolRoots": ["apps/vscode/scripts/harness/**/*.harness.ts"],
+  "testRoots": [
+    "apps/cli/test/**/*.test.ts",
+    "apps/cli/test/**/*.test.tsx",
+    "apps/vscode/test/unit/**/*.spec.ts",
+    "apps/vscode/test/unit/**/*.spec.tsx"
+  ],
+  "reportedSources": ["apps/*/src/**", "apps/vscode/webview-ui/src/**", "packages/*/src/**"],
+  "testSources": ["apps/*/test/**", "apps/vscode/scripts/harness/**"],
+  "keep": {
+    "exports": { "apps/vscode/src/extension.ts": ["activate", "deactivate"] },
+    "memberNames": ["dispose"],
+    "errorClassMembers": true
+  }
+}

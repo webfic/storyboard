@@ -19,10 +19,6 @@ export function parseChapterInputComment(line: string): ChapterInputMark | undef
   return { sourceHash: match[1] as string, isStale: match[2] !== undefined };
 }
 
-export function isChapterInputComment(line: string): boolean {
-  return parseChapterInputComment(line) !== undefined;
-}
-
 export function isStaleChapterSection(section: string): boolean {
   return section.split('\n').some((line) => parseChapterInputComment(line)?.isStale === true);
 }

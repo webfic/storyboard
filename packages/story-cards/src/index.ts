@@ -4,7 +4,6 @@ export type {
 } from '#cards/ports/studioProposalApplier';
 export { WorkspaceCards } from '#cards/stores/workspaceCards';
 export {
-  type CardRecommendationAiService,
   type RecommendedCard,
   buildCardRecommendations,
 } from '#cards/rules/cardRecommendationBuilder';

@@ -1,4 +1,3 @@
-
 export type StoryStateSection = 'facts' | 'relations' | 'revealed' | 'motifs';
 
 export const storyStateSectionLabels: Readonly<Record<StoryStateSection, string>> = {
@@ -21,95 +20,15 @@ export interface StoryState {
   readonly sceneInputHashes: ReadonlyMap<number, string>;
   readonly entries: readonly StoryStateEntry[];
 }
-
-const throughLinePattern: RegExp = /^<!--\s*through-scene:\s*(\d+)\s*-->$/;
-const sceneInputLinePattern: RegExp = /^<!--\s*scene-input:\s*(\d+)\s+(sha256:[0-9a-f]{64})\s*-->$/;
 const sectionEntries: [StoryStateSection, string][] = Object.entries(storyStateSectionLabels) as [
   StoryStateSection,
   string,
 ][];
-const labelToSection: Map<string, StoryStateSection> = new Map(
-  sectionEntries.map(([section, label]) => [label, section]),
-);
 
 interface RankedStoryStateEntry {
   readonly entry: StoryStateEntry;
   readonly position: number;
   readonly score: number;
-}
-
-export function createEmptyStoryState(): StoryState {
-  return { throughSceneOrder: 0, sceneInputHashes: new Map(), entries: [] };
-}
-
-export function parseStoryState(content: string): StoryState {
-  const lines: string[] = content.split('\n');
-  let throughSceneOrder: number = 0;
-  let current: StoryStateSection | undefined;
-  const entries: StoryStateEntry[] = [];
-  const sceneInputHashes: Map<number, string> = new Map<number, string>();
-
-  for (const rawLine of lines) {
-    const line: string = rawLine.trim();
-
-    const throughMatch: RegExpExecArray | null = throughLinePattern.exec(line);
-    if (throughMatch?.[1]) {
-      throughSceneOrder = Number.parseInt(throughMatch[1], 10);
-      continue;
-    }
-
-    const sceneInputMatch: RegExpExecArray | null = sceneInputLinePattern.exec(line);
-    if (sceneInputMatch?.[1] && sceneInputMatch[2]) {
-      sceneInputHashes.set(Number.parseInt(sceneInputMatch[1], 10), sceneInputMatch[2]);
-      continue;
-    }
-
-    if (line.startsWith('## ')) {
-      current = labelToSection.get(line.slice(3).trim());
-      continue;
-    }
-
-    if (current && line.startsWith('- ')) {
-      const entry: StoryStateEntry | undefined = parseEntryLine(current, line.slice(2).trim());
-      if (entry) {
-        entries.push(entry);
-      }
-    }
-  }
-
-  return { throughSceneOrder, sceneInputHashes, entries };
-}
-
-const entrySceneTagPattern: RegExp = /^\[(\d+)(!?)(?:\|([^\]]*))?\]\s*(.+)$/;
-
-function parseEntryLine(section: StoryStateSection, text: string): StoryStateEntry | undefined {
-  if (text.length === 0) {
-    return undefined;
-  }
-
-  const tagged: RegExpExecArray | null = entrySceneTagPattern.exec(text);
-  if (tagged?.[1] && tagged[4]) {
-    const witnesses: readonly string[] | undefined = parseWitnesses(tagged[3]);
-
-    return {
-      section,
-      text: tagged[4],
-      throughScene: Number.parseInt(tagged[1], 10),
-      ...(tagged[2] === '!' ? { isStale: true } : {}),
-      ...(witnesses ? { witnesses } : {}),
-    };
-  }
-
-  return { section, text };
-}
-
-function parseWitnesses(raw: string | undefined): readonly string[] | undefined {
-  const names: string[] = (raw ?? '')
-    .split(',')
-    .map((name) => name.trim())
-    .filter((name) => name.length > 0);
-
-  return names.length > 0 ? names : undefined;
 }
 
 export function serializeStoryState(state: StoryState): string {

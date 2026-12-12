@@ -39,10 +39,6 @@ export function registerProviderFactory(providerId: AiProviderId, factory: Provi
   factories.set(providerId, factory);
 }
 
-export function registeredProviderIds(): readonly AiProviderId[] {
-  return [...factories.keys()];
-}
-
 export async function createRegisteredProvider(
   providerId: AiProviderId,
   context: ProviderFactoryContext,

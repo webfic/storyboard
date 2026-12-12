@@ -32,10 +32,6 @@ const legacySettingMigrations: readonly LegacySettingMigration[] = [
   { legacy: 'draft.sceneBreakSeparator', home: 'generation.sceneBreak.separator' },
 ];
 
-export const legacyVscodeSettingKeys: readonly string[] = legacySettingMigrations.map(
-  (entry) => entry.legacy,
-);
-
 export interface LegacySettingInspection<T> {
   readonly globalValue?: T;
   readonly workspaceValue?: T;

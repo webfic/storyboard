@@ -106,15 +106,6 @@ export function serializeSceneCard(card: SceneCard): string {
   });
 }
 
-export function canonicalizeSceneCardText(rawScene: string): {
-  readonly text: string;
-  readonly changed: boolean;
-} {
-  const text: string = serializeSceneCard(parseSceneCard(rawScene));
-
-  return { text, changed: text !== rawScene };
-}
-
 function pickSceneSettingFields(card: SceneCard): Partial<SceneCard> {
   return {
     ...(card.title === undefined ? {} : { title: card.title }),

@@ -4,14 +4,14 @@ import {
   findUnknownBeatCast,
   splitSceneNarrativeSource,
   parseScene,
+  parseSceneCard,
   parseSceneFileName,
   parseSceneStem,
   renderSceneCardBody,
   serializeSceneCard,
   SceneParseError,
 } from '@storyboard/story-format';
-import { canonicalizeSceneCardText } from '../../../../../../packages/story-format/src/format/files/scene';
-import { extractSceneNarrativeSource, resolveSceneOrder } from '../../../../../../packages/story-format/src/format/scene';
+import { resolveSceneOrder } from '../../../../../../packages/story-format/src/format/scene';
 const sceneFixtures: Readonly<Record<string, string>> = {
   "01-prologue.card": "type: scene\nid: 01-prologue\ntitle: 프롤로그\ncharacters:\n  - sample\nlocation: sample\nsummary: 샘플 캐릭터가 샘플 배경 안에서 첫 장면을 시작한다.\n",
   "02-no-frontmatter.card": "type: scene\nid: 02-no-frontmatter\nsummary: |-\n  두 번째 장면은 frontmatter 없이 시작한다.\n\n  샘플 캐릭터는 조용히 다음 장소로 이동한다.\n",
@@ -91,7 +91,7 @@ describe("scene file codec", () => {
 
     expect(scene.frontmatter).toEqual({})
     expect(scene.body).toBe(`${scene.card.summary}\n`)
-    expect(canonicalizeSceneCardText(rawScene)).toEqual({ text: rawScene, changed: false })
+    expect(serializeSceneCard(parseSceneCard(rawScene))).toBe(rawScene)
   })
 
   it("serializes scene cards canonically", () => {
@@ -231,7 +231,7 @@ describe("scene card twist directive", () => {
   })
 })
 
-describe("extractSceneNarrativeSource", () => {
+describe("scene narrative source", () => {
   it("drops craft blocks so only the event summary reaches situation extraction", () => {
     const cardText = [
       "type: scene",
@@ -243,7 +243,7 @@ describe("extractSceneNarrativeSource", () => {
     ].join("\n")
     const scene = parseScene(cardText, "01-square.card")
 
-    const narrative = extractSceneNarrativeSource(scene.body)
+    const narrative = splitSceneNarrativeSource(scene.body).narrative
 
     expect(narrative).toBe("이준이 좌판을 정리한다. 하늘에 공지가 뜬다.")
     expect(narrative).not.toContain("[갈등]")
@@ -254,7 +254,7 @@ describe("extractSceneNarrativeSource", () => {
   it("falls back to the whole body when it holds no plain narrative", () => {
     const scene = parseScene("type: scene\nid: 01-a\nconflict: 다툰다\n", "01-a.card")
 
-    expect(extractSceneNarrativeSource(scene.body)).toContain("[갈등]")
+    expect(splitSceneNarrativeSource(scene.body).narrative).toContain("[갈등]")
   })
 })
 
@@ -295,7 +295,7 @@ describe("scene summary file and beats", () => {
 
     expect(scene.card.summary).toBe("03-summary-file.summary.md")
     expect(scene.card.beats).toHaveLength(2)
-    expect(canonicalizeSceneCardText(rawScene)).toEqual({ text: rawScene, changed: false })
+    expect(serializeSceneCard(parseSceneCard(rawScene))).toBe(rawScene)
   })
 
   it("renders beats as the narrative and keeps the summary prose as a design block", () => {
@@ -309,7 +309,7 @@ describe("scene summary file and beats", () => {
     expect(scene.body).toBe(
       "[목표 분량]\n약 3,000자\n\n[창작자 요약]\n요약 산문 첫 문단.\n둘째 문단에는 말버릇 메모가 있다.\n\n샘플 캐릭터가 방송실 문을 연다.\n\n책상 위에 낯선 사연 엽서가 놓여 있다.\n"
     )
-    expect(extractSceneNarrativeSource(scene.body)).toBe(
+    expect(splitSceneNarrativeSource(scene.body).narrative).toBe(
       "샘플 캐릭터가 방송실 문을 연다.\n\n책상 위에 낯선 사연 엽서가 놓여 있다."
     )
     expect(splitSceneNarrativeSource(scene.body).design).toContain("[창작자 요약]\n요약 산문 첫 문단.\n둘째 문단에는 말버릇 메모가 있다.")
@@ -319,10 +319,10 @@ describe("scene summary file and beats", () => {
     const rawScene = readFixtureScene("04-beat-coordinates.card")
     const scene = parseScene(rawScene, "04-beat-coordinates.card")
 
-    expect(canonicalizeSceneCardText(rawScene)).toEqual({ text: rawScene, changed: false })
+    expect(serializeSceneCard(parseSceneCard(rawScene))).toBe(rawScene)
     expect(scene.card.beats?.[0]).toEqual({ text: "엘리아가 정문 앞에서 숨을 고른다.", cast: ["elia"], place: "교문 앞", time: "등교 직전" })
     expect(scene.card.beats?.[1]).toBe("지훈이 먼저 이름을 부른다.")
-    expect(extractSceneNarrativeSource(scene.body)).toBe(
+    expect(splitSceneNarrativeSource(scene.body).narrative).toBe(
       [
         "엘리아가 정문 앞에서 숨을 고른다.\n(출연: elia / 장소: 교문 앞 / 시각: 등교 직전)",
         "지훈이 먼저 이름을 부른다.",

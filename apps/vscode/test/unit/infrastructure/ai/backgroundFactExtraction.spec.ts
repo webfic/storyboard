@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 
 import { BackgroundFactExtractionPrompt, coerceBackgroundFactExtraction } from '../../../../../../packages/story-ai/src/prompts/backgroundFactExtraction';
-import { cardCollectProposalSchema } from "../../../../../../packages/story-contracts/src/records/cardCollect"
 
 describe("coerceBackgroundFactExtraction", () => {
   it("trims string lists and drops empty scalars", () => {
@@ -30,24 +29,5 @@ describe("BackgroundFactExtractionPrompt", () => {
     const prompt = BackgroundFactExtractionPrompt.build("도서관에서 만났다.", "도서관")
     expect(prompt.system).toContain("도서관")
     expect(prompt.user).toContain("도서관에서 만났다.")
-  })
-})
-
-describe("cardCollectProposalSchema", () => {
-  it("accepts a valid scalar proposal", () => {
-    const parsed = cardCollectProposalSchema.safeParse({
-      id: "scalar:time",
-      sourceScenes: ["01"],
-      kind: "scalar",
-      field: "time",
-      after: "한밤중"
-    })
-
-    expect(parsed.success).toBe(true)
-  })
-
-  it("rejects an unknown kind", () => {
-    const parsed = cardCollectProposalSchema.safeParse({ id: "x", sourceScenes: [], kind: "mystery", value: "?" })
-    expect(parsed.success).toBe(false)
   })
 })

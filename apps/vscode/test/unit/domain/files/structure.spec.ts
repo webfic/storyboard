@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { parseStoryStructure, serializeStoryStructure } from "@storyboard/story-format";
-import { StructureParseError, listThreadScenes } from "../../../../../../packages/story-format/src/format/structure"
+import { StructureParseError } from "../../../../../../packages/story-format/src/format/structure"
 
 const arrival = "9d41b2c3-4d5e-4f6a-8b7c-1d2e3f4a5b6c"
 const rooftop = "c2e8a1b4-9d7c-4e3f-a2b1-0c9d8e7f6a5b"
@@ -29,7 +29,6 @@ describe("structure file", () => {
     const structure = parseStoryStructure(structureText, "structure.yaml")
 
     expect(structure.threads.map((thread) => thread.id)).toEqual(["main", "jun"])
-    expect(listThreadScenes(structure, "main").map((entry) => entry.scene)).toEqual([arrival, rooftop])
     expect(serializeStoryStructure(structure)).toBe(structureText)
   })
 

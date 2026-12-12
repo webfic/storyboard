@@ -146,8 +146,6 @@ export { parseStoryStructure, serializeStoryStructure } from '#format/format/str
 export {
   isStaleChapterSection,
   formatChapterInputComment,
-  isChapterInputComment,
-  parseChapterInputComment,
 } from '#format/format/chapterSummaryMarks';
 export type { SceneRename } from '#format/format/sceneReferenceRewriter';
 export { detectCharactersInText } from '#format/format/characterDetector';
@@ -403,5 +401,4 @@ export {
 } from '#format/format/interview';
 export { cardSectionLabels, cardSectionIds } from '#format/element/facet';
 export type { CardSectionId } from '#format/element/facet';
-export type { ChapterInputMark } from '#format/format/chapterSummaryMarks';
 export type { CompositionPresetDefaults } from '#format/format/compositionPresets';

@@ -155,10 +155,6 @@ export const cardSchema: z.ZodType<StoryboardCard> = z.discriminatedUnion('type'
   z.object(locationBackgroundShape),
 ]);
 
-export function isCardType(value: string): value is CardType {
-  return cardTypes.includes(value as CardType);
-}
-
 export function isBackgroundCard(card: StoryboardCard): card is BackgroundCard {
   return card.type === 'location';
 }
@@ -174,13 +170,6 @@ export function backgroundPlaceFacts(
     ...((card.layout ?? []).length > 0 ? { layout: joinCardText(card.layout) } : {}),
     ...((card.rules ?? []).length > 0 ? { rules: joinCardText(card.rules) } : {}),
   };
-}
-
-export function splitCardTextToList(value: string): string[] {
-  return value
-    .split('\n')
-    .map((line) => line.replace(/^\s*[-*•]\s+/, '').trim())
-    .filter((line) => line.length > 0);
 }
 
 export function characterMatchTokens(card: CharacterCard): string[] {

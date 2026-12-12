@@ -11,13 +11,8 @@ import type {
 import type { IUseCase } from '@storyboard/story-model';
 import {
   buildCardRecommendations,
-  type CardRecommendationAiService,
   type RecommendedCard,
 } from '@storyboard/story-cards';
-
-export interface ICardRecommendationAiGateway {
-  createService(workspaceRoot: StoryUri): CardRecommendationAiService;
-}
 
 export type RecommendCardsRequest = {
   readonly category: BibleSubjectKind;

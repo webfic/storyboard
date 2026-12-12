@@ -2,7 +2,7 @@ import { backgroundElement, type BackgroundFacetId } from '#format/element/backg
 import { characterElement, type CharacterFacetId } from '#format/element/character';
 import { commonFacetRows, type CommonFacetId } from '#format/element/commonFacets';
 import type { ElementKind } from '#format/element/elementKind';
-import type { CardSectionId, ElementDefinition, StatementFacetRow } from '#format/element/facet';
+import type { ElementDefinition, StatementFacetRow } from '#format/element/facet';
 import { narratorElement } from '#format/element/narrator';
 import { sceneElement, type SceneFacetId } from '#format/element/scene';
 
@@ -48,11 +48,4 @@ export function listStatementFacetsOf(
 
 export function isStatementFacetOf(facetId: StatementFacetId, kind: ElementKind): boolean {
   return getStatementFacetRow(facetId).kinds.includes(kind);
-}
-
-export function listSectionFacets(
-  kind: ElementKind,
-  section: CardSectionId,
-): readonly StatementFacetRow<StatementFacetId>[] {
-  return listStatementFacetsOf(kind).filter((row) => row.section === section);
 }

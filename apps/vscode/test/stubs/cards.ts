@@ -18,7 +18,7 @@ import {
   type StoryboardCard,
   type StoryUri,
 } from '@storyboard/story-format';
-import { parseNarratorCard } from '../../../../packages/story-format/src/format/files/card';
+import { parseNarratorCard } from './narratorCards';
 import { type LocationBackgroundCard } from '../../../../packages/story-format/src/format/card';
 
 export interface StubCards {

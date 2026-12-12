@@ -1,6 +1,5 @@
 import {
   bundleRelativePath,
-  formatBundleDirectoryName,
   formatNumberedSceneStem,
   numberedDraftRelativePath,
   parseBundleDirectoryName,
@@ -170,18 +169,6 @@ export function listMisnumberedScenes(
   bundles: readonly SceneBundleOnDisk[],
 ): readonly SceneBundleOnDisk[] {
   return listSceneMoves(structure, bundles).map((move) => move.bundle);
-}
-
-export function expectedSceneDirectoryName(
-  structure: StoryStructure,
-  sceneId: string,
-  slug: string,
-): string | undefined {
-  const sceneNumber: number | undefined = deriveSceneNumber(structure, sceneId);
-
-  return sceneNumber === undefined
-    ? undefined
-    : formatBundleDirectoryName('scene', { slug, sceneNumber });
 }
 
 export function isSceneRenameHoldingPath(relativePath: string): boolean {

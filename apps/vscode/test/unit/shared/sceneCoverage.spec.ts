@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { coerceSceneCoverage, type SceneCoverageIssue } from '@storyboard/story-contracts';
-import { summarizeSceneCoverage } from '../../../../../packages/story-contracts/src/contracts/sceneCoverage';
+import { summarizeSceneCoverage } from '../../../scripts/harness/sceneCoverageReport';
 
 describe("coerceSceneCoverage", () => {
   it("parses a JSON array of valid issues with optional notes", () => {

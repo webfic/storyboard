@@ -1,10 +1,3 @@
-import { z } from 'zod';
-
-const proposalBaseFields = {
-  id: z.string().min(1),
-  sourceScenes: z.array(z.string()),
-} satisfies z.ZodRawShape;
-
 export type CardCollectProposal =
   | {
       kind: 'attribute';
@@ -56,61 +49,6 @@ export type CardCollectProposal =
       before?: string;
     }
   | { kind: 'characterId'; value: string; id: string; sourceScenes: string[] };
-
-export const cardCollectProposalSchema: z.ZodType<CardCollectProposal> = z.discriminatedUnion(
-  'kind',
-  [
-    z.object({
-      ...proposalBaseFields,
-      kind: z.literal('attribute'),
-      key: z.string().min(1),
-      value: z.string().min(1),
-      before: z.string().optional(),
-    }),
-    z.object({
-      ...proposalBaseFields,
-      kind: z.literal('relation'),
-      target: z.string().min(1),
-      type: z.string().min(1),
-      before: z.string().optional(),
-    }),
-    z.object({
-      ...proposalBaseFields,
-      kind: z.literal('relationSpeech'),
-      target: z.string().min(1),
-      speech: z.string().min(1),
-      type: z.string().min(1).optional(),
-      before: z.string().optional(),
-    }),
-    z.object({
-      ...proposalBaseFields,
-      kind: z.literal('arc'),
-      summary: z.string().min(1),
-      before: z.string().optional(),
-    }),
-    z.object({ ...proposalBaseFields, kind: z.literal('trait'), value: z.string().min(1) }),
-    z.object({ ...proposalBaseFields, kind: z.literal('alias'), value: z.string().min(1) }),
-    z.object({ ...proposalBaseFields, kind: z.literal('tag'), value: z.string().min(1) }),
-    z.object({
-      ...proposalBaseFields,
-      kind: z.literal('descriptionLine'),
-      value: z.string().min(1),
-    }),
-    z.object({ ...proposalBaseFields, kind: z.literal('voiceLine'), value: z.string().min(1) }),
-    z.object({ ...proposalBaseFields, kind: z.literal('desireLine'), value: z.string().min(1) }),
-    z.object({ ...proposalBaseFields, kind: z.literal('sense'), value: z.string().min(1) }),
-    z.object({ ...proposalBaseFields, kind: z.literal('layoutLine'), value: z.string().min(1) }),
-    z.object({ ...proposalBaseFields, kind: z.literal('ruleLine'), value: z.string().min(1) }),
-    z.object({
-      ...proposalBaseFields,
-      kind: z.literal('scalar'),
-      field: z.enum(['time', 'weather']),
-      before: z.string().optional(),
-      after: z.string().min(1),
-    }),
-    z.object({ ...proposalBaseFields, kind: z.literal('characterId'), value: z.string().min(1) }),
-  ],
-);
 
 type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never;
 

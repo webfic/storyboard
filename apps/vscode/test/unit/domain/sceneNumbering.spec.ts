@@ -7,7 +7,7 @@ import {
   type SceneRenameStep,
 } from "@storyboard/story-model";
 import type { StoryStructure } from "@storyboard/story-format";
-import { deriveSceneNumber, deriveSceneStem, expectedSceneDirectoryName } from "../../../../../packages/story-model/src/domain/sceneNumbering"
+import { deriveSceneNumber, deriveSceneStem } from "../../../../../packages/story-model/src/domain/sceneNumbering"
 
 const arrival = "9d41b2c3-4d5e-4f6a-8b7c-1d2e3f4a5b6c"
 const rooftop = "c2e8a1b4-9d7c-4e3f-a2b1-0c9d8e7f6a5b"
@@ -37,7 +37,6 @@ describe("scene numbering", () => {
 
     expect(deriveSceneNumber(structure, rooftop)).toBe(3)
     expect(deriveSceneStem(structure, letter, "letter")).toBe("002-letter")
-    expect(expectedSceneDirectoryName(structure, arrival, "arrival")).toBe("001-arrival.card")
     expect(deriveSceneNumber(structure, "00000000-0000-4000-8000-000000000000")).toBeUndefined()
   })
 

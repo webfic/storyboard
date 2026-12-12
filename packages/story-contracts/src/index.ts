@@ -101,7 +101,6 @@ export type {
   CritiqueScore,
 } from '#contracts/contracts/draftReview';
 export {
-  critiqueCategories,
   coerceCritiqueIssues,
   countBlockingIssues,
   scoreCritique,

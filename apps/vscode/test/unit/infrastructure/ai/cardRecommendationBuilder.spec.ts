@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { buildCardRecommendations, type CardRecommendationAiService } from '@storyboard/story-cards';
-import { normalizeRecommendationKey } from '../../../../../../packages/story-cards/src/rules/cardRecommendationBuilder';
+import { buildCardRecommendations } from '@storyboard/story-cards';
+import { normalizeRecommendationKey, type CardRecommendationAiService } from '../../../../../../packages/story-cards/src/rules/cardRecommendationBuilder';
 import type { RecommendedEntity } from '@storyboard/story-ai';
 
 function aiServiceFor(responses: Record<string, readonly RecommendedEntity[]>): CardRecommendationAiService {

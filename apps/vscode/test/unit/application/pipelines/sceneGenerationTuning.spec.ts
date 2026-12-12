@@ -6,7 +6,7 @@ import { generationParameterDefault, pipelineDefaults, resolveSceneGenerationTun
 import { condensePreviousContext } from '../../../../../../packages/story-drafts/src/pipeline/sceneGenerationPolicies';
 import { findRepeatedDialogueRun, findRepeatedDialogueRunBetween, validateExpandedSection, validatePolishedSkeleton, validateSceneSkeleton } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
 import { type SceneGenerationPipelineAiService } from '../../../../../../packages/story-drafts/src/pipeline/sceneGenerationTypes';
-import { runSceneGenerationPipeline } from '../../../../../../packages/story-app/src/drafts/sceneGenerationPipeline';
+import { runSceneGenerationPipeline } from '../../../stubs/sceneGenerationPipeline';
 import { resolveInterviewTuning } from '@storyboard/story-interviews';
 import { sectionViolationKinds } from "@storyboard/story-contracts";
 

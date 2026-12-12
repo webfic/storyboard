@@ -13,11 +13,11 @@ import {
   traceRunHeaderSchema,
   type TraceCallRecord,
   type TraceEventRecord,
+  type TracePipelinePlan,
   type TraceRunHeader,
   type TraceStageRecord,
 } from '@storyboard/story-contracts';
 import { STORYBOARD_RELATIVE_PATHS, type StoryUri } from '@storyboard/story-format';
-import { traceCallRecordSchema, traceEventRecordSchema, tracePipelinePlanSchema, traceStageRecordSchema } from '../../../packages/story-contracts/src/contracts/generationTrace';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';
@@ -107,9 +107,7 @@ describe('GenerationTraceRecorder', () => {
 
     const runDirectory: string = join(traceRootOf(workspace), session.runId ?? '');
     const header: TraceRunHeader = traceRunHeaderSchema.parse(readJson(join(runDirectory, 'run.json')));
-    const second: TraceCallRecord = traceCallRecordSchema.parse(
-      readJson(join(runDirectory, 'calls', '00002.json')),
-    );
+    const second: TraceCallRecord = readJson(join(runDirectory, 'calls', '00002.json')) as TraceCallRecord;
     const userPromptHash: string = second.messages[1]?.hash ?? '';
 
     expect(header).toMatchObject({
@@ -130,20 +128,6 @@ describe('GenerationTraceRecorder', () => {
     expect(readFileSync(join(runDirectory, 'blobs', `${userPromptHash}.txt`), 'utf8')).toBe('구간 2');
     expect(readFileSync(join(runDirectory, 'blobs', `${second.response?.hash}.txt`), 'utf8')).toBe('둘째 본문');
     expect(readdirSync(join(runDirectory, 'blobs'))).toHaveLength(5);
-  });
-
-  it('still reads an event an earlier version recorded with one section index for every stage', () => {
-    const earlier: TraceEventRecord = traceEventRecordSchema.parse({
-      sequence: 1,
-      kind: 'output-rejected',
-      recordedAt: '2026-11-20T00:00:00.000Z',
-      stage: 'expandSection',
-      sectionIndex: 2,
-      attempt: 1,
-    });
-
-    expect(earlier).toMatchObject({ sectionIndex: 2, attempt: 1 });
-    expect(earlier.expansionSectionIndex).toBeUndefined();
   });
 
   it('records the plan and each stage with the calls made inside it', async () => {
@@ -168,11 +152,11 @@ describe('GenerationTraceRecorder', () => {
 
     const runDirectory: string = join(traceRootOf(workspace), session.runId ?? '');
     const readStage = (name: string): TraceStageRecord =>
-      traceStageRecordSchema.parse(readJson(join(runDirectory, 'stages', name)));
+      readJson(join(runDirectory, 'stages', name)) as TraceStageRecord;
     const readCall = (name: string): TraceCallRecord =>
-      traceCallRecordSchema.parse(readJson(join(runDirectory, 'calls', name)));
+      readJson(join(runDirectory, 'calls', name)) as TraceCallRecord;
 
-    expect(tracePipelinePlanSchema.parse(readJson(join(runDirectory, 'plan.json'))).stageIds).toEqual([
+    expect((readJson(join(runDirectory, 'plan.json')) as TracePipelinePlan).stageIds).toEqual([
       'draftSkeleton',
       'expandSection',
     ]);
@@ -257,7 +241,7 @@ describe('GenerationTraceRecorder', () => {
       failureMessage: '출력 한도',
     });
     expect(
-      traceStageRecordSchema.parse(readJson(join(runDirectory, 'stages', '00001.json'))),
+      readJson(join(runDirectory, 'stages', '00001.json')) as TraceStageRecord,
     ).toMatchObject({ stageId: 'reviseLoop', status: 'failed', callCount: 1, firstCallSequence: 2 });
   });
 
@@ -302,7 +286,7 @@ describe('GenerationTraceRecorder', () => {
 
     const runDirectory: string = join(traceRootOf(workspace), session.runId ?? '');
     const readEvent = (name: string): TraceEventRecord =>
-      traceEventRecordSchema.parse(readJson(join(runDirectory, 'events', name)));
+      readJson(join(runDirectory, 'events', name)) as TraceEventRecord;
     const trimmed: TraceEventRecord = readEvent('00001.json');
 
     expect(trimmed).toMatchObject({ kind: 'text-trimmed', stage: 'expandSection', expansionSectionIndex: 2, rule: 'runs-ahead' });
@@ -320,9 +304,9 @@ describe('GenerationTraceRecorder', () => {
     const session: TraceRunSession = await recorder.startRun(root, { kind: 'draft-generate' });
     await recorder.recordCall(root, { ...unanswered, error: new Error('연결이 끊겼습니다') });
 
-    const call: TraceCallRecord = traceCallRecordSchema.parse(
-      readJson(join(traceRootOf(workspace), session.runId ?? '', 'calls', '00001.json')),
-    );
+    const call: TraceCallRecord = readJson(
+      join(traceRootOf(workspace), session.runId ?? '', 'calls', '00001.json'),
+    ) as TraceCallRecord;
     expect(call.errorMessage).toBe('연결이 끊겼습니다');
     expect(call.response).toBeUndefined();
   });

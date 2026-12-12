@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  legacyVscodeSettingKeys,
   migrateVscodeSettingsToHome,
   type LegacyVscodeConfigurationLike
 } from "@/infrastructure/settings/migrateVscodeSettings"
@@ -60,6 +59,25 @@ function createSecrets(initial: Record<string, string>): StoryboardSecretStorage
 
 describe("migrateVscodeSettingsToHome", () => {
   it("moves every legacy setting to a key config.json still reads", async () => {
+    const legacyVscodeSettingKeys: readonly string[] = [
+      "defaultProvider",
+      "providers.openai.model",
+      "providers.claude.model",
+      "providers.google.model",
+      "providers.ollama.baseUrl",
+      "providers.ollama.model",
+      "tasks",
+      "grammar.realtimeEnabled",
+      "slop.realtimeEnabled",
+      "ai.contextCondenseEnabled",
+      "draft.reviseMaxIterations",
+      "draft.reviseAfterGenerate",
+      "draft.reviseScoreThreshold",
+      "draft.maxCompressionPercent",
+      "studio.validation",
+      "draft.sceneBreakEnabled",
+      "draft.sceneBreakSeparator"
+    ]
     const legacy: Layers = { user: new Map(legacyVscodeSettingKeys.map((key) => [key, true])), workspace: new Map() }
     const home: Layers = { user: new Map(), workspace: new Map() }
 
@@ -168,11 +186,5 @@ describe("migrateVscodeSettingsToHome", () => {
     })
 
     expect(result).toEqual({ movedSettings: [], movedApiKeys: [] })
-  })
-
-  it("lists every key the extension used to contribute", () => {
-    expect(legacyVscodeSettingKeys).toContain("defaultProvider")
-    expect(legacyVscodeSettingKeys).toContain("draft.sceneBreakSeparator")
-    expect(new Set(legacyVscodeSettingKeys).size).toBe(legacyVscodeSettingKeys.length)
   })
 })

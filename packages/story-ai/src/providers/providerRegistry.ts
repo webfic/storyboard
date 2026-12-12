@@ -84,11 +84,6 @@ export class AiProviderRegistry {
     return this.generateWithProvider(providerId, request, model);
   }
 
-  public generateStream(request: AiGenerateRequest): AsyncIterable<AiStreamChunk> {
-    const { providerId, model } = this.getTaskAiConfig(request.taskName);
-    return this.generateStreamWithProvider(providerId, request, model);
-  }
-
   public getTaskProvider(taskName: AiTaskName): AiProviderId {
     this.assertTaskProviderConfigured(taskName);
     return this.options.configBridge.getTaskProvider(taskName);

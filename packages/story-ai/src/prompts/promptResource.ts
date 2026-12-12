@@ -193,10 +193,6 @@ class PromptResourceStore {
   public clearOverrides(): void {
     this.overrides.clear();
   }
-
-  public overriddenKeys(): readonly string[] {
-    return [...this.overrides.keys()];
-  }
 }
 
 export const promptResources: PromptResourceStore = new PromptResourceStore();

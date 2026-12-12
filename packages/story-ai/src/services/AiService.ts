@@ -1,7 +1,6 @@
 import {
   type StudioCardSeed,
   type AiGenerateResponse,
-  type AiStreamChunk,
   type AiTaskName,
   type StudioAgentAction,
   type StudioValidationVerdict,
@@ -568,17 +567,6 @@ export class StoryboardAiService {
     options: GenerateTextOptions = {},
   ): Promise<string[]> {
     return this.interviewAiService.distillNarratorInterview(input, options);
-  }
-
-  public async *generateTextStream(
-    taskName: AiTaskName,
-    messages: ReadonlyArray<{
-      readonly role: AiMessageRole;
-      readonly content: string;
-    }>,
-    options: GenerateTextOptions,
-  ): AsyncIterable<AiStreamChunk> {
-    yield* this.gateway.generateStream(taskName, messages, options);
   }
 
   public async generateText(

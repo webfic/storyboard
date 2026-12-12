@@ -77,17 +77,4 @@ export class FindingStore {
     const finding: Finding | undefined = this.find(kind, subject);
     return finding?.inputHash === inputHash ? finding : undefined;
   }
-
-  public list(kind: FindingKind): readonly Finding[] {
-    return this.database
-      .all('SELECT * FROM findings WHERE kind = ? ORDER BY subject', [kind])
-      .flatMap((row): Finding[] => {
-        const finding: Finding | undefined = toFinding(row);
-        return finding === undefined ? [] : [finding];
-      });
-  }
-
-  public remove(kind: FindingKind, subject: string): void {
-    this.database.run('DELETE FROM findings WHERE kind = ? AND subject = ?', [kind, subject]);
-  }
 }

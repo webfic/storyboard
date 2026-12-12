@@ -33,8 +33,8 @@ describe('session store', () => {
     expect(history.map((session) => session.kind)).toEqual(['studio', 'interview']);
     expect(history[0]).toMatchObject({ id: first.id, data: { turns: ['엘리아를 만들어 줘'] } });
     expect(history[0]?.closedAt).toBeDefined();
-    expect(reopened.findOpen('interview', elia)?.id).toBe(second.id);
-    expect(reopened.findOpen('studio', elia)).toBeUndefined();
+    expect(history[1]).toMatchObject({ id: second.id });
+    expect(history[1]?.closedAt).toBeUndefined();
   });
 
   it('lists the sessions that hold proposals waiting to be applied', async () => {
@@ -46,7 +46,6 @@ describe('session store', () => {
 
     expect(sessions.listWithPending().map((session) => session.kind).sort()).toEqual(['absorb', 'studio']);
     expect(sessions.find(studio.id)?.data).toEqual({ pending: [{ facet: 'traits' }] });
-    expect(sessions.findOpen('absorb')?.elementId).toBeUndefined();
   });
 });
 
@@ -68,8 +67,6 @@ describe('run store', () => {
     runs.saveNovelRun({ ...state, status: 'paused', updatedAt: '2026-11-11T00:05:00.000Z' });
 
     expect(runs.findLatestNovelRun()).toMatchObject({ runId: 'run-1', status: 'paused' });
-    runs.removeNovelRun('run-1');
-    expect(runs.findLatestNovelRun()).toBeUndefined();
   });
 });
 

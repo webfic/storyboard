@@ -41,26 +41,10 @@ export class ChapterSummaryStore {
     );
   }
 
-  public find(threadId: string, chapterId: string): CachedChapterSummary | undefined {
-    const row: SqlRow | undefined = this.database.first(
-      'SELECT * FROM chapter_summaries WHERE thread = ? AND chapter = ?',
-      [threadId, chapterId],
-    );
-
-    return row === undefined ? undefined : toCachedChapterSummary(row);
-  }
-
   public listThread(threadId: string): readonly CachedChapterSummary[] {
     return this.database
       .all('SELECT * FROM chapter_summaries WHERE thread = ? ORDER BY chapter', [threadId])
       .map(toCachedChapterSummary);
-  }
-
-  public listMissing(threadId: string, chapterIds: readonly string[]): readonly string[] {
-    const cachedIds: ReadonlySet<string> = new Set(
-      this.listThread(threadId).map((entry) => entry.chapterId),
-    );
-    return chapterIds.filter((chapterId) => !cachedIds.has(chapterId));
   }
 
   public remove(threadId: string, chapterId: string): void {

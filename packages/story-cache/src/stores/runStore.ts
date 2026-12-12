@@ -40,10 +40,6 @@ export class RunStore implements IRunStore {
     return row === undefined ? undefined : parseNovelRunState(String(row.data));
   }
 
-  public removeNovelRun(runId: string): void {
-    this.database.run('DELETE FROM runs WHERE id = ? AND kind = ?', [runId, novelRunKind]);
-  }
-
   public saveSceneDraftCheckpoint(row: SceneDraftCheckpointRow): void {
     this.database.run(
       `INSERT OR REPLACE INTO runs (id, kind, status, started_at, updated_at, data) VALUES (?, ?, ?, ?, ?, ?)`,

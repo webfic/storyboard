@@ -25,21 +25,20 @@ describe('element index', () => {
 
     expect(index.findByPath('character/elia.card')).toEqual(eliaRow);
     expect(index.findById(rooftop)).toEqual([sceneRow]);
-    expect(index.list('scene')).toEqual([sceneRow]);
   });
 
-  it('keeps both folders of a copied uuid and rebuilds from scratch', async () => {
+  it('keeps both folders of a copied uuid until one is removed', async () => {
     const index: ElementIndexStore = new ElementIndexStore(await workspaces.openFreshCache());
     index.upsert({ id: elia, kind: 'character', slug: 'elia', path: 'character/elia.card', cardHash: 'sha256:aa' });
     index.upsert({ id: elia, kind: 'character', slug: 'elia-copy', path: 'character/elia-copy.card', cardHash: 'sha256:aa' });
 
     expect(index.findById(elia)).toHaveLength(2);
 
-    index.replaceAll([{ id: elia, kind: 'character', slug: 'elia', path: 'character/elia.card', cardHash: 'sha256:cc' }]);
+    index.remove('character/elia-copy.card');
 
-    expect(index.list()).toEqual([{ id: elia, kind: 'character', slug: 'elia', path: 'character/elia.card', cardHash: 'sha256:cc' }]);
-    index.remove('character/elia.card');
-    expect(index.list()).toEqual([]);
+    expect(index.findById(elia)).toEqual([
+      { id: elia, kind: 'character', slug: 'elia', path: 'character/elia.card', cardHash: 'sha256:aa' },
+    ]);
   });
 });
 

@@ -32,10 +32,6 @@ export class SettingsManager {
     return this.dependencies.configBridge;
   }
 
-  public get secrets(): SecretStore {
-    return this.dependencies.secretStore;
-  }
-
   public setApiKey(providerId: AiProviderId, apiKey: string): Promise<void> {
     return this.dependencies.secretStore.setApiKey(providerId, apiKey);
   }
@@ -50,10 +46,6 @@ export class SettingsManager {
 
   public getOAuthConnection(providerId: AiProviderId): Promise<OAuthConnection | undefined> {
     return this.dependencies.secretStore.getOAuthConnection(providerId);
-  }
-
-  public setOAuthConnection(providerId: AiProviderId, connection: OAuthConnection): Promise<void> {
-    return this.dependencies.secretStore.setOAuthConnection(providerId, connection);
   }
 
   public onDidChangeApiKey(providerId: AiProviderId, listener: () => void): DisposableHandle {

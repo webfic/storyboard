@@ -65,10 +65,6 @@ export class DraftRevisionStore {
     ).map((entry) => entry.fileName);
   }
 
-  public async removeAll(sceneId: string): Promise<void> {
-    await this.dependencies.fileSystem.delete(this.revisionDirectoryOf(sceneId));
-  }
-
   private async pruneOldRevisions(historyDirectory: StoryUri): Promise<void> {
     const revisions: readonly NumberedRevision[] = listNumberedRevisions(
       await this.dependencies.fileSystem.listFileNames(historyDirectory),

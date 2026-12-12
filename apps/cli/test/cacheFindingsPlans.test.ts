@@ -29,23 +29,22 @@ describe('finding store', () => {
     findings.record({ kind: 'background-conflict', subject: school, inputHash: 'sha256:bb', data: [] });
     findings.record({ kind: 'background-conflict', subject: rooftop, inputHash: 'sha256:cc', data: [{ items: ['가', '나'] }] });
 
-    expect(findings.list('background-conflict').map((finding) => finding.subject)).toEqual([rooftop, school].sort());
+    expect(findings.findCurrent('background-conflict', school, 'sha256:bb')?.subject).toBe(school);
     expect(findings.findCurrent('background-conflict', rooftop, 'sha256:aa')).toBeUndefined();
     expect(findings.findCurrent('background-conflict', rooftop, 'sha256:cc')?.data).toEqual([{ items: ['가', '나'] }]);
-    findings.remove('background-conflict', school);
-    expect(findings.list('background-conflict').map((finding) => finding.subject)).toEqual([rooftop]);
   });
 });
 
 describe('chapter summary store', () => {
-  it('keeps a summary per thread and chapter and names the chapters it lacks', async () => {
+  it('keeps a summary per thread and chapter', async () => {
     const summaries: ChapterSummaryStore = new ChapterSummaryStore(await workspaces.openFreshCache());
     summaries.save({ threadId: 'main', chapterId: 'chapter-1', inputHash: 'sha256:aa', summary: '전학 첫날' });
     summaries.save({ threadId: 'jun', chapterId: 'chapter-1', inputHash: 'sha256:bb', summary: '준의 편지' });
     summaries.save({ threadId: 'main', chapterId: 'chapter-1', inputHash: 'sha256:cc', summary: '전학 첫날, 다시' });
 
-    expect(summaries.find('main', 'chapter-1')).toMatchObject({ inputHash: 'sha256:cc', summary: '전학 첫날, 다시' });
-    expect(summaries.listMissing('main', ['chapter-1', 'chapter-2', 'chapter-3'])).toEqual(['chapter-2', 'chapter-3']);
+    expect(summaries.listThread('main')).toEqual([
+      expect.objectContaining({ chapterId: 'chapter-1', inputHash: 'sha256:cc', summary: '전학 첫날, 다시' }),
+    ]);
     summaries.remove('jun', 'chapter-1');
     expect(summaries.listThread('jun')).toEqual([]);
   });

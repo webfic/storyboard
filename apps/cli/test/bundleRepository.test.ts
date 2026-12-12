@@ -56,7 +56,7 @@ describe('element bundle repository', () => {
     ]);
     expect(listing.warnings).toEqual([]);
     expect(findBundle(listing.bundles, 'character/elia.card').statements).toHaveLength(9);
-    expect(index.list('scene')).toEqual([expect.objectContaining({ slug: 'rooftop', path: 'scene/002-rooftop.card' })]);
+    expect(index.findByPath('scene/002-rooftop.card')).toEqual(expect.objectContaining({ slug: 'rooftop' }));
   });
 
   it('warns once about a card changed outside the engine and reads it', async () => {

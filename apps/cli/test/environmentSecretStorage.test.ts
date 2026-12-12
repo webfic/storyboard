@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   createApiKeySecretKey,
@@ -85,13 +85,12 @@ describe('cli api key from the environment', () => {
   beforeEach(() => {
     home = mkdtempSync(join(tmpdir(), 'env-key-home-'));
     workspace = mkdtempSync(join(tmpdir(), 'env-key-ws-'));
-    process.env.STORYBOARD_HOME = home;
-    process.env[anthropicKeyVariable] = 'sk-env-secret';
+    vi.stubEnv('STORYBOARD_HOME', home);
+    vi.stubEnv(anthropicKeyVariable, 'sk-env-secret');
   });
 
   afterEach(() => {
-    delete process.env.STORYBOARD_HOME;
-    delete process.env[anthropicKeyVariable];
+    vi.unstubAllEnvs();
     rmSync(home, { recursive: true, force: true });
     rmSync(workspace, { recursive: true, force: true });
   });

@@ -62,6 +62,9 @@ storyboard setup --provider claude
 storyboard apikey set claude
 ```
 
+파일을 둘 수 없는 곳(클라우드 세션, CI)에서는 CLI가 환경 변수 `STORYBOARD_ANTHROPIC_KEY`의 키를 대신
+읽습니다. 파일과 환경 변수에 둘 다 키가 있으면 환경 변수를 씁니다. 확장은 파일에서만 읽습니다.
+
 **VS Code 확장**: 명령 팔레트에서 **Storyboard: 설정 열기**를 실행하고 Claude 카드에 키를 입력한 뒤
 저장합니다.
 

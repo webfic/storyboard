@@ -1,5 +1,4 @@
 import {
-  generationParameterIds,
   sectionViolationKinds,
   type GenerationKnobs,
   type ViolationWeights,
@@ -70,12 +69,6 @@ export function generationParameterDefault(id: string): number {
   }
 
   return value;
-}
-
-export function defaultGenerationKnobs(): Readonly<Record<string, number>> {
-  return Object.fromEntries(
-    generationParameterIds.map((id) => [id, generationParameterDefault(id)]),
-  );
 }
 
 function knob(tuning: GenerationKnobs | undefined, id: string): number {

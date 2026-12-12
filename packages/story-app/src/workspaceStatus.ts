@@ -32,16 +32,6 @@ export type WorkspaceNextStep =
   | 'review-manuscript'
   | 'none';
 
-export const workspaceNextSteps: readonly WorkspaceNextStep[] = [
-  'fill-contract',
-  'generate-outline',
-  'seed-scenes',
-  'generate-drafts',
-  'assemble-manuscript',
-  'review-manuscript',
-  'none',
-];
-
 export interface WorkspaceOutlineStatus {
   readonly hasSynopsis: boolean;
   readonly hasChapterPlan: boolean;

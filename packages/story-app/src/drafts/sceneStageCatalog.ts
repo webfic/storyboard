@@ -32,10 +32,6 @@ export const sceneStageCatalog = [
   { id: 'attributeDialogue', label: '화자 붙이기', requires: ['expandSection'] },
 ] as const satisfies readonly (PipelineStageDefinition & { readonly id: SceneStageId })[];
 
-export const sceneStageIds: readonly SceneStageId[] = sceneStageCatalog.map(
-  (definition) => definition.id,
-);
-
 export const sceneDefaultStageIds: readonly SceneStageId[] = (
   sceneStageCatalog as readonly PipelineStageDefinition[]
 )

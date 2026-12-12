@@ -38,10 +38,6 @@ export function parseInterviewAxesFile(text: string): InterviewAxesFile {
   return interviewAxesFileSchema.parse(JSON.parse(text));
 }
 
-export function serializeInterviewAxesFile(file: InterviewAxesFile): string {
-  return `${JSON.stringify(file, null, 2)}\n`;
-}
-
 export type InterviewWorkingModelParseErrorCode = 'invalid-json' | 'invalid-schema';
 
 export class InterviewWorkingModelParseError extends Error {
@@ -82,8 +78,4 @@ export function parseInterviewWorkingModel(text: string): InterviewWorkingModel 
     `인터뷰 작업 모델 스키마가 올바르지 않습니다. (${details})`,
     parsed.error,
   );
-}
-
-export function serializeInterviewWorkingModel(model: InterviewWorkingModel): string {
-  return `${JSON.stringify(model, null, 2)}\n`;
 }

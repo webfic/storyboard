@@ -112,7 +112,6 @@ export {
 export type { GenerationKnobs } from '#contracts/contracts/generationParameters';
 export {
   generationParameterCatalog,
-  generationParameterIds,
   findGenerationParameter,
   sectionOutputLimitParameterId,
 } from '#contracts/contracts/generationParameters';

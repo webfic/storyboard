@@ -4,11 +4,6 @@ import { z } from 'zod';
 import { listBackgroundFactLines, type BackgroundFactConflict } from '@storyboard/story-contracts';
 import type { BackgroundCard } from '@storyboard/story-format';
 
-export interface BackgroundFactConflictRecord {
-  readonly inputKey: string;
-  readonly conflicts: readonly BackgroundFactConflict[];
-}
-
 const backgroundFactConflictListSchema: z.ZodType<BackgroundFactConflict[]> = z.array(
   z.object({ items: z.tuple([z.string(), z.string()]) }),
 );

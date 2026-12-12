@@ -240,10 +240,6 @@ export function isDirectBackgroundCardRelativePath(relativePath: string): boolea
   return parseElementCardRelativePath('background', relativePath) !== undefined;
 }
 
-export function isDirectNarratorCardRelativePath(relativePath: string): boolean {
-  return parseElementCardRelativePath('narrator', relativePath) !== undefined;
-}
-
 export function parseSceneBundleStemFromRelativePath(relativePath: string): string | undefined {
   const segments: readonly string[] = relativePath.replace(/\\/g, '/').split('/');
   const [directory, bundleDirectory] = segments;

@@ -15,5 +15,3 @@ export interface CommandContext {
   readonly args: ParsedArguments;
   readonly stdout?: TerminalStream;
 }
-
-export type CommandHandler = (context: CommandContext) => Promise<CommandOutcome>;

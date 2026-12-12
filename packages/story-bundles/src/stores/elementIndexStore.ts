@@ -36,14 +36,6 @@ function toIndexedElements(rows: readonly SqlRow[]): readonly IndexedElement[] {
 export class ElementIndexStore {
   public constructor(private readonly database: CacheDatabase) {}
 
-  public list(kind?: ElementKind): readonly IndexedElement[] {
-    return kind === undefined
-      ? toIndexedElements(this.database.all('SELECT * FROM element_index ORDER BY path'))
-      : toIndexedElements(
-          this.database.all('SELECT * FROM element_index WHERE kind = ? ORDER BY path', [kind]),
-        );
-  }
-
   public findByPath(path: string): IndexedElement | undefined {
     const row: SqlRow | undefined = this.database.first(
       'SELECT * FROM element_index WHERE path = ?',
@@ -78,12 +70,5 @@ export class ElementIndexStore {
 
   public remove(path: string): void {
     this.database.run('DELETE FROM element_index WHERE path = ?', [path]);
-  }
-
-  public replaceAll(elements: readonly IndexedElement[]): void {
-    this.database.transaction((): void => {
-      this.database.run('DELETE FROM element_index');
-      elements.forEach((element) => this.upsert(element));
-    });
   }
 }

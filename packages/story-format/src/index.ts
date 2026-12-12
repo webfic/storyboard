@@ -88,8 +88,6 @@ export {
 export type { BundleDirectoryNameParts } from '#format/format/bundlePaths';
 export {
   bundleFileNames,
-  bundleMemoryDirectoryName,
-  bundleMemoryFileExtension,
   elementKindDirectories,
   formatSceneNumber,
   formatNumberedSceneStem,

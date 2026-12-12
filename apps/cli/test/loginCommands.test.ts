@@ -9,6 +9,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createFileSecretStorage, SecretStore } from '@storyboard/story-settings';
 import type { ParsedArguments } from '@/cliArguments';
 import { commands, findCommand } from '@/commands';
 import { HiddenProviderSwitch } from '@/commands/hiddenProviderSwitch';
@@ -161,7 +162,7 @@ describe('storyboard logout', () => {
     writeHome({ [enabledKey]: true });
     const server = createAuthorizationServer();
     const current = container();
-    await current.settings.setOAuthConnection('chatgpt', {
+    await new SecretStore(createFileSecretStorage(join(home, 'secrets.json'))).setOAuthConnection('chatgpt', {
       hostId: 'urn:uuid:host-1',
       registration: { clientId: 'oaiapp_1', subject: 'user-1' },
       tokens: {
@@ -191,7 +192,7 @@ describe('apikey show with a login provider', () => {
   it('lists the login beside the keys, never the token', async () => {
     writeHome({ [enabledKey]: true });
     const current = container();
-    await current.settings.setOAuthConnection('chatgpt', {
+    await new SecretStore(createFileSecretStorage(join(home, 'secrets.json'))).setOAuthConnection('chatgpt', {
       hostId: 'urn:uuid:host-1',
       registration: { clientId: 'oaiapp_1', subject: 'user-1', email: 'writer@example.com' },
       tokens: {
@@ -283,7 +284,7 @@ describe('setup and doctor with the login provider', () => {
       'providers.chatgpt.model': 'gpt-6-sol',
     });
     const current = container();
-    await current.settings.setOAuthConnection('chatgpt', {
+    await new SecretStore(createFileSecretStorage(join(home, 'secrets.json'))).setOAuthConnection('chatgpt', {
       hostId: 'urn:uuid:host-1',
       registration: { clientId: 'oaiapp_1', subject: 'user-1', email: 'writer@example.com' },
       tokens: {

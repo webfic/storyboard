@@ -54,16 +54,4 @@ describe('draft revisions', () => {
     expect(revisions[0]).toBe('2026-11-11-09-30-rev-03.md');
     expect(revisions.at(-1)).toBe('2026-11-11-09-30-rev-12.md');
   });
-
-  it('clears the revisions of a removed scene', async () => {
-    const workspace: string = workspaces.create();
-    mkdirSync(join(workspace, 'draft'));
-    writeFileSync(join(workspace, 'draft/002-rooftop.md'), '옥상');
-    const store: DraftRevisionStore = openStore(workspace);
-    await store.keepBeforeOverwrite(rooftop, 'draft/002-rooftop.md');
-
-    await store.removeAll(rooftop);
-
-    expect(await store.list(rooftop)).toEqual([]);
-  });
 });

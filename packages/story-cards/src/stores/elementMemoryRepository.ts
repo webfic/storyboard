@@ -1,6 +1,4 @@
 import {
-  bundleMemoryDirectoryName,
-  bundleMemoryFileExtension,
   bundleMemoryRelativePath,
   parseElementMemory,
   serializeElementMemory,
@@ -24,12 +22,5 @@ export class ElementMemoryRepository {
       bundleMemoryRelativePath(bundlePath, threadId),
       serializeElementMemory(memory),
     );
-  }
-
-  public async listThreads(bundlePath: string): Promise<readonly string[]> {
-    return (await this.files.listFileNames(`${bundlePath}/${bundleMemoryDirectoryName}`))
-      .filter((name) => name.endsWith(bundleMemoryFileExtension))
-      .map((name) => name.slice(0, -bundleMemoryFileExtension.length))
-      .sort();
   }
 }

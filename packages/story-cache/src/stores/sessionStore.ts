@@ -152,14 +152,4 @@ export class SessionStore implements ISessionStore {
       this.database.all('SELECT * FROM sessions WHERE pending_count > 0 ORDER BY opened_at, id'),
     );
   }
-
-  public findOpen(kind: SessionKind, elementId?: string): SessionRecord | undefined {
-    const row: SqlRow | undefined = this.database.first(
-      `SELECT * FROM sessions WHERE kind = ? AND closed_at IS NULL AND element_id IS ?
-       ORDER BY opened_at DESC LIMIT 1`,
-      [kind, elementId ?? null],
-    );
-
-    return row === undefined ? undefined : toSessionRecord(row);
-  }
 }

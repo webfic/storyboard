@@ -45,8 +45,7 @@ describe('element memory', () => {
     await memories.write('character/elia.card', 'jun', { persona: '준 쪽에서 본 엘리아', voiceSample: [{ text: '응.', source: 'draft:003' }] });
 
     expect(existsSync(join(workspace, 'character/elia.card/memory/jun.yaml'))).toBe(true);
-    expect(await memories.listThreads('character/elia.card')).toEqual(['jun', 'main']);
-    expect(await memories.listThreads('narrator/elia-first.card')).toEqual([]);
+    expect((await memories.read('character/elia.card', 'jun')).persona).toBe('준 쪽에서 본 엘리아');
   });
 });
 

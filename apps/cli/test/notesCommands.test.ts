@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { buildNoteAbsorbPlan, NodeUri, type NoteAbsorbPlan } from '@storyboard/story-model';
+import { createFileSecretStorage, SecretStore } from '@storyboard/story-settings';
 import { coerceNoteExtraction } from '../../../packages/story-contracts/src/contracts/noteExtraction';
 import type { PlanNoteAbsorbRequest } from '../../../packages/story-app/src/notes/planNoteAbsorbUseCase';
 
@@ -622,12 +623,12 @@ describe('notes connect notion', () => {
     const real = container();
     await real.notes.connectNotion('  secret_abc  ');
 
-    expect(await real.settings.secrets.getNotionToken()).toBe('secret_abc');
+    expect(await new SecretStore(createFileSecretStorage(join(home, 'secrets.json'))).getNotionToken()).toBe('secret_abc');
     expect(readFileSync(join(home, 'secrets.json'), 'utf8')).toContain(
       'storyboard.integration.notion',
     );
 
     await real.notes.connectNotion('');
-    expect(await real.settings.secrets.getNotionToken()).toBeUndefined();
+    expect(await new SecretStore(createFileSecretStorage(join(home, 'secrets.json'))).getNotionToken()).toBeUndefined();
   });
 });

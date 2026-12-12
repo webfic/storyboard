@@ -29,11 +29,4 @@ export class BundleFileAccess {
       new TextEncoder().encode(text),
     );
   }
-
-  public async listFileNames(relativeDirectory: string): Promise<readonly string[]> {
-    const uri: StoryUri = this.uriOf(relativeDirectory);
-    return (await this.dependencies.fileSystem.exists(uri))
-      ? await this.dependencies.fileSystem.listFileNames(uri)
-      : [];
-  }
 }

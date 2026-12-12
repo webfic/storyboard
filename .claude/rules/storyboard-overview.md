@@ -126,7 +126,8 @@ What each check actually enforces, so a green run is not read as more than it is
   (`OWNED_LITERALS`) appears only in its owner file across
   every app and package; no package imports itself through its own package name; and every
   package entry names what it exports (no `export *`) and exports only names another package or
-  an app source imports (`checkEntryExportsAreUsed`); and every workspace declares in its
+  an app source (the extension's harness counting as one) imports (`checkEntryExportsAreUsed`);
+  and every workspace declares in its
   `package.json` exactly the `@storyboard/*` packages it imports, an app counting its tests and
   scripts (`checkDeclaredWorkspaceDependencies`).
 - `scripts/architecture/check-orphans.mjs` (the last step of the root `npm run lint`, set up in
@@ -140,7 +141,10 @@ What each check actually enforces, so a green run is not read as more than it is
   `scripts/architecture/orphanExceptions.json`, and an exception that matches nothing fails too.
 - `apps/vscode/scripts/check-architecture.mjs` — the extension entry may import only `vscode` and
   `@/bootstrap/*`; `infrastructure` may not import `presentation` or `bootstrap`; no import cycles.
-  The inner layers left for the engine, so nothing here validates them any more.
+  The inner layers left for the engine, so nothing here validates them any more. The generation
+  harness (`apps/vscode/scripts/harness`) drives the engine through `StoryboardApplication` like
+  an app: it imports only what an app may (`refuseEnginePackages`), and the extension's `lint`
+  type-checks it with `tsconfig.harness.json`.
 - `apps/cli` enforces its own ordered layer direction and rejects cycles, and additionally fails
   if it imports the pipeline assembly symbols from `story-drafts` or `story-app`
   (`refusePipelineAssembly` in `scripts/architecture/runner.mjs`), which would be a second copy of

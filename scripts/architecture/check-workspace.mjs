@@ -372,7 +372,12 @@ function checkWebviewImports(failures) {
 // A package entry is the package's public surface, so it names what it exports and exports only
 // what another package or an app actually imports from it. A name only tests use stays in its
 // module, and the test imports that module directly.
-const APP_SOURCE_ROOTS = ['apps/cli/src', 'apps/vscode/src', 'apps/vscode/webview-ui/src'];
+const APP_SOURCE_ROOTS = [
+  'apps/cli/src',
+  'apps/vscode/src',
+  'apps/vscode/webview-ui/src',
+  'apps/vscode/scripts/harness',
+];
 
 function listPackageEntries(name) {
   const manifest = JSON.parse(

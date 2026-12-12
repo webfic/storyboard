@@ -14,6 +14,7 @@ const EXTENSION_ENTRY = path.join(SOURCE_ROOT, 'extension.ts');
 const PRESENTATION_ROOT = path.join(SOURCE_ROOT, 'presentation');
 const INFRASTRUCTURE_ROOT = path.join(SOURCE_ROOT, 'infrastructure');
 const BOOTSTRAP_ROOT = path.join(SOURCE_ROOT, 'bootstrap');
+const HARNESS_ROOT = path.join(PACKAGE_ROOT, 'scripts', 'harness');
 
 // What is left in the extension after the engine took the inner layers: infrastructure adapts
 // VSCode for the engine, presentation drives it, bootstrap wires them. An adapter that reaches into
@@ -46,4 +47,8 @@ runArchitectureCheck('Extension', SOURCE_ROOT, {
     requireAliasForSourceImport(SOURCE_ROOT, '@/'),
   ],
   aliases: { '@/': '@/' },
+});
+
+runArchitectureCheck('Extension harness', HARNESS_ROOT, {
+  importRules: [refuseEnginePackages('Extension harness', { canImportRpcContract: true })],
 });

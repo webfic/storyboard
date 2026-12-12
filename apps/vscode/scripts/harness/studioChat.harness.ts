@@ -1,60 +1,28 @@
-import { VscodeFileSystem } from '@/infrastructure/vscode/vscodeFileSystem';
-import nodeFs from 'node:fs/promises';
-
-import * as vscode from 'vscode';
+import type * as vscode from 'vscode';
 import { test } from 'vitest';
 
-import { StoryboardAiService } from '@storyboard/story-ai';
-import type { AiProviderRegistry } from '@storyboard/story-ai';
 import type {
-  AiGenerateResponse,
-  AiProvider,
-  StudioChatTurn,
-  StudioEntity,
-} from '@storyboard/story-contracts';
-
-import {
-  StudioContextRepository,
-  StudioChatUseCase,
-  type StudioChatRequest,
-} from '@storyboard/story-studio';
-import type { AiGateway } from '@storyboard/story-ai';
-import { RevisionPlanRecorder } from '@storyboard/story-drafts';
-import { StudioFollowUpRepository } from '@storyboard/story-studio';
-import { WorkspaceCaches } from '@storyboard/story-cache';
-import { NodeSqlDatabaseHost } from '@storyboard/story-host-node';
-import { StudioProposalRpc } from '@/presentation/messaging/studioProposalRpcHandlers';
+  StudioChatRequest,
+  StudioEntityContext,
+  StudioSceneFocus,
+} from '@storyboard/story-app';
+import type { StudioChatTurn, StudioEntity } from '@storyboard/story-contracts';
+import type { StoryUri } from '@storyboard/story-format';
 import { StudioInvokeResolver } from '@/presentation/messaging/studioToolResolver';
 import type { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
-import type { StudioSceneFocus } from '@storyboard/story-studio';
-import type { IStoryboardLogger } from '@storyboard/story-host';
 
-import { createUsageSummary } from './usageSummary';
+import { createUsageSummary, type UsageSummary } from './usageSummary';
 import {
-  createHarnessProvider,
-  defaultHarnessModel,
-  resolveHarnessProviderId,
-} from './harnessProvider';
+  createHarnessApplication,
+  type HarnessApplication,
+  harnessLogger,
+} from './harnessApplication';
 
-function createStudioContext(): StudioContextRepository {
-  const caches: WorkspaceCaches = new WorkspaceCaches({
-    host: new NodeSqlDatabaseHost(),
-    fileSystem: new VscodeFileSystem(),
-  });
-  return new StudioContextRepository(
-    new VscodeFileSystem(),
-    new RevisionPlanRecorder({ fileSystem: new VscodeFileSystem(), caches }),
-  );
-}
-
-const workspace = process.env.STUDIO_WS ?? process.env.SCENE_WS ?? '';
-const providerId = resolveHarnessProviderId(
-  process.env.STUDIO_PROVIDER ?? process.env.SCENE_PROVIDER,
-);
-const model =
-  process.env.STUDIO_MODEL ?? process.env.SCENE_MODEL ?? defaultHarnessModel(providerId);
-const onlyScenario = process.env.STUDIO_CASE;
-const applyProposals = process.env.STUDIO_APPLY !== '0';
+const workspace: string = process.env.STUDIO_WS ?? process.env.SCENE_WS ?? '';
+const provider: string | undefined = process.env.STUDIO_PROVIDER ?? process.env.SCENE_PROVIDER;
+const model: string | undefined = process.env.STUDIO_MODEL ?? process.env.SCENE_MODEL;
+const onlyScenario: string | undefined = process.env.STUDIO_CASE;
+const shouldApplyProposals: boolean = process.env.STUDIO_APPLY !== '0';
 
 interface Scenario {
   readonly name: string;
@@ -133,69 +101,6 @@ const scenarios: readonly Scenario[] = [
     expectation: 'propose(draft) — 본문 일부 구간만 교체해야 한다',
   },
 ];
-
-function backVscodeFsWithDisk(): void {
-  const fsPathOf = (uri: unknown): string => String((uri as { fsPath: string }).fsPath);
-
-  vscode.workspace.fs.readFile = async (uri): Promise<Uint8Array> =>
-    new Uint8Array(await nodeFs.readFile(fsPathOf(uri)));
-
-  vscode.workspace.fs.stat = async (uri): Promise<{ type: 1; mtime: number }> => {
-    const stat = await nodeFs.stat(fsPathOf(uri));
-    return { type: 1, mtime: stat.mtimeMs };
-  };
-
-  vscode.workspace.fs.readDirectory = async (uri): Promise<Array<[string, number]>> => {
-    const entries = await nodeFs.readdir(fsPathOf(uri), { withFileTypes: true });
-    return entries.map((entry) => [entry.name, entry.isDirectory() ? 2 : 1]);
-  };
-
-  vscode.workspace.fs.writeFile = async (uri, content): Promise<void> => {
-    await nodeFs.writeFile(fsPathOf(uri), content);
-  };
-
-  vscode.workspace.fs.createDirectory = async (uri): Promise<void> => {
-    await nodeFs.mkdir(fsPathOf(uri), { recursive: true });
-  };
-}
-
-function createRegistry(provider: AiProvider): AiProviderRegistry {
-  const registry = {
-    generate: async (request: unknown): Promise<AiGenerateResponse> => {
-      const response = await provider.generate(request as never);
-      if (process.env.STUDIO_RAW === '1') {
-        console.log(`\n----- raw response -----\n${response.text}\n------------------------`);
-      }
-      return response;
-    },
-    generateWithProvider: (_id: unknown, request: unknown): Promise<AiGenerateResponse> =>
-      provider.generate(request as never),
-    getTaskProvider: (): string => providerId,
-    getTaskAiConfig: (): { readonly providerId: string; readonly model: string } => ({
-      providerId,
-      model,
-    }),
-  };
-
-  return registry as unknown as AiProviderRegistry;
-}
-
-const harnessLogger = {
-  warn: (message: string): void => console.log(`[warn] ${message}`),
-  info: (): void => undefined,
-} as unknown as IStoryboardLogger;
-
-function createGateway(
-  provider: AiProvider,
-  onUsage: ReturnType<typeof createUsageSummary>['onUsage'],
-): AiGateway {
-  const service = new StoryboardAiService(createRegistry(provider), { onUsage });
-
-  return {
-    createService: () => service,
-    getTaskProvider: () => providerId,
-  } as unknown as AiGateway;
-}
 
 const harnessDiagnostics = {
   publishContinuity: async (_uri: unknown, issues: readonly unknown[]): Promise<void> => {
@@ -284,27 +189,108 @@ function describeFollowUps(
   ].join('\n');
 }
 
-const followUpRepository = new StudioFollowUpRepository();
+function createTurnId(scenario: Scenario): string {
+  return `${scenario.name}-${Math.random().toString(36).slice(2, 8)}`;
+}
 
-const proposalHandlers = new StudioProposalRpc({
-  reviewService: { showDiffs: async (): Promise<void> => undefined } as never,
-  followUpRepository,
-  getProjectRoot: async (): Promise<never> => vscode.Uri.file(workspace) as never,
-  createFollowUpId: (): string => `harness-${Math.random().toString(36).slice(2, 10)}`,
-}).handlers();
+async function runScenario(harness: HarnessApplication, scenario: Scenario): Promise<void> {
+  const { application, workspaceRoot } = harness;
+  const context: StudioEntityContext | undefined =
+    await application.studio.context.readEntityContext(
+      workspaceRoot,
+      scenario.entity,
+      scenario.sceneFocus,
+    );
 
-async function applyProposal(entity: StudioEntity, turn: StudioChatTurn): Promise<string> {
-  if (turn.role !== 'assistant' || turn.kind !== 'proposal') {
-    return '';
+  if (!context) {
+    console.log(`\n### ${scenario.name} — 대상을 찾을 수 없음`);
+    return;
   }
 
-  const handler = proposalHandlers['studio.proposal.apply'];
-  const response = (await handler({ entity, turn } as never, {} as never)) as {
-    status: string;
-    message: string;
-  };
+  console.log(`\n${'='.repeat(78)}`);
+  console.log(`### ${scenario.name} — ${context.targetFile}`);
+  console.log(`기대: ${scenario.expectation}`);
+  console.log(`지시: ${scenario.instruction}`);
+  console.log('-'.repeat(78));
 
-  return `  apply(${response.status}): ${response.message}`;
+  const startedAt: number = Date.now();
+  const turns: readonly StudioChatTurn[] = await application.studio.chat({
+    workspaceRoot,
+    entityContext: context,
+    history: scenario.history ?? [],
+    instruction: scenario.instruction,
+    hasSelection: false,
+    resolveLookup: (requests) => application.studio.context.resolveLookups(workspaceRoot, requests),
+    ...resolveInvokeFor(harness, scenario, context),
+    resolveFollowUps: (followUps) =>
+      application.studio.context.resolveFollowUps(workspaceRoot, followUps),
+    createTurnId: () => createTurnId(scenario),
+    onStage: (stage) => console.log(`  [${stage}]`),
+  });
+  const elapsedSeconds: string = ((Date.now() - startedAt) / 1000).toFixed(1);
+
+  for (const turn of turns) {
+    console.log(describeTurn(turn));
+    await applyProposal(harness, scenario.entity, turn);
+  }
+
+  const waitingReasons: readonly string[] = (
+    await application.studio.followUps.list(workspaceRoot, scenario.entity)
+  ).map((followUp) => followUp.reason);
+  if (waitingReasons.length > 0) {
+    console.log(`  넘어온 작업 ${waitingReasons.length}건: ${waitingReasons.join(' / ')}`);
+  }
+
+  console.log(`  (${elapsedSeconds}s)`);
+}
+
+function resolveInvokeFor(
+  harness: HarnessApplication,
+  scenario: Scenario,
+  context: StudioEntityContext,
+): Pick<StudioChatRequest, 'resolveInvoke'> {
+  if (
+    context.patchTarget !== 'draft' ||
+    context.baseline === undefined ||
+    context.targetUri === undefined
+  ) {
+    return {};
+  }
+
+  const { application, workspaceRoot } = harness;
+  return {
+    resolveInvoke: new StudioInvokeResolver(
+      {
+        logger: harnessLogger,
+        diagnostics: harnessDiagnostics,
+        documents: { drafts: application.drafts, project: application.project },
+      },
+      {
+        workspaceRoot: asEditorUri(workspaceRoot),
+        sceneStem: scenario.entity.key,
+        draftUri: asEditorUri(context.targetUri),
+        baseline: context.baseline,
+      },
+    ).resolve,
+  };
+}
+
+function asEditorUri(uri: StoryUri): vscode.Uri {
+  return uri as vscode.Uri;
+}
+
+async function applyProposal(
+  harness: HarnessApplication,
+  entity: StudioEntity,
+  turn: StudioChatTurn,
+): Promise<void> {
+  if (!shouldApplyProposals || turn.role !== 'assistant' || turn.kind !== 'proposal') {
+    return;
+  }
+
+  const applied: { readonly status: string; readonly message: string } =
+    await harness.application.studio.applyProposal(harness.workspaceRoot, entity, turn);
+  console.log(`  apply(${applied.status}): ${applied.message}`);
 }
 
 test('studio chat against a real workspace', async () => {
@@ -312,106 +298,24 @@ test('studio chat against a real workspace', async () => {
     throw new Error('STUDIO_WS 를 지정하세요.');
   }
 
-  backVscodeFsWithDisk();
-
-  const provider = await createHarnessProvider(providerId, model);
-
-  if (process.env.STUDIO_SEED) {
-    const usage = createUsageSummary();
-    const seed = await (
-      createGateway(provider, usage.onUsage).createService(
-        vscode.Uri.file(workspace) as never,
-      ) as never as {
-        extractStudioCardSeed: (description: string) => Promise<unknown>;
-      }
-    ).extractStudioCardSeed(process.env.STUDIO_SEED);
-    console.log(`seed: ${JSON.stringify(seed)}`);
-    usage.print();
-    return;
-  }
-
-  const root = vscode.Uri.file(workspace) as never;
-  const usage = createUsageSummary();
-  const gateway = createGateway(provider, usage.onUsage);
-  const useCase = new StudioChatUseCase({ logger: harnessLogger, aiGateway: gateway });
-  const selected = onlyScenario
+  const usage: UsageSummary = createUsageSummary();
+  const harness: HarnessApplication = createHarnessApplication({
+    workspacePath: workspace,
+    ...(provider === undefined ? {} : { provider }),
+    ...(model === undefined ? {} : { model }),
+    onUsage: usage.onUsage,
+  });
+  const selected: readonly Scenario[] = onlyScenario
     ? scenarios.filter((scenario) => scenario.name === onlyScenario)
     : scenarios;
 
   try {
+    await harness.application.workspace.prepare(harness.workspaceRoot);
     for (const scenario of selected) {
-      const context = await createStudioContext().readEntityContext(
-        root,
-        scenario.entity,
-        scenario.sceneFocus,
-      );
-
-      if (!context) {
-        console.log(`\n### ${scenario.name} — 대상을 찾을 수 없음`);
-        continue;
-      }
-
-      console.log(`\n${'='.repeat(78)}`);
-      console.log(`### ${scenario.name} — ${context.targetFile}`);
-      console.log(`기대: ${scenario.expectation}`);
-      console.log(`지시: ${scenario.instruction}`);
-      console.log('-'.repeat(78));
-
-      const request: StudioChatRequest = {
-        workspaceRoot: root,
-        entityContext: context,
-        history: scenario.history ?? [],
-        instruction: scenario.instruction,
-        hasSelection: false,
-        isValidationEnabled: true,
-        resolveLookup: (requests) =>
-          createStudioContext().resolveLookups(root, requests),
-        ...(context.patchTarget === 'draft' &&
-        context.baseline !== undefined &&
-        context.targetUri !== undefined
-          ? {
-              resolveInvoke: new StudioInvokeResolver(
-                { aiGateway: gateway, logger: harnessLogger, diagnostics: harnessDiagnostics },
-                {
-                  workspaceRoot: root,
-                  sceneStem: scenario.entity.key,
-                  draftUri: context.targetUri as never,
-                  baseline: context.baseline,
-                },
-              ).resolve,
-            }
-          : {}),
-        resolveFollowUps: (followUps) =>
-          createStudioContext().resolveFollowUps(root, followUps),
-        createTurnId: () => `${scenario.name}-${Math.random().toString(36).slice(2, 8)}`,
-        onStage: (stage) => console.log(`  [${stage}]`),
-      };
-
-      const started = Date.now();
-      const turns = await useCase.send(request);
-      const elapsed = ((Date.now() - started) / 1000).toFixed(1);
-
-      for (const turn of turns) {
-        console.log(describeTurn(turn));
-
-        if (applyProposals) {
-          const applied = await applyProposal(scenario.entity, turn);
-          if (applied) {
-            console.log(applied);
-          }
-        }
-      }
-
-      const waiting = await followUpRepository.list(root, scenario.entity);
-      if (waiting.length > 0) {
-        console.log(
-          `  넘어온 작업 ${waiting.length}건: ${waiting.map((f) => f.reason).join(' / ')}`,
-        );
-      }
-
-      console.log(`  (${elapsed}s)`);
+      await runScenario(harness, scenario);
     }
   } finally {
     usage.print();
+    await harness.application.dispose();
   }
 });

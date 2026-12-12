@@ -5,6 +5,11 @@ import { type ApplyDraftFormatRequest, type ApplyDraftFormatResult, ApplyDraftFo
 import { type ApplyAugmentedDraftRequest, type AugmentDraftRequest, type AugmentDraftResult, AugmentDraftUseCase } from '#app/drafts/augmentDraftUseCase';
 import { BeatLocator } from '#app/drafts/beatLocator';
 import { type CheckDraftRequest, type CheckDraftResult, CheckDraftUseCase } from '#app/drafts/checkDraftUseCase';
+import {
+  type CheckDraftCoverageRequest,
+  type CheckDraftCoverageResult,
+  CheckDraftCoverageUseCase,
+} from '#app/drafts/checkDraftCoverageUseCase';
 import { type CondenseDraftRequest, type CondenseDraftResult, CondenseDraftUseCase } from '#app/drafts/condenseDraftUseCase';
 import { type ExpandDraftRequest, type ExpandDraftResult, ExpandDraftUseCase } from '#app/drafts/expandDraftUseCase';
 import { type GenerateAllDraftsOptions, type GenerateAllDraftsResult, GenerateAllDraftsUseCase } from '#app/drafts/generateAllDraftsUseCase';
@@ -92,6 +97,7 @@ type DraftEditingParts = Pick<
   DraftManagerParts,
   | 'applyDraftFormatUseCase'
   | 'checkDraftUseCase'
+  | 'checkDraftCoverageUseCase'
   | 'augmentDraftUseCase'
   | 'condenseDraftUseCase'
   | 'expandDraftUseCase'
@@ -109,6 +115,7 @@ export interface DraftManagerParts {
   readonly draftHistoryArchiver: DraftHistoryArchiver;
   readonly applyDraftFormatUseCase: ApplyDraftFormatUseCase;
   readonly checkDraftUseCase: CheckDraftUseCase;
+  readonly checkDraftCoverageUseCase: CheckDraftCoverageUseCase;
   readonly augmentDraftUseCase: AugmentDraftUseCase;
   readonly condenseDraftUseCase: CondenseDraftUseCase;
   readonly expandDraftUseCase: ExpandDraftUseCase;
@@ -229,6 +236,10 @@ export class DraftManager {
 
   public check(request: CheckDraftRequest): Promise<CheckDraftResult> {
     return this.deps.checkDraftUseCase.execute(request);
+  }
+
+  public checkCoverage(request: CheckDraftCoverageRequest): Promise<CheckDraftCoverageResult> {
+    return this.deps.checkDraftCoverageUseCase.execute(request);
   }
 
   public applyFormat(request: ApplyDraftFormatRequest): Promise<ApplyDraftFormatResult> {
@@ -484,6 +495,7 @@ export class DraftManager {
         project,
       }),
       checkDraftUseCase: new CheckDraftUseCase({ logger, scenes, sceneContext, aiGateway }),
+      checkDraftCoverageUseCase: new CheckDraftCoverageUseCase({ logger, scenes, aiGateway }),
       augmentDraftUseCase: new AugmentDraftUseCase({
         logger,
         scenes,

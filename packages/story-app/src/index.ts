@@ -99,6 +99,7 @@ export {
   type DraftCheckKind,
   draftCheckKinds,
 } from '#app/drafts/checkDraftUseCase';
+export type { CheckDraftCoverageResult } from '#app/drafts/checkDraftCoverageUseCase';
 export type { CondenseDraftResult } from '#app/drafts/condenseDraftUseCase';
 export type { ExpandDraftResult } from '#app/drafts/expandDraftUseCase';
 export type { ApplyDraftFormatResult } from '#app/drafts/applyDraftFormatUseCase';

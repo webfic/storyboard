@@ -1,4 +1,3 @@
-import { aiTaskLabels } from "../../../../packages/story-contracts/src/contracts/ai"
 import type { AiTaskName, UsageRecord } from "@storyboard/story-contracts";
 
 interface TaskTotals {
@@ -43,7 +42,7 @@ export function createUsageSummary(): UsageSummary {
       total.outputTokens += totals.outputTokens
       total.costUsd += totals.costUsd
       // eslint-disable-next-line no-console
-      console.log(`[usage] ${aiTaskLabels[taskName]}: ${formatTotals(totals)}`)
+      console.log(`[usage] ${taskName}: ${formatTotals(totals)}`)
     }
 
     // eslint-disable-next-line no-console

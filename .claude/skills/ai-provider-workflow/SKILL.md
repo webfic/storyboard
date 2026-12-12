@@ -17,7 +17,7 @@ Authoritative detail: [`ARCHITECTURE.md`](ARCHITECTURE.md) (settings and command
 2. **API keys** live only in `~/.storyboard/secrets.json` (0600), read and written through `SecretStore` over `@storyboard/story-settings`'s `createFileSecretStorage`, under `storyboard.apiKey.<provider>`. Every app shares that one file. Never put keys in `config.json`, prompts, logs, or webview payloads.
 3. **Settings** come from `~/.storyboard/config.json`, overridden by the workspace's `.storyboard/config.json`, through **`ConfigBridge`** over `createFileConfiguration`, so provider code never reads a config file itself. The extension contributes no VSCode `configuration`.
 4. **Override order**: `tasks.<taskName>.provider|model` → `ai.provider.default` with `providers.<id>.model`. A task model with no task provider is ignored. A route is written one task at a time, to one layer (`setTaskAiConfig` / `clearTaskAiConfig`).
-5. **Non-deterministic LLM output**: do not snapshot-test raw model responses. Test fixtures, parsing (`aiResponseParser`, `jsonRepair`, `traitsProcessor`), provider **request shaping**, and mocked HTTP/SDK boundaries.
+5. **Non-deterministic LLM output**: do not snapshot-test raw model responses. Test fixtures, parsing (`aiResponseParser`), provider **request shaping**, and mocked HTTP/SDK boundaries.
 
 ## Implementation boundaries
 

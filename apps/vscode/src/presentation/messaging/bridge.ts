@@ -51,7 +51,7 @@ async function answerWebviewRequest(
   try {
     request = parseStoryboardRequestMessage(message);
   } catch (error) {
-    await webview.postMessage(createMalformedRequestResponse(error));
+    await webview.postMessage(createMalformedRequestResponse(message, error));
     return;
   }
 
@@ -85,15 +85,25 @@ async function invokeHandler<M extends StoryboardRequestMethod>(
   return handler(request.payload, request);
 }
 
-function createMalformedRequestResponse(error: unknown): unknown {
+function createMalformedRequestResponse(message: unknown, error: unknown): unknown {
   return {
     protocolVersion: '1.0.0',
     type: 'response',
-    id: 'unknown',
-    method: 'unknown',
+    id: readEnvelopeText(message, 'id'),
+    method: readEnvelopeText(message, 'method'),
     ok: false,
     error: toMessageError(error, 'malformed-request'),
   };
+}
+
+function readEnvelopeText(message: unknown, field: 'id' | 'method'): string {
+  const unreadableEnvelopeText: string = 'unknown';
+  const value: unknown =
+    typeof message === 'object' && message !== null
+      ? (message as Record<string, unknown>)[field]
+      : undefined;
+
+  return typeof value === 'string' && value.length > 0 ? value : unreadableEnvelopeText;
 }
 
 function toMessageError(

@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **An extension panel no longer waits forever on a malformed request (#271).** When a request from a panel failed its schema, the extension answered with the id `unknown` instead of the request's own, so the panel never recognised the answer and kept waiting. The answer now carries the request's id and method whenever they can be read, so the panel receives the validation error.
+
 ## [0.19.0] - 2026-12-12
 
 ### Internal

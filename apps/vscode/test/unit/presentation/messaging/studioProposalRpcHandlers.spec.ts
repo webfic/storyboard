@@ -9,7 +9,7 @@ import { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import { StudioContextRepository } from '../../../../../../packages/story-app/src/studio/studioContextRepository';
 import { StudioProposalApplier } from '../../../../../../packages/story-app/src/studio/studioProposalApplier';
 import { hashBaseline } from '../../../../../../packages/story-app/src/studio/studioChatUseCase';
-import { vscodeFileSystem } from "@/infrastructure/vscode/vscodeFileSystem"
+import { VscodeFileSystem } from "@/infrastructure/vscode/vscodeFileSystem"
 import { createWebviewBridge, type StoryboardWebviewLike } from "@/presentation/messaging/bridge"
 import { StudioProposalRpc } from "@/presentation/messaging/studioProposalRpcHandlers"
 import type { ProposalReviewService } from "@/presentation/providers/proposalReviewService"
@@ -110,10 +110,10 @@ function createStudioProposals(): Pick<StudioManager, "prepareProposal" | "apply
   const fileStore = (): Record<string, string> => Object.fromEntries(files)
   const writeFile = (path: string, text: string): void => void files.set(path, text)
   const applier = new StudioProposalApplier({
-    fileSystem: vscodeFileSystem,
+    fileSystem: new VscodeFileSystem(),
     logger: harnessLogger,
     context: new StudioContextRepository(
-      vscodeFileSystem,
+      new VscodeFileSystem(),
       createMemoryRevisionPlans(),
       cardsFromFiles(fileStore, writeFile),
       scenesFromFiles(fileStore, writeFile)
@@ -121,7 +121,7 @@ function createStudioProposals(): Pick<StudioManager, "prepareProposal" | "apply
     followUps: followUpRepository,
     revisions: new DraftHistoryArchiver({
       scenes: scenesFromFiles(fileStore),
-      fileSystem: vscodeFileSystem
+      fileSystem: new VscodeFileSystem()
     }),
     createFollowUpId: (): string => "follow-1"
   })

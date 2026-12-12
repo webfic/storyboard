@@ -39,7 +39,6 @@ export function requireAliasForSourceImport(sourceRoot, alias) {
 // the engine exists to own; apps go through a manager verb on `StoryboardApplication` instead.
 const PIPELINE_ASSEMBLY_SYMBOLS = new Set([
   'SceneGenerationPipeline',
-  'runSceneGenerationPipeline',
   'sceneStages',
   'ReviseLoop',
 ]);

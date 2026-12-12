@@ -275,10 +275,6 @@ export function renderSceneCardBody(
   return blocks.length > 0 ? `${blocks.join('\n\n')}\n` : '';
 }
 
-export function extractSceneNarrativeSource(body: string): string {
-  return splitSceneNarrativeSource(body).narrative;
-}
-
 export interface SceneNarrativeParts {
   readonly narrative: string;
   readonly design: string;

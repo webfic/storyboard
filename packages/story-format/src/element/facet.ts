@@ -57,8 +57,6 @@ export type FacetConsumer =
   | 'manuscriptAssembly'
   | 'knowledgeBoundary';
 
-export const promptFacetConsumers: readonly FacetConsumer[] = ['profile', 'sceneDesign'];
-
 export interface StatementFacetRow<FacetId extends string = string> {
   readonly id: FacetId;
   readonly label: string;

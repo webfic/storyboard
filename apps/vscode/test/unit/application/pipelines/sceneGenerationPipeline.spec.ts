@@ -45,7 +45,7 @@ import {
   resolveScenePipelinePlan,
   sceneDefaultStageIds,
 } from '../../../../../../packages/story-app/src/drafts/sceneStageCatalog';
-import { runSceneGenerationPipeline } from '../../../../../../packages/story-app/src/drafts/sceneGenerationPipeline';
+import { runSceneGenerationPipeline } from '../../../stubs/sceneGenerationPipeline';
 
 function longProse(prefix: string, length = 3000): string {
   const syllables = '가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허';

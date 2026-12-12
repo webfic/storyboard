@@ -2,7 +2,6 @@ import yaml from 'js-yaml';
 import { ZodError } from 'zod';
 
 import { cardSchema, type BackgroundCard, type CharacterCard, type StoryboardCard } from '#format/format/card';
-import { narratorCardSchema, type NarratorCard } from '#format/format/narrator';
 
 export type CardParseErrorCode = 'invalid-yaml' | 'invalid-card-schema';
 
@@ -94,22 +93,6 @@ function topLevelKeysOf(cardText: string): readonly string[] {
   const isMapping: boolean = typeof loaded === 'object' && loaded !== null && !Array.isArray(loaded);
 
   return isMapping ? Object.keys(loaded as Record<string, unknown>) : [];
-}
-
-export function parseNarratorCard(rawCard: string): NarratorCard {
-  let parsedYaml: unknown;
-
-  try {
-    parsedYaml = yaml.load(rawCard);
-  } catch (error) {
-    throw new CardParseError('invalid-yaml', 'Card YAML을 파싱할 수 없습니다.', error);
-  }
-
-  try {
-    return narratorCardSchema.parse(parsedYaml);
-  } catch (error) {
-    throw toCardSchemaError(error);
-  }
 }
 
 function normalizeCardForSerialization(card: StoryboardCard): StoryboardCard {

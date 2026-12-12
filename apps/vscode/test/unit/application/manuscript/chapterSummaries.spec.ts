@@ -2,28 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { SummarizeChaptersUseCase } from '../../../../../../packages/story-app/src/memory/summarizeChaptersUseCase';
 import { auditChapterSummaries, buildChapterSummariesMarkdown, formatChapterSummaryStaleWarning, mergeChapterSummary, type ChapterSummary } from '@storyboard/story-model';
-import { parseChapterSummariesMarkdown } from '../../../../../../packages/story-model/src/domain/chapterSummaries';
 
 describe('chapter summaries markdown', () => {
-  it('round-trips what it renders', () => {
-    const summaries = [
-      { chapterTitle: '1장 출발', summary: '이준이 마을을 떠난다.' },
-      { chapterTitle: '2장 대장간', summary: '브로크가 검을 건넨다.' },
-    ];
-
-    const parsed = parseChapterSummariesMarkdown(buildChapterSummariesMarkdown('작품', summaries));
-
-    expect(parsed).toEqual(summaries);
-  });
-
-  it('drops the rendered recap line so it is not stored twice', () => {
+  it('renders a recap line before each later chapter', () => {
     const markdown = buildChapterSummariesMarkdown('작품', [
       { chapterTitle: '1장', summary: '앞 장 내용' },
       { chapterTitle: '2장', summary: '뒷 장 내용' },
     ]);
 
     expect(markdown).toContain('이전 장 recap');
-    expect(parseChapterSummariesMarkdown(markdown)[1]?.summary).toBe('뒷 장 내용');
   });
 
   it('replaces a chapter in place and appends an unseen one', () => {
@@ -200,13 +187,10 @@ describe('chapter summary invalidation', () => {
     expect(audit.summaries.every((chapter) => chapter.isStale === false)).toBe(true);
   });
 
-  it('keeps the mark through a markdown round trip', () => {
+  it('names every marked chapter in the stale warning', () => {
     const marked = auditChapterSummaries(summaries, new Map()).summaries;
 
-    const parsed = parseChapterSummariesMarkdown(buildChapterSummariesMarkdown('작품', marked));
-
-    expect(parsed).toEqual(marked);
-    expect(formatChapterSummaryStaleWarning(auditChapterSummaries(parsed, new Map()))).toContain(
+    expect(formatChapterSummaryStaleWarning(auditChapterSummaries(marked, new Map()))).toContain(
       '1장, 2장',
     );
   });

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { RecommendCardsUseCase, type ICardRecommendationAiGateway } from '../../../../../../packages/story-app/src/cards/recommendCardsUseCase';
+import type { AiGateway } from '@storyboard/story-ai';
+import { RecommendCardsUseCase } from '../../../../../../packages/story-app/src/cards/recommendCardsUseCase';
 import type { ICardRecommendationRepository } from '@storyboard/story-model';
 
 describe("RecommendCardsUseCase", () => {
@@ -8,10 +9,10 @@ describe("RecommendCardsUseCase", () => {
     const repository: ICardRecommendationRepository = {
       load: vi.fn(async () => ({ existingNames: [], sources: [] }))
     }
-    const gateway: ICardRecommendationAiGateway = { createService: vi.fn() }
+    const gateway: Pick<AiGateway, "createService"> = { createService: vi.fn() }
     const useCase = new RecommendCardsUseCase({
       logger: { error: vi.fn() } as never,
-      aiGateway: gateway,
+      aiGateway: gateway as AiGateway,
       cardRecommendations: repository
     })
 
@@ -34,12 +35,12 @@ describe("RecommendCardsUseCase", () => {
         sources: [{ sceneStem: "01-arrival", text: "민서가 도착했다." }]
       }))
     }
-    const gateway: ICardRecommendationAiGateway = {
+    const gateway: Pick<AiGateway, "createService"> = {
       createService: vi.fn(() => ({ extractCardRecommendations }))
     }
     const useCase = new RecommendCardsUseCase({
       logger: { error: vi.fn() } as never,
-      aiGateway: gateway,
+      aiGateway: gateway as AiGateway,
       cardRecommendations: repository
     })
 
@@ -64,10 +65,10 @@ describe("RecommendCardsUseCase", () => {
 
   it("preserves cancellation before repository access", async () => {
     const repository: ICardRecommendationRepository = { load: vi.fn() }
-    const gateway: ICardRecommendationAiGateway = { createService: vi.fn() }
+    const gateway: Pick<AiGateway, "createService"> = { createService: vi.fn() }
     const useCase = new RecommendCardsUseCase({
       logger: { error: vi.fn() } as never,
-      aiGateway: gateway,
+      aiGateway: gateway as AiGateway,
       cardRecommendations: repository
     })
 

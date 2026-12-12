@@ -85,15 +85,6 @@ export function pipelineStageEntries(spec: PipelineSpec): PipelineStageEntry[] {
   );
 }
 
-export function defaultPipelineSpec(catalog: readonly PipelineStageDefinition[]): PipelineSpec {
-  return {
-    version: 1,
-    stages: catalog
-      .filter((definition) => definition.isOptIn !== true)
-      .map((definition) => definition.id),
-  };
-}
-
 function collectEnabledStageIds(
   spec: PipelineSpec,
   known: ReadonlyMap<string, PipelineStageDefinition>,
@@ -194,8 +185,4 @@ export function resolvePipelinePlan(
   validateStageOrder(plan, known, standIns);
 
   return plan;
-}
-
-export function renderPipelineSpec(spec: PipelineSpec): string {
-  return yaml.dump(spec, { lineWidth: 100 });
 }

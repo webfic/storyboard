@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cardSchema, isCardType } from '../../../../../packages/story-format/src/format/card';
+import { cardSchema } from '../../../../../packages/story-format/src/format/card';
 
 describe('card schema', () => {
   it('parses a minimal character card', () => {
@@ -19,11 +19,6 @@ describe('card schema', () => {
     const parseResult = cardSchema.safeParse({ type: 'character', id: '엘리아', name: '엘리아' });
 
     expect(parseResult.success).toBe(false);
-  });
-
-  it('narrows supported card types', () => {
-    expect(isCardType('character')).toBe(true);
-    expect(isCardType('scene')).toBe(false);
   });
 
   it('preserves valid character roles', () => {

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubScenes } from '../../../stubs/scenes';
 
 import { DraftHistoryArchiver } from '@storyboard/story-drafts';
-import { vscodeFileSystem } from '@/infrastructure/vscode/vscodeFileSystem';
+import { VscodeFileSystem } from '@/infrastructure/vscode/vscodeFileSystem';
 import { CondenseDraftCommand } from '@/presentation/commands/condenseDraftCommand';
 import { VirtualDocumentStore } from '@/presentation/providers/virtualDocumentStore';
 
@@ -84,7 +84,7 @@ describe('condense draft command', () => {
   it('archives the open document when its file name differs from the front matter scene', async () => {
     const archiver: DraftHistoryArchiver = new DraftHistoryArchiver({
       scenes: stubScenes([{ stem: '01-intro', order: 1, orderText: '01', slug: 'intro', frontmatter: {}, body: '' } as never]),
-      fileSystem: vscodeFileSystem,
+      fileSystem: new VscodeFileSystem(),
     });
     const command: CondenseDraftCommand = new CondenseDraftCommand(
       {

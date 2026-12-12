@@ -3,8 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { StoryboardApplication } from '@storyboard/story-app';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { NodeUri } from '@storyboard/story-model';
-import { NodeFileSystem, NodeWorkspaceLocator } from '@storyboard/story-host-node';
-import { MemorySqlDatabaseHost } from '../../../packages/story-host-node/src/nodeSqlDatabase';
+import { NodeFileSystem, NodeSqlDatabaseHost, NodeWorkspaceLocator } from '@storyboard/story-host-node';
 
 function createApplication(): StoryboardApplication {
   return new StoryboardApplication(
@@ -20,7 +19,7 @@ function createApplication(): StoryboardApplication {
       configBridge: new ConfigBridge({
         getConfiguration: () => ({ get: <T>(_section: string, defaultValue: T): T => defaultValue }),
       }),
-      sqlDatabaseHost: new MemorySqlDatabaseHost(),
+      sqlDatabaseHost: new NodeSqlDatabaseHost(),
     },
     { generator: 'storyboard@0.0.0-test' },
   );

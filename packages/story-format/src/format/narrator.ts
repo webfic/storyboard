@@ -1,16 +1,9 @@
-import { z } from 'zod';
-
 import {
-  narrativeTenses,
-  narratorKnowledges,
-  narratorPersons,
   type NarrativeTense,
   type NarratorKnowledge,
   type NarratorPerson,
 } from '#format/element/narrator';
 import { pointOfViews, type PointOfView } from '#format/format/project';
-
-const narratorIdPattern: RegExp = /^[a-z0-9][a-z0-9-]*$/;
 
 export interface NarratorCard {
   type: 'narrator';
@@ -24,21 +17,6 @@ export interface NarratorCard {
   voice?: string[];
   facts?: string[];
 }
-
-export const narratorCardSchema: z.ZodType<NarratorCard> = z.object({
-  type: z.literal('narrator'),
-  id: z.string().regex(narratorIdPattern, {
-    message: 'Narrator id는 영소문자·숫자·하이픈만 쓸 수 있습니다.',
-  }),
-  name: z.string().trim().min(1),
-  person: z.enum(narratorPersons),
-  knowledge: z.enum(narratorKnowledges),
-  tense: z.enum(narrativeTenses).optional(),
-  focal: z.string().trim().min(1).optional(),
-  description: z.array(z.string().trim().min(1)).optional(),
-  voice: z.array(z.string().trim().min(1)).optional(),
-  facts: z.array(z.string().trim().min(1)).optional(),
-});
 
 export interface NarrationDirective {
   readonly person?: NarratorPerson;

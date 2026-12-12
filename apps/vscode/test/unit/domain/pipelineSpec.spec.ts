@@ -5,7 +5,6 @@ import {
   resolvePipelinePlan,
   type PipelineStageDefinition,
 } from "@storyboard/story-format";
-import { defaultPipelineSpec, renderPipelineSpec } from "../../../../../packages/story-format/src/format/pipelineSpec"
 
 const catalog: readonly PipelineStageDefinition[] = [
   { id: "prepare", label: "준비", required: true },
@@ -20,17 +19,6 @@ describe("pipeline spec", () => {
     const spec = parsePipelineSpec("version: 1\nstages:\n  - prepare\n  - draft\n  - id: polish\n    enabled: false\n  - record\n")
 
     expect(resolvePipelinePlan(spec, catalog)).toEqual(["prepare", "draft", "record"])
-  })
-
-  it("round-trips the default spec through YAML", () => {
-    const spec = defaultPipelineSpec(catalog)
-
-    expect(resolvePipelinePlan(parsePipelineSpec(renderPipelineSpec(spec)), catalog)).toEqual([
-      "prepare",
-      "draft",
-      "polish",
-      "record"
-    ])
   })
 
   it("rejects text that is not YAML, and YAML that is not a spec", () => {
@@ -58,10 +46,6 @@ describe("pipeline spec", () => {
     expect(() =>
       resolvePipelinePlan({ version: 1, stages: ["prepare", "polish", "draft"] }, catalog)
     ).toThrow("polish 단계는 draft 단계가 먼저")
-  })
-
-  it("leaves an opt-in stage out of the default spec", () => {
-    expect(defaultPipelineSpec(catalog).stages).toEqual(["prepare", "draft", "polish", "record"])
   })
 
   it("lets a stage stand in for the required one it replaces, for the stages that need it too", () => {

@@ -1,5 +1,3 @@
-import { escapeRegExp } from '@storyboard/story-format';
-
 export function parseJsonArray(response: string): unknown[] | null {
   const match: RegExpMatchArray | null = response.match(/\[[\s\S]*\]/);
 
@@ -97,66 +95,10 @@ function toPlainObject(candidate: string): Record<string, unknown> | null {
   }
 }
 
-export function parseJsonNestedArray(response: string): unknown[][] | null {
-  const match: RegExpMatchArray | null = response.match(/\[\s*(?:\[[\s\S]*?\]\s*,?\s*)*\s*\]/);
-
-  if (!match) {
-    return null;
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(match[0]);
-
-    if (!Array.isArray(parsed)) {
-      return null;
-    }
-
-    return parsed.filter((group): group is unknown[] => Array.isArray(group) && group.length >= 2);
-  } catch {
-    return null;
-  }
-}
-
 export function parseBulletList(response: string): string[] {
   return response
     .split('\n')
     .filter((line) => line.trim().startsWith('-'))
     .map((line) => line.trim().replace(/^-\s*/, ''))
     .filter((item) => item.length > 0);
-}
-
-export function parseMBTI(response: string): string | null {
-  const match: RegExpMatchArray | null = response.match(/[IE][NS][FT][JP]/);
-  return match ? match[0] : null;
-}
-
-export function parseCharacterTraitSections(
-  response: string,
-  characterNames: readonly string[],
-): Record<string, string[]> {
-  const traitsByCharacter: Record<string, string[]> = {};
-
-  for (const name of characterNames) {
-    const pattern: RegExp = new RegExp(`\\[${escapeRegExp(name)}\\]([\\s\\S]*?)(?=\\[|$)`, 'g');
-    const matches: RegExpMatchArray | null = response.match(pattern);
-    traitsByCharacter[name] = matches ? parseBulletList(matches[0]) : [];
-  }
-
-  return traitsByCharacter;
-}
-
-export function detectCharactersFromDialogue(script: string): string[] {
-  const pattern: RegExp = /^([^:\n]+):/gm;
-  const names: Set<string> = new Set<string>();
-  let match: RegExpExecArray | null;
-
-  while ((match = pattern.exec(script)) !== null) {
-    const name: string | undefined = match[1]?.trim().replace(/^["']|["']$/g, '');
-
-    if (name && name.length >= 2 && name.length <= 10) {
-      names.add(name);
-    }
-  }
-
-  return Array.from(names);
 }

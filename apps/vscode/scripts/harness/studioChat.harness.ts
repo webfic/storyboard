@@ -1,4 +1,4 @@
-import { vscodeFileSystem } from '@/infrastructure/vscode/vscodeFileSystem';
+import { VscodeFileSystem } from '@/infrastructure/vscode/vscodeFileSystem';
 import nodeFs from 'node:fs/promises';
 
 import * as vscode from 'vscode';
@@ -39,11 +39,11 @@ import {
 function createStudioContext(): StudioContextRepository {
   const caches: WorkspaceCaches = new WorkspaceCaches({
     host: new NodeSqlDatabaseHost(),
-    fileSystem: vscodeFileSystem,
+    fileSystem: new VscodeFileSystem(),
   });
   return new StudioContextRepository(
-    vscodeFileSystem,
-    new RevisionPlanRecorder({ fileSystem: vscodeFileSystem, caches }),
+    new VscodeFileSystem(),
+    new RevisionPlanRecorder({ fileSystem: new VscodeFileSystem(), caches }),
   );
 }
 

@@ -1,16 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { critiqueCategories } from "@storyboard/story-contracts";
-import { critiqueCategoryLabels, critiqueScoring } from "../../../../../packages/story-contracts/src/contracts/draftReview"
-import { resolveAgent, reviewCategories } from '../../../../../packages/story-drafts/src/pipeline/reviewRouting';
+import { critiqueCategories, critiqueCategoryLabels, critiqueScoring } from "../../../../../packages/story-contracts/src/contracts/draftReview"
+import { resolveAgent, type ReviewCategory } from '../../../../../packages/story-drafts/src/pipeline/reviewRouting';
 
 describe("review categories", () => {
-  it("carries every critique category into the review list", () => {
-    for (const category of critiqueCategories) {
-      expect(reviewCategories, `${category} is not reviewable`).toContain(category)
-    }
-  })
-
   it("labels and scores every critique category", () => {
     for (const category of critiqueCategories) {
       expect(critiqueCategoryLabels[category]?.length, `${category} label`).toBeGreaterThan(0)
@@ -21,6 +14,8 @@ describe("review categories", () => {
   })
 
   it("routes every review category or says out loud that it does not", () => {
+    const reviewCategories: readonly ReviewCategory[] = [...critiqueCategories, "continuity", "grammar"]
+
     for (const category of reviewCategories) {
       const expected = category === "grammar" ? undefined : expect.any(String)
       expect(resolveAgent(category), `${category} routing`).toEqual(expected)

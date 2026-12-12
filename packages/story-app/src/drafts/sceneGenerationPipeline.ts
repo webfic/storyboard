@@ -91,9 +91,3 @@ export class SceneGenerationPipeline {
     return stageWarnings;
   }
 }
-
-export async function runSceneGenerationPipeline(
-  input: RunSceneGenerationPipelineInput,
-): Promise<RunSceneGenerationPipelineResult> {
-  return await new SceneGenerationPipeline(input).run();
-}

@@ -153,10 +153,3 @@ export function serializeStoryStructure(structure: StoryStructure): string {
     { lineWidth: -1, noRefs: true, sortKeys: false },
   );
 }
-
-export function listThreadScenes(
-  structure: StoryStructure,
-  threadId: string,
-): readonly StructureSceneEntry[] {
-  return structure.scenes.filter((entry) => entry.thread === threadId);
-}

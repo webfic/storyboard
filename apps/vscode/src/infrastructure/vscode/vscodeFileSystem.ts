@@ -68,5 +68,3 @@ export class VscodeFileSystem implements IFileSystem {
     return fromRoot !== '..' && !fromRoot.startsWith(`..${sep}`) && !isAbsolute(fromRoot);
   }
 }
-
-export const vscodeFileSystem: VscodeFileSystem = new VscodeFileSystem();

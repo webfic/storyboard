@@ -5,7 +5,7 @@ import { UsageLedgerRecorder } from '@storyboard/story-ai';
 import { UsageStore } from '../../../../../../packages/story-ai/src/stores/usageStore';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import { type IFileSystem } from '@storyboard/story-host';
-import { MemorySqlDatabaseHost } from "../../../../../../packages/story-host-node/src/nodeSqlDatabase"
+import { MemorySqlDatabaseHost } from "../../../stubs/memorySqlDatabase"
 
 function createCaches(): WorkspaceCaches {
   const fileSystem = { createDirectory: async (): Promise<void> => undefined } as unknown as IFileSystem

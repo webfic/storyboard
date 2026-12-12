@@ -15,8 +15,8 @@ import {
   isStatementFacetOf,
   listStatementFacetsOf,
 } from '@storyboard/story-format';
-import { cardSectionLabels, promptFacetConsumers } from '../../../../../../packages/story-format/src/element/facet';
-import { elementDefinitions, getStatementFacetRow, listSectionFacets, statementFacetCatalog } from '../../../../../../packages/story-format/src/element/facetCatalog';
+import { cardSectionLabels } from '../../../../../../packages/story-format/src/element/facet';
+import { elementDefinitions, getStatementFacetRow, statementFacetCatalog } from '../../../../../../packages/story-format/src/element/facetCatalog';
 import { isStoryStateFacetId, storyStateFacetRows } from '../../../../../../packages/story-format/src/element/storyStateFacets';
 import { projectCardFacts } from '../../../../../../packages/story-scenes/src/rules/cardFacts';
 import { projectSceneCard } from '../../../../../../packages/story-scenes/src/rules/sceneProjection';
@@ -69,8 +69,10 @@ describe("statement facet vocabulary", () => {
 
 describe("facet consumers", () => {
   it("fails a facet that reaches no prompt", () => {
+    const promptConsumers: readonly string[] = ["profile", "sceneDesign"]
+
     for (const row of statementFacetCatalog) {
-      expect(row.consumers.some((consumer) => promptFacetConsumers.includes(consumer)), row.id).toBe(true)
+      expect(row.consumers.some((consumer) => promptConsumers.includes(consumer)), row.id).toBe(true)
     }
   })
 
@@ -86,7 +88,8 @@ describe("facet consumers", () => {
   it("leaves no section of a kind empty", () => {
     for (const kind of elementKinds) {
       for (const section of elementDefinitions[kind].sections) {
-        expect(listSectionFacets(kind, section).length, `${kind} ${section}`).toBeGreaterThan(0)
+        const sectionFacets = listStatementFacetsOf(kind).filter((row) => row.section === section)
+        expect(sectionFacets.length, `${kind} ${section}`).toBeGreaterThan(0)
       }
     }
   })

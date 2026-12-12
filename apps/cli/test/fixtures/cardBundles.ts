@@ -28,7 +28,7 @@ import {
   type StatementSource,
   type StoryboardCard,
 } from '@storyboard/story-format';
-import { parseNarratorCard } from '../../../../packages/story-format/src/format/files/card';
+import { parseNarratorCard } from './narratorCards';
 
 const fixtureSource: StatementSource = { origin: 'studio' };
 

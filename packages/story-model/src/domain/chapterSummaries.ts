@@ -1,8 +1,5 @@
 import {
   formatChapterInputComment,
-  isChapterInputComment,
-  parseChapterInputComment,
-  type ChapterInputMark,
 } from '@storyboard/story-format';
 
 export interface ChapterSummary {
@@ -34,40 +31,6 @@ export function buildChapterSummariesMarkdown(
   });
 
   return `${sections.join('\n\n')}\n`;
-}
-
-const recapPrefix: string = '**이전 장 recap:**';
-
-export function parseChapterSummariesMarkdown(markdown: string): ChapterSummary[] {
-  return markdown
-    .split(/^## /m)
-    .slice(1)
-    .flatMap((section) => {
-      const [heading, ...rest] = section.split('\n');
-      const chapterTitle: string | undefined = heading?.trim();
-
-      if (chapterTitle === undefined || chapterTitle.length === 0) {
-        return [];
-      }
-
-      const mark: ChapterInputMark | undefined = rest.map((line) => parseChapterInputComment(line)).find(Boolean);
-      const summary: string = rest
-        .filter((line) => !line.startsWith(recapPrefix) && !isChapterInputComment(line))
-        .join('\n')
-        .trim();
-
-      if (summary.length === 0) {
-        return [];
-      }
-
-      return [
-        {
-          chapterTitle,
-          summary,
-          ...(mark === undefined ? {} : { sourceHash: mark.sourceHash, isStale: mark.isStale }),
-        },
-      ];
-    });
 }
 
 export function mergeChapterSummary(

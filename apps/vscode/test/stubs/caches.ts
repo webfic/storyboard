@@ -2,7 +2,7 @@ import { RevisionPlanRecorder } from '@storyboard/story-drafts';
 import { WorkspaceStores } from '@storyboard/story-cache';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import { type IFileSystem } from '@storyboard/story-host';
-import { MemorySqlDatabaseHost } from "../../../../packages/story-host-node/src/nodeSqlDatabase"
+import { MemorySqlDatabaseHost } from "./memorySqlDatabase"
 
 const fileSystemThatOnlyMakesDirectories: IFileSystem = {
   createDirectory: async (): Promise<void> => undefined

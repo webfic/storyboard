@@ -1,5 +1,4 @@
 import {
-  critiqueCategories,
   type ContinuityIssueLike,
   type CritiqueCategory,
   type DraftCritiqueIssue,
@@ -16,12 +15,6 @@ export const reviewAgents: readonly [ReviewAgent, ...ReviewAgent[]] = [
 ];
 
 export type ReviewCategory = CritiqueCategory | 'continuity' | 'grammar';
-
-export const reviewCategories: readonly ReviewCategory[] = [
-  ...critiqueCategories,
-  'continuity',
-  'grammar',
-];
 
 export interface IssueTarget {
   readonly agent: ReviewAgent;

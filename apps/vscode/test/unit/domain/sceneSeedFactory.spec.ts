@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 
 import { buildSceneSeeds } from "@storyboard/story-model";
 import { parseScene, serializeSceneCard, type ChapterPlan } from "@storyboard/story-format";
-import { extractSceneNarrativeSource } from "../../../../../packages/story-format/src/format/scene"
 const plan: ChapterPlan = {
   version: "1.0.0",
   acts: [
@@ -131,7 +130,7 @@ describe("buildSceneSeeds", () => {
     const scene = parseScene(serializeSceneCard(first.card), first.fileName)
 
     expect(scene.frontmatter.summary).toBeUndefined()
-    expect(extractSceneNarrativeSource(scene.body)).toContain("주인공 소개")
+    expect(scene.body).toContain("주인공 소개")
   })
 
   it("derives fallback slugs and keeps them unique", () => {

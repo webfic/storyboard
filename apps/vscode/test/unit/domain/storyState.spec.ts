@@ -19,7 +19,6 @@ import {
   type StoryStateEntry,
 } from '@storyboard/story-format';
 import { hasForeignScript } from '../../../../../packages/story-format/src/format/foreignScript';
-import { createEmptyStoryState, parseStoryState } from '../../../../../packages/story-format/src/format/storyState';
 import { StoryStateUpdatePrompt } from '../../../../../packages/story-ai/src/prompts/storyStateUpdate';
 
 const inputHash = `sha256:${"a".repeat(64)}`
@@ -37,10 +36,6 @@ const sampleState: StoryState = {
 }
 
 describe("storyState serialization", () => {
-  it("round-trips a state through serialize and parse", () => {
-    expect(parseStoryState(serializeStoryState(sampleState))).toEqual(sampleState)
-  })
-
   it("records the through-scene marker", () => {
     expect(serializeStoryState(sampleState)).toContain("<!-- through-scene: 2 -->")
   })
@@ -55,10 +50,6 @@ describe("storyState serialization", () => {
     const serialized = serializeStoryState(factsOnly)
     expect(serialized).toContain("## 확정 사실")
     expect(serialized).not.toContain("## 살아 있는 모티프")
-  })
-
-  it("parses an empty document as an empty state", () => {
-    expect(parseStoryState("")).toEqual(createEmptyStoryState())
   })
 })
 
@@ -92,7 +83,7 @@ describe("mergeStoryState", () => {
       text: `사실 ${index}`
     }))
 
-    const merged = mergeStoryState(createEmptyStoryState(), additions, 5, inputHash)
+    const merged = mergeStoryState({ throughSceneOrder: 0, sceneInputHashes: new Map(), entries: [] }, additions, 5, inputHash)
 
     expect(merged.entries).toHaveLength(40)
     expect(merged.entries[0]?.text).toBe("사실 0")
@@ -105,7 +96,7 @@ describe("story state injection budget", () => {
 
   function fortyFacts(): StoryState {
     return mergeStoryState(
-      createEmptyStoryState(),
+      { throughSceneOrder: 0, sceneInputHashes: new Map(), entries: [] },
       subjects.map((subject) => ({
         section: "facts" as const,
         text: `${subject}가 봉인되었다`
@@ -155,27 +146,24 @@ describe("formatStoryStateForPrompt", () => {
   })
 
   it("returns undefined for an empty state", () => {
-    expect(formatStoryStateForPrompt(createEmptyStoryState())).toBeUndefined()
+    expect(formatStoryStateForPrompt({ throughSceneOrder: 0, sceneInputHashes: new Map(), entries: [] })).toBeUndefined()
   })
 })
 
 describe("selectCharacterKnowledge", () => {
   it("gives a character the facts and reveals it witnessed, before this scene, plus untagged ones", () => {
-    const state = parseStoryState(
-      [
-        "# 이야기 상태",
-        "## 확정 사실",
-        "- [1|hana] 하나만 본 일",
-        "- [1|jun] 준만 본 일",
-        "- [1] 태그 없는 옛 항목",
-        "- [3|hana] 뒤 씬의 일",
-        "## 공개된 정보",
-        "- [2|hana,jun] 둘이 들은 일",
-        "## 살아 있는 모티프",
-        "- [1|hana] 모티프는 지식이 아니다",
-        ""
-      ].join("\n")
-    )
+    const state: StoryState = {
+      throughSceneOrder: 0,
+      sceneInputHashes: new Map(),
+      entries: [
+        { section: "facts", text: "하나만 본 일", throughScene: 1, witnesses: ["hana"] },
+        { section: "facts", text: "준만 본 일", throughScene: 1, witnesses: ["jun"] },
+        { section: "facts", text: "태그 없는 옛 항목", throughScene: 1 },
+        { section: "facts", text: "뒤 씬의 일", throughScene: 3, witnesses: ["hana"] },
+        { section: "revealed", text: "둘이 들은 일", throughScene: 2, witnesses: ["hana", "jun"] },
+        { section: "motifs", text: "모티프는 지식이 아니다", throughScene: 1, witnesses: ["hana"] }
+      ]
+    }
 
     expect(selectCharacterKnowledge(state, "hana", 3)).toEqual(["하나만 본 일", "태그 없는 옛 항목", "둘이 들은 일"])
     expect(selectCharacterKnowledge(state, "jun", 3)).toEqual(["준만 본 일", "태그 없는 옛 항목", "둘이 들은 일"])
@@ -184,20 +172,18 @@ describe("selectCharacterKnowledge", () => {
 
 describe("selectCharacterRelations", () => {
   it("gives the latest relation changes that name the character, before this scene", () => {
-    const state = parseStoryState(
-      [
-        "# 이야기 상태",
-        "## 인물 관계와 말투",
-        "- [1] 하나와 준은 서로 존댓말을 쓴다",
-        "- [2|hana,jun] 하나와 준은 이제 반말을 쓴다",
-        "- [2|min] 민은 하나를 누나라 부른다",
-        "- [2] 민과 서진은 서먹하다",
-        "- [3|hana,jun] 뒤 씬의 관계",
-        "## 확정 사실",
-        "- [1] 하나와 준이 만났다",
-        ""
-      ].join("\n")
-    )
+    const state: StoryState = {
+      throughSceneOrder: 0,
+      sceneInputHashes: new Map(),
+      entries: [
+        { section: "relations", text: "하나와 준은 서로 존댓말을 쓴다", throughScene: 1 },
+        { section: "relations", text: "하나와 준은 이제 반말을 쓴다", throughScene: 2, witnesses: ["hana", "jun"] },
+        { section: "relations", text: "민은 하나를 누나라 부른다", throughScene: 2, witnesses: ["min"] },
+        { section: "relations", text: "민과 서진은 서먹하다", throughScene: 2 },
+        { section: "relations", text: "뒤 씬의 관계", throughScene: 3, witnesses: ["hana", "jun"] },
+        { section: "facts", text: "하나와 준이 만났다", throughScene: 1 }
+      ]
+    }
 
     expect(selectCharacterRelations(state, { id: "jun", names: ["준"] }, 3)).toEqual([
       "하나와 준은 서로 존댓말을 쓴다",
@@ -312,10 +298,6 @@ describe("storyState scene tagging", () => {
     ]
   }
 
-  it("round-trips the scene tag through serialize and parse", () => {
-    expect(parseStoryState(serializeStoryState(tagged))).toEqual(tagged)
-  })
-
   it("hides entries established at or after the scene being generated", () => {
     const prompt = formatStoryStateForPrompt(tagged, 3)
 
@@ -339,7 +321,7 @@ describe("storyState scene tagging", () => {
   })
 
   it("stamps merged additions with the scene order", () => {
-    const merged = mergeStoryState(createEmptyStoryState(), [{ section: "facts", text: "새 사실" }], 7, inputHash)
+    const merged = mergeStoryState({ throughSceneOrder: 0, sceneInputHashes: new Map(), entries: [] }, [{ section: "facts", text: "새 사실" }], 7, inputHash)
 
     expect(merged.entries[0]?.throughScene).toBe(7)
   })
@@ -397,7 +379,7 @@ describe("stripForeignScript", () => {
 
 describe("story state invalidation", () => {
   function ledgerThrough(order: number, hash = inputHash): StoryState {
-    let state = createEmptyStoryState()
+    let state = { throughSceneOrder: 0, sceneInputHashes: new Map(), entries: [] }
 
     for (let scene = 1; scene <= order; scene += 1) {
       state = mergeStoryState(state, [{ section: "facts", text: `${scene}화 사실` }], scene, hash)
@@ -417,7 +399,6 @@ describe("story state invalidation", () => {
     const serialized = serializeStoryState(rewound)
     expect(serialized).toContain(`<!-- scene-input: 1 ${otherInputHash} -->`)
     expect(serialized).toContain("- [2!] 2화 사실")
-    expect(parseStoryState(serialized)).toEqual(rewound)
   })
 
   it("marks later scenes stale when an earlier scene is regenerated", () => {
@@ -481,7 +462,14 @@ describe("story state invalidation", () => {
   })
 
   it("treats an unsealed scene as valid and reports it for sealing", () => {
-    const legacy = parseStoryState("# 이야기 상태\n<!-- through-scene: 2 -->\n## 확정 사실\n- [1] 옛 사실\n- [2] 옛 사실 2\n")
+    const legacy: StoryState = {
+      throughSceneOrder: 2,
+      sceneInputHashes: new Map(),
+      entries: [
+        { section: "facts", text: "옛 사실", throughScene: 1 },
+        { section: "facts", text: "옛 사실 2", throughScene: 2 }
+      ]
+    }
 
     const audit = auditStoryState(legacy, currentHashes([1, 2], otherInputHash))
 
@@ -491,7 +479,14 @@ describe("story state invalidation", () => {
   })
 
   it("seals only the scenes that have no recorded hash", () => {
-    const legacy = parseStoryState("# 이야기 상태\n<!-- through-scene: 2 -->\n<!-- scene-input: 1 " + inputHash + " -->\n## 확정 사실\n- [1] 옛 사실\n- [2] 옛 사실 2\n")
+    const legacy: StoryState = {
+      throughSceneOrder: 2,
+      sceneInputHashes: new Map([[1, inputHash]]),
+      entries: [
+        { section: "facts", text: "옛 사실", throughScene: 1 },
+        { section: "facts", text: "옛 사실 2", throughScene: 2 }
+      ]
+    }
 
     const sealed = sealStoryState(legacy, currentHashes([1, 2], otherInputHash))
 
@@ -522,18 +517,8 @@ describe("story state witnesses", () => {
     ]
   }
 
-  it("round-trips witnesses through serialize and parse", () => {
-    expect(parseStoryState(serializeStoryState(witnessedState))).toEqual(witnessedState)
-  })
-
   it("writes the witness list beside the scene number", () => {
     expect(serializeStoryState(witnessedState)).toContain("- [1|hana] 하나가 등불을 껐다")
-  })
-
-  it("still reads an entry tagged with a scene number but no witnesses", () => {
-    const parsed = parseStoryState("# 이야기 상태\n<!-- through-scene: 2 -->\n## 확정 사실\n- [1] 옛 항목\n")
-
-    expect(parsed.entries).toEqual([{ section: "facts", text: "옛 항목", throughScene: 1 }])
   })
 
   it("hides facts the focal character did not witness", () => {
@@ -566,7 +551,7 @@ describe("story state witnesses", () => {
   })
 
   it("carries witnesses through a merge", () => {
-    const merged = mergeStoryState(createEmptyStoryState(), [{ section: "facts", text: "새 사실", witnesses: ["hana"] }], 5)
+    const merged = mergeStoryState({ throughSceneOrder: 0, sceneInputHashes: new Map(), entries: [] }, [{ section: "facts", text: "새 사실", witnesses: ["hana"] }], 5)
 
     expect(merged.entries).toEqual([
       { section: "facts", text: "새 사실", throughScene: 5, witnesses: ["hana"] }

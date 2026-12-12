@@ -1,8 +1,4 @@
-export type {
-  ContinuityIssue,
-  GrammarIssue,
-  SituationWithCharacters,
-} from '#ai/services/aiResponseCoercion';
+export type { ContinuityIssue, GrammarIssue } from '#ai/services/aiResponseCoercion';
 export type { GenerateTextOptions } from '#ai/services/aiServiceTypes';
 export type { DraftRevisionAnswer, InlineCompletionContext } from '#ai/services/DraftAiService';
 export { StoryboardAiService } from '#ai/services/AiService';

@@ -17,7 +17,6 @@ import {
 } from '@storyboard/story-format';
 import { findBrokenHangulSpans, type BrokenHangulSpan } from '#drafts/pipeline/brokenHangul';
 
-import { pipelineDefaults } from '#drafts/pipeline/pipelineDefaults';
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import type {
   ResolvedSceneGenerationTuning,
@@ -140,8 +139,6 @@ export function quotedDialoguePatternFor(minimumQuotedLength: number): RegExp {
   quotedDialoguePatterns.set(minimumQuotedLength, pattern);
   return pattern;
 }
-
-export const DIALOGUE_PRESERVED_RATIO: number = pipelineDefaults.dialogue.preservedRatio;
 
 function isDialoguePreserved(
   line: string,
@@ -704,8 +701,6 @@ export function validateExpandedSection(input: ExpandedSectionInput): SectionVio
 
   return sectionChecks.flatMap((check: SectionCheck): SectionViolation[] => check(input, context));
 }
-
-export const PADDING_PARAGRAPH_RATIO: number = pipelineDefaults.padding.paragraphRatio;
 
 function findPaddingRepetition(
   section: string,

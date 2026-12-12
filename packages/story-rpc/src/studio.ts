@@ -1,10 +1,7 @@
 import { z } from 'zod';
 import {
-  StudioTarget,
   studioEntitySchema,
   StudioStageCard,
-  StudioSceneStage,
-  StudioCardStage,
   StudioStage,
   StudioEntity,
   StudioChatTurn,
@@ -18,19 +15,7 @@ import {
   type StudioAgentToolName,
   studioAgentToolNames,
 } from '@storyboard/story-contracts';
-import { uriStringSchema } from '#rpc/atoms';
 import type { RelationLink, BibleSubjectKind } from '@storyboard/story-format';
-
-export const studioTargetSchema: z.ZodType<StudioTarget> = z.object({
-  kind: z.enum(['draft', 'scene', 'character', 'background', 'project', 'none']),
-  label: z.string().optional(),
-  entity: studioEntitySchema.optional(),
-  sceneUri: uriStringSchema.optional(),
-  draftUri: uriStringSchema.optional(),
-  cardUri: uriStringSchema.optional(),
-  hasSelection: z.boolean(),
-  draftExists: z.boolean().optional(),
-});
 export const studioStageCardSchema: z.ZodType<StudioStageCard> = z.object({
   kind: z.enum(['character', 'background']),
   name: z.string().min(1),
@@ -45,7 +30,6 @@ const studioSceneStageShape = {
   review: z.enum(['unreviewed', 'clean', 'issues']),
   cards: z.array(studioStageCardSchema),
 } satisfies z.ZodRawShape;
-export const studioSceneStageSchema: z.ZodType<StudioSceneStage> = z.object(studioSceneStageShape);
 export const studioCardStageRelationSchema: z.ZodType<RelationLink> = z.object({
   target: z.string().min(1),
   type: z.string().min(1),
@@ -59,7 +43,6 @@ const studioCardStageShape = {
   relations: z.array(studioCardStageRelationSchema),
   appearsInScenes: z.array(z.string().min(1)),
 } satisfies z.ZodRawShape;
-export const studioCardStageSchema: z.ZodType<StudioCardStage> = z.object(studioCardStageShape);
 export const studioStageSchema: z.ZodType<StudioStage> = z.discriminatedUnion('kind', [
   z.object(studioSceneStageShape),
   z.object(studioCardStageShape),
@@ -249,13 +232,6 @@ export interface StudioFollowUpOpenResponsePayload {
 export const studioFollowUpOpenResponsePayloadSchema: z.ZodType<StudioFollowUpOpenResponsePayload> =
   z.object({
     opened: z.boolean(),
-  });
-export interface StudioChatProgressEventPayload {
-  stage: 'thinking' | 'looking-up' | 'validating' | 'idle';
-}
-export const studioChatProgressEventPayloadSchema: z.ZodType<StudioChatProgressEventPayload> =
-  z.object({
-    stage: z.enum(['thinking', 'looking-up', 'validating', 'idle']),
   });
 const studioSessionSnapshotSchema: z.ZodType<StudioSessionSnapshot> = z.object({
   id: z.string().min(1),

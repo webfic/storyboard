@@ -6,8 +6,6 @@ export const generationTraceFormatVersion: number = 1;
 
 export type TraceRunStatus = 'running' | 'completed' | 'failed' | 'cancelled';
 
-export const traceRunStatuses: readonly TraceRunStatus[] = ['running', 'completed', 'failed', 'cancelled'];
-
 export interface TraceRunSubject {
   readonly sceneStem?: string;
   readonly sceneId?: string;
@@ -96,21 +94,6 @@ export type DraftGenerationStepId =
   | 'checkFinalBeats'
   | 'locateBeats';
 
-export interface DraftGenerationStepDefinition {
-  readonly id: DraftGenerationStepId;
-  readonly label: string;
-  readonly runsAfterPipeline: boolean;
-}
-
-export const draftGenerationStepCatalog: readonly DraftGenerationStepDefinition[] = [
-  { id: 'resolveSceneBeats', label: '비트 전개', runsAfterPipeline: false },
-  { id: 'refreshChapterSummaries', label: '장 요약 갱신', runsAfterPipeline: false },
-  { id: 'updateStoryState', label: '이야기 상태 갱신', runsAfterPipeline: true },
-  { id: 'reviseLoop', label: '검수·재작성 루프', runsAfterPipeline: true },
-  { id: 'checkFinalBeats', label: '최종 원고 비트 확인', runsAfterPipeline: true },
-  { id: 'locateBeats', label: '비트 위치 찾기', runsAfterPipeline: true },
-];
-
 export const draftGenerationTraceKind: string = 'draft-generate';
 export const draftRevisionTraceKind: string = 'draft-revise';
 
@@ -142,23 +125,6 @@ export type TraceEventKind =
   | 'stage-reused'
   | 'section-reused'
   | 'warning';
-
-export const traceEventKinds: readonly TraceEventKind[] = [
-  'output-rejected',
-  'output-kept-despite-violations',
-  'text-trimmed',
-  'scene-breaks-restored',
-  'section-measured',
-  'text-measured',
-  'beats-checked',
-  'dialogue-polished',
-  'revision-checked',
-  'revision-accepted',
-  'revision-rejected',
-  'stage-reused',
-  'section-reused',
-  'warning',
-];
 
 export type TraceBeatStatus = 'present' | 'missing' | 'reversed';
 

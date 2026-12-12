@@ -141,10 +141,6 @@ export function quotedDialoguePatternFor(minimumQuotedLength: number): RegExp {
   return pattern;
 }
 
-export const quotedDialoguePattern: RegExp = quotedDialoguePatternFor(
-  pipelineDefaults.dialogue.minimumQuotedLength,
-);
-
 export const DIALOGUE_PRESERVED_RATIO: number = pipelineDefaults.dialogue.preservedRatio;
 
 function isDialoguePreserved(

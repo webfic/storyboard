@@ -2,23 +2,6 @@ import type { SituationWithCharacters } from '@storyboard/story-ai';
 
 import { pipelineDefaults } from '#drafts/pipeline/pipelineDefaults';
 
-export function dedupeSituations(
-  items: readonly SituationWithCharacters[],
-): SituationWithCharacters[] {
-  const seen: Set<string> = new Set<string>();
-  return items.filter((item) => {
-    const key: string = (item.situation || '').replace(/\s+/g, ' ').trim().toLowerCase();
-    if (!key) {
-      return false;
-    }
-    if (seen.has(key)) {
-      return false;
-    }
-    seen.add(key);
-    return true;
-  });
-}
-
 export function mergeSituationsToSourceBlockLimit(
   items: readonly SituationWithCharacters[],
   sourceBody: string,
@@ -67,31 +50,6 @@ export function mergeSituationsToSourceBlockLimit(
   return merged;
 }
 
-export function chunkDialoguePiecesByBudget(
-  pieces: readonly string[],
-  maxChars: number,
-): string[][] {
-  const chunks: string[][] = [];
-  let current: string[] = [];
-  let currentChars: number = 0;
-
-  for (const piece of pieces) {
-    if (current.length > 0 && currentChars + piece.length > maxChars) {
-      chunks.push(current);
-      current = [];
-      currentChars = 0;
-    }
-    current.push(piece);
-    currentChars += piece.length;
-  }
-
-  if (current.length > 0) {
-    chunks.push(current);
-  }
-
-  return chunks;
-}
-
 const MAX_SCENE_BREAK_NEWLINE_COUNT: number = pipelineDefaults.context.maxSceneBreakNewlines;
 
 export function resolveSceneBreakJoiner(rawSeparator: string | undefined): string | undefined {
@@ -107,16 +65,6 @@ export function resolveSceneBreakJoiner(rawSeparator: string | undefined): strin
   }
 
   return `\n\n${separator}\n\n`;
-}
-
-export function looksLikeFormatMetaLeak(text: string): boolean {
-  const hasLengthExcuse: boolean =
-    /분량[^\n]{0,8}(한계|제한|많|길)|한 ?번에 (다|모두|전부)|토큰 ?(한계|제한|수)/.test(text);
-  const offersOptions: boolean =
-    /연재형|압축형|다음 중|어느 (쪽|것|걸)|선택해|골라|옵션|원하시(는|면)|알려 ?주(세요|시면)/.test(
-      text,
-    );
-  return hasLengthExcuse && offersOptions;
 }
 
 

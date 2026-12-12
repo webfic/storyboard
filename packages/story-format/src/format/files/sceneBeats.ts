@@ -1,6 +1,3 @@
-import { parseSceneCard, serializeSceneCard } from '#format/format/files/scene';
-import type { SceneBeat, SceneCard } from '#format/format/scene';
-
 export function planSceneBeatCount(
   targetLength: number | undefined,
   charsPerBeat: number,
@@ -11,10 +8,4 @@ export function planSceneBeatCount(
   }
 
   return Math.max(minBeats, Math.ceil(targetLength / charsPerBeat));
-}
-
-export function applySceneBeats(rawScene: string, beats: readonly SceneBeat[]): string {
-  const card: SceneCard = parseSceneCard(rawScene);
-
-  return serializeSceneCard({ ...card, beats: [...beats] });
 }

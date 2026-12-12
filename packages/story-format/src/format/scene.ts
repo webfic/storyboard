@@ -119,19 +119,6 @@ export interface SceneFrontmatter {
   [key: string]: unknown;
 }
 
-export const sceneFrontmatterSchema: z.ZodType<SceneFrontmatter> = z
-  .object({
-    title: z.string().trim().min(1).optional(),
-    characters: z.array(z.string().trim().min(1)).optional(),
-    location: z.string().trim().min(1).optional(),
-    narrator: z.string().trim().min(1).optional(),
-    thread: z.string().trim().min(1).optional(),
-    targetWordCount: z.number().int().positive().optional(),
-    storyTime: z.number().int().optional(),
-    grounding: sceneGroundingSchema.optional(),
-  })
-  .passthrough();
-
 export interface SceneCard {
   type: 'scene';
   id: string;
@@ -215,25 +202,6 @@ export type SceneStructureTextField = 'purpose' | 'conflict' | 'twist' | 'emotio
 export type SceneStructureListField = 'foreshadowing' | 'neededCanon';
 
 export type SceneStructureFieldKey = SceneStructureTextField | SceneStructureListField;
-
-export const sceneStructureTextFields: readonly SceneStructureTextField[] = [
-  'purpose',
-  'conflict',
-  'twist',
-  'emotionalShift',
-  'endState',
-];
-
-export const sceneStructureListFields: readonly SceneStructureListField[] = [
-  'foreshadowing',
-  'neededCanon',
-];
-
-export function isSceneStructureListField(
-  key: SceneStructureFieldKey,
-): key is SceneStructureListField {
-  return (sceneStructureListFields as readonly SceneStructureFieldKey[]).includes(key);
-}
 
 export type SceneSeedSection = SceneStructureFieldKey | 'targetWordCount';
 

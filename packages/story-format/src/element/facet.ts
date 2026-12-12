@@ -2,8 +2,6 @@ import type { ElementKind } from '#format/element/elementKind';
 
 export type FacetShape = 'scalar' | 'list' | 'keyed' | 'perTarget';
 
-export type FacetHome = 'card' | 'state';
-
 export type FacetQualifierRule = 'required' | 'optional' | 'forbidden';
 
 export type CardSectionId =

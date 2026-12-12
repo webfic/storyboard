@@ -211,8 +211,6 @@ export const storyboardSettingCatalog: readonly StoryboardSettingDefinition[] = 
   },
 ];
 
-export const storyboardSettingKeys: string[] = storyboardSettingCatalog.map((entry) => entry.key);
-
 export function findStoryboardSetting(key: string): StoryboardSettingDefinition | undefined {
   return storyboardSettingCatalog.find((entry) => entry.key === key);
 }

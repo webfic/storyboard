@@ -3,7 +3,6 @@ import { z } from 'zod';
 import {
   aiTaskNameSchema,
   providerIdSchema,
-  requestIdSchema,
   type ProviderId,
 } from '#rpc/atoms';
 import type { AiMessage, AiProviderStatus, AiTaskName, AiUsage } from '@storyboard/story-contracts';
@@ -97,13 +96,3 @@ export const aiGenerateResponsePayloadSchema: z.ZodType<AiGenerateResponsePayloa
 });
 export const aiGenerateStreamResponsePayloadSchema: z.ZodType<AiGenerateResponsePayload> =
   aiGenerateResponsePayloadSchema;
-export interface AiGenerateStreamChunkEventPayload {
-  requestId: string;
-  delta: string;
-}
-
-export const aiGenerateStreamChunkEventPayloadSchema: z.ZodType<AiGenerateStreamChunkEventPayload> =
-  z.object({
-    requestId: requestIdSchema,
-    delta: z.string(),
-  });

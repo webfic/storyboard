@@ -261,13 +261,6 @@ const mockResponseBuilders: Readonly<Partial<Record<AiTaskName, MockResponseBuil
   interviewUpdate: createMockInterviewUpdate,
   interviewDistill: createMockInterviewDistill,
   interviewCardAnswers: (): string => JSON.stringify({ answers: [] }),
-  situationExtraction: (promptSummary: string): string =>
-    JSON.stringify([
-      {
-        characters: [],
-        situation: extractSceneInput(promptSummary),
-      },
-    ]),
   sceneDraft: (promptSummary: string): string =>
     ['[Mock AI: sceneDraft]', extractDraftInput(promptSummary)].join('\n'),
   sceneSkeleton: createMockSceneSkeleton,
@@ -321,24 +314,6 @@ function createMockResponse(taskName: AiTaskName, userPrompt: string): string {
   return buildResponse === undefined
     ? `[Mock AI: ${taskName}] ${promptSummary}`
     : buildResponse(promptSummary);
-}
-
-function extractSceneInput(prompt: string): string {
-  const marker: string = 'User Input:\n';
-  const markerIndex: number = prompt.indexOf(marker);
-
-  if (markerIndex === -1) {
-    return prompt;
-  }
-
-  const inputStart: number = markerIndex + marker.length;
-  const outputMarkerIndex: number = prompt.indexOf('\n\nOutput only the JSON array.', inputStart);
-  const input: string =
-    outputMarkerIndex === -1
-      ? prompt.slice(inputStart)
-      : prompt.slice(inputStart, outputMarkerIndex);
-
-  return input.trim() || '모의 상황';
 }
 
 function createMockSceneSkeleton(prompt: string): string {

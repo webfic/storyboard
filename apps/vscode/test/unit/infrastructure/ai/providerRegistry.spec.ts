@@ -129,14 +129,14 @@ describe("AiProviderRegistry", () => {
     const registry = createRegistry(
       new Map<string, unknown>([
         ["ai.provider.default", "mock"],
-        ["tasks.situationExtraction.provider", "claude"],
+        ["tasks.sceneBeats.provider", "claude"],
         ["tasks.personaGeneration.provider", "openai"],
         ["tasks.personaDialogue.provider", "google"],
         ["tasks.sceneDraft.provider", "ollama"]
       ])
     )
 
-    expect(registry.getTaskProvider("situationExtraction")).toBe("claude")
+    expect(registry.getTaskProvider("sceneBeats")).toBe("claude")
     expect(registry.getTaskProvider("personaGeneration")).toBe("openai")
     expect(registry.getTaskProvider("personaDialogue")).toBe("google")
     expect(registry.getTaskProvider("sceneDraft")).toBe("ollama")

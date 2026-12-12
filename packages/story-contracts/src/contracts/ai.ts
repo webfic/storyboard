@@ -31,7 +31,6 @@ import type { AiProviderId } from '#contracts/contracts/providerCatalog';
 
 export type AiTaskName =
   | 'sceneBeats'
-  | 'situationExtraction'
   | 'personaGeneration'
   | 'personaDialogue'
   | 'backgroundDescription'
@@ -86,7 +85,6 @@ export interface AiTaskCatalogEntry {
 
 export const aiTaskCatalog: readonly AiTaskCatalogEntry[] = [
   { name: 'sceneBeats', label: '씬 비트 전개' },
-  { name: 'situationExtraction', label: '상황 추출' },
   { name: 'personaGeneration', label: '페르소나 생성' },
   { name: 'personaDialogue', label: '페르소나 대화 (사용 안 함)' },
   { name: 'backgroundDescription', label: '배경 묘사' },
@@ -139,10 +137,6 @@ export const aiTaskNames: readonly [ AiTaskName, ...AiTaskName[], ] = aiTaskCata
   AiTaskName,
   ...AiTaskName[],
 ];
-
-export const aiTaskLabels: Readonly<Record<AiTaskName, string>> = Object.fromEntries(
-  aiTaskCatalog.map((task) => [task.name, task.label]),
-) as Readonly<Record<AiTaskName, string>>;
 
 export interface UsageCacheAmount {
   readonly promptTokens: number;

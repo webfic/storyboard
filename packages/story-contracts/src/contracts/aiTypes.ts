@@ -3,7 +3,6 @@ import type { AiProviderId, AiTaskName } from '#contracts/contracts/ai';
 export {
   aiProviderIds,
   aiTaskCatalog,
-  aiTaskLabels,
   aiTaskNames,
   isAiProviderId,
   requiresApiKey,

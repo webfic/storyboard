@@ -928,7 +928,7 @@ buildPersonas
 | 에이전트 | 역할 | 권장 모델 | 현재 구현 |
 |---|---|---|---|
 | **감독(Director)** | 파이프라인 오케스트레이션, 검수 리포트 판단 → 서브 에이전트 재호출 결정 | 최상급 | `novelPipeline`·`sceneGenerationPipeline` |
-| **콘티 작가(Dramaturg)** | 씬의 사건 순서·등장·종료 지점을 한 문맥에서 배치 | 중간~최상급 | `draftSceneSkeleton`(§8.0의 1단계). 비트 분해(`extractSituations`)를 대체 |
+| **콘티 작가(Dramaturg)** | 씬의 사건 순서·등장·종료 지점을 한 문맥에서 배치 | 중간~최상급 | `draftSceneSkeleton`(§8.0의 1단계) |
 | **페르소나(Persona)** | 캐릭터 카드별 대사·내면. 카드 = 에이전트 | 중간 | `buildPersonas`·`polishSceneDialogue`(§8.0의 2단계) |
 | **드로잉(Setting)** | 배경 카드별 장소·시대 분위기/감각 묘사 | 중간 | `describeBackground`(backgroundDescription 작업)로 분위기 묘사 생성→대화에 주입, `backgrounds/` 메모리 캐싱 |
 | **서술자/문체(Narrator)** | 뼈대를 일관된 시점·시제·문체의 산문으로 직조 | 중간~최상급 | `expandSceneSection`(§8.0의 3단계)·`applyGenreFormat` |

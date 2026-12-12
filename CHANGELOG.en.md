@@ -14,6 +14,14 @@ after the first public release.
 
 - **The CLI closes the work's cache database when a command is done (#303).** Until now the cache database a command opened (`.storyboard/cache/storyboard.db`) was never closed. A one-shot command was cleaned up when its process ended, but in the TUI, which stays open, every command and every redraw of the dashboard left one more connection open. The engine is now closed after each command and each dashboard read. The extension already closed the engine when it was deactivated; a test now guards that.
 
+### Removed
+
+- **The unused «situation extraction» task (`situationExtraction`) is gone.** It was an old step that split a scene's text into a list of situations; once the skeleton replaced it, only the extension's development harness still called it. A config file that still sets `tasks.situationExtraction` keeps loading, with a warning that the key is not used until the key is removed. An older scene cache that names the task still loads too.
+
+### Internal
+
+- **The extension's generation harness runs again, and lint reports when it breaks (#297).** The two harnesses (a beat-coverage check of an existing draft, and the studio chat scenarios) assembled engine parts by hand and stopped compiling after the restructuring. They now call only `StoryboardApplication` verbs, as the CLI does (the beat-coverage check through a new verb, `drafts.checkCoverage`), and take the provider from the user's settings. The extension's `lint` type-checks the harness and keeps it from importing the engine packages an app may not import.
+
 ## [0.19.1] - 2026-12-12
 
 ### Added

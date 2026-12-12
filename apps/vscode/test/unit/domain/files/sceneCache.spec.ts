@@ -48,7 +48,6 @@ describe("scene cache codec", () => {
         description: "테스트 배경"
       },
       providers: {
-        situationExtraction: "mock",
         personaGeneration: "mock",
         personaDialogue: "mock",
         sceneDraft: "mock",
@@ -57,6 +56,20 @@ describe("scene cache codec", () => {
     }
 
     expect(parseSceneCache(serializeSceneCache(record))).toEqual(record)
+  })
+
+  it("still reads a record that names the retired situationExtraction task", () => {
+    const written = JSON.stringify({
+      sceneStem: "01-prologue",
+      generatedAt: "2026-05-03T14:00:00.000Z",
+      inputHash: `sha256:${"0".repeat(64)}`,
+      input: "샘플",
+      detectedCharacters: [],
+      personasUsed: {},
+      providers: { situationExtraction: "mock", sceneDraft: "mock" }
+    })
+
+    expect(parseSceneCache(written).providers).toEqual({ sceneDraft: "mock" })
   })
 
   it("creates a deterministic hash from scene inputs", () => {

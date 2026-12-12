@@ -156,6 +156,21 @@ describe('CLI configuration validation', () => {
     expect(unknown).toEqual(['providers.claude.color', 'experiment']);
   });
 
+  it('reads a file that still routes the retired situationExtraction task, warning about it', () => {
+    const user = write('user.json', {
+      'ai.provider.default': 'claude',
+      tasks: { situationExtraction: { provider: 'openai' } },
+    });
+    const unknown: string[] = [];
+    const configuration = createFileConfiguration({
+      userConfigFile: user,
+      onUnknownKey: (warning) => unknown.push(warning.key),
+    });
+
+    expect(configuration.get('ai.provider.default', '')).toBe('claude');
+    expect(unknown).toEqual(['tasks.situationExtraction.provider']);
+  });
+
   it('accepts only the switch for the browser-login provider', () => {
     const user = write('user.json', {
       providers: {

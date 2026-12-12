@@ -21,11 +21,7 @@ import type {
   SceneGrounding,
 } from '@storyboard/story-format';
 import type { GenerateTextOptions } from '#ai/services/aiServiceTypes';
-import {
-  toPromptMessages,
-  toSituationWithCharacters,
-  type SituationWithCharacters,
-} from '#ai/services/aiResponseCoercion';
+import { toPromptMessages } from '#ai/services/aiResponseCoercion';
 import { AiTextGateway } from '#ai/services/AiTextGateway';
 import { BackgroundDescriptionPrompt } from '#ai/prompts/backgroundDescription';
 import { BackgroundFactConflictsPrompt } from '#ai/prompts/backgroundFactConflicts';
@@ -68,27 +64,10 @@ import {
   SceneSectionExpansionPrompt,
   type SceneSectionExpansionInput,
 } from '#ai/prompts/sceneSectionExpansion';
-import { SituationExtractionPrompt } from '#ai/prompts/situationExtraction';
 import type { PromptArtifact } from '#ai/prompts/types';
 
 export class SceneAiService {
   public constructor(private readonly gateway: AiTextGateway) {}
-
-  public async extractSituations(
-    input: string,
-    options: GenerateTextOptions = {},
-  ): Promise<SituationWithCharacters[]> {
-    const variant: PromptVariantId = this.gateway.resolvePromptVariant('situationExtraction', options);
-    const prompt: PromptArtifact = SituationExtractionPrompt.build(input, variant);
-    const response: AiGenerateResponse = await this.gateway.generate(
-      'situationExtraction',
-      toPromptMessages(prompt),
-      options,
-    );
-    const parsedArray: unknown[] | null = parseJsonArray(response.text);
-
-    return parsedArray ? parsedArray.flatMap((item) => toSituationWithCharacters(item)) : [];
-  }
 
   public async proposeSceneBeats(
     input: {

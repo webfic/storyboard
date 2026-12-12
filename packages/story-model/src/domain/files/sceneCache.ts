@@ -78,7 +78,6 @@ const aiProviderIdSchema: z.ZodType<AiProviderId> = z.enum(aiProviderIds);
 interface SceneCacheProviders {
   sceneBeats?: AiProviderId;
   sceneStructure?: AiProviderId;
-  situationExtraction?: AiProviderId;
   personaGeneration?: AiProviderId;
   personaDialogue?: AiProviderId;
   backgroundDescription?: AiProviderId;

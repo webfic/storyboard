@@ -5,7 +5,6 @@ import { GenreFormattingPrompt } from '../../../../../../packages/story-ai/src/p
 import { GrammarCheckPrompt } from '../../../../../../packages/story-ai/src/prompts/grammarCheck';
 import { InlineCompletionPrompt } from '../../../../../../packages/story-ai/src/prompts/inlineCompletion';
 import { PersonaGenerationPrompt } from '../../../../../../packages/story-ai/src/prompts/personaGeneration';
-import { SituationExtractionPrompt } from '../../../../../../packages/story-ai/src/prompts/situationExtraction';
 import { TraitsExtractionPrompt } from '../../../../../../packages/story-ai/src/prompts/traitsExtraction';
 import { type PromptArtifact } from '../../../../../../packages/story-ai/src/prompts/types';
 import type { PromptVariantId } from '@storyboard/story-contracts';
@@ -35,10 +34,6 @@ describe("prompt length dump", () => {
   const format: ProjectFormat = "screenplay"
 
   const samples: readonly PromptLengthSample[] = [
-    {
-      name: "situationExtraction",
-      build: (v): PromptArtifact => SituationExtractionPrompt.build("엘리아가 교실로 들어온다.", v)
-    },
     {
       name: "personaGeneration",
       build: (v): PromptArtifact => PersonaGenerationPrompt.build(character, v)

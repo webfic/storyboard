@@ -3,11 +3,6 @@ import type { PromptArtifact } from '#ai/prompts/types';
 
 type UntypedFields = Readonly<Record<string, unknown>>;
 
-export interface SituationWithCharacters {
-  readonly characters: readonly string[];
-  readonly situation: string;
-}
-
 export interface GrammarIssue {
   readonly start: number;
   readonly end: number;
@@ -27,29 +22,6 @@ export interface ContinuityIssue {
 
 export function isAttributed(attribution: UsageAttribution): boolean {
   return Boolean(attribution.primary) || (attribution.participants?.length ?? 0) > 0;
-}
-
-export function toSituationWithCharacters(value: unknown): SituationWithCharacters[] {
-  if (!value || typeof value !== 'object') {
-    return [];
-  }
-
-  const candidate: UntypedFields = value as UntypedFields;
-
-  if (typeof candidate.situation !== 'string') {
-    return [];
-  }
-
-  const characters: string[] = Array.isArray(candidate.characters)
-    ? candidate.characters.filter((character): character is string => typeof character === 'string')
-    : [];
-
-  return [
-    {
-      situation: candidate.situation,
-      characters,
-    },
-  ];
 }
 
 export function toGrammarIssue(value: unknown): GrammarIssue[] {

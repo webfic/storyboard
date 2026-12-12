@@ -90,14 +90,12 @@ import {
   toPromptMessages,
   type ContinuityIssue,
   type GrammarIssue,
-  type SituationWithCharacters,
 } from '#ai/services/aiResponseCoercion';
 import type { StudioValidationPromptInput } from '#ai/prompts/studioValidation';
 
 export type {
   ContinuityIssue,
   GrammarIssue,
-  SituationWithCharacters,
 } from '#ai/services/aiResponseCoercion';
 export type {
   GenerateTextOptions,
@@ -162,13 +160,6 @@ export class StoryboardAiService {
     options: GenerateTextOptions = {},
   ): Promise<StudioValidationVerdict> {
     return this.studioAgentService.auditEntity(input, options);
-  }
-
-  public async extractSituations(
-    input: string,
-    options: GenerateTextOptions = {},
-  ): Promise<SituationWithCharacters[]> {
-    return this.sceneAiService.extractSituations(input, options);
   }
 
   public async proposeSceneBeats(

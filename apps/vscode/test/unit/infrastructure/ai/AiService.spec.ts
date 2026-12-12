@@ -9,20 +9,6 @@ import type {
   StoryboardSecretStorageLike,
 } from '@storyboard/story-settings';
 describe("StoryboardAiService", () => {
-  it("extracts situations from JSON-shaped model output", async () => {
-    const service = createAiService({
-      completionText:
-        '[{"characters":["엘리아","지훈"],"situation":"엘리아와 지훈이 교실에서 대화한다."}]'
-    })
-
-    await expect(service.extractSituations("엘리아와 지훈이 교실에서 대화한다.")).resolves.toEqual([
-      {
-        characters: ["엘리아", "지훈"],
-        situation: "엘리아와 지훈이 교실에서 대화한다."
-      }
-    ])
-  })
-
   it("builds persona and genre-format requests through the registry", async () => {
     const service = createAiService({ completionText: "나는 엘리아다." })
 

@@ -5,7 +5,6 @@ import { GenreFormattingPrompt } from '../../../../../../packages/story-ai/src/p
 import { GrammarCheckPrompt } from '../../../../../../packages/story-ai/src/prompts/grammarCheck';
 import { InlineCompletionPrompt } from '../../../../../../packages/story-ai/src/prompts/inlineCompletion';
 import { PersonaGenerationPrompt } from '../../../../../../packages/story-ai/src/prompts/personaGeneration';
-import { SituationExtractionPrompt } from '../../../../../../packages/story-ai/src/prompts/situationExtraction';
 import { TraitsExtractionPrompt } from '../../../../../../packages/story-ai/src/prompts/traitsExtraction';
 import type { Character, ProjectFormat } from '@storyboard/story-format';
 
@@ -29,7 +28,6 @@ describe("AI prompts", () => {
 
   it("returns prompt artifacts for all builders", () => {
     const artifacts = [
-      SituationExtractionPrompt.build("엘리아가 교실로 들어온다.", "generic"),
       PersonaGenerationPrompt.build(character, "generic"),
       GenreFormattingPrompt.build("엘리아: 안녕", format, "generic"),
       TraitsExtractionPrompt.build("엘리아가 웃는다.", "엘리아", undefined, "generic"),
@@ -46,11 +44,6 @@ describe("AI prompts", () => {
 
   it("keeps dynamic input in user and shortens xs prompts", () => {
     const samples = [
-      {
-        generic: SituationExtractionPrompt.build("엘리아가 교실로 들어온다.", "generic"),
-        xs: SituationExtractionPrompt.build("엘리아가 교실로 들어온다.", "xs"),
-        input: "엘리아가 교실로 들어온다."
-      },
       {
         generic: GrammarCheckPrompt.build("이건 정말루 중요해.", "generic"),
         xs: GrammarCheckPrompt.build("이건 정말루 중요해.", "xs"),

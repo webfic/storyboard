@@ -60,34 +60,6 @@ describe("MockAiProvider", () => {
     expect(hana).toEqual([{ n: 2, text: "다듬은 싫어." }])
   })
 
-  it("returns valid JSON for situation extraction so the draft pipeline works with the default provider", async () => {
-    const provider = new MockAiProvider()
-
-    const response = await provider.generate({
-      taskName: "situationExtraction",
-      messages: [
-        {
-          role: "user",
-          content: [
-            "Analyze text.",
-            "",
-            "User Input:",
-            "엘리아가 학교에 도착했다.",
-            "",
-            "Output only the JSON array."
-          ].join("\n")
-        }
-      ]
-    })
-
-    expect(JSON.parse(response.text)).toEqual([
-      {
-        characters: [],
-        situation: "엘리아가 학교에 도착했다."
-      }
-    ])
-  })
-
   it("returns structured JSON issues for grammarCheck", async () => {
     const provider = new MockAiProvider()
 

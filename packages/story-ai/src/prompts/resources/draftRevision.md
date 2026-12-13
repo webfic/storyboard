@@ -51,8 +51,10 @@ maxTokens: 12000
 {{precedingText}}
 
 {{/precedingText}}
-[본문]
-{{body}}{{#followingText}}
-
+{{#followingText}}
 [뒤 구간의 시작]
-{{followingText}}{{/followingText}}
+{{followingText}}
+
+{{/followingText}}
+[본문]
+{{body}}

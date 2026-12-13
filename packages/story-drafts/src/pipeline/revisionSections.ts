@@ -159,6 +159,38 @@ export function extractSectionSeams(
   };
 }
 
+const copiedSeamMinimumShare: number = 0.5;
+const copiedSeamSearchLengthPerSeamLength: number = 2;
+
+function sharesMostOfSeam(seam: string, region: string): boolean {
+  const seamKey: string = normalizeForMatch(seam);
+  const seamShingleCount: number = countSharedShingles(seamKey, seamKey);
+  if (seamShingleCount === 0) {
+    return false;
+  }
+
+  const sharedShingleCount: number = countSharedShingles(seamKey, normalizeForMatch(region));
+  return sharedShingleCount / seamShingleCount >= copiedSeamMinimumShare;
+}
+
+export function copiesNeighbourSeam(text: string, seams: SectionSeams): boolean {
+  const { precedingText, followingText } = seams;
+  const copiesPreceding: boolean =
+    precedingText !== undefined &&
+    sharesMostOfSeam(
+      precedingText,
+      text.slice(0, copiedSeamSearchLengthPerSeamLength * precedingText.length),
+    );
+  const copiesFollowing: boolean =
+    followingText !== undefined &&
+    sharesMostOfSeam(
+      followingText,
+      text.slice(-copiedSeamSearchLengthPerSeamLength * followingText.length),
+    );
+
+  return copiesPreceding || copiesFollowing;
+}
+
 function longestFragment(quote: string): string {
   const fragments: string[] = quote
     .split(/…|\.\.\./)

@@ -10,7 +10,8 @@ export type DraftCandidateRejectionReason =
   | 'scene-breaks-changed'
   | 'truncated'
   | 'broken-hangul'
-  | 'early-address';
+  | 'early-address'
+  | 'neighbour-copied';
 
 export interface DraftCandidateLengthPolicy {
   readonly maxCompressionPercent: number;

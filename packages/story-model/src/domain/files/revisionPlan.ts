@@ -20,7 +20,8 @@ export interface RevisionPlanEntry {
       | 'scene-breaks-changed'
       | 'truncated'
       | 'broken-hangul'
-      | 'early-address';
+      | 'early-address'
+      | 'neighbour-copied';
     readonly originalLength: number;
     readonly candidateLength: number;
   };
@@ -45,7 +46,7 @@ export class RevisionPlanParseError extends Error {
 }
 
 interface RevisionPlanEntryPayloadRejection {
-  reason: 'too-short' | 'empty' | 'meta-response' | 'not-shorter' | 'scene-breaks-changed' | 'truncated' | 'broken-hangul' | 'early-address';
+  reason: 'too-short' | 'empty' | 'meta-response' | 'not-shorter' | 'scene-breaks-changed' | 'truncated' | 'broken-hangul' | 'early-address' | 'neighbour-copied';
   originalLength: number;
   candidateLength: number;
 }
@@ -78,6 +79,7 @@ const revisionPlanEntrySchema: z.ZodType<RevisionPlanEntryPayload> = z.object({
         'truncated',
         'broken-hangul',
         'early-address',
+        'neighbour-copied',
       ]),
       originalLength: z.number().int().nonnegative(),
       candidateLength: z.number().int().nonnegative(),

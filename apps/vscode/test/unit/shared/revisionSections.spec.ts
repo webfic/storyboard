@@ -6,7 +6,7 @@ import {
   type DraftCritiqueIssue,
 } from '@storyboard/story-contracts';
 import { describeReviseRound, ReviseLoop, type ReviseLoopResult, type ReviseRound } from '@storyboard/story-drafts';
-import { extractSectionSeams, joinDraftSections, locateQuoteSection, replaceSectionText, splitDraftSections } from '../../../../../packages/story-drafts/src/pipeline/revisionSections';
+import { copiesNeighbourSeam, extractSectionSeams, joinDraftSections, locateQuoteSection, replaceSectionText, splitDraftSections } from '../../../../../packages/story-drafts/src/pipeline/revisionSections';
 import { planSectionRevisions } from '../../../../../packages/story-drafts/src/pipeline/reviseLoop';
 
 const body = [
@@ -85,6 +85,30 @@ describe("extractSectionSeams (#266)", () => {
 
   it("gives no seams when the seam length is zero", () => {
     expect(extractSectionSeams(sections, 1, 0)).toEqual({})
+  })
+})
+
+describe("copiesNeighbourSeam (#266)", () => {
+  const preceding: string = "옥상에는 바베큐 연기가 자욱했다. 성재가 집게를 내밀었다."
+  const following: string = "성재의 턱이 멎었다. 입안의 쌈이 반쯤 씹힌 채로였다. 양쪽을 번갈아 보았다."
+  const ownText: string = "나는 말없이 갈비를 뒤집었다. 지글 소리가 크게 들렸다. 무시도 엄연한 전술이다."
+
+  it("finds the following seam carried on at the end, lightly reworded", () => {
+    const carriedOn: string = `${ownText}\n\n성재의 턱이 멎었다. 입안의 쌈이 반쯤 씹힌 채였다. 양쪽을 번갈아 보았다.`
+
+    expect(copiesNeighbourSeam(carriedOn, { followingText: following })).toBe(true)
+  })
+
+  it("finds the preceding seam repeated at the start", () => {
+    expect(copiesNeighbourSeam(`${preceding}\n\n${ownText}`, { precedingText: preceding })).toBe(true)
+  })
+
+  it("passes a rewrite that only reads its seams", () => {
+    expect(copiesNeighbourSeam(ownText, { precedingText: preceding, followingText: following })).toBe(false)
+  })
+
+  it("passes any text when there are no seams", () => {
+    expect(copiesNeighbourSeam(`${preceding}${following}`, {})).toBe(false)
   })
 })
 
@@ -595,5 +619,52 @@ describe("ReviseLoop and the outcomes the beats fix (#266)", () => {
       [undefined, undefined],
       [undefined, undefined]
     ])
+  })
+
+  it("rejects a rewrite that carries the following seam on into its answer", async () => {
+    const aiService = serviceFlaggingEverySection()
+    ;(aiService as { reviseDraft: unknown }).reviseDraft = vi.fn(
+      async (input: { body: string; followingText?: string }) => ({
+        text: input.body.startsWith("교문") ? `${input.body} 고쳤다.\n\n${input.followingText}` : `${input.body} 고쳤다.`,
+        isTruncated: false
+      })
+    )
+    const rounds: ReviseRound[] = []
+
+    const result = await new ReviseLoop({
+      aiService,
+      registry,
+      attribution: { primary: { kind: "scene", id: "01" } },
+      loopContext,
+      body,
+      maxIterations: 1,
+      reviseScoreThreshold: 0,
+      maxCompressionPercent: 50,
+      onRound: (round): void => void rounds.push(round)
+    }).run()
+
+    expect(splitDraftSections(result.body).sections[1]).toBe(splitDraftSections(body).sections[1])
+    expect(rounds[0]?.rewrite?.rejectedSections).toEqual([expect.objectContaining({ section: 1, reason: "neighbour-copied" })])
+    expect(describeReviseRound(rounds[0] as ReviseRound)).toContain("2구간 이웃 구간 복사")
+  })
+
+  it("keeps a rewrite whose original already held the neighbour's text", async () => {
+    const third: string = "옥상에는 바베큐 연기가 자욱했다."
+    const repeatingBody: string = body.replace("교문을 나서자 은하가 기다리고 있었다.", `교문을 나서자 은하가 기다리고 있었다. ${third}`)
+    const aiService = serviceFlaggingEverySection()
+
+    const result = await new ReviseLoop({
+      aiService,
+      registry,
+      attribution: { primary: { kind: "scene", id: "01" } },
+      loopContext,
+      body: repeatingBody,
+      maxIterations: 1,
+      reviseScoreThreshold: 0,
+      maxCompressionPercent: 50
+    }).run()
+
+    expect(splitDraftSections(result.body).sections[1]).toContain(`${third} 고쳤다.`)
+    expect(result.rounds[0]?.rewrite?.rejectedSections).toEqual([])
   })
 })

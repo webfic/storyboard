@@ -42,6 +42,7 @@ import {
   type RoutingCharacter,
 } from '#drafts/pipeline/reviewRouting';
 import {
+  copiesNeighbourSeam,
   extractSectionSeams,
   joinDraftSections,
   locateQuoteSection,
@@ -153,6 +154,14 @@ function addsBrokenHangul(originalText: string, candidateText: string): boolean 
   const addsRareSyllable: boolean =
     findRareHangulSyllableSpans(candidateText, originalText).length > 0;
   return addsLoneJamo || addsRareSyllable;
+}
+
+function addsNeighbourSeamCopy(
+  originalText: string,
+  candidateText: string,
+  seams: SectionSeams,
+): boolean {
+  return copiesNeighbourSeam(candidateText, seams) && !copiesNeighbourSeam(originalText, seams);
 }
 
 function isAnswerLostAtOutputLimit(error: unknown): boolean {
@@ -688,6 +697,7 @@ export class ReviseLoop {
       answer,
       currentBody,
       withheldTerms,
+      seams,
     );
 
     this.options.onSectionJudged?.({
@@ -750,6 +760,7 @@ export class ReviseLoop {
     answer: DraftRevisionAnswer,
     currentBody: string,
     withheldTerms: readonly string[],
+    seams: SectionSeams,
   ): DraftCandidateValidation {
     const validation: DraftCandidateValidation = this.validateSectionCandidate(
       originalText,
@@ -763,6 +774,10 @@ export class ReviseLoop {
 
     if (addsBrokenHangul(originalText, answer.text)) {
       return { ...validation, accepted: false, reason: 'broken-hangul' };
+    }
+
+    if (addsNeighbourSeamCopy(originalText, answer.text, seams)) {
+      return { ...validation, accepted: false, reason: 'neighbour-copied' };
     }
 
     return findWithheldAddressTermsUsed(answer.text, withheldTerms).length > 0
@@ -797,6 +812,7 @@ const rejectionReasonLabels: Record<DraftCandidateRejectionReason, string> = {
   truncated: '출력 한도에서 잘림',
   'broken-hangul': '깨진 한글이 새로 생김',
   'early-address': '아직 붙지 않은 호칭',
+  'neighbour-copied': '이웃 구간 복사',
 };
 
 export function describeReviseRound(round: ReviseRound): string {

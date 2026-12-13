@@ -18,15 +18,15 @@ exports[`DraftRevisionPrompt golden > defaults to the generic variant 1`] = `
 [앞 구간의 끝]
 복도에는 아무도 없었다.
 
+[뒤 구간의 시작]
+준이 창밖을 보며 물었다. "어제 일 말인데."
+
 [본문]
 엘리아가 교실로 들어왔다.
 
 ---
 
-준이 따라왔다.
-
-[뒤 구간의 시작]
-준이 창밖을 보며 물었다. "어제 일 말인데."",
+준이 따라왔다.",
   "userPrefix": "[장면 의도]
 주인공 소개
 
@@ -173,11 +173,11 @@ exports[`DraftRevisionPrompt golden > leaves optional blocks out for the generic
   "user": "[지시]
 - 한 가지 지시
 
-[본문]
-본문만.
-
 [뒤 구간의 시작]
-뒤 구간.",
+뒤 구간.
+
+[본문]
+본문만.",
   "userPrefix": "",
 }
 `;
@@ -265,11 +265,11 @@ exports[`DraftRevisionPrompt golden > leaves optional blocks out for the xs vari
   "user": "[지시]
 - 한 가지 지시
 
-[본문]
-본문만.
-
 [뒤 구간의 시작]
-뒤 구간.",
+뒤 구간.
+
+[본문]
+본문만.",
   "userPrefix": "",
 }
 `;
@@ -291,15 +291,15 @@ exports[`DraftRevisionPrompt golden > renders an empty instruction list 1`] = `
 [앞 구간의 끝]
 복도에는 아무도 없었다.
 
+[뒤 구간의 시작]
+준이 창밖을 보며 물었다. "어제 일 말인데."
+
 [본문]
 엘리아가 교실로 들어왔다.
 
 ---
 
-준이 따라왔다.
-
-[뒤 구간의 시작]
-준이 창밖을 보며 물었다. "어제 일 말인데."",
+준이 따라왔다.",
   "userPrefix": "[장면 의도]
 주인공 소개
 
@@ -356,15 +356,15 @@ exports[`DraftRevisionPrompt golden > renders every block for the generic varian
 [앞 구간의 끝]
 복도에는 아무도 없었다.
 
+[뒤 구간의 시작]
+준이 창밖을 보며 물었다. "어제 일 말인데."
+
 [본문]
 엘리아가 교실로 들어왔다.
 
 ---
 
-준이 따라왔다.
-
-[뒤 구간의 시작]
-준이 창밖을 보며 물었다. "어제 일 말인데."",
+준이 따라왔다.",
   "userPrefix": "[장면 의도]
 주인공 소개
 
@@ -403,15 +403,15 @@ exports[`DraftRevisionPrompt golden > renders every block for the rich variant 1
 [앞 구간의 끝]
 복도에는 아무도 없었다.
 
+[뒤 구간의 시작]
+준이 창밖을 보며 물었다. "어제 일 말인데."
+
 [본문]
 엘리아가 교실로 들어왔다.
 
 ---
 
-준이 따라왔다.
-
-[뒤 구간의 시작]
-준이 창밖을 보며 물었다. "어제 일 말인데."",
+준이 따라왔다.",
   "userPrefix": "[장면 의도]
 주인공 소개
 
@@ -442,15 +442,15 @@ exports[`DraftRevisionPrompt golden > renders every block for the xs variant 1`]
 [앞 구간의 끝]
 복도에는 아무도 없었다.
 
+[뒤 구간의 시작]
+준이 창밖을 보며 물었다. "어제 일 말인데."
+
 [본문]
 엘리아가 교실로 들어왔다.
 
 ---
 
-준이 따라왔다.
-
-[뒤 구간의 시작]
-준이 창밖을 보며 물었다. "어제 일 말인데."",
+준이 따라왔다.",
   "userPrefix": "[장면 의도]
 주인공 소개
 

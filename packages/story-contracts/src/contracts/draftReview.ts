@@ -2,12 +2,13 @@ import { z } from 'zod';
 
 import { parseJsonArray } from '#contracts/contracts/aiResponseParser';
 
-export type CritiqueCategory = 'voice' | 'purpose' | 'repetition';
+export type CritiqueCategory = 'voice' | 'purpose' | 'repetition' | 'physical';
 
 export const critiqueCategories: readonly [CritiqueCategory, ...CritiqueCategory[]] = [
   'voice',
   'purpose',
   'repetition',
+  'physical',
 ];
 
 export type Severity = 'high' | 'low';
@@ -33,6 +34,7 @@ export const critiqueCategoryLabels: Record<CritiqueCategory, string> = {
   voice: '캐릭터 보이스',
   purpose: '장면 목적',
   repetition: '반복',
+  physical: '신체·동작',
 };
 
 const draftCritiqueIssueSchema: z.ZodType<DraftCritiqueIssue> = z.object({
@@ -85,6 +87,7 @@ export const critiqueScoring: {
     purpose: { high: 15, low: 5 },
     voice: { high: 12, low: 4 },
     repetition: { high: 8, low: 3 },
+    physical: { high: 8, low: 3 },
   },
 };
 

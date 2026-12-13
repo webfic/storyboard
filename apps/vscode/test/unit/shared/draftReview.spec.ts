@@ -14,6 +14,33 @@ import {
 } from '@storyboard/story-contracts';
 import { toContinuityIssue } from '../../../../../packages/story-ai/src/services/aiResponseCoercion';
 
+describe("the physical viewpoint", () => {
+  const countedOnOneHand: string =
+    '[{"category":"physical","severity":"high","excerpt":"한 손을 들어 여덟을 꼽았다","comment":"한 손으로는 여덟을 꼽을 수 없다. 두 손으로 바꿔라"}]'
+
+  it("reads an impossible action as a blocking finding the rewrite is told about", () => {
+    const issues: DraftCritiqueIssue[] = coerceCritiqueIssues(countedOnOneHand)
+
+    expect(issues).toEqual([
+      {
+        category: "physical",
+        severity: "high",
+        excerpt: "한 손을 들어 여덟을 꼽았다",
+        comment: "한 손으로는 여덟을 꼽을 수 없다. 두 손으로 바꿔라"
+      }
+    ])
+    expect(countBlockingIssues([], issues)).toBe(1)
+    expect(buildRevisionInstructions([], issues)).toEqual([
+      '신체·동작 ("한 손을 들어 여덟을 꼽았다"): 한 손으로는 여덟을 꼽을 수 없다. 두 손으로 바꿔라'
+    ])
+  })
+
+  it("deducts as much as a repetition finding", () => {
+    expect(scoreCritique([{ category: "physical", severity: "high", comment: "a" }]).overall).toBe(92)
+    expect(scoreCritique([{ category: "physical", severity: "low", comment: "a" }]).overall).toBe(97)
+  })
+})
+
 describe("coerceCritiqueIssues", () => {
   it("parses a JSON array of valid issues", () => {
     const issues = coerceCritiqueIssues(
@@ -133,7 +160,7 @@ describe("scoreCritique", () => {
   it("QAS-C3-01: returns a perfect score with zero deductions for empty critique", () => {
     expect(scoreCritique([])).toEqual({
       overall: 100,
-      perCategory: { voice: 0, purpose: 0, repetition: 0 },
+      perCategory: { voice: 0, purpose: 0, repetition: 0, physical: 0 },
       issueCount: 0
     })
   })
@@ -194,7 +221,7 @@ describe("scoreCritique", () => {
 
     expect(score).toEqual({
       overall: 75,
-      perCategory: { voice: 4, purpose: 15, repetition: 6 },
+      perCategory: { voice: 4, purpose: 15, repetition: 6, physical: 0 },
       issueCount: 4
     })
   })

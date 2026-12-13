@@ -14,6 +14,7 @@ describe("resolveAgent", () => {
     expect(resolveAgent("continuity")).toBe("canon")
     expect(resolveAgent("repetition")).toBe("narrator")
     expect(resolveAgent("purpose")).toBe("narrator")
+    expect(resolveAgent("physical")).toBe("narrator")
     expect(resolveAgent("grammar")).toBeUndefined()
   })
 })

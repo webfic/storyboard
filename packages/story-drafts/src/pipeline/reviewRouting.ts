@@ -49,6 +49,7 @@ const categoryToAgent: Record<ReviewCategory, ReviewAgent | undefined> = {
   voice: 'persona',
   purpose: 'narrator',
   repetition: 'narrator',
+  physical: 'narrator',
   continuity: 'canon',
   grammar: undefined,
 };

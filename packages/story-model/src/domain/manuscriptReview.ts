@@ -95,5 +95,5 @@ function buildCritiqueSection(issues: readonly DraftCritiqueIssue[]): string {
     const excerpt: string = issue.excerpt ? ` ("${issue.excerpt}")` : '';
     return `- [${critiqueCategoryLabels[issue.category]}/${issue.severity}] ${issue.comment}${excerpt}`;
   });
-  return `## 비평 (voice/purpose/repetition)\n\n${lines.length > 0 ? lines.join('\n') : '_없음_'}`;
+  return `## 비평 (voice/purpose/repetition/physical)\n\n${lines.length > 0 ? lines.join('\n') : '_없음_'}`;
 }

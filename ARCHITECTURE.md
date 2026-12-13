@@ -948,7 +948,7 @@ buildPersonas
 ```text
 ReviewIssue {
   severity: "high" | "low"
-  category: "voice" | "purpose" | "repetition" | "continuity" | "grammar"
+  category: "voice" | "purpose" | "repetition" | "physical" | "continuity" | "grammar"
   target?: { agent: "persona" | "setting" | "narrator" | "canon", cardId?: string }
   note: string
 }

@@ -192,7 +192,22 @@ export function describeReviseOutcome(reviseResult: ReviseDraftWorkflowResult): 
     return { status: revisionCount > 0 ? 'applied' : 'passed', revisionCount };
   }
 
-  return { status: revisionCount > 0 ? 'applied' : 'unresolved', revisionCount };
+  return {
+    status: revisionCount > 0 ? 'applied' : 'unresolved',
+    revisionCount,
+    warning: describeUnresolvedFindings(reviseResult, kept),
+  };
+}
+
+function describeUnresolvedFindings(reviseResult: ReviseDraftWorkflowResult, kept: string): string {
+  const findingLines: string = reviseResult.instructions
+    .map((instruction) => `\n- ${instruction}`)
+    .join('');
+
+  return (
+    `검수 지적 ${reviseResult.instructions.length}건(막는 지적 ${reviseResult.remainingBlocking}건)을 ` +
+    `재작성 한도 안에 풀지 못했습니다. ${kept}.${findingLines}`
+  );
 }
 
 interface ReviseDraftWorkflowOutcome {

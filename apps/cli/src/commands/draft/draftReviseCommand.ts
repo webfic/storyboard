@@ -3,7 +3,11 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { failure, success } from '@/commands/outcomes';
 import { resolveSceneStemFrom } from '@/commands/sceneArguments';
-import { describeReviseOutcome, type ReviseDraftWorkflowResult } from '@storyboard/story-app';
+import {
+  describeReviseOutcome,
+  type ReviseDraftWorkflowResult,
+  type ReviseOutcome,
+} from '@storyboard/story-app';
 
 export class DraftReviseCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {
@@ -30,8 +34,14 @@ export class DraftReviseCommand implements ICommandHandler {
       return failure('초안이 없어 검수를 건너뛰었습니다.');
     }
 
-    return revision.failure
-      ? failure(describeReviseOutcome(revision).warning ?? revision.failure.message, revision)
-      : success('검수와 재작성을 마쳤습니다.', revision);
+    const outcome: ReviseOutcome = describeReviseOutcome(revision);
+    if (revision.failure) {
+      return failure(outcome.warning ?? revision.failure.message, revision);
+    }
+
+    if (outcome.warning !== undefined) {
+      container.logger.warn(outcome.warning);
+    }
+    return success('검수와 재작성을 마쳤습니다.', revision);
   }
 }

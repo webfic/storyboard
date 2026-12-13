@@ -545,3 +545,41 @@ describe("ReviseDraftUseCase", () => {
     expect(writeDraftFileMock).not.toHaveBeenCalled()
   })
 })
+
+describe("describeReviseOutcome", () => {
+  function finishedRevision(overrides: Partial<ReviseDraftWorkflowResult>): ReviseDraftWorkflowResult {
+    return {
+      passed: false,
+      revisionCount: 2,
+      remainingBlocking: 1,
+      cancelled: false,
+      instructions: ["반복: 같은 화제가 두 번 시작된다", "목적 (\"그만해\"): 갈등이 평평하다"],
+      preservedOriginal: false,
+      rounds: [],
+      ...overrides
+    }
+  }
+
+  it("names every finding the rewrite limit left unresolved", () => {
+    const outcome = describeReviseOutcome(finishedRevision({}))
+
+    expect(outcome.status).toBe("applied")
+    expect(outcome.warning).toBe(
+      "검수 지적 2건(막는 지적 1건)을 재작성 한도 안에 풀지 못했습니다. 재작성 2회는 반영했습니다.\n" +
+        "- 반복: 같은 화제가 두 번 시작된다\n" +
+        "- 목적 (\"그만해\"): 갈등이 평평하다"
+    )
+  })
+
+  it("says the draft is as generated when no rewrite was made", () => {
+    const outcome = describeReviseOutcome(finishedRevision({ revisionCount: 0 }))
+
+    expect(outcome.status).toBe("unresolved")
+    expect(outcome.warning).toContain("초안은 생성된 그대로입니다.")
+  })
+
+  it("warns about nothing when the last check passed or the run was cancelled", () => {
+    expect(describeReviseOutcome(finishedRevision({ passed: true })).warning).toBeUndefined()
+    expect(describeReviseOutcome(finishedRevision({ cancelled: true })).warning).toBeUndefined()
+  })
+})

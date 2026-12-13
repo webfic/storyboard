@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Findings the review could not fix stay in the result (#266).** When the review loop stopped at its rewrite limit, the findings of its last check were dropped and the result carried no warning. `draft generate` (with `--all` too), `draft revise` and the extension's draft generation now show each remaining finding on its own line in a warning. Under `draft generate --json` it is in `warnings`.
+
 ## [0.19.2] - 2026-12-13
 
 ### Fixed

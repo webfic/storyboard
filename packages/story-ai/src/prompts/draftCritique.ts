@@ -6,6 +6,7 @@ import {
 import type {
   NarrationDirective,
 } from '@storyboard/story-format';
+import { formatNumberedBeats } from '#ai/prompts/numberedBeats';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
 import { promptTuning } from '#ai/prompts/promptTuning';
@@ -13,6 +14,7 @@ import { promptTuning } from '#ai/prompts/promptTuning';
 export interface DraftCritiqueInput {
   readonly body: string;
   readonly intent: string;
+  readonly beats?: readonly string[];
   readonly characters: readonly string[];
   readonly characterCards?: readonly string[];
   readonly facts: readonly string[];
@@ -33,6 +35,10 @@ export const DraftCritiquePrompt: PromptModule<
       view: {
         hasSceneMarkers: input.hasSceneMarkers === true,
         intent: input.intent.trim().length > 0 ? input.intent : undefined,
+        numberedBeats:
+          input.beats !== undefined && input.beats.length > 0
+            ? formatNumberedBeats(input.beats)
+            : undefined,
         characters: input.characters.join(', '),
         facts: input.facts.join('\n'),
         styleConstraints: input.styleConstraints?.join('\n'),

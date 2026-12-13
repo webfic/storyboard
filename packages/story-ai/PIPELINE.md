@@ -117,11 +117,14 @@
 1. **검사**: `continuityCheck` (0.1), `draftConsistency` (0.1), `draftCritique` (0.2)를 **동시에** 부른다. 연속성 검사는
    카드의 사실·원장의 사실 줄과 본문을 맞추고, 내부 모순 검사는 본문 안에서 함께 참일 수 없는 두 진술을
    찾아 고칠 쪽을 연속성 지적으로 합치며(이유 앞에 «본문 안의 모순»), 비평은 voice / purpose / repetition / physical(몸과 사물로 일어날 수 없는 동작) 네 관점만 본다.
+   비평은 씬 카드의 비트를 정해진 결과로 받아, 비트가 정한 결과를 뒤집거나 뒤 비트를 앞당기는 수정은
+   제안하지 않고, 본문이 그 결과를 어긴 대목을 purpose로 보고한다.
    첫 회전에는 1층 ⑥이 넘긴 씨앗 이슈도 합친다.
 2. **라우팅**: 지적마다 담당을 정한다. `reviewRouting.ts`의 네 담당 `canon` / `persona` /
    `narrator` / `setting`과 카드 id로 묶고, 어디에도 속하지 않으면 전역 지시로 둔다.
 3. **재작성**: 담당 묶음마다 `draftRevision` (0.7)을 한 번씩 부른다(패스). 한 호출에 모든 지적을
    넣지 않는 이유는 한 번에 고치면 서로 다른 성격의 지적이 섞여 본문이 평평해지기 때문이다.
+   재작성도 비트를 받고, 지시가 비트와 어긋나면 비트를 따른다.
 4. **멈춤 조건**: high 지적이 0건이거나, 회수를 다 썼거나, 취소됐을 때. 재작성으로 분량이
    `revise.length.maxCompressionPercent`보다 많이 줄면 원본을 보존하고 거부(rejection) 기록을
    남긴다.
@@ -177,8 +180,8 @@
 | `sceneDialogueAttribution` | 집필 | 2층 7 | 완성 초안 → 대사별 화자 | 0 / 4000 |
 | `continuityCheck` | 검수 | 되먹임 루프, 1층 ⑥, `draft check continuity` | 본문 + 사실 줄 → 모순 목록(severity) | 0.1 / 2000 |
 | `draftConsistency` | 검수 | 되먹임 루프, `draft check consistency` | 본문 + 사실 줄 → 본문 안의 모순 목록(고칠 자리, severity) | 0.1 / 2000 |
-| `draftCritique` | 검수 | 되먹임 루프, 1층 ⑥ | 본문 + 카드·시점·문체 → voice/purpose/repetition/physical 지적 | 0.2 / 2000 |
-| `draftRevision` | 수정 | 되먹임 루프, 1층 ⑦, `draft condense` | 본문 + 담당별 지시문 → 고친 본문 | 0.7 / 4000 |
+| `draftCritique` | 검수 | 되먹임 루프, 1층 ⑥ | 본문 + 비트(되먹임 루프) + 카드·시점·문체 → voice/purpose/repetition/physical 지적 | 0.2 / 2000 |
+| `draftRevision` | 수정 | 되먹임 루프, 1층 ⑦, `draft condense` | 본문 + 비트(되먹임 루프) + 담당별 지시문 → 고친 본문 | 0.7 / 4000 |
 | `chapterSummary` | 기억 | 1층 ⑧ | 장의 씬 초안들 → 한 장 요약 | 0.3 / 600 |
 | `storyStateUpdate` | 사후 | 3층, 동기 | 초안 + 이전 원장 → 새 항목(목격자 포함) | 0.2 / 900 |
 

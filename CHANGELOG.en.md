@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The review no longer reverses what the beats settle (#266).** The review's critique and rewrite did not see the scene card's beats, so where a beat said the mood eases, the critique could ask for one more clash and the rewrite would follow it. Both now take the beats as settled outcomes. The critique does not ask for a change that reverses an outcome a beat settles or brings a later beat forward, and reports a passage that breaks such an outcome as a scene-purpose finding. The rewrite follows the beats when an instruction disagrees with them. The number of calls is unchanged.
+
 ## [0.19.3] - 2026-12-13
 
 ### Added

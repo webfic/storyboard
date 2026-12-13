@@ -9,6 +9,7 @@ describe("DraftRevisionPrompt golden", () => {
     format: "novel",
     instructions: ["설정 모순: 눈동자 색을 녹색으로", "반복 줄이기"],
     intent: "주인공 소개",
+    beats: ["엘리아가 교실에 들어온다", "준이 따라 들어와 사과하고 분위기가 풀린다"],
     facts: ["엘리아 — 눈동자 색: 녹색", "도시는 항구다"],
     characterCards: ["[엘리아] 역할: main\n말투: 짧은 존댓말", "[준] 역할: side"]
   }
@@ -29,6 +30,7 @@ describe("DraftRevisionPrompt golden", () => {
     expect(DraftRevisionPrompt.build({ ...bare, characterCards: [] }, variant)).toMatchSnapshot()
     expect(DraftRevisionPrompt.build({ ...bare, intent: "", facts: ["사실 하나"] }, variant)).toMatchSnapshot()
     expect(DraftRevisionPrompt.build({ ...bare, characterCards: ["[준] 역할: side"] }, variant)).toMatchSnapshot()
+    expect(DraftRevisionPrompt.build({ ...bare, beats: [] }, variant)).toMatchSnapshot()
   })
 
   it("renders an empty instruction list", () => {

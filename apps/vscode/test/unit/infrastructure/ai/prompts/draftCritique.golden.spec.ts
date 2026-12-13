@@ -6,6 +6,7 @@ describe("DraftCritiquePrompt golden", () => {
   const full: DraftCritiqueInput = {
     body: "<!-- scene: 001 -->\n엘리아가 등대 아래 섰다.",
     intent: " 재회의 긴장 ",
+    beats: ["엘리아가 등대 아래에서 준을 기다린다", "준이 사과하고 분위기가 풀린다"],
     characters: ["엘리아", "준"],
     characterCards: ["[엘리아] 역할: main\n말투: 존댓말", "[준] 역할: side"],
     facts: ["엘리아는 의사다", "도시는 항구다"],
@@ -21,6 +22,7 @@ describe("DraftCritiquePrompt golden", () => {
   const emptyLists: DraftCritiqueInput = {
     ...bare,
     intent: "의도",
+    beats: [],
     characterCards: [],
     styleConstraints: [],
     qualityCriteria: [],

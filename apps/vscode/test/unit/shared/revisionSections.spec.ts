@@ -451,3 +451,59 @@ describe("ReviseLoop and contradictions inside the draft (#260)", () => {
     expect(result.passed).toBe(true)
   })
 })
+
+describe("ReviseLoop and the outcomes the beats fix (#266)", () => {
+  const registry = { getTaskProvider: () => "mock" } as never
+  const beats: readonly string[] = ["만재가 백과사전을 펼친다", "은하와 옥상에서 화해하고 분위기가 풀린다"]
+  const loopContext = {
+    format: "novel",
+    intent: "",
+    beats,
+    factLines: [],
+    castProfileLines: [],
+    characterNames: [],
+    characterCards: [],
+    styleConstraints: [],
+    qualityCriteria: [],
+    styleDirective: undefined,
+    characters: []
+  } as never
+
+  function serviceFlaggingEverySection(): never {
+    return {
+      checkContinuity: vi
+        .fn()
+        .mockResolvedValueOnce([
+          { original: "백과사전을 펼쳤다", reason: "모순 하나", severity: "high" },
+          { original: "교문을 나서자", reason: "모순 둘", severity: "high" },
+          { original: "바베큐 연기가", reason: "모순 셋", severity: "high" }
+        ])
+        .mockResolvedValue([]),
+      checkConsistency: vi.fn().mockResolvedValue([]),
+      critiqueDraft: vi.fn().mockResolvedValue([]),
+      reviseDraft: vi.fn(async (input: { body: string }) => ({ text: `${input.body} 고쳤다.`, isTruncated: false }))
+    } as never
+  }
+
+  it("hands the beats to every critique and every section rewrite", async () => {
+    const aiService = serviceFlaggingEverySection()
+
+    await new ReviseLoop({
+      aiService,
+      registry,
+      attribution: { primary: { kind: "scene", id: "01" } },
+      loopContext,
+      body,
+      maxIterations: 1,
+      reviseScoreThreshold: 0,
+      maxCompressionPercent: 50
+    }).run()
+
+    const service = aiService as {
+      critiqueDraft: { mock: { calls: [{ beats?: readonly string[] }][] } }
+      reviseDraft: { mock: { calls: [{ beats?: readonly string[] }][] } }
+    }
+    expect(service.critiqueDraft.mock.calls.map((call) => call[0].beats)).toEqual([beats, beats])
+    expect(service.reviseDraft.mock.calls.map((call) => call[0].beats)).toEqual([beats, beats, beats])
+  })
+})

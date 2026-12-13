@@ -1,4 +1,5 @@
 import type { ProjectFormat } from '@storyboard/story-format';
+import { formatNumberedBeats } from '#ai/prompts/numberedBeats';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
 import type { PromptVariantId } from '@storyboard/story-contracts';
@@ -9,6 +10,7 @@ export interface DraftRevisionInput {
   readonly format: ProjectFormat;
   readonly instructions: readonly string[];
   readonly intent: string;
+  readonly beats?: readonly string[];
   readonly facts: readonly string[];
   readonly characterCards?: readonly string[];
 }
@@ -22,6 +24,10 @@ export const DraftRevisionPrompt: PromptModule<
       view: {
         instructions: input.instructions,
         intent: input.intent.trim().length > 0 ? input.intent : undefined,
+        numberedBeats:
+          input.beats !== undefined && input.beats.length > 0
+            ? formatNumberedBeats(input.beats)
+            : undefined,
         facts: input.facts.length > 0 ? input.facts.join('\n') : undefined,
         characterCards:
           input.characterCards && input.characterCards.length > 0

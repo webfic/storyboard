@@ -377,6 +377,17 @@ describe("ReviseDraftUseCase", () => {
     expect(revisionInput.characterCards).toEqual(critiqueInput.characterCards)
   })
 
+  it("passes the scene card's beats to both critique and revision (#266)", async () => {
+    critiqueDraftMock.mockResolvedValueOnce([highCritique]).mockResolvedValue([])
+
+    await runReviseDraftWorkflow(baseOptions({ maxIterations: 1 }))
+
+    const critiqueInput = critiqueDraftMock.mock.calls[0]?.[0] as { readonly beats: readonly string[] }
+    const revisionInput = reviseDraftMock.mock.calls[0]?.[0] as { readonly beats: readonly string[] }
+    expect(critiqueInput.beats).toEqual(["아침을 먹는다", "하교한다"])
+    expect(revisionInput.beats).toEqual(critiqueInput.beats)
+  })
+
   it("Q6: stops at maxIterations and reports remaining blocking when issues persist", async () => {
     checkContinuityMock.mockResolvedValue([blockingContinuity])
     critiqueDraftMock.mockResolvedValue([highCritique])

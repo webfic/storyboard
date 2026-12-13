@@ -57,6 +57,7 @@ export interface ReviseLoopCharacter extends RoutingCharacter {
 export interface ReviseLoopContext {
   readonly format: DraftRevisionInput['format'];
   readonly intent: string;
+  readonly beats: readonly string[];
   readonly factLines: readonly string[];
   readonly castProfileLines: readonly string[];
   readonly characterNames: readonly string[];
@@ -593,6 +594,7 @@ export class ReviseLoop {
         {
           body,
           intent: loopContext.intent,
+          beats: loopContext.beats,
           characters: loopContext.characterNames,
           characterCards: loopContext.characterCards,
           facts: loopContext.factLines,
@@ -713,6 +715,7 @@ export class ReviseLoop {
           ...(addressInstruction === undefined ? [] : [addressInstruction]),
         ],
         intent: loopContext.intent,
+        beats: loopContext.beats,
         facts: loopContext.factLines,
         characterCards: loopContext.characterCards,
       },

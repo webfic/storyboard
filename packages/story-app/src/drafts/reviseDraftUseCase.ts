@@ -315,12 +315,9 @@ async function prepareReviseDraftContext(
   );
 
   const draft: Draft = parseDraft(await readDraftFile(draftUri, fs));
+  const loop: ReviseLoopContext = buildReviseLoopContext(draft, factLines, sources);
 
-  return {
-    draft,
-    beats: (sources.scene.card?.beats ?? []).map(sceneBeatText),
-    loop: buildReviseLoopContext(draft, factLines, sources),
-  };
+  return { draft, beats: loop.beats, loop };
 }
 
 async function loadReviseSceneSources(
@@ -391,6 +388,7 @@ function buildReviseLoopContext(
   return {
     format: draft.format,
     intent: scene.body,
+    beats: (scene.card?.beats ?? []).map(sceneBeatText),
     factLines,
     castProfileLines: context.characters.flatMap(formatCharacterProfileLines),
     characterNames: context.characters.map((character) => character.name),

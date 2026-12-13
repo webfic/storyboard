@@ -31,7 +31,8 @@ this is a **large release**: do step 4 as well.
 
 ## 2. Version
 
-Agree the version with the maintainer (fixes only → patch; features or a format change → minor).
+Agree the version with the maintainer. Before 1.0, fixes and small features → patch; a big change
+(a new app, a large refactor, or a pipeline, work-format or trace-format change) → minor.
 Then:
 
 ```bash

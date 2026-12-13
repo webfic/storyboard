@@ -1,3 +1,4 @@
+import { formatNumberedBeats } from '#ai/prompts/numberedBeats';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
 import type { PromptVariantId } from '@storyboard/story-contracts';
@@ -13,11 +14,7 @@ export const BeatLocationPrompt: PromptModule<
     variant: PromptVariantId = 'generic',
   ): PromptArtifact {
     return renderPrompt('beatLocation', variant, {
-      view: { numberedBeats: numberedBeats(beats), numberedParagraphs },
+      view: { numberedBeats: formatNumberedBeats(beats), numberedParagraphs },
     });
   },
 };
-
-function numberedBeats(beats: readonly string[]): string {
-  return beats.map((beat, index) => `${index + 1}. ${beat}`).join('\n');
-}

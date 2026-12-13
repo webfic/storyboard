@@ -10,6 +10,8 @@ after the first public release.
 
 ## [Unreleased]
 
+## [0.19.3] - 2026-12-13
+
 ### Added
 
 - **The review finds actions a body or an object cannot perform (#267).** When a beat named an action without its method and the skeleton filled the method in with one that cannot happen (counting to eight on one hand), every later stage carried the sentence on and it reached the final draft. The review's critique now has a fourth viewpoint (`physical`, «신체·동작») that reports such actions, picking something up with a hand that is already full, and a movement the previous sentence rules out, and sends them to rewrite like its other findings. It deducts as much as «repetition» (8 high, 3 low). The number of calls is unchanged.

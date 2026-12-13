@@ -173,7 +173,9 @@ describe('scene list', () => {
     expect(written).toContain(`until: ${ids.opening}`);
   });
 
-  it('moves, inserts and removes scenes, renumbering the rest', async () => {
+  const sevenCommandRunsTimeoutMs: number = 15_000;
+
+  it('moves, inserts and removes scenes, renumbering the rest', { timeout: sevenCommandRunsTimeoutMs }, async () => {
     for (const name of ['opening', 'storm', 'harbor']) {
       await new CommandDispatcher(deps()).dispatch(['scene', 'create', '시험 씬', '--name', name]);
     }

@@ -115,6 +115,50 @@ export function replaceSectionText(original: string, rewritten: string): string 
   return `${leading}${rewritten.trim()}${trailing}`;
 }
 
+export interface SectionSeams {
+  readonly precedingText?: string;
+  readonly followingText?: string;
+}
+
+function takeSectionTail(section: string, seamChars: number): string {
+  const text: string = section.trim();
+  if (text.length <= seamChars) {
+    return text;
+  }
+
+  const windowStart: number = text.length - seamChars;
+  const firstLineBreakInWindow: number = text.indexOf(lineBreak, windowStart);
+  const start: number =
+    firstLineBreakInWindow >= 0 ? firstLineBreakInWindow + lineBreak.length : windowStart;
+  return text.slice(start).trim();
+}
+
+function takeSectionHead(section: string, seamChars: number): string {
+  const text: string = section.trim();
+  if (text.length <= seamChars) {
+    return text;
+  }
+
+  const lastLineBreakInWindow: number = text.lastIndexOf(lineBreak, seamChars);
+  const end: number = lastLineBreakInWindow > 0 ? lastLineBreakInWindow : seamChars;
+  return text.slice(0, end).trim();
+}
+
+export function extractSectionSeams(
+  sections: readonly string[],
+  section: number,
+  seamChars: number,
+): SectionSeams {
+  const hasSeams: boolean = seamChars > 0;
+  const preceding: string = hasSeams ? takeSectionTail(sections[section - 1] ?? '', seamChars) : '';
+  const following: string = hasSeams ? takeSectionHead(sections[section + 1] ?? '', seamChars) : '';
+
+  return {
+    ...(preceding.length > 0 ? { precedingText: preceding } : {}),
+    ...(following.length > 0 ? { followingText: following } : {}),
+  };
+}
+
 function longestFragment(quote: string): string {
   const fragments: string[] = quote
     .split(/…|\.\.\./)

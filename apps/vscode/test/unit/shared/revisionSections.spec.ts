@@ -6,7 +6,7 @@ import {
   type DraftCritiqueIssue,
 } from '@storyboard/story-contracts';
 import { describeReviseRound, ReviseLoop, type ReviseLoopResult, type ReviseRound } from '@storyboard/story-drafts';
-import { joinDraftSections, locateQuoteSection, replaceSectionText, splitDraftSections } from '../../../../../packages/story-drafts/src/pipeline/revisionSections';
+import { extractSectionSeams, joinDraftSections, locateQuoteSection, replaceSectionText, splitDraftSections } from '../../../../../packages/story-drafts/src/pipeline/revisionSections';
 import { planSectionRevisions } from '../../../../../packages/story-drafts/src/pipeline/reviseLoop';
 
 const body = [
@@ -48,6 +48,43 @@ describe("splitDraftSections", () => {
 
   it("keeps the blank lines around a rewritten section", () => {
     expect(replaceSectionText("\n원문\n", "  새 문장  ")).toBe("\n새 문장\n")
+  })
+})
+
+describe("extractSectionSeams (#266)", () => {
+  const sections: readonly string[] = ["\n첫 문단.\n둘째 문단.\n", "\n가운데.\n", "\n셋째 앞.\n셋째 뒤.\n"]
+
+  it("gives a middle section the whole of neighbours shorter than the seam", () => {
+    expect(extractSectionSeams(sections, 1, 100)).toEqual({
+      precedingText: "첫 문단.\n둘째 문단.",
+      followingText: "셋째 앞.\n셋째 뒤."
+    })
+  })
+
+  it("gives the first section no preceding text and the last no following text", () => {
+    expect(extractSectionSeams(sections, 0, 100)).toEqual({ followingText: "가운데." })
+    expect(extractSectionSeams(sections, 2, 100)).toEqual({ precedingText: "가운데." })
+  })
+
+  it("cuts a longer neighbour at a line break inside the seam", () => {
+    const previous: string = `${"가".repeat(50)}\n${"나".repeat(20)}`
+    const next: string = `${"다".repeat(20)}\n${"라".repeat(50)}`
+
+    expect(extractSectionSeams([previous, "본문", next], 1, 30)).toEqual({
+      precedingText: "나".repeat(20),
+      followingText: "다".repeat(20)
+    })
+  })
+
+  it("cuts a longer neighbour with no line break at the seam length", () => {
+    expect(extractSectionSeams(["가".repeat(50), "본문", "나".repeat(50)], 1, 10)).toEqual({
+      precedingText: "가".repeat(10),
+      followingText: "나".repeat(10)
+    })
+  })
+
+  it("gives no seams when the seam length is zero", () => {
+    expect(extractSectionSeams(sections, 1, 0)).toEqual({})
   })
 })
 
@@ -105,6 +142,7 @@ describe("ReviseLoop by section", () => {
   const loopContext = {
     format: "novel",
     intent: "",
+    beats: [],
     factLines: [],
     castProfileLines: [],
     characterNames: [],
@@ -323,6 +361,7 @@ describe("ReviseLoop and address terms not yet given (#253)", () => {
   const loopContext = {
     format: "novel",
     intent: "",
+    beats: [],
     factLines: [],
     castProfileLines: [],
     characterNames: [],
@@ -405,6 +444,7 @@ describe("ReviseLoop and contradictions inside the draft (#260)", () => {
   const loopContext = {
     format: "novel",
     intent: "",
+    beats: [],
     factLines: [],
     castProfileLines: [],
     characterNames: [],
@@ -505,5 +545,55 @@ describe("ReviseLoop and the outcomes the beats fix (#266)", () => {
     }
     expect(service.critiqueDraft.mock.calls.map((call) => call[0].beats)).toEqual([beats, beats])
     expect(service.reviseDraft.mock.calls.map((call) => call[0].beats)).toEqual([beats, beats, beats])
+  })
+
+  it("shows each rewrite its neighbours' seams as they stand, a neighbour rewritten earlier included", async () => {
+    const aiService = serviceFlaggingEverySection()
+    const [first, second, third] = splitDraftSections(body).sections.map((section) => section.trim())
+
+    await new ReviseLoop({
+      aiService,
+      registry,
+      attribution: { primary: { kind: "scene", id: "01" } },
+      loopContext,
+      body,
+      maxIterations: 1,
+      reviseScoreThreshold: 0,
+      maxCompressionPercent: 50
+    }).run()
+
+    const reviseDraft = (aiService as {
+      reviseDraft: { mock: { calls: [{ precedingText?: string; followingText?: string }][] } }
+    }).reviseDraft
+    expect(reviseDraft.mock.calls.map((call) => [call[0].precedingText, call[0].followingText])).toEqual([
+      [undefined, second],
+      [`${first} 고쳤다.`, third],
+      [`${second} 고쳤다.`, undefined]
+    ])
+  })
+
+  it("gives no seams when the scene has no beats", async () => {
+    const aiService = serviceFlaggingEverySection()
+
+    await new ReviseLoop({
+      aiService,
+      registry,
+      attribution: { primary: { kind: "scene", id: "01" } },
+      loopContext: { ...(loopContext as object), beats: [] } as never,
+      body,
+      maxIterations: 1,
+      reviseScoreThreshold: 0,
+      maxCompressionPercent: 50
+    }).run()
+
+    const reviseDraft = (aiService as {
+      reviseDraft: { mock: { calls: [{ precedingText?: string; followingText?: string }][] } }
+    }).reviseDraft
+    expect(reviseDraft.mock.calls).toHaveLength(3)
+    expect(reviseDraft.mock.calls.map((call) => [call[0].precedingText, call[0].followingText])).toEqual([
+      [undefined, undefined],
+      [undefined, undefined],
+      [undefined, undefined]
+    ])
   })
 })

@@ -11,7 +11,9 @@ describe("DraftRevisionPrompt golden", () => {
     intent: "주인공 소개",
     beats: ["엘리아가 교실에 들어온다", "준이 따라 들어와 사과하고 분위기가 풀린다"],
     facts: ["엘리아 — 눈동자 색: 녹색", "도시는 항구다"],
-    characterCards: ["[엘리아] 역할: main\n말투: 짧은 존댓말", "[준] 역할: side"]
+    characterCards: ["[엘리아] 역할: main\n말투: 짧은 존댓말", "[준] 역할: side"],
+    precedingText: "복도에는 아무도 없었다.",
+    followingText: "준이 창밖을 보며 물었다. \"어제 일 말인데.\""
   }
   const bare: DraftRevisionInput = {
     body: "본문만.",
@@ -31,6 +33,8 @@ describe("DraftRevisionPrompt golden", () => {
     expect(DraftRevisionPrompt.build({ ...bare, intent: "", facts: ["사실 하나"] }, variant)).toMatchSnapshot()
     expect(DraftRevisionPrompt.build({ ...bare, characterCards: ["[준] 역할: side"] }, variant)).toMatchSnapshot()
     expect(DraftRevisionPrompt.build({ ...bare, beats: [] }, variant)).toMatchSnapshot()
+    expect(DraftRevisionPrompt.build({ ...bare, precedingText: "", followingText: "" }, variant)).toMatchSnapshot()
+    expect(DraftRevisionPrompt.build({ ...bare, followingText: "뒤 구간." }, variant)).toMatchSnapshot()
   })
 
   it("renders an empty instruction list", () => {

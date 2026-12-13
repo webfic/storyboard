@@ -42,12 +42,14 @@ import {
   type RoutingCharacter,
 } from '#drafts/pipeline/reviewRouting';
 import {
+  extractSectionSeams,
   joinDraftSections,
   locateQuoteSection,
   replaceSectionText,
   splitDraftSections,
   type DraftSections,
   type DraftSectionSplitOptions,
+  type SectionSeams,
 } from '#drafts/pipeline/revisionSections';
 
 export interface ReviseLoopCharacter extends RoutingCharacter {
@@ -415,6 +417,10 @@ class SectionRevisionTally {
     return this.sections[section] ?? '';
   }
 
+  public getSeams(section: number, seamChars: number): SectionSeams {
+    return extractSectionSeams(this.sections, section, seamChars);
+  }
+
   public acceptSection(section: number, text: string): void {
     this.sections[section] = text;
     this.acceptedSections.push(section);
@@ -621,6 +627,7 @@ export class ReviseLoop {
       sections: split.sections,
       terms: this.options.loopContext.coinedAddressTerms ?? [],
     });
+    const seamChars: number = this.measureOneBeatLength(currentBody);
 
     for (const [done, plan] of plans.entries()) {
       if (this.isCancelled()) {
@@ -634,6 +641,7 @@ export class ReviseLoop {
         currentBody,
         tally,
         withheldBySection[plan.section] ?? [],
+        tally.getSeams(plan.section, seamChars),
       );
       if (!shouldContinue) {
         break;
@@ -643,17 +651,23 @@ export class ReviseLoop {
     return tally.toOutcome();
   }
 
+  private measureOneBeatLength(currentBody: string): number {
+    const beatCount: number = this.options.loopContext.beats.length;
+    return beatCount === 0 ? 0 : Math.round(currentBody.length / beatCount);
+  }
+
   private async reviseSection(
     plan: SectionRevisionPlan,
     currentBody: string,
     tally: SectionRevisionTally,
     withheldTerms: readonly string[],
+    seams: SectionSeams,
   ): Promise<boolean> {
     const original: string = tally.getSection(plan.section);
     const originalText: string = original.trim();
     let answer: DraftRevisionAnswer;
     try {
-      answer = await this.requestSectionRevision(plan, originalText, withheldTerms);
+      answer = await this.requestSectionRevision(plan, originalText, withheldTerms, seams);
     } catch (error) {
       if (isAnswerLostAtOutputLimit(error)) {
         tally.addRejection({
@@ -702,6 +716,7 @@ export class ReviseLoop {
     plan: SectionRevisionPlan,
     originalText: string,
     withheldTerms: readonly string[],
+    seams: SectionSeams,
   ): Promise<DraftRevisionAnswer> {
     const { aiService, registry, attribution, loopContext } = this.options;
     const addressInstruction: string | undefined = formatWithheldAddressInstruction(withheldTerms);
@@ -718,6 +733,7 @@ export class ReviseLoop {
         beats: loopContext.beats,
         facts: loopContext.factLines,
         characterCards: loopContext.characterCards,
+        ...seams,
       },
       {
         providerId: registry.getTaskProvider('draftRevision'),

@@ -13,6 +13,8 @@ export interface DraftRevisionInput {
   readonly beats?: readonly string[];
   readonly facts: readonly string[];
   readonly characterCards?: readonly string[];
+  readonly precedingText?: string;
+  readonly followingText?: string;
 }
 
 export const DraftRevisionPrompt: PromptModule<
@@ -20,8 +22,20 @@ export const DraftRevisionPrompt: PromptModule<
 > = {
   config: promptTuning('draftRevision'),
   build(input: DraftRevisionInput, variant: PromptVariantId = 'generic'): PromptArtifact {
+    const precedingText: string | undefined =
+      input.precedingText !== undefined && input.precedingText.length > 0
+        ? input.precedingText
+        : undefined;
+    const followingText: string | undefined =
+      input.followingText !== undefined && input.followingText.length > 0
+        ? input.followingText
+        : undefined;
+
     return renderPrompt('draftRevision', variant, {
       view: {
+        hasSeams: precedingText !== undefined || followingText !== undefined,
+        precedingText,
+        followingText,
         instructions: input.instructions,
         intent: input.intent.trim().length > 0 ? input.intent : undefined,
         numberedBeats:

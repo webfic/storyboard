@@ -35,5 +35,9 @@ describe("산문 규약 주입", () => {
     it(`pins the quotation mark style in the ${stage} prompt`, () => {
       expect(system).toContain("곡선 큰따옴표")
     })
+
+    it(`asks for exact stated counts in the ${stage} prompt (#326)`, () => {
+      expect(system).toContain("실제로 세어 맞는 수를 적어라")
+    })
   }
 })

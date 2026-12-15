@@ -45,6 +45,14 @@ const draftCritiqueIssueSchema: z.ZodType<DraftCritiqueIssue> = z.object({
   sceneStem: z.string().trim().min(1).optional(),
 });
 
+export function isWithdrawnFinding(item: unknown): boolean {
+  return (
+    typeof item === 'object' &&
+    item !== null &&
+    (item as Readonly<Record<string, unknown>>).needsFix === false
+  );
+}
+
 export function coerceCritiqueIssues(rawText: string): DraftCritiqueIssue[] {
   const parsedArray: unknown[] | null = parseJsonArray(rawText);
 
@@ -53,6 +61,10 @@ export function coerceCritiqueIssues(rawText: string): DraftCritiqueIssue[] {
   }
 
   return parsedArray.flatMap((item) => {
+    if (isWithdrawnFinding(item)) {
+      return [];
+    }
+
     const parsed: z.ZodSafeParseResult<DraftCritiqueIssue> =
       draftCritiqueIssueSchema.safeParse(item);
     return parsed.success ? [parsed.data] : [];

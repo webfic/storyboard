@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The review no longer rewrites or counts findings it judged to be no problem (#312).** The review's continuity check and critique could return a passage they had looked at and found fine, and such a finding was still sent to a section rewrite and counted in the blocking findings and the «unresolved findings» warning. Both checks now say for each finding whether it needs a fix (`needsFix`) and are told not to report passages that are fine. A finding that says it needs no fix is dropped when read, so it reaches neither the rewrite, the blocking count, the score nor the result's warning. A finding without the value is handled as before. The number of calls is unchanged.
+
 ## [0.19.4] - 2026-12-13
 
 ### Fixed

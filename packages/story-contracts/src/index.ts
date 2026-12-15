@@ -102,6 +102,7 @@ export type {
 } from '#contracts/contracts/draftReview';
 export {
   coerceCritiqueIssues,
+  isWithdrawnFinding,
   countBlockingIssues,
   scoreCritique,
   shouldPassRevise,

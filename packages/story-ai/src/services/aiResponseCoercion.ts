@@ -1,4 +1,9 @@
-import type { AiMessage, Severity, UsageAttribution } from '@storyboard/story-contracts';
+import {
+  isWithdrawnFinding,
+  type AiMessage,
+  type Severity,
+  type UsageAttribution,
+} from '@storyboard/story-contracts';
 import type { PromptArtifact } from '#ai/prompts/types';
 
 type UntypedFields = Readonly<Record<string, unknown>>;
@@ -57,7 +62,7 @@ export function toGrammarIssue(value: unknown): GrammarIssue[] {
 }
 
 export function toContinuityIssue(value: unknown): ContinuityIssue[] {
-  if (!value || typeof value !== 'object') {
+  if (!value || typeof value !== 'object' || isWithdrawnFinding(value)) {
     return [];
   }
 

@@ -14,13 +14,14 @@ physical은 적힌 그대로는 일어날 수 없는 동작이다: 몸의 부위
 [캐릭터 카드]의 말투·보이스는 캐릭터 판단의 최우선 기준이다. [품질 기준]과 충돌하면 캐릭터 카드를 따르고, 그 충돌을 본문 문제로 보고하지 마라.
 문법·맞춤법은 보지 않는다. 명백한 문제만 보고하고, 사소하면 severity를 low로 둔다.
 설명 없이 JSON 배열만 출력하라.
-[{"category":"voice","severity":"high","excerpt":"","comment":""}]
+[{"category":"voice","severity":"high","excerpt":"","comment":"","needsFix":true}]
 category는 voice|purpose|repetition|physical, severity는 high|low. comment에는 무엇을 어떻게 고칠지 적어라.
+needsFix는 그 대목을 고쳐야 하면 true다. 다시 살펴 문제가 없다고 판단한 대목(실제로 가능한 동작, 이미 고쳐진 대목)은 배열에 넣지 마라. 넣었다면 needsFix를 false로 적어라.
 문제가 없으면 빈 배열 []을 출력하라.{{#hasSceneMarkers}}
 본문에는 `<!-- scene: <stem> -->` 주석이 장면마다 있다. 각 이슈의 "sceneStem"에 그 구간 직전 주석의 stem을 그대로 적어라.{{/hasSceneMarkers}}
 
 ## system:xs
-초안의 voice/purpose/repetition/physical(몸과 사물로 일어날 수 없는 동작) 문제만 JSON 배열로 반환하라. 캐릭터 보이스는 [캐릭터 카드]를 최우선으로 따른다: [{"category":"voice","severity":"high","excerpt":"","comment":""}] (없으면 []).{{#numberedBeats}}
+초안의 voice/purpose/repetition/physical(몸과 사물로 일어날 수 없는 동작) 문제만 JSON 배열로 반환하라. 캐릭터 보이스는 [캐릭터 카드]를 최우선으로 따른다: [{"category":"voice","severity":"high","excerpt":"","comment":"","needsFix":true}] (없으면 []). 고칠 것이 없는 대목은 넣지 말고, 넣었다면 needsFix=false.{{#numberedBeats}}
 [장면 의도]와 [비트]가 정한 결과를 뒤집는 수정은 제안하지 말고, 본문이 그 결과를 어기면 purpose로 보고하라.{{/numberedBeats}}{{#hasSceneMarkers}}
 본문에는 `<!-- scene: <stem> -->` 주석이 장면마다 있다. 각 이슈의 "sceneStem"에 그 구간 직전 주석의 stem을 그대로 적어라.{{/hasSceneMarkers}}
 

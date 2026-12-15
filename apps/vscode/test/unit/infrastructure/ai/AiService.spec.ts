@@ -138,6 +138,28 @@ describe("StoryboardAiService", () => {
     ])
   })
 
+  it("drops the continuity findings the check itself says need no fix (#312)", async () => {
+    const service = createAiService({
+      completionText:
+        '[{"start":0,"end":5,"original":"파란 눈","reason":"색 모순","severity":"low","needsFix":true},{"start":6,"end":9,"original":"엘리아","reason":"설정과 맞아 모순이 아니다","severity":"low","needsFix":false}]'
+    })
+
+    const issues = await service.checkContinuity("파란 눈의 엘리아가 걸어왔다.", ["엘리아 — 눈동자 색: 녹색"])
+
+    expect(issues.map((issue) => issue.original)).toEqual(["파란 눈"])
+  })
+
+  it("drops the critique findings the critique itself withdraws (#312)", async () => {
+    const service = createAiService({
+      completionText:
+        '[{"category":"physical","severity":"high","excerpt":"왼손으로 컵을 들었다","comment":"실제로 가능한 동작이라 문제 없음","needsFix":false},{"category":"voice","severity":"low","comment":"말투가 카드와 다르다"}]'
+    })
+
+    const issues = await service.critiqueDraft({ body: "본문", intent: "목적", characters: ["엘리아"], facts: [] })
+
+    expect(issues).toEqual([{ category: "voice", severity: "low", comment: "말투가 카드와 다르다" }])
+  })
+
   it("refuses a continuity check cut at the output limit instead of reading it as clean (#193)", async () => {
     const service = createAiService({ completionText: '[{"start":0,', finishReason: "length" })
 

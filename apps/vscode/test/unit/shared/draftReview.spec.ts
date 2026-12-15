@@ -42,6 +42,15 @@ describe("the physical viewpoint", () => {
 })
 
 describe("coerceCritiqueIssues", () => {
+  it("leaves a withdrawn finding out of the blocking count and the rewrite instructions (#312)", () => {
+    const issues: DraftCritiqueIssue[] = coerceCritiqueIssues(
+      '[{"category":"physical","severity":"high","excerpt":"한 손","comment":"가능한 동작, 보고 취소 대상","needsFix":false},{"category":"purpose","severity":"high","comment":"결과가 비트와 다르다","needsFix":true}]'
+    )
+
+    expect(countBlockingIssues([], issues)).toBe(1)
+    expect(buildRevisionInstructions([], issues)).toEqual(["장면 목적: 결과가 비트와 다르다"])
+  })
+
   it("parses a JSON array of valid issues", () => {
     const issues = coerceCritiqueIssues(
       '[{"category":"voice","severity":"high","excerpt":"안녕","comment":"엘리아의 말투가 어긋남"}]'

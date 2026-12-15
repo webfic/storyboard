@@ -10,6 +10,8 @@ after the first public release.
 
 ## [Unreleased]
 
+## [0.19.5] - 2026-12-15
+
 ### Fixed
 
 - **The skeleton keeps to the catchphrase limit (#313).** The catchphrase limit (a number per beat) was given only to the expansion, and the expansion check allowed as many as the skeleton had already written, so a skeleton that went over the limit carried it into the final draft. Each skeleton call now gets the limit for the beats it covers, and the catchphrases in what it wrote are counted like the other skeleton checks; when it goes over, the call is asked again with the reason. If no attempt within the retry limit fits, the best skeleton is used with a warning. Calls are added only when the limit is exceeded.

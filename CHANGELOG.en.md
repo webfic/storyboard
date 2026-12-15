@@ -10,6 +10,8 @@ after the first public release.
 
 ## [Unreleased]
 
+## [0.19.7] - 2026-12-16
+
 ### Fixed
 
 - **The review's internal-consistency check no longer reports findings it judged to be no problem (#321).** #312 made the continuity check and the critique say for each finding whether it needs a fix (`needsFix`), but the check that looks for contradictions inside the body did not ask for that value, so a finding this check had looked at and called fine could appear as the first line of the «unresolved findings» warning. This check now answers `needsFix` for each finding too and is told not to report places that are fine, and a finding that says it needs no fix is dropped like those of the other two checks. The number of calls is unchanged.

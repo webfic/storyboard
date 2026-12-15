@@ -28,6 +28,7 @@ import type {
 
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import { findNarratorPhraseOveruse, toNarratorPhraseIssue } from '#drafts/pipeline/narratorPhrases';
+import { findStatedCountMismatches, toStatedCountIssue } from '#drafts/pipeline/statedCounts';
 import {
   validateDraftCandidate,
   type DraftCandidateRejectionReason,
@@ -526,9 +527,10 @@ export class ReviseLoop {
   ): ReviseRound {
     const seed: ReviseSeedIssues | undefined =
       state.getRevisionCount() === 0 ? this.options.seedIssues : undefined;
-    const consistencyIssues: ContinuityIssueLike[] = checked.consistencyIssues.map(
-      labelConsistencyIssue,
-    );
+    const consistencyIssues: ContinuityIssueLike[] = [
+      ...checked.consistencyIssues,
+      ...findStatedCountMismatches(state.getBody()).map(toStatedCountIssue),
+    ].map(labelConsistencyIssue);
     const continuityIssues: ContinuityIssueLike[] = [
       ...checked.continuityIssues,
       ...(seed?.continuityIssues ?? []),

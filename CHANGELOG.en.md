@@ -13,6 +13,7 @@ after the first public release.
 ### Fixed
 
 - **The review's internal-consistency check no longer reports findings it judged to be no problem (#321).** #312 made the continuity check and the critique say for each finding whether it needs a fix (`needsFix`), but the check that looks for contradictions inside the body did not ask for that value, so a finding this check had looked at and called fine could appear as the first line of the «unresolved findings» warning. This check now answers `needsFix` for each finding too and is told not to report places that are fine, and a finding that says it needs no fix is dropped like those of the other two checks. The number of calls is unchanged.
+- **The revise loop fixes a wrong count of a line's characters or of a word's repetitions (#323).** When the narration or a reply counted the characters of the line just before it («five characters») or how often a word came in it («'that word' came three times»), nothing checked the count, and a wrong one stayed in the final draft. The revise loop now counts such claims in code each round (letters, digits and Latin letters only, without spaces or punctuation); a wrong count becomes a blocking «contradiction inside the body» finding that rewrites its section, and a warning remains if it is still wrong when the loop ends. The internal-consistency check is also told to check counts the code cannot pair with a line. Calls increase only when a count is wrong.
 
 ## [0.19.6] - 2026-12-15
 

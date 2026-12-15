@@ -48,7 +48,7 @@ import {
   scenePath,
 } from '@storyboard/story-model';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
-import { describeNarratorPhraseOveruse, describeReviseRound, type DraftCandidateRejectionReason, findNarratorPhraseOveruse, type DraftHistoryArchiver, listSceneCoordinates, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
+import { describeNarratorPhraseOveruse, describeReviseRound, describeStatedCountMismatch, type DraftCandidateRejectionReason, findNarratorPhraseOveruse, findStatedCountMismatches, type DraftHistoryArchiver, listSceneCoordinates, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
 import {
   FinalBeatCoverageTracer,
   type FinalBeatCoverageRequest,
@@ -499,7 +499,7 @@ export class ReviseDraftUseCase {
 
     await this.recordRevisionRounds(paths, sceneStem, loopResult.rounds);
     if (!loopResult.cancelled) {
-      this.warnNarratorPhraseOveruse(sceneStem, reviseContext, loopResult.body);
+      this.warnLeftoverBodyFlaws(sceneStem, reviseContext, loopResult.body);
     }
     void traceRecorder.recordEvent(request.workspaceUri, {
       kind: 'text-measured',
@@ -588,6 +588,22 @@ export class ReviseDraftUseCase {
       limit: this.resolveTuning().narratorPhraseSceneLimit,
     }).map(describeNarratorPhraseOveruse);
     for (const line of overuse) {
+      this.dependencies.logger.warn(`${sceneStem}: ${line}`);
+    }
+  }
+
+  private warnLeftoverBodyFlaws(
+    sceneStem: string,
+    reviseContext: ReviseDraftContext,
+    body: string,
+  ): void {
+    this.warnNarratorPhraseOveruse(sceneStem, reviseContext, body);
+    this.warnStatedCountMismatches(sceneStem, body);
+  }
+
+  private warnStatedCountMismatches(sceneStem: string, body: string): void {
+    const mismatches: string[] = findStatedCountMismatches(body).map(describeStatedCountMismatch);
+    for (const line of mismatches) {
       this.dependencies.logger.warn(`${sceneStem}: ${line}`);
     }
   }

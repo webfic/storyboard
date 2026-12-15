@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The revise loop fixes a wrong count of a line's characters or of a word's repetitions (#323).** When the narration or a reply counted the characters of the line just before it («five characters») or how often a word came in it («'that word' came three times»), nothing checked the count, and a wrong one stayed in the final draft. The revise loop now counts such claims in code each round (letters, digits and Latin letters only, without spaces or punctuation); a wrong count becomes a blocking «contradiction inside the body» finding that rewrites its section, and a warning remains if it is still wrong when the loop ends. The internal-consistency check is also told to check counts the code cannot pair with a line. Calls increase only when a count is wrong.
+
 ## [0.19.7] - 2026-12-15
 
 ### Fixed

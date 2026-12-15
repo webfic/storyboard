@@ -18,6 +18,13 @@ describe("DraftConsistencyPrompt (#260)", () => {
     expect(system).toContain("고칠 것이 없는 자리")
   })
 
+  it.each(["generic", "xs"] as const)("asks to check the characters and times the body counts for the %s variant (#323)", (variant) => {
+    const system = DraftConsistencyPrompt.build("본문 하나", [], variant).system
+
+    expect(system).toContain("글자 수")
+    expect(system).toContain("문장부호")
+  })
+
   it("leaves the setting block out when there are no facts", () => {
     expect(DraftConsistencyPrompt.build("본문 하나", []).user).not.toContain("[설정]")
   })

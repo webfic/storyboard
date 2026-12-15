@@ -73,6 +73,10 @@ export {
   describeNarratorPhraseOveruse,
   findNarratorPhraseOveruse,
 } from '#drafts/pipeline/narratorPhrases';
+export {
+  describeStatedCountMismatch,
+  findStatedCountMismatches,
+} from '#drafts/pipeline/statedCounts';
 export { resolveSceneBreakJoiner } from '#drafts/pipeline/sceneGenerationPolicies';
 export { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 export type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';

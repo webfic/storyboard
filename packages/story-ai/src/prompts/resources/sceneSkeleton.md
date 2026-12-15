@@ -103,6 +103,13 @@ maxTokens: 20000
 - {{.}}
 {{/speechToOthers}}
 {{/personas}}
+{{#hasCatchphraseLimits}}
+
+[입버릇 한도 — 이번 사건들의 대사와 서술을 합친 횟수. 이 한도와 횟수를 본문에 적거나 의식하는 문장을 쓰지 마라]
+{{#catchphraseLimits}}
+- {{.}}
+{{/catchphraseLimits}}
+{{/hasCatchphraseLimits}}
 {{#hasCastFacts}}
 
 [인물 사실 — 이 장면 인물의 확정 신상]

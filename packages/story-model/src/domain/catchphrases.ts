@@ -1,4 +1,5 @@
 import { type CharacterCard, escapeRegExp } from '@storyboard/story-format';
+import { extractQuotedAddressTerms } from '#model/domain/addressTerms';
 
 export interface CatchphraseCount {
   readonly phrase: string;
@@ -33,11 +34,31 @@ export function sumCatchphraseCounts(counts: readonly CatchphraseCount[]): numbe
   return counts.reduce((sum, entry) => sum + entry.count, 0);
 }
 
+export function listBudgetedCatchphrases(character: CharacterCard): string[] {
+  const addressTerms: string[] = (character.relations ?? []).flatMap((relation) =>
+    extractQuotedAddressTerms(relation.speech ?? ''),
+  );
+
+  return (character.catchphrases ?? []).filter(
+    (phrase) => phrase.trim().length > 0 && !addressTerms.includes(phrase.trim()),
+  );
+}
+
+export function planCatchphraseBudgets(
+  characters: readonly CharacterCard[],
+  limit: number,
+): CatchphraseBudget[] {
+  return characters.flatMap((character): CatchphraseBudget[] => {
+    const phrases: string[] = listBudgetedCatchphrases(character);
+    return phrases.length === 0 ? [] : [{ characterName: character.name, phrases, limit }];
+  });
+}
+
 export function planSectionCatchphraseBudgets(
   input: SectionCatchphraseBudgetInput,
 ): CatchphraseBudget[][] {
-  const speakers: CharacterCard[] = input.characters.filter((character) =>
-    (character.catchphrases ?? []).some((phrase) => phrase.trim().length > 0),
+  const speakers: CharacterCard[] = input.characters.filter(
+    (character) => listBudgetedCatchphrases(character).length > 0,
   );
   const totalTargetLength: number = input.sectionTargetLengths.reduce(
     (sum, length) => sum + length,
@@ -52,11 +73,7 @@ export function planSectionCatchphraseBudgets(
       smallestSectionCatchphraseLimit,
       Math.floor((input.sceneLimit * targetLength) / totalTargetLength),
     );
-    return speakers.map((character) => ({
-      characterName: character.name,
-      phrases: (character.catchphrases ?? []).filter((phrase) => phrase.trim().length > 0),
-      limit,
-    }));
+    return planCatchphraseBudgets(speakers, limit);
   });
 }
 

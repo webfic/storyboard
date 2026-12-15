@@ -7,6 +7,7 @@ import {
   findEarlyAddressTermsInLines,
   findKinshipAddressSubstitutions,
   findWithheldAddressTermsUsed,
+  listBudgetedCatchphrases,
   sumCatchphraseCounts,
 } from '@storyboard/story-model';
 import {
@@ -407,14 +408,16 @@ function checkBrokenHangul(input: ExpandedSectionInput): SectionViolation[] {
   ];
 }
 
-function checkCatchphraseBudget(
-  input: ExpandedSectionInput,
-  budget: CatchphraseBudget,
-): SectionViolation[] {
-  const written: CatchphraseCount[] = countCatchphrases(input.expanded, budget.phrases);
+interface CatchphraseAllowance {
+  readonly budget: CatchphraseBudget;
+  readonly allowed: number;
+  readonly scope: string;
+}
+
+function catchphraseOverrun(text: string, allowance: CatchphraseAllowance): SectionViolation[] {
+  const { budget, allowed, scope } = allowance;
+  const written: CatchphraseCount[] = countCatchphrases(text, budget.phrases);
   const writtenTotal: number = sumCatchphraseCounts(written);
-  const inSection: number = sumCatchphraseCounts(countCatchphrases(input.section, budget.phrases));
-  const allowed: number = Math.max(budget.limit, inSection);
   if (writtenTotal <= allowed) {
     return [];
   }
@@ -422,9 +425,28 @@ function checkCatchphraseBudget(
   return [
     {
       kind: 'catchphrase',
-      detail: `${budget.characterName}의 입버릇을 ${writtenTotal}번 썼습니다 (이번 구간 ${allowed}번까지: ${written.map((entry) => `«${entry.phrase}» ${entry.count}번`).join(', ')}). 넘친 자리는 입버릇 없이 그 뜻을 다른 말로 쓰세요`,
+      detail: `${budget.characterName}의 입버릇을 ${writtenTotal}번 썼습니다 (${scope} ${allowed}번까지: ${written.map((entry) => `«${entry.phrase}» ${entry.count}번`).join(', ')}). 넘친 자리는 입버릇 없이 그 뜻을 다른 말로 쓰세요`,
     },
   ];
+}
+
+export function findSkeletonCatchphraseOverruns(
+  skeleton: string,
+  budgets: readonly CatchphraseBudget[],
+): SectionViolation[] {
+  return budgets.flatMap((budget) =>
+    catchphraseOverrun(skeleton, { budget, allowed: budget.limit, scope: '이번 사건들' }),
+  );
+}
+
+function checkCatchphraseBudget(
+  input: ExpandedSectionInput,
+  budget: CatchphraseBudget,
+): SectionViolation[] {
+  const inSection: number = sumCatchphraseCounts(countCatchphrases(input.section, budget.phrases));
+  const allowed: number = Math.max(budget.limit, inSection);
+
+  return catchphraseOverrun(input.expanded, { budget, allowed, scope: '이번 구간' });
 }
 
 function checkCatchphraseBudgets(input: ExpandedSectionInput): SectionViolation[] {
@@ -931,14 +953,14 @@ export function findCatchphraseOveruse(input: {
   const warnings: string[] = [];
 
   for (const character of input.characters) {
-    const counts: CatchphraseCount[] = (character.catchphrases ?? [])
+    const counts: CatchphraseCount[] = listBudgetedCatchphrases(character)
       .map((phrase) => ({ phrase, count: countCatchphrase(input.text, phrase) }))
-      .filter((entry) => entry.phrase.length > 0 && entry.count > 0);
+      .filter((entry) => entry.count > 0);
     const total: number = counts.reduce((sum, entry) => sum + entry.count, 0);
 
     if (total > limit) {
       warnings.push(
-        `${character.name}의 입버릇이 ${total}회 나옵니다 (비트 ${input.beatCount}개, 상한 ${limit}회): ${counts.map((entry) => `"${entry.phrase}" ${entry.count}회`).join(', ')}`,
+        `${character.name}의 입버릇이 ${total}회 나옵니다 (비트 ${input.beatCount}개, 상한 ${limit}회): ${counts.map((entry) => `"${entry.phrase}" ${entry.count}회`).join(', ')}. 횟수를 줄이려고 다시 쓰지는 않습니다`,
       );
     }
   }

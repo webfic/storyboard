@@ -164,6 +164,8 @@ export {
   countCatchphrases,
   sumCatchphraseCounts,
   planSectionCatchphraseBudgets,
+  planCatchphraseBudgets,
+  listBudgetedCatchphrases,
   describeCatchphraseBudget,
 } from '#model/domain/catchphrases';
 export type { VoiceSampleBounds, VoiceSampleSettings } from '#model/domain/dialogueCorpus';

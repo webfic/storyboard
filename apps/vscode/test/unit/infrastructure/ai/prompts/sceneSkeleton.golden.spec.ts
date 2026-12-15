@@ -79,6 +79,17 @@ describe("SceneSkeletonPrompt golden", () => {
     expect(JSON.stringify(bundled)).toContain("[앞 대목까지 쓴 뼈대]")
   })
 
+  it.each(["generic", "xs"] as const)("tells the %s variant its catchphrase budget (#313)", (variant) => {
+    const prompt = SceneSkeletonPrompt.build(
+      { ...bare, catchphraseBudgets: [{ characterName: "엘리아", phrases: ["세기의 철학자", "평민"], limit: 3 }] },
+      variant
+    )
+
+    expect(JSON.stringify(prompt)).toContain("[입버릇 한도")
+    expect(JSON.stringify(prompt)).toContain("엘리아: «세기의 철학자»·«평민» 모두 합쳐 3번까지")
+    expect(JSON.stringify(SceneSkeletonPrompt.build(bare, variant))).not.toContain("[입버릇 한도")
+  })
+
   it.each(["generic", "xs"] as const)("leaves optional blocks out for the %s variant", (variant) => {
     expect(SceneSkeletonPrompt.build(bare, variant)).toMatchSnapshot()
     expect(

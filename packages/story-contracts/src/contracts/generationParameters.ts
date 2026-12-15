@@ -159,6 +159,12 @@ export const generationParameterCatalog: readonly GenerationParameterDefinition[
     bounds: { min: 1, max: 5 },
   },
   {
+    id: 'generation.catchphrase.narratorSceneLimit',
+    label: '씬당 서술자 고정 문구 상한',
+    kind: 'count',
+    bounds: { min: 1, max: 20 },
+  },
+  {
     id: 'generation.actors.retryLimit',
     label: '배우 뼈대 재합침 횟수',
     kind: 'count',

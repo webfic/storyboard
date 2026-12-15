@@ -13,6 +13,8 @@ after the first public release.
 ### Fixed
 
 - **doctor no longer gives claude-sonnet-5-5 a stale length warning.** In a work with a large scene, doctor warned that claude-sonnet-5-5 "writes only about 55% of the target in such scenes by measurement". That figure was measured with another model before this model's length corrections (the skeleton ratio and the expansion section output limit) existed. The model's measurement now comes from four generations with those corrections (36,682–41,122 characters of body for a 40,000 target, a median of 93% of the target), so the warning no longer appears. The corrections themselves are unchanged.
+- **The revise loop fixes a repetition spread over the scene in every section that carries it (#319).** Each critique finding was rewritten only in the first section that held its excerpt, so a phrase attached all over the scene came down by one section per round. A repetition finding now goes to every section that holds its excerpt, and the critique gives the repeated words themselves as the excerpt of a repetition finding rather than a whole sentence. Other findings still go to one section.
+- **A fixed phrase the narrator's voice asks for now has a per-scene limit (#319).** A phrase a narrator card's `voice` line quotes and asks for (an aside appended at certain moments, say) was counted by no limit, so it could end up on nearly every paragraph. The revise loop now counts it each round; above the per-scene limit (`generation.catchphrase.narratorSceneLimit`, 3 by default) it adds a blocking finding that rewrites the sections carrying the phrase, and a warning remains if the count is still over when the loop ends. Calls increase only when the phrase overflows.
 
 ## [0.19.5] - 2026-12-15
 

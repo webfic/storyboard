@@ -203,6 +203,35 @@ function longestFragment(quote: string): string {
   );
 }
 
+function indexesContaining(texts: readonly string[], needle: string): number[] {
+  return texts.flatMap((text, index): number[] => (text.includes(needle) ? [index] : []));
+}
+
+export function locateQuoteSections(
+  sections: readonly string[],
+  quote: string | undefined,
+): number[] {
+  const fragment: string = longestFragment(quote ?? '');
+  if (fragment.length === 0) {
+    return [];
+  }
+
+  const verbatim: number[] = indexesContaining(sections, fragment);
+  if (verbatim.length > 0) {
+    return verbatim;
+  }
+
+  const needle: string = normalizeForMatch(fragment);
+  const normalized: number[] =
+    needle.length === 0 ? [] : indexesContaining(sections.map(normalizeForMatch), needle);
+  if (normalized.length > 0) {
+    return normalized;
+  }
+
+  const closest: number | undefined = locateQuoteSection(sections, quote);
+  return closest === undefined ? [] : [closest];
+}
+
 export function locateQuoteSection(
   sections: readonly string[],
   quote: string | undefined,

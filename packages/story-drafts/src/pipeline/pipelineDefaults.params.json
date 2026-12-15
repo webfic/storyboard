@@ -31,7 +31,8 @@
     "retryLimit": 2
   },
   "catchphrase": {
-    "perBeatLimit": 1
+    "perBeatLimit": 1,
+    "narratorSceneLimit": 3
   },
   "actors": {
     "retryLimit": 1,

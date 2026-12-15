@@ -66,7 +66,7 @@ export interface PipelineDefaults {
   sceneBreak: { timeJumpMinutes: number };
   dialogue: PipelineDefaultsDialogue;
   polish: { lengthLimitRatio: number; retryLimit: number };
-  catchphrase: { perBeatLimit: number };
+  catchphrase: { perBeatLimit: number; narratorSceneLimit: number };
   actors: PipelineDefaultsActors;
   seam: { windowChars: number; minimumRunWords: number };
   proofread: { chunkLength: number; maxEditLength: number; maxEditDistance: number };
@@ -112,6 +112,7 @@ const pipelineDefaultsSchema: z.ZodType<PipelineDefaults> = z.object({
   }),
   catchphrase: z.object({
     perBeatLimit: positiveInt,
+    narratorSceneLimit: positiveInt,
   }),
   actors: z.object({
     retryLimit: z.number().int().nonnegative(),

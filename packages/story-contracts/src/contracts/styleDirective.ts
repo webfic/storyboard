@@ -233,6 +233,7 @@ export function proseConventionLines(tense: NarrativeTense = 'past'): readonly s
   return [
     `서술은 ${narrativeTenseLabels[tense]}으로 쓰고 한 장면 안에서 시제를 섞지 마라. 대사 안의 시제는 인물의 말이므로 예외다.`,
     '대사는 곡선 큰따옴표(\u201c \u201d)로 감싸라. 직선 따옴표나 다른 기호로 대신하지 마라.',
+    '인물이나 서술이 대사의 글자 수나 어떤 말이 나온 횟수를 세어 말하면, 실제로 세어 맞는 수를 적어라. 글자 수는 띄어쓰기와 문장부호를 빼고 센다.',
   ];
 }
 

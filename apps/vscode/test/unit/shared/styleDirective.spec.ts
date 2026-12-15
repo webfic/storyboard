@@ -222,6 +222,12 @@ describe("narration rendering", () => {
     expect(proseConventionLines()[0]).toContain("과거형")
   })
 
+  it("asks the writer to get a count it states right (#326)", () => {
+    const countLine = proseConventionLines().find((line) => line.includes("글자 수"))
+    expect(countLine).toContain("실제로 세어 맞는 수를 적어라")
+    expect(countLine).toContain("띄어쓰기와 문장부호를 빼고")
+  })
+
   it("summarizes a directive for the critique prompt", () => {
     expect(describeNarration({ person: "first", knowledge: "retrospective", focal: "하나", tense: "past" })).toBe(
       "1인칭 · 회고 · 초점 하나 · 과거형"

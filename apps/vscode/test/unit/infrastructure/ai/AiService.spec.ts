@@ -149,6 +149,17 @@ describe("StoryboardAiService", () => {
     expect(issues.map((issue) => issue.original)).toEqual(["파란 눈"])
   })
 
+  it("drops the internal-consistency findings the check itself withdraws (#321)", async () => {
+    const service = createAiService({
+      completionText:
+        '[{"start":0,"end":5,"original":"키가 컸다","reason":"«키가 작다»와 함께 참일 수 없다","severity":"high","needsFix":true},{"start":6,"end":9,"original":"웃었다","reason":"다른 자리와 함께 참일 수 있어 문제 없다","severity":"low","needsFix":false}]'
+    })
+
+    const issues = await service.checkConsistency("키가 컸다. 웃었다.", [])
+
+    expect(issues.map((issue) => issue.original)).toEqual(["키가 컸다"])
+  })
+
   it("drops the critique findings the critique itself withdraws (#312)", async () => {
     const service = createAiService({
       completionText:

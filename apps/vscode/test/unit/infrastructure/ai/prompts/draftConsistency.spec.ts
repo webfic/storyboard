@@ -11,6 +11,13 @@ describe("DraftConsistencyPrompt (#260)", () => {
     expect(prompt.user).toContain("[본문]\n본문 하나")
   })
 
+  it.each(["generic", "xs"] as const)("asks each finding for needsFix and to leave out what needs no fix for the %s variant (#321)", (variant) => {
+    const system = DraftConsistencyPrompt.build("본문 하나", [], variant).system
+
+    expect(system).toContain('"needsFix":true')
+    expect(system).toContain("고칠 것이 없는 자리")
+  })
+
   it("leaves the setting block out when there are no facts", () => {
     expect(DraftConsistencyPrompt.build("본문 하나", []).user).not.toContain("[설정]")
   })

@@ -9,12 +9,14 @@ reasoningEffort: medium
 모순이 아닌 것: 두 자리 사이에 바뀐 일이 본문에 서술된 것, 인물의 거짓말·착각·과장이라고 본문이 드러낸 것, 말투나 표현만 다른 것.
 두 자리 가운데 하나를 고칠 자리로 골라라. 한쪽이 [설정]과 맞으면 다른 쪽을 고르고, 둘 다 [설정]에 없으면 본문에서 나중에 나온 쪽을 골라라.
 설명 없이 JSON 배열만 출력하라.
-[{"start":0,"end":0,"original":"","reason":"","severity":"high"}]
+[{"start":0,"end":0,"original":"","reason":"","severity":"high","needsFix":true}]
 original에는 고칠 자리의 본문 원문을 그대로, start/end는 그 원문의 UTF-16 0-based 위치(end는 exclusive)를 적어라. reason에는 다른 자리의 원문을 «»로 인용하고, 둘이 왜 함께 참일 수 없는지와 어느 쪽에 맞춰 고칠지를 적어라.
-severity는 "high"(둘이 함께 참일 수 없음) 또는 "low"(해석에 따라 양립 가능)로 표기하라. 없으면 []을 출력하라.
+severity는 "high"(둘이 함께 참일 수 없음) 또는 "low"(해석에 따라 양립 가능)로 표기하라.
+needsFix는 그 자리를 고쳐야 하면 true다. 살펴본 결과 함께 참일 수 있어 고칠 것이 없는 자리(reason이 «모순이 아니다»·«문제 없다»로 끝나는 자리)는 배열에 넣지 마라. 넣었다면 needsFix를 false로 적어라.
+모순이 없으면 빈 배열 []을 출력하라.
 
 ## system:xs
-본문 안에서 함께 참일 수 없는 두 진술(사실·수치·기간·몸·누가 무엇을 말하거나 했는지·물건 위치)만 JSON 배열로: [{"start":0,"end":0,"original":"","reason":"","severity":"high"}]. original은 고칠 자리 원문(한쪽이 [설정]과 맞으면 다른 쪽, 아니면 나중 쪽), reason에 다른 자리 원문을 «»로 인용. 본문이 서술한 변화·거짓말·착각은 모순 아님. 없으면 [].
+본문 안에서 함께 참일 수 없는 두 진술(사실·수치·기간·몸·누가 무엇을 말하거나 했는지·물건 위치)만 JSON 배열로: [{"start":0,"end":0,"original":"","reason":"","severity":"high","needsFix":true}]. original은 고칠 자리 원문(한쪽이 [설정]과 맞으면 다른 쪽, 아니면 나중 쪽), reason에 다른 자리 원문을 «»로 인용. 본문이 서술한 변화·거짓말·착각은 모순 아님. 고칠 것이 없는 자리는 넣지 말고, 넣었다면 needsFix=false. 없으면 [].
 
 ## user
 {{#facts}}

@@ -46,8 +46,128 @@ function findPublishedPart(command) {
   return command.slice(start);
 }
 
-function collectPublishedText(command) {
-  const publishedPart = findPublishedPart(command);
+const heredocPattern = /^<<(-?)[ \t]*(['"]?)([A-Za-z_]\w*)\2/;
+
+function skipHeredocBodies(command, from, heredocs) {
+  let index = from;
+  for (const { delimiter, stripsTabs } of heredocs) {
+    for (;;) {
+      if (index >= command.length) return undefined;
+      const lineEnd = command.indexOf('\n', index);
+      const end = lineEnd === -1 ? command.length : lineEnd;
+      const line = command.slice(index, end);
+      index = lineEnd === -1 ? command.length : lineEnd + 1;
+      if ((stripsTabs ? line.replace(/^\t+/, '') : line) === delimiter) break;
+    }
+  }
+  return index;
+}
+
+function separatorLengthAt(command, index) {
+  if (command.startsWith('&&', index) || command.startsWith('||', index)) return 2;
+  if (command[index] === ';' || command[index] === '\n') return 1;
+  const isBackgroundAmpersand =
+    command[index] === '&' && !/[<>]/.test(command[index - 1] ?? '') && command[index + 1] !== '>';
+  return isBackgroundAmpersand ? 1 : 0;
+}
+
+// NOTE: splits a Bash line into the commands `&&`, `||`, `;`, `&` and line ends separate. Quotes,
+// `$( )`, backticks, parentheses and here-document bodies are never split, and a pipeline stays one
+// command. A line that does not close returns undefined, so the caller checks it to the end.
+function splitShellCommands(command) {
+  const commands = [];
+  const stack = [];
+  const heredocs = [];
+  let start = 0;
+  let index = 0;
+
+  while (index < command.length) {
+    const state = stack.at(-1);
+    const char = command[index];
+
+    if (state === 'single') {
+      if (char === "'") stack.pop();
+      index += 1;
+      continue;
+    }
+    if (char === '\\') {
+      index += 2;
+      continue;
+    }
+    if (state === 'double') {
+      if (char === '"') stack.pop();
+      else if (command.startsWith('$(', index)) {
+        stack.push('paren');
+        index += 2;
+        continue;
+      } else if (char === '`') stack.push('backtick');
+      index += 1;
+      continue;
+    }
+
+    const heredoc = command.startsWith('<<<', index) ? null : heredocPattern.exec(command.slice(index));
+    if (heredoc) {
+      heredocs.push({ delimiter: heredoc[3], stripsTabs: heredoc[1] === '-' });
+      index += heredoc[0].length;
+    } else if (char === "'") {
+      stack.push('single');
+      index += 1;
+    } else if (char === '"') {
+      stack.push('double');
+      index += 1;
+    } else if (command.startsWith('$(', index)) {
+      stack.push('paren');
+      index += 2;
+    } else if (char === '(') {
+      stack.push('paren');
+      index += 1;
+    } else if (char === ')' && state === 'paren') {
+      stack.pop();
+      index += 1;
+    } else if (char === '`') {
+      if (state === 'backtick') stack.pop();
+      else stack.push('backtick');
+      index += 1;
+    } else if (char === '\n' && heredocs.length > 0) {
+      const afterBodies = skipHeredocBodies(command, index + 1, heredocs.splice(0));
+      if (afterBodies === undefined) return undefined;
+      if (state === undefined) {
+        commands.push(command.slice(start, afterBodies));
+        start = afterBodies;
+      }
+      index = afterBodies;
+    } else {
+      const separatorLength = state === undefined ? separatorLengthAt(command, index) : 0;
+      if (separatorLength > 0) {
+        commands.push(command.slice(start, index));
+        start = index + separatorLength;
+      }
+      index += Math.max(separatorLength, 1);
+    }
+  }
+
+  if (stack.length > 0 || heredocs.length > 0) return undefined;
+  commands.push(command.slice(start));
+  return commands;
+}
+
+function findPublishedPartsIn(part) {
+  const publishedParts = [];
+  let rest = part;
+  for (let publishedPart = findPublishedPart(rest); publishedPart !== undefined; ) {
+    if (isPublishingPart(publishedPart)) publishedParts.push(publishedPart);
+    rest = publishedPart.replace(/^\S+/, '');
+    publishedPart = findPublishedPart(rest);
+  }
+  return publishedParts;
+}
+
+function findPublishedParts(command) {
+  const commands = splitShellCommands(command) ?? [command];
+  return commands.flatMap(findPublishedPartsIn);
+}
+
+function collectPublishedText(publishedPart) {
   const fileTexts = [];
 
   for (const match of publishedPart.matchAll(bodyFileArgPattern)) {
@@ -74,16 +194,15 @@ function findLeaks(text) {
 const input = JSON.parse(readStdin());
 const command = input.tool_input?.command ?? '';
 
-function isPublishingCommand(command) {
-  const publishedPart = findPublishedPart(command);
-  if (publishedPart === undefined) return false;
+function isPublishingPart(publishedPart) {
   if (!/^gh\s+api\b/.test(publishedPart)) return true;
   if (/^gh\s+api\s+graphql\b/.test(publishedPart)) return /\bmutation\b/.test(publishedPart);
   return apiWritePattern.test(publishedPart);
 }
 
-if (isPublishingCommand(command)) {
-  const leaks = findLeaks(collectPublishedText(command));
+const publishedParts = findPublishedParts(command);
+if (publishedParts.length > 0) {
+  const leaks = [...new Set(publishedParts.flatMap((part) => findLeaks(collectPublishedText(part))))];
   if (leaks.length > 0) {
     process.stderr.write(
       `공개 글에 개인정보가 들어 있어 막았습니다: ${leaks.join(', ')}.\n` +

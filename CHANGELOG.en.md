@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **doctor no longer gives claude-sonnet-5-5 a stale length warning.** In a work with a large scene, doctor warned that claude-sonnet-5-5 "writes only about 55% of the target in such scenes by measurement". That figure was measured with another model before this model's length corrections (the skeleton ratio and the expansion section output limit) existed. The model's measurement now comes from four generations with those corrections (36,682–41,122 characters of body for a 40,000 target, a median of 93% of the target), so the warning no longer appears. The corrections themselves are unchanged.
+
 ## [0.19.5] - 2026-12-15
 
 ### Fixed

@@ -27,6 +27,7 @@ import type {
 } from '@storyboard/story-ai';
 
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
+import { findNarratorPhraseOveruse, toNarratorPhraseIssue } from '#drafts/pipeline/narratorPhrases';
 import {
   validateDraftCandidate,
   type DraftCandidateRejectionReason,
@@ -46,6 +47,7 @@ import {
   extractSectionSeams,
   joinDraftSections,
   locateQuoteSection,
+  locateQuoteSections,
   replaceSectionText,
   splitDraftSections,
   type DraftSections,
@@ -88,6 +90,7 @@ export interface ReviseLoopOptions {
   readonly reviseScoreThreshold: number;
   readonly maxCompressionPercent: number;
   readonly sectionMaxChars?: number;
+  readonly narratorPhraseSceneLimit?: number;
   readonly onProgress?: (message: string) => void;
   readonly shouldCancel?: () => boolean;
   readonly seedIssues?: ReviseSeedIssues;
@@ -224,17 +227,30 @@ export function planSectionRevisions(
   );
   const critiqueBySection: DraftCritiqueIssue[][] = sections.map((): DraftCritiqueIssue[] => []);
 
-  const assign = <T>(buckets: T[][], issue: T, quote: string | undefined): void => {
-    const index: number | undefined = locateQuoteSection(sections, quote);
+  const assign = <T>(buckets: T[][], issue: T, located: readonly number[]): void => {
     for (const [bucketIndex, bucket] of buckets.entries()) {
-      if (index === undefined || index === bucketIndex) {
+      if (located.length === 0 || located.includes(bucketIndex)) {
         bucket.push(issue);
       }
     }
   };
+  const locateFirst = (quote: string | undefined): number[] => {
+    const index: number | undefined = locateQuoteSection(sections, quote);
+    return index === undefined ? [] : [index];
+  };
 
-  continuityIssues.forEach((issue) => assign(continuityBySection, issue, issue.original));
-  critiqueIssues.forEach((issue) => assign(critiqueBySection, issue, issue.excerpt));
+  continuityIssues.forEach((issue) =>
+    assign(continuityBySection, issue, locateFirst(issue.original)),
+  );
+  critiqueIssues.forEach((issue) =>
+    assign(
+      critiqueBySection,
+      issue,
+      issue.category === 'repetition'
+        ? locateQuoteSections(sections, issue.excerpt)
+        : locateFirst(issue.excerpt),
+    ),
+  );
 
   return sections.flatMap((_, section) => {
     const sectionContinuity: ContinuityIssueLike[] = continuityBySection[section] ?? [];
@@ -521,6 +537,7 @@ export class ReviseLoop {
     const critiqueIssues: DraftCritiqueIssue[] = [
       ...checked.critiqueIssues,
       ...(seed?.critiqueIssues ?? []),
+      ...this.findNarratorPhraseIssues(state.getBody()),
     ];
     const review: ReviewEvaluation = evaluateReviewResult(
       continuityIssues,
@@ -538,6 +555,16 @@ export class ReviseLoop {
       passed: review.passed,
       instructions: review.instructions,
     };
+  }
+
+  private findNarratorPhraseIssues(body: string): DraftCritiqueIssue[] {
+    return findNarratorPhraseOveruse({
+      body,
+      voice: this.options.loopContext.styleDirective?.narration?.voice ?? [],
+      limit:
+        this.options.narratorPhraseSceneLimit ??
+        resolveSceneGenerationTuning().narratorPhraseSceneLimit,
+    }).map(toNarratorPhraseIssue);
   }
 
   private async reviseCheckedDraft(

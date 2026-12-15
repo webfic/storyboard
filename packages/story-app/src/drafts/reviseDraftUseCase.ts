@@ -48,7 +48,7 @@ import {
   scenePath,
 } from '@storyboard/story-model';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
-import { describeReviseRound, type DraftCandidateRejectionReason, type DraftHistoryArchiver, listSceneCoordinates, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
+import { describeNarratorPhraseOveruse, describeReviseRound, type DraftCandidateRejectionReason, findNarratorPhraseOveruse, type DraftHistoryArchiver, listSceneCoordinates, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
 import {
   FinalBeatCoverageTracer,
   type FinalBeatCoverageRequest,
@@ -498,6 +498,9 @@ export class ReviseDraftUseCase {
     );
 
     await this.recordRevisionRounds(paths, sceneStem, loopResult.rounds);
+    if (!loopResult.cancelled) {
+      this.warnNarratorPhraseOveruse(sceneStem, reviseContext, loopResult.body);
+    }
     void traceRecorder.recordEvent(request.workspaceUri, {
       kind: 'text-measured',
       lengths: { before: reviseContext.draft.body.length, after: loopResult.body.length },
@@ -532,6 +535,7 @@ export class ReviseDraftUseCase {
     const { sceneStem, maxIterations, reviseScoreThreshold, maxCompressionPercent } = request;
     const { logger, providerRegistry, traceRecorder } = this.dependencies;
     const attribution: UsageAttribution = { primary: { kind: 'scene', id: sceneStem } };
+    const tuning: ResolvedSceneGenerationTuning = this.resolveTuning();
 
     return await new ReviseLoop({
       aiService,
@@ -542,7 +546,8 @@ export class ReviseDraftUseCase {
       maxIterations,
       reviseScoreThreshold,
       maxCompressionPercent,
-      sectionMaxChars: this.resolveSectionMaxChars(),
+      sectionMaxChars: tuning.reviseSectionMaxChars,
+      narratorPhraseSceneLimit: tuning.narratorPhraseSceneLimit,
       onProgress: request.onProgress,
       shouldCancel: request.shouldCancel,
       ...(request.seedIssues === undefined ? {} : { seedIssues: request.seedIssues }),
@@ -568,9 +573,23 @@ export class ReviseDraftUseCase {
     }).run();
   }
 
-  private resolveSectionMaxChars(): number {
-    return resolveSceneGenerationTuning(this.dependencies.configBridge.getSceneGenerationTuning())
-      .reviseSectionMaxChars;
+  private resolveTuning(): ResolvedSceneGenerationTuning {
+    return resolveSceneGenerationTuning(this.dependencies.configBridge.getSceneGenerationTuning());
+  }
+
+  private warnNarratorPhraseOveruse(
+    sceneStem: string,
+    reviseContext: ReviseDraftContext,
+    body: string,
+  ): void {
+    const overuse: string[] = findNarratorPhraseOveruse({
+      body,
+      voice: reviseContext.loop.styleDirective?.narration?.voice ?? [],
+      limit: this.resolveTuning().narratorPhraseSceneLimit,
+    }).map(describeNarratorPhraseOveruse);
+    for (const line of overuse) {
+      this.dependencies.logger.warn(`${sceneStem}: ${line}`);
+    }
   }
 
   private async findSceneCacheKey(

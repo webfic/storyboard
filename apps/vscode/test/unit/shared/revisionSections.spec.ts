@@ -6,8 +6,9 @@ import {
   type DraftCritiqueIssue,
 } from '@storyboard/story-contracts';
 import { describeReviseRound, ReviseLoop, type ReviseLoopResult, type ReviseRound } from '@storyboard/story-drafts';
-import { copiesNeighbourSeam, extractSectionSeams, joinDraftSections, locateQuoteSection, replaceSectionText, splitDraftSections } from '../../../../../packages/story-drafts/src/pipeline/revisionSections';
+import { copiesNeighbourSeam, extractSectionSeams, joinDraftSections, locateQuoteSection, locateQuoteSections, replaceSectionText, splitDraftSections } from '../../../../../packages/story-drafts/src/pipeline/revisionSections';
 import { planSectionRevisions } from '../../../../../packages/story-drafts/src/pipeline/reviseLoop';
+import { findNarratorPhraseOveruse, listNarratorVoicePhrases } from '../../../../../packages/story-drafts/src/pipeline/narratorPhrases';
 
 const body = [
   "아침 식탁에서 만재는 백과사전을 펼쳤다. 엄마가 손뼉을 짝 쳤다.",
@@ -158,6 +159,105 @@ describe("planSectionRevisions", () => {
     expect(plans.map((plan) => plan.section)).toEqual([0, 1, 2])
     expect(plans[1]?.instructions.join("\n")).toContain("아직 아침이다")
     expect(plans[0]?.instructions.join("\n")).not.toContain("아직 아침이다")
+  })
+})
+
+describe("scene-wide repetition (#319)", () => {
+  const aside = "(그게 인생이지)"
+  const repeated = [
+    `아침 식탁에서 만재는 백과사전을 펼쳤다.${aside}`,
+    "---",
+    "",
+    "교문을 나서자 은하가 기다리고 있었다.",
+    "---",
+    "",
+    `옥상에는 바베큐 연기가 자욱했다.${aside}`
+  ].join("\n")
+
+  it("finds every section that holds a quote", () => {
+    const { sections } = splitDraftSections(repeated)
+
+    expect(locateQuoteSections(sections, aside)).toEqual([0, 2])
+    expect(locateQuoteSections(sections, "은하가 기다리고")).toEqual([1])
+    expect(locateQuoteSections(sections, "")).toEqual([])
+  })
+
+  it("sends a repetition finding to every section that holds its excerpt", () => {
+    const finding: DraftCritiqueIssue = { category: "repetition", severity: "low", excerpt: aside, comment: "거의 모든 문단에 붙는다" }
+
+    expect(planSectionRevisions(repeated, [], [finding], []).map((plan) => plan.section)).toEqual([0, 2])
+  })
+
+  it("still sends any other finding to the first section that holds its excerpt", () => {
+    const finding: DraftCritiqueIssue = { category: "voice", severity: "low", excerpt: aside, comment: "말투가 어긋난다" }
+
+    expect(planSectionRevisions(repeated, [], [finding], []).map((plan) => plan.section)).toEqual([0])
+  })
+
+  it("reads the quoted phrases of the narrator's voice lines", () => {
+    expect(
+      listNarratorVoicePhrases([
+        `격언이 떠오르면 끝에 "${aside}"를 붙인다.`,
+        "‘그러니까’로 문장을 시작하곤 한다. \"그러니까\"",
+        "따옴표 없는 줄"
+      ])
+    ).toEqual([aside, "그러니까"])
+  })
+
+  it("counts a voice phrase against the scene limit", () => {
+    const voice: string[] = [`끝에 "${aside}"를 붙인다.`]
+
+    expect(findNarratorPhraseOveruse({ body: repeated, voice, limit: 2 })).toEqual([])
+    expect(findNarratorPhraseOveruse({ body: repeated, voice, limit: 1 })).toEqual([{ phrase: aside, count: 2, limit: 1 }])
+  })
+
+  it("counts a phrase that starts with Hangul only at a word start", () => {
+    const voice: string[] = ["\"그러니까\"로 시작한다."]
+
+    expect(findNarratorPhraseOveruse({ body: "그러니까 왔다. 아그러니까 갔다. 그러니까 끝.", voice, limit: 1 })).toEqual([
+      { phrase: "그러니까", count: 2, limit: 1 }
+    ])
+  })
+
+  it("rewrites the sections that carry an overused narrator phrase even when the critique finds nothing", async () => {
+    const reviseDraft = vi.fn(async (input: { body: string }) => ({ text: input.body.replace(aside, "") + " 고쳤다.", isTruncated: false }))
+    const aiService = {
+      checkContinuity: vi.fn().mockResolvedValue([]),
+      checkConsistency: vi.fn().mockResolvedValue([]),
+      critiqueDraft: vi.fn().mockResolvedValue([]),
+      reviseDraft
+    } as never
+    const rounds: ReviseRound[] = []
+
+    const result = await new ReviseLoop({
+      aiService,
+      registry: { getTaskProvider: () => "mock" } as never,
+      attribution: { primary: { kind: "scene", id: "01" } },
+      loopContext: {
+        format: "novel",
+        intent: "",
+        beats: [],
+        factLines: [],
+        castProfileLines: [],
+        characterNames: [],
+        characterCards: [],
+        styleConstraints: [],
+        qualityCriteria: [],
+        styleDirective: { narration: { voice: [`끝에 "${aside}"를 붙인다.`] } },
+        characters: []
+      } as never,
+      body: repeated,
+      maxIterations: 2,
+      reviseScoreThreshold: 0,
+      maxCompressionPercent: 50,
+      narratorPhraseSceneLimit: 1,
+      onRound: (round): void => void rounds.push(round)
+    }).run()
+
+    expect(rounds[0]?.critiqueIssues).toEqual([expect.objectContaining({ category: "repetition", severity: "high", excerpt: aside })])
+    expect(rounds[0]?.rewrite?.plannedSections).toEqual([0, 2])
+    expect(result.passed).toBe(true)
+    expect(result.body).not.toContain(aside)
   })
 })
 

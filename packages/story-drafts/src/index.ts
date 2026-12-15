@@ -69,6 +69,10 @@ export {
   SceneDraftCheckpoints,
 } from '#drafts/stores/sceneDraftCheckpoints';
 export type { ReviseLoopContext, ReviseLoopFailure } from '#drafts/pipeline/reviseLoop';
+export {
+  describeNarratorPhraseOveruse,
+  findNarratorPhraseOveruse,
+} from '#drafts/pipeline/narratorPhrases';
 export { resolveSceneBreakJoiner } from '#drafts/pipeline/sceneGenerationPolicies';
 export { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 export type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';

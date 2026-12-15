@@ -2496,6 +2496,50 @@ describe('구간별 입버릇 한도 (#188)', () => {
       .catchphraseLimits;
     expect(limits).toEqual(['엘리아: «세기의 철학자»·«평민» 모두 합쳐 4번까지']);
   });
+
+  it('gives the skeleton its catchphrase budget and asks again when it writes more (#313)', async () => {
+    const ai = createRecordingAiService();
+    ai.draftSceneSkeleton.mockResolvedValueOnce(
+      '엘리아가 왔다. "세기의 철학자가 왔다." "세기의 철학자다." "세기의 철학자가 간다."',
+    );
+    const context: SceneContext = {
+      ...contextFor([joker], '본문'),
+      scene: {
+        ...sceneFile('본문'),
+        card: { type: 'scene', id: '01-opening', beats: ['하나', '둘'] },
+      } as SceneFile,
+    };
+
+    await runSceneGenerationPipeline({
+      sceneStem: '01-opening',
+      context,
+      aiService: ai,
+      format: 'novel',
+      styleDirective: { targetWordCount: 5000 },
+      tuning: { 'generation.skeleton.retryLimit': 1 },
+    });
+
+    const first = ai.draftSceneSkeleton.mock.calls[0]?.[0] as { catchphraseBudgets?: unknown };
+    const retry = ai.draftSceneSkeleton.mock.calls[1]?.[0] as { retryReasons: readonly string[] };
+    expect(first.catchphraseBudgets).toEqual([
+      { characterName: '엘리아', phrases: ['세기의 철학자', '평민'], limit: 2 },
+    ]);
+    expect(retry.retryReasons.join(' ')).toContain(
+      '엘리아의 입버릇을 3번 썼습니다 (이번 사건들 2번까지: «세기의 철학자» 3번)',
+    );
+  });
+
+  it('does not count an address term the relation speech gives as a catchphrase (#313)', () => {
+    const caller: CharacterCard = {
+      ...eliaCard,
+      catchphrases: ['꼬맹이', '세기의 철학자'],
+      relations: [{ target: 'jihoon', type: '이웃', speech: "반말, '꼬맹이'라고 부름" }],
+    };
+
+    expect(
+      findCatchphraseOveruse({ text: '꼬맹이. 꼬맹이. 꼬맹이.', characters: [caller], beatCount: 1 }),
+    ).toEqual([]);
+  });
 });
 
 describe('findCatchphraseOveruse', () => {
@@ -2505,7 +2549,7 @@ describe('findCatchphraseOveruse', () => {
     const text = `${'세기의 철학자가 말하노니. '.repeat(3)}평민들아.`;
 
     expect(findCatchphraseOveruse({ text, characters: [joker, jihoonCard], beatCount: 3 })).toEqual(
-      ['엘리아의 입버릇이 4회 나옵니다 (비트 3개, 상한 3회): "세기의 철학자" 3회, "평민" 1회'],
+      ['엘리아의 입버릇이 4회 나옵니다 (비트 3개, 상한 3회): "세기의 철학자" 3회, "평민" 1회. 횟수를 줄이려고 다시 쓰지는 않습니다'],
     );
   });
 
@@ -2520,7 +2564,7 @@ describe('findCatchphraseOveruse', () => {
         characters: [narrator],
         beatCount: 1,
       }),
-    ).toEqual(['엘리아의 입버릇이 2회 나옵니다 (비트 1개, 상한 1회): "이 몸" 2회']);
+    ).toEqual(['엘리아의 입버릇이 2회 나옵니다 (비트 1개, 상한 1회): "이 몸" 2회. 횟수를 줄이려고 다시 쓰지는 않습니다']);
   });
 
   it('stays quiet at the limit, and when the scene has no beats to measure by', () => {

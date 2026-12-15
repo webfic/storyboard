@@ -39,15 +39,18 @@ import {
 import type { SceneGenerationPipelineAiService } from '#drafts/pipeline/sceneGenerationTypes';
 import {
   findSeamRepeatViolations,
+  findSkeletonCatchphraseOverruns,
   validateSceneSkeleton,
   type SectionViolation,
 } from '#drafts/pipeline/sectionValidation';
 import { characterCatchphrases, type GenerateTextOptions } from '@storyboard/story-ai';
 import {
+  type CatchphraseBudget,
   type CoinedAddress,
   findBeatCoinedAddresses,
   findWithheldAddressTermsUsed,
   listAddressTermsCoinedAfter,
+  planCatchphraseBudgets,
   type SceneWarning,
   withholdCatchphrases,
 } from '@storyboard/story-model';
@@ -260,7 +263,7 @@ export class SkeletonDrafter {
     run.onProgress?.('draftSkeleton', 1, 1);
     const whole: SkeletonDraft = await this.draftWithRetries(
       {
-        ...this.withAddressCoinage(base, everyBeat),
+        ...this.withCallLimits(base, everyBeat),
         ...(endState === undefined ? {} : { endState }),
       },
       options,
@@ -299,7 +302,7 @@ export class SkeletonDrafter {
 
       const skeletonDraft: SkeletonDraft = await this.draftWithRetries(
         {
-          ...this.withAddressCoinage(base, call.beats),
+          ...this.withCallLimits(base, call.beats),
           narrativeSource: renderPlannedNarrative(beats, plan, castName, call.beats),
           targetLength: Math.round((targetLength * call.beats.length) / totalBeats),
           ...(parts.length > 0 ? { priorSkeleton: parts.join('\n\n') } : {}),
@@ -431,9 +434,36 @@ export class SkeletonDrafter {
       ...earlyAddressViolation(
         findWithheldAddressTermsUsed(skeleton, input.withheldAddressTerms ?? []),
       ),
+      ...findSkeletonCatchphraseOverruns(skeleton, input.catchphraseBudgets ?? []),
     ];
 
     return { text: skeleton, violations, missingBeats };
+  }
+
+  private withCallLimits(input: SkeletonCallInput, callBeats: readonly number[]): SkeletonCallInput {
+    const withAddresses: SkeletonCallInput = this.withAddressCoinage(input, callBeats);
+    const budgets: CatchphraseBudget[] = this.planCallCatchphraseBudgets(
+      callBeats,
+      withAddresses.withheldAddressTerms ?? [],
+    );
+
+    return budgets.length === 0 ? withAddresses : { ...withAddresses, catchphraseBudgets: budgets };
+  }
+
+  private planCallCatchphraseBudgets(
+    callBeats: readonly number[],
+    withheldTerms: readonly string[],
+  ): CatchphraseBudget[] {
+    const limit: number = callBeats.length * this.run.tuning.catchphrasePerBeatLimit;
+
+    return planCatchphraseBudgets(this.run.context.characters, limit).flatMap(
+      (budget): CatchphraseBudget[] => {
+        const phrases: string[] = budget.phrases.filter(
+          (phrase) => !withheldTerms.includes(phrase.trim()),
+        );
+        return phrases.length === 0 || limit <= 0 ? [] : [{ ...budget, phrases }];
+      },
+    );
   }
 
   private withAddressCoinage(

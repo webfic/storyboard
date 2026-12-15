@@ -12,6 +12,10 @@ after the first public release.
 
 ### Fixed
 
+- **The skeleton keeps to the catchphrase limit (#313).** The catchphrase limit (a number per beat) was given only to the expansion, and the expansion check allowed as many as the skeleton had already written, so a skeleton that went over the limit carried it into the final draft. Each skeleton call now gets the limit for the beats it covers, and the catchphrases in what it wrote are counted like the other skeleton checks; when it goes over, the call is asked again with the reason. If no attempt within the retry limit fits, the best skeleton is used with a warning. Calls are added only when the limit is exceeded.
+- **An address term from the relation speech is not counted as a catchphrase (#313).** When a word that a character card's relation speech quotes as the way to address someone was also a catchphrase, every address counted against the catchphrase limit. That word is now left out of the skeleton and expansion catchphrase limits and of the scene-wide warning. The interview already counts this way.
+- **The scene-wide catchphrase warning says nothing rewrote the text (#313).** The warning given when a scene's catchphrases exceed the limit now ends with «횟수를 줄이려고 다시 쓰지는 않습니다» (the text was not rewritten to reduce the count).
+
 - **The review no longer rewrites or counts findings it judged to be no problem (#312).** The review's continuity check and critique could return a passage they had looked at and found fine, and such a finding was still sent to a section rewrite and counted in the blocking findings and the «unresolved findings» warning. Both checks now say for each finding whether it needs a fix (`needsFix`) and are told not to report passages that are fine. A finding that says it needs no fix is dropped when read, so it reaches neither the rewrite, the blocking count, the score nor the result's warning. A finding without the value is handled as before. The number of calls is unchanged.
 
 ## [0.19.4] - 2026-12-13

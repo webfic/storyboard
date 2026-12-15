@@ -12,6 +12,7 @@ import {
   type StyleDirective,
   type PromptVariantId,
 } from '@storyboard/story-contracts';
+import { type CatchphraseBudget, describeCatchphraseBudget } from '@storyboard/story-model';
 import { personaCatchphraseView } from '#ai/prompts/characterCatchphrases';
 import { personaKnowledgeView } from '#ai/prompts/characterKnowledge';
 import { personaSpeechView } from '#ai/prompts/characterSpeech';
@@ -24,6 +25,7 @@ export interface SceneSkeletonInput {
   readonly design?: string;
   readonly personas: ReadonlyMap<string, string>;
   readonly catchphrases?: ReadonlyMap<string, readonly string[]>;
+  readonly catchphraseBudgets?: readonly CatchphraseBudget[];
   readonly characterKnowledge?: ReadonlyMap<string, readonly string[]>;
   readonly speechToOthers?: ReadonlyMap<string, readonly string[]>;
   readonly background: Background;
@@ -81,6 +83,8 @@ export const SceneSkeletonPrompt: PromptModule<
         plannedBreaks: input.plannedBreaks === true,
         hasWithheldAddressTerms: (input.withheldAddressTerms ?? []).length > 0,
         withheldAddressTerms: input.withheldAddressTerms ?? [],
+        hasCatchphraseLimits: (input.catchphraseBudgets ?? []).length > 0,
+        catchphraseLimits: (input.catchphraseBudgets ?? []).map(describeCatchphraseBudget),
         hasCastFacts: (input.castFacts ?? []).length > 0,
         castFacts: input.castFacts ?? [],
         hasCoinedAddressNotes: (input.coinedAddressNotes ?? []).length > 0,

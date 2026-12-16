@@ -1,7 +1,7 @@
 import { castNameOf, type SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
-import { weighViolations } from '#drafts/pipeline/scene/skeletonChecks';
+import { listBeatTimes, weighViolations } from '#drafts/pipeline/scene/skeletonChecks';
 import { countSceneBreakLines, restoreSceneBreaks } from '#drafts/pipeline/sceneBreakPlan';
 import {
   sectionPassageNumbers,
@@ -676,6 +676,7 @@ export class ExpandSectionStage implements ISceneStage {
         ? {}
         : { sentenceFrameBudget: request.sentenceFrameBudget }),
       withheldAddressTerms: request.withheldAddressTerms,
+      beatTimes: listBeatTimes(run.context.scene.card?.beats),
       tuning: run.tuning,
     });
   }

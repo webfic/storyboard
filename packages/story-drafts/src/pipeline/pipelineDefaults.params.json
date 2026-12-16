@@ -38,6 +38,9 @@
     "perBeatLimit": 1,
     "narratorSceneLimit": 3
   },
+  "clockSentence": {
+    "perCallLimit": 1
+  },
   "actors": {
     "retryLimit": 1,
     "lineMaxChars": 80,
@@ -89,6 +92,7 @@
     "broken-hangul": 3,
     "catchphrase": 2,
     "sentence-frame": 2,
+    "clock-sentence": 2,
     "address": 2,
     "dialogue-count": 2,
     "lost-dialogue": 2,

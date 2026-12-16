@@ -68,6 +68,7 @@ export interface PipelineDefaults {
   dialogue: PipelineDefaultsDialogue;
   polish: { lengthLimitRatio: number; retryLimit: number };
   catchphrase: { perBeatLimit: number; narratorSceneLimit: number };
+  clockSentence: { perCallLimit: number };
   actors: PipelineDefaultsActors;
   seam: { windowChars: number; minimumRunWords: number };
   proofread: { chunkLength: number; maxEditLength: number; maxEditDistance: number };
@@ -118,6 +119,9 @@ const pipelineDefaultsSchema: z.ZodType<PipelineDefaults> = z.object({
   catchphrase: z.object({
     perBeatLimit: positiveInt,
     narratorSceneLimit: positiveInt,
+  }),
+  clockSentence: z.object({
+    perCallLimit: z.number().int().nonnegative(),
   }),
   actors: z.object({
     retryLimit: z.number().int().nonnegative(),
@@ -170,6 +174,7 @@ const pipelineDefaultsSchema: z.ZodType<PipelineDefaults> = z.object({
     'broken-hangul': positiveInt,
     catchphrase: positiveInt,
     'sentence-frame': positiveInt,
+    'clock-sentence': positiveInt,
     address: positiveInt,
     'dialogue-count': positiveInt,
     'lost-dialogue': positiveInt,

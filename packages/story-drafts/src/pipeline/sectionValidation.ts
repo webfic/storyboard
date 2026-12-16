@@ -18,6 +18,7 @@ import {
 } from '@storyboard/story-format';
 import { findBrokenHangulSpans, type BrokenHangulSpan } from '#drafts/pipeline/brokenHangul';
 
+import { findClockSentences, findCopiedBeatTimes } from '#drafts/pipeline/clockSentences';
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import type {
   ResolvedSceneGenerationTuning,
@@ -317,6 +318,7 @@ interface ExpandedSectionInput {
   readonly catchphraseBudgets?: readonly CatchphraseBudget[];
   readonly sentenceFrameBudget?: SentenceFrameBudget;
   readonly withheldAddressTerms?: readonly string[];
+  readonly beatTimes?: readonly string[];
   readonly dialoguePreservedRatio?: number;
   readonly paddingParagraphRatio?: number;
   readonly tuning?: SceneGenerationTuningInput;
@@ -475,6 +477,49 @@ function checkSentenceFrameBudget(input: ExpandedSectionInput): SectionViolation
       detail: `서술에서 같은 틀을 되풀이했습니다 (${overused.map((entry) => `«${entry.frame}» ${entry.count}번`).join(', ')}; 이번 구간 각각 ${input.sentenceFrameBudget.limit}번까지). 넘친 자리는 그 틀 없이 인물의 행동이나 감각으로 쓰세요`,
     },
   ];
+}
+
+const quotedClockSentenceLimit: number = 4;
+
+export function findClockSentenceViolations(input: {
+  readonly text: string;
+  readonly beatTimes: readonly string[];
+  readonly tuning: ResolvedSceneGenerationTuning;
+}): SectionViolation[] {
+  const copied: string[] = findCopiedBeatTimes(input.text, input.beatTimes);
+  const sentences: string[] = findClockSentences(input.text, input.beatTimes);
+  const limit: number = input.tuning.clockSentenceLimit;
+  const violations: SectionViolation[] = [];
+
+  if (copied.length > 0) {
+    violations.push({
+      kind: 'clock-sentence',
+      detail: `사건 좌표의 시각을 본문에 그대로 옮겨 적었습니다 (${copied.map((time) => `«${time}»`).join(', ')}). 그 말을 지우고 시간이 흐른 것을 빛·소리·사람의 움직임으로 보이세요`,
+    });
+  }
+  if (sentences.length > limit) {
+    const quoted: string = sentences
+      .slice(0, quotedClockSentenceLimit)
+      .map((sentence) => `«${sentence}»`)
+      .join(', ');
+    violations.push({
+      kind: 'clock-sentence',
+      detail: `시계 시각을 알리는 문장을 ${sentences.length}번 썼습니다 (${limit}번까지: ${quoted}${sentences.length > quotedClockSentenceLimit ? ` 외 ${sentences.length - quotedClockSentenceLimit}건` : ''}). 그 문장들을 지우고 시간이 흐른 것을 빛·소리·사람의 움직임이나 앞 사건과의 간격으로 보이세요`,
+    });
+  }
+
+  return violations;
+}
+
+function checkClockSentences(
+  input: ExpandedSectionInput,
+  context: SectionCheckContext,
+): SectionViolation[] {
+  return findClockSentenceViolations({
+    text: input.expanded,
+    beatTimes: input.beatTimes ?? [],
+    tuning: context.tuning,
+  });
 }
 
 function checkAddressTerms(input: ExpandedSectionInput): SectionViolation[] {
@@ -707,6 +752,7 @@ const sectionChecks: readonly SectionCheck[] = [
   checkBrokenHangul,
   checkCatchphraseBudgets,
   checkSentenceFrameBudget,
+  checkClockSentences,
   checkAddressTerms,
   checkLostDialogue,
   checkSceneBreakCount,

@@ -18,7 +18,7 @@ const charsPerFrameRate: number = 10_000;
 const smallestSectionFrameLimit: number = 1;
 const quotedDialoguePattern: RegExp = /[“"][^”"\n]*[”"]/g;
 
-function stripQuotedDialogue(text: string): string {
+export function stripQuotedDialogue(text: string): string {
   return text.replace(quotedDialoguePattern, ' ');
 }
 

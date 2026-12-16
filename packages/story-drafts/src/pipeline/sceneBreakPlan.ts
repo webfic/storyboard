@@ -27,18 +27,37 @@ export interface SceneBreakPlan {
 
 interface DayPeriod {
   readonly words: readonly string[];
-  readonly pm: boolean;
+  readonly startHour: number;
 }
 
+interface FoundPeriod {
+  readonly index: number;
+  readonly word: string;
+}
+
+const hoursOnClockFace: number = 12;
+const hoursPerDay: number = 24;
+const minutesPerHour: number = 60;
+const eveningStartMinutes: number = 18 * minutesPerHour;
+const morningStartMinutes: number = 6 * minutesPerHour;
+
 const dayPeriods: readonly DayPeriod[] = [
-  { words: ['새벽'], pm: false },
-  { words: ['아침'], pm: false },
-  { words: ['오전'], pm: false },
-  { words: ['점심', '정오', '한낮', '낮'], pm: true },
-  { words: ['오후', '방과 후', '하교'], pm: true },
-  { words: ['해 질 녘', '해질녘', '노을', '저녁'], pm: true },
-  { words: ['밤', '자정', '심야'], pm: true },
+  { words: ['새벽'], startHour: 0 },
+  { words: ['아침'], startHour: 1 },
+  { words: ['오전'], startHour: 0 },
+  { words: ['점심', '정오', '한낮', '낮'], startHour: 11 },
+  { words: ['오후', '방과 후', '하교'], startHour: 12 },
+  { words: ['해 질 녘', '해질녘', '노을', '저녁'], startHour: 12 },
+  { words: ['밤', '자정', '심야'], startHour: 17 },
 ];
+
+const minutesAtWord: Readonly<Record<string, number>> = {
+  자정: 0,
+  정오: 12 * minutesPerHour,
+};
+
+const clockPattern: RegExp =
+  /(?<hour>\d{1,2})(?::(?<colonMinute>\d{2})|\s*시(?:\s*(?<half>반)|\s*(?<minute>\d{1,2})\s*분)?)/;
 
 const timeSpanPattern: RegExp = /까지|경과|동안|내내/;
 
@@ -65,53 +84,55 @@ export interface ReadTime {
   readonly isSpan: boolean;
 }
 
-function readPeriod(time: string): number | undefined {
-  let found: { period: number; at: number } | undefined;
+function findPeriod(time: string): FoundPeriod | undefined {
+  let found: (FoundPeriod & { readonly at: number }) | undefined;
 
   dayPeriods.forEach((period, index) => {
     for (const word of period.words) {
       const at: number = time.lastIndexOf(word);
       if (at >= 0 && (found === undefined || at > found.at)) {
-        found = { period: index, at };
+        found = { index, word, at };
       }
     }
   });
 
-  return found?.period;
+  return found;
 }
 
-function readMinutes(time: string, period: number | undefined): number | undefined {
-  const clock: RegExpExecArray | null = /(\d{1,2}):(\d{2})/.exec(time);
-  if (clock) {
-    return Number(clock[1]) * 60 + Number(clock[2]);
+function hourOfDay(hour: number, period: DayPeriod | undefined): number {
+  if (period === undefined || hour > hoursOnClockFace) {
+    return hour % hoursPerDay;
   }
 
-  const hourMatch: RegExpExecArray | null = /(\d{1,2})\s*시(?:\s*(반)|\s*(\d{1,2})\s*분)?/.exec(
-    time,
-  );
-  if (!hourMatch) {
-    return undefined;
+  const hoursIntoPeriod: number =
+    (hour - period.startHour + 2 * hoursOnClockFace) % hoursOnClockFace;
+  return (period.startHour + hoursIntoPeriod) % hoursPerDay;
+}
+
+function readMinutes(time: string, found: FoundPeriod | undefined): number | undefined {
+  const clock: Readonly<Record<string, string | undefined>> | undefined = clockPattern.exec(time)?.groups;
+  if (clock === undefined) {
+    return found === undefined ? undefined : minutesAtWord[found.word];
   }
 
-  let hour: number = Number(hourMatch[1]);
-  const minute: number = hourMatch[2] ? 30 : hourMatch[3] ? Number(hourMatch[3]) : 0;
-  const isAfternoon: boolean = period !== undefined && dayPeriods[period]?.pm === true;
-
-  if (isAfternoon && hour < 12 && !(period === 3 && hour >= 11)) {
-    hour += 12;
-  }
-
-  return hour * 60 + minute;
+  const hour: number = hourOfDay(Number(clock['hour']), found && dayPeriods[found.index]);
+  const minute: number = clock['half'] === undefined ? Number(clock['minute'] ?? clock['colonMinute'] ?? 0) : 30;
+  return hour * minutesPerHour + minute;
 }
 
 export function readTime(time: string): ReadTime {
-  const period: number | undefined = readPeriod(time);
+  const found: FoundPeriod | undefined = findPeriod(time);
   return {
-    period,
-    minutes: readMinutes(time, period),
+    period: found?.index,
+    minutes: readMinutes(time, found),
     isNextDay: dayChangePattern.test(time),
     isSpan: timeSpanPattern.test(time),
   };
+}
+
+function measureMinutesBetween(before: number, after: number): number {
+  const isOverMidnight: boolean = before >= eveningStartMinutes && after < morningStartMinutes;
+  return isOverMidnight ? after + hoursPerDay * minutesPerHour - before : Math.abs(after - before);
 }
 
 export function isTimeJump(previous: string, next: string, jumpMinutes: number): boolean {
@@ -123,7 +144,7 @@ export function isTimeJump(previous: string, next: string, jumpMinutes: number):
   }
 
   if (before.minutes !== undefined && after.minutes !== undefined) {
-    return Math.abs(after.minutes - before.minutes) >= jumpMinutes;
+    return measureMinutesBetween(before.minutes, after.minutes) >= jumpMinutes;
   }
 
   return (

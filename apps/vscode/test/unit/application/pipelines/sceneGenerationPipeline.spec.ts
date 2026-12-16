@@ -2529,6 +2529,41 @@ describe('구간별 입버릇 한도 (#188)', () => {
     );
   });
 
+  it('asks the skeleton and the expansion again when they read out the beat times (#328)', async () => {
+    const ai = createRecordingAiService();
+    const readsOutTimes: string = '밤 10시였다. 엘리아가 왔다.\n\n밤 11시, 거실이었다. 엘리아가 갔다.';
+    ai.draftSceneSkeleton.mockResolvedValueOnce(readsOutTimes);
+    ai.expandSceneSection.mockResolvedValueOnce(`${readsOutTimes}\n\n${longProse('살붙인 본문')}`);
+    const context: SceneContext = {
+      ...contextFor([eliaCard], '본문'),
+      scene: {
+        ...sceneFile('본문'),
+        card: {
+          type: 'scene',
+          id: '01-opening',
+          beats: [
+            { text: '하나', time: '밤 10시' },
+            { text: '둘', time: '밤 11시' },
+          ],
+        },
+      } as SceneFile,
+    };
+
+    await runSceneGenerationPipeline({
+      sceneStem: '01-opening',
+      context,
+      aiService: ai,
+      format: 'novel',
+      tuning: { 'generation.skeleton.retryLimit': 1, 'generation.section.retryLimit': 1 },
+    });
+
+    const retryReasonsOf = (input: unknown): string =>
+      ((input as { retryReasons?: readonly string[] } | undefined)?.retryReasons ?? []).join(' ');
+    const expected: string = '시계 시각을 알리는 문장을 2번 썼습니다 (1번까지: «밤 10시였다.», «밤 11시, 거실이었다.»)';
+    expect(retryReasonsOf(ai.draftSceneSkeleton.mock.calls[1]?.[0])).toContain(expected);
+    expect(retryReasonsOf(ai.expandSceneSection.mock.calls[1]?.[0])).toContain(expected);
+  });
+
   it('does not count an address term the relation speech gives as a catchphrase (#313)', () => {
     const caller: CharacterCard = {
       ...eliaCard,

@@ -40,6 +40,7 @@ describe("resolveSceneGenerationTuning", () => {
       polishRetryLimit: pipelineDefaults.polish.retryLimit,
       catchphrasePerBeatLimit: pipelineDefaults.catchphrase.perBeatLimit,
       narratorPhraseSceneLimit: pipelineDefaults.catchphrase.narratorSceneLimit,
+      clockSentenceLimit: pipelineDefaults.clockSentence.perCallLimit,
       actorRetryLimit: pipelineDefaults.actors.retryLimit,
       actorLineMaxChars: pipelineDefaults.actors.lineMaxChars,
       actorLineMaxSentences: pipelineDefaults.actors.lineMaxSentences,

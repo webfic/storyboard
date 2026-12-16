@@ -5,6 +5,7 @@ export type SectionViolationKind =
   | 'broken-hangul'
   | 'catchphrase'
   | 'sentence-frame'
+  | 'clock-sentence'
   | 'address'
   | 'lost-dialogue'
   | 'too-short'
@@ -24,6 +25,7 @@ export const sectionViolationKinds: readonly [SectionViolationKind, ...SectionVi
   'broken-hangul',
   'catchphrase',
   'sentence-frame',
+  'clock-sentence',
   'address',
   'lost-dialogue',
   'too-short',

@@ -177,6 +177,12 @@ export const generationParameterCatalog: readonly GenerationParameterDefinition[
     bounds: { min: 1, max: 20 },
   },
   {
+    id: 'generation.clockSentence.perCallLimit',
+    label: '호출 하나의 시계 문장 상한',
+    kind: 'count',
+    bounds: { min: 0, max: 20 },
+  },
+  {
     id: 'generation.actors.retryLimit',
     label: '배우 뼈대 재합침 횟수',
     kind: 'count',

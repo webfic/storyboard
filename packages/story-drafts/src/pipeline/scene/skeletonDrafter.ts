@@ -6,6 +6,7 @@ import { castNameOf, type SceneGenerationRun } from '#drafts/pipeline/scene/scen
 import {
   beatText,
   buildSkeletonContext,
+  listBeatTimes,
   missingBeatsViolation,
   reversedBeatsViolation,
   skeletonTargetLength,
@@ -38,6 +39,7 @@ import {
 } from '#drafts/pipeline/sceneGenerationStages';
 import type { SceneGenerationPipelineAiService } from '#drafts/pipeline/sceneGenerationTypes';
 import {
+  findClockSentenceViolations,
   findSeamRepeatViolations,
   findSkeletonCatchphraseOverruns,
   validateSceneSkeleton,
@@ -435,6 +437,11 @@ export class SkeletonDrafter {
         findWithheldAddressTermsUsed(skeleton, input.withheldAddressTerms ?? []),
       ),
       ...findSkeletonCatchphraseOverruns(skeleton, input.catchphraseBudgets ?? []),
+      ...findClockSentenceViolations({
+        text: skeleton,
+        beatTimes: listBeatTimes(this.beats),
+        tuning,
+      }),
     ];
 
     return { text: skeleton, violations, missingBeats };

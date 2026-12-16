@@ -12,6 +12,12 @@ export function beatText(beat: SceneBeat | undefined): string | undefined {
   return beat === undefined ? undefined : typeof beat === 'string' ? beat : beat.text;
 }
 
+export function listBeatTimes(beats: readonly SceneBeat[] | undefined): string[] {
+  return (beats ?? []).flatMap((beat) =>
+    typeof beat === 'string' || beat.time === undefined ? [] : [beat.time],
+  );
+}
+
 export function buildSkeletonContext(
   previousContext: string | undefined,
   canonFactLines: readonly string[] | undefined,

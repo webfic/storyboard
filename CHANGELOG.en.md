@@ -14,6 +14,10 @@ after the first public release.
 
 - **The CLI lists characters who move while they are out of the beats (#329).** When a character dropped out of the beats and came back later in another place, nothing pointed out that the beats did not say when or how they had moved, and the moves the model made up contradicted each other in the draft. `scene plot`, `scene set --beat` and `scene show` now list those places, and `--json` carries them as `movesToCheck`. Only an absence of at least two hours by the beat times, or of at least five skipped beats, is listed; `generation.beatMove.minimumMinutes` and `generation.beatMove.minimumSkippedBeats` move the thresholds. The beat text is not read, so a move stays listed after the text explains it. It is only a list of places to look at: it never blocks generation, and it calls no model.
 
+### Fixed
+
+- **Beat times no longer run through the prose as sentences such as «It was 3:40 p.m.» (#328).** In a scene where most beats carry a clock `time`, the skeleton wrote a sentence reading out the time for each event, and each following skeleton call imitated the skeleton before it, so the pattern spread through the scene. The expansion kept those sentences because it is told to leave the skeleton as it is, and no check caught them, so the final draft read like a timetable. The skeleton and the expansion are now told not to build or open a sentence with a clock time and to show time passing through light, sound and movement. The sentences that read out a beat's time are also counted, and text above the limit for one call (`generation.clockSentence.perCallLimit`, 1 by default) is written again with the reason. Text that copies a `time` value with its qualifier, such as «…, right after», is written again even at one occurrence. If the retries do not fix it, the best attempt is kept with a warning. A scene whose beats carry no clock time is not checked, and calls increase only when the limit is exceeded.
+
 ## [0.19.7] - 2026-12-16
 
 ### Fixed

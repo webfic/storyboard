@@ -12,6 +12,7 @@ export {
 } from '#drafts/pipeline/beatLocations';
 export { type StoredRevisionPlan } from '#drafts/stores/revisionPlanStore';
 export { type ScenePassage, planScenePassages } from '#drafts/pipeline/sceneBreakPlan';
+export { type BeatMove, findMovesToCheck } from '#drafts/pipeline/beatMoves';
 export {
   SceneNarrationResolver,
   type SceneThreadContext,

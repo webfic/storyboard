@@ -111,6 +111,18 @@ export const generationParameterCatalog: readonly GenerationParameterDefinition[
     bounds: { min: 10, max: 360 },
   },
   {
+    id: 'generation.beatMove.minimumMinutes',
+    label: '동선 확인에 올리는 자리 비움(분)',
+    kind: 'count',
+    bounds: { min: 10, max: 1440 },
+  },
+  {
+    id: 'generation.beatMove.minimumSkippedBeats',
+    label: '동선 확인에 올리는 건너뛴 비트 수',
+    kind: 'count',
+    bounds: { min: 1, max: 100 },
+  },
+  {
     id: 'generation.dialogue.preservedRatio',
     label: '대사 보존 유사도',
     kind: 'ratio',

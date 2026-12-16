@@ -1,0 +1,89 @@
+import type { SceneBeat } from '@storyboard/story-format';
+import { describe, expect, it } from 'vitest';
+
+import { findMovesToCheck } from '../../../packages/story-drafts/src/pipeline/beatMoves';
+
+const thresholds = { minimumMinutes: 120, minimumSkippedBeats: 5 };
+
+function beat(time: string | undefined, place: string | undefined, ...cast: string[]): SceneBeat {
+  return {
+    text: '무언가 벌어진다.',
+    ...(time === undefined ? {} : { time }),
+    ...(place === undefined ? {} : { place }),
+    ...(cast.length === 0 ? {} : { cast }),
+  };
+}
+
+describe('findMovesToCheck (#329)', () => {
+  it('lists a character who comes back somewhere else after a long absence', () => {
+    const beats: SceneBeat[] = [
+      beat('오후 4시', '항구', 'hana', 'jun'),
+      beat('오후 5시', '등대', 'hana'),
+      beat('저녁 8시 반', '시장', 'hana', 'jun'),
+    ];
+
+    expect(findMovesToCheck(beats, thresholds)).toEqual([
+      {
+        character: 'jun',
+        from: { beat: 1, place: '항구', time: '오후 4시' },
+        to: { beat: 3, place: '시장', time: '저녁 8시 반' },
+        skippedBeats: 1,
+        minutesBetween: 270,
+      },
+    ]);
+  });
+
+  it('leaves out a short absence, a return to the same place and a move without an absence', () => {
+    const beats: SceneBeat[] = [
+      beat('오후 4시', '항구', 'hana', 'jun', 'sora'),
+      beat('오후 4시 반', '등대', 'hana'),
+      beat('오후 5시', '시장', 'hana', 'jun'),
+      beat('밤 10시', '항구', 'hana', 'jun', 'sora'),
+    ];
+
+    expect(findMovesToCheck(beats, thresholds)).toEqual([]);
+  });
+
+  it('counts skipped beats alone when a time cannot be read', () => {
+    const away = (count: number): SceneBeat[] => [
+      beat('한참 전', '항구', 'jun'),
+      ...Array.from({ length: count }, () => beat(undefined, '등대', 'hana')),
+      beat('나중', '시장', 'jun'),
+    ];
+
+    expect(findMovesToCheck(away(4), thresholds)).toEqual([]);
+    const [move] = findMovesToCheck(away(5), thresholds);
+    expect(move).toMatchObject({ character: 'jun', skippedBeats: 5 });
+    expect(move).not.toHaveProperty('minutesBetween');
+  });
+
+  it('reads a time past midnight as later, and a next day as a long absence', () => {
+    const pastMidnight: SceneBeat[] = [
+      beat('밤 11시 45분', '항구', 'jun'),
+      beat('새벽 1시', '등대', 'hana'),
+      beat('새벽 1시 반', '시장', 'jun'),
+    ];
+    const nextDay: SceneBeat[] = [
+      beat('오후 4시', '항구', 'jun'),
+      beat('다음 날 오후 3시', '등대', 'hana'),
+      beat('오후 4시 반', '시장', 'jun'),
+    ];
+
+    expect(findMovesToCheck(pastMidnight, thresholds)).toEqual([]);
+    expect(findMovesToCheck(nextDay, thresholds).map((move) => move.to.beat)).toEqual([3]);
+  });
+
+  it('does not take a beat without cast or place as an absence', () => {
+    const beats: SceneBeat[] = [
+      beat('오후 4시', '항구', 'jun'),
+      '비가 온다.',
+      beat('오후 6시', undefined, 'jun'),
+      beat('오후 7시', '등대'),
+      beat('저녁 8시', '시장', 'jun'),
+    ];
+
+    expect(findMovesToCheck(beats, thresholds)).toEqual([]);
+    expect(findMovesToCheck(['비가 온다.', '그친다.'], thresholds)).toEqual([]);
+    expect(findMovesToCheck(undefined, thresholds)).toEqual([]);
+  });
+});

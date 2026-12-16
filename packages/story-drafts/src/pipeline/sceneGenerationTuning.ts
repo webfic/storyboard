@@ -31,6 +31,8 @@ export interface ResolvedSceneGenerationTuning {
   readonly skeletonRequestedDialogueTurns: number;
   readonly skeletonCharsPerCall: number;
   readonly sceneBreakTimeJumpMinutes: number;
+  readonly beatMoveMinimumMinutes: number;
+  readonly beatMoveMinimumSkippedBeats: number;
   readonly dialoguePreservedRatio: number;
   readonly dialogueSplitLimit: number;
   readonly dialogueRepeatedRunLimit: number;
@@ -108,6 +110,8 @@ export function resolveSceneGenerationTuning(
     skeletonRequestedDialogueTurns: knob(tuning, 'generation.skeleton.requestedDialogueTurns'),
     skeletonCharsPerCall: knob(tuning, 'generation.skeleton.charsPerCall'),
     sceneBreakTimeJumpMinutes: knob(tuning, 'generation.sceneBreak.timeJumpMinutes'),
+    beatMoveMinimumMinutes: knob(tuning, 'generation.beatMove.minimumMinutes'),
+    beatMoveMinimumSkippedBeats: knob(tuning, 'generation.beatMove.minimumSkippedBeats'),
     dialoguePreservedRatio: knob(tuning, 'generation.dialogue.preservedRatio'),
     dialogueSplitLimit: knob(tuning, 'generation.dialogue.splitLimit'),
     dialogueRepeatedRunLimit: knob(tuning, 'generation.dialogue.repeatedRunLimit'),

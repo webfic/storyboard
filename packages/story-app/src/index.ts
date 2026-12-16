@@ -148,6 +148,7 @@ export type {
 export type { IStudioFollowUpRepository, IStudioSessionRepository } from '@storyboard/story-studio';
 export type { WorkspaceFormatCheck } from '@storyboard/story-planning';
 export type {
+  BeatMove,
   BeatRange,
   DraftRunReuse,
   GenerateDraftResult,

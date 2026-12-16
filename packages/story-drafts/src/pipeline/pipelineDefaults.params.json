@@ -19,6 +19,10 @@
   "sceneBreak": {
     "timeJumpMinutes": 60
   },
+  "beatMove": {
+    "minimumMinutes": 120,
+    "minimumSkippedBeats": 5
+  },
   "dialogue": {
     "preservedRatio": 0.85,
     "splitLimit": 3,

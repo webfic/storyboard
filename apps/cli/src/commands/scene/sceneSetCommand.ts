@@ -3,9 +3,11 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean, flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
+import { describeMovesToCheck } from '@/commands/scene/beatMoveViews';
 import { sceneStemFrom } from '@/commands/sceneArguments';
 import { readBeatChanges, readBeatNumber, type BeatChangesReading, type BeatNumberReading } from '@/commands/scene/sceneBeatInput';
-import type { EditSceneBeatResult, SceneTargetLengthScenes, SetSceneTargetLengthResult } from '@storyboard/story-app';
+import type { BeatMove, EditSceneBeatResult, SceneTargetLengthScenes, SetSceneTargetLengthResult } from '@storyboard/story-app';
+import type { SceneFile } from '@storyboard/story-format';
 
 export class SceneSetCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {
@@ -53,9 +55,19 @@ export class SceneSetCommand implements ICommandHandler {
       changes: reading.changes,
       removedFields: [],
     });
-    return edited.ok
-      ? success(`${edited.stem} 의 비트 ${beatNumber}번을 고쳤습니다.`, edited)
-      : failure(edited.message);
+    if (!edited.ok) {
+      return failure(edited.message);
+    }
+
+    const scene: SceneFile | undefined = await container.drafts.readScene(
+      container.workspaceRoot,
+      edited.stem,
+    );
+    const moves: readonly BeatMove[] = container.drafts.findMovesToCheck(scene?.card.beats);
+    return success(
+      [`${edited.stem} 의 비트 ${beatNumber}번을 고쳤습니다.`, ...describeMovesToCheck(moves)].join('\n'),
+      { ...edited, movesToCheck: moves },
+    );
   }
 
   private async setTargetLength({ container, args }: CommandContext): Promise<CommandOutcome> {

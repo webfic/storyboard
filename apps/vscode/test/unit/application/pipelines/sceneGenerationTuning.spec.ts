@@ -29,6 +29,8 @@ describe("resolveSceneGenerationTuning", () => {
       skeletonRequestedDialogueTurns: pipelineDefaults.skeleton.requestedDialogueTurns,
       skeletonCharsPerCall: pipelineDefaults.skeleton.charsPerCall,
       sceneBreakTimeJumpMinutes: pipelineDefaults.sceneBreak.timeJumpMinutes,
+      beatMoveMinimumMinutes: pipelineDefaults.beatMove.minimumMinutes,
+      beatMoveMinimumSkippedBeats: pipelineDefaults.beatMove.minimumSkippedBeats,
       dialoguePreservedRatio: pipelineDefaults.dialogue.preservedRatio,
       dialogueSplitLimit: pipelineDefaults.dialogue.splitLimit,
       dialogueRepeatedRunLimit: pipelineDefaults.dialogue.repeatedRunLimit,

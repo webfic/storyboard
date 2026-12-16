@@ -58,7 +58,7 @@ const placeStopWords: Set<string> = new Set([
   '사이',
 ]);
 
-interface ReadTime {
+export interface ReadTime {
   readonly period: number | undefined;
   readonly minutes: number | undefined;
   readonly isNextDay: boolean;
@@ -104,7 +104,7 @@ function readMinutes(time: string, period: number | undefined): number | undefin
   return hour * 60 + minute;
 }
 
-function readTime(time: string): ReadTime {
+export function readTime(time: string): ReadTime {
   const period: number | undefined = readPeriod(time);
   return {
     period,

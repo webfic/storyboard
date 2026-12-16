@@ -311,6 +311,13 @@ decides them while drafting.
 even when its place or time changes. `scene unset <scene> --beat <n> <cast|place|time|break>` removes
 one field. A cast or place that matches no card is refused.
 
+`scene show`, `scene plot` and `scene set --beat` also list the moves nobody saw: a character who is
+in a beat, missing from the next ones and back in another place (`movesToCheck` under `--json`, by
+scene for `scene plot --all`). An absence is listed when it lasts at least two hours by the beat
+times or skips at least five beats (`generation.beatMove.*`); beats without a cast or a place are
+left out. The check does not read the beat text, so a move the text already explains stays listed —
+it is a list of places to look at, never a failure.
+
 ```bash
 storyboard scene set 3 --target-words 20000
 storyboard scene set --all --target-words 20000

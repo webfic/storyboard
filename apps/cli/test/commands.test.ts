@@ -935,6 +935,34 @@ describe('scene plot', () => {
     );
   });
 
+  it('lists the moves the proposed beats leave unseen, for one scene and for --all (#329)', async () => {
+    await writeScene('001-first');
+    const real = container();
+    const beats = [
+      { text: '둘이 만난다.', time: '오후 4시', place: '항구', cast: ['hana', 'jun'] },
+      { text: '하나만 남는다.', time: '오후 5시', place: '등대', cast: ['hana'] },
+      { text: '다시 만난다.', time: '저녁 8시', place: '시장', cast: ['hana', 'jun'] },
+    ];
+    const stubbed = {
+      ...real,
+      logger: silentLogger,
+      drafts: stubManager(real.drafts, {
+        generateBeats: async () => ({ ok: true, kind: 'proposed', beats, written: true }),
+      } as never),
+    } as unknown as Parameters<(typeof commands)['scene plot']>[0]['container'];
+    const plot = (parsed: ParsedArguments) =>
+      findCommand('scene plot')!.execute({ container: stubbed, args: parsed });
+
+    const one = await plot(args(['scene', 'plot'], {}, ['001-first']));
+    const all = await plot(args(['scene', 'plot'], { all: true }));
+
+    const move = { character: 'jun', from: { beat: 1 }, to: { beat: 3 } };
+    expect(one.message).toContain('- jun: 비트 1 (오후 4시 · 항구) → 비트 3 (저녁 8시 · 시장)');
+    expect(one.data).toMatchObject({ movesToCheck: [move] });
+    expect(all.message).toContain('[001-first]\n동선 확인 1곳');
+    expect(all.data).toMatchObject({ movesToCheck: { '001-first': [move] } });
+  });
+
   it('requires a stem without --all', async () => {
     const outcome = await run('scene plot', args(['scene', 'plot']));
 
@@ -1596,6 +1624,30 @@ describe('scene set and scene unset --beat (#241)', () => {
     const unset = await run('scene unset', args(['scene', 'unset'], { beat: '2' }, ['001-harbor', 'break']));
     expect(unset).toMatchObject({ ok: true, data: { beat: { text: '하나가 등대에 오른다.' } } });
     expect(readBeatsFile()).not.toContain('break');
+  });
+
+  it('lists the moves nobody saw after a beat is set and in scene show (#329)', async () => {
+    await writeBeatedScene();
+    await run('card create', args(['card', 'create'], { name: '준', id: 'jun' }, ['character', '선장']));
+    await run('card create', args(['card', 'create'], { name: '항구', id: 'harbor' }, ['background', '항구']));
+    await run('card create', args(['card', 'create'], { name: '등대', id: 'lighthouse' }, ['background', '등대']));
+    const setBeat = (beat: string, time: string, place: string, cast: string) =>
+      run('scene set', args(['scene', 'set'], { beat, time, place, cast }, ['001-harbor']));
+
+    const first = await setBeat('1', '오후 4시', 'harbor', 'hana,jun');
+    expect(first).toMatchObject({ ok: true, data: { movesToCheck: [] } });
+    expect(first.message).not.toContain('동선 확인');
+    await setBeat('2', '오후 5시', 'lighthouse', 'hana');
+    const last = await setBeat('3', '저녁 8시 반', 'lighthouse', 'hana,jun');
+
+    const line: string = '- jun: 비트 1 (오후 4시 · 항구) → 비트 3 (저녁 8시 반 · 등대), 사이 비트 1개, 4시간 30분 뒤';
+    const movesToCheck = [{ character: 'jun', from: { beat: 1 }, to: { beat: 3 }, skippedBeats: 1, minutesBetween: 270 }];
+    expect(last.message).toContain(line);
+    expect(last).toMatchObject({ ok: true, data: { beatNumber: 3, movesToCheck } });
+    const shown = await run('scene show', args(['scene', 'show'], {}, ['001-harbor']));
+    expect(shown.message).toContain(`동선 확인 1곳`);
+    expect(shown.message).toContain(line);
+    expect(shown.data).toMatchObject({ movesToCheck });
   });
 
   it('keeps a break: false beat in the passage before it even when its time jumps', async () => {

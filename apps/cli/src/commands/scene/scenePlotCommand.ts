@@ -3,14 +3,22 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
+import { describeMovesToCheck } from '@/commands/scene/beatMoveViews';
 import { resolveSceneStemFrom, sceneUriFor } from '@/commands/sceneArguments';
 import type { CliContainer } from '@/container';
-import type { GenerateSceneBeatsResult } from '@storyboard/story-app';
+import type { BeatMove, GenerateSceneBeatsResult } from '@storyboard/story-app';
 
 class ScenePlotTally {
   private readonly beatsByStem: Record<string, unknown> = {};
   private readonly failures: string[] = [];
+  private readonly movesByStem: Record<string, readonly BeatMove[]> = {};
   private proposed: number = 0;
+
+  public recordMoves(stem: string, moves: readonly BeatMove[]): void {
+    if (moves.length > 0) {
+      this.movesByStem[stem] = moves;
+    }
+  }
 
   public record(stem: string, beatGeneration: GenerateSceneBeatsResult): void {
     this.beatsByStem[stem] = beatGeneration;
@@ -26,11 +34,16 @@ class ScenePlotTally {
 
     return {
       ok: failures.length === 0,
-      message:
+      message: [
         failures.length === 0
           ? `씬 ${proposed}개의 비트를 ${dryRun ? '제안했습니다 (적용하지 않음)' : '썼습니다'}, ${sceneCount - proposed}개는 그대로 둡니다.`
           : `${failures.length}건 실패 (비트 ${proposed}개 처리): ${failures.join(', ')}`,
-      data: { proposed, failures, results: this.beatsByStem },
+        ...Object.entries(this.movesByStem).flatMap(([stem, moves]) => [
+          `[${stem}]`,
+          ...describeMovesToCheck(moves),
+        ]),
+      ].join('\n'),
+      data: { proposed, failures, results: this.beatsByStem, movesToCheck: this.movesByStem },
     };
   }
 }
@@ -77,11 +90,15 @@ export class ScenePlotCommand implements ICommandHandler {
       );
     }
 
+    const moves: readonly BeatMove[] = container.drafts.findMovesToCheck(beatGeneration.beats);
     return success(
-      beatGeneration.written
-        ? `비트 ${beatGeneration.beats.length}개를 카드에 썼습니다.`
-        : `비트 ${beatGeneration.beats.length}개를 제안했습니다 (적용하지 않음).`,
-      { stem, beats: beatGeneration.beats, written: beatGeneration.written },
+      [
+        beatGeneration.written
+          ? `비트 ${beatGeneration.beats.length}개를 카드에 썼습니다.`
+          : `비트 ${beatGeneration.beats.length}개를 제안했습니다 (적용하지 않음).`,
+        ...describeMovesToCheck(moves),
+      ].join('\n'),
+      { stem, beats: beatGeneration.beats, written: beatGeneration.written, movesToCheck: moves },
     );
   }
 
@@ -105,6 +122,7 @@ export class ScenePlotCommand implements ICommandHandler {
       tally.record(stem, beatGeneration);
       if (beatGeneration.ok && beatGeneration.kind === 'proposed') {
         container.logger.info(`${stem}: 비트 ${beatGeneration.beats.length}개`);
+        tally.recordMoves(stem, container.drafts.findMovesToCheck(beatGeneration.beats));
       }
     }
 

@@ -1,6 +1,7 @@
 import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
+import { describeMovesToCheck } from '@/commands/scene/beatMoveViews';
 import { describeSceneNarration } from '@/commands/card/narratorViews';
 import { failure, success } from '@/commands/outcomes';
 import { resolveSceneStemFrom } from '@/commands/sceneArguments';
@@ -12,7 +13,7 @@ import {
   type SceneTargetLength,
   type SceneTargetLengthOrigin,
 } from '@storyboard/story-format';
-import { type ScenePassage, type SceneThreadContext } from '@storyboard/story-app';
+import { type BeatMove, type ScenePassage, type SceneThreadContext } from '@storyboard/story-app';
 
 const targetLengthOriginLabels: Readonly<Record<SceneTargetLengthOrigin, string>> = {
   'scene-card': '씬 카드',
@@ -97,6 +98,7 @@ export class SceneShowCommand implements ICommandHandler {
     );
 
     const passages: readonly ScenePassage[] | undefined = container.drafts.planScenePassages(scene);
+    const moves: readonly BeatMove[] = container.drafts.findMovesToCheck(scene.card.beats);
 
     return success(
       [
@@ -105,6 +107,7 @@ export class SceneShowCommand implements ICommandHandler {
         `줄기: ${thread}`,
         describeTargetLength(targetLength),
         describePassages(passages),
+        ...describeMovesToCheck(moves),
         ...(scene.card.characters && scene.card.characters.length > 0
           ? [`인물: ${scene.card.characters.join(', ')}`]
           : []),
@@ -123,6 +126,7 @@ export class SceneShowCommand implements ICommandHandler {
         targetLengthOrigin: targetLength?.origin ?? null,
         beats: numberSceneBeats(scene.card.beats),
         passages: passages ?? null,
+        movesToCheck: moves,
       },
     );
   }

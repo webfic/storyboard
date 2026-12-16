@@ -64,6 +64,7 @@ export interface PipelineDefaults {
   section: PipelineDefaultsSection;
   skeleton: PipelineDefaultsSkeleton;
   sceneBreak: { timeJumpMinutes: number };
+  beatMove: { minimumMinutes: number; minimumSkippedBeats: number };
   dialogue: PipelineDefaultsDialogue;
   polish: { lengthLimitRatio: number; retryLimit: number };
   catchphrase: { perBeatLimit: number; narratorSceneLimit: number };
@@ -98,6 +99,10 @@ const pipelineDefaultsSchema: z.ZodType<PipelineDefaults> = z.object({
   }),
   sceneBreak: z.object({
     timeJumpMinutes: positiveInt,
+  }),
+  beatMove: z.object({
+    minimumMinutes: positiveInt,
+    minimumSkippedBeats: positiveInt,
   }),
   dialogue: z.object({
     preservedRatio: ratio,

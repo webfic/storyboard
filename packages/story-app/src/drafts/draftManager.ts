@@ -1,5 +1,5 @@
 import type { ConfigBridge } from '@storyboard/story-settings';
-import { type BeatRange, type DraftHistoryArchiver, type GenerateDraftRequest, type GenerateDraftResult, planScenePassages, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, type SceneNarrationResolver, type ScenePassage, type SceneThreadContext } from '@storyboard/story-drafts';
+import { type BeatMove, type BeatRange, type DraftHistoryArchiver, findMovesToCheck, type GenerateDraftRequest, type GenerateDraftResult, planScenePassages, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, type SceneNarrationResolver, type ScenePassage, type SceneThreadContext } from '@storyboard/story-drafts';
 import type { DraftStores } from '#app/composition/draftStores';
 import { type ApplyDraftFormatRequest, type ApplyDraftFormatResult, ApplyDraftFormatUseCase } from '#app/drafts/applyDraftFormatUseCase';
 import { type ApplyAugmentedDraftRequest, type AugmentDraftRequest, type AugmentDraftResult, AugmentDraftUseCase } from '#app/drafts/augmentDraftUseCase';
@@ -48,6 +48,7 @@ import {
   resolveSceneTargetLengthWithOrigin,
   type Draft,
   type NarrationDirective,
+  type SceneBeat,
   type SceneFile,
   type StoryboardProject,
   type SceneTargetLength,
@@ -329,11 +330,24 @@ export class DraftManager {
   }
 
   public planScenePassages(scene: SceneFile): readonly ScenePassage[] | undefined {
-    const tuning: ResolvedSceneGenerationTuning = resolveSceneGenerationTuning(
-      this.deps.configBridge.getSceneGenerationTuning(),
+    return planScenePassages(
+      scene.card.beats,
+      (ref) => ref,
+      this.resolveTuning().sceneBreakTimeJumpMinutes,
     );
+  }
 
-    return planScenePassages(scene.card.beats, (ref) => ref, tuning.sceneBreakTimeJumpMinutes);
+  public findMovesToCheck(beats: readonly SceneBeat[] | undefined): readonly BeatMove[] {
+    const tuning: ResolvedSceneGenerationTuning = this.resolveTuning();
+
+    return findMovesToCheck(beats, {
+      minimumMinutes: tuning.beatMoveMinimumMinutes,
+      minimumSkippedBeats: tuning.beatMoveMinimumSkippedBeats,
+    });
+  }
+
+  private resolveTuning(): ResolvedSceneGenerationTuning {
+    return resolveSceneGenerationTuning(this.deps.configBridge.getSceneGenerationTuning());
   }
 
   public async resolveSceneTargetLength(

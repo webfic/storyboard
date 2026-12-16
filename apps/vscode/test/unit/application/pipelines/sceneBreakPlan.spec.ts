@@ -61,6 +61,31 @@ describe("isTimeJump", () => {
     expect(isTimeJump("오후 4시", "오후 4시 15분, 경과", 60)).toBe(false)
   })
 
+  it.each([
+    ["밤 11시 50분", "밤 12시"],
+    ["밤 11시 50분", "새벽 12시 10분"],
+    ["밤 11시 50분", "자정"],
+    ["밤 12시", "밤 12시 반"],
+    ["밤 12시 반", "밤 1시"],
+    ["밤 11:50", "밤 12:10"],
+    ["23:50", "00:10"],
+    ["오후 12시 50분", "오후 1시 10분"],
+    ["오전 11시 반", "정오"]
+  ])("does not break a few minutes later, from %s to %s (#334)", (before, after) => {
+    expect(isTimeJump(before, after, 60)).toBe(false)
+  })
+
+  it.each([
+    ["낮 12시", "밤 12시"],
+    ["밤 12시", "낮 12시"],
+    ["밤 10시", "자정"],
+    ["밤 11시", "새벽 2시"],
+    ["밤 12시", "밤 2시"],
+    ["밤 11시", "오후 3시"]
+  ])("breaks an hour or more apart, from %s to %s (#334)", (before, after) => {
+    expect(isTimeJump(before, after, 60)).toBe(true)
+  })
+
   it("always breaks on the next day", () => {
     expect(isTimeJump("밤 10시", "다음 날 밤 10시", 60)).toBe(true)
   })

@@ -73,6 +73,18 @@ describe('findMovesToCheck (#329)', () => {
     expect(findMovesToCheck(nextDay, thresholds).map((move) => move.to.beat)).toEqual([3]);
   });
 
+  it('measures an absence to and from midnight (#334)', () => {
+    const until = (left: string, returned: string): (number | undefined)[] =>
+      findMovesToCheck(
+        [beat(left, '항구', 'jun'), beat(undefined, '등대', 'hana'), beat(returned, '시장', 'jun')],
+        thresholds,
+      ).map((move) => move.minutesBetween);
+
+    expect(until('밤 11시 반', '밤 12시')).toEqual([]);
+    expect(until('낮 12시', '밤 12시')).toEqual([720]);
+    expect(until('밤 12시', '새벽 3시')).toEqual([180]);
+  });
+
   it('does not take a beat without cast or place as an absence', () => {
     const beats: SceneBeat[] = [
       beat('오후 4시', '항구', 'jun'),

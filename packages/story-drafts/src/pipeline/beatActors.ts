@@ -1,5 +1,6 @@
 import { type CatchphraseCount, countCatchphrase } from '@storyboard/story-model';
 import {
+  describeBeatTime,
   formatSceneBeatCoordinates,
   sceneBeatCoordinateLabels,
   sceneBeatText,
@@ -62,7 +63,7 @@ export function planActedBeats(
       text: sceneBeatText(beat),
       cast: named.length > 0 ? named : everyone,
       ...(place === undefined ? {} : { place }),
-      ...(detail?.time === undefined ? {} : { time: detail.time }),
+      ...(detail?.time === undefined ? {} : { time: describeBeatTime(detail.time) }),
       isBreak,
     };
   });

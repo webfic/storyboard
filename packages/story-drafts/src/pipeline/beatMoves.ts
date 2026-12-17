@@ -1,8 +1,9 @@
-import type { SceneBeat } from '@storyboard/story-format';
-
-import { readTime, type ReadTime } from '#drafts/pipeline/sceneBreakPlan';
-
-const minutesPerDay: number = 24 * 60;
+import {
+  describeBeatTime,
+  measureMinutesBetween,
+  type BeatTime,
+  type SceneBeat,
+} from '@storyboard/story-format';
 
 export interface BeatAppearance {
   readonly beat: number;
@@ -25,6 +26,7 @@ export interface BeatMoveThresholds {
 
 interface PlacedBeat {
   readonly appearance: BeatAppearance;
+  readonly time: BeatTime | undefined;
   readonly cast: readonly string[];
 }
 
@@ -45,8 +47,9 @@ function listPlacedBeats(beats: readonly SceneBeat[]): PlacedBeat[] {
         appearance: {
           beat: index + 1,
           place: beat.place,
-          ...(beat.time === undefined ? {} : { time: beat.time }),
+          ...(beat.time === undefined ? {} : { time: describeBeatTime(beat.time) }),
         },
+        time: beat.time,
         cast: beat.cast ?? [],
       },
     ];
@@ -54,18 +57,15 @@ function listPlacedBeats(beats: readonly SceneBeat[]): PlacedBeat[] {
 }
 
 function measureAbsence(stretch: readonly PlacedBeat[]): Absence {
-  const times: ReadTime[] = stretch.map(({ appearance }) => readTime(appearance.time ?? ''));
-  const left: number | undefined = times[0]?.minutes;
-  const returned: number | undefined = times.at(-1)?.minutes;
-  const hasDayChange: boolean = times.slice(1).some((time) => time.isNextDay);
+  const left: BeatTime | undefined = stretch[0]?.time;
+  const returned: BeatTime | undefined = stretch.at(-1)?.time;
+  const minutes: number | undefined =
+    left === undefined || returned === undefined ? undefined : measureMinutesBetween(left, returned);
 
   return {
     skippedBeats: stretch.length - 2,
-    hasDayChange,
-    minutesBetween:
-      left === undefined || returned === undefined || hasDayChange
-        ? undefined
-        : (returned - left + minutesPerDay) % minutesPerDay,
+    hasDayChange: minutes === undefined && (returned?.day ?? 1) > (left?.day ?? 1),
+    minutesBetween: minutes === undefined || minutes < 0 ? undefined : minutes,
   };
 }
 

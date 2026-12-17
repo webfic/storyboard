@@ -54,7 +54,7 @@
 ```
 MagicBoy/                         # 사용자가 VSCode로 여는 폴더 (= 1 프로젝트)
 ├── .storyboard/
-│   ├── project.json              # 작품 계약과 메타 (id, name, format, version 2.0.0, setting)
+│   ├── project.json              # 작품 계약과 메타 (id, name, format, version 2.1.0, setting)
 │   ├── structure.yaml            # 줄기(threads)와 씬 순서 (씬 uuid·thread·narrator·storyTime)
 │   ├── config.json               # 작품 단위 설정 (선택)
 │   ├── outline/                  # 장편 구조 계획 (git 추적)
@@ -125,7 +125,7 @@ MagicBoy/                         # 사용자가 VSCode로 여는 폴더 (= 1 �
 
 ```json
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "id": "uuid-v4",
   "name": "MagicBoy",
   "format": "novel",
@@ -136,7 +136,7 @@ MagicBoy/                         # 사용자가 VSCode로 여는 폴더 (= 1 �
 }
 ```
 
-- `version`: 작품 형식 버전. 0.16은 `2.0.0`만 연다. `1.0.0` 작품은 «0.15 형식»이라는 메시지와 함께 거부되며, 변환 스크립트는 없다(0.15 작품은 0.15.x로 계속 쓴다).
+- `version`: 작품 형식 버전. 0.20은 `2.1.0`만 연다(비트의 시각이 값이 되고 화면 밖 항목이 생긴 형식, §4.4). `2.0.0` 작품은 `storyboard project upgrade`를 알리는 메시지와 함께 거부된다. `1.0.0` 작품은 «0.15 형식»이라는 메시지와 함께 거부되며, 변환 스크립트는 없다(0.15 작품은 0.15.x로 계속 쓴다).
 - `format`: `novel` | `screenplay` | `play` | `essay` | `poem`
 - 씬 번호는 항상 세 자리이고 구조 순서에서 나오므로 번호 자릿수 설정은 없다.
 
@@ -334,7 +334,7 @@ focal: <캐릭터 uuid>    # 선택: 초점 인물
 
 | 파일 | 내용 |
 |---|---|
-| `card.yaml` | 머리말: `id`·`slug`·`kind: scene`·`title`, 선택 `cast`(인물 uuid)·`place`(배경 uuid)·`time`·`targetWordCount` |
+| `card.yaml` | 머리말: `id`·`slug`·`kind: scene`·`title`, 선택 `cast`(인물 uuid)·`place`(배경 uuid)·`time`·`anchors`(작가가 답한 시작 시각과 고정 약속)·`targetWordCount` |
 | `statements.yaml` | 설계 진술: `purpose`·`conflict`·`twist`·`emotionalShift`·`endState`·`foreshadowing` |
 | `beats.yaml` | 비트 목록 |
 | `dialogue.json` | 씬 대사 사이드카(화자 붙이기 결과) |
@@ -361,13 +361,19 @@ cast: [b3762d78-6f0b-476a-8419-9f14e1eca60b]
 - text: 지훈이 먼저 이름을 부르고, 둘은 나란히 교문을 지난다
   cast: [<인물 uuid>, <인물 uuid>]
   place: <배경 uuid>
-  time: 등교 직전
+  time: {day: 1, clock: '07:40', note: 등교 직전, from: author}
 - text: 그날 밤, 지훈의 방에서 문자가 온다
+  time: {day: 1, part: night, from: agent}
+  offscreen: [{who: <인물 uuid>, place: <배경 uuid>, doing: 숙제를 한다, known: false, from: agent}]
   break: true
 ```
 
 - 직렬화는 canonical이다(고정 키 순서). 번들의 파일은 동사(`scene create`·`scene plot`·`card set`·스튜디오)로만 바뀐다.
 - 비트의 `cast`·`place`는 uuid이고, 어느 카드에도 맞지 않는 이름은 쓰지 않고 버린다.
+- 비트의 `time`은 값이다(`element/beatTime.ts`). `day`는 그 씬의 첫날을 1로 세고, `clock`(24시간 `HH:MM`)과 `part`(`dawn`·`morning`·`forenoon`·`noon`·`afternoon`·`evening`·`night`)는 하나만 쓴다. `until`은 끝나는 시각, `note`는 값으로 읽지 못한 작가의 말, `from`은 값을 적은 쪽(`author`·`derived`·`agent`)이다. 사람과 모델이 주는 글은 `readBeatTime`이 앞 비트의 시각에 견줘 값으로 읽고, 프롬프트와 화면에는 `describeBeatTime`이 글로 적는다.
+- 비트의 `aside`(`past`·`meanwhile`)는 시간 순서에서 벗어난 비트(회상, 같은 때 다른 곳)다. 순서를 잴 때 건너뛴다.
+- 비트의 `offscreen`은 그 비트부터 화면 밖에 있는 인물이 어디서 무엇을 하는지다. 그 인물이 다시 출연하거나 새 항목이 나올 때까지 이어지고, `known`은 화면 안의 인물이 그 일을 아는지(`true`·`false`, 또는 알게 되는 비트 번호)다.
+- 비트 사이의 간격과 순서는 `arrangeTimetable`(`format/beatTimetable.ts`) 한 곳이 계산한다. 시각이 있는 앞 비트(끝나는 시각이 있으면 그 시각)에서 재고, 씬 나눔과 «동선 확인»이 그 값을 쓴다.
 - 비트의 `break`는 작가가 정한 장면 전환이다. `true`면 그 비트 앞에서 끊고, `false`면 장소·시각이 바뀌어도 끊지 않는다(§ 장면 전환). `scene set <씬> --beat <n>`이 비트 하나의 `--text`·`--cast`·`--place`·`--time`·`--break`를 고치고 `scene unset <씬> --beat <n> <cast|place|time|break>`가 항목을 지운다. 비트 편집은 카드에 맞지 않는 출연·장소를 버리지 않고 거부한다.
 - 구조 진술은 프롬프트에 넣을 때 `[목적]`/`[갈등]` 라벨 블록으로 렌더링된다(`renderSceneCardBody`).
 - `summary.md`는 해석 없이 그대로 프롬프트에 붙는 창작자의 자유 메모다. 창작자가 쓴 사건과 기계가 펼친 비트를 파일 단위로 구별하기 위해 비트와 따로 둔다. 비트와 함께 있으면 `[창작자 요약]` 설계 블록으로 간다.
@@ -384,11 +390,11 @@ cast: [b3762d78-6f0b-476a-8419-9f14e1eca60b]
   뼈대는 그 인물만 그 자리에 두고 그 장소·시각에서 사건을 벌인다 — 인물의 등장·퇴장을 뼈대가
   추론하지 않게 하고, 뒤에 오는 «이 비트에서 누가 무엇을 아는가»의 좌표가 된다. 기계가 뽑는 비트
   (`draft generate`의 자동 전개와 `scene plot`)도 좌표를 단다: `sceneBeats`가 비트마다 `cast`·`place`·`time`을
-  돌려주고 엔진이 출연 이름을 카드 uuid로 옮긴다(`resolveSceneBeats.ts`의 `toSceneBeat`; 어느 카드에도 맞지 않는
+  돌려주고 엔진이 출연 이름을 카드 uuid로 옮긴다(`resolveSceneBeats.ts`의 `toSceneBeats`; 어느 카드에도 맞지 않는
   이름은 버려진다). 좌표가 하나도 없는 비트는 `text`만 남는다.
 - 좌표 비트가 있으면 장면 전환(`---`)은 파이프라인이 정한다(`pipeline/sceneBreakPlan.ts`). 다음 비트의
   장소 낱말이 지금 대목의 장소들과 하나도 겹치지 않거나(«집 현관»→«집 거실»은 같은 곳), 시각이
-  `generation.sceneBreak.timeJumpMinutes`(기본 60분) 이상 뛰거나 — 시:분이 없으면 시간대 낱말이 바뀌거나 —
+  `generation.sceneBreak.timeJumpMinutes`(기본 60분) 이상 뛰거나 — 시계 시각이 없으면 때(`part`)가 바뀌거나 —
   날이 바뀌면 끊는다. 비트의 `break: true|false`가 그 판정보다 앞선다. 뼈대는 사건 목록의 `⟪대목 n⟫` 줄
   앞에만 `---`를 쓰고(그 밖의 `---`는 지워진다), 장면 좌표 장부는 그 대목들이다. 살붙임이 구간의 `---` 수를
   바꾸면 다시 부르고, 그래도 다르면 뼈대 조각의 자리에 되살린다. 좌표가 없는 비트만 있는 씬은 모델 재량이다.

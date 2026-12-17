@@ -1,3 +1,4 @@
+import { at } from '../../support/timedBeats';
 import { describe, expect, it } from "vitest"
 
 import { countCatchphrase } from '@storyboard/story-model';
@@ -11,9 +12,9 @@ describe("planActedBeats", () => {
   it("names the cast from ids and aliases, opens a break where the place changes, and gives a castless beat to everyone", () => {
     const beats = planActedBeats(
       [
-        { text: "만재가 백과사전을 집는다", cast: ["jo-man-jae"], place: "거실", time: "아침 6시" },
-        { text: "은하가 벨을 누른다", cast: ["만재", "jung-eun-ha", "unknown"], place: "거실", time: "아침 6시 10분" },
-        { text: "둘이 마주 선다", cast: ["jung-eun-ha"], place: "현관", time: "아침 6시 11분" },
+        { text: "만재가 백과사전을 집는다", cast: ["jo-man-jae"], place: "거실", time: at("아침 6시") },
+        { text: "은하가 벨을 누른다", cast: ["만재", "jung-eun-ha", "unknown"], place: "거실", time: at("아침 6시 10분") },
+        { text: "둘이 마주 선다", cast: ["jung-eun-ha"], place: "현관", time: at("아침 6시 11분") },
         "모두 아침을 먹는다"
       ],
       [manjae, eunha]
@@ -161,9 +162,9 @@ describe("assembleActedSkeleton", () => {
   it("opens the scene and every break with a coordinate marker", () => {
     const beats = planActedBeats(
       [
-        { text: "a", cast: ["jo-man-jae"], place: "거실", time: "아침" },
-        { text: "b", cast: ["jo-man-jae", "jung-eun-ha"], place: "거실", time: "아침" },
-        { text: "c", cast: ["jung-eun-ha"], place: "현관", time: "낮" }
+        { text: "a", cast: ["jo-man-jae"], place: "거실", time: at("아침") },
+        { text: "b", cast: ["jo-man-jae", "jung-eun-ha"], place: "거실", time: at("아침") },
+        { text: "c", cast: ["jung-eun-ha"], place: "현관", time: at("낮") }
       ],
       [manjae, eunha]
     )

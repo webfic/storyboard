@@ -134,6 +134,7 @@ function pickSceneDramaFields(card: SceneCard): Partial<SceneCard> {
     ...(card.foreshadowing === undefined ? {} : { foreshadowing: card.foreshadowing }),
     ...(card.neededCanon === undefined ? {} : { neededCanon: card.neededCanon }),
     ...(card.summary === undefined ? {} : { summary: card.summary }),
+    ...(card.anchors === undefined ? {} : { anchors: card.anchors }),
   };
 }
 
@@ -158,6 +159,8 @@ function normalizeSceneBeat(beat: SceneBeat): SceneBeat {
     ...(beat.cast === undefined ? {} : { cast: beat.cast }),
     ...(beat.place === undefined ? {} : { place: beat.place }),
     ...(beat.time === undefined ? {} : { time: beat.time }),
+    ...(beat.aside === undefined ? {} : { aside: beat.aside }),
+    ...(beat.offscreen === undefined ? {} : { offscreen: beat.offscreen }),
     ...(beat.break === undefined ? {} : { break: beat.break }),
   };
 }

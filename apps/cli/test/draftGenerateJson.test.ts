@@ -126,10 +126,10 @@ describe('draft generate --json', () => {
         'beats:',
         '  - text: 하나가 항구에 선다',
         '    place: harbor',
-        '    time: 아침',
+        '    time: { day: 1, part: morning, from: author }',
         '  - text: 하나가 등대에 오른다',
         '    place: lighthouse',
-        '    time: 밤',
+        '    time: { day: 1, part: night, from: author }',
         '',
       ].join('\n'),
     );

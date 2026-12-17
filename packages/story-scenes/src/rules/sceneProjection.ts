@@ -1,6 +1,7 @@
 import type { SceneBundleContent } from '@storyboard/story-model';
 import {
   type Beat,
+  type OffscreenEntry,
   type SceneHeader,
   type StatementFacetId,
   isAuthorStatement,
@@ -54,6 +55,19 @@ function placeOfUnplacedBeats({ header, beats }: SceneBundleContent): string | u
   return isElsewhereOnce ? header.place : undefined;
 }
 
+function projectOffscreen(entry: OffscreenEntry, lookup: SceneProjectionLookup): OffscreenEntry[] {
+  const who: string | undefined = lookup.slugOf(entry.who);
+  return who === undefined
+    ? []
+    : [
+        {
+          ...entry,
+          who,
+          ...(entry.place === undefined ? {} : { place: lookup.nameOf(entry.place) ?? entry.place }),
+        },
+      ];
+}
+
 function projectBeat(
   beat: Beat,
   lookup: SceneProjectionLookup,
@@ -62,17 +76,15 @@ function projectBeat(
   const cast: string[] = slugsOf(beat.cast, lookup);
   const placeId: string | undefined = beat.place ?? unplacedBeatPlace;
   const place: string | undefined = placeId === undefined ? undefined : lookup.nameOf(placeId);
-  const hasDetail: boolean =
-    cast.length > 0 || place !== undefined || beat.time !== undefined || beat.break !== undefined;
-  if (!hasDetail) {
-    return { text: beat.text };
-  }
+  const offscreen: OffscreenEntry[] = (beat.offscreen ?? []).flatMap((entry) => projectOffscreen(entry, lookup));
 
   return {
     text: beat.text,
     ...(cast.length > 0 ? { cast } : {}),
     ...(place === undefined ? {} : { place }),
     ...(beat.time === undefined ? {} : { time: beat.time }),
+    ...(beat.aside === undefined ? {} : { aside: beat.aside }),
+    ...(offscreen.length === 0 ? {} : { offscreen }),
     ...(beat.break === undefined ? {} : { break: beat.break }),
   };
 }
@@ -126,6 +138,7 @@ export function projectSceneCard(
     ...(location === undefined ? {} : { location }),
     ...projectStructureFields(placement.entry, lookup),
     ...(header.targetWordCount === undefined ? {} : { targetWordCount: header.targetWordCount }),
+    ...(header.anchors === undefined ? {} : { anchors: header.anchors }),
     ...scalars,
     ...(foreshadowing.length > 0 ? { foreshadowing } : {}),
     ...(summary === undefined ? {} : { summary }),
@@ -186,6 +199,19 @@ function resolveIds(
   ];
 }
 
+function planOffscreen(entry: OffscreenEntry, resolvers: SceneCastResolvers): OffscreenEntry[] {
+  const who: string | undefined = resolvers.characterIdOf(entry.who);
+  return who === undefined
+    ? []
+    : [
+        {
+          ...entry,
+          who,
+          ...(entry.place === undefined ? {} : { place: resolvers.placeIdOf(entry.place) ?? entry.place }),
+        },
+      ];
+}
+
 function planBeat(
   beat: SceneBeat,
   resolvers: SceneCastResolvers,
@@ -200,12 +226,15 @@ function planBeat(
   const beatPlaceId: string | undefined =
     detail.place === undefined ? undefined : resolvers.placeIdOf(detail.place);
   const place: string | undefined = beatPlaceId === scenePlaceId ? undefined : beatPlaceId;
+  const offscreen: OffscreenEntry[] = (detail.offscreen ?? []).flatMap((entry) => planOffscreen(entry, resolvers));
 
   return {
     text: detail.text,
     ...(cast.length > 0 ? { cast } : {}),
     ...(place === undefined ? {} : { place }),
     ...(detail.time === undefined ? {} : { time: detail.time }),
+    ...(detail.aside === undefined ? {} : { aside: detail.aside }),
+    ...(offscreen.length === 0 ? {} : { offscreen }),
     ...(detail.break === undefined ? {} : { break: detail.break }),
   };
 }
@@ -271,6 +300,7 @@ export function planSceneBundle(card: SceneCard, request: PlanSceneBundleRequest
     ...(cast.length > 0 ? { cast } : {}),
     ...(place === undefined ? {} : { place }),
     ...(current?.header.time === undefined ? {} : { time: current.header.time }),
+    ...(card.anchors === undefined ? {} : { anchors: card.anchors }),
     ...(card.targetWordCount === undefined ? {} : { targetWordCount: card.targetWordCount }),
   };
   const narrator: string | undefined =

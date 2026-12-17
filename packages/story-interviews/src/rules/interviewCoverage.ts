@@ -7,6 +7,7 @@ import type {
   SceneListItem,
 } from '@storyboard/story-contracts';
 import {
+  describeBeatTime,
   normalizeCardListText,
   sceneBeatText,
   type InterviewAxis,
@@ -133,7 +134,7 @@ export function collectBeatSituations(
               text: sceneBeatText(beat),
               cast: typeof beat === 'string' ? [] : (beat.cast ?? []),
               ...(typeof beat !== 'string' && beat.place !== undefined ? { place: beat.place } : {}),
-              ...(typeof beat !== 'string' && beat.time !== undefined ? { time: beat.time } : {}),
+              ...(typeof beat !== 'string' && beat.time !== undefined ? { time: describeBeatTime(beat.time) } : {}),
             },
           ]
         : [];

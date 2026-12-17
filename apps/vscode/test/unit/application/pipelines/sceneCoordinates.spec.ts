@@ -1,3 +1,4 @@
+import { at } from '../../support/timedBeats';
 import { describe, expect, it } from 'vitest';
 
 import { listSceneCoordinates, sceneCoordinatesFromBeats } from '@storyboard/story-drafts';
@@ -54,10 +55,10 @@ describe('scene coordinate markers', () => {
   it('falls back to object beat coordinates, merging consecutive repeats', () => {
     const ledger = sceneCoordinatesFromBeats(
       [
-        { text: '일어난다', place: '거실', time: '아침', cast: ['ina'] },
-        { text: '밥을 먹는다', place: '거실', time: '아침', cast: ['ina'] },
+        { text: '일어난다', place: '거실', time: at('아침'), cast: ['ina'] },
+        { text: '밥을 먹는다', place: '거실', time: at('아침'), cast: ['ina'] },
         '문자열 비트',
-        { text: '하교', place: '교문 앞', time: '방과 후' },
+        { text: '하교', place: '교문 앞', time: at('방과 후') },
       ],
       (ref) => (ref === 'ina' ? '이나' : ref),
     );
@@ -65,7 +66,7 @@ describe('scene coordinate markers', () => {
     expect(ledger.isAlignedWithBreaks).toBe(false);
     expect(ledger.segments).toEqual([
       '출연: 이나 / 장소: 거실 / 시각: 아침',
-      '장소: 교문 앞 / 시각: 방과 후',
+      '장소: 교문 앞 / 시각: 오후, 방과 후',
     ]);
   });
 });
@@ -99,11 +100,11 @@ describe('section scene coordinates', () => {
 
 describe('section beat coordinates', () => {
   const beats: SceneBeat[] = [
-    { text: '소파에서 성재와 말한다', place: '집 거실', time: '저녁 8시', cast: ['mj', 'sj'] },
-    { text: '동생이 캐묻는다', place: '집 거실', time: '저녁 8시 20분' },
-    { text: '엄마와 은하가 돌아온다', place: '집 현관과 거실', time: '저녁 8시 45분' },
+    { text: '소파에서 성재와 말한다', place: '집 거실', time: at('저녁 8시'), cast: ['mj', 'sj'] },
+    { text: '동생이 캐묻는다', place: '집 거실', time: at('저녁 8시 20분') },
+    { text: '엄마와 은하가 돌아온다', place: '집 현관과 거실', time: at('저녁 8시 45분') },
     '문자열 비트',
-    { text: '옥상에 오른다', place: '옥상 발코니', time: '밤 9시' },
+    { text: '옥상에 오른다', place: '옥상 발코니', time: at('밤 9시') },
   ];
   const ledger = {
     segments: ['장소: 집 거실 → 집 현관과 거실 / 시각: 저녁 8시 ~ 저녁 8시 45분', '장소: 옥상 발코니 / 시각: 밤 9시'],

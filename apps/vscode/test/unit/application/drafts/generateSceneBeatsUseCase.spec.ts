@@ -91,12 +91,31 @@ describe("GenerateSceneBeatsUseCase", () => {
     const result = await useCase.execute({ workspaceRoot, sceneUri, fileName: "01-intro.card" })
 
     const beats = [
-      { text: "준서가 문을 연다.", cast: ["junseo"], place: "방송실", time: "아침" },
+      { text: "준서가 문을 연다.", cast: ["junseo"], place: "방송실", time: { day: 1, part: "morning", from: "agent" } },
       { text: "한아가 들어선다.", cast: ["hana", "낯선 이"], place: "방송실" },
       "좌표 없는 사건."
     ]
     expect(result).toEqual({ ok: true, kind: "proposed", beats, written: true })
     expect(writeBeats).toHaveBeenCalledWith(sceneUri, beats)
+  })
+
+  it("reads the proposed times in order, so a beat past midnight falls on the next day (#333)", async () => {
+    const { useCase, proposeSceneBeats } = createUseCase(scene())
+    proposeSceneBeats.mockResolvedValueOnce([
+      { text: "불이 꺼진다.", cast: [], time: "밤 11시 50분" },
+      { text: "문이 열린다.", cast: [] },
+      { text: "준서가 나간다.", cast: [], time: "밤 12시 10분" }
+    ])
+
+    const result = await useCase.execute({ workspaceRoot, sceneUri, fileName: "01-intro.card" })
+
+    expect(result).toMatchObject({
+      beats: [
+        { time: { day: 1, clock: "23:50", from: "agent" } },
+        "문이 열린다.",
+        { time: { day: 2, clock: "00:10", from: "agent" } }
+      ]
+    })
   })
 
   it("proposes beats sized to the target length and writes them to the card", async () => {

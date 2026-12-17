@@ -1,3 +1,4 @@
+import { at } from '../../support/timedBeats';
 import { stubFileSystem } from "../../../stubs/fileSystem"
 import { stubScenes, type StubSceneStates } from "../../../stubs/scenes"
 import { stubCards } from "../../../stubs/cards"
@@ -668,7 +669,7 @@ describe("GenerateDraftUseCase", () => {
     it("builds the incident from the title and the first beat", async () => {
       const titledScene = {
         ...fakeScene,
-        card: { type: "scene", id: "01-intro", beats: [{ text: "준서가 문을 연다", time: "새벽" }] },
+        card: { type: "scene", id: "01-intro", beats: [{ text: "준서가 문을 연다", time: at("새벽") }] },
         frontmatter: { title: "첫 만남" }
       }
       const dependencies = createDependencies({

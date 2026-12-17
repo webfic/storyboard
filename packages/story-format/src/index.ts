@@ -36,6 +36,7 @@ export {
   narratorKnowledgeLabels,
   narrativeTenseLabels,
 } from '#format/element/narrator';
+export type { BeatTime, OffscreenEntry, ValueOrigin } from '#format/element/beatTime';
 export type { SceneHeader, Beat } from '#format/element/scene';
 export { isSceneSlug } from '#format/element/scene';
 export type {
@@ -272,6 +273,9 @@ export type {
   SceneFile,
   SceneNarrativeParts,
 } from '#format/format/scene';
+export { describeBeatTime, readBeatTime } from '#format/format/beatTimeText';
+export { arrangeTimetable, measureMinutesBetween } from '#format/format/beatTimetable';
+export type { TimetableBeat } from '#format/format/beatTimetable';
 export { readMissingGitignoreEntries, mergeStoryboardGitignore } from '#format/format/gitignore';
 export type {
   SceneContextWorkspacePaths,

@@ -2,11 +2,13 @@ import { z } from 'zod';
 
 import { craftContractOverrideSchema, type CraftContractOverride } from '#format/format/craftContract';
 
-export const storyboardProjectVersion: string = '2.0.0';
+export const storyboardProjectVersion: string = '2.1.0';
+
+export const upgradableProjectVersion: string = '2.0.0';
 
 export const legacyProjectVersion: string = '1.0.0';
 
-export type ProjectVersionErrorCode = 'legacy-format' | 'unknown-version';
+export type ProjectVersionErrorCode = 'legacy-format' | 'needs-upgrade' | 'unknown-version';
 
 export class ProjectVersionError extends Error {
   public constructor(
@@ -81,6 +83,14 @@ export function assertSupportedProjectVersion(rawProject: unknown): void {
       'legacy-format',
       version,
       '이 작품은 0.15 형식입니다(project.json version 1.0.0). 0.16 은 0.15 작품을 열지 않습니다. 0.15.x 로 계속 쓰세요.',
+    );
+  }
+
+  if (version === upgradableProjectVersion) {
+    throw new ProjectVersionError(
+      'needs-upgrade',
+      version,
+      `이 작품은 앞 형식(${upgradableProjectVersion})입니다. storyboard project upgrade 로 ${storyboardProjectVersion} 으로 바꾼 뒤 여세요. 바꾸기 전에는 작품을 고치지 않습니다.`,
     );
   }
 

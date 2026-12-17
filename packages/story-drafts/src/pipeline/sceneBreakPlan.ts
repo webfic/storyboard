@@ -1,8 +1,11 @@
 import {
+  arrangeTimetable,
+  describeBeatTime,
   renderSceneBeat,
   sceneBeatCoordinateLabels,
   type SceneBeat,
   type SceneBeatDetail,
+  type TimetableBeat,
 } from '@storyboard/story-format';
 
 import { countSharedShingles, normalizeForMatch } from '#drafts/pipeline/textMatch';
@@ -25,45 +28,6 @@ export interface SceneBreakPlan {
   readonly segments: readonly PlannedSceneSegment[];
 }
 
-interface DayPeriod {
-  readonly words: readonly string[];
-  readonly startHour: number;
-}
-
-interface FoundPeriod {
-  readonly index: number;
-  readonly word: string;
-}
-
-const hoursOnClockFace: number = 12;
-const hoursPerDay: number = 24;
-const minutesPerHour: number = 60;
-const eveningStartMinutes: number = 18 * minutesPerHour;
-const morningStartMinutes: number = 6 * minutesPerHour;
-
-const dayPeriods: readonly DayPeriod[] = [
-  { words: ['새벽'], startHour: 0 },
-  { words: ['아침'], startHour: 1 },
-  { words: ['오전'], startHour: 0 },
-  { words: ['점심', '정오', '한낮', '낮'], startHour: 11 },
-  { words: ['오후', '방과 후', '하교'], startHour: 12 },
-  { words: ['해 질 녘', '해질녘', '노을', '저녁'], startHour: 12 },
-  { words: ['밤', '자정', '심야'], startHour: 17 },
-];
-
-const minutesAtWord: Readonly<Record<string, number>> = {
-  자정: 0,
-  정오: 12 * minutesPerHour,
-};
-
-const clockPattern: RegExp =
-  /(?<hour>\d{1,2})(?::(?<colonMinute>\d{2})|\s*시(?:\s*(?<half>반)|\s*(?<minute>\d{1,2})\s*분)?)/;
-
-const timeSpanPattern: RegExp = /까지|경과|동안|내내/;
-
-const dayChangePattern: RegExp =
-  /다음\s*날|이튿날|며칠\s*(?:뒤|후)|\d+\s*일\s*(?:뒤|후)|일주일\s*(?:뒤|후)|다음\s*주/;
-
 const placeStopWords: Set<string> = new Set([
   '앞',
   '뒤',
@@ -77,78 +41,15 @@ const placeStopWords: Set<string> = new Set([
   '사이',
 ]);
 
-export interface ReadTime {
-  readonly period: number | undefined;
-  readonly minutes: number | undefined;
-  readonly isNextDay: boolean;
-  readonly isSpan: boolean;
-}
-
-function findPeriod(time: string): FoundPeriod | undefined {
-  let found: (FoundPeriod & { readonly at: number }) | undefined;
-
-  dayPeriods.forEach((period, index) => {
-    for (const word of period.words) {
-      const at: number = time.lastIndexOf(word);
-      if (at >= 0 && (found === undefined || at > found.at)) {
-        found = { index, word, at };
-      }
-    }
-  });
-
-  return found;
-}
-
-function hourOfDay(hour: number, period: DayPeriod | undefined): number {
-  if (period === undefined || hour > hoursOnClockFace) {
-    return hour % hoursPerDay;
-  }
-
-  const hoursIntoPeriod: number =
-    (hour - period.startHour + 2 * hoursOnClockFace) % hoursOnClockFace;
-  return (period.startHour + hoursIntoPeriod) % hoursPerDay;
-}
-
-function readMinutes(time: string, found: FoundPeriod | undefined): number | undefined {
-  const clock: Readonly<Record<string, string | undefined>> | undefined = clockPattern.exec(time)?.groups;
-  if (clock === undefined) {
-    return found === undefined ? undefined : minutesAtWord[found.word];
-  }
-
-  const hour: number = hourOfDay(Number(clock['hour']), found && dayPeriods[found.index]);
-  const minute: number = clock['half'] === undefined ? Number(clock['minute'] ?? clock['colonMinute'] ?? 0) : 30;
-  return hour * minutesPerHour + minute;
-}
-
-export function readTime(time: string): ReadTime {
-  const found: FoundPeriod | undefined = findPeriod(time);
-  return {
-    period: found?.index,
-    minutes: readMinutes(time, found),
-    isNextDay: dayChangePattern.test(time),
-    isSpan: timeSpanPattern.test(time),
-  };
-}
-
-function measureMinutesBetween(before: number, after: number): number {
-  const isOverMidnight: boolean = before >= eveningStartMinutes && after < morningStartMinutes;
-  return isOverMidnight ? after + hoursPerDay * minutesPerHour - before : Math.abs(after - before);
-}
-
-export function isTimeJump(previous: string, next: string, jumpMinutes: number): boolean {
-  const before: ReadTime = readTime(previous);
-  const after: ReadTime = readTime(next);
-
-  if (after.isNextDay || before.isSpan) {
-    return true;
-  }
-
-  if (before.minutes !== undefined && after.minutes !== undefined) {
-    return measureMinutesBetween(before.minutes, after.minutes) >= jumpMinutes;
+function isAfterTimeBreak({ number, relation }: TimetableBeat, jumpMinutes: number): boolean {
+  const isMeasuredFromPreviousBeat: boolean = 'after' in relation && relation.after === number - 1;
+  if (!isMeasuredFromPreviousBeat) {
+    return false;
   }
 
   return (
-    before.period !== undefined && after.period !== undefined && before.period !== after.period
+    relation.kind === 'jump' ||
+    (relation.kind === 'back' && (relation.minutes === undefined || relation.minutes >= jumpMinutes))
   );
 }
 
@@ -165,7 +66,7 @@ function detailOf(beat: SceneBeat): Exclude<SceneBeat, string> | undefined {
 
 function shouldBreakBefore(
   beat: SceneBeat,
-  previous: SceneBeat,
+  position: TimetableBeat,
   segmentPlaceWords: ReadonlySet<string>,
   jumpMinutes: number,
 ): boolean {
@@ -181,12 +82,7 @@ function shouldBreakBefore(
     }
   }
 
-  const previousTime: string | undefined = detailOf(previous)?.time;
-  return (
-    detail?.time !== undefined &&
-    previousTime !== undefined &&
-    isTimeJump(previousTime, detail.time, jumpMinutes)
-  );
+  return isAfterTimeBreak(position, jumpMinutes);
 }
 
 function formatSegmentCoordinate(
@@ -200,7 +96,9 @@ function formatSegmentCoordinate(
 
   const cast: string[] = unique(details.flatMap((detail) => (detail.cast ?? []).map(castName)));
   const places: string[] = unique(details.map((detail) => detail.place));
-  const times: string[] = unique(details.map((detail) => detail.time));
+  const times: string[] = unique(
+    details.map((detail) => (detail.time === undefined ? undefined : describeBeatTime(detail.time))),
+  );
   const timeSpan: string | undefined =
     times.length > 1 ? `${times[0] as string} ~ ${times.at(-1) as string}` : times[0];
 
@@ -228,12 +126,13 @@ export function planSceneBreaks(
     return undefined;
   }
 
+  const timetable: readonly TimetableBeat[] = arrangeTimetable(list, { jumpMinutes });
   const groups: number[][] = [];
   let placeWordSet: Set<string> = new Set<string>();
 
   list.forEach((beat, index) => {
-    const previous: SceneBeat | undefined = list[index - 1];
-    if (previous === undefined || shouldBreakBefore(beat, previous, placeWordSet, jumpMinutes)) {
+    const position: TimetableBeat = timetable[index] as TimetableBeat;
+    if (index === 0 || shouldBreakBefore(beat, position, placeWordSet, jumpMinutes)) {
       groups.push([]);
       placeWordSet = new Set();
     }

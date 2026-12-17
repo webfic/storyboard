@@ -3,6 +3,8 @@ import type { IStoryboardLogger } from '@storyboard/story-host';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type { ISceneRepository } from '@storyboard/story-model';
 import {
+  type BeatTime,
+  readBeatTime,
   type SceneCard,
   type StoryUri,
   planSceneBeatCount,
@@ -105,23 +107,23 @@ export class SceneBeatsResolver {
         },
       );
 
-    return proposals.map((proposal) => toSceneBeat(proposal, characters));
+    return toSceneBeats(proposals, characters);
   }
 }
 
-export function toSceneBeat(
-  proposal: ExpandedSceneBeat,
-  characters: readonly SceneBeatCastCard[],
-): SceneBeat {
-  const idByRef: Map<string, string> = new Map<string, string>();
-  for (const character of characters) {
-    idByRef.set(character.id, character.id);
-    idByRef.set(character.name, character.id);
-    for (const alias of character.aliases ?? []) {
-      idByRef.set(alias, character.id);
-    }
-  }
+function indexCharacterRefs(characters: readonly SceneBeatCastCard[]): ReadonlyMap<string, string> {
+  return new Map<string, string>(
+    characters.flatMap((character) =>
+      [character.id, character.name, ...(character.aliases ?? [])].map((ref): [string, string] => [ref, character.id]),
+    ),
+  );
+}
 
+function toSceneBeat(
+  proposal: ExpandedSceneBeat,
+  idByRef: ReadonlyMap<string, string>,
+  previousTime: BeatTime | undefined,
+): SceneBeat {
   const cast: string[] = [...new Set(proposal.cast.map((name) => idByRef.get(name) ?? name))];
   if (cast.length === 0 && proposal.place === undefined && proposal.time === undefined) {
     return proposal.text;
@@ -131,8 +133,29 @@ export function toSceneBeat(
     text: proposal.text,
     ...(cast.length > 0 ? { cast } : {}),
     ...(proposal.place === undefined ? {} : { place: proposal.place }),
-    ...(proposal.time === undefined ? {} : { time: proposal.time }),
+    ...(proposal.time === undefined
+      ? {}
+      : {
+          time: readBeatTime(proposal.time, {
+            from: 'agent',
+            ...(previousTime === undefined ? {} : { previous: previousTime }),
+          }),
+        }),
   };
+}
+
+export function toSceneBeats(
+  proposals: readonly ExpandedSceneBeat[],
+  characters: readonly SceneBeatCastCard[],
+): SceneBeat[] {
+  const idByRef: ReadonlyMap<string, string> = indexCharacterRefs(characters);
+  let previousTime: BeatTime | undefined;
+
+  return proposals.map((proposal): SceneBeat => {
+    const beat: SceneBeat = toSceneBeat(proposal, idByRef, previousTime);
+    previousTime = typeof beat === 'string' ? previousTime : (beat.time ?? previousTime);
+    return beat;
+  });
 }
 
 export function withSceneBeats(scene: SceneFile, beats: readonly SceneBeat[]): SceneFile {

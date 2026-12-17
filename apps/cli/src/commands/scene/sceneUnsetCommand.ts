@@ -48,6 +48,7 @@ export class SceneUnsetCommand implements ICommandHandler {
       workspaceRoot: container.workspaceRoot,
       scene: stem,
       beatNumber,
+      origin: container.prompter === undefined ? 'agent' : 'author',
       changes: {},
       removedFields: [field as SceneBeatField],
     });

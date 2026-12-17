@@ -1,3 +1,4 @@
+import { at } from '../../support/timedBeats';
 import { describe, expect, it } from "vitest"
 
 import { getElementDisplayName, isSceneSlug, type ElementHeader } from "@storyboard/story-format";
@@ -82,7 +83,7 @@ describe("element headers", () => {
   })
 
   it("keeps every beat an object with optional coordinates", () => {
-    expect(beatSchema.safeParse({ text: "세라가 먼저 와 있다", cast: [elia, sera], time: "방과 후" }).success).toBe(true)
+    expect(beatSchema.safeParse({ text: "세라가 먼저 와 있다", cast: [elia, sera], time: at("방과 후") }).success).toBe(true)
     expect(beatSchema.safeParse("세라가 먼저 와 있다").success).toBe(false)
     expect(beatSchema.safeParse({ text: "x", place: "옥상 난간" }).success).toBe(false)
   })

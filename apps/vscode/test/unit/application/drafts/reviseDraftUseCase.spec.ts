@@ -1,3 +1,4 @@
+import { at } from '../../support/timedBeats';
 import * as vscode from "vscode"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -89,8 +90,8 @@ const sceneUnderRevision: SceneFile = {
     type: "scene",
     id: "01-scene",
     beats: [
-      { text: "아침을 먹는다", place: "거실", time: "아침", cast: ["hero"] },
-      { text: "하교한다", place: "교문 앞", time: "방과 후" }
+      { text: "아침을 먹는다", place: "거실", time: at("아침"), cast: ["hero"] },
+      { text: "하교한다", place: "교문 앞", time: at("방과 후") }
     ]
   }
 }
@@ -245,7 +246,7 @@ describe("ReviseDraftUseCase", () => {
     expect(facts).toEqual(
       expect.arrayContaining([
         "장면 좌표 1. 출연: 주인공 / 장소: 거실 / 시각: 아침",
-        "장면 좌표 2. 장소: 교문 앞 / 시각: 방과 후"
+        "장면 좌표 2. 장소: 교문 앞 / 시각: 오후, 방과 후"
       ])
     )
   })

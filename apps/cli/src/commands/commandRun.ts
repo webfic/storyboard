@@ -101,7 +101,8 @@ export class CommandRun {
   }
 
   private async executeInWorkspace(): Promise<DispatchResult> {
-    if (this.deps.target.needsWorkspace) {
+    const { needsWorkspace, spec } = this.deps.target;
+    if (needsWorkspace && spec?.opensAnyFormat !== true) {
       await this.prepareWorkspace();
     }
 

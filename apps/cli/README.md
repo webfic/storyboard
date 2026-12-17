@@ -98,6 +98,7 @@ check`. `storyboard --help` groups the commands the same way: 시작하기, 기�
 ```bash
 storyboard status                 # contract, outline, cards, scenes, drafts, manuscript + next command
 storyboard project show           # the contract, and which fields are still empty
+storyboard project upgrade        # move a 2.0.0 work to 2.1.0: lists every beat time and its value, writes after you confirm
 storyboard scene list             # number · thread · title · state (초안 없음 / 초안 / 낡음); the thread column only when there are two
 storyboard scene create "옥상에서 둘이 처음 마주친다" --name rooftop --after 2   # the studio fills it; --after inserts and renumbers
 storyboard scene move rooftop --after 5   # folders and drafts behind it are renumbered (001-…, 002-…)

@@ -100,7 +100,7 @@ function loadYamlDocument(text: string, fileName: string): unknown {
   }
 }
 
-function parseYamlDocument<T>(
+export function parseYamlDocument<T>(
   text: string,
   fileName: string,
   schema: z.ZodType<T>,

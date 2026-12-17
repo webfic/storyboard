@@ -13,6 +13,7 @@ import { DoctorCommand } from '@/commands/doctorCommand';
 import { StatusCommand } from '@/commands/statusCommand';
 import { ProjectShowCommand } from '@/commands/project/projectShowCommand';
 import { ProjectSetCommand } from '@/commands/project/projectSetCommand';
+import { ProjectUpgradeCommand } from '@/commands/project/projectUpgradeCommand';
 import { OutlineGenerateCommand } from '@/commands/outline/outlineGenerateCommand';
 import { OutlineShowCommand } from '@/commands/outline/outlineShowCommand';
 import { OutlineApplyCommand } from '@/commands/outline/outlineApplyCommand';
@@ -81,6 +82,7 @@ const sessionCommands: readonly ICommandHandler[] = [
 const workCommands: readonly ICommandHandler[] = [
   new ProjectShowCommand(),
   new ProjectSetCommand(),
+  new ProjectUpgradeCommand(),
   new OutlineGenerateCommand(),
   new OutlineShowCommand(),
   new OutlineApplyCommand(),

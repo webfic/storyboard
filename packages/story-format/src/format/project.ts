@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { craftContractOverrideSchema, type CraftContractOverride } from '#format/format/craftContract';
 
-export const storyboardProjectVersion: string = '2.1.0';
+export const storyboardProjectVersion: string = '2.1';
 
 export const upgradableProjectVersion: string = '2.0.0';
 
@@ -90,7 +90,15 @@ export function assertSupportedProjectVersion(rawProject: unknown): void {
     throw new ProjectVersionError(
       'needs-upgrade',
       version,
-      `이 작품은 앞 형식(${upgradableProjectVersion})입니다. storyboard project upgrade 로 ${storyboardProjectVersion} 으로 바꾼 뒤 여세요. 바꾸기 전에는 작품을 고치지 않습니다.`,
+      `이 작품은 앞 형식(${upgradableProjectVersion})입니다. storyboard project upgrade 를 돌려 ${storyboardProjectVersion} 로 바꾼 뒤 여세요. 바꾸기 전에는 작품을 고치지 않습니다.`,
+    );
+  }
+
+  if (typeof version === 'number') {
+    throw new ProjectVersionError(
+      'unknown-version',
+      version,
+      `project.json 의 형식 버전이 숫자(${version})로 적혀 있습니다. 숫자로는 2.1 과 2.10 을 가릴 수 없으니 "version": "${storyboardProjectVersion}" 처럼 따옴표를 붙여 적으세요.`,
     );
   }
 

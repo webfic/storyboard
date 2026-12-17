@@ -54,7 +54,7 @@
 ```
 MagicBoy/                         # 사용자가 VSCode로 여는 폴더 (= 1 프로젝트)
 ├── .storyboard/
-│   ├── project.json              # 작품 계약과 메타 (id, name, format, version 2.1.0, setting)
+│   ├── project.json              # 작품 계약과 메타 (id, name, format, version 2.1, setting)
 │   ├── structure.yaml            # 줄기(threads)와 씬 순서 (씬 uuid·thread·narrator·storyTime)
 │   ├── config.json               # 작품 단위 설정 (선택)
 │   ├── outline/                  # 장편 구조 계획 (git 추적)
@@ -125,7 +125,7 @@ MagicBoy/                         # 사용자가 VSCode로 여는 폴더 (= 1 �
 
 ```json
 {
-  "version": "2.1.0",
+  "version": "2.1",
   "id": "uuid-v4",
   "name": "MagicBoy",
   "format": "novel",
@@ -136,7 +136,7 @@ MagicBoy/                         # 사용자가 VSCode로 여는 폴더 (= 1 �
 }
 ```
 
-- `version`: 작품 형식 버전. 0.20은 `2.1.0`만 연다(비트의 시각이 값이 되고 화면 밖 항목이 생긴 형식, §4.4). `2.0.0` 작품은 `storyboard project upgrade`를 알리는 메시지와 함께 거부된다. 그 명령은 비트의 시각 글과 바뀔 값을 씬마다 보여 주고, 확인(또는 `--yes`)을 받은 뒤에 비트 파일을 먼저, `project.json`의 버전을 마지막에 쓴다. 중간에 멈추면 다시 돌려 이어 간다. 읽지 못한 글은 `note`로 남고, 바꾼 시각의 `from`은 `author`다. `1.0.0` 작품은 «0.15 형식»이라는 메시지와 함께 거부되며, 변환 스크립트는 없다(0.15 작품은 0.15.x로 계속 쓴다).
+- `version`: 작품 형식 버전. `메이저.마이너` 두 자리이고, 엔진 버전(세 자리)과 따로 센다. `storyboard project upgrade`로 옮길 수 있는 변경이면 마이너를, 옮길 수 없는 변경이면 메이저를 올린다. 2.0까지는 세 자리(`2.0.0`)로 적었다. 값은 따옴표를 붙인 글이어야 하고, 숫자 `2.1`은 `2.10`과 가릴 수 없으므로 거부한다. 0.20은 `2.1`만 연다(비트의 시각이 값이 되고 화면 밖 항목이 생긴 형식, §4.4). `2.0.0` 작품은 `storyboard project upgrade`를 알리는 메시지와 함께 거부된다. 그 명령은 비트의 시각 글과 바뀔 값을 씬마다 보여 주고, 확인(또는 `--yes`)을 받은 뒤에 비트 파일을 먼저, `project.json`의 버전을 마지막에 쓴다. 중간에 멈추면 다시 돌려 이어 간다. 읽지 못한 글은 `note`로 남고, 바꾼 시각의 `from`은 `author`다. `1.0.0` 작품은 «0.15 형식»이라는 메시지와 함께 거부되며, 변환 스크립트는 없다(0.15 작품은 0.15.x로 계속 쓴다).
 - `format`: `novel` | `screenplay` | `play` | `essay` | `poem`
 - 씬 번호는 항상 세 자리이고 구조 순서에서 나오므로 번호 자릿수 설정은 없다.
 

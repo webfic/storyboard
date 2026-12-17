@@ -140,7 +140,7 @@ function threadedWorkspace(): InMemoryFileSystem {
   fs.put(
     '/w/.storyboard/project.json',
     JSON.stringify({
-      version: '2.1.0',
+      version: '2.1',
       id: 'p',
       name: 'p',
       format: 'novel',

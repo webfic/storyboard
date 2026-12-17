@@ -13,7 +13,7 @@ Primary references: [`ARCHITECTURE.md`](ARCHITECTURE.md). Vocabulary: [`packages
 
 ## Workspace model
 
-- One workspace folder = one novel. `.storyboard/project.json` is the contract (`version` `2.1.0`; a `2.0.0` work is refused with a message naming `storyboard project upgrade`, a `1.0.0` work as «0.15 형식», with no conversion).
+- One workspace folder = one novel. `.storyboard/project.json` is the contract (`version` `2.1`; a `2.0.0` work is refused with a message naming `storyboard project upgrade`, a `1.0.0` work as «0.15 형식», with no conversion).
 - `.storyboard/structure.yaml`: `threads: [{id, title}]` and `scenes: [{scene: <uuid>, thread, narrator?, storyTime?}]`. Scene order, and so every scene number, comes from here.
 - Tracked content: the bundles under `character/`, `background/`, `narrator/`, `scene/`, plus `draft/`, `.storyboard/project.json`, `structure.yaml` and `.storyboard/outline/`.
 - Agent guide: `AGENTS.md` plus a one-line `CLAUDE.md` (`@AGENTS.md`), written by init only when missing (`init --repair` fills gaps). The text lives in `packages/story-workspace/src/rules/workspaceAgentGuide.ts`; name commands as `storyboard <verb>` there, because `apps/cli/test/help.test.ts` checks each one against the command catalog.

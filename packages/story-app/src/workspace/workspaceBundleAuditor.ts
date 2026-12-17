@@ -60,7 +60,7 @@ function listPlacesInScenes(roster: SceneRoster): ReadonlySet<string> {
   return new Set(
     roster.entries.flatMap((entry) => [
       entry.content.header.place,
-      ...entry.content.beats.map((beat) => beat.place),
+      ...entry.content.beats.flatMap((beat) => [beat.place, ...(beat.offscreen ?? []).map(({ place }) => place)]),
     ]).filter((place): place is string => place !== undefined),
   );
 }

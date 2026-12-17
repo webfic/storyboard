@@ -5,14 +5,23 @@ import { describeMovesToCheck } from '@/commands/scene/beatMoveViews';
 import { describeSceneNarration } from '@/commands/card/narratorViews';
 import { failure, success } from '@/commands/outcomes';
 import { resolveSceneStemFrom } from '@/commands/sceneArguments';
+import type { CliContainer } from '@/container';
+import { numberSceneBeats } from '@/commands/scene/sceneBeatViews';
 import {
-  describeBeatTime,
-  sceneBeatText,
-  type SceneBeat,
-  type SceneBeatDetail,
+  describeOffscreen,
+  describeTimesToCheck,
+  describeTimetable,
+  listOffscreenStretches,
+  type OffscreenStretch,
+} from '@/commands/scene/timetableViews';
+import {
+  describeTimePoint,
+  type SceneAnchor,
   type SceneFile,
   type SceneTargetLength,
   type SceneTargetLengthOrigin,
+  type TimetableBeat,
+  type TimetableIssue,
 } from '@storyboard/story-format';
 import { type BeatMove, type ScenePassage, type SceneThreadContext } from '@storyboard/story-app';
 
@@ -21,29 +30,6 @@ const targetLengthOriginLabels: Readonly<Record<SceneTargetLengthOrigin, string>
   'scene-body': '씬 본문의 [목표 분량]',
   derived: '씬 개요 길이로 정함',
 };
-
-interface NumberedSceneBeat {
-  readonly number: number;
-  readonly text: string;
-  readonly cast?: readonly string[];
-  readonly place?: string;
-  readonly time?: string;
-  readonly break?: boolean;
-}
-
-function numberSceneBeats(beats: readonly SceneBeat[] | undefined): NumberedSceneBeat[] {
-  return (beats ?? []).map((beat, index) => {
-    const detail: Omit<SceneBeatDetail, 'text'> = typeof beat === 'string' ? {} : beat;
-    return {
-      number: index + 1,
-      text: sceneBeatText(beat),
-      ...(detail.cast === undefined ? {} : { cast: detail.cast }),
-      ...(detail.place === undefined ? {} : { place: detail.place }),
-      ...(detail.time === undefined ? {} : { time: describeBeatTime(detail.time) }),
-      ...(detail.break === undefined ? {} : { break: detail.break }),
-    };
-  });
-}
 
 function describePassages(passages: readonly ScenePassage[] | undefined): string {
   if (passages === undefined) {
@@ -62,6 +48,41 @@ function describeTargetLength(targetLength: SceneTargetLength | undefined): stri
   return targetLength === undefined
     ? '목표 분량: 정해지지 않음 (scene set --target-words 로 정할 수 있습니다)'
     : `목표 분량: 약 ${targetLength.targetLength.toLocaleString('en-US')}자 (${targetLengthOriginLabels[targetLength.origin]})`;
+}
+
+function describeAnchors(anchors: readonly SceneAnchor[] | undefined): string[] {
+  return (anchors ?? []).map(({ kind, day, clock, part, what }) => {
+    const point: string = `${day}일째 ${describeTimePoint(clock ?? part ?? '')}`;
+    return kind === 'start' ? `시작: ${point}` : `약속: ${point} ${what ?? ''}`.trim();
+  });
+}
+
+interface SceneBeatSurvey {
+  readonly timetable: readonly TimetableBeat[];
+  readonly timesToCheck: readonly TimetableIssue[];
+  readonly offscreen: readonly OffscreenStretch[];
+  readonly moves: readonly BeatMove[];
+  readonly lines: readonly string[];
+}
+
+function surveyBeats(drafts: CliContainer['drafts'], { card }: SceneFile): SceneBeatSurvey {
+  const timetable: readonly TimetableBeat[] = drafts.arrangeTimetable(card.beats);
+  const timesToCheck: readonly TimetableIssue[] = drafts.findTimesToCheck(card.beats);
+  const offscreen: readonly OffscreenStretch[] = listOffscreenStretches(timetable);
+  const moves: readonly BeatMove[] = drafts.findMovesToCheck(card.beats);
+
+  return {
+    timetable,
+    timesToCheck,
+    offscreen,
+    moves,
+    lines: [
+      ...describeTimetable(timetable),
+      ...describeTimesToCheck(timesToCheck),
+      ...describeOffscreen(offscreen),
+      ...describeMovesToCheck(moves),
+    ],
+  };
 }
 
 export class SceneShowCommand implements ICommandHandler {
@@ -99,7 +120,7 @@ export class SceneShowCommand implements ICommandHandler {
     );
 
     const passages: readonly ScenePassage[] | undefined = container.drafts.planScenePassages(scene);
-    const moves: readonly BeatMove[] = container.drafts.findMovesToCheck(scene.card.beats);
+    const beats: SceneBeatSurvey = surveyBeats(container.drafts, scene);
 
     return success(
       [
@@ -108,7 +129,8 @@ export class SceneShowCommand implements ICommandHandler {
         `줄기: ${thread}`,
         describeTargetLength(targetLength),
         describePassages(passages),
-        ...describeMovesToCheck(moves),
+        ...describeAnchors(scene.card.anchors),
+        ...beats.lines,
         ...(scene.card.characters && scene.card.characters.length > 0
           ? [`인물: ${scene.card.characters.join(', ')}`]
           : []),
@@ -125,9 +147,12 @@ export class SceneShowCommand implements ICommandHandler {
         characters: scene.card.characters ?? [],
         targetLength: targetLength?.targetLength ?? null,
         targetLengthOrigin: targetLength?.origin ?? null,
-        beats: numberSceneBeats(scene.card.beats),
+        anchors: scene.card.anchors ?? [],
+        beats: numberSceneBeats(scene.card.beats, beats.timetable),
         passages: passages ?? null,
-        movesToCheck: moves,
+        timesToCheck: beats.timesToCheck,
+        offscreen: beats.offscreen,
+        movesToCheck: beats.moves,
       },
     );
   }

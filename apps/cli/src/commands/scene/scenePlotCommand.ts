@@ -4,6 +4,7 @@ import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import { describeMovesToCheck } from '@/commands/scene/beatMoveViews';
+import { viewProposedBeat } from '@/commands/scene/sceneBeatViews';
 import { resolveSceneStemFrom, sceneUriFor } from '@/commands/sceneArguments';
 import type { CliContainer } from '@/container';
 import type { BeatMove, GenerateSceneBeatsResult } from '@storyboard/story-app';
@@ -21,7 +22,9 @@ class ScenePlotTally {
   }
 
   public record(stem: string, beatGeneration: GenerateSceneBeatsResult): void {
-    this.beatsByStem[stem] = beatGeneration;
+    this.beatsByStem[stem] = beatGeneration.ok
+      ? { ...beatGeneration, beats: beatGeneration.beats.map(viewProposedBeat) }
+      : beatGeneration;
     if (!beatGeneration.ok) {
       this.failures.push(stem);
     } else if (beatGeneration.kind === 'proposed') {
@@ -86,7 +89,7 @@ export class ScenePlotCommand implements ICommandHandler {
     if (beatGeneration.kind === 'kept') {
       return success(
         `이미 비트 ${beatGeneration.beats.length}개가 있습니다 (--force 로 다시 뽑습니다).`,
-        { stem, beats: beatGeneration.beats, written: false },
+        { stem, beats: beatGeneration.beats.map(viewProposedBeat), written: false },
       );
     }
 
@@ -98,7 +101,12 @@ export class ScenePlotCommand implements ICommandHandler {
           : `비트 ${beatGeneration.beats.length}개를 제안했습니다 (적용하지 않음).`,
         ...describeMovesToCheck(moves),
       ].join('\n'),
-      { stem, beats: beatGeneration.beats, written: beatGeneration.written, movesToCheck: moves },
+      {
+        stem,
+        beats: beatGeneration.beats.map(viewProposedBeat),
+        written: beatGeneration.written,
+        movesToCheck: moves,
+      },
     );
   }
 

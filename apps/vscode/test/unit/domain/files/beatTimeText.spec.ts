@@ -39,6 +39,12 @@ describe("readBeatTime (#333)", () => {
     expect(read("오후 4시", clock("15:00", 3))).toEqual({ day: 3, clock: "16:00" })
   })
 
+  it("takes a numbered day as it is, so its own description reads back (#333)", () => {
+    expect(read("2일째 오전 9시", clock("22:00"))).toEqual({ day: 2, clock: "09:00" })
+    expect(read("1일째 밤 11시", clock("09:00", 3))).toEqual({ day: 1, clock: "23:00" })
+    expect(read("2일째 새벽 1시", clock("23:00", 1))).toEqual({ day: 2, clock: "01:00" })
+  })
+
   it("moves to the next day past midnight, and not when an early hour stays early", () => {
     expect(read("새벽 1시", clock("23:45"))).toEqual({ day: 2, clock: "01:00" })
     expect(read("밤 12시", clock("12:00"))).toEqual({ day: 2, clock: "00:00" })

@@ -48,7 +48,11 @@ import {
   resolveSceneTargetLengthWithOrigin,
   type Draft,
   type NarrationDirective,
+  arrangeTimetable,
+  findTimetableIssues,
   type SceneBeat,
+  type TimetableBeat,
+  type TimetableIssue,
   type SceneFile,
   type StoryboardProject,
   type SceneTargetLength,
@@ -344,6 +348,14 @@ export class DraftManager {
       minimumMinutes: tuning.beatMoveMinimumMinutes,
       minimumSkippedBeats: tuning.beatMoveMinimumSkippedBeats,
     });
+  }
+
+  public arrangeTimetable(beats: readonly SceneBeat[] | undefined): readonly TimetableBeat[] {
+    return arrangeTimetable(beats ?? [], { jumpMinutes: this.resolveTuning().sceneBreakTimeJumpMinutes });
+  }
+
+  public findTimesToCheck(beats: readonly SceneBeat[] | undefined): readonly TimetableIssue[] {
+    return findTimetableIssues(this.arrangeTimetable(beats));
   }
 
   private resolveTuning(): ResolvedSceneGenerationTuning {

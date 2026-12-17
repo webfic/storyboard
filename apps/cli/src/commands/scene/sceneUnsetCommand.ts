@@ -2,7 +2,8 @@ import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { sceneBeatFields, sceneUnsetFields, type SceneBeatField, type SceneUnsetField } from '@/commands/catalog';
-import { flagBoolean } from '@/cliArguments';
+import { flagBoolean, flagString } from '@/cliArguments';
+import { viewSceneBeat } from '@/commands/scene/sceneBeatViews';
 import { failure, success } from '@/commands/outcomes';
 import { sceneStemFrom } from '@/commands/sceneArguments';
 import { readBeatNumber, type BeatNumberReading } from '@/commands/scene/sceneBeatInput';
@@ -16,11 +17,12 @@ export class SceneUnsetCommand implements ICommandHandler {
     usage: `scene unset <씬> | --all <${sceneUnsetFields.join('|')}>  /  scene unset <씬> --beat <n> <${sceneBeatFields.join('|')}>`,
     summary:
       '씬 카드의 목표 분량을 지우거나(본문의 [목표 분량]이나 씬 개요 길이로 정한 값이 쓰입니다), --beat 로 비트 하나의 항목을 지웁니다',
-    flags: ['all', 'beat'],
+    flags: ['all', 'beat', 'offscreen'],
     examples: [
       'storyboard scene unset 001-first-meeting target-words',
       'storyboard scene unset --all target-words',
       'storyboard scene unset 001-first-meeting --beat 12 break',
+      'storyboard scene unset 001-first-meeting --beat 7 offscreen --offscreen jun',
     ],
   };
 
@@ -44,6 +46,7 @@ export class SceneUnsetCommand implements ICommandHandler {
       return failure(`지울 씬과 비트 항목(${sceneBeatFields.join(', ')})을 지정해 주세요.`);
     }
 
+    const removedOffscreen: string | undefined = flagString(args.flags, 'offscreen');
     const edited: EditSceneBeatResult = await container.scenes.editBeat({
       workspaceRoot: container.workspaceRoot,
       scene: stem,
@@ -51,9 +54,13 @@ export class SceneUnsetCommand implements ICommandHandler {
       origin: container.prompter === undefined ? 'agent' : 'author',
       changes: {},
       removedFields: [field as SceneBeatField],
+      ...(removedOffscreen === undefined ? {} : { removedOffscreen }),
     });
     return edited.ok
-      ? success(`${edited.stem} 의 비트 ${beatNumber}번에서 ${field} 를 지웠습니다.`, edited)
+      ? success(`${edited.stem} 의 비트 ${beatNumber}번에서 ${field} 를 지웠습니다.`, {
+          ...edited,
+          beat: viewSceneBeat(edited.beat),
+        })
       : failure(edited.message);
   }
 

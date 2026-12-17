@@ -36,7 +36,8 @@ export {
   narratorKnowledgeLabels,
   narrativeTenseLabels,
 } from '#format/element/narrator';
-export type { BeatTime, OffscreenEntry, ValueOrigin } from '#format/element/beatTime';
+export type { BeatAside, BeatTime, OffscreenEntry, SceneAnchor, ValueOrigin } from '#format/element/beatTime';
+export { beatAsides } from '#format/element/beatTime';
 export type { SceneHeader, Beat } from '#format/element/scene';
 export { isSceneSlug } from '#format/element/scene';
 export type {
@@ -277,8 +278,8 @@ export type {
 export { describeBeatTime, describeTimePoint, readBeatTime } from '#format/format/beatTimeText';
 export { upgradeBeatsFile } from '#format/format/beatUpgrade';
 export type { UpgradedBeatsFile, UpgradedBeatTime } from '#format/format/beatUpgrade';
-export { arrangeTimetable, measureMinutesBetween } from '#format/format/beatTimetable';
-export type { TimetableBeat } from '#format/format/beatTimetable';
+export { arrangeTimetable, findTimetableIssues, measureMinutesBetween } from '#format/format/beatTimetable';
+export type { BeatPresence, BeatRelation, TimetableBeat, TimetableIssue } from '#format/format/beatTimetable';
 export { readMissingGitignoreEntries, mergeStoryboardGitignore } from '#format/format/gitignore';
 export type {
   SceneContextWorkspacePaths,

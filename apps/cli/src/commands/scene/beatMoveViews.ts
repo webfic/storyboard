@@ -1,20 +1,11 @@
 import type { BeatMove } from '@storyboard/story-app';
 
-const minutesPerHour: number = 60;
+import { describeMinutes } from '@/commands/scene/timetableViews';
 
 type BeatMoveEnd = BeatMove['from'];
 
 function describeMoveEnd(end: BeatMoveEnd): string {
   return `비트 ${end.beat} (${end.time === undefined ? '' : `${end.time} · `}${end.place})`;
-}
-
-function describeMinutes(minutes: number): string {
-  const hours: number = Math.floor(minutes / minutesPerHour);
-  const rest: number = minutes % minutesPerHour;
-
-  return [hours > 0 ? `${hours}시간` : '', rest > 0 ? `${rest}분` : '']
-    .filter((part) => part.length > 0)
-    .join(' ');
 }
 
 function describeBeatMove(move: BeatMove): string {

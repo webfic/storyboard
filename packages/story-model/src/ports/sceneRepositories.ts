@@ -79,6 +79,7 @@ export interface ISceneRepository {
     workspaceRoot: StoryUri,
     beat: SceneBeatDetail,
   ): Promise<readonly string[]>;
+  findCharacterSlug(workspaceRoot: StoryUri, reference: string): Promise<string | undefined>;
 }
 
 export interface IChapterOutlineStore {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { OffscreenEntry, SceneBeat } from "@storyboard/story-format"
-import { arrangeTimetable, type BeatRelation } from "../../../../../../packages/story-format/src/format/beatTimetable"
+import { arrangeTimetable, findTimetableIssues, type BeatRelation } from "../../../../../../packages/story-format/src/format/beatTimetable"
 import { timedBeats, type WrittenBeat } from "../../support/timedBeats"
 
 const rules = { jumpMinutes: 60 }
@@ -47,6 +47,20 @@ describe("arrangeTimetable (#333)", () => {
       { kind: "aside", aside: "past" },
       { kind: "later", after: 1, minutes: 10 },
     ])
+    expect(findTimetableIssues(arrangeTimetable(timedBeats(list), rules))).toEqual([])
+  })
+
+  it("lists a beat that goes back without a mark, and a beat without a time between beats that have one", () => {
+    const timetable = arrangeTimetable(timedBeats([beat(), beat("오후 4시"), beat(), beat("오후 3시 반"), beat()]), rules)
+
+    expect(findTimetableIssues(timetable)).toEqual([
+      { kind: "missing-time", beat: 3 },
+      { kind: "back-in-time", beat: 4, after: 2, minutes: 30 },
+    ])
+  })
+
+  it("has nothing to report for a scene without times", () => {
+    expect(findTimetableIssues(arrangeTimetable(["비가 온다.", { text: "그친다." }], rules))).toEqual([])
   })
 })
 

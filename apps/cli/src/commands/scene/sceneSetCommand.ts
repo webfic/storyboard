@@ -4,10 +4,12 @@ import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean, flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import { describeMovesToCheck } from '@/commands/scene/beatMoveViews';
+import { viewSceneBeat } from '@/commands/scene/sceneBeatViews';
+import { describeTimesToCheck } from '@/commands/scene/timetableViews';
 import { sceneStemFrom } from '@/commands/sceneArguments';
 import { readBeatChanges, readBeatNumber, type BeatChangesReading, type BeatNumberReading } from '@/commands/scene/sceneBeatInput';
 import type { BeatMove, EditSceneBeatResult, SceneTargetLengthScenes, SetSceneTargetLengthResult } from '@storyboard/story-app';
-import type { SceneFile } from '@storyboard/story-format';
+import type { SceneFile, TimetableIssue } from '@storyboard/story-format';
 
 export class SceneSetCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {
@@ -15,14 +17,16 @@ export class SceneSetCommand implements ICommandHandler {
     writesWorkspace: true,
     group: '씬',
     usage:
-      'scene set <씬> | --all --target-words <n>  /  scene set <씬> --beat <n> [--text <text>] [--cast <ids>] [--place <card>] [--time <text>] [--break true|false]',
+      'scene set <씬> | --all --target-words <n>  /  scene set <씬> --beat <n> [--text <text>] [--cast <ids>] [--place <card>] [--time <text>] [--aside past|meanwhile] [--offscreen <인물> --doing <글> [--at <배경>] [--known true|false|<n>]] [--break true|false]',
     summary:
-      '씬 카드의 목표 분량(자)을 정하거나(--all 은 모든 씬, 작품 계약의 목표 분량은 project set), --beat 로 비트 하나의 내용·출연·장소·시각·씬 나눔을 고칩니다',
-    flags: ['all', 'target-words', 'beat', 'text', 'cast', 'place', 'time', 'break'],
+      '씬 카드의 목표 분량(자)을 정하거나(--all 은 모든 씬, 작품 계약의 목표 분량은 project set), --beat 로 비트 하나의 내용·출연·장소·시각·시간 순서 표시·화면 밖 인물·씬 나눔을 고칩니다',
+    flags: ['all', 'target-words', 'beat', 'text', 'cast', 'place', 'time', 'aside', 'offscreen', 'doing', 'at', 'known', 'break'],
     examples: [
       'storyboard scene set 001-first-meeting --target-words 20000',
       'storyboard scene set --all --target-words 20000',
       'storyboard scene set 001-first-meeting --beat 12 --break true',
+      'storyboard scene set 001-first-meeting --beat 7 --time "다음 날 오전 9시"',
+      'storyboard scene set 001-first-meeting --beat 7 --offscreen jun --doing "가게를 정리한다" --at shop --known false',
     ],
   };
 
@@ -65,9 +69,14 @@ export class SceneSetCommand implements ICommandHandler {
       edited.stem,
     );
     const moves: readonly BeatMove[] = container.drafts.findMovesToCheck(scene?.card.beats);
+    const timesToCheck: readonly TimetableIssue[] = container.drafts.findTimesToCheck(scene?.card.beats);
     return success(
-      [`${edited.stem} 의 비트 ${beatNumber}번을 고쳤습니다.`, ...describeMovesToCheck(moves)].join('\n'),
-      { ...edited, movesToCheck: moves },
+      [
+        `${edited.stem} 의 비트 ${beatNumber}번을 고쳤습니다.`,
+        ...describeTimesToCheck(timesToCheck),
+        ...describeMovesToCheck(moves),
+      ].join('\n'),
+      { ...edited, beat: viewSceneBeat(edited.beat), timesToCheck, movesToCheck: moves },
     );
   }
 

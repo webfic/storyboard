@@ -373,8 +373,8 @@ cast: [b3762d78-6f0b-476a-8419-9f14e1eca60b]
 - 비트의 `time`은 값이다(`element/beatTime.ts`). `day`는 그 씬의 첫날을 1로 세고, `clock`(24시간 `HH:MM`)과 `part`(`dawn`·`morning`·`forenoon`·`noon`·`afternoon`·`evening`·`night`)는 하나만 쓴다. `until`은 끝나는 시각, `note`는 값으로 읽지 못한 작가의 말, `from`은 값을 적은 쪽(`author`·`derived`·`agent`)이다. 사람과 모델이 주는 글은 `readBeatTime`이 앞 비트의 시각에 견줘 값으로 읽고, 프롬프트와 화면에는 `describeBeatTime`이 글로 적는다.
 - 비트의 `aside`(`past`·`meanwhile`)는 시간 순서에서 벗어난 비트(회상, 같은 때 다른 곳)다. 순서를 잴 때 건너뛴다.
 - 비트의 `offscreen`은 그 비트부터 화면 밖에 있는 인물이 어디서 무엇을 하는지다. 그 인물이 다시 출연하거나 새 항목이 나올 때까지 이어지고, `known`은 화면 안의 인물이 그 일을 아는지(`true`·`false`, 또는 알게 되는 비트 번호)다.
-- 비트 사이의 간격과 순서는 `arrangeTimetable`(`format/beatTimetable.ts`) 한 곳이 계산한다. 시각이 있는 앞 비트(끝나는 시각이 있으면 그 시각)에서 재고, 씬 나눔과 «동선 확인»이 그 값을 쓴다.
-- 비트의 `break`는 작가가 정한 장면 전환이다. `true`면 그 비트 앞에서 끊고, `false`면 장소·시각이 바뀌어도 끊지 않는다(§ 장면 전환). `scene set <씬> --beat <n>`이 비트 하나의 `--text`·`--cast`·`--place`·`--time`·`--break`를 고치고 `scene unset <씬> --beat <n> <cast|place|time|break>`가 항목을 지운다. 비트 편집은 카드에 맞지 않는 출연·장소를 버리지 않고 거부한다.
+- 비트 사이의 간격과 순서는 `arrangeTimetable`(`format/beatTimetable.ts`) 한 곳이 계산한다. 시각이 있는 앞 비트(끝나는 시각이 있으면 그 시각)에서 재고, 씬 나눔과 «동선 확인»이 그 값을 쓴다. `scene show`는 이 시각표와 화면 밖 목록을 보여 주고, `findTimetableIssues`가 찾은 거꾸로 가는 비트와 시각이 빈 비트를 «시각 확인»으로 적는다. `doctor`는 거꾸로 가는 비트가 있는 씬을 알린다.
+- 비트의 `break`는 작가가 정한 장면 전환이다. `true`면 그 비트 앞에서 끊고, `false`면 장소·시각이 바뀌어도 끊지 않는다(§ 장면 전환). `scene set <씬> --beat <n>`이 비트 하나의 `--text`·`--cast`·`--place`·`--time`·`--aside`·`--offscreen`(`--doing`·`--at`·`--known`)·`--break`를 고치고 `scene unset <씬> --beat <n> <cast|place|time|aside|offscreen|break>`가 항목을 지운다. 사람이 답할 수 없는 실행(에이전트)은 카드에 있는 인물과 장소만 적을 수 있고, 작가가 적은 화면 밖 항목을 바꾸거나 지우지 않는다. 비트 편집은 카드에 맞지 않는 출연·장소를 버리지 않고 거부한다.
 - 구조 진술은 프롬프트에 넣을 때 `[목적]`/`[갈등]` 라벨 블록으로 렌더링된다(`renderSceneCardBody`).
 - `summary.md`는 해석 없이 그대로 프롬프트에 붙는 창작자의 자유 메모다. 창작자가 쓴 사건과 기계가 펼친 비트를 파일 단위로 구별하기 위해 비트와 따로 둔다. 비트와 함께 있으면 `[창작자 요약]` 설계 블록으로 간다.
 - `scene create "<설명>"`이 번들을 만들고 스튜디오가 설명에서 채운다(`--name`만 주면 빈 씬, `--after <씬>`이면 그 뒤에 끼운다). `scene move`·`scene remove`는 뒤 씬의 폴더와 초안을 다시 매긴다. `scene list`는 번호·줄기·제목·상태(초안 없음/초안/낡음)를 한 줄씩 보인다.

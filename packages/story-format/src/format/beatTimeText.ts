@@ -106,6 +106,7 @@ const dayChanges: readonly DayChange[] = [
   { pattern: /며칠\s*(?:뒤|후)/, countDays: () => daysAssumedForAFew, isVague: true },
 ];
 
+const numberedDayPattern: RegExp = /(?<!\d)([1-9]\d*)\s*일째/;
 const spanStartPattern: RegExp = /부터|~|–/;
 const spanEndPattern: RegExp = /까지/;
 const approximateWords: RegExp = /쯤|무렵|즈음|경(?=$|\s)/g;
@@ -120,6 +121,7 @@ interface ReadPoint {
 
 interface DayChangeFound {
   readonly days: number;
+  readonly day?: number;
   readonly rest: string;
 }
 
@@ -200,6 +202,11 @@ function readPoint(text: string): ReadPoint | undefined {
 }
 
 function takeDayChange(text: string): DayChangeFound {
+  const numbered: RegExpExecArray | null = numberedDayPattern.exec(text);
+  if (numbered !== null) {
+    return { days: 0, day: Number(numbered[1]), rest: text.replace(numbered[0], ' ') };
+  }
+
   for (const { pattern, countDays, isVague } of dayChanges) {
     const match: RegExpExecArray | null = pattern.exec(text);
     if (match !== null) {
@@ -297,11 +304,12 @@ export function readBeatTime(text: string, { previous, from }: ReadBeatTimeConte
   const chosen: number = chooseTimeClause(clauses);
   const span: ReadSpan = chosen < 0 ? { notes: [] } : readSpan(clauses[chosen] as string);
   const isAfterMidnight: boolean =
-    dayChange.days === 0 && span.start !== undefined && isPastMidnightAfter(previous, span.start);
+    dayChange.days === 0 && dayChange.day === undefined && span.start !== undefined && isPastMidnightAfter(previous, span.start);
   const note: string = [...span.notes, ...clauses.filter((_, index) => index !== chosen)]
     .filter((part) => part.length > 0)
     .join(', ');
-  const day: number = previous === undefined ? 1 : previous.day + dayChange.days + (isAfterMidnight ? 1 : 0);
+  const relativeDay: number = previous === undefined ? 1 : previous.day + dayChange.days + (isAfterMidnight ? 1 : 0);
+  const day: number = dayChange.day ?? relativeDay;
   const hasPoint: boolean = span.start !== undefined || span.until !== undefined;
 
   return {

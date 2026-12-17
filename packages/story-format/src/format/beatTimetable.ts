@@ -40,6 +40,10 @@ export interface TimetableRules {
   readonly jumpMinutes: number;
 }
 
+export type TimetableIssue =
+  | { readonly kind: 'back-in-time'; readonly beat: number; readonly after: number; readonly minutes?: number }
+  | { readonly kind: 'missing-time'; readonly beat: number };
+
 interface MinuteRange {
   readonly earliest: number;
   readonly latest: number;
@@ -236,4 +240,22 @@ function relateBeat(
   }
 
   return previous === undefined ? { kind: 'first' } : relateTimes(previous, time, rules);
+}
+
+export function findTimetableIssues(timetable: readonly TimetableBeat[]): readonly TimetableIssue[] {
+  const isPlaced = ({ time }: TimetableBeat): boolean => time !== undefined && startOf(time) !== undefined;
+  const firstPlaced: number = timetable.findIndex(isPlaced);
+  const lastPlaced: number = timetable.length - 1 - [...timetable].reverse().findIndex(isPlaced);
+
+  return timetable.flatMap((beat, index): TimetableIssue[] => {
+    if (beat.relation.kind === 'back') {
+      const { after, minutes } = beat.relation;
+      return [{ kind: 'back-in-time', beat: beat.number, after, ...(minutes === undefined ? {} : { minutes }) }];
+    }
+
+    const isBetweenPlacedBeats: boolean = firstPlaced >= 0 && index > firstPlaced && index < lastPlaced;
+    return isBetweenPlacedBeats && beat.relation.kind !== 'aside' && !isPlaced(beat)
+      ? [{ kind: 'missing-time', beat: beat.number }]
+      : [];
+  });
 }

@@ -1,6 +1,7 @@
 import type { ISceneRepository, SceneRosterEntry } from '@storyboard/story-model';
 import {
   readBeatTime,
+  type BeatAside,
   type BeatTime,
   type SceneBeat,
   type SceneBeatDetail,
@@ -8,18 +9,34 @@ import {
   type ValueOrigin,
 } from '@storyboard/story-format';
 
+import {
+  removeOffscreenEntries,
+  writeOffscreenEntry,
+  type OffscreenChange,
+  type OffscreenEditRequest,
+  type OffscreenEditResult,
+} from '#app/scenes/offscreenEdit';
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
-export type SceneBeatField = 'cast' | 'place' | 'time' | 'break';
+export type SceneBeatField = 'cast' | 'place' | 'time' | 'aside' | 'offscreen' | 'break';
 
-export const sceneBeatFields: readonly SceneBeatField[] = ['cast', 'place', 'time', 'break'];
+export const sceneBeatFields: readonly SceneBeatField[] = [
+  'cast',
+  'place',
+  'time',
+  'aside',
+  'offscreen',
+  'break',
+];
 
 export interface SceneBeatChanges {
   readonly text?: string;
   readonly cast?: readonly string[];
   readonly place?: string;
   readonly time?: string;
+  readonly aside?: BeatAside;
+  readonly offscreen?: OffscreenChange;
   readonly break?: boolean;
 }
 
@@ -30,6 +47,7 @@ export interface EditSceneBeatRequest {
   readonly changes: SceneBeatChanges;
   readonly origin: ValueOrigin;
   readonly removedFields: readonly SceneBeatField[];
+  readonly removedOffscreen?: string;
 }
 
 export type EditSceneBeatResult =
@@ -42,7 +60,7 @@ export type EditSceneBeatResult =
     }
   | {
       readonly ok: false;
-      readonly kind: 'missing' | 'no-beat' | 'unknown-reference';
+      readonly kind: 'missing' | 'no-beat' | 'unknown-reference' | 'refused-offscreen';
       readonly message: string;
     }
   | UseCaseFailure;
@@ -54,7 +72,8 @@ function detailOf(beat: SceneBeat): SceneBeatDetail {
 function findPreviousTime(beats: readonly SceneBeat[], beatNumber: number): BeatTime | undefined {
   return beats
     .slice(0, beatNumber - 1)
-    .flatMap((beat) => detailOf(beat).time ?? [])
+    .map(detailOf)
+    .flatMap(({ time, aside }) => (time === undefined || aside !== undefined ? [] : [time]))
     .at(-1);
 }
 
@@ -71,15 +90,16 @@ function applyBeatChanges(
     changes.time === undefined
       ? beat.time
       : readBeatTime(changes.time, { from: origin, ...(previous === undefined ? {} : { previous }) });
+  const aside: BeatAside | undefined = changes.aside ?? beat.aside;
   const shouldBreak: boolean | undefined = changes.break ?? beat.break;
 
-  const { cast: _cast, place: _place, time: _time, break: _break, ...untouched } = beat;
   return {
-    ...untouched,
     text: changes.text ?? beat.text,
     ...(cast !== undefined && isKept('cast') ? { cast: [...cast] } : {}),
     ...(place !== undefined && isKept('place') ? { place } : {}),
     ...(time !== undefined && isKept('time') ? { time } : {}),
+    ...(aside !== undefined && isKept('aside') ? { aside } : {}),
+    ...(beat.offscreen === undefined ? {} : { offscreen: beat.offscreen }),
     ...(shouldBreak !== undefined && isKept('break') ? { break: shouldBreak } : {}),
   };
 }
@@ -117,7 +137,17 @@ export class EditSceneBeatUseCase implements IUseCase<EditSceneBeatRequest, Edit
       };
     }
 
-    const edited: SceneBeatDetail = applyBeatChanges(beats, request);
+    const changed: SceneBeatDetail = applyBeatChanges(beats, request);
+    const offscreen: OffscreenEditResult = await this.editOffscreen(request, changed, beats.length);
+    if (!offscreen.ok) {
+      return { ok: false, kind: 'refused-offscreen', message: offscreen.message };
+    }
+
+    const { offscreen: _replaced, ...beatWithoutOffscreen } = changed;
+    const edited: SceneBeatDetail = {
+      ...beatWithoutOffscreen,
+      ...(offscreen.entries.length === 0 ? {} : { offscreen: offscreen.entries }),
+    };
     const unknown: readonly string[] = await scenes.findUnknownBeatReferences(request.workspaceRoot, edited);
     if (unknown.length > 0) {
       return {
@@ -133,5 +163,27 @@ export class EditSceneBeatUseCase implements IUseCase<EditSceneBeatRequest, Edit
       beats.map((beat, index) => (index === request.beatNumber - 1 ? edited : beat)),
     );
     return { ok: true, kind: 'edited', stem: found.file.stem, beatNumber: request.beatNumber, beat: edited };
+  }
+
+  private async editOffscreen(
+    request: EditSceneBeatRequest,
+    beat: SceneBeatDetail,
+    beatCount: number,
+  ): Promise<OffscreenEditResult> {
+    const { changes, removedFields, removedOffscreen, beatNumber, origin, workspaceRoot } = request;
+    const edit: OffscreenEditRequest = { beat, beatNumber, beatCount, origin };
+    const slugOf = async (reference: string): Promise<string> =>
+      (await this.dependencies.scenes.findCharacterSlug(workspaceRoot, reference)) ?? reference;
+
+    if (removedFields.includes('offscreen')) {
+      return removeOffscreenEntries(
+        edit,
+        removedOffscreen === undefined ? undefined : await slugOf(removedOffscreen),
+      );
+    }
+
+    return changes.offscreen === undefined
+      ? { ok: true, entries: beat.offscreen ?? [] }
+      : writeOffscreenEntry(edit, { ...changes.offscreen, who: await slugOf(changes.offscreen.who) });
   }
 }

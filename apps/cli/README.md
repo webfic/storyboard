@@ -301,16 +301,31 @@ A scene's target length is the `targetWordCount` of its card header. `scene set 
 writes it (`--all` for every scene), and `scene unset <scene> target-words` removes it, after which the
 `[목표 분량]` line of the scene text or a length derived from the scene's text is used. `scene show`
 prints the target length in force and where it came from; under `--json` it also lists the beats as
-`{ number, text, cast?, place?, time?, break? }` (cast as card ids, place as the background card's name).
+`{ number, text, cast?, place?, time?, timeValue?, aside?, offscreen?, relation?, break? }` (cast as card ids,
+place as the background card's name, `time` as text and `timeValue` as the stored value).
 It also prints where the scene breaks (`---`) will fall — the passages and the beats each covers,
 `passages` under `--json` — when the beats carry a place, a time or a break; otherwise the model
 decides them while drafting.
 
+When beats have times, `scene show` prints the timetable: each beat's time, who wrote it, and the gap to
+the last beat before it that has a time (`relation` under `--json`). It lists beats that go back in time
+and beats without a time between beats that have one (`timesToCheck`), and the characters who are off
+screen, where they are, what they do and over which beats (`offscreen`). `doctor` reports scenes with
+beats that go back in time.
+
 `scene set <scene> --beat <n>` changes one beat without regenerating the others: `--text`,
 `--cast <ids>` (comma separated), `--place <card>`, `--time <text>` and `--break true|false`.
+`--time` takes text and reads it against the beat before: `오후 4시`, `다음 날 아침`, `2일째 오전 9시`,
+`오후 2시부터 4시까지`. Text that names no hour or part of the day is kept as a note.
+`--aside past|meanwhile` marks a beat told out of order (a flashback, or the same time elsewhere), which
+the order check skips. `--offscreen <character> --doing <text>` writes what a character who is not in the
+beat does from that beat on, until they appear again or have another entry; `--at <background>` says
+where, and `--known true|false|<beat number>` whether the point-of-view character knows (or from which
+beat). Run without a terminal, the entry is marked as the agent's: it must name existing cards, and it
+never changes or removes an entry the author wrote.
 `--break true` starts a new passage at that beat; `--break false` keeps it in the passage before
-even when its place or time changes. `scene unset <scene> --beat <n> <cast|place|time|break>` removes
-one field. A cast or place that matches no card is refused.
+even when its place or time changes. `scene unset <scene> --beat <n> <cast|place|time|aside|offscreen|break>`
+removes one field (`offscreen --offscreen <character>` removes one entry). A cast or place that matches no card is refused.
 
 `scene show`, `scene plot` and `scene set --beat` also list the moves nobody saw: a character who is
 in a beat, missing from the next ones and back in another place (`movesToCheck` under `--json`, by
@@ -326,6 +341,8 @@ storyboard scene unset 3 target-words
 storyboard scene set 3 --beat 12 --break true
 storyboard scene set 3 --beat 7 --break false
 storyboard scene set 3 --beat 41 --text "불이 꺼진다" --cast hana,jun
+storyboard scene set 3 --beat 7 --time "다음 날 오전 9시"
+storyboard scene set 3 --beat 7 --offscreen jun --doing "가게를 정리한다" --at shop --known false
 storyboard scene unset 3 --beat 12 break
 ```
 

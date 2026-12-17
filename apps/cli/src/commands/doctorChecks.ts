@@ -433,6 +433,26 @@ export class DoctorChecks {
     ];
   }
 
+  private sceneTimes(sceneCards: SceneCardCensus['cards']): DoctorCheck[] {
+    const backInTime: string[] = sceneCards.flatMap(({ fileName, card }) => {
+      const beats: number[] = this.container.drafts
+        .findTimesToCheck(card.beats)
+        .flatMap((issue) => (issue.kind === 'back-in-time' ? [issue.beat] : []));
+      return beats.length === 0 ? [] : [`${fileName.replace(/\.card$/, '')} 비트 ${beats.join('·')}`];
+    });
+
+    return backInTime.length === 0
+      ? []
+      : [
+          {
+            status: 'warn',
+            label: '씬 시각',
+            detail: `앞 비트보다 이른 비트가 있습니다: ${backInTime.join(', ')}. 시각을 고치거나, 회상이면 시간 순서에서 벗어난 비트로 표시하세요.`,
+            fix: 'storyboard scene set <씬> --beat <n> --aside past',
+          },
+        ];
+  }
+
   private async surveySceneCards(): Promise<SceneCardCensus> {
     const { cards, unreadable } = await new WorkspaceInput(this.container).readSceneCards();
     const withoutBeats: number = cards.filter(({ card }) => (card.beats?.length ?? 0) === 0).length;
@@ -566,6 +586,7 @@ export class DoctorChecks {
     return [
       { status: 'ok', label: '워크스페이스', detail: root.fsPath },
       ...runChecks(workspaceLayoutChecks),
+      ...this.sceneTimes(survey.census.cards),
       ...this.sceneLengthReach(survey.census.largestSceneTarget),
       ...(await this.storyState()),
       ...(await this.chapterSummaries()),

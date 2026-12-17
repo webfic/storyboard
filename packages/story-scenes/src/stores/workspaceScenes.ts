@@ -473,10 +473,20 @@ export class WorkspaceScenes implements ISceneRepository {
     const resolvers: SceneCastResolvers = this.resolversOf(await this.dependencies.cards.loadRoster(workspaceRoot));
     const characters: string[] = [...(beat.cast ?? []), ...(beat.offscreen ?? []).map(({ who }) => who)];
     const unknownCast: string[] = characters.filter((reference) => resolvers.characterIdOf(reference) === undefined);
-    const unknownPlace: string[] =
-      beat.place === undefined || resolvers.placeIdOf(beat.place) !== undefined ? [] : [beat.place];
+    const agentPlaces: string[] = (beat.offscreen ?? []).flatMap(({ from, place }) =>
+      from === 'agent' && place !== undefined ? [place] : [],
+    );
+    const unknownPlaces: string[] = [...(beat.place === undefined ? [] : [beat.place]), ...agentPlaces].filter(
+      (reference) => resolvers.placeIdOf(reference) === undefined,
+    );
 
-    return [...unknownCast, ...unknownPlace];
+    return [...unknownCast, ...unknownPlaces];
+  }
+
+  public async findCharacterSlug(workspaceRoot: StoryUri, reference: string): Promise<string | undefined> {
+    const cards: CardRoster = await this.dependencies.cards.loadRoster(workspaceRoot);
+    const id: string | undefined = this.resolversOf(cards).characterIdOf(reference);
+    return id === undefined ? undefined : cards.lookup.slugOf(id);
   }
 
   private resolversOf(cards: CardRoster): SceneCastResolvers {

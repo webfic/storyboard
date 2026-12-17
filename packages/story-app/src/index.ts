@@ -20,6 +20,7 @@ export {
   type SceneBeatField,
   sceneBeatFields,
 } from '#app/scenes/editSceneBeatUseCase';
+export type { OffscreenChange } from '#app/scenes/offscreenEdit';
 export type { MoveSceneResult } from '#app/scenes/moveSceneUseCase';
 export type { RemoveSceneResult } from '#app/scenes/removeSceneUseCase';
 export type { RenameSceneResult } from '#app/scenes/renameSceneUseCase';

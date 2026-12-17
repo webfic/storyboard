@@ -3,6 +3,7 @@ interface StoryboardRelativePaths {
   readonly metadataDirectory: string;
   readonly projectJson: string;
   readonly structure: string;
+  readonly chronology: string;
   readonly cacheDatabase: string;
   readonly cacheDirectory: string;
   readonly sceneCacheDirectory: string;
@@ -28,6 +29,7 @@ export const STORYBOARD_RELATIVE_PATHS: StoryboardRelativePaths = {
   metadataDirectory: '.storyboard',
   projectJson: '.storyboard/project.json',
   structure: '.storyboard/structure.yaml',
+  chronology: '.storyboard/chronology.yaml',
   cacheDatabase: '.storyboard/cache/storyboard.db',
   cacheDirectory: '.storyboard/cache',
   sceneCacheDirectory: '.storyboard/cache/scenes',

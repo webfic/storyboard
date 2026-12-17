@@ -28,13 +28,14 @@ import {
   type SetSceneTargetLengthResult,
   SetSceneTargetLengthUseCase,
 } from '#app/scenes/setSceneTargetLengthUseCase';
-import type { ISceneRenameFollower } from '@storyboard/story-model';
+import type { IChronologyRepository, ISceneRenameFollower } from '@storyboard/story-model';
 
 export interface SceneManagerDependencies {
   readonly stores: SceneStores;
   readonly fileSystem: IFileSystem;
   readonly logger: IStoryboardLogger;
   readonly cards: WorkspaceCards;
+  readonly chronology: IChronologyRepository;
   readonly renameFollowers: readonly ISceneRenameFollower[];
 }
 
@@ -47,7 +48,7 @@ export class SceneManager {
   private readonly editSceneBeatUseCase: EditSceneBeatUseCase;
 
   public constructor(dependencies: SceneManagerDependencies) {
-    const { stores, fileSystem, logger, cards, renameFollowers } = dependencies;
+    const { stores, fileSystem, logger, cards, chronology, renameFollowers } = dependencies;
     const scenes: WorkspaceScenes = stores.bundles;
     const sceneRenumberer: ISceneRenumberer = stores.renumberer;
 
@@ -64,6 +65,7 @@ export class SceneManager {
       logger,
       fileSystem,
       cards,
+      chronology,
       scenes,
       sceneRenumberer,
     });

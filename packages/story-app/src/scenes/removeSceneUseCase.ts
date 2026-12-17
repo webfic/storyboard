@@ -1,6 +1,7 @@
 import {
   type CardRoster,
   draftPath,
+  type IChronologyRepository,
   type ICardRepository,
   type ISceneRepository,
   type SceneRosterEntry,
@@ -8,8 +9,11 @@ import {
 import {
   draftRevisionRelativeDirectory,
   joinStoryPath,
+  removeSceneFromChronology,
   retargetRemovedSceneWindows,
   sceneCacheRelativeDirectory,
+  type ChronologyRemoval,
+  type StoryChronology,
   type RemovedSceneNeighbours,
   type Statement,
   type StoryUri,
@@ -31,6 +35,7 @@ export type RemoveSceneResult =
       readonly kind: 'removed';
       readonly stem: string;
       readonly renamed: readonly SceneStemChange[];
+      readonly chronologyEvents: readonly string[];
     }
   | { readonly ok: false; readonly kind: 'missing'; readonly message: string }
   | UseCaseFailure;
@@ -39,6 +44,7 @@ export interface RemoveSceneUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly fileSystem: IFileSystem;
   readonly cards: ICardRepository;
+  readonly chronology: IChronologyRepository;
   readonly scenes: ISceneRepository;
   readonly sceneRenumberer: ISceneRenumberer;
 }
@@ -72,12 +78,14 @@ export class RemoveSceneUseCase implements IUseCase<RemoveSceneRequest, RemoveSc
     await renumberer.withdraw(root, removedSceneId);
     await this.deleteSceneFiles(root, removing);
     await this.retargetCardSceneWindows(root, removedSceneId, neighbours);
+    const chronologyEvents: readonly string[] = await this.retargetChronology(root, removedSceneId, neighbours);
 
     return {
       ok: true,
       kind: 'removed',
       stem: removing.file.stem,
       renamed: await renumberer.renumber(root),
+      chronologyEvents,
     };
   }
 
@@ -111,6 +119,22 @@ export class RemoveSceneUseCase implements IUseCase<RemoveSceneRequest, RemoveSc
         await cards.rewriteBundle(root, bundle, { header: bundle.header, statements });
       }
     }
+  }
+
+  private async retargetChronology(
+    root: StoryUri,
+    removedSceneId: string,
+    neighbours: RemovedSceneNeighbours,
+  ): Promise<readonly string[]> {
+    const stored: StoryChronology | undefined = await this.dependencies.chronology.read(root);
+    const removal: ChronologyRemoval | undefined =
+      stored === undefined ? undefined : removeSceneFromChronology(stored, removedSceneId, neighbours);
+    if (removal === undefined) {
+      return [];
+    }
+
+    await this.dependencies.chronology.write(root, removal.chronology);
+    return removal.events;
   }
 
   private async deleteSceneFiles(root: StoryUri, removing: SceneRosterEntry): Promise<void> {

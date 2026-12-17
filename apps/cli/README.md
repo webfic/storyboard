@@ -99,6 +99,9 @@ check`. `storyboard --help` groups the commands the same way: 시작하기, 기�
 storyboard status                 # contract, outline, cards, scenes, drafts, manuscript + next command
 storyboard project show           # the contract, and which fields are still empty
 storyboard project upgrade        # move a 2.0.0 work to 2.1: lists every beat time and its value, writes after you confirm
+storyboard chronology show        # the work's days in order: scenes placed on days, events outside the scenes, and what does not fit (no model)
+storyboard chronology place 004 7년 전 --past   # put a scene on a day of the work (3, 3일째, 7년 전); --past reads it as a flashback
+storyboard chronology event add letter --when "7년 전" --what "준이 편지를 숨긴다" --who jun --reveal 004   # an event no scene shows
 storyboard scene list             # number · thread · title · state (초안 없음 / 초안 / 낡음); the thread column only when there are two
 storyboard scene create "옥상에서 둘이 처음 마주친다" --name rooftop --after 2   # the studio fills it; --after inserts and renumbers
 storyboard scene move rooftop --after 5   # folders and drafts behind it are renumbered (001-…, 002-…)

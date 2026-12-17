@@ -1,4 +1,5 @@
 import type {
+  StoryChronology,
   StoryUri,
   StoryboardProject,
   OutlineCharacterBrief,
@@ -10,6 +11,11 @@ import type { GeneratedSceneSeed } from '#model/domain/sceneSeedFactory';
 export interface IProjectRepository {
   read(uri: StoryUri): Promise<StoryboardProject>;
   write(uri: StoryUri, project: StoryboardProject): Promise<void>;
+}
+
+export interface IChronologyRepository {
+  read(workspaceRoot: StoryUri): Promise<StoryChronology | undefined>;
+  write(workspaceRoot: StoryUri, chronology: StoryChronology): Promise<void>;
 }
 
 export interface INovelOutlineRepository {

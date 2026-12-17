@@ -8,6 +8,7 @@ import {
   UsageMeter,
 } from '@storyboard/story-ai';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
+import { ChronologyCardReferences } from '@storyboard/story-planning';
 import { buildSceneStores, type SceneStores } from '#app/composition/sceneStores';
 import { SceneManager } from '#app/scenes/sceneManager';
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
@@ -20,6 +21,7 @@ import { WorkspaceStores } from '@storyboard/story-cache';
 import { type NoteHttpFetch } from '@storyboard/story-notes';
 import { buildPlanningStores, type PlanningStores } from '#app/composition/planningStores';
 import { ProjectManager } from '#app/planning/projectManager';
+import { ChronologyManager } from '#app/planning/chronologyManager';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import { buildCardStores, type CardStores } from '#app/composition/cardStores';
 import { CardManager } from '#app/cards/cardManager';
@@ -77,6 +79,7 @@ export interface StoryboardApplicationOptions {
 
 interface EngineGraph {
   readonly projectDesk: ProjectManager;
+  readonly chronologyDesk: ChronologyManager;
   readonly manuscriptDesk: ManuscriptManager;
   readonly noteDesk: NoteManager;
   readonly interviewDesk: InterviewManager;
@@ -107,6 +110,7 @@ export class StoryboardApplication {
   public readonly notes: NoteManager;
   public readonly interviews: InterviewManager;
   public readonly project: ProjectManager;
+  public readonly chronology: ChronologyManager;
   public readonly workspace: WorkspaceManager;
   public readonly runGate: RunGate;
   private readonly resourceRoots: readonly StoryUri[];
@@ -134,6 +138,7 @@ export class StoryboardApplication {
     this.notes = services.noteDesk;
     this.interviews = services.interviewDesk;
     this.project = services.projectDesk;
+    this.chronology = services.chronologyDesk;
     this.workspace = services.workspaceDesk;
     this.runGate = services.workspaceDesk.runGate;
     this.resourceRoots = dependencies.resourceRoots ?? [];
@@ -237,7 +242,10 @@ function buildServices(
     logger: foundation.logger,
     aiGateway: foundation.aiGateway,
     workspaceStores: foundation.workspaceStores,
-    referenceHolders: [foundation.sceneStores.cardReferences],
+    referenceHolders: [
+      foundation.sceneStores.cardReferences,
+      new ChronologyCardReferences(foundation.planningStores.chronology),
+    ],
     studioProposals: studioProposalApplier,
     recommendations: foundation.sceneStores.cardRecommendations,
   });
@@ -246,7 +254,13 @@ function buildServices(
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,
     cards: foundation.cards,
+    chronology: foundation.planningStores.chronology,
     renameFollowers: [foundation.draftStores.revisionPlanRecorder],
+  });
+  const chronologyDesk: ChronologyManager = new ChronologyManager({
+    chronology: foundation.planningStores.chronology,
+    scenes: foundation.scenes,
+    cards: foundation.cards,
   });
   const projectDesk: ProjectManager = new ProjectManager({
     stores: foundation.planningStores,
@@ -342,6 +356,7 @@ function buildServices(
 
   return {
     projectDesk,
+    chronologyDesk,
     manuscriptDesk,
     noteDesk,
     interviewDesk,

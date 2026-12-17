@@ -68,7 +68,7 @@ const hoursOfPart: Readonly<Record<DayPart, readonly [from: number, to: number]>
   night: [20, 30],
 };
 
-function rangeOf(day: number, point: string): MinuteRange {
+export function minuteRangeOf(day: number, point: string): MinuteRange {
   const dayStart: number = (day - 1) * minutesPerDay;
   if (!isDayPart(point)) {
     const minute: number = dayStart + minutesOfClock(point);
@@ -85,7 +85,7 @@ function startOf(time: BeatTime): string | undefined {
 
 function startRangeOf(time: BeatTime): MinuteRange | undefined {
   const start: string | undefined = startOf(time);
-  return start === undefined ? undefined : rangeOf(time.day, start);
+  return start === undefined ? undefined : minuteRangeOf(time.day, start);
 }
 
 function endRangeOf(time: BeatTime): MinuteRange | undefined {
@@ -93,7 +93,7 @@ function endRangeOf(time: BeatTime): MinuteRange | undefined {
     return startRangeOf(time);
   }
 
-  const end: MinuteRange = rangeOf(time.day, time.until);
+  const end: MinuteRange = minuteRangeOf(time.day, time.until);
   const start: MinuteRange | undefined = startRangeOf(time);
   const isOverMidnight: boolean = start !== undefined && end.latest < start.earliest;
   return isOverMidnight

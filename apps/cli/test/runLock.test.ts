@@ -193,6 +193,7 @@ describe('CLI verbs and the run lock', () => {
       'tui',
       'help',
       'project show',
+      'chronology show',
       'scene list',
       'scene show',
       'outline show',

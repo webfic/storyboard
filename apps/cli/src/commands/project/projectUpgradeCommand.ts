@@ -4,6 +4,7 @@ import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import { describeBeatTimeValue, hasReadablePoint } from '@/commands/scene/beatTimeViews';
+import { guessAsideFromNote, type BeatAside } from '@storyboard/story-format';
 import type { ProjectUpgradePlan, ProjectUpgradeReading, SceneTimeUpgrade } from '@storyboard/story-app';
 
 function describeScene({ stem, times }: SceneTimeUpgrade): string[] {
@@ -17,8 +18,16 @@ function describeScene({ stem, times }: SceneTimeUpgrade): string[] {
   ];
 }
 
+function describeUnmarkedAsides({ stem, times }: SceneTimeUpgrade): string[] {
+  return times.flatMap(({ beat, after }) => {
+    const aside: BeatAside | undefined = guessAsideFromNote(after);
+    return aside === undefined ? [] : [`  storyboard scene set ${stem} --beat ${beat} --aside ${aside}`];
+  });
+}
+
 function describePlan({ from, to, scenes }: ProjectUpgradePlan): string[] {
   const timeCount: number = scenes.reduce((count, { times }) => count + times.length, 0);
+  const asides: string[] = scenes.flatMap(describeUnmarkedAsides);
   const changedPrompts: string[] = scenes.filter(({ hasNewPromptText }) => hasNewPromptText).map(({ stem }) => stem);
 
   return [
@@ -26,6 +35,13 @@ function describePlan({ from, to, scenes }: ProjectUpgradePlan): string[] {
     ...(timeCount === 0
       ? ['비트에 시각이 적힌 씬이 없어 project.json 의 형식 버전만 바꿉니다.']
       : [`씬 ${scenes.length}개의 비트 시각 ${timeCount}개를 값으로 바꿉니다.`, '', ...scenes.flatMap(describeScene)]),
+    ...(asides.length === 0
+      ? []
+      : [
+          '',
+          '회상이나 같은 때 다른 곳으로 읽히는 비트가 있습니다. 바꾼 뒤에 맞는 것만 표시하세요.',
+          ...asides,
+        ]),
     ...(changedPrompts.length === 0
       ? []
       : [

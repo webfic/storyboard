@@ -5,6 +5,7 @@ import {
   type StyleDirective,
   type PromptVariantId,
 } from '@storyboard/story-contracts';
+import type { BeatAside } from '@storyboard/story-format';
 import { renderPrompt } from '#ai/prompts/promptResource';
 import { type PromptArtifact, type PromptModule } from '#ai/prompts/types';
 import { promptTuning } from '#ai/prompts/promptTuning';
@@ -20,6 +21,7 @@ export interface SceneSectionExpansionInput {
   readonly castFacts?: readonly string[];
   readonly skeletonFacts?: readonly string[];
   readonly sceneCoordinates?: readonly string[];
+  readonly asides?: readonly BeatAside[];
   readonly catchphraseLimits?: readonly string[];
   readonly sentenceFrameLimit?: string;
   readonly withheldAddressTerms?: readonly string[];
@@ -49,6 +51,8 @@ export const SceneSectionExpansionPrompt: PromptModule<
         skeletonFacts: input.skeletonFacts ?? [],
         hasSceneCoordinates: (input.sceneCoordinates ?? []).length > 0,
         sceneCoordinates: input.sceneCoordinates ?? [],
+        hasPastBeats: input.asides?.includes('past') === true,
+        hasMeanwhileBeats: input.asides?.includes('meanwhile') === true,
         hasCatchphraseLimits: (input.catchphraseLimits ?? []).length > 0,
         catchphraseLimits: input.catchphraseLimits ?? [],
         sentenceFrameLimit: input.sentenceFrameLimit,

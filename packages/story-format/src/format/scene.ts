@@ -10,7 +10,7 @@ import {
   type OffscreenEntry,
   type SceneAnchor,
 } from '#format/element/beatTime';
-import { describeBeatTime } from '#format/format/beatTimeText';
+import { asideWords, describeBeatTime } from '#format/format/beatTimeText';
 
 export const sceneFileNamePattern: RegExp = /^(\d+)-([a-z0-9][a-z0-9-]*)\.card$/;
 export const sceneStemPattern: RegExp = /^(\d+)-([a-z0-9][a-z0-9-]*)$/;
@@ -95,20 +95,31 @@ export const sceneBeatCoordinateLabels: Readonly<Record<'cast' | 'place' | 'time
   time: '시각',
 };
 
+function describeTimeOfBeat({ time, aside }: SceneBeatDetail): string | undefined {
+  const words: readonly string[] = [
+    ...(aside === undefined ? [] : [asideWords[aside]]),
+    ...(time === undefined ? [] : [describeBeatTime(time)]),
+  ];
+
+  return words.length === 0 ? undefined : words.join(', ');
+}
+
 export function formatSceneBeatCoordinates(
   beat: SceneBeat,
   castName: (ref: string) => string = (ref) => ref,
+  tellTime: (beat: SceneBeatDetail) => string | undefined = describeTimeOfBeat,
 ): string | undefined {
   if (typeof beat === 'string') {
     return undefined;
   }
 
+  const time: string | undefined = tellTime(beat);
   const coordinates: string[] = [
     beat.cast && beat.cast.length > 0
       ? `${sceneBeatCoordinateLabels.cast}: ${beat.cast.map(castName).join(', ')}`
       : undefined,
     beat.place ? `${sceneBeatCoordinateLabels.place}: ${beat.place}` : undefined,
-    beat.time ? `${sceneBeatCoordinateLabels.time}: ${describeBeatTime(beat.time)}` : undefined,
+    time === undefined ? undefined : `${sceneBeatCoordinateLabels.time}: ${time}`,
   ].filter((part): part is string => part !== undefined);
 
   return coordinates.length > 0 ? coordinates.join(' / ') : undefined;
@@ -117,8 +128,9 @@ export function formatSceneBeatCoordinates(
 export function renderSceneBeat(
   beat: SceneBeat,
   castName: (ref: string) => string = (ref) => ref,
+  tellTime: (beat: SceneBeatDetail) => string | undefined = describeTimeOfBeat,
 ): string {
-  const coordinates: string | undefined = formatSceneBeatCoordinates(beat, castName);
+  const coordinates: string | undefined = formatSceneBeatCoordinates(beat, castName, tellTime);
 
   return coordinates === undefined ? sceneBeatText(beat) : `${sceneBeatText(beat)}\n(${coordinates})`;
 }

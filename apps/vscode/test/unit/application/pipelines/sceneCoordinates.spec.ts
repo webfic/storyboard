@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { listSceneCoordinates, sceneCoordinatesFromBeats } from '@storyboard/story-drafts';
 import { countMissingSceneCoordinates, extractSceneCoordinates, placeWordSet, sectionPlaces, sectionSceneCoordinates } from '../../../../../../packages/story-drafts/src/pipeline/sceneCoordinates';
 import type { SceneBeat } from '@storyboard/story-format';
+import { wordBeatsForPrompt } from '../../../../../../packages/story-drafts/src/pipeline/beatWording';
+
+const untimed = wordBeatsForPrompt([], (ref) => ref, 60);
 
 const morning = '시각: 아침 / 장소: 거실 / 있는 사람: 나, 은하';
 const afternoon = '시각: 방과 후 / 장소: 교문 앞 / 있는 사람: 나';
@@ -53,14 +56,15 @@ describe('scene coordinate markers', () => {
   });
 
   it('falls back to object beat coordinates, merging consecutive repeats', () => {
+    const beats: SceneBeat[] = [
+      { text: '일어난다', place: '거실', time: at('아침'), cast: ['ina'] },
+      { text: '밥을 먹는다', place: '거실', time: at('아침'), cast: ['ina'] },
+      '문자열 비트',
+      { text: '하교', place: '교문 앞', time: at('방과 후') },
+    ];
     const ledger = sceneCoordinatesFromBeats(
-      [
-        { text: '일어난다', place: '거실', time: at('아침'), cast: ['ina'] },
-        { text: '밥을 먹는다', place: '거실', time: at('아침'), cast: ['ina'] },
-        '문자열 비트',
-        { text: '하교', place: '교문 앞', time: at('방과 후') },
-      ],
-      (ref) => (ref === 'ina' ? '이나' : ref),
+      beats,
+      wordBeatsForPrompt(beats, (ref) => (ref === 'ina' ? '이나' : ref), 60),
     );
 
     expect(ledger.isAlignedWithBreaks).toBe(false);
@@ -77,7 +81,7 @@ describe('section scene coordinates', () => {
   it('marks the segments each section covers, a trailing break starting the next one', () => {
     const sections = ['아침 대목\n\n---', '오후 대목\n\n---\n\n밤 대목'];
 
-    expect(sectionSceneCoordinates(ledger, sections)).toEqual([
+    expect(sectionSceneCoordinates(ledger, sections, [], untimed)).toEqual([
       [`1. ${morning} ← 이번 구간`, `2. ${afternoon}`, `3. ${night}`],
       [`1. ${morning}`, `2. ${afternoon} ← 이번 구간`, `3. ${night} ← 이번 구간`],
     ]);
@@ -86,14 +90,14 @@ describe('section scene coordinates', () => {
   it('lists beat coordinates unmarked when they are not aligned with the breaks', () => {
     const fromBeats = { segments: [morning, afternoon], isAlignedWithBreaks: false };
 
-    expect(sectionSceneCoordinates(fromBeats, ['한 구간'])).toEqual([
+    expect(sectionSceneCoordinates(fromBeats, ['한 구간'], [], untimed)).toEqual([
       [`1. ${morning}`, `2. ${afternoon}`],
     ]);
   });
 
   it('gives nothing when the ledger is empty', () => {
     expect(
-      sectionSceneCoordinates({ segments: [], isAlignedWithBreaks: true }, ['a', 'b']),
+      sectionSceneCoordinates({ segments: [], isAlignedWithBreaks: true }, ['a', 'b'], [], untimed),
     ).toEqual([[], []]);
   });
 });
@@ -114,18 +118,18 @@ describe('section beat coordinates', () => {
   const sections = ['거실 대목\n\n---', '옥상 대목'];
 
   it('lists the beats of the segments this section covers under their segment line', () => {
-    expect(sectionSceneCoordinates(ledger, sections, beats, (ref) => (ref === 'mj' ? '만재' : '성재'))).toEqual([
+    expect(sectionSceneCoordinates(ledger, sections, beats, wordBeatsForPrompt(beats, (ref) => (ref === 'mj' ? '만재' : '성재'), 60))).toEqual([
       [
         '1. 장소: 집 거실 → 집 현관과 거실 / 시각: 저녁 8시 ~ 저녁 8시 45분 ← 이번 구간',
         '  1-1. 출연: 만재, 성재 / 장소: 집 거실 / 시각: 저녁 8시 — 소파에서 성재와 말한다',
-        '  1-2. 장소: 집 거실 / 시각: 저녁 8시 20분 — 동생이 캐묻는다',
-        '  1-3. 장소: 집 현관과 거실 / 시각: 저녁 8시 45분 — 엄마와 은하가 돌아온다',
+        '  1-2. 장소: 집 거실 / 시각: 20분 뒤 — 동생이 캐묻는다',
+        '  1-3. 장소: 집 현관과 거실 / 시각: 25분 뒤 — 엄마와 은하가 돌아온다',
         '2. 장소: 옥상 발코니 / 시각: 밤 9시',
       ],
       [
         '1. 장소: 집 거실 → 집 현관과 거실 / 시각: 저녁 8시 ~ 저녁 8시 45분',
         '2. 장소: 옥상 발코니 / 시각: 밤 9시 ← 이번 구간',
-        '  2-5. 장소: 옥상 발코니 / 시각: 밤 9시 — 옥상에 오른다',
+        '  2-5. 장소: 옥상 발코니 / 시각: 시각이 적힌 앞 사건에서 15분 뒤 — 옥상에 오른다',
       ],
     ]);
   });
@@ -133,7 +137,7 @@ describe('section beat coordinates', () => {
   it('keeps the segment lines alone when the ledger does not know its beats', () => {
     const withoutBeats = { segments: ledger.segments, isAlignedWithBreaks: true };
 
-    expect(sectionSceneCoordinates(withoutBeats, sections, beats)).toEqual([
+    expect(sectionSceneCoordinates(withoutBeats, sections, beats, wordBeatsForPrompt(beats, (ref) => ref, 60))).toEqual([
       ['1. 장소: 집 거실 → 집 현관과 거실 / 시각: 저녁 8시 ~ 저녁 8시 45분 ← 이번 구간', '2. 장소: 옥상 발코니 / 시각: 밤 9시'],
       ['1. 장소: 집 거실 → 집 현관과 거실 / 시각: 저녁 8시 ~ 저녁 8시 45분', '2. 장소: 옥상 발코니 / 시각: 밤 9시 ← 이번 구간'],
     ]);

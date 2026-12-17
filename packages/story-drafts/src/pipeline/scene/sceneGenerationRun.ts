@@ -1,3 +1,4 @@
+import { wordBeatsForPrompt, type PromptBeatWording } from '#drafts/pipeline/beatWording';
 import type { SkeletonCallParagraphs } from '#drafts/pipeline/skeletonBeats';
 import { SceneRunCheckpoints, type SceneRunState } from '#drafts/pipeline/scene/sceneRunCheckpoint';
 import {
@@ -48,6 +49,7 @@ export class SceneGenerationRun implements SceneRunState {
   public readonly onProgress?: RunSceneGenerationPipelineInput['onProgress'];
   public readonly shouldCancel?: () => boolean;
   public readonly narrativeSource: string;
+  public readonly wording: PromptBeatWording;
   public readonly design: string;
   public readonly breakPlan: SceneBreakPlan | undefined;
   public readonly tuning: ResolvedSceneGenerationTuning;
@@ -82,6 +84,7 @@ export class SceneGenerationRun implements SceneRunState {
     this.onProgress = resolved.onProgress;
     this.shouldCancel = resolved.shouldCancel;
     this.narrativeSource = resolved.narrativeSource;
+    this.wording = resolved.wording;
     this.design = resolved.design;
     this.breakPlan = resolved.breakPlan;
     this.tuning = resolved.tuning;
@@ -123,6 +126,7 @@ interface ResolvedExecutionContext {
   readonly onProgress?: RunSceneGenerationPipelineInput['onProgress'];
   readonly shouldCancel?: () => boolean;
   readonly narrativeSource: string;
+  readonly wording: PromptBeatWording;
   readonly design: string;
   readonly breakPlan: SceneBreakPlan | undefined;
   readonly tuning: ResolvedSceneGenerationTuning;
@@ -134,6 +138,7 @@ interface ResolvedExecutionContext {
 interface SceneNarrationInputs {
   readonly body: string;
   readonly narrativeParts: SceneNarrativeParts;
+  readonly wording: PromptBeatWording;
   readonly tuning: ResolvedSceneGenerationTuning;
   readonly beats: SceneBeat[];
   readonly breakPlan: SceneBreakPlan | undefined;
@@ -163,7 +168,8 @@ function resolveExecutionContext(input: RunSceneGenerationPipelineInput): Resolv
     providers,
     onProgress,
     shouldCancel,
-    narrativeSource: resolveNarrativeSource(context, narration),
+    narrativeSource: resolveNarrativeSource(narration),
+    wording: narration.wording,
     design: narration.narrativeParts.design,
     breakPlan: narration.breakPlan,
     tuning: narration.tuning,
@@ -185,13 +191,18 @@ function resolveNarrationInputs(input: RunSceneGenerationPipelineInput): SceneNa
   );
   const tuning: ResolvedSceneGenerationTuning = resolveSceneGenerationTuning(input.tuning);
   const beats: SceneBeat[] = context.scene.card?.beats ?? [];
-  const breakPlan: SceneBreakPlan | undefined = planSceneBreaks(
+  const wording: PromptBeatWording = wordBeatsForPrompt(
     beats,
     castNameOf(context),
     tuning.sceneBreakTimeJumpMinutes,
   );
+  const breakPlan: SceneBreakPlan | undefined = planSceneBreaks(
+    beats,
+    wording,
+    tuning.sceneBreakTimeJumpMinutes,
+  );
 
-  return { body, narrativeParts, tuning, beats, breakPlan };
+  return { body, narrativeParts, wording, tuning, beats, breakPlan };
 }
 
 function assertSceneBodyPresent(body: string): void {
@@ -213,13 +224,13 @@ function requireCharacterNames(context: SceneContext): string[] {
   return detectedCharacters;
 }
 
-function resolveNarrativeSource(context: SceneContext, narration: SceneNarrationInputs): string {
+function resolveNarrativeSource(narration: SceneNarrationInputs): string {
   return narration.breakPlan === undefined
     ? narration.narrativeParts.narrative
-    : renderPlannedNarrative(narration.beats, narration.breakPlan, castNameOf(context));
+    : renderPlannedNarrative(narration.beats, narration.breakPlan, narration.wording);
 }
 
-export function castNameOf(context: SceneContext): (ref: string) => string {
+function castNameOf(context: SceneContext): (ref: string) => string {
   const nameById: Map<string, string> = new Map(
     context.characters.map((character) => [character.id, character.name]),
   );

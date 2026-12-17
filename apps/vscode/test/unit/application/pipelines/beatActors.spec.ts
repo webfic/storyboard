@@ -2,15 +2,18 @@ import { at } from '../../support/timedBeats';
 import { describe, expect, it } from "vitest"
 
 import { countCatchphrase } from '@storyboard/story-model';
-import type { CharacterCard } from '@storyboard/story-format';
-import { addBeatNote, assembleActedSkeleton, actorKnowledge, beatRetryReasons, findBeatCatchphraseOveruse, findOverlongLines, liveBeatNotes, observablePassage, planActedBeats, witnessedPassages } from '../../../../../../packages/story-drafts/src/pipeline/beatActors';
+import type { CharacterCard, SceneBeat } from '@storyboard/story-format';
+import { wordBeatsForPrompt } from '../../../../../../packages/story-drafts/src/pipeline/beatWording';
+import { type ActedBeat, addBeatNote, assembleActedSkeleton, actorKnowledge, beatRetryReasons, findBeatCatchphraseOveruse, findOverlongLines, liveBeatNotes, observablePassage, planActedBeats, witnessedPassages } from '../../../../../../packages/story-drafts/src/pipeline/beatActors';
 
 const manjae: CharacterCard = { type: "character", id: "jo-man-jae", name: "조만재", role: "main", aliases: ["만재"] }
 const eunha: CharacterCard = { type: "character", id: "jung-eun-ha", name: "정은하", role: "main" }
+const actBeats = (beats: SceneBeat[], characters: CharacterCard[]): ActedBeat[] =>
+  planActedBeats(beats, characters, wordBeatsForPrompt(beats, (ref) => ref, 60))
 
 describe("planActedBeats", () => {
   it("names the cast from ids and aliases, opens a break where the place changes, and gives a castless beat to everyone", () => {
-    const beats = planActedBeats(
+    const beats = actBeats(
       [
         { text: "만재가 백과사전을 집는다", cast: ["jo-man-jae"], place: "거실", time: at("아침 6시") },
         { text: "은하가 벨을 누른다", cast: ["만재", "jung-eun-ha", "unknown"], place: "거실", time: at("아침 6시 10분") },
@@ -27,7 +30,7 @@ describe("planActedBeats", () => {
 })
 
 describe("witnessedPassages", () => {
-  const beats = planActedBeats(
+  const beats = actBeats(
     [
       { text: "a", cast: ["jo-man-jae"], place: "거실" },
       { text: "b", cast: ["jo-man-jae", "jung-eun-ha"], place: "거실" },
@@ -57,8 +60,8 @@ describe("catchphrase counting per beat", () => {
 
   it("exempts a catchphrase the beat text itself quotes", () => {
     const catchphrases = new Map([["조만재", ["세기의 철학자", "이 몸"]]])
-    const [plain] = planActedBeats([{ text: "만재가 허세를 부린다", cast: ["jo-man-jae"] }], [manjae])
-    const [quoting] = planActedBeats(
+    const [plain] = actBeats([{ text: "만재가 허세를 부린다", cast: ["jo-man-jae"] }], [manjae])
+    const [quoting] = actBeats(
       [{ text: '만재가 "세기의 철학자"를 두 번 외친다', cast: ["jo-man-jae"] }],
       [manjae]
     )
@@ -160,7 +163,7 @@ describe("beatRetryReasons", () => {
 
 describe("assembleActedSkeleton", () => {
   it("opens the scene and every break with a coordinate marker", () => {
-    const beats = planActedBeats(
+    const beats = actBeats(
       [
         { text: "a", cast: ["jo-man-jae"], place: "거실", time: at("아침") },
         { text: "b", cast: ["jo-man-jae", "jung-eun-ha"], place: "거실", time: at("아침") },

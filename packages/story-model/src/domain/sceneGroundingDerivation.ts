@@ -1,8 +1,8 @@
 import {
   type BackgroundCard,
-  describeBeatTime,
   sceneBeatText,
   sceneGroundingFieldKeys,
+  tellOpeningTime,
   type SceneBeat,
   type SceneFile,
   type SceneGrounding,
@@ -25,7 +25,7 @@ function firstBeatDetail(beats: readonly SceneBeat[] | undefined): {
     : {
         text: sceneBeatText(first),
         ...(first.place === undefined ? {} : { place: first.place }),
-        ...(first.time === undefined ? {} : { time: describeBeatTime(first.time) }),
+        ...(first.time === undefined ? {} : { time: tellOpeningTime(first.time) }),
       };
 }
 

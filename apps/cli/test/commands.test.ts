@@ -1706,7 +1706,7 @@ describe('scene set and scene unset --beat (#241)', () => {
     expect(shown.data).toMatchObject({
       beats: [{ relation: { kind: 'first' } }, { relation: { kind: 'later', after: 1, minutes: 20 } }, { relation: { kind: 'back' } }],
     });
-    expect((await run('doctor', args(['doctor']))).message).toContain('앞 비트보다 이른 비트가 있습니다: 001-harbor 비트 3');
+    expect((await run('doctor', args(['doctor']))).message).toContain('앞 비트보다 이르거나 회상으로 읽히는 비트가 있습니다: 001-harbor 비트 3');
 
     const aside = await run('scene set', args(['scene', 'set'], { beat: '3', aside: 'past' }, ['001-harbor']));
     expect(aside.data).toMatchObject({ timesToCheck: [], beat: { aside: 'past', time: '오전 9시' } });

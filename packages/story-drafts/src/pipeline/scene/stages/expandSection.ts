@@ -1,4 +1,4 @@
-import { castNameOf, type SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
+import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
 import { listBeatTimes, weighViolations } from '#drafts/pipeline/scene/skeletonChecks';
@@ -387,7 +387,7 @@ export class ExpandSectionStage implements ISceneStage {
       run.sceneCoordinates,
       sections,
       beats,
-      castNameOf(run.context),
+      run.wording,
     );
     const placesBySection: string[][] = sectionPlaces(run.sceneCoordinates, sections, beats);
     const passageNumbersBySection: number[][] = sectionPassageNumbers(sections);
@@ -641,6 +641,7 @@ export class ExpandSectionStage implements ISceneStage {
         castFacts: request.castFacts,
         skeletonFacts: run.skeletonFacts,
         sceneCoordinates: request.sceneCoordinates,
+        ...(run.wording.asides.length === 0 ? {} : { asides: run.wording.asides }),
         catchphraseLimits: request.catchphraseBudgets.map(describeCatchphraseBudget),
         ...(request.sentenceFrameBudget === undefined
           ? {}

@@ -52,6 +52,8 @@ export const SceneBeatArbiterPrompt: PromptModule<[input: SceneBeatArbiterInput,
     return renderPrompt('sceneBeatArbiter', variant, {
       view: {
         hasGrounding: grounding.length > 0,
+        isPastBeat: input.beat.aside === 'past',
+        isMeanwhileBeat: input.beat.aside === 'meanwhile',
         design: input.design,
         previousContext: input.previousContext,
         priorPassages: input.priorPassages,

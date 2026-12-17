@@ -276,9 +276,11 @@ export type {
   SceneNarrativeParts,
 } from '#format/format/scene';
 export { describeBeatTime, describeTimePoint, readBeatTime } from '#format/format/beatTimeText';
+export { BeatTelling, tellOpeningTime } from '#format/format/beatTelling';
+export type { ToldTimetableBeat } from '#format/format/beatTelling';
 export { upgradeBeatsFile } from '#format/format/beatUpgrade';
 export type { UpgradedBeatsFile, UpgradedBeatTime } from '#format/format/beatUpgrade';
-export { arrangeTimetable, findTimetableIssues, measureMinutesBetween } from '#format/format/beatTimetable';
+export { arrangeTimetable, findTimetableIssues, guessAsideFromNote, measureMinutesBetween } from '#format/format/beatTimetable';
 export type { BeatPresence, BeatRelation, TimetableBeat, TimetableIssue } from '#format/format/beatTimetable';
 export { readMissingGitignoreEntries, mergeStoryboardGitignore } from '#format/format/gitignore';
 export type {

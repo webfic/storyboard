@@ -2,17 +2,22 @@ import { describe, expect, it } from "vitest"
 
 import type { SceneBeat } from '@storyboard/story-format';
 import { at, timedBeats } from '../../support/timedBeats';
-import { applyPlannedSceneBreaks, countMissingSegmentMarkers, countSceneBreakLines, ensureLeadingMarker, findThinDialogueBeats, keepOnlyMarkers, planSceneBreaks, planSkeletonCalls, renderPlannedNarrative, restoreSceneBreaks } from '../../../../../../packages/story-drafts/src/pipeline/sceneBreakPlan';
+import { wordBeatsForPrompt } from '../../../../../../packages/story-drafts/src/pipeline/beatWording';
+import { applyPlannedSceneBreaks, countMissingSegmentMarkers, countSceneBreakLines, ensureLeadingMarker, findThinDialogueBeats, keepOnlyMarkers, planSceneBreaks, type SceneBreakPlan, planSkeletonCalls, renderPlannedNarrative, restoreSceneBreaks } from '../../../../../../packages/story-drafts/src/pipeline/sceneBreakPlan';
 import { findThinExpansionSpots } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
 
 const name = (ref: string): string => ref
+const breaksOf = (beats: SceneBeat[], castName = name, jumpMinutes = 60): SceneBreakPlan | undefined =>
+  planSceneBreaks(beats, wordBeatsForPrompt(beats, castName, jumpMinutes), jumpMinutes)
+const narrativeOf = (beats: SceneBeat[], plan: SceneBreakPlan, only?: readonly number[]): string =>
+  renderPlannedNarrative(beats, plan, wordBeatsForPrompt(beats, name, 60), only)
 
 function beat(place: string, time: string, extra: Partial<Exclude<SceneBeat, string>> = {}): SceneBeat {
   return { text: `${place}에서 ${time}에 일어난 일`, place, time: at(time), ...extra }
 }
 
 const isTimeJump = (before: string, after: string, jumpMinutes: number): boolean =>
-  planSceneBreaks(timedBeats([{ text: "앞", time: before }, { text: "뒤", time: after }]), name, jumpMinutes)?.segments.length === 2
+  breaksOf(timedBeats([{ text: "앞", time: before }, { text: "뒤", time: after }]), name, jumpMinutes)?.segments.length === 2
 
 const dayBeats: SceneBeat[] = [
   beat("집 거실, 발코니 앞", "아침 6시, 등교 전"),
@@ -102,7 +107,7 @@ describe("isTimeJump", () => {
 
 describe("planSceneBreaks", () => {
   it("cuts a day into settings, not into rooms", () => {
-    const plan = planSceneBreaks(dayBeats, name, 60)
+    const plan = breaksOf(dayBeats)
 
     expect(plan?.segments.map((segment) => segment.beats)).toEqual([
       [0, 1],
@@ -124,15 +129,29 @@ describe("planSceneBreaks", () => {
       beat("옥상", "저녁 8시 10분", { break: true })
     ]
 
-    expect(planSceneBreaks(beats, name, 60)?.segments.map((segment) => segment.beats)).toEqual([[0, 1], [2]])
+    expect(breaksOf(beats)?.segments.map((segment) => segment.beats)).toEqual([[0, 1], [2]])
+  })
+
+  it("sets an aside off from the passage around it even in the same place (#333)", () => {
+    const beats = timedBeats([
+      { text: "a", place: "집", time: "오후 4시" },
+      { text: "b", place: "집", time: "오후 3시 50분", aside: "past" },
+      { text: "c", place: "집", time: "오후 3시 55분", aside: "past" },
+      { text: "d", place: "집", time: "오후 4시 5분" },
+      { text: "e", place: "집", time: "오후 4시", aside: "meanwhile", break: false },
+    ])
+
+    const plan = breaksOf(beats)
+    expect(plan?.segments.map((segment) => segment.beats)).toEqual([[0], [1, 2], [3, 4]])
+    expect(plan?.segments[1]?.coordinate).toBe("장소: 집 / 시각: 회상, 오후 3시 50분, 5분 동안")
   })
 
   it("leaves a scene of plain string beats to the model", () => {
-    expect(planSceneBreaks(["아침을 먹는다", "학교에 간다"], name, 60)).toBeUndefined()
+    expect(breaksOf(["아침을 먹는다", "학교에 간다"])).toBeUndefined()
   })
 
   it("describes each segment by its cast, places and time span", () => {
-    const plan = planSceneBreaks(
+    const plan = breaksOf(
       [
         { text: "a", cast: ["hana"], place: "집 현관", time: at("오후 4시") },
         { text: "b", cast: ["hana", "jun"], place: "집 거실", time: at("오후 4시 20분") }
@@ -142,14 +161,14 @@ describe("planSceneBreaks", () => {
     )
 
     expect(plan?.segments[0]?.coordinate).toBe(
-      "출연: 하나, 준 / 장소: 집 현관 → 집 거실 / 시각: 오후 4시 ~ 오후 4시 20분"
+      "출연: 하나, 준 / 장소: 집 현관 → 집 거실 / 시각: 오후 4시, 20분 동안"
     )
   })
 
   it("marks every segment in the narrative the skeleton reads", () => {
     const beats = [beat("집", "아침"), beat("학교", "오후")]
-    const plan = planSceneBreaks(beats, name, 60)
-    const narrative = renderPlannedNarrative(beats, plan!, name)
+    const plan = breaksOf(beats)
+    const narrative = narrativeOf(beats, plan!)
 
     expect(narrative.startsWith("⟪대목 1⟫\n")).toBe(true)
     expect(narrative).toContain("\n\n⟪대목 2⟫\n학교에서")
@@ -157,9 +176,9 @@ describe("planSceneBreaks", () => {
 
   it("renders only the asked segments, numbered as in the whole scene", () => {
     const beats = [beat("집", "아침"), beat("학교", "오후"), beat("공원", "저녁")]
-    const plan = planSceneBreaks(beats, name, 60)!
+    const plan = breaksOf(beats)!
 
-    const narrative = renderPlannedNarrative(beats, plan, name, [1, 2])
+    const narrative = narrativeOf(beats, plan, [1, 2])
 
     expect(narrative.startsWith("⟪대목 2⟫\n학교에서")).toBe(true)
     expect(narrative).toContain("\n\n⟪대목 3⟫\n공원에서")
@@ -168,14 +187,14 @@ describe("planSceneBreaks", () => {
 
   it("adds no marker to the rest of a segment another call began", () => {
     const beats = [beat("집", "아침"), beat("집", "아침 6시 10분"), beat("학교", "오후")]
-    const plan = planSceneBreaks(beats, name, 60)!
+    const plan = breaksOf(beats)!
 
-    expect(renderPlannedNarrative(beats, plan, name, [1]).startsWith("집에서 아침 6시 10분에")).toBe(true)
+    expect(narrativeOf(beats, plan, [1]).startsWith("집에서 아침 6시 10분에")).toBe(true)
   })
 })
 
 describe("planSkeletonCalls", () => {
-  const plan = planSceneBreaks(dayBeats, name, 60)!
+  const plan = breaksOf(dayBeats)!
 
   it("bundles consecutive segments until a call's share of the target would pass the cap", () => {
     expect(planSkeletonCalls(plan, 10_000, 3_200).map((call) => call.markers)).toEqual([[1, 2, 3, 4, 5], [6], [7, 8], [9]])
@@ -218,7 +237,7 @@ describe("segment markers of one call", () => {
 })
 
 describe("applyPlannedSceneBreaks", () => {
-  const plan = planSceneBreaks([beat("집", "아침"), beat("학교", "오후"), beat("공원", "저녁")], name, 60)!
+  const plan = breaksOf([beat("집", "아침"), beat("학교", "오후"), beat("공원", "저녁")])!
 
   it("keeps breaks only before the markers", () => {
     const skeleton = ["⟪대목 1⟫", "밥을 먹었다.", "---", "양치를 했다.", "", "---", "⟪대목 2⟫", "수업을 들었다.", "", "⟪대목 3⟫ 공원에 갔다."].join("\n")
@@ -285,7 +304,7 @@ describe("findThinDialogueBeats", () => {
     { text: "망고를 두고 다툰다", cast: ["a", "b"], place: "거실", time: at("저녁 8시 10분") },
     { text: "혼자 옥상에 오른다", cast: ["a"], place: "옥상", time: at("밤 9시") }
   ]
-  const plan = planSceneBreaks(beats, name, 60)!
+  const plan = breaksOf(beats)!
 
   it("names the conversational beats of a segment with too few lines", () => {
     const skeleton = ["⟪대목 1⟫", "\u201c왔어?\u201d", "\u201c응.\u201d", "", "⟪대목 2⟫", "옥상에 올랐다."].join("\n")

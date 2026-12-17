@@ -434,20 +434,20 @@ export class DoctorChecks {
   }
 
   private sceneTimes(sceneCards: SceneCardCensus['cards']): DoctorCheck[] {
-    const backInTime: string[] = sceneCards.flatMap(({ fileName, card }) => {
+    const outOfOrder: string[] = sceneCards.flatMap(({ fileName, card }) => {
       const beats: number[] = this.container.drafts
         .findTimesToCheck(card.beats)
-        .flatMap((issue) => (issue.kind === 'back-in-time' ? [issue.beat] : []));
+        .flatMap((issue) => (issue.kind === 'missing-time' ? [] : [issue.beat]));
       return beats.length === 0 ? [] : [`${fileName.replace(/\.card$/, '')} 비트 ${beats.join('·')}`];
     });
 
-    return backInTime.length === 0
+    return outOfOrder.length === 0
       ? []
       : [
           {
             status: 'warn',
             label: '씬 시각',
-            detail: `앞 비트보다 이른 비트가 있습니다: ${backInTime.join(', ')}. 시각을 고치거나, 회상이면 시간 순서에서 벗어난 비트로 표시하세요.`,
+            detail: `앞 비트보다 이르거나 회상으로 읽히는 비트가 있습니다: ${outOfOrder.join(', ')}. 시각을 고치거나, 회상이면 시간 순서에서 벗어난 비트로 표시하세요.`,
             fix: 'storyboard scene set <씬> --beat <n> --aside past',
           },
         ];

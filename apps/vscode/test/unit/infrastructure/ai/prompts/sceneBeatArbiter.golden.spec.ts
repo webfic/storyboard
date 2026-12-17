@@ -44,6 +44,13 @@ describe("SceneBeatArbiterPrompt golden", () => {
     expect(SceneBeatArbiterPrompt.build(bare, variant)).toMatchSnapshot()
   })
 
+  it.each([["generic", "past"], ["xs", "past"], ["generic", "meanwhile"], ["xs", "meanwhile"]] as const)(
+    "directs a %s beat set apart as %s",
+    (variant, aside) => {
+      expect(SceneBeatArbiterPrompt.build({ ...bare, beat: { ...bare.beat, aside } }, variant)).toMatchSnapshot()
+    },
+  )
+
   it("splits the choice line off the passage, and keeps a response without one whole", () => {
     expect(splitBeatPassage("[선택: 하나=1]\n하나가 손을 내렸다.\n\n“안 받아.”")).toEqual({
       choice: "[선택: 하나=1]",

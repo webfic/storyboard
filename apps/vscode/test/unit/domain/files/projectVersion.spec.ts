@@ -10,11 +10,11 @@ import { createDefaultProjectJson } from '@storyboard/story-planning';
 import { parseProjectJson, serializeProjectJson } from '../../../../../../packages/story-planning/src/rules/projectJson';
 
 describe("project format version", () => {
-  it("writes and opens a 2.0.0 work", () => {
+  it("writes and opens a 2.1.0 work", () => {
     const project = createDefaultProjectJson({ name: "MagicBoy" })
 
-    expect(project.version).toBe("2.0.0")
-    expect(storyboardProjectVersion).toBe("2.0.0")
+    expect(project.version).toBe("2.1.0")
+    expect(storyboardProjectVersion).toBe("2.1.0")
     expect(parseProjectJson(serializeProjectJson(project)).name).toBe("MagicBoy")
   })
 
@@ -23,6 +23,13 @@ describe("project format version", () => {
 
     expect(() => parseProjectJson(legacy)).toThrow(ProjectVersionError)
     expect(() => parseProjectJson(legacy)).toThrow(/0\.15 형식/)
+  })
+
+  it("refuses a 2.0.0 work and names the command that upgrades it (#333)", () => {
+    const before = JSON.stringify({ ...createDefaultProjectJson({ name: "앞 형식" }), version: "2.0.0" })
+
+    expect(() => parseProjectJson(before)).toThrow(ProjectVersionError)
+    expect(() => parseProjectJson(before)).toThrow(/storyboard project upgrade/)
   })
 
   it("refuses a version it does not know", () => {

@@ -1,5 +1,12 @@
 import type { ISceneRepository, SceneRosterEntry } from '@storyboard/story-model';
-import type { SceneBeat, SceneBeatDetail, StoryUri } from '@storyboard/story-format';
+import {
+  readBeatTime,
+  type BeatTime,
+  type SceneBeat,
+  type SceneBeatDetail,
+  type StoryUri,
+  type ValueOrigin,
+} from '@storyboard/story-format';
 
 import { runUseCase, type IUseCase, type UseCaseFailure } from '@storyboard/story-model';
 import type { IStoryboardLogger } from '@storyboard/story-host';
@@ -21,6 +28,7 @@ export interface EditSceneBeatRequest {
   readonly scene: string;
   readonly beatNumber: number;
   readonly changes: SceneBeatChanges;
+  readonly origin: ValueOrigin;
   readonly removedFields: readonly SceneBeatField[];
 }
 
@@ -43,18 +51,31 @@ function detailOf(beat: SceneBeat): SceneBeatDetail {
   return typeof beat === 'string' ? { text: beat } : beat;
 }
 
+function findPreviousTime(beats: readonly SceneBeat[], beatNumber: number): BeatTime | undefined {
+  return beats
+    .slice(0, beatNumber - 1)
+    .flatMap((beat) => detailOf(beat).time ?? [])
+    .at(-1);
+}
+
 function applyBeatChanges(
-  beat: SceneBeatDetail,
-  changes: SceneBeatChanges,
-  removedFields: readonly SceneBeatField[],
+  beats: readonly SceneBeat[],
+  { beatNumber, changes, origin, removedFields }: EditSceneBeatRequest,
 ): SceneBeatDetail {
+  const beat: SceneBeatDetail = detailOf(beats[beatNumber - 1] as SceneBeat);
+  const previous: BeatTime | undefined = findPreviousTime(beats, beatNumber);
   const isKept = (field: SceneBeatField): boolean => !removedFields.includes(field);
   const cast: readonly string[] | undefined = changes.cast ?? beat.cast;
   const place: string | undefined = changes.place ?? beat.place;
-  const time: string | undefined = changes.time ?? beat.time;
+  const time: BeatTime | undefined =
+    changes.time === undefined
+      ? beat.time
+      : readBeatTime(changes.time, { from: origin, ...(previous === undefined ? {} : { previous }) });
   const shouldBreak: boolean | undefined = changes.break ?? beat.break;
 
+  const { cast: _cast, place: _place, time: _time, break: _break, ...untouched } = beat;
   return {
+    ...untouched,
     text: changes.text ?? beat.text,
     ...(cast !== undefined && isKept('cast') ? { cast: [...cast] } : {}),
     ...(place !== undefined && isKept('place') ? { place } : {}),
@@ -96,7 +117,7 @@ export class EditSceneBeatUseCase implements IUseCase<EditSceneBeatRequest, Edit
       };
     }
 
-    const edited: SceneBeatDetail = applyBeatChanges(detailOf(current), request.changes, request.removedFields);
+    const edited: SceneBeatDetail = applyBeatChanges(beats, request);
     const unknown: readonly string[] = await scenes.findUnknownBeatReferences(request.workspaceRoot, edited);
     if (unknown.length > 0) {
       return {

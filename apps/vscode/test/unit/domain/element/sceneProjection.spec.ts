@@ -1,3 +1,5 @@
+import { removeCardFromScene } from '@storyboard/story-model';
+import { at } from '../../support/timedBeats';
 import { describe, expect, it } from "vitest"
 
 import { planSceneBundle, projectSceneFile, type SceneProjectionLookup } from '../../../../../../packages/story-scenes/src/rules/sceneProjection';
@@ -24,7 +26,7 @@ const rooftopContent: SceneBundleContent = {
     { facet: "purpose", value: "엘리아가 처음 무너진다", source: studio },
     { facet: "foreshadowing", value: "손끝이 떨린다", source: studio }
   ],
-  beats: [{ text: "엘리아가 옥상 문을 민다" }, { text: "세라가 먼저 와 있다", cast: [elia, sera], place: school, time: "방과 후" }],
+  beats: [{ text: "엘리아가 옥상 문을 민다" }, { text: "세라가 먼저 와 있다", cast: [elia, sera], place: school, time: at("방과 후") }],
   summaryText: "방과 후 옥상.\n"
 }
 
@@ -49,7 +51,7 @@ describe("scene projection", () => {
       purpose: "엘리아가 처음 무너진다",
       foreshadowing: ["손끝이 떨린다"],
       summary: "방과 후 옥상.",
-      beats: [{ text: "엘리아가 옥상 문을 민다" }, { text: "세라가 먼저 와 있다", cast: ["elia", "sera"], place: "학교", time: "방과 후" }]
+      beats: [{ text: "엘리아가 옥상 문을 민다" }, { text: "세라가 먼저 와 있다", cast: ["elia", "sera"], place: "학교", time: at("방과 후") }]
     })
     expect(scene.body).toContain("방과 후 옥상.")
   })
@@ -65,6 +67,55 @@ describe("scene projection", () => {
     expect(placesOf([{ text: "a" }, { text: "b" }])).toEqual([undefined, undefined])
   })
 
+  it("carries anchors, a beat set apart and off-screen entries both ways, with ids in the bundle and names in the card (#333, #330)", () => {
+    const anchors = [{ kind: "appointment" as const, day: 1, clock: "19:00", what: "송별회", from: "author" as const }]
+    const beats = [
+      {
+        text: "엘리아가 혼자 남는다", cast: [elia], aside: "meanwhile" as const,
+        offscreen: [{ who: sera, place: school, doing: "열쇠를 찾는다", known: 3, from: "agent" as const }]
+      }
+    ]
+    const content: SceneBundleContent = { ...rooftopContent, header: { ...rooftopContent.header, anchors }, beats }
+
+    const scene = projectSceneFile(content, { stem: "002-rooftop", number: 2, entry: { scene: rooftop } }, lookup)
+    expect(scene.card.anchors).toEqual(anchors)
+    expect(scene.card.beats).toEqual([
+      {
+        text: "엘리아가 혼자 남는다", cast: ["elia"], aside: "meanwhile",
+        offscreen: [{ who: "sera", place: "학교", doing: "열쇠를 찾는다", known: 3, from: "agent" }]
+      }
+    ])
+
+    const planned = planSceneBundle(scene.card, {
+      current: content,
+      newId: "unused",
+      slug: "rooftop",
+      resolvers: {
+        characterIdOf: (reference) => ({ elia, sera })[reference],
+        placeIdOf: (reference) => ({ school, 학교: school })[reference]
+      },
+      narratorIdOf: () => undefined,
+      source: studio
+    })
+    expect(planned.content.header).toEqual(content.header)
+    expect(planned.content.beats).toEqual(beats)
+  })
+
+  it("drops the off-screen entries of a removed character and the place of a removed background (#330)", () => {
+    const beats = [
+      {
+        text: "엘리아가 혼자 남는다", cast: [elia],
+        offscreen: [{ who: sera, place: school, doing: "열쇠를 찾는다", known: false, from: "author" as const }]
+      }
+    ]
+
+    const withoutSera = removeCardFromScene(rooftopContent.header, beats, sera)
+    expect(withoutSera.beats).toEqual([{ text: "엘리아가 혼자 남는다", cast: [elia] }])
+    const withoutSchool = removeCardFromScene({ ...rooftopContent.header, place: undefined }, beats, school)
+    expect(withoutSchool.hasChanged).toBe(true)
+    expect(withoutSchool.beats[0]?.offscreen).toEqual([{ who: sera, doing: "열쇠를 찾는다", known: false, from: "author" }])
+  })
+
   it("plans a bundle back from a scene card, resolving cast and place by name, keeping the uuid and a beat place only where it differs", () => {
     const planned = planSceneBundle(
       {
@@ -77,7 +128,7 @@ describe("scene projection", () => {
         purpose: "엘리아가 처음 무너진다",
         beats: [
           "엘리아가 옥상 문을 민다",
-          { text: "세라가 먼저 와 있다", cast: ["세라", "모르는 이"], place: "학교", time: "방과 후" },
+          { text: "세라가 먼저 와 있다", cast: ["세라", "모르는 이"], place: "학교", time: at("방과 후") },
           { text: "둘이 운동장으로 내려간다", place: "운동장" }
         ]
       },
@@ -98,7 +149,7 @@ describe("scene projection", () => {
     expect(planned.content.statements.map((line) => [line.facet, line.value])).toEqual([["purpose", "엘리아가 처음 무너진다"]])
     expect(planned.content.beats).toEqual([
       { text: "엘리아가 옥상 문을 민다" },
-      { text: "세라가 먼저 와 있다", cast: [sera], time: "방과 후" },
+      { text: "세라가 먼저 와 있다", cast: [sera], time: at("방과 후") },
       { text: "둘이 운동장으로 내려간다", place: playground }
     ])
     expect(planned.placement).toEqual({ thread: "jun" })

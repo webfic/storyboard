@@ -1,3 +1,4 @@
+import { at } from '../../support/timedBeats';
 import { describe, expect, it } from 'vitest';
 
 import { chooseUpcomingScenes, collectBeatSituations, listCardAnsweredAxisIds, listOpenAxes, otherPlaceTokens } from '@storyboard/story-interviews';
@@ -38,7 +39,7 @@ const night: SceneFile = scene('01-night', {
   characters: ['hana', 'jun'],
   location: 'tavern',
   beats: [
-    { text: '준이 하나를 심문한다', cast: ['하나', '준'], place: '미감', time: '밤' },
+    { text: '준이 하나를 심문한다', cast: ['하나', '준'], place: '미감', time: at('밤') },
     { text: '하나가 자리를 뜨려 한다', cast: ['등대 아이'], place: '술집' },
     { text: '준이 혼자 남는다', cast: ['준'] },
     '모두가 흩어진다',

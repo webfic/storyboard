@@ -6,6 +6,7 @@ import { describeSceneNarration } from '@/commands/card/narratorViews';
 import { failure, success } from '@/commands/outcomes';
 import { resolveSceneStemFrom } from '@/commands/sceneArguments';
 import {
+  describeBeatTime,
   sceneBeatText,
   type SceneBeat,
   type SceneBeatDetail,
@@ -38,7 +39,7 @@ function numberSceneBeats(beats: readonly SceneBeat[] | undefined): NumberedScen
       text: sceneBeatText(beat),
       ...(detail.cast === undefined ? {} : { cast: detail.cast }),
       ...(detail.place === undefined ? {} : { place: detail.place }),
-      ...(detail.time === undefined ? {} : { time: detail.time }),
+      ...(detail.time === undefined ? {} : { time: describeBeatTime(detail.time) }),
       ...(detail.break === undefined ? {} : { break: detail.break }),
     };
   });

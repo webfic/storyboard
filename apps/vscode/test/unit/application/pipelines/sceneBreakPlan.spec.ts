@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest"
 
 import type { SceneBeat } from '@storyboard/story-format';
-import { applyPlannedSceneBreaks, countMissingSegmentMarkers, countSceneBreakLines, ensureLeadingMarker, findThinDialogueBeats, isTimeJump, keepOnlyMarkers, planSceneBreaks, planSkeletonCalls, renderPlannedNarrative, restoreSceneBreaks } from '../../../../../../packages/story-drafts/src/pipeline/sceneBreakPlan';
+import { at, timedBeats } from '../../support/timedBeats';
+import { applyPlannedSceneBreaks, countMissingSegmentMarkers, countSceneBreakLines, ensureLeadingMarker, findThinDialogueBeats, keepOnlyMarkers, planSceneBreaks, planSkeletonCalls, renderPlannedNarrative, restoreSceneBreaks } from '../../../../../../packages/story-drafts/src/pipeline/sceneBreakPlan';
 import { findThinExpansionSpots } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
 
 const name = (ref: string): string => ref
 
 function beat(place: string, time: string, extra: Partial<Exclude<SceneBeat, string>> = {}): SceneBeat {
-  return { text: `${place}에서 ${time}에 일어난 일`, place, time, ...extra }
+  return { text: `${place}에서 ${time}에 일어난 일`, place, time: at(time), ...extra }
 }
+
+const isTimeJump = (before: string, after: string, jumpMinutes: number): boolean =>
+  planSceneBreaks(timedBeats([{ text: "앞", time: before }, { text: "뒤", time: after }]), name, jumpMinutes)?.segments.length === 2
 
 const dayBeats: SceneBeat[] = [
   beat("집 거실, 발코니 앞", "아침 6시, 등교 전"),
@@ -56,9 +60,14 @@ describe("isTimeJump", () => {
 
   it("breaks after a beat whose time is a span (#121)", () => {
     expect(isTimeJump("오전부터 오후까지, 경과", "오후 4시, 방과 후", 60)).toBe(true)
-    expect(isTimeJump("수업 동안", "오후 4시", 60)).toBe(true)
-    expect(isTimeJump("하루 내내", "저녁", 60)).toBe(true)
     expect(isTimeJump("오후 4시", "오후 4시 15분, 경과", 60)).toBe(false)
+  })
+
+  it.each([
+    ["수업 동안", "오후 4시"],
+    ["하루 내내", "저녁"]
+  ])("does not guess a break after a span that names no hour or part of the day, from %s to %s (#333)", (before, after) => {
+    expect(isTimeJump(before, after, 60)).toBe(false)
   })
 
   it.each([
@@ -125,8 +134,8 @@ describe("planSceneBreaks", () => {
   it("describes each segment by its cast, places and time span", () => {
     const plan = planSceneBreaks(
       [
-        { text: "a", cast: ["hana"], place: "집 현관", time: "오후 4시" },
-        { text: "b", cast: ["hana", "jun"], place: "집 거실", time: "오후 4시 20분" }
+        { text: "a", cast: ["hana"], place: "집 현관", time: at("오후 4시") },
+        { text: "b", cast: ["hana", "jun"], place: "집 거실", time: at("오후 4시 20분") }
       ],
       (ref) => (ref === "hana" ? "하나" : "준"),
       60
@@ -272,9 +281,9 @@ describe("restoreSceneBreaks", () => {
 
 describe("findThinDialogueBeats", () => {
   const beats: SceneBeat[] = [
-    { text: "형과 첫 설전을 벌인다", cast: ["a", "b"], place: "거실", time: "저녁 8시" },
-    { text: "망고를 두고 다툰다", cast: ["a", "b"], place: "거실", time: "저녁 8시 10분" },
-    { text: "혼자 옥상에 오른다", cast: ["a"], place: "옥상", time: "밤 9시" }
+    { text: "형과 첫 설전을 벌인다", cast: ["a", "b"], place: "거실", time: at("저녁 8시") },
+    { text: "망고를 두고 다툰다", cast: ["a", "b"], place: "거실", time: at("저녁 8시 10분") },
+    { text: "혼자 옥상에 오른다", cast: ["a"], place: "옥상", time: at("밤 9시") }
   ]
   const plan = planSceneBreaks(beats, name, 60)!
 

@@ -16,7 +16,7 @@ const sceneFixtures: Readonly<Record<string, string>> = {
   "01-prologue.card": "type: scene\nid: 01-prologue\ntitle: 프롤로그\ncharacters:\n  - sample\nlocation: sample\nsummary: 샘플 캐릭터가 샘플 배경 안에서 첫 장면을 시작한다.\n",
   "02-no-frontmatter.card": "type: scene\nid: 02-no-frontmatter\nsummary: |-\n  두 번째 장면은 frontmatter 없이 시작한다.\n\n  샘플 캐릭터는 조용히 다음 장소로 이동한다.\n",
   "03-summary-file.card": "type: scene\nid: 03-summary-file\ntitle: 파일 요약\ntargetWordCount: 3000\nsummary: 03-summary-file.summary.md\nbeats:\n  - 샘플 캐릭터가 방송실 문을 연다.\n  - 책상 위에 낯선 사연 엽서가 놓여 있다.\n",
-  "04-beat-coordinates.card": "type: scene\nid: 04-beat-coordinates\ntitle: 좌표 비트\ncharacters:\n  - elia\n  - jihoon\nbeats:\n  - text: 엘리아가 정문 앞에서 숨을 고른다.\n    cast:\n      - elia\n    place: 교문 앞\n    time: 등교 직전\n  - 지훈이 먼저 이름을 부른다.\n  - text: 둘은 나란히 교문을 지난다.\n    cast:\n      - elia\n      - jihoon\n",
+  "04-beat-coordinates.card": "type: scene\nid: 04-beat-coordinates\ntitle: 좌표 비트\ncharacters:\n  - elia\n  - jihoon\nbeats:\n  - text: 엘리아가 정문 앞에서 숨을 고른다.\n    cast:\n      - elia\n    place: 교문 앞\n    time:\n      day: 1\n      clock: '07:40'\n      note: 등교 직전\n      from: author\n  - 지훈이 먼저 이름을 부른다.\n  - text: 둘은 나란히 교문을 지난다.\n    cast:\n      - elia\n      - jihoon\n",
 }
 
 describe("scene file codec", () => {
@@ -320,11 +320,11 @@ describe("scene summary file and beats", () => {
     const scene = parseScene(rawScene, "04-beat-coordinates.card")
 
     expect(serializeSceneCard(parseSceneCard(rawScene))).toBe(rawScene)
-    expect(scene.card.beats?.[0]).toEqual({ text: "엘리아가 정문 앞에서 숨을 고른다.", cast: ["elia"], place: "교문 앞", time: "등교 직전" })
+    expect(scene.card.beats?.[0]).toEqual({ text: "엘리아가 정문 앞에서 숨을 고른다.", cast: ["elia"], place: "교문 앞", time: { day: 1, clock: "07:40", note: "등교 직전", from: "author" } })
     expect(scene.card.beats?.[1]).toBe("지훈이 먼저 이름을 부른다.")
     expect(splitSceneNarrativeSource(scene.body).narrative).toBe(
       [
-        "엘리아가 정문 앞에서 숨을 고른다.\n(출연: elia / 장소: 교문 앞 / 시각: 등교 직전)",
+        "엘리아가 정문 앞에서 숨을 고른다.\n(출연: elia / 장소: 교문 앞 / 시각: 아침 7시 40분, 등교 직전)",
         "지훈이 먼저 이름을 부른다.",
         "둘은 나란히 교문을 지난다.\n(출연: elia, jihoon)",
       ].join("\n\n")

@@ -939,9 +939,9 @@ describe('scene plot', () => {
     await writeScene('001-first');
     const real = container();
     const beats = [
-      { text: '둘이 만난다.', time: '오후 4시', place: '항구', cast: ['hana', 'jun'] },
-      { text: '하나만 남는다.', time: '오후 5시', place: '등대', cast: ['hana'] },
-      { text: '다시 만난다.', time: '저녁 8시', place: '시장', cast: ['hana', 'jun'] },
+      { text: '둘이 만난다.', time: { day: 1, clock: '16:00', from: 'agent' }, place: '항구', cast: ['hana', 'jun'] },
+      { text: '하나만 남는다.', time: { day: 1, clock: '17:00', from: 'agent' }, place: '등대', cast: ['hana'] },
+      { text: '다시 만난다.', time: { day: 1, clock: '20:00', from: 'agent' }, place: '시장', cast: ['hana', 'jun'] },
     ];
     const stubbed = {
       ...real,
@@ -1608,7 +1608,7 @@ describe('scene set and scene unset --beat (#241)', () => {
     const broken = await run('scene set', args(['scene', 'set'], { beat: '2', break: 'true' }, ['001-harbor']));
     expect(broken).toMatchObject({ ok: true, data: { beatNumber: 2, beat: { text: '하나가 등대에 오른다.', break: true } } });
     const castAndTime = await run('scene set', args(['scene', 'set'], { beat: '3', cast: 'hana', time: '저녁', text: '등불이 켜진다.' }, ['001-harbor']));
-    expect(castAndTime).toMatchObject({ ok: true, data: { beat: { text: '등불이 켜진다.', cast: ['hana'], time: '저녁' } } });
+    expect(castAndTime).toMatchObject({ ok: true, data: { beat: { text: '등불이 켜진다.', cast: ['hana'], time: { day: 1, part: 'evening', from: 'agent' } } } });
     expect(readBeatsFile()).toContain('- text: 하나가 등대에 오른다.\n  break: true\n');
 
     const shown = await run('scene show', args(['scene', 'show'], {}, ['001-harbor']));
@@ -1669,6 +1669,25 @@ describe('scene set and scene unset --beat (#241)', () => {
     const shown = await run('scene show', args(['scene', 'show'], {}, ['001-harbor']));
     expect(shown.message).toContain('씬 나눔: 대목 1 (비트 1) / 대목 2 (비트 2) / 대목 3 (비트 3)');
     expect(shown.data).toMatchObject({ beats: [{ place: '항구' }, { place: '등대' }, { place: '항구' }] });
+  });
+
+  it('keeps the aside and the off-screen entries of a beat when another field is set (#333, #330)', async () => {
+    await writeBeatedScene();
+    const beatsFile: string = join(workspace, 'scene', '001-harbor.card', 'beats.yaml');
+    const kept: string = "  aside: past\n  offscreen: [{who: 3f9a2c1e-6b0d-4e7a-9c11-0d2f5a8b7e44, doing: 집에 간다, known: false, from: author}]\n";
+    writeFileSync(beatsFile, `- text: 하나가 항구에 선다.\n${kept}- text: 하나가 등대에 오른다.\n`);
+    await run('card create', args(['card', 'create'], { name: '준', id: 'jun' }, ['character', '선장']));
+    const junFile: string = join(workspace, 'character', 'jun.card', 'card.yaml');
+    writeFileSync(junFile, readFileSync(junFile, 'utf8').replace(/^id: .*$/m, 'id: 3f9a2c1e-6b0d-4e7a-9c11-0d2f5a8b7e44'));
+
+    const set = await run('scene set', args(['scene', 'set'], { beat: '1', time: '밤 11시 50분' }, ['001-harbor']));
+    await run('scene set', args(['scene', 'set'], { beat: '2', time: '밤 12시 10분' }, ['001-harbor']));
+
+    expect(set).toMatchObject({ ok: true, data: { beat: { aside: 'past', offscreen: [{ who: 'jun', known: false }] } } });
+    const written: string = readBeatsFile();
+    expect(written).toContain('aside: past');
+    expect(written).toContain('who: 3f9a2c1e-6b0d-4e7a-9c11-0d2f5a8b7e44');
+    expect(written).toContain("time: {day: 2, clock: '00:10', from: agent}");
   });
 
   it('keeps a break: false beat in the passage before it even when its time jumps', async () => {

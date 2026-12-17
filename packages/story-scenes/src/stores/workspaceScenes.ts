@@ -471,7 +471,8 @@ export class WorkspaceScenes implements ISceneRepository {
     beat: SceneBeatDetail,
   ): Promise<readonly string[]> {
     const resolvers: SceneCastResolvers = this.resolversOf(await this.dependencies.cards.loadRoster(workspaceRoot));
-    const unknownCast: string[] = (beat.cast ?? []).filter((reference) => resolvers.characterIdOf(reference) === undefined);
+    const characters: string[] = [...(beat.cast ?? []), ...(beat.offscreen ?? []).map(({ who }) => who)];
+    const unknownCast: string[] = characters.filter((reference) => resolvers.characterIdOf(reference) === undefined);
     const unknownPlace: string[] =
       beat.place === undefined || resolvers.placeIdOf(beat.place) !== undefined ? [] : [beat.place];
 

@@ -106,7 +106,7 @@ beforeEach(async () => {
     '  - text: 준이 하나를 심문한다',
     '    cast: [하나, 준]',
     '    place: 미감',
-    '    time: 밤',
+    '    time: { day: 1, part: night, from: author }',
     '  - text: 하나가 자리를 뜨려 한다',
     '    cast: [등대 아이]',
     '    place: 술집',

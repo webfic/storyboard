@@ -1,6 +1,16 @@
 import { z } from 'zod';
 
-import { elementIdSchema, elementSlugSchema, headerTextSchema } from '#format/element/elementId';
+import {
+  beatAsides,
+  beatTimeSchema,
+  offscreenEntrySchema,
+  sceneAnchorSchema,
+  type BeatAside,
+  type BeatTime,
+  type OffscreenEntry,
+  type SceneAnchor,
+} from '#format/element/beatTime';
+import { elementIdSchema, elementSlugSchema, headerTextSchema, isElementId } from '#format/element/elementId';
 import type { ElementDefinition } from '#format/element/facet';
 
 export type SceneFacetId =
@@ -94,6 +104,7 @@ export interface SceneHeader {
   readonly cast?: readonly string[];
   readonly place?: string;
   readonly time?: string;
+  readonly anchors?: readonly SceneAnchor[];
   readonly targetWordCount?: number;
 }
 
@@ -108,6 +119,7 @@ export const sceneHeaderSchema: z.ZodType<SceneHeader> = z
     cast: z.array(elementIdSchema).readonly().optional(),
     place: elementIdSchema.optional(),
     time: headerTextSchema.optional(),
+    anchors: z.array(sceneAnchorSchema).readonly().optional(),
     targetWordCount: z.number().int().positive().optional(),
   })
   .strict();
@@ -116,16 +128,25 @@ export interface Beat {
   readonly text: string;
   readonly cast?: readonly string[];
   readonly place?: string;
-  readonly time?: string;
+  readonly time?: BeatTime;
+  readonly aside?: BeatAside;
+  readonly offscreen?: readonly OffscreenEntry[];
   readonly break?: boolean;
 }
+
+const beatOffscreenSchema: z.ZodType<OffscreenEntry> = offscreenEntrySchema.refine(
+  ({ who }) => isElementId(who),
+  { message: 'offscreen 의 who 는 인물 카드의 id 여야 합니다.' },
+);
 
 export const beatSchema: z.ZodType<Beat> = z
   .object({
     text: headerTextSchema,
     cast: z.array(elementIdSchema).readonly().optional(),
     place: elementIdSchema.optional(),
-    time: headerTextSchema.optional(),
+    time: beatTimeSchema.optional(),
+    aside: z.enum(beatAsides).optional(),
+    offscreen: z.array(beatOffscreenSchema).readonly().optional(),
     break: z.boolean().optional(),
   })
   .strict();

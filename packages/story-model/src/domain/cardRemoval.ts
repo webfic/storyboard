@@ -1,4 +1,4 @@
-import type { Beat, SceneHeader } from '@storyboard/story-format';
+import type { Beat, OffscreenEntry, SceneHeader } from '@storyboard/story-format';
 
 interface CardReferringLine {
   readonly value: string;
@@ -65,6 +65,19 @@ function isPlacedIn(
   return (item.cast?.includes(cardId) ?? false) || item.place === cardId;
 }
 
+function withoutOffscreen(beat: Beat, cardId: string): Beat {
+  const { offscreen, ...rest } = beat;
+  const kept: OffscreenEntry[] = (offscreen ?? [])
+    .filter(({ who }) => who !== cardId)
+    .map(({ place, ...entry }) => ({ ...entry, ...(place === undefined || place === cardId ? {} : { place }) }));
+
+  return kept.length === 0 ? rest : { ...rest, offscreen: kept };
+}
+
+function isOffscreenIn(beat: Beat, cardId: string): boolean {
+  return (beat.offscreen ?? []).some(({ who, place }) => who === cardId || place === cardId);
+}
+
 export interface SceneCardRemoval {
   readonly header: SceneHeader;
   readonly beats: readonly Beat[];
@@ -77,12 +90,12 @@ export function removeCardFromScene(
   cardId: string,
 ): SceneCardRemoval {
   const hasChanged: boolean =
-    isPlacedIn(header, cardId) || beats.some((beat) => isPlacedIn(beat, cardId));
+    isPlacedIn(header, cardId) || beats.some((beat) => isPlacedIn(beat, cardId) || isOffscreenIn(beat, cardId));
 
   return hasChanged
     ? {
         header: withoutCast(header, cardId),
-        beats: beats.map((beat) => withoutCast(beat, cardId)),
+        beats: beats.map((beat) => withoutOffscreen(withoutCast(beat, cardId), cardId)),
         hasChanged,
       }
     : { header, beats, hasChanged };

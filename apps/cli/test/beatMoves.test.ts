@@ -1,11 +1,16 @@
-import type { SceneBeat } from '@storyboard/story-format';
+import { timedBeats, type WrittenBeat } from './support/timedBeats';
 import { describe, expect, it } from 'vitest';
 
-import { findMovesToCheck } from '../../../packages/story-drafts/src/pipeline/beatMoves';
+import { findMovesToCheck as findMovesIn } from '../../../packages/story-drafts/src/pipeline/beatMoves';
+
+type MoveThresholds = Parameters<typeof findMovesIn>[1];
+
+const findMovesToCheck = (beats: readonly WrittenBeat[] | undefined, limits: MoveThresholds): ReturnType<typeof findMovesIn> =>
+  findMovesIn(beats === undefined ? undefined : timedBeats(beats), limits);
 
 const thresholds = { minimumMinutes: 120, minimumSkippedBeats: 5 };
 
-function beat(time: string | undefined, place: string | undefined, ...cast: string[]): SceneBeat {
+function beat(time: string | undefined, place: string | undefined, ...cast: string[]): WrittenBeat {
   return {
     text: '무언가 벌어진다.',
     ...(time === undefined ? {} : { time }),
@@ -16,7 +21,7 @@ function beat(time: string | undefined, place: string | undefined, ...cast: stri
 
 describe('findMovesToCheck (#329)', () => {
   it('lists a character who comes back somewhere else after a long absence', () => {
-    const beats: SceneBeat[] = [
+    const beats: WrittenBeat[] = [
       beat('오후 4시', '항구', 'hana', 'jun'),
       beat('오후 5시', '등대', 'hana'),
       beat('저녁 8시 반', '시장', 'hana', 'jun'),
@@ -34,7 +39,7 @@ describe('findMovesToCheck (#329)', () => {
   });
 
   it('leaves out a short absence, a return to the same place and a move without an absence', () => {
-    const beats: SceneBeat[] = [
+    const beats: WrittenBeat[] = [
       beat('오후 4시', '항구', 'hana', 'jun', 'sora'),
       beat('오후 4시 반', '등대', 'hana'),
       beat('오후 5시', '시장', 'hana', 'jun'),
@@ -45,7 +50,7 @@ describe('findMovesToCheck (#329)', () => {
   });
 
   it('counts skipped beats alone when a time cannot be read', () => {
-    const away = (count: number): SceneBeat[] => [
+    const away = (count: number): WrittenBeat[] => [
       beat('한참 전', '항구', 'jun'),
       ...Array.from({ length: count }, () => beat(undefined, '등대', 'hana')),
       beat('나중', '시장', 'jun'),
@@ -58,12 +63,12 @@ describe('findMovesToCheck (#329)', () => {
   });
 
   it('reads a time past midnight as later, and a next day as a long absence', () => {
-    const pastMidnight: SceneBeat[] = [
+    const pastMidnight: WrittenBeat[] = [
       beat('밤 11시 45분', '항구', 'jun'),
       beat('새벽 1시', '등대', 'hana'),
       beat('새벽 1시 반', '시장', 'jun'),
     ];
-    const nextDay: SceneBeat[] = [
+    const nextDay: WrittenBeat[] = [
       beat('오후 4시', '항구', 'jun'),
       beat('다음 날 오후 3시', '등대', 'hana'),
       beat('오후 4시 반', '시장', 'jun'),
@@ -86,7 +91,7 @@ describe('findMovesToCheck (#329)', () => {
   });
 
   it('does not take a beat without cast or place as an absence', () => {
-    const beats: SceneBeat[] = [
+    const beats: WrittenBeat[] = [
       beat('오후 4시', '항구', 'jun'),
       '비가 온다.',
       beat('오후 6시', undefined, 'jun'),

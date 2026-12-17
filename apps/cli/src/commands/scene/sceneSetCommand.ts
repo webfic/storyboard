@@ -52,6 +52,7 @@ export class SceneSetCommand implements ICommandHandler {
       workspaceRoot: container.workspaceRoot,
       scene: stem,
       beatNumber,
+      origin: container.prompter === undefined ? 'agent' : 'author',
       changes: reading.changes,
       removedFields: [],
     });

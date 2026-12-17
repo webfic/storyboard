@@ -17,7 +17,7 @@
 |---|---|---|
 | 인물 | `id` `slug` `kind` `name` `role`(주연/조연/단역) `attributes`(`sex` `age` `job`) `aliases` | `traits`(성격) `desire`(성격) `catchphrases`(말투) `voice`(말투) `relation`(관계) `speech`(관계) `arc`(변화) `description`(묘사) `fact`(사실) |
 | 배경 | `id` `slug` `kind` `name` `aliases` `within` | `tags` `time` `weather`(분위기) `senses`(감각) `layout`(배치) `rules`(규칙) `description`(묘사) `fact`(사실) |
-| 씬 | `id` `slug` `kind` `title` `cast` `place` `time` `targetWordCount` | `purpose` `conflict` `twist` `emotionalShift` `endState`(설계) `foreshadowing`(복선) |
+| 씬 | `id` `slug` `kind` `title` `cast` `place` `time` `anchors` `targetWordCount` | `purpose` `conflict` `twist` `emotionalShift` `endState`(설계) `foreshadowing`(복선) |
 | 서술자 | `id` `slug` `kind` `name` `person` `knowledge` `tense` `focal` | `voice`(말투) `description`(묘사) `fact`(사실) |
 
 - `relation`과 `speech`는 상대를 `about`(카드 uuid)로 가리킵니다. 상대 카드를 개명해도 고칠 곳이 없습니다.
@@ -69,7 +69,7 @@
 |---|---|
 | `card.yaml` | 제목·출연(`cast`)·장소(`place`)·시간·목표 분량 |
 | `statements.yaml` | 설계 진술(목적·갈등·반전·감정 변화·종료 지점·회수할 복선) |
-| `beats.yaml` | 비트 `{text, cast?, place?, time?}` (출연·장소는 카드 참조) |
+| `beats.yaml` | 비트 `{text, cast?, place?, time?, aside?, offscreen?, break?}` (출연·장소는 카드 참조, `time`은 `{day, clock 또는 part, until?, note?, from}`) |
 | `dialogue.json` | 씬 대사 |
 | `state.yaml` | 이 씬에서 확정된 이야기 상태(`event` `relationShift` `reveal` `motif`)와 입력 해시 |
 | `summary.md` | 씬 요약 |

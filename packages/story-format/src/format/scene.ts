@@ -1,5 +1,17 @@
 import { z } from 'zod';
 
+import {
+  beatAsides,
+  beatTimeSchema,
+  offscreenEntrySchema,
+  sceneAnchorSchema,
+  type BeatAside,
+  type BeatTime,
+  type OffscreenEntry,
+  type SceneAnchor,
+} from '#format/element/beatTime';
+import { describeBeatTime } from '#format/format/beatTimeText';
+
 export const sceneFileNamePattern: RegExp = /^(\d+)-([a-z0-9][a-z0-9-]*)\.card$/;
 export const sceneStemPattern: RegExp = /^(\d+)-([a-z0-9][a-z0-9-]*)$/;
 
@@ -29,7 +41,9 @@ export interface SceneBeatDetail {
   text: string;
   cast?: string[];
   place?: string;
-  time?: string;
+  time?: BeatTime;
+  aside?: BeatAside;
+  offscreen?: readonly OffscreenEntry[];
   break?: boolean;
 }
 
@@ -37,7 +51,9 @@ export const sceneBeatDetailSchema: z.ZodType<SceneBeatDetail> = z.object({
   text: z.string().trim().min(1),
   cast: z.array(z.string().trim().min(1)).optional(),
   place: z.string().trim().min(1).optional(),
-  time: z.string().trim().min(1).optional(),
+  time: beatTimeSchema.optional(),
+  aside: z.enum(beatAsides).optional(),
+  offscreen: z.array(offscreenEntrySchema).readonly().optional(),
   break: z.boolean().optional(),
 });
 
@@ -92,7 +108,7 @@ export function formatSceneBeatCoordinates(
       ? `${sceneBeatCoordinateLabels.cast}: ${beat.cast.map(castName).join(', ')}`
       : undefined,
     beat.place ? `${sceneBeatCoordinateLabels.place}: ${beat.place}` : undefined,
-    beat.time ? `${sceneBeatCoordinateLabels.time}: ${beat.time}` : undefined,
+    beat.time ? `${sceneBeatCoordinateLabels.time}: ${describeBeatTime(beat.time)}` : undefined,
   ].filter((part): part is string => part !== undefined);
 
   return coordinates.length > 0 ? coordinates.join(' / ') : undefined;
@@ -138,6 +154,7 @@ export interface SceneCard {
   foreshadowing?: string[];
   neededCanon?: string[];
   summary?: string;
+  anchors?: readonly SceneAnchor[];
   beats?: SceneBeat[];
 }
 
@@ -162,6 +179,7 @@ export const sceneCardSchema: z.ZodType<SceneCard> = z.object({
   foreshadowing: z.array(z.string().trim().min(1)).optional(),
   neededCanon: z.array(z.string().trim().min(1)).optional(),
   summary: z.string().optional(),
+  anchors: z.array(sceneAnchorSchema).readonly().optional(),
   beats: z.array(sceneBeatSchema).optional(),
 });
 

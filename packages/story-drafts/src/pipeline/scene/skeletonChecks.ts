@@ -6,7 +6,7 @@ import {
 import type { ResolvedSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import type { SectionViolation } from '#drafts/pipeline/sectionValidation';
 import type { StyleDirective } from '@storyboard/story-contracts';
-import type { SceneBeat } from '@storyboard/story-format';
+import { describeBeatTime, type SceneBeat } from '@storyboard/story-format';
 
 export function beatText(beat: SceneBeat | undefined): string | undefined {
   return beat === undefined ? undefined : typeof beat === 'string' ? beat : beat.text;
@@ -14,7 +14,7 @@ export function beatText(beat: SceneBeat | undefined): string | undefined {
 
 export function listBeatTimes(beats: readonly SceneBeat[] | undefined): string[] {
   return (beats ?? []).flatMap((beat) =>
-    typeof beat === 'string' || beat.time === undefined ? [] : [beat.time],
+    typeof beat === 'string' || beat.time === undefined ? [] : [describeBeatTime(beat.time)],
   );
 }
 

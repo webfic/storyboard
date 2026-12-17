@@ -1,3 +1,4 @@
+import { at } from '../../support/timedBeats';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -746,8 +747,8 @@ describe('runSceneGenerationPipeline — 장면 좌표', () => {
         type: 'scene',
         id: '01-opening',
         beats: [
-          { text: '밥을 먹는다', place: '거실', time: '아침' },
-          { text: '교문을 나선다', place: '교문 앞', time: '방과 후' },
+          { text: '밥을 먹는다', place: '거실', time: at('아침') },
+          { text: '교문을 나선다', place: '교문 앞', time: at('방과 후') },
         ],
       },
     };
@@ -762,7 +763,7 @@ describe('runSceneGenerationPipeline — 장면 좌표', () => {
     expect(result.skeleton).not.toContain('⟪');
     expect(result.sceneCoordinates).toEqual([
       '1. 장소: 거실 / 시각: 아침',
-      '2. 장소: 교문 앞 / 시각: 방과 후',
+      '2. 장소: 교문 앞 / 시각: 오후, 방과 후',
     ]);
     expect(draftWarningMessages(result.warnings)).toContain(
       '뼈대: 장면 표식이 1곳 빠져 비트의 좌표를 대신 씁니다.',
@@ -797,9 +798,9 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
           type: 'scene',
           id: '01-opening',
           beats: [
-            { text: '밥을 먹는다', place: '집 식탁', time: '아침 7시' },
-            { text: '설거지를 한다', place: '집 부엌', time: '아침 7시 20분' },
-            { text: '교문을 나선다', place: '학교 교문 앞', time: '오후 4시' },
+            { text: '밥을 먹는다', place: '집 식탁', time: at('아침 7시') },
+            { text: '설거지를 한다', place: '집 부엌', time: at('아침 7시 20분') },
+            { text: '교문을 나선다', place: '학교 교문 앞', time: at('오후 4시') },
           ],
         },
       },
@@ -936,12 +937,12 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
           card: {
             ...planned.scene.card,
             beats: [
-              { text: '밥을 먹는다', place: '집 식탁', time: '아침 7시' },
-              { text: '설거지를 한다', place: '집 부엌', time: '아침 7시 20분' },
+              { text: '밥을 먹는다', place: '집 식탁', time: at('아침 7시') },
+              { text: '설거지를 한다', place: '집 부엌', time: at('아침 7시 20분') },
               {
                 text: '교문을 나서며 성재를 "꼬맹이"라 부르기 시작한다',
                 place: '학교 교문 앞',
-                time: '오후 4시',
+                time: at('오후 4시'),
               },
             ],
           },
@@ -2542,8 +2543,8 @@ describe('구간별 입버릇 한도 (#188)', () => {
           type: 'scene',
           id: '01-opening',
           beats: [
-            { text: '하나', time: '밤 10시' },
-            { text: '둘', time: '밤 11시' },
+            { text: '하나', time: at('밤 10시') },
+            { text: '둘', time: at('밤 11시') },
           ],
         },
       } as SceneFile,
@@ -3118,9 +3119,9 @@ describe('출연진은 씬 전체 기준으로 판정한다', () => {
 describe('runSceneGenerationPipeline — 배우 뼈대 단계', () => {
   const actedStages = ['buildPersonas', 'describeBackground', 'actBeats', 'expandSection'] as const;
   const beats = [
-    { text: '엘리아가 창고 문을 연다', cast: ['elia'], place: '창고', time: '밤 9시' },
-    { text: '지훈이 편지를 내민다', cast: ['elia', 'jihoon'], place: '창고', time: '밤 9시 5분' },
-    { text: '지훈이 부두로 나간다', cast: ['jihoon'], place: '부두', time: '밤 9시 20분' },
+    { text: '엘리아가 창고 문을 연다', cast: ['elia'], place: '창고', time: at('밤 9시') },
+    { text: '지훈이 편지를 내민다', cast: ['elia', 'jihoon'], place: '창고', time: at('밤 9시 5분') },
+    { text: '지훈이 부두로 나간다', cast: ['jihoon'], place: '부두', time: at('밤 9시 20분') },
   ];
 
   const stageWarnings = (warnings: readonly string[]): string[] =>
@@ -3270,12 +3271,12 @@ describe('runSceneGenerationPipeline — 배우 뼈대 단계', () => {
     const talkative: CharacterCard = { ...eliaCard, catchphrases: ['뭐 별거는 아닌데'] };
     const context = {
       ...actedContext([
-        { text: '엘리아가 말을 돌린다', cast: ['elia'], place: '창고', time: '밤' },
+        { text: '엘리아가 말을 돌린다', cast: ['elia'], place: '창고', time: at('밤') },
         {
           text: '엘리아가 "뭐 별거는 아닌데"를 두 번 되뇐다',
           cast: ['elia'],
           place: '창고',
-          time: '밤',
+          time: at('밤'),
         },
       ]),
       characters: [talkative, jihoonCard],

@@ -1650,6 +1650,27 @@ describe('scene set and scene unset --beat (#241)', () => {
     expect(shown.data).toMatchObject({ movesToCheck });
   });
 
+  it("keeps the passages of a scene that comes back to its own place after a beat is edited (#337)", async () => {
+    await writeBeatedScene();
+    await run('card create', args(['card', 'create'], { name: '항구', id: 'harbor' }, ['background', '항구']));
+    await run('card create', args(['card', 'create'], { name: '등대', id: 'lighthouse' }, ['background', '등대']));
+    const placeBeat = (beat: string, place: string) =>
+      run('scene set', args(['scene', 'set'], { beat, place }, ['001-harbor']));
+    await placeBeat('1', 'harbor');
+    await placeBeat('2', 'lighthouse');
+    await placeBeat('3', 'harbor');
+    const cardFile: string = join(workspace, 'scene', '001-harbor.card', 'card.yaml');
+    const harborId: string = /^id: (\S+)/m.exec(readFileSync(join(workspace, 'background', 'harbor.card', 'card.yaml'), 'utf8'))?.[1] ?? '';
+    writeFileSync(cardFile, `${readFileSync(cardFile, 'utf8')}place: ${harborId}\n`);
+
+    await run('scene set', args(['scene', 'set'], { beat: '1', text: '하나가 부두에 선다.' }, ['001-harbor']));
+
+    expect(readBeatsFile().match(/place:/g)).toHaveLength(1);
+    const shown = await run('scene show', args(['scene', 'show'], {}, ['001-harbor']));
+    expect(shown.message).toContain('씬 나눔: 대목 1 (비트 1) / 대목 2 (비트 2) / 대목 3 (비트 3)');
+    expect(shown.data).toMatchObject({ beats: [{ place: '항구' }, { place: '등대' }, { place: '항구' }] });
+  });
+
   it('keeps a break: false beat in the passage before it even when its time jumps', async () => {
     await writeBeatedScene();
     await run('scene set', args(['scene', 'set'], { beat: '1', time: '아침' }, ['001-harbor']));

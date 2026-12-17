@@ -49,9 +49,19 @@ function slugsOf(ids: readonly string[] | undefined, lookup: ElementSlugLookup):
   });
 }
 
-function projectBeat(beat: Beat, lookup: SceneProjectionLookup): SceneBeat {
+function placeOfUnplacedBeats({ header, beats }: SceneBundleContent): string | undefined {
+  const isElsewhereOnce: boolean = beats.some(({ place }) => place !== undefined && place !== header.place);
+  return isElsewhereOnce ? header.place : undefined;
+}
+
+function projectBeat(
+  beat: Beat,
+  lookup: SceneProjectionLookup,
+  unplacedBeatPlace: string | undefined,
+): SceneBeat {
   const cast: string[] = slugsOf(beat.cast, lookup);
-  const place: string | undefined = beat.place === undefined ? undefined : lookup.nameOf(beat.place);
+  const placeId: string | undefined = beat.place ?? unplacedBeatPlace;
+  const place: string | undefined = placeId === undefined ? undefined : lookup.nameOf(placeId);
   const hasDetail: boolean =
     cast.length > 0 || place !== undefined || beat.time !== undefined || beat.break !== undefined;
   if (!hasDetail) {
@@ -91,6 +101,7 @@ export function projectSceneCard(
   lookup: SceneProjectionLookup,
 ): SceneCard {
   const { header, statements, beats } = content;
+  const unplacedBeatPlace: string | undefined = placeOfUnplacedBeats(content);
   const trimmedSummary: string | undefined = content.summaryText?.trim();
   const summary: string | undefined =
     trimmedSummary === undefined || trimmedSummary.length === 0 ? undefined : trimmedSummary;
@@ -118,7 +129,7 @@ export function projectSceneCard(
     ...scalars,
     ...(foreshadowing.length > 0 ? { foreshadowing } : {}),
     ...(summary === undefined ? {} : { summary }),
-    ...(beats.length > 0 ? { beats: beats.map((beat) => projectBeat(beat, lookup)) } : {}),
+    ...(beats.length > 0 ? { beats: beats.map((beat) => projectBeat(beat, lookup, unplacedBeatPlace)) } : {}),
   };
 }
 

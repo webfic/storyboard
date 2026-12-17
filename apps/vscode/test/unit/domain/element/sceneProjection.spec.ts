@@ -54,6 +54,17 @@ describe("scene projection", () => {
     expect(scene.body).toContain("방과 후 옥상.")
   })
 
+  it("reads a beat without a place as being in the scene's place once another beat is elsewhere (#337)", () => {
+    const placesOf = (beats: SceneBundleContent["beats"]): (string | undefined)[] =>
+      (projectSceneFile({ ...rooftopContent, beats }, { stem: "002-rooftop", number: 2 }, {
+        ...lookup,
+        nameOf: (id) => ({ [school]: "학교", [playground]: "운동장" })[id]
+      }).card.beats ?? []).map((beat) => (typeof beat === "string" ? undefined : beat.place))
+
+    expect(placesOf([{ text: "a" }, { text: "b", place: playground }, { text: "c" }])).toEqual(["학교", "운동장", "학교"])
+    expect(placesOf([{ text: "a" }, { text: "b" }])).toEqual([undefined, undefined])
+  })
+
   it("plans a bundle back from a scene card, resolving cast and place by name, keeping the uuid and a beat place only where it differs", () => {
     const planned = planSceneBundle(
       {

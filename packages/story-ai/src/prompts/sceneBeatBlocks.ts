@@ -1,4 +1,5 @@
 import { parseJsonObject } from '@storyboard/story-contracts';
+import type { BeatAside } from '@storyboard/story-format';
 
 export interface SceneBeatCharacter {
   readonly name: string;
@@ -15,6 +16,7 @@ export interface SceneBeatDirective {
   readonly number: number;
   readonly text: string;
   readonly coordinates?: string;
+  readonly aside?: BeatAside;
 }
 
 function listBlock(label: string, items: readonly string[] | undefined): string | undefined {

@@ -806,6 +806,31 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
       },
     }) as SceneContext;
 
+  it('hands the timetable it told to the observer with the plan (#333)', async () => {
+    const plans: unknown[] = [];
+
+    await runSceneGenerationPipeline({
+      sceneStem: '01-opening',
+      context: plannedScene(contextFor([eliaCard], '본문')),
+      aiService: createRecordingAiService(),
+      format: 'novel',
+      observer: {
+        onPlan: (_stageIds, timetable) => plans.push(timetable),
+        onEvent: () => undefined,
+        onStageStart: () => undefined,
+        onStageEnd: () => undefined,
+      },
+    });
+
+    expect(plans).toMatchObject([
+      [
+        { number: 1, startMinute: 420, relation: { kind: 'first' }, told: '아침 7시' },
+        { number: 2, startMinute: 440, relation: { kind: 'later', after: 1, minutes: 20 }, told: '20분 뒤' },
+        { number: 3, startMinute: 960, relation: { kind: 'jump' }, told: '9시간쯤 뒤, 오후 4시' },
+      ],
+    ]);
+  });
+
   it('marks the planned segments for the skeleton and keeps breaks only there', async () => {
     const ai = createRecordingAiService();
     ai.draftSceneSkeleton.mockResolvedValueOnce(
@@ -837,18 +862,18 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
     expect(skeletonInput.narrativeSource).toContain('⟪대목 2⟫\n교문을 나선다');
     expect(result.skeleton.split('\n').filter((line) => line === '---')).toHaveLength(1);
     expect(result.sceneCoordinates).toEqual([
-      '1. 장소: 집 식탁 → 집 부엌 / 시각: 아침 7시 ~ 아침 7시 20분',
-      '2. 장소: 학교 교문 앞 / 시각: 오후 4시',
+      '1. 장소: 집 식탁 → 집 부엌 / 시각: 아침 7시, 20분 동안',
+      '2. 장소: 학교 교문 앞 / 시각: 9시간쯤 뒤, 오후 4시',
     ]);
     const expansion = ai.expandSceneSection.mock.calls[0]?.[0] as {
       sceneCoordinates: readonly string[];
     };
     expect(expansion.sceneCoordinates).toEqual([
-      '1. 장소: 집 식탁 → 집 부엌 / 시각: 아침 7시 ~ 아침 7시 20분 ← 이번 구간',
+      '1. 장소: 집 식탁 → 집 부엌 / 시각: 아침 7시, 20분 동안 ← 이번 구간',
       '  1-1. 장소: 집 식탁 / 시각: 아침 7시 — 밥을 먹는다',
-      '  1-2. 장소: 집 부엌 / 시각: 아침 7시 20분 — 설거지를 한다',
-      '2. 장소: 학교 교문 앞 / 시각: 오후 4시 ← 이번 구간',
-      '  2-3. 장소: 학교 교문 앞 / 시각: 오후 4시 — 교문을 나선다',
+      '  1-2. 장소: 집 부엌 / 시각: 20분 뒤 — 설거지를 한다',
+      '2. 장소: 학교 교문 앞 / 시각: 9시간쯤 뒤, 오후 4시 ← 이번 구간',
+      '  2-3. 장소: 학교 교문 앞 / 시각: 9시간쯤 뒤, 오후 4시 — 교문을 나선다',
     ]);
   });
 
@@ -885,7 +910,7 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
     expect(first.nextBeat).toBe('교문을 나선다');
     expect(first.endState).toBeUndefined();
     expect(second.narrativeSource).toBe(
-      '⟪대목 2⟫\n교문을 나선다\n(장소: 학교 교문 앞 / 시각: 오후 4시)',
+      '⟪대목 2⟫\n교문을 나선다\n(장소: 학교 교문 앞 / 시각: 9시간쯤 뒤, 오후 4시)',
     );
     expect(second.priorSkeleton).toBe(
       ['⟪대목 1⟫', '엘리아가 밥을 먹었다.', '', '엘리아가 설거지를 했다.'].join('\n'),
@@ -3180,7 +3205,7 @@ describe('runSceneGenerationPipeline — 배우 뼈대 단계', () => {
     expect(secondBeatActors[1]?.character.witnessed).toBe('');
     expect(secondBeatActors[0]?.character.witnessed).toContain('대목 1 본문');
     expect(secondBeatActors[0]?.beat.coordinates).toBe(
-      '출연: 엘리아, 지훈 / 장소: 창고 / 시각: 밤 9시 5분',
+      '출연: 엘리아, 지훈 / 장소: 창고 / 시각: 5분 뒤',
     );
     expect(secondBeatActors[0]?.nextBeats.map((beat) => beat.number)).toEqual([3]);
 
@@ -3212,7 +3237,7 @@ describe('runSceneGenerationPipeline — 배우 뼈대 단계', () => {
     );
     expect(result.sceneCoordinates).toEqual([
       '1. 시각: 밤 9시 / 장소: 창고 / 있는 사람: 엘리아',
-      '2. 시각: 밤 9시 20분 / 장소: 부두 / 있는 사람: 지훈',
+      '2. 시각: 15분 뒤 / 장소: 부두 / 있는 사람: 지훈',
     ]);
     expect(stageWarnings(draftWarningMessages(result.warnings))).toEqual([]);
     expect(result.draftBody).toContain('살붙인 본문');

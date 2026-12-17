@@ -12,14 +12,17 @@ import type { SceneBeat, SceneBeatDetail } from '#format/format/scene';
 const minutesPerHour: number = 60;
 const minutesPerDay: number = 24 * minutesPerHour;
 
-export type BeatRelation =
-  | { readonly kind: 'first' }
-  | { readonly kind: 'aside'; readonly aside: BeatAside }
+export type MeasuredRelation =
   | { readonly kind: 'unknown' }
   | { readonly kind: 'same'; readonly after: number }
   | { readonly kind: 'later'; readonly after: number; readonly minutes: number }
   | { readonly kind: 'jump'; readonly after: number; readonly minutes?: number }
   | { readonly kind: 'back'; readonly after: number; readonly minutes?: number };
+
+export type BeatRelation =
+  | { readonly kind: 'first' }
+  | { readonly kind: 'aside'; readonly aside: BeatAside; readonly inside?: MeasuredRelation }
+  | MeasuredRelation;
 
 export interface BeatPresence {
   readonly who: string;
@@ -42,7 +45,8 @@ export interface TimetableRules {
 
 export type TimetableIssue =
   | { readonly kind: 'back-in-time'; readonly beat: number; readonly after: number; readonly minutes?: number }
-  | { readonly kind: 'missing-time'; readonly beat: number };
+  | { readonly kind: 'missing-time'; readonly beat: number }
+  | { readonly kind: 'unmarked-aside'; readonly beat: number; readonly aside: BeatAside };
 
 interface MinuteRange {
   readonly earliest: number;
@@ -125,7 +129,7 @@ function relateExactly(
   beforeMinute: number,
   afterMinute: number,
   { jumpMinutes }: TimetableRules,
-): BeatRelation {
+): MeasuredRelation {
   const minutes: number = afterMinute - beforeMinute;
   const start: MinuteRange | undefined = startRangeOf(previous.time);
   const isInsidePreviousSpan: boolean =
@@ -141,7 +145,7 @@ function relateExactly(
   return { kind: minutes >= jumpMinutes ? 'jump' : 'later', after: previous.number, minutes };
 }
 
-function relateTimes(previous: TimedBeat, next: BeatTime, rules: TimetableRules): BeatRelation {
+function relateTimes(previous: TimedBeat, next: BeatTime, rules: TimetableRules): MeasuredRelation {
   const before: MinuteRange | undefined = endRangeOf(previous.time);
   const after: MinuteRange | undefined = startRangeOf(next);
   if (before === undefined || after === undefined) {
@@ -197,24 +201,61 @@ class PresenceLedger {
   }
 }
 
+class TimeLine {
+  private previous: TimedBeat | undefined;
+  private openAside: { readonly kind: BeatAside; readonly previous?: TimedBeat } | undefined;
+
+  public constructor(private readonly rules: TimetableRules) {}
+
+  public place(number: number, { time, aside }: SceneBeatDetail): BeatRelation {
+    const timed: TimedBeat | undefined =
+      time === undefined || endRangeOf(time) === undefined ? undefined : { number, time };
+    if (aside !== undefined) {
+      return this.placeAside(aside, time, timed);
+    }
+
+    const relation: BeatRelation =
+      time === undefined
+        ? { kind: 'unknown' }
+        : this.previous === undefined
+          ? { kind: 'first' }
+          : relateTimes(this.previous, time, this.rules);
+    this.openAside = undefined;
+    this.previous = timed ?? this.previous;
+    return relation;
+  }
+
+  private placeAside(aside: BeatAside, time: BeatTime | undefined, timed: TimedBeat | undefined): BeatRelation {
+    const isInside: boolean = this.openAside?.kind === aside;
+    const before: TimedBeat | undefined = isInside ? this.openAside?.previous : undefined;
+    const last: TimedBeat | undefined = timed ?? before;
+    this.openAside = { kind: aside, ...(last === undefined ? {} : { previous: last }) };
+
+    return {
+      kind: 'aside',
+      aside,
+      ...(isInside
+        ? { inside: before === undefined || time === undefined ? { kind: 'unknown' } : relateTimes(before, time, this.rules) }
+        : {}),
+    };
+  }
+}
+
 export function arrangeTimetable(
   beats: readonly SceneBeat[],
   rules: TimetableRules,
 ): readonly TimetableBeat[] {
   const ledger: PresenceLedger = new PresenceLedger();
-  let previous: TimedBeat | undefined;
+  const timeLine: TimeLine = new TimeLine(rules);
 
   return beats.map((beat, index): TimetableBeat => {
     const detail: SceneBeatDetail = detailOf(beat);
     const number: number = index + 1;
-    const relation: BeatRelation = relateBeat(detail, previous, rules);
+    const relation: BeatRelation = timeLine.place(number, detail);
     const startMinute: number | undefined =
       detail.time === undefined ? undefined : exactMinuteOf(startRangeOf(detail.time));
     const endMinute: number | undefined =
       detail.time === undefined ? undefined : exactMinuteOf(endRangeOf(detail.time));
-    if (detail.aside === undefined && detail.time !== undefined && endRangeOf(detail.time) !== undefined) {
-      previous = { number, time: detail.time };
-    }
 
     return {
       number,
@@ -227,19 +268,13 @@ export function arrangeTimetable(
   });
 }
 
-function relateBeat(
-  { time, aside }: SceneBeatDetail,
-  previous: TimedBeat | undefined,
-  rules: TimetableRules,
-): BeatRelation {
-  if (aside !== undefined) {
-    return { kind: 'aside', aside };
-  }
-  if (time === undefined) {
-    return { kind: 'unknown' };
-  }
+const asideNotePatterns: readonly (readonly [BeatAside, RegExp])[] = [
+  ['past', /회상|(?:년|해|달|개월|주|주일|일|이틀|사흘|나흘|며칠) ?전/],
+  ['meanwhile', /같은 (?:시각|시간|때)|그 시각|한편/],
+];
 
-  return previous === undefined ? { kind: 'first' } : relateTimes(previous, time, rules);
+export function guessAsideFromNote({ note }: BeatTime): BeatAside | undefined {
+  return note === undefined ? undefined : asideNotePatterns.find(([, pattern]) => pattern.test(note))?.[0];
 }
 
 export function findTimetableIssues(timetable: readonly TimetableBeat[]): readonly TimetableIssue[] {
@@ -248,6 +283,11 @@ export function findTimetableIssues(timetable: readonly TimetableBeat[]): readon
   const lastPlaced: number = timetable.length - 1 - [...timetable].reverse().findIndex(isPlaced);
 
   return timetable.flatMap((beat, index): TimetableIssue[] => {
+    const guessed: BeatAside | undefined = beat.time === undefined ? undefined : guessAsideFromNote(beat.time);
+    if (beat.relation.kind !== 'aside' && guessed !== undefined) {
+      return [{ kind: 'unmarked-aside', beat: beat.number, aside: guessed }];
+    }
+
     if (beat.relation.kind === 'back') {
       const { after, minutes } = beat.relation;
       return [{ kind: 'back-in-time', beat: beat.number, after, ...(minutes === undefined ? {} : { minutes }) }];

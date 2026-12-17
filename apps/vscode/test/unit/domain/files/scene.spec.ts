@@ -334,6 +334,15 @@ describe("scene summary file and beats", () => {
     )
   })
 
+  it("says in the body that a beat is set apart, so that marking one changes what a draft was written from (#333)", () => {
+    const bodyWith = (extra: object): string =>
+      renderSceneCardBody({ type: "scene", id: "05-a", beats: [{ text: "눈이 온다.", ...extra }] })
+
+    expect(bodyWith({ aside: "past", time: { day: 1, clock: "17:40", from: "author" } })).toContain("(시각: 회상, 오후 5시 40분)")
+    expect(bodyWith({ aside: "meanwhile" })).toContain("(시각: 앞 대목과 같은 때 다른 곳)")
+    expect(bodyWith({ time: { day: 1, clock: "17:40", from: "author" } })).toContain("(시각: 오후 5시 40분)")
+  })
+
   it("renders the summary file text when the card has no beats", () => {
     const scene = parseScene("type: scene\nid: 04-a\nsummary: 04-a.summary.md\n", "04-a.card", "파일 산문\n")
 

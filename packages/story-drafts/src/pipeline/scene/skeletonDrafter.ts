@@ -2,7 +2,7 @@ import { selectSectionCastFacts } from '#drafts/pipeline/sectionCastFacts';
 import { splitDraftParagraphs } from '#drafts/pipeline/beatLocations';
 import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
 import { characterSpeechToOthers } from '#drafts/pipeline/scene/characterVoices';
-import { castNameOf, type SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
+import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import {
   beatText,
   buildSkeletonContext,
@@ -212,6 +212,7 @@ export class SkeletonDrafter {
       grounding: run.context.scene.frontmatter.grounding,
       ...(targetLength === undefined ? {} : { targetLength }),
       ...(run.breakPlan === undefined ? {} : { plannedBreaks: true }),
+      ...(run.wording.asides.length === 0 ? {} : { asides: run.wording.asides }),
     };
     const options: GenerateTextOptions = withAttribution(
       {
@@ -290,7 +291,6 @@ export class SkeletonDrafter {
   private async draftInCalls(batch: SkeletonCallBatch): Promise<CombinedSkeletonDraft> {
     const { run, beats } = this;
     const { base, options, calls, plan, targetLength } = batch;
-    const castName: (ref: string) => string = castNameOf(run.context);
     const totalBeats: number = calls.reduce((sum, call) => sum + call.beats.length, 0);
     const endState: string | undefined = run.context.scene.card?.endState;
     const parts: string[] = [];
@@ -305,7 +305,7 @@ export class SkeletonDrafter {
       const skeletonDraft: SkeletonDraft = await this.draftWithRetries(
         {
           ...this.withCallLimits(base, call.beats),
-          narrativeSource: renderPlannedNarrative(beats, plan, castName, call.beats),
+          narrativeSource: renderPlannedNarrative(beats, plan, run.wording, call.beats),
           targetLength: Math.round((targetLength * call.beats.length) / totalBeats),
           ...(parts.length > 0 ? { priorSkeleton: parts.join('\n\n') } : {}),
           ...(nextBeat === undefined ? {} : { nextBeat }),
@@ -600,10 +600,7 @@ export class SkeletonDrafter {
     if (hasSceneCoordinates(extracted.ledger) && missingCoordinates === 0) {
       run.sceneCoordinates = extracted.ledger;
     } else {
-      run.sceneCoordinates = sceneCoordinatesFromBeats(
-        run.context.scene.card?.beats,
-        castNameOf(run.context),
-      );
+      run.sceneCoordinates = sceneCoordinatesFromBeats(run.context.scene.card?.beats, run.wording);
       if (hasSceneCoordinates(extracted.ledger)) {
         run.warnings.push({
           message: `뼈대: 장면 표식이 ${missingCoordinates}곳 빠져 비트의 좌표를 대신 씁니다.`,

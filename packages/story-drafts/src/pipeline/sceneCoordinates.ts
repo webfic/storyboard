@@ -4,6 +4,7 @@ import {
   type SceneBeat,
 } from '@storyboard/story-format';
 
+import type { BeatWording } from '#drafts/pipeline/beatWording';
 import { placeWords } from '#drafts/pipeline/sceneBreakPlan';
 
 const COORDINATE_MARKER: RegExp = /⟪([^⟪⟫\n]*)⟫/g;
@@ -69,12 +70,21 @@ export function countMissingSceneCoordinates(ledger: SceneCoordinateLedger): num
 
 export function sceneCoordinatesFromBeats(
   beats: readonly SceneBeat[] | undefined,
-  castName: (ref: string) => string,
+  wording: BeatWording,
 ): SceneCoordinateLedger {
   const segments: string[] = [];
+  let previousSetting: string | undefined;
 
-  for (const beat of beats ?? []) {
-    const coordinate: string | undefined = formatSceneBeatCoordinates(beat, castName);
+  for (const [index, beat] of (beats ?? []).entries()) {
+    const time: string | undefined = wording.beatTime(index);
+    const setting: string | undefined = formatSceneBeatCoordinates(beat, wording.castName, () => undefined);
+    const isStillThere: boolean = time === undefined && setting === previousSetting;
+    previousSetting = setting;
+    if (isStillThere) {
+      continue;
+    }
+
+    const coordinate: string | undefined = formatSceneBeatCoordinates(beat, wording.castName, () => time);
     if (coordinate !== undefined && segments.at(-1) !== coordinate) {
       segments.push(coordinate);
     }
@@ -126,8 +136,8 @@ function sectionBeats(
 export function sectionSceneCoordinates(
   ledger: SceneCoordinateLedger,
   sections: readonly string[],
-  beats: readonly SceneBeat[] = [],
-  castName: (ref: string) => string = (ref) => ref,
+  beats: readonly SceneBeat[],
+  wording: BeatWording,
 ): string[][] {
   if (!hasSceneCoordinates(ledger)) {
     return sections.map(() => []);
@@ -147,7 +157,9 @@ export function sectionSceneCoordinates(
       }
       const beatLines: string[] = sectionBeats(ledger, { first: index, last: index }, beats).flatMap(
         ({ index: beatIndex, beat }) => {
-          const coordinate: string | undefined = formatSceneBeatCoordinates(beat, castName);
+          const coordinate: string | undefined = formatSceneBeatCoordinates(beat, wording.castName, () =>
+            wording.beatTime(beatIndex),
+          );
           return coordinate === undefined
             ? []
             : [`  ${index + 1}-${beatIndex + 1}. ${coordinate} — ${sceneBeatText(beat)}`];

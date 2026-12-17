@@ -90,6 +90,16 @@ describe("SceneSkeletonPrompt golden", () => {
     expect(JSON.stringify(SceneSkeletonPrompt.build(bare, variant))).not.toContain("[입버릇 한도")
   })
 
+  it.each(["generic", "xs"] as const)("explains the events set apart from the order to the %s variant (#333)", (variant) => {
+    const systemOf = (asides?: SceneSkeletonInput["asides"]): string =>
+      JSON.stringify(SceneSkeletonPrompt.build({ ...bare, ...(asides === undefined ? {} : { asides }) }, variant))
+
+    expect(systemOf()).not.toContain("회상에서 돌아옴")
+    expect(systemOf(["past"])).toContain("회상에서 돌아옴")
+    expect(systemOf(["past"])).not.toContain("앞 대목과 같은 때 다른 곳")
+    expect(systemOf(["meanwhile"])).toContain("앞 대목과 같은 때 다른 곳")
+  })
+
   it.each(["generic", "xs"] as const)("leaves optional blocks out for the %s variant", (variant) => {
     expect(SceneSkeletonPrompt.build(bare, variant)).toMatchSnapshot()
     expect(

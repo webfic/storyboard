@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { STORYBOARD_RELATIVE_PATHS, type PipelineStageDefinition } from '@storyboard/story-format';
+import {
+  STORYBOARD_RELATIVE_PATHS,
+  type PipelineStageDefinition,
+  type ToldTimetableBeat,
+} from '@storyboard/story-format';
 
 export const generationTraceFormatVersion: number = 1;
 
@@ -84,6 +88,7 @@ export interface TracePipelinePlan {
   readonly pipeline: string;
   readonly stageIds: readonly string[];
   readonly catalog: readonly PipelineStageDefinition[];
+  readonly timetable?: readonly ToldTimetableBeat[];
 }
 
 export type DraftGenerationStepId =

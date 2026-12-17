@@ -1,5 +1,6 @@
 import {
   type Background,
+  type BeatAside,
   type SceneGrounding,
   joinCardText,
 } from '@storyboard/story-format';
@@ -37,6 +38,7 @@ export interface SceneSkeletonInput {
   readonly targetLength?: number;
   readonly retryReasons?: readonly string[];
   readonly plannedBreaks?: boolean;
+  readonly asides?: readonly BeatAside[];
   readonly priorSkeleton?: string;
   readonly nextBeat?: string;
   readonly withheldAddressTerms?: readonly string[];
@@ -81,6 +83,8 @@ export const SceneSkeletonPrompt: PromptModule<
         previousContext: input.previousContext,
         narrativeSource: input.narrativeSource,
         plannedBreaks: input.plannedBreaks === true,
+        hasPastBeats: input.asides?.includes('past') === true,
+        hasMeanwhileBeats: input.asides?.includes('meanwhile') === true,
         hasWithheldAddressTerms: (input.withheldAddressTerms ?? []).length > 0,
         withheldAddressTerms: input.withheldAddressTerms ?? [],
         hasCatchphraseLimits: (input.catchphraseBudgets ?? []).length > 0,

@@ -1,4 +1,4 @@
-import type { BeatTime, DayPart, ValueOrigin } from '#format/element/beatTime';
+import type { BeatAside, BeatTime, DayPart, ValueOrigin } from '#format/element/beatTime';
 import { isDayPart } from '#format/element/beatTime';
 
 const minutesPerHour: number = 60;
@@ -329,16 +329,26 @@ function describeMinute(minute: number): string {
   return minute === halfPastMinutes ? ' 반' : ` ${minute}분`;
 }
 
-function dayPartWordOfHour(hour: number): string {
-  return dayPartLabels[spokenParts.find(({ untilHour }) => hour < untilHour)?.part ?? 'night'];
+export const asideWords: Readonly<Record<BeatAside, string>> = {
+  past: '회상',
+  meanwhile: '앞 대목과 같은 때 다른 곳',
+};
+
+function dayPartOfHour(hour: number): DayPart {
+  return spokenParts.find(({ untilHour }) => hour < untilHour)?.part ?? 'night';
 }
 
-export function describeClock(clock: string): string {
+export function dayPartOfClock(clock: string): DayPart {
+  const part: DayPart = dayPartOfHour(Math.floor(minutesOfClock(clock) / minutesPerHour));
+  return part === 'afternoon' && minutesOfClock(clock) >= eveningStartHour * minutesPerHour ? 'evening' : part;
+}
+
+function describeClock(clock: string): string {
   const minutes: number = minutesOfClock(clock);
   const hour: number = Math.floor(minutes / minutesPerHour);
   const minute: number = minutes % minutesPerHour;
   const hourOnFace: number = hour % hoursOnClockFace === 0 ? hoursOnClockFace : hour % hoursOnClockFace;
-  return `${dayPartWordOfHour(hour)} ${hourOnFace}시${describeMinute(minute)}`;
+  return `${dayPartLabels[dayPartOfHour(hour)]} ${hourOnFace}시${describeMinute(minute)}`;
 }
 
 export function describeTimePoint(point: string): string {

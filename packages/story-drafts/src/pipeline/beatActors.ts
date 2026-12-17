@@ -1,13 +1,14 @@
 import { type CatchphraseCount, countCatchphrase } from '@storyboard/story-model';
 import {
-  describeBeatTime,
   formatSceneBeatCoordinates,
   sceneBeatCoordinateLabels,
   sceneBeatText,
+  type BeatAside,
   type CharacterCard,
   type SceneBeat,
   type SceneBeatDetail,
 } from '@storyboard/story-format';
+import type { BeatWording } from '#drafts/pipeline/beatWording';
 import type { SceneBeatDirective, SceneBeatProposal, SceneBeatVerdict } from '@storyboard/story-ai';
 
 const LOOKAHEAD_BEATS: number = 2;
@@ -45,6 +46,7 @@ function castNameResolver(characters: readonly CharacterCard[]): (ref: string) =
 export function planActedBeats(
   beats: readonly SceneBeat[] | undefined,
   characters: readonly CharacterCard[],
+  wording: BeatWording,
 ): ActedBeat[] {
   const nameOf: (ref: string) => string | undefined = castNameResolver(characters);
   const everyone: string[] = characters.map((character) => character.name);
@@ -56,6 +58,7 @@ export function planActedBeats(
     const place: string | undefined = detail?.place?.trim();
     const isBreak: boolean =
       index > 0 && place !== undefined && previousPlace !== undefined && place !== previousPlace;
+    const time: string | undefined = wording.beatTime(index);
     previousPlace = place ?? previousPlace;
 
     return {
@@ -63,7 +66,7 @@ export function planActedBeats(
       text: sceneBeatText(beat),
       cast: named.length > 0 ? named : everyone,
       ...(place === undefined ? {} : { place }),
-      ...(detail?.time === undefined ? {} : { time: describeBeatTime(detail.time) }),
+      ...(time === undefined ? {} : { time }),
       isBreak,
     };
   });
@@ -72,14 +75,19 @@ export function planActedBeats(
 export function toBeatDirective(
   beat: ActedBeat,
   sourceBeat: SceneBeat | undefined,
-  castName: (ref: string) => string,
+  wording: BeatWording,
 ): SceneBeatDirective {
-  const coordinates: string | undefined = sourceBeat === undefined ? undefined : formatSceneBeatCoordinates(sourceBeat, castName);
+  const coordinates: string | undefined =
+    sourceBeat === undefined
+      ? undefined
+      : formatSceneBeatCoordinates(sourceBeat, wording.castName, () => wording.beatTime(beat.number - 1));
+  const aside: BeatAside | undefined = typeof sourceBeat === 'string' ? undefined : sourceBeat?.aside;
 
   return {
     number: beat.number,
     text: beat.text,
     ...(coordinates === undefined ? {} : { coordinates }),
+    ...(aside === undefined ? {} : { aside }),
   };
 }
 

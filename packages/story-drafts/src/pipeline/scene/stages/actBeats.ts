@@ -17,7 +17,7 @@ import {
   type BeatNote,
 } from '#drafts/pipeline/beatActors';
 import { characterSpeechToOthers } from '#drafts/pipeline/scene/characterVoices';
-import { castNameOf, type SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
+import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { buildSkeletonContext } from '#drafts/pipeline/scene/skeletonChecks';
 import { SkeletonDrafter } from '#drafts/pipeline/scene/skeletonDrafter';
@@ -81,7 +81,6 @@ interface ReviewedBeatPassage {
 }
 
 class BeatActingSession {
-  private readonly castName: (ref: string) => string;
   private readonly catchphrases: ReadonlyMap<string, readonly string[]>;
   private readonly speechToOthers: ReadonlyMap<string, readonly string[]>;
   private readonly notes: Map<string, readonly BeatNote[]> = new Map<string, readonly BeatNote[]>();
@@ -94,7 +93,6 @@ class BeatActingSession {
     private readonly sourceBeats: readonly SceneBeat[],
     private readonly beats: readonly ActedBeat[],
   ) {
-    this.castName = castNameOf(run.context);
     this.catchphrases = characterCatchphrases(run.context.characters);
     this.speechToOthers = characterSpeechToOthers(run.context.characters);
     this.focal = run.styleDirective?.narration?.focal;
@@ -135,10 +133,10 @@ class BeatActingSession {
     const directive: SceneBeatDirective = toBeatDirective(
       beat,
       this.sourceBeats[index],
-      this.castName,
+      this.run.wording,
     );
     const nextBeats: SceneBeatDirective[] = nextActedBeats(this.beats, index).map((next) =>
-      toBeatDirective(next, this.sourceBeats[next.number - 1], this.castName),
+      toBeatDirective(next, this.sourceBeats[next.number - 1], this.run.wording),
     );
     const isLast: boolean = index === this.beats.length - 1;
 
@@ -311,7 +309,7 @@ export class ActBeatsStage implements ISceneStage {
 
   public async run(run: SceneGenerationRun): Promise<void> {
     const sourceBeats: SceneBeat[] = run.context.scene.card?.beats ?? [];
-    const beats: ActedBeat[] = planActedBeats(sourceBeats, run.context.characters);
+    const beats: ActedBeat[] = planActedBeats(sourceBeats, run.context.characters, run.wording);
 
     if (beats.length === 0) {
       run.warnings.push({ message: '배우 뼈대: 씬 카드에 비트가 없어 뼈대 단계로 대신 썼습니다.' });

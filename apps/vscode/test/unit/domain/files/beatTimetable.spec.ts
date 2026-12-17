@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { OffscreenEntry, SceneBeat } from "@storyboard/story-format"
-import { arrangeTimetable, findTimetableIssues, type BeatRelation } from "../../../../../../packages/story-format/src/format/beatTimetable"
+import { arrangeTimetable, findTimetableIssues, type BeatRelation, type TimetableIssue } from "../../../../../../packages/story-format/src/format/beatTimetable"
 import { timedBeats, type WrittenBeat } from "../../support/timedBeats"
 
 const rules = { jumpMinutes: 60 }
@@ -48,6 +48,35 @@ describe("arrangeTimetable (#333)", () => {
       { kind: "later", after: 1, minutes: 10 },
     ])
     expect(findTimetableIssues(arrangeTimetable(timedBeats(list), rules))).toEqual([])
+  })
+
+  it("measures the beats of one aside from each other, and starts over in the next one", () => {
+    expect(
+      relations(
+        beat("오후 4시"),
+        beat("오전 9시", { aside: "past" }),
+        beat("오전 9시 8분", { aside: "past" }),
+        beat("오후 4시", { aside: "meanwhile" }),
+        beat("오후 4시 10분"),
+      ).slice(1),
+    ).toEqual([
+      { kind: "aside", aside: "past" },
+      { kind: "aside", aside: "past", inside: { kind: "later", after: 2, minutes: 8 } },
+      { kind: "aside", aside: "meanwhile" },
+      { kind: "later", after: 1, minutes: 10 },
+    ])
+  })
+
+  it.each([
+    ["칠 년 전 늦겨울 오후 5시", "past"],
+    ["회상, 오전 9시", "past"],
+    ["같은 시각 오후 4시", "meanwhile"],
+  ])("lists a beat whose words read like an aside until it is marked: %s", (time, aside) => {
+    const list = (extra: Partial<Exclude<WrittenBeat, string>>): readonly TimetableIssue[] =>
+      findTimetableIssues(arrangeTimetable(timedBeats([beat("오후 4시"), beat(time, extra)]), rules))
+
+    expect(list({})).toEqual([{ kind: "unmarked-aside", beat: 2, aside }])
+    expect(list({ aside: "past" })).toEqual([])
   })
 
   it("lists a beat that goes back without a mark, and a beat without a time between beats that have one", () => {

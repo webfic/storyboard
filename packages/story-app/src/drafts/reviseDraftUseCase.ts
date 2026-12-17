@@ -48,7 +48,7 @@ import {
   scenePath,
 } from '@storyboard/story-model';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
-import { describeNarratorPhraseOveruse, describeReviseRound, describeStatedCountMismatch, type DraftCandidateRejectionReason, findNarratorPhraseOveruse, findStatedCountMismatches, type DraftHistoryArchiver, listSceneCoordinates, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
+import { describeNarratorPhraseOveruse, describeReviseRound, describeStatedCountMismatch, type DraftCandidateRejectionReason, findNarratorPhraseOveruse, findStatedCountMismatches, type DraftHistoryArchiver, listSceneCoordinates, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext, wordBeatsForPrompt, type BeatWording } from '@storyboard/story-drafts';
 import {
   FinalBeatCoverageTracer,
   type FinalBeatCoverageRequest,
@@ -231,6 +231,7 @@ async function loadSceneCoordinateLines(
     readonly card?: { readonly beats?: readonly SceneBeat[] };
   },
   characters: readonly { readonly id: string; readonly name: string }[],
+  jumpMinutes: number,
 ): Promise<string[]> {
   const recorded: readonly string[] | undefined = (
     await readRecordedSceneCache(fs, repository, paths, scene)
@@ -239,11 +240,10 @@ async function loadSceneCoordinateLines(
   const nameById: Map<string, string> = new Map(
     characters.map((character) => [character.id, character.name]),
   );
+  const beats: readonly SceneBeat[] = scene.card?.beats ?? [];
+  const wording: BeatWording = wordBeatsForPrompt(beats, (ref) => nameById.get(ref) ?? ref, jumpMinutes);
   const coordinates: readonly string[] =
-    recorded ??
-    listSceneCoordinates(
-      sceneCoordinatesFromBeats(scene.card?.beats, (ref) => nameById.get(ref) ?? ref),
-    );
+    recorded ?? listSceneCoordinates(sceneCoordinatesFromBeats(beats, wording));
 
   return coordinates.map((line) => `장면 좌표 ${line}`);
 }
@@ -296,6 +296,7 @@ async function prepareReviseDraftContext(
   draftUri: StoryUri,
   sceneStem: string,
   sceneCacheRepository: ISceneCacheRepository | undefined,
+  jumpMinutes: number,
 ): Promise<ReviseDraftContext> {
   const sources: ReviseSceneSources = await loadReviseSceneSources(
     projectRepository,
@@ -312,6 +313,7 @@ async function prepareReviseDraftContext(
     paths,
     sources,
     sceneCacheRepository,
+    jumpMinutes,
   );
 
   const draft: Draft = parseDraft(await readDraftFile(draftUri, fs));
@@ -351,6 +353,7 @@ async function loadReviseFactLines(
   paths: StoryboardProjectPaths,
   sources: ReviseSceneSources,
   sceneCacheRepository: ISceneCacheRepository | undefined,
+  jumpMinutes: number,
 ): Promise<string[]> {
   const { scene, context } = sources;
   const { threadPaths, previousSceneOrder, narration } = sources.reviseNarration;
@@ -373,7 +376,14 @@ async function loadReviseFactLines(
   return [
     ...canonFactLines,
     ...storyStateFactLines(priorState, scene.order, scene.body),
-    ...(await loadSceneCoordinateLines(fs, sceneCacheRepository, paths, scene, context.characters)),
+    ...(await loadSceneCoordinateLines(
+      fs,
+      sceneCacheRepository,
+      paths,
+      scene,
+      context.characters,
+      jumpMinutes,
+    )),
     ...(await loadSkeletonFactLines(fs, sceneCacheRepository, paths, scene)),
   ];
 }
@@ -465,17 +475,8 @@ export class ReviseDraftUseCase {
     request: ReviseDraftRequest,
   ): Promise<ReviseDraftWorkflowOutcome> {
     const { paths, draftUri, sceneStem } = request;
-    const {
-      fileSystem,
-      project,
-      scenes,
-      sceneContext,
-      storyLedger,
-      sceneNarration,
-      aiGateway,
-      traceRecorder,
-      sceneCache,
-    } = this.dependencies;
+    const { fileSystem, project, scenes, sceneContext, storyLedger, sceneNarration } = this.dependencies;
+    const { aiGateway, traceRecorder, sceneCache } = this.dependencies;
 
     const aiService: StoryboardAiService = aiGateway.createService(request.workspaceUri);
     const reviseContext: ReviseDraftContext = await prepareReviseDraftContext(
@@ -489,6 +490,7 @@ export class ReviseDraftUseCase {
       draftUri,
       sceneStem,
       sceneCache,
+      this.resolveTuning().sceneBreakTimeJumpMinutes,
     );
 
     const loopResult: ReviseLoopResult = await this.runReviseLoop(

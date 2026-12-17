@@ -20,6 +20,7 @@ import type {
   Background,
   ProjectFormat,
   SceneContext,
+  ToldTimetableBeat,
 } from '@storyboard/story-format';
 import type { StoryboardAiService } from '@storyboard/story-ai';
 import type { SceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
@@ -126,7 +127,7 @@ export interface ScenePipelineEvent {
 }
 
 export interface IScenePipelineObserver {
-  onPlan(stageIds: readonly SceneStageId[]): void;
+  onPlan(stageIds: readonly SceneStageId[], timetable: readonly ToldTimetableBeat[]): void;
   onEvent(event: ScenePipelineEvent): void;
   onStageStart(stageId: SceneStageId): void;
   onStageEnd(stageId: SceneStageId, failure?: unknown): void;

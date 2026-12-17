@@ -1,13 +1,15 @@
 import {
   arrangeTimetable,
-  describeBeatTime,
   renderSceneBeat,
   sceneBeatCoordinateLabels,
+  type BeatAside,
+  type BeatRelation,
   type SceneBeat,
   type SceneBeatDetail,
   type TimetableBeat,
 } from '@storyboard/story-format';
 
+import { wordBeatsForReader, type BeatWording } from '#drafts/pipeline/beatWording';
 import { countSharedShingles, normalizeForMatch } from '#drafts/pipeline/textMatch';
 
 const SCENE_BREAK_LINE: string = '---';
@@ -41,7 +43,11 @@ const placeStopWords: Set<string> = new Set([
   '사이',
 ]);
 
-function isAfterTimeBreak({ number, relation }: TimetableBeat, jumpMinutes: number): boolean {
+function isAfterTimeBreak(number: number, relation: BeatRelation, jumpMinutes: number): boolean {
+  if (relation.kind === 'aside') {
+    return relation.inside !== undefined && isAfterTimeBreak(number, relation.inside, jumpMinutes);
+  }
+
   const isMeasuredFromPreviousBeat: boolean = 'after' in relation && relation.after === number - 1;
   if (!isMeasuredFromPreviousBeat) {
     return false;
@@ -51,6 +57,10 @@ function isAfterTimeBreak({ number, relation }: TimetableBeat, jumpMinutes: numb
     relation.kind === 'jump' ||
     (relation.kind === 'back' && (relation.minutes === undefined || relation.minutes >= jumpMinutes))
   );
+}
+
+function asideOf(position: TimetableBeat | undefined): BeatAside | undefined {
+  return position?.relation.kind === 'aside' ? position.relation.aside : undefined;
 }
 
 export function placeWords(place: string): string[] {
@@ -67,6 +77,7 @@ function detailOf(beat: SceneBeat): Exclude<SceneBeat, string> | undefined {
 function shouldBreakBefore(
   beat: SceneBeat,
   position: TimetableBeat,
+  previous: TimetableBeat | undefined,
   segmentPlaceWords: ReadonlySet<string>,
   jumpMinutes: number,
 ): boolean {
@@ -82,30 +93,29 @@ function shouldBreakBefore(
     }
   }
 
-  return isAfterTimeBreak(position, jumpMinutes);
+  return asideOf(position) !== asideOf(previous) || isAfterTimeBreak(position.number, position.relation, jumpMinutes);
 }
 
 function formatSegmentCoordinate(
   beats: readonly SceneBeat[],
-  castName: (ref: string) => string,
+  indexes: readonly number[],
+  wording: BeatWording,
 ): string | undefined {
-  const details: SceneBeatDetail[] = beats.map(detailOf).filter((detail) => detail !== undefined);
+  const details: SceneBeatDetail[] = indexes
+    .map((index) => detailOf(beats[index] as SceneBeat))
+    .filter((detail) => detail !== undefined);
   const unique = (values: readonly (string | undefined)[]): string[] => [
     ...new Set(values.filter((value): value is string => value !== undefined)),
   ];
 
-  const cast: string[] = unique(details.flatMap((detail) => (detail.cast ?? []).map(castName)));
+  const cast: string[] = unique(details.flatMap((detail) => (detail.cast ?? []).map(wording.castName)));
   const places: string[] = unique(details.map((detail) => detail.place));
-  const times: string[] = unique(
-    details.map((detail) => (detail.time === undefined ? undefined : describeBeatTime(detail.time))),
-  );
-  const timeSpan: string | undefined =
-    times.length > 1 ? `${times[0] as string} ~ ${times.at(-1) as string}` : times[0];
+  const time: string | undefined = wording.passageTime(indexes);
 
   const parts: string[] = [
     cast.length > 0 ? `${sceneBeatCoordinateLabels.cast}: ${cast.join(', ')}` : undefined,
     places.length > 0 ? `${sceneBeatCoordinateLabels.place}: ${places.join(' → ')}` : undefined,
-    timeSpan !== undefined ? `${sceneBeatCoordinateLabels.time}: ${timeSpan}` : undefined,
+    time !== undefined ? `${sceneBeatCoordinateLabels.time}: ${time}` : undefined,
   ].filter((part): part is string => part !== undefined);
 
   return parts.length > 0 ? parts.join(' / ') : undefined;
@@ -113,13 +123,18 @@ function formatSegmentCoordinate(
 
 export function planSceneBreaks(
   beats: readonly SceneBeat[] | undefined,
-  castName: (ref: string) => string,
+  wording: BeatWording,
   jumpMinutes: number,
 ): SceneBreakPlan | undefined {
   const list: readonly SceneBeat[] = beats ?? [];
   const hasCoordinates: boolean = list.some((beat) => {
     const detail: Exclude<SceneBeat, string> | undefined = detailOf(beat);
-    return detail?.place !== undefined || detail?.time !== undefined || detail?.break !== undefined;
+    return (
+      detail?.place !== undefined ||
+      detail?.time !== undefined ||
+      detail?.aside !== undefined ||
+      detail?.break !== undefined
+    );
   });
 
   if (list.length === 0 || !hasCoordinates) {
@@ -132,7 +147,7 @@ export function planSceneBreaks(
 
   list.forEach((beat, index) => {
     const position: TimetableBeat = timetable[index] as TimetableBeat;
-    if (index === 0 || shouldBreakBefore(beat, position, placeWordSet, jumpMinutes)) {
+    if (index === 0 || shouldBreakBefore(beat, position, timetable[index - 1], placeWordSet, jumpMinutes)) {
       groups.push([]);
       placeWordSet = new Set();
     }
@@ -147,10 +162,7 @@ export function planSceneBreaks(
   return {
     segments: groups.map((group) => ({
       beats: group,
-      coordinate: formatSegmentCoordinate(
-        group.map((index) => list[index] as SceneBeat),
-        castName,
-      ),
+      coordinate: formatSegmentCoordinate(list, group, wording),
     })),
   };
 }
@@ -167,7 +179,7 @@ export function planScenePassages(
   castName: (ref: string) => string,
   jumpMinutes: number,
 ): readonly ScenePassage[] | undefined {
-  const plan: SceneBreakPlan | undefined = planSceneBreaks(beats, castName, jumpMinutes);
+  const plan: SceneBreakPlan | undefined = planSceneBreaks(beats, wordBeatsForReader(beats ?? [], castName), jumpMinutes);
 
   return plan?.segments.map((segment, index): ScenePassage => ({
     passageNumber: index + 1,
@@ -180,7 +192,7 @@ export function planScenePassages(
 export function renderPlannedNarrative(
   beats: readonly SceneBeat[],
   plan: SceneBreakPlan,
-  castName: (ref: string) => string,
+  wording: BeatWording,
   onlyBeats?: readonly number[],
 ): string {
   return plan.segments
@@ -193,7 +205,7 @@ export function renderPlannedNarrative(
       }
 
       const rendered: string[] = chosen.map((beat) =>
-        renderSceneBeat(beats[beat] as SceneBeat, castName),
+        renderSceneBeat(beats[beat] as SceneBeat, wording.castName, () => wording.beatTime(beat)),
       );
       const marker: string = chosen[0] === segment.beats[0] ? `⟪대목 ${index + 1}⟫\n` : '';
       return [`${marker}${rendered.join('\n\n')}`];

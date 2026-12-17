@@ -31,6 +31,15 @@ describe("SceneSectionExpansionPrompt golden", () => {
     expect(SceneSectionExpansionPrompt.build(full, variant)).toMatchSnapshot()
   })
 
+  it("explains the passages set apart from the order only when the scene has them (#333)", () => {
+    const rendered = (asides: SceneSectionExpansionInput["asides"]): string =>
+      JSON.stringify(SceneSectionExpansionPrompt.build({ ...bare, asides }, "generic"))
+
+    expect(rendered([])).not.toContain("회상에서 돌아옴")
+    expect(rendered(["past"])).toContain("회상에서 돌아옴")
+    expect(rendered(["meanwhile"])).toContain("앞 대목과 같은 때 다른 곳")
+  })
+
   it.each(["generic", "xs"] as const)("leaves optional blocks out for the %s variant", (variant) => {
     expect(SceneSectionExpansionPrompt.build(bare, variant)).toMatchSnapshot()
     expect(

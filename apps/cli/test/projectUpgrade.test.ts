@@ -74,6 +74,16 @@ describe('project upgrade (#333)', () => {
     }
   });
 
+  it('names the command that marks a beat whose words read like a flashback, and marks nothing itself', async () => {
+    write('scene/002-quiet.card/beats.yaml', '- {text: 눈이 온다., time: 칠 년 전 겨울 오후 5시}\n');
+
+    const upgraded: DispatchResult = await run(['project', 'upgrade', '--yes']);
+
+    expect(upgraded.stdout).toContain('  storyboard scene set 002-quiet --beat 1 --aside past');
+    expect(upgraded.stdout).not.toContain('scene set 001-harbor');
+    expect(read('scene/002-quiet.card/beats.yaml')).not.toContain('aside');
+  });
+
   it('writes the values and the version once confirmed, and leaves the rest of every file alone', async () => {
     const before: string = read('.storyboard/project.json');
     const upgraded: DispatchResult = await run(['project', 'upgrade', '--yes']);

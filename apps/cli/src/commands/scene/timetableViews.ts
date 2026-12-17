@@ -119,6 +119,10 @@ function describeTimeIssue(issue: TimetableIssue): string {
     return `- 비트 ${issue.beat}: 앞뒤 비트에는 시각이 있는데 이 비트에는 없습니다.`;
   }
 
+  if (issue.kind === 'unmarked-aside') {
+    return `- 비트 ${issue.beat}: ${asideLabels[issue.aside]}으로 읽히는데 표시가 없습니다. 맞으면 --aside ${issue.aside} 로 표시하세요.`;
+  }
+
   const gap: string = issue.minutes === undefined ? '' : ` ${describeMinutes(issue.minutes)}`;
   return `- 비트 ${issue.beat}: 비트 ${issue.after}보다${gap} 앞섭니다. 회상이면 --aside past, 같은 때 다른 곳이면 --aside meanwhile 로 표시하세요.`;
 }

@@ -56,6 +56,7 @@ MagicBoy/                         # 사용자가 VSCode로 여는 폴더 (= 1 �
 ├── .storyboard/
 │   ├── project.json              # 작품 계약과 메타 (id, name, format, version 2.1, setting)
 │   ├── structure.yaml            # 줄기(threads)와 씬 순서 (씬 uuid·thread·narrator·storyTime)
+│   ├── chronology.yaml           # 작품 연대기 (선택: 씬이 놓인 날, 씬 밖의 사건)
 │   ├── config.json               # 작품 단위 설정 (선택)
 │   ├── outline/                  # 장편 구조 계획 (git 추적)
 │   │   ├── synopsis.md
@@ -243,6 +244,40 @@ scenes:
 - `scenes[]`는 씬 uuid·`thread`와 선택 필드 `narrator`(서술자 카드 uuid)·`storyTime`(정수, §4.4의 «서사 시간»)을 가진다.
 - 순서를 바꾸는 동사는 `scene create --after`·`scene move`·`scene remove`이고, 엔진이 폴더와 초안 번호를 다시 매긴다. 도중에 끊기면 캐시 DB의 `journal`로 다음 쓰기 동사나 `init --repair`가 마무리한다.
 - 줄기가 기본 `main` 하나뿐이면 목록은 비어 있는 것으로 읽는다.
+
+### 4.1b `.storyboard/chronology.yaml` (작품 연대기, 선택)
+
+작품의 날을 하나로 센다. 씬이 어느 날에 놓이는지와 어느 씬에도 없는 사건(이야기 전의 일, 씬 사이의 일)을 적는다. 이 파일이 없는 작품은 지금처럼 동작하고, 형식 버전은 2.1 그대로다.
+
+```yaml
+dayOne: 하나가 고향역에 내린 날
+date: '2031-03-02'
+scenes:
+  - scene: 12d18204-a77d-4c61-b806-e130b42cab3f
+    day: 1
+    from: author
+  - scene: ffdd9217-bc7a-4a93-b59a-8f9ac4b64315
+    before: {years: 7}
+    aside: past
+    from: author
+events:
+  - id: letter
+    when: {before: {years: 7}}
+    what: 준이 하나에게 온 편지를 숨긴다.
+    who: [a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d]
+    place: b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e
+    learns:
+      - {who: e1f0a2b3-c4d5-4e6f-8a7b-9c0d1e2f3a4b, scene: ffdd9217-bc7a-4a93-b59a-8f9ac4b64315}
+    reveal: ffdd9217-bc7a-4a93-b59a-8f9ac4b64315
+    from: author
+```
+
+- 날은 작품 전체에서 1일째부터 센다(`day`). 이야기보다 앞선 때는 `before: {years, months, days}`로 적고, 둘 중 하나만 쓴다. `date`는 날짜를 쓰는 작품만 적는 1일째의 날짜다.
+- `scenes[]`는 씬 uuid와 그 씬이 시작하는 날이다. 씬 안의 시각은 씬 카드의 `anchors`와 비트의 `time`(§4.4)이 맡고, 연대기에는 적지 않는다. `aside: past`는 앞 씬보다 이른 때를 회상으로 읽는 씬이다. 놓이지 않은 씬은 날 없이 순서대로 읽는다.
+- `events[]`는 사건마다 slug `id`, 때(`when`: `day`나 `before`, 선택으로 `clock` 또는 `part`, `until`), `what`, 선택으로 `who`(인물 카드 uuid), `place`(배경 카드 uuid나 글), `knows`(처음부터 아는 인물, 비우면 `who`), `learns`(나중에 알게 되는 인물과 그 씬), `reveal`(독자에게 밝히는 씬), `tell`(밝히기 전이라도 아는 인물이 나오는 씬의 생성에 알릴지)을 가진다.
+- `from`은 적은 쪽이다(`author`·`agent`). CLI로 적으면 `author`다.
+- 엔진은 카드와 씬을 uuid로 가리키므로 씬 이름을 바꿔도 이 파일은 그대로다. `scene remove`는 그 씬의 자리를 지우고, 그 씬을 가리키던 `reveal`·`learns`를 다음 씬(마지막 씬이면 앞 씬)으로 옮긴 뒤 알려 준다. `card remove`는 그 카드를 사건의 `who`·`knows`·`learns`·`place`에서 빼고, `--force` 전에 이 파일을 가리키는 곳으로 보여 준다.
+- `chronology show`와 `doctor`는 모델 없이 어긋남을 찾는다. 한 인물이 같은 날 같은 시각에 두 곳에 있음(경고), 같은 때(`part`)에 두 곳에 있음(살펴볼 것), 회상 표시 없이 앞 씬보다 이른 씬, 알게 되는 씬에 나오지 않는 인물, 없는 씬·카드를 가리키는 항목이다. 읽지 못하는 파일은 `doctor`의 실패다.
 
 ### 4.2 카드 번들 (`character/`·`background/`)
 

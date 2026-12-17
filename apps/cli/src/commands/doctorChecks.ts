@@ -1,6 +1,7 @@
 import type { DoctorCheck } from '@/commands/doctorCheck';
 import { HiddenProviderSwitch } from '@/commands/hiddenProviderSwitch';
 import { WorkspaceInput } from '@/commands/workspaceInput';
+import { checkChronology } from '@/commands/chronology/chronologyDoctorCheck';
 import { isGitRepository } from '@/adapters/gitRepository';
 import type { CliContainer } from '@/container';
 import type { ProviderModelConfig } from '@storyboard/story-settings';
@@ -587,6 +588,7 @@ export class DoctorChecks {
       { status: 'ok', label: '워크스페이스', detail: root.fsPath },
       ...runChecks(workspaceLayoutChecks),
       ...this.sceneTimes(survey.census.cards),
+      ...(await checkChronology(this.container)),
       ...this.sceneLengthReach(survey.census.largestSceneTarget),
       ...(await this.storyState()),
       ...(await this.chapterSummaries()),

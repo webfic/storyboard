@@ -12,6 +12,7 @@ export {
 } from '#format/element/character';
 export type { ElementHeader } from '#format/element/elementHeader';
 export { getElementDisplayName } from '#format/element/elementHeader';
+export { isElementSlug } from '#format/element/elementId';
 export type { ElementKind } from '#format/element/elementKind';
 export { elementKinds, isElementKind } from '#format/element/elementKind';
 export type { StatementFacetId } from '#format/element/facetCatalog';
@@ -143,6 +144,31 @@ export type {
   StructureThread,
 } from '#format/format/structure';
 export { parseStoryStructure, serializeStoryStructure } from '#format/format/structure';
+export type {
+  ChronologyEvent,
+  ChronologyLearning,
+  ChronologyScene,
+  StoryChronology,
+} from '#format/format/chronology';
+export {
+  ChronologyParseError,
+  emptyChronology,
+  parseStoryChronology,
+  serializeStoryChronology,
+} from '#format/format/chronology';
+export type { ChronologyWhenReading } from '#format/format/chronologyWhen';
+export {
+  describeChronologyDay,
+  describeChronologyPoint,
+  describeChronologyWhen,
+  readChronologyWhen,
+} from '#format/format/chronologyWhen';
+export type { ChronologyRow, ChronologySceneSketch, ChronologyTable } from '#format/format/chronologyTable';
+export { arrangeChronology } from '#format/format/chronologyTable';
+export type { ChronologyFinding, ChronologySpot } from '#format/format/chronologyChecks';
+export { findChronologyIssues, isChronologyConflict } from '#format/format/chronologyChecks';
+export type { ChronologyRemoval } from '#format/format/chronologyEdits';
+export { removeCardFromChronology, removeSceneFromChronology } from '#format/format/chronologyEdits';
 export {
   isStaleChapterSection,
   formatChapterInputComment,

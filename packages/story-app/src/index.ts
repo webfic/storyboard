@@ -100,6 +100,11 @@ export type {
 } from '#app/planning/completeStoryScenesUseCase';
 export type { SeedScenesResult } from '#app/planning/seedScenesUseCase';
 export type { ProjectManager } from '#app/planning/projectManager';
+export type {
+  ChronologyEditResult,
+  ChronologyEventFields,
+  ChronologyView,
+} from '#app/planning/chronologyManager';
 export {
   type CheckDraftResult,
   type DraftCheckKind,

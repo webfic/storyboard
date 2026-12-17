@@ -25,6 +25,7 @@ export interface StoryboardProjectPaths {
   readonly metadataDirectory: StoryUri;
   readonly projectJson: StoryUri;
   readonly structure: StoryUri;
+  readonly chronology: StoryUri;
   readonly cacheDatabase: StoryUri;
   readonly cacheDirectory: StoryUri;
   readonly sceneCacheDirectory: StoryUri;
@@ -59,6 +60,7 @@ export function getStoryboardProjectPaths(workspaceRoot: StoryUri): StoryboardPr
     metadataDirectory: resolve(STORYBOARD_RELATIVE_PATHS.metadataDirectory),
     projectJson: resolve(STORYBOARD_RELATIVE_PATHS.projectJson),
     structure: resolve(STORYBOARD_RELATIVE_PATHS.structure),
+    chronology: resolve(STORYBOARD_RELATIVE_PATHS.chronology),
     cacheDatabase: resolve(STORYBOARD_RELATIVE_PATHS.cacheDatabase),
     cacheDirectory: resolve(STORYBOARD_RELATIVE_PATHS.cacheDirectory),
     sceneCacheDirectory: resolve(STORYBOARD_RELATIVE_PATHS.sceneCacheDirectory),

@@ -14,6 +14,13 @@ import { StatusCommand } from '@/commands/statusCommand';
 import { ProjectShowCommand } from '@/commands/project/projectShowCommand';
 import { ProjectSetCommand } from '@/commands/project/projectSetCommand';
 import { ProjectUpgradeCommand } from '@/commands/project/projectUpgradeCommand';
+import { ChronologyShowCommand } from '@/commands/chronology/chronologyShowCommand';
+import { ChronologySetCommand } from '@/commands/chronology/chronologySetCommand';
+import { ChronologyPlaceCommand } from '@/commands/chronology/chronologyPlaceCommand';
+import { ChronologyUnplaceCommand } from '@/commands/chronology/chronologyUnplaceCommand';
+import { ChronologyEventAddCommand } from '@/commands/chronology/chronologyEventAddCommand';
+import { ChronologyEventSetCommand } from '@/commands/chronology/chronologyEventSetCommand';
+import { ChronologyEventRemoveCommand } from '@/commands/chronology/chronologyEventRemoveCommand';
 import { OutlineGenerateCommand } from '@/commands/outline/outlineGenerateCommand';
 import { OutlineShowCommand } from '@/commands/outline/outlineShowCommand';
 import { OutlineApplyCommand } from '@/commands/outline/outlineApplyCommand';
@@ -83,6 +90,13 @@ const workCommands: readonly ICommandHandler[] = [
   new ProjectShowCommand(),
   new ProjectSetCommand(),
   new ProjectUpgradeCommand(),
+  new ChronologyShowCommand(),
+  new ChronologySetCommand(),
+  new ChronologyPlaceCommand(),
+  new ChronologyUnplaceCommand(),
+  new ChronologyEventAddCommand(),
+  new ChronologyEventSetCommand(),
+  new ChronologyEventRemoveCommand(),
   new OutlineGenerateCommand(),
   new OutlineShowCommand(),
   new OutlineApplyCommand(),

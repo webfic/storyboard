@@ -254,6 +254,7 @@ export type {
   INoteAbsorbRepository,
 } from '#model/ports/noteAbsorbRepository';
 export type {
+  IChronologyRepository,
   IProjectRepository,
   INovelOutlineRepository,
   ISceneSeedRepository,

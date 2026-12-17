@@ -55,6 +55,7 @@ export interface CliContainer extends Pick<
   | 'notes'
   | 'interviews'
   | 'project'
+  | 'chronology'
   | 'workspace'
   | 'runGate'
   | 'ai'
@@ -177,6 +178,7 @@ export function createCliContainer(options: CliContainerOptions): CliContainer {
     notes: application.notes,
     interviews: application.interviews,
     project: application.project,
+    chronology: application.chronology,
     workspace: application.workspace,
     runGate: application.runGate,
     ai: application.ai,

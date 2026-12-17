@@ -223,6 +223,7 @@ export {
 export {
   storyboardProjectVersion,
   ProjectVersionError,
+  upgradableProjectVersion,
   assertNoRetiredProjectFields,
   assertSupportedProjectVersion,
   mainThreadId,
@@ -273,7 +274,9 @@ export type {
   SceneFile,
   SceneNarrativeParts,
 } from '#format/format/scene';
-export { describeBeatTime, readBeatTime } from '#format/format/beatTimeText';
+export { describeBeatTime, describeTimePoint, readBeatTime } from '#format/format/beatTimeText';
+export { upgradeBeatsFile } from '#format/format/beatUpgrade';
+export type { UpgradedBeatsFile, UpgradedBeatTime } from '#format/format/beatUpgrade';
 export { arrangeTimetable, measureMinutesBetween } from '#format/format/beatTimetable';
 export type { TimetableBeat } from '#format/format/beatTimetable';
 export { readMissingGitignoreEntries, mergeStoryboardGitignore } from '#format/format/gitignore';

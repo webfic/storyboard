@@ -108,6 +108,7 @@ export interface CommandSpec {
   readonly flags?: readonly string[];
   readonly examples?: readonly string[];
   readonly needsWorkspace?: false;
+  readonly opensAnyFormat?: true;
   readonly writesWorkspace?: true;
   readonly readsOnlyWithFlags?: readonly string[];
   readonly rewritesDraft?: true;
@@ -131,7 +132,7 @@ export const flagCatalog: readonly FlagSpec[] = [
     summary: '이번 실행에만 쓸 프로바이더 (claude, openai, google …)',
   },
   { name: 'model', valueLabel: '<name>', summary: '그 프로바이더의 모델' },
-  { name: 'yes', summary: '견적·계획을 묻지 않고 바로 진행합니다 (notes absorb)' },
+  { name: 'yes', summary: '견적·계획을 묻지 않고 바로 진행합니다 (notes absorb, project upgrade)' },
   {
     name: 'from-notes',
     valueLabel: '<path|url>',

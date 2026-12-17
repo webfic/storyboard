@@ -109,8 +109,10 @@ function runFresh(scenario) {
   return { output, replacements: [[workspace, '<workspace>'], [home, '<home>']] };
 }
 
-// A reopen scenario copies the frozen workspace, makes it a repository (a writer's is), and runs
-// the verbs that read a work and build from it; the files must come back as they went in. That
+// A reopen scenario copies the frozen workspace, makes it a repository (a writer's is), upgrades it
+// to the format of this release (the new version in project.json is the only change it may make to a
+// work without beat times), and runs the verbs that read a work and build from it; the files must
+// come back as they went in. That
 // includes `draft generate --all`: without the git-ignored cache it must still see from the
 // committed story-state ledger that every draft is current, and generate nothing.
 function runReopen(scenario) {
@@ -125,6 +127,7 @@ function runReopen(scenario) {
   }
   execFileSync('git', ['init', '--quiet', '--initial-branch=main', workspace]);
 
+  runCli(workspace, home, ['project', 'upgrade', '--yes']);
   runCli(workspace, home, ['doctor']);
   const status = runCli(workspace, home, ['status', '--json']);
   const scenes = JSON.parse(runCli(workspace, home, ['scene', 'list', '--json'])).data.scenes;

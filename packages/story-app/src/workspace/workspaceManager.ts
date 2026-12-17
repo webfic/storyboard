@@ -24,6 +24,7 @@ import {
   type IResourceOverrideLoader,
   type ResourceOverrideReport,
 } from '#app/workspace/resourceOverrideLoader';
+import { ProjectUpgrader, type ProjectUpgradeReading } from '#app/workspace/projectUpgrader';
 import type { RunGate } from '#app/workspace/runGate';
 import type { WorkspaceRunLocks } from '@storyboard/story-workspace';
 import { WorkspaceFormatGuard, type WorkspaceFormatCheck } from '@storyboard/story-planning';
@@ -112,6 +113,14 @@ export class WorkspaceManager {
 
   public checkFormat(workspaceRoot: StoryUri): Promise<WorkspaceFormatCheck> {
     return new WorkspaceFormatGuard(this.deps.fileSystem).check(workspaceRoot);
+  }
+
+  public planUpgrade(workspaceRoot: StoryUri): Promise<ProjectUpgradeReading> {
+    return new ProjectUpgrader(this.deps.fileSystem).plan(workspaceRoot);
+  }
+
+  public applyUpgrade(workspaceRoot: StoryUri): Promise<ProjectUpgradeReading> {
+    return new ProjectUpgrader(this.deps.fileSystem).apply(workspaceRoot);
   }
 
   private refuseUnsupportedFormat(workspaceRoot: StoryUri): Promise<void> {

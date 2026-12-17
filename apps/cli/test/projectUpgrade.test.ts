@@ -28,7 +28,7 @@ describe('project upgrade (#333)', () => {
   beforeEach(async () => {
     workspace = mkdtempSync(join(tmpdir(), 'storyboard-upgrade-'));
     await run(['init', '--title', '옮길 작품']);
-    write('.storyboard/project.json', read('.storyboard/project.json').replace('"version": "2.1.0"', '"version": "2.0.0"'));
+    write('.storyboard/project.json', read('.storyboard/project.json').replace('"version": "2.1"', '"version": "2.0.0"'));
     write(
       'scene/001-harbor.card/beats.yaml',
       [
@@ -78,9 +78,9 @@ describe('project upgrade (#333)', () => {
     const before: string = read('.storyboard/project.json');
     const upgraded: DispatchResult = await run(['project', 'upgrade', '--yes']);
 
-    expect(upgraded.stdout).toContain('2.1.0 형식으로 바꿨습니다.');
+    expect(upgraded.stdout).toContain('2.1 형식으로 바꿨습니다.');
     expect(upgraded.stdout).toContain('시각을 적는 말이 달라지는 씬: 001-harbor');
-    expect(read('.storyboard/project.json')).toBe(before.replace('"2.0.0"', '"2.1.0"'));
+    expect(read('.storyboard/project.json')).toBe(before.replace('"2.0.0"', '"2.1"'));
     expect(read('scene/002-quiet.card/beats.yaml')).toBe('- {text: 아무 시각도 없다.}\n');
     expect(read('scene/001-harbor.card/beats.yaml')).toBe(
       [
@@ -100,18 +100,18 @@ describe('project upgrade (#333)', () => {
     );
 
     const again: DispatchResult = await run(['project', 'upgrade', '--yes']);
-    expect(again.stdout).toContain('이미 2.1.0 형식입니다.');
+    expect(again.stdout).toContain('이미 2.1 형식입니다.');
   });
 
   it('finishes an upgrade that stopped halfway', async () => {
     await run(['project', 'upgrade', '--yes']);
     const beats: string = read('scene/001-harbor.card/beats.yaml');
-    write('.storyboard/project.json', read('.storyboard/project.json').replace('"2.1.0"', '"2.0.0"'));
+    write('.storyboard/project.json', read('.storyboard/project.json').replace('"2.1"', '"2.0.0"'));
 
     const resumed: DispatchResult = await run(['project', 'upgrade', '--yes']);
 
     expect(resumed.stdout).toContain('형식 버전만 바꿉니다');
-    expect(read('.storyboard/project.json')).toContain('"2.1.0"');
+    expect(read('.storyboard/project.json')).toContain('"2.1"');
     expect(read('scene/001-harbor.card/beats.yaml')).toBe(beats);
   });
 

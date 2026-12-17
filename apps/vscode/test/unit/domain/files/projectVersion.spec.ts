@@ -10,11 +10,11 @@ import { createDefaultProjectJson } from '@storyboard/story-planning';
 import { parseProjectJson, serializeProjectJson } from '../../../../../../packages/story-planning/src/rules/projectJson';
 
 describe("project format version", () => {
-  it("writes and opens a 2.1.0 work", () => {
+  it("writes and opens a 2.1 work", () => {
     const project = createDefaultProjectJson({ name: "MagicBoy" })
 
-    expect(project.version).toBe("2.1.0")
-    expect(storyboardProjectVersion).toBe("2.1.0")
+    expect(project.version).toBe("2.1")
+    expect(storyboardProjectVersion).toBe("2.1")
     expect(parseProjectJson(serializeProjectJson(project)).name).toBe("MagicBoy")
   })
 
@@ -41,6 +41,17 @@ describe("project format version", () => {
       expect((error as ProjectVersionError).code).toBe("unknown-version")
     }
     expect(() => assertSupportedProjectVersion({})).toThrow(ProjectVersionError)
+  })
+
+  it.each([2.1, 2])("refuses the version written as the number %s and says to quote it (#333)", (version) => {
+    const unquoted = JSON.stringify({ ...createDefaultProjectJson({ name: "숫자" }), version })
+
+    expect(() => parseProjectJson(unquoted)).toThrow(ProjectVersionError)
+    expect(() => parseProjectJson(unquoted)).toThrow(/숫자.*"version": "2\.1"/)
+  })
+
+  it.each(["2.1.0", "2.10"])("does not take %s for 2.1 (#333)", (version) => {
+    expect(() => assertSupportedProjectVersion({ version })).toThrow(/알 수 없습니다/)
   })
 
   it("refuses the project fields 0.16 moved out of project.json, naming where they live", () => {

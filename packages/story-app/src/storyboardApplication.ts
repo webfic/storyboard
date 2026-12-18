@@ -25,6 +25,7 @@ import { ChronologyManager } from '#app/planning/chronologyManager';
 import { ChronologyProposalDesk } from '#app/planning/chronologyProposalDesk';
 import { DraftConfirmationDesk } from '#app/drafts/draftConfirmationDesk';
 import { DraftConfirmations } from '#app/drafts/draftConfirmations';
+import { EventSceneMaker } from '#app/planning/eventSceneMaker';
 import { SceneQuestionDesk } from '#app/scenes/sceneQuestionDesk';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import { buildCardStores, type CardStores } from '#app/composition/cardStores';
@@ -86,6 +87,7 @@ interface EngineGraph {
   readonly chronologyDesk: ChronologyManager;
   readonly chronologyProposalDesk: ChronologyProposalDesk;
   readonly draftConfirmationDesk: DraftConfirmationDesk;
+  readonly eventSceneMaker: EventSceneMaker;
   readonly manuscriptDesk: ManuscriptManager;
   readonly noteDesk: NoteManager;
   readonly interviewDesk: InterviewManager;
@@ -119,6 +121,7 @@ export class StoryboardApplication {
   public readonly chronology: ChronologyManager;
   public readonly chronologyProposals: ChronologyProposalDesk;
   public readonly draftConfirmations: DraftConfirmationDesk;
+  public readonly eventScenes: EventSceneMaker;
   public readonly workspace: WorkspaceManager;
   public readonly runGate: RunGate;
   private readonly resourceRoots: readonly StoryUri[];
@@ -149,6 +152,7 @@ export class StoryboardApplication {
     this.chronology = services.chronologyDesk;
     this.chronologyProposals = services.chronologyProposalDesk;
     this.draftConfirmations = services.draftConfirmationDesk;
+    this.eventScenes = services.eventSceneMaker;
     this.workspace = services.workspaceDesk;
     this.runGate = services.workspaceDesk.runGate;
     this.resourceRoots = dependencies.resourceRoots ?? [];
@@ -363,6 +367,11 @@ function buildServices(
     configBridge: foundation.configBridge,
     project: projectDesk,
   });
+  const eventSceneMaker: EventSceneMaker = new EventSceneMaker({
+    chronology: chronologyDesk,
+    scenes: foundation.scenes,
+    studio: studioDesk,
+  });
   const runLocks: WorkspaceRunLocks = new WorkspaceRunLocks({ caches: foundation.caches });
   const workspaceDesk: WorkspaceManager = new WorkspaceManager({
     fileSystem: foundation.fileSystem,
@@ -402,6 +411,7 @@ function buildServices(
     chronologyDesk,
     chronologyProposalDesk,
     draftConfirmationDesk,
+    eventSceneMaker,
     manuscriptDesk,
     noteDesk,
     interviewDesk,

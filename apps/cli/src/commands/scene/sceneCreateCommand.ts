@@ -8,7 +8,7 @@ import type { CliContainer } from '@/container';
 import type { StudioCreateResult } from '@storyboard/story-app';
 import { slugify, type StoryUri } from '@storyboard/story-format';
 
-function describeFill(edit: Extract<StudioCreateResult, { readonly ok: true }>['edit']): string[] {
+export function describeFill(edit: Extract<StudioCreateResult, { readonly ok: true }>['edit']): string[] {
   if (!edit.ok) {
     return [`설명을 씬에 채우지 못했습니다: ${edit.message}`];
   }

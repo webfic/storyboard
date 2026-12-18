@@ -47,6 +47,7 @@ storyboard help            # 이 파일은 명령을 다 적지 않는다. 지�
    `storyboard chronology place`·`storyboard chronology event add`로는 작가가 정한 것만 적는다.
    연대기를 세울 때는 `storyboard chronology propose`로 제안을 받고, `storyboard chronology interview --step --json`으로
    하나씩 작가에게 물어 작가의 답으로만 `--answer`·`--write`·`--skip`을 준다. 제안을 스스로 받지 않는다
+   사건을 씬으로 만들 때는 작가가 고른 사건만 `storyboard chronology scene <사건> --dry-run`으로 자리를 보여 주고 만든다
 4. 생성: `storyboard draft generate <씬>` (씬은 `002-rooftop`, `2`, `rooftop` 어느 것으로도),
    필요한 씬만은 `storyboard draft generate --all`, 장편 전체는 `storyboard novel generate`.
    연대기를 쓰는 작품은 초고가 새로 정한 것을 `storyboard state interview <씬> --step --json`으로

@@ -104,6 +104,7 @@ storyboard chronology place 004 7년 전 --past   # put a scene on a day of the 
 storyboard chronology event add letter --when "7년 전" --what "준이 편지를 숨긴다" --who jun --reveal 004   # an event no scene shows
 storyboard chronology propose     # proposals for day 1, scene days and events from the cards and scenes (one model call); nothing goes in yet
 storyboard chronology interview   # take, change, drop or skip the proposals one at a time (an agent: --step --json); take|drop <id>… for several
+storyboard chronology scene letter --after 004   # make an event a scene (the studio fills it, one model call); the event leaves the chronology
 storyboard state interview 003    # with a chronology: take, change, keep secret or drop what a draft newly decided (an agent: --step --json)
 storyboard scene list             # number · thread · title · state (초안 없음 / 초안 / 낡음); the thread column only when there are two
 storyboard scene create "옥상에서 둘이 처음 마주친다" --name rooftop --after 2   # the studio fills it; --after inserts and renumbers
@@ -376,6 +377,14 @@ changed or `--skip`), and `chronology take|drop <id>…|--all` decides several a
 as `from: agent`; what is dropped is not proposed again; a slot the author wrote in the meantime is refused.
 After a take it names the scenes whose drafts went stale and the `storyboard state reseal <scenes>` command,
 which keeps their story-state facts in later prompts when the draft still stands (the draft keeps its stale mark).
+
+`chronology scene <event>` makes a scene of an event outside the scenes. It goes after the last scene placed on
+or before the event's day, or where `--after <scene>` says (an event before the story is a flashback and needs
+`--after`). The studio fills the card from the event's text; the card gets the event's `cast`, `place` and `time`,
+and the event's text becomes the first beat when the studio writes none. The event then leaves the chronology
+and the new scene is placed on its day, so the same happening is never kept in both. A place before the scene
+that reveals the event is refused. `--dry-run` shows the place and what leaves with the event (who knew it,
+who learns it, the reveal scene, `tell`) and writes nothing.
 
 In a work with a chronology, a draft's new decisions wait for the author. The story-state extraction after
 a draft says where each item came from; items from a beat, a card, the chronology or an earlier answer go

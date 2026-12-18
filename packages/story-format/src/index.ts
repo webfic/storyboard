@@ -159,6 +159,7 @@ export {
 export type { ChronologyWhenReading } from '#format/format/chronologyWhen';
 export {
   describeChronologyDay,
+  chronologyDayIndex,
   describeChronologyPoint,
   describeChronologyWhen,
   readChronologyWhen,

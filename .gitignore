@@ -4,6 +4,7 @@ node_modules/
 # Build outputs
 out/
 dist/
+*.tsbuildinfo
 *.vsix
 # package:vsix copies the root changelog here so the VSIX carries it
 apps/vscode/CHANGELOG.md

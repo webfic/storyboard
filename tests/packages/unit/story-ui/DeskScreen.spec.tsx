@@ -103,4 +103,27 @@ describe("DeskScreen", () => {
     fireEvent.click(screen.getByLabelText("서랍 닫기"))
     expect(screen.getByText("장편 실행 서랍")).toBeTruthy()
   })
+
+  it("keeps a running novel in the drawer when the run makes the work's first scenes", async () => {
+    let listed: typeof scenes | [] = []
+    const transport = deskTransport({
+      "scenes.list": () => ({ scenes: listed }),
+      "scenes.chapters": () => ({ chapters: [] }),
+      "novel.status": () => ({ stages: [{ name: "outline", label: "아웃라인" }], budgetUsd: 0, isRunning: false }),
+      "novel.run": () => new Promise(() => undefined),
+    })
+    renderWithTransport(<DeskScreen hasWork onOpenInStudio={vi.fn()} />, transport)
+    fireEvent.click(await screen.findByText("장편 실행 서랍"))
+    fireEvent.click(await screen.findByText("실행"))
+    act(() => transport.publish("novel.progress", { stage: "outline", message: "아웃라인 생성 중…" }))
+    expect(await screen.findByText("일시정지")).toBeTruthy()
+
+    listed = scenes
+    act(() => transport.publish("scenes.listChanged", {}))
+
+    expect(await screen.findByText("001 귀항")).toBeTruthy()
+    expect(screen.getByText("일시정지")).toBeTruthy()
+    expect(screen.getByText("아웃라인 · 아웃라인 생성 중…")).toBeTruthy()
+    expect(transport.countOf("novel.status")).toBe(1)
+  })
 })

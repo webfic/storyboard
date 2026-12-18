@@ -1,8 +1,10 @@
-import { Clapperboard } from 'lucide-react';
+import clsx from 'clsx';
+import { Clapperboard, PanelRightOpen } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { ManuscriptPerson } from '#ui/components/desk/ManuscriptEditor';
 import { ManuscriptPane } from '#ui/components/desk/ManuscriptPane';
+import { RunDrawer } from '#ui/components/desk/RunDrawer';
 import { ScenePicker, SceneOutline, type SceneOutlineProps } from '#ui/components/desk/SceneOutline';
 import { EmptyState } from '#ui/components/ui/EmptyState';
 import { parseUsageChangedPayload } from '#ui/lib/messaging';
@@ -44,6 +46,7 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
   const [draftVersion, setDraftVersion] = useState<number>(0);
   const [listVersion, setListVersion] = useState<number>(0);
   const [failure, setFailure] = useState<string | undefined>(undefined);
+  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (!hasWork) {
@@ -106,18 +109,31 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
   if (data === undefined) {
     return <p className="m-0 p-4 text-xs text-sb-fg-muted">불러오는 중…</p>;
   }
+
+  const drawer: React.ReactElement = isDrawerOpen ? (
+    <RunDrawer
+      scenes={data.scenes}
+      selectedStem={selected?.stem}
+      onSelectScene={(stem: string): void => setSelectedStem(stem)}
+      onClose={(): void => setIsDrawerOpen(false)}
+    />
+  ) : (
+    <DrawerHandle onOpen={(): void => setIsDrawerOpen(true)} />
+  );
+
   if (selected === undefined) {
     return (
-      <div className="p-4">
+      <div className={clsx('grid min-h-0 gap-4 p-4', hasWork && deskColumnClasses(isDrawerOpen, { hasOutline: false }))}>
         <EmptyState
           icon={Clapperboard}
           title={hasWork ? '아직 씬이 없습니다' : '열린 작품이 없습니다'}
           description={
             hasWork
-              ? '스튜디오에서 설명 한 줄로 씬을 만들거나, 장편 실행으로 장 계획과 씬을 만드세요.'
+              ? '스튜디오에서 설명 한 줄로 씬을 만들거나, 서랍의 장편 실행으로 장 계획과 씬을 만드세요.'
               : '«파일 › 작품 열기…»로 작품 폴더를 고르세요.'
           }
         />
+        {hasWork ? drawer : null}
       </div>
     );
   }
@@ -130,7 +146,7 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
   };
 
   return (
-    <div className="grid min-h-0 gap-4 p-4 md:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className={clsx('grid min-h-0 gap-4 p-4', deskColumnClasses(isDrawerOpen, { hasOutline: true }))}>
       <aside className="hidden min-w-0 md:block">
         <SceneOutline {...outlineProps} />
       </aside>
@@ -153,6 +169,29 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
           onOpenInStudio={onOpenInStudio}
         />
       </div>
+      {drawer}
     </div>
+  );
+}
+
+function deskColumnClasses(isDrawerOpen: boolean, { hasOutline }: { readonly hasOutline: boolean }): string {
+  if (!hasOutline) {
+    return isDrawerOpen ? 'lg:grid-cols-[minmax(0,1fr)_20rem]' : 'lg:grid-cols-[minmax(0,1fr)_2.5rem]';
+  }
+  return isDrawerOpen
+    ? 'md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)_20rem]'
+    : 'md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)_2.5rem]';
+}
+
+function DrawerHandle({ onOpen }: { readonly onOpen: () => void }): React.ReactElement {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-sb-border bg-sb-bg-widget px-2.5 py-2 text-xs text-sb-fg-muted outline-none hover:border-sb-border-focus hover:text-sb-fg focus-visible:ring-1 focus-visible:ring-sb-border-focus md:col-span-2 lg:col-span-1 lg:flex-col lg:justify-start lg:px-0 lg:py-3"
+    >
+      <PanelRightOpen size={16} aria-hidden />
+      <span className="lg:[writing-mode:vertical-rl]">장편 실행 서랍</span>
+    </button>
   );
 }

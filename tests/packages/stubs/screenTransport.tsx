@@ -43,9 +43,9 @@ export class AnsweringTransport implements IRpcTransport {
     }
     this.requests.push({ method: request.method, payload: request.payload });
     const answer: RpcAnswer | undefined = this.answers[request.method];
-    queueMicrotask(() => {
+    queueMicrotask(async () => {
       try {
-        const payload: unknown = answer === undefined ? {} : answer(request.payload);
+        const payload: unknown = answer === undefined ? {} : await answer(request.payload);
         this.deliver({ type: 'response', id: request.id, ok: true, payload });
       } catch (error) {
         this.deliver({ type: 'response', id: request.id, ok: false, error: { message: String(error) } });

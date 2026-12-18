@@ -84,5 +84,23 @@ describe("DeskScreen", () => {
     renderWithTransport(<DeskScreen hasWork={false} onOpenInStudio={vi.fn()} />, deskTransport())
 
     expect(await screen.findByText("열린 작품이 없습니다")).toBeTruthy()
+    expect(screen.queryByText("장편 실행 서랍")).toBeNull()
+  })
+
+  it("opens the novel run drawer even before the work has scenes", async () => {
+    const transport = deskTransport({
+      "scenes.list": () => ({ scenes: [] }),
+      "scenes.chapters": () => ({ chapters: [] }),
+      "novel.status": () => ({ stages: [{ name: "outline", label: "아웃라인" }], budgetUsd: 0, isRunning: false }),
+    })
+    renderWithTransport(<DeskScreen hasWork onOpenInStudio={vi.fn()} />, transport)
+    expect(await screen.findByText("아직 씬이 없습니다")).toBeTruthy()
+
+    fireEvent.click(screen.getByText("장편 실행 서랍"))
+
+    expect(await screen.findByText("아웃라인")).toBeTruthy()
+    expect(screen.getByText("아직 씬이 없습니다. 실행하면 장 계획과 씬부터 만듭니다.")).toBeTruthy()
+    fireEvent.click(screen.getByLabelText("서랍 닫기"))
+    expect(screen.getByText("장편 실행 서랍")).toBeTruthy()
   })
 })

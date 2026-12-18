@@ -112,6 +112,10 @@ export interface StoryboardEventMessage {
     | 'scenes.listChanged'
     | 'studio.chat.progress'
     | 'usage.changed'
+    | 'novel.progress'
+    | 'novel.approval'
+    | 'novel.spending'
+    | 'novel.finished'
     | 'ai.generateStream.chunk';
   readonly payload: unknown;
 }

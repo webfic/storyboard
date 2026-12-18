@@ -1,4 +1,4 @@
-import { createHash, createPublicKey, randomBytes, randomUUID, verify } from 'node:crypto';
+import { Sha256 } from '@storyboard/story-model';
 
 import type { OAuthTokens } from '@storyboard/story-settings';
 import { isJsonRecord, type JsonRecord } from '@storyboard/story-format';
@@ -49,13 +49,24 @@ export class ChatGptOAuthError extends Error {
 
 export type FetchLike = typeof globalThis.fetch;
 
-function base64Url(bytes: Buffer): string {
-  return bytes.toString('base64url');
+function encodeBase64Url(bytes: Uint8Array): string {
+  const binary: string = Array.from(bytes, (byte: number): string => String.fromCharCode(byte)).join('');
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeBase64Url(segment: string): Uint8Array {
+  const base64: string = segment.replace(/-/g, '+').replace(/_/g, '/');
+  const padded: string = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+  return Uint8Array.from(atob(padded), (character: string): number => character.charCodeAt(0));
+}
+
+function randomBase64Url(byteCount: number): string {
+  return encodeBase64Url(crypto.getRandomValues(new Uint8Array(byteCount)));
 }
 
 function decodeBase64UrlJson(segment: string): JsonRecord | undefined {
   try {
-    const parsed: unknown = JSON.parse(Buffer.from(segment, 'base64url').toString('utf8'));
+    const parsed: unknown = JSON.parse(new TextDecoder().decode(decodeBase64Url(segment)));
     return isJsonRecord(parsed) ? parsed : undefined;
   } catch {
     return undefined;
@@ -63,7 +74,7 @@ function decodeBase64UrlJson(segment: string): JsonRecord | undefined {
 }
 
 export function createHostId(): string {
-  return `urn:uuid:${randomUUID()}`;
+  return `urn:uuid:${crypto.randomUUID()}`;
 }
 
 export function loopbackRedirectUri(port: number): string {
@@ -88,10 +99,10 @@ export interface AuthorizationAttempt {
 }
 
 export function createAuthorizationAttempt(input: AuthorizationAttemptInput): AuthorizationAttempt {
-  const state: string = base64Url(randomBytes(24));
-  const nonce: string = base64Url(randomBytes(24));
-  const codeVerifier: string = base64Url(randomBytes(32));
-  const codeChallenge: string = base64Url(createHash('sha256').update(codeVerifier).digest());
+  const state: string = randomBase64Url(24);
+  const nonce: string = randomBase64Url(24);
+  const codeVerifier: string = randomBase64Url(32);
+  const codeChallenge: string = encodeBase64Url(new Sha256().update(codeVerifier).digest());
   const isRegistration: boolean = input.clientId === undefined;
 
   const url: URL = new URL(chatGptAuthorizeUrl);
@@ -370,16 +381,16 @@ export interface IdTokenIdentity {
 }
 
 interface SignatureAlgorithm {
-  readonly hash: string;
-  readonly dsaEncoding?: 'ieee-p1363';
+  readonly family: 'RSASSA-PKCS1-v1_5' | 'ECDSA';
+  readonly hash: 'SHA-256' | 'SHA-384' | 'SHA-512';
 }
 
 const signatureAlgorithms: Readonly<Record<string, SignatureAlgorithm>> = {
-  RS256: { hash: 'sha256' },
-  RS384: { hash: 'sha384' },
-  RS512: { hash: 'sha512' },
-  ES256: { hash: 'sha256', dsaEncoding: 'ieee-p1363' },
-  ES384: { hash: 'sha384', dsaEncoding: 'ieee-p1363' },
+  RS256: { family: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+  RS384: { family: 'RSASSA-PKCS1-v1_5', hash: 'SHA-384' },
+  RS512: { family: 'RSASSA-PKCS1-v1_5', hash: 'SHA-512' },
+  ES256: { family: 'ECDSA', hash: 'SHA-256' },
+  ES384: { family: 'ECDSA', hash: 'SHA-384' },
 };
 
 function invalidIdToken(reason: string): ChatGptOAuthError {
@@ -454,24 +465,27 @@ function findSigningKey(header: JsonRecord, keys: readonly SigningKey[]): Signin
   return key;
 }
 
-function verifyIdTokenSignature(
+async function verifyIdTokenSignature(
   segments: IdTokenSegments,
   algorithm: SignatureAlgorithm,
   key: SigningKey,
-): void {
+): Promise<void> {
   let isSignatureValid: boolean;
   try {
-    isSignatureValid = verify(
-      algorithm.hash,
-      Buffer.from(`${segments.header}.${segments.payload}`),
-      {
-        key: createPublicKey({
-          key: key as unknown as import('node:crypto').JsonWebKey,
-          format: 'jwk',
-        }),
-        ...(algorithm.dsaEncoding === undefined ? {} : { dsaEncoding: algorithm.dsaEncoding }),
-      },
-      Buffer.from(segments.signature, 'base64url'),
+    const curve: string = typeof key.crv === 'string' ? key.crv : '';
+    isSignatureValid = await crypto.subtle.verify(
+      algorithm.family === 'ECDSA' ? { name: 'ECDSA', hash: algorithm.hash } : algorithm.family,
+      await crypto.subtle.importKey(
+        'jwk',
+        { ...key },
+        algorithm.family === 'ECDSA'
+          ? { name: 'ECDSA', namedCurve: curve }
+          : { name: algorithm.family, hash: algorithm.hash },
+        false,
+        ['verify'],
+      ),
+      decodeBase64Url(segments.signature),
+      new TextEncoder().encode(`${segments.header}.${segments.payload}`),
     );
   } catch (error) {
     throw new ChatGptOAuthError(
@@ -530,13 +544,16 @@ function readIdTokenSubject(payload: JsonRecord): string {
   return payload.sub;
 }
 
-export function validateIdToken(idToken: string, expectation: IdTokenExpectation): IdTokenIdentity {
+export async function validateIdToken(
+  idToken: string,
+  expectation: IdTokenExpectation,
+): Promise<IdTokenIdentity> {
   const segments: IdTokenSegments = splitIdToken(idToken);
   const { header, payload }: DecodedIdToken = decodeIdToken(segments);
   const algorithm: SignatureAlgorithm = resolveSignatureAlgorithm(header);
   const key: SigningKey = findSigningKey(header, expectation.keys);
 
-  verifyIdTokenSignature(segments, algorithm, key);
+  await verifyIdTokenSignature(segments, algorithm, key);
   validateIdTokenClaims(payload, expectation);
 
   return {

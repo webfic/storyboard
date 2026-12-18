@@ -274,7 +274,7 @@ export function StudioSidebar({
       return;
     }
 
-    stageRequestIdRef.current = post('studio.stage', {});
+    stageRequestIdRef.current = post('studio.stage', { entity: target.entity });
     followUpRequestIdRef.current = post('studio.followUp.list', { entity: target.entity });
   }, [target.entity?.kind, target.entity?.key, stageToken]);
 

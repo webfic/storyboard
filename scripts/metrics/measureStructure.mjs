@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const APP_SOURCE_ROOTS = ['apps/cli/src', 'apps/vscode/src', 'apps/vscode/webview-ui/src'];
+const APP_SOURCE_ROOTS = ['apps/cli/src', 'apps/desktop/src'];
 const PACKAGE_SOURCE_ROOTS = fs
   .readdirSync(path.join(REPO_ROOT, 'packages'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())

@@ -1,13 +1,13 @@
-import { render, waitFor } from "@testing-library/react"
+import { waitFor } from "@testing-library/react"
 import React from "react"
 import { describe, expect, it, vi } from "vitest"
 
 import { ScenesSidebar } from "../../../../packages/story-ui/src/components/sidebar/ScenesSidebar"
 import type { SidebarScenesInitialData } from "../../../../packages/story-ui/src/lib/types"
+import { renderOnTransport } from "../../stubs/screenTransport"
 
 describe("ScenesSidebar usage.changed", () => {
   it("merges flat usage payload into scene and header badges", async () => {
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage: vi.fn() }))
 
     const initial: SidebarScenesInitialData = {
       title: "Scenes",
@@ -30,7 +30,7 @@ describe("ScenesSidebar usage.changed", () => {
       }
     }
 
-    render(<ScenesSidebar initialData={initial} />)
+    renderOnTransport(<ScenesSidebar initialData={initial} onOpenScene={vi.fn()} />)
 
     expect(document.querySelectorAll('[aria-label="AI 사용량 $0.02"]')).toHaveLength(2)
 
@@ -57,7 +57,6 @@ describe("ScenesSidebar usage.changed", () => {
   })
 
   it("shows the work's whole spend in the header badge, scenes alone on the scene", async () => {
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage: vi.fn() }))
 
     const initial: SidebarScenesInitialData = {
       title: "Scenes",
@@ -80,7 +79,7 @@ describe("ScenesSidebar usage.changed", () => {
       }
     }
 
-    render(<ScenesSidebar initialData={initial} />)
+    renderOnTransport(<ScenesSidebar initialData={initial} onOpenScene={vi.fn()} />)
 
     const header = document.querySelector('[aria-label="AI 사용량 $0.09"]')
     expect(header?.getAttribute("title")).toBe("작품 전체 · USD 0.090000 · 입력+출력 0 토큰 · 씬 $0.02")

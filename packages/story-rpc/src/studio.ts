@@ -48,9 +48,11 @@ export const studioStageSchema: z.ZodType<StudioStage> = z.discriminatedUnion('k
   z.object(studioCardStageShape),
 ]);
 export interface StudioStageRequestPayload {
-  [key: string]: never;
+  entity?: StudioEntity;
 }
-export const studioStageRequestPayloadSchema: z.ZodType<StudioStageRequestPayload> = z.object({});
+export const studioStageRequestPayloadSchema: z.ZodType<StudioStageRequestPayload> = z.object({
+  entity: studioEntitySchema.optional(),
+});
 export interface StudioStageResponsePayload {
   stage?:
     | {

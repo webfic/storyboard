@@ -9,10 +9,10 @@ import { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import { StudioContextRepository } from '../../../../packages/story-app/src/studio/studioContextRepository';
 import { StudioProposalApplier } from '../../../../packages/story-app/src/studio/studioProposalApplier';
 import { hashBaseline } from '../../../../packages/story-app/src/studio/studioChatUseCase';
-import { VscodeFileSystem } from "@/infrastructure/vscode/vscodeFileSystem"
-import { createWebviewBridge, type StoryboardWebviewLike } from "../../../../packages/story-rpc-host/src/bridge"
+import { StubWorkspaceFileSystem } from "../../stubs/workspaceFileSystem"
+import type { IRpcChannel } from "../../../../packages/story-rpc-host/src/rpcChannel"
+import { attachScreenServer } from "../../stubs/screenServer"
 import { StudioProposalRpc } from "../../../../packages/story-rpc-host/src/studioProposalRpcHandlers"
-import type { ProposalReviewService } from "@/presentation/providers/proposalReviewService"
 import {
   parseCard,
   parseSceneCard,
@@ -38,15 +38,8 @@ const draftText = [
 ].join("\n")
 
 let files: Map<string, string>
-const shownDiffs: unknown[] = []
 
-const reviewService = {
-  showDiffs: async (items: unknown): Promise<void> => {
-    shownDiffs.push(items)
-  }
-} as unknown as ProposalReviewService
-
-class FakeWebview implements StoryboardWebviewLike {
+class FakeWebview implements IRpcChannel {
   public readonly postedMessages: unknown[] = []
   private listener: ((message: unknown) => void | PromiseLike<void>) | undefined
 
@@ -106,14 +99,14 @@ const followUpRepository = {
   }
 }
 
-function createStudioProposals(): Pick<StudioManager, "prepareProposal" | "applyProposal"> {
+function createStudioProposals(): Pick<StudioManager, "applyProposal"> {
   const fileStore = (): Record<string, string> => Object.fromEntries(files)
   const writeFile = (path: string, text: string): void => void files.set(path, text)
   const applier = new StudioProposalApplier({
-    fileSystem: new VscodeFileSystem(),
+    fileSystem: new StubWorkspaceFileSystem(),
     logger: harnessLogger,
     context: new StudioContextRepository(
-      new VscodeFileSystem(),
+      new StubWorkspaceFileSystem(),
       createMemoryRevisionPlans(),
       cardsFromFiles(fileStore, writeFile),
       scenesFromFiles(fileStore, writeFile)
@@ -121,23 +114,21 @@ function createStudioProposals(): Pick<StudioManager, "prepareProposal" | "apply
     followUps: followUpRepository,
     revisions: new DraftHistoryArchiver({
       scenes: scenesFromFiles(fileStore),
-      fileSystem: new VscodeFileSystem()
+      fileSystem: new StubWorkspaceFileSystem()
     }),
     createFollowUpId: (): string => "follow-1"
   })
 
   return {
-    prepareProposal: (root, entity, turn) => applier.prepare(root, entity, turn),
     applyProposal: (root, entity, turn) => applier.apply(root, entity, turn)
   }
 }
 
 function bridgeWith(): FakeWebview {
   const webview = new FakeWebview()
-  createWebviewBridge(
+  attachScreenServer(
     webview,
     new StudioProposalRpc({
-      reviewService,
       studio: createStudioProposals(),
       getProjectRoot: async (): Promise<typeof workspaceRoot> => workspaceRoot
     }).handlers()
@@ -163,7 +154,6 @@ async function send(
 
 beforeEach((): void => {
   archivedDrafts.length = 0
-  shownDiffs.length = 0
   followUpCalls.added.length = 0
   followUpCalls.resolvedFor.length = 0
   followUpCalls.dismissed.length = 0
@@ -280,28 +270,6 @@ describe("studio proposal rpc handlers", () => {
 
     expect(response.payload?.status).toBe("failed")
     expect(String(response.payload?.message)).toContain("적용할 제안이 아닙니다")
-  })
-
-  it("opens a diff on preview without writing", async () => {
-    const response = await send(bridgeWith(), "studio.proposal.preview", {
-      entity: characterEntity,
-      turn: proposalTurn()
-    })
-
-    expect(response.ok).toBe(true)
-    expect(shownDiffs).toHaveLength(1)
-    expect(files.get("/workspace/character/seorin.card")).toBe(cardText)
-  })
-
-  it("shows no diff when the proposal cannot be prepared", async () => {
-    files.set("/workspace/character/seorin.card", `${cardText}\ntraits:\n  - 추가됨`)
-
-    await send(bridgeWith(), "studio.proposal.preview", {
-      entity: characterEntity,
-      turn: proposalTurn()
-    })
-
-    expect(shownDiffs).toHaveLength(0)
   })
 })
 
@@ -433,15 +401,6 @@ describe("studio proposal follow-ups", () => {
     expect(followUpCalls.resolvedFor).toEqual([])
     expect(followUpCalls.added).toEqual([])
   })
-
-  it("records nothing on a preview", async () => {
-    await send(bridgeWith(), "studio.proposal.preview", {
-      entity: characterEntity,
-      turn: proposalTurn()
-    })
-
-    expect(followUpCalls.added).toEqual([])
-  })
 })
 
 describe("studio proposal path safety", () => {
@@ -454,19 +413,6 @@ describe("studio proposal path safety", () => {
     expect(response.payload?.status).toBe("failed")
     expect(String(response.payload?.message)).toContain("찾을 수 없습니다")
     expect(files.get("/workspace/character/seorin.card")).toBe(cardText)
-  })
-
-  it("reports why a preview could not be shown instead of doing nothing", async () => {
-    files.set("/workspace/character/seorin.card", `${cardText}\ntraits:\n  - 추가됨`)
-
-    const response = await send(bridgeWith(), "studio.proposal.preview", {
-      entity: characterEntity,
-      turn: proposalTurn()
-    })
-
-    expect(response.payload?.shown).toBe(false)
-    expect(String(response.payload?.message)).toContain("파일이 바뀌어서")
-    expect(shownDiffs).toHaveLength(0)
   })
 })
 

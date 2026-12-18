@@ -1,10 +1,11 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, screen, waitFor } from "@testing-library/react"
 import React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { CardsSidebar } from "../../../../packages/story-ui/src/components/sidebar/CardsSidebar"
 import { groupCharacterCardsByRole } from "../../../../packages/story-ui/src/lib/characterSidebarGroups"
 import type { SidebarCardsInitialData } from "../../../../packages/story-ui/src/lib/types"
+import { renderOnTransport } from "../../stubs/screenTransport"
 
 afterEach(() => {
   cleanup()
@@ -13,7 +14,6 @@ afterEach(() => {
 
 describe("CardsSidebar usage.changed", () => {
   it("merges flat usage payload into row and header badges", async () => {
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage: vi.fn() }))
 
     const initial: SidebarCardsInitialData = {
       type: "character",
@@ -28,7 +28,7 @@ describe("CardsSidebar usage.changed", () => {
       }
     }
 
-    render(<CardsSidebar initialData={initial} />)
+    renderOnTransport(<CardsSidebar initialData={initial} onOpenCard={vi.fn()} />)
 
     expect(document.querySelectorAll('[aria-label="AI 사용량 $0.02"]')).toHaveLength(2)
 
@@ -54,7 +54,6 @@ describe("CardsSidebar usage.changed", () => {
   })
 
   it("sums multiple characters in the header badge", () => {
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage: vi.fn() }))
 
     const initial: SidebarCardsInitialData = {
       type: "character",
@@ -72,7 +71,7 @@ describe("CardsSidebar usage.changed", () => {
       }
     }
 
-    render(<CardsSidebar initialData={initial} />)
+    renderOnTransport(<CardsSidebar initialData={initial} onOpenCard={vi.fn()} />)
 
     expect(document.querySelector('[aria-label="AI 사용량 $0.03"]')).toBeTruthy()
     expect(document.querySelector('[aria-label="AI 사용량 $0.01"]')).toBeTruthy()
@@ -82,7 +81,6 @@ describe("CardsSidebar usage.changed", () => {
 
 describe("CardsSidebar character role grouping", () => {
   it("groups characters into collapsible 주연/조연/엑스트라 sections", () => {
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage: vi.fn() }))
 
     const initial: SidebarCardsInitialData = {
       type: "character",
@@ -96,7 +94,7 @@ describe("CardsSidebar character role grouping", () => {
       usage: { scenes: {}, characters: {}, backgrounds: {}, total: { costUsd: 0, tokens: 0, hasUnpricedUsage: false } }
     }
 
-    render(<CardsSidebar initialData={initial} />)
+    renderOnTransport(<CardsSidebar initialData={initial} onOpenCard={vi.fn()} />)
 
     expect(screen.getByText("주연")).toBeTruthy()
     expect(screen.getByText("조연")).toBeTruthy()
@@ -108,7 +106,6 @@ describe("CardsSidebar character role grouping", () => {
   })
 
   it("places cards without role in the 미분류 section", () => {
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage: vi.fn() }))
 
     const initial: SidebarCardsInitialData = {
       type: "character",
@@ -121,14 +118,13 @@ describe("CardsSidebar character role grouping", () => {
       usage: { scenes: {}, characters: {}, backgrounds: {}, total: { costUsd: 0, tokens: 0, hasUnpricedUsage: false } }
     }
 
-    render(<CardsSidebar initialData={initial} />)
+    renderOnTransport(<CardsSidebar initialData={initial} onOpenCard={vi.fn()} />)
 
     expect(screen.getByText("미분류")).toBeTruthy()
     expect(screen.getByText("미지정")).toBeTruthy()
   })
 
   it("keeps background sidebar as a flat list without role sections", () => {
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage: vi.fn() }))
 
     const initial: SidebarCardsInitialData = {
       type: "background",
@@ -141,7 +137,7 @@ describe("CardsSidebar character role grouping", () => {
       usage: { scenes: {}, characters: {}, backgrounds: {}, total: { costUsd: 0, tokens: 0, hasUnpricedUsage: false } }
     }
 
-    render(<CardsSidebar initialData={initial} />)
+    renderOnTransport(<CardsSidebar initialData={initial} onOpenCard={vi.fn()} />)
 
     expect(screen.queryByText("주연")).toBeNull()
     expect(screen.queryByText("미분류")).toBeNull()

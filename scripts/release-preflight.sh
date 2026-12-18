@@ -6,7 +6,7 @@
 #
 # Steps: the tree is committed and on main; the version is synced and not yet tagged; both
 # changelogs carry a dated, non-empty section for it; lint; tests; the BVT (diff contracts, impact
-# map, golden workspaces, CLI/VSIX smoke).
+# map, golden workspaces, CLI smoke).
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

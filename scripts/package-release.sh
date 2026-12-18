@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packages what a release ships from this checkout: the VSIX, the CLI tarball and install.sh.
+# Packages what a release ships from this checkout: the CLI tarball and install.sh.
 #
 #   scripts/package-release.sh <version> [out-dir]     (out-dir defaults to ./release)
 #
@@ -15,7 +15,6 @@ mkdir -p "$out_dir"
 out_dir="$(cd "$out_dir" && pwd)"
 
 cd "$repo_root"
-npm run package:vsix --workspace storyboard-vscode -- --out "$out_dir/storyboard-vscode-${version}.vsix"
 npm run build --workspace @storyboard/cli
 scripts/package-tarballs.sh "$version" "$out_dir"
 cp scripts/install.sh "$out_dir/install.sh"

@@ -1,4 +1,3 @@
-import type * as vscode from 'vscode';
 import { test } from 'vitest';
 
 import type {
@@ -7,9 +6,7 @@ import type {
   StudioSceneFocus,
 } from '@storyboard/story-app';
 import type { StudioChatTurn, StudioEntity } from '@storyboard/story-contracts';
-import type { StoryUri } from '@storyboard/story-format';
-import { StudioInvokeResolver } from '../../../packages/story-rpc-host/src/studioToolResolver';
-import type { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
+import { StudioInvokeResolver } from '@storyboard/story-rpc-host';
 
 import { createUsageSummary, type UsageSummary } from './usageSummary';
 import {
@@ -101,15 +98,6 @@ const scenarios: readonly Scenario[] = [
     expectation: 'propose(draft) — 본문 일부 구간만 교체해야 한다',
   },
 ];
-
-const harnessDiagnostics = {
-  publishContinuity: async (_uri: unknown, issues: readonly unknown[]): Promise<void> => {
-    console.log(`  [diagnostics] continuity ${issues.length}건 게시`);
-  },
-  publishGrammar: async (_uri: unknown, issues: readonly unknown[]): Promise<void> => {
-    console.log(`  [diagnostics] grammar ${issues.length}건 게시`);
-  },
-} as unknown as StudioToolDiagnostics;
 
 function describeTurn(turn: StudioChatTurn): string {
   if (turn.role === 'user') {
@@ -262,21 +250,15 @@ function resolveInvokeFor(
     resolveInvoke: new StudioInvokeResolver(
       {
         logger: harnessLogger,
-        diagnostics: harnessDiagnostics,
         documents: { drafts: application.drafts, project: application.project },
       },
       {
-        workspaceRoot: asEditorUri(workspaceRoot),
+        workspaceRoot,
         sceneStem: scenario.entity.key,
-        draftUri: asEditorUri(context.targetUri),
         baseline: context.baseline,
       },
     ).resolve,
   };
-}
-
-function asEditorUri(uri: StoryUri): vscode.Uri {
-  return uri as vscode.Uri;
 }
 
 async function applyProposal(

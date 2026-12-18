@@ -16,6 +16,7 @@ import { StudioInterviewRpc } from '#rpc-host/studioInterviewRpcHandlers';
 import { StudioPendingRpc } from '#rpc-host/studioPendingRpcHandlers';
 import { StudioProposalRpc } from '#rpc-host/studioProposalRpcHandlers';
 import { StudioSessionRpc } from '#rpc-host/studioSessionRpcHandlers';
+import { StudioStageRpc } from '#rpc-host/studioStageRpcHandlers';
 
 export interface ScreenRpcHandlersDependencies {
   readonly app: StoryboardApplication;
@@ -76,6 +77,7 @@ export class ScreenRpcHandlers {
       ...new StudioProposalRpc({ studio: app.studio, getProjectRoot }).handlers(),
       ...new StudioFollowUpRpc({ repository: app.studio.followUps, getProjectRoot }).handlers(),
       ...new StudioSessionRpc({ repository: app.studio.sessions, getProjectRoot }).handlers(),
+      ...new StudioStageRpc({ studio: app.studio, getProjectRoot }).handlers(),
       ...new StudioPendingRpc({ cards: app.cards, getProjectRoot }).handlers(),
       ...new StudioInterviewRpc({
         interviews: app.interviews,

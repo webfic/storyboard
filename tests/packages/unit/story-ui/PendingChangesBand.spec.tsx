@@ -3,6 +3,7 @@ import React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { PendingChangesBand } from "../../../../packages/story-ui/src/components/sidebar/PendingChangesBand"
+import { WindowMessageTransport } from "../../stubs/screenTransport"
 
 afterEach(() => cleanup())
 
@@ -28,7 +29,7 @@ describe("PendingChangesBand", () => {
   it("lists the card's waiting changes and applies them all", async () => {
     const postMessage = vi.fn()
     const onSettled = vi.fn()
-    render(<PendingChangesBand slug="elia" refreshKey="chat:0" vscodeApi={{ postMessage }} onSettled={onSettled} />)
+    render(<PendingChangesBand slug="elia" refreshKey="chat:0" transport={new WindowMessageTransport(postMessage)} onSettled={onSettled} />)
 
     respond("cards.pending.list", { ok: true, changes }, postMessage)
 
@@ -45,7 +46,7 @@ describe("PendingChangesBand", () => {
   it("draws nothing when no change waits", async () => {
     const postMessage = vi.fn()
     const { container } = render(
-      <PendingChangesBand slug="elia" refreshKey="chat:0" vscodeApi={{ postMessage }} onSettled={vi.fn()} />
+      <PendingChangesBand slug="elia" refreshKey="chat:0" transport={new WindowMessageTransport(postMessage)} onSettled={vi.fn()} />
     )
 
     respond("cards.pending.list", { ok: true, changes: [] }, postMessage)

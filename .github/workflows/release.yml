@@ -81,7 +81,7 @@ jobs:
         run: npm run bvt:golden
 
       # The same packaging steps `publish` runs; the smoke installs and runs what they produced.
-      - name: Package the extension and the CLI
+      - name: Package the CLI
         run: |
           scripts/package-release.sh "${GITHUB_REF_NAME#v}" release
           (cd release && shasum -a 256 storyboard-* install.sh > SHA256SUMS)
@@ -106,7 +106,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Package the extension and the CLI
+      - name: Package the CLI
         run: scripts/package-release.sh "${GITHUB_REF_NAME#v}" release
 
       - name: Create checksum
@@ -140,7 +140,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "$GITHUB_REF_NAME" \
-            release/storyboard-vscode-*.vsix \
             release/storyboard-cli-*.tar.gz \
             release/install.sh \
             release/SHA256SUMS \

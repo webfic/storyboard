@@ -4,12 +4,6 @@ node_modules/
 # Build outputs
 out/
 dist/
-*.vsix
-# package:vsix copies the root changelog here so the VSIX carries it
-apps/vscode/CHANGELOG.md
-
-# VSCode extension test artifacts
-.vscode-test/
 
 # Logs
 logs/

@@ -19,7 +19,7 @@ Storyboard의 주요 변경 사항을 한국어로 기록합니다.
 
 ### 제거
 
-- **VS Code 확장 지원을 끝냅니다.** 확장은 더 이상 만들지도 배포하지도 않고, 릴리스에는 CLI(`install.sh`와 묶음)만 올라갑니다. 지난 릴리스의 VSIX는 그대로 남습니다. 확장의 기능 가운데 초안 검사는 `draft check`로, 카드 보기는 `card show`로, 스튜디오의 카드 수정은 `card create|set|unset|edit|apply`로 CLI에서 그대로 씁니다. 확장만 쓰던 인라인 완성 작업(`inlineCompletion`)과 실시간 검사 설정 `editor.grammar.realtime`, `editor.slop.realtime`도 없앴습니다. 설정 파일에 이 키들이 남아 있으면 실행은 그대로 되고, 키를 지울 때까지 쓰지 않는 키라는 경고가 나옵니다. 예전 씬 캐시에 남은 같은 이름도 그대로 읽힙니다.
+- **VS Code 확장 지원을 끝냅니다.** 확장은 더 이상 만들지도 배포하지도 않고, 릴리스에는 CLI(`install.sh`와 묶음)만 올라갑니다. 지난 릴리스의 VSIX는 그대로 남습니다. 확장의 기능 가운데 초안 검사는 `draft check`로, 카드 보기는 `card show`로, 스튜디오의 카드 수정은 `card create|set|unset|edit|apply`로 CLI에서 그대로 씁니다. 확장만 쓰던 실시간 검사 설정 `editor.grammar.realtime`, `editor.slop.realtime`도 없앴습니다. 설정 파일에 이 키들이 남아 있으면 실행은 그대로 되고, 키를 지울 때까지 쓰지 않는 키라는 경고가 나옵니다.
 
 ### 고침
 

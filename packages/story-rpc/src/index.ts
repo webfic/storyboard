@@ -21,3 +21,4 @@ export type {
 } from '#rpc/initialData';
 export type { NarratorSummary, GenerationContractSetting } from '#rpc/project';
 export type { StudioPendingFollowUp } from '#rpc/studio';
+export type { DraftFinding } from '#rpc/drafts';

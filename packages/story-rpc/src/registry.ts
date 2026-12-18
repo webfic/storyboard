@@ -73,6 +73,18 @@ import {
 } from '#rpc/studio';
 import { usageReadRequestPayloadSchema, usageReadResponsePayloadSchema } from '#rpc/usage';
 import {
+  draftsCheckRequestPayloadSchema,
+  draftsCheckResponsePayloadSchema,
+  draftsCompleteRequestPayloadSchema,
+  draftsCompleteResponsePayloadSchema,
+  draftsReadRequestPayloadSchema,
+  draftsReadResponsePayloadSchema,
+  draftsSaveRequestPayloadSchema,
+  draftsSaveResponsePayloadSchema,
+  scenesChaptersRequestPayloadSchema,
+  scenesChaptersResponsePayloadSchema,
+} from '#rpc/drafts';
+import {
   interviewsAnswerRequestPayloadSchema,
   interviewsAnswerResponsePayloadSchema,
   interviewsConfirmRequestPayloadSchema,
@@ -118,6 +130,11 @@ export const storyboardRequestPayloadSchemas = {
   'studio.session.latest': studioSessionLatestRequestPayloadSchema,
   'studio.session.load': studioSessionLoadRequestPayloadSchema,
   'usage.read': usageReadRequestPayloadSchema,
+  'drafts.read': draftsReadRequestPayloadSchema,
+  'drafts.save': draftsSaveRequestPayloadSchema,
+  'drafts.check': draftsCheckRequestPayloadSchema,
+  'drafts.complete': draftsCompleteRequestPayloadSchema,
+  'scenes.chapters': scenesChaptersRequestPayloadSchema,
   'interviews.start': interviewsStartRequestPayloadSchema,
   'interviews.next': interviewsSessionRequestPayloadSchema,
   'interviews.answer': interviewsAnswerRequestPayloadSchema,
@@ -159,6 +176,11 @@ export const storyboardResponsePayloadSchemas = {
   'studio.session.latest': studioSessionLatestResponsePayloadSchema,
   'studio.session.load': studioSessionLoadResponsePayloadSchema,
   'usage.read': usageReadResponsePayloadSchema,
+  'drafts.read': draftsReadResponsePayloadSchema,
+  'drafts.save': draftsSaveResponsePayloadSchema,
+  'drafts.check': draftsCheckResponsePayloadSchema,
+  'drafts.complete': draftsCompleteResponsePayloadSchema,
+  'scenes.chapters': scenesChaptersResponsePayloadSchema,
   'interviews.start': interviewsStartResponsePayloadSchema,
   'interviews.next': interviewsNextResponsePayloadSchema,
   'interviews.answer': interviewsAnswerResponsePayloadSchema,

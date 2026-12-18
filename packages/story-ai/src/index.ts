@@ -1,6 +1,6 @@
 export type { ContinuityIssue, GrammarIssue } from '#ai/services/aiResponseCoercion';
 export type { GenerateTextOptions } from '#ai/services/aiServiceTypes';
-export type { DraftRevisionAnswer } from '#ai/services/DraftAiService';
+export type { DraftRevisionAnswer, InlineCompletionContext } from '#ai/services/DraftAiService';
 export { StoryboardAiService } from '#ai/services/AiService';
 export type { StudioAgentMessage } from '#ai/services/StudioAgentService';
 export { computeCostUsd } from '#ai/rules/cost';

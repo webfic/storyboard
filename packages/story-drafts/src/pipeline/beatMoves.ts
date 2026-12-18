@@ -77,10 +77,17 @@ function isLongAbsence(absence: Absence, thresholds: BeatMoveThresholds): boolea
   );
 }
 
+function isExplainedOffscreen(beats: readonly SceneBeat[], character: string, from: number, to: number): boolean {
+  return beats
+    .slice(from, to - 1)
+    .some((beat) => typeof beat !== 'string' && (beat.offscreen ?? []).some(({ who }) => who === character));
+}
+
 function findCharacterMoves(
   character: string,
   placed: readonly PlacedBeat[],
   thresholds: BeatMoveThresholds,
+  beats: readonly SceneBeat[],
 ): BeatMove[] {
   const positions: number[] = placed.flatMap((beat, index) =>
     beat.cast.includes(character) ? [index] : [],
@@ -91,7 +98,8 @@ function findCharacterMoves(
     const { appearance: from } = stretch[0] as PlacedBeat;
     const { appearance: to } = stretch.at(-1) as PlacedBeat;
     const absence: Absence = measureAbsence(stretch);
-    const isUnseenMove: boolean = absence.skippedBeats > 0 && from.place !== to.place;
+    const isUnseenMove: boolean =
+      absence.skippedBeats > 0 && from.place !== to.place && !isExplainedOffscreen(beats, character, from.beat, to.beat);
     if (!isUnseenMove || !isLongAbsence(absence, thresholds)) {
       return [];
     }
@@ -116,6 +124,6 @@ export function findMovesToCheck(
   const characters: string[] = [...new Set(placed.flatMap((beat) => beat.cast))];
 
   return characters
-    .flatMap((character) => findCharacterMoves(character, placed, thresholds))
+    .flatMap((character) => findCharacterMoves(character, placed, thresholds, beats ?? []))
     .sort((left, right) => left.from.beat - right.from.beat || left.to.beat - right.to.beat);
 }

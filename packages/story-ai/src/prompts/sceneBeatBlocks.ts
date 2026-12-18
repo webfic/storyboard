@@ -17,6 +17,7 @@ export interface SceneBeatDirective {
   readonly text: string;
   readonly coordinates?: string;
   readonly aside?: BeatAside;
+  readonly offscreen?: readonly string[];
 }
 
 function listBlock(label: string, items: readonly string[] | undefined): string | undefined {
@@ -41,8 +42,9 @@ export function renderBeatCharacterBlock(character: SceneBeatCharacter): string 
 
 export function renderBeatDirective(beat: SceneBeatDirective): string {
   const coordinates: string = beat.coordinates === undefined ? '' : `\n(${beat.coordinates})`;
+  const offscreen: string = (beat.offscreen ?? []).map((line) => `\n${line}`).join('');
 
-  return `[감독 지시 — 대목 ${beat.number}]\n${beat.text}${coordinates}`;
+  return `[감독 지시 — 대목 ${beat.number}]\n${beat.text}${coordinates}${offscreen}`;
 }
 
 export function renderNextBeats(nextBeats: readonly SceneBeatDirective[]): string {

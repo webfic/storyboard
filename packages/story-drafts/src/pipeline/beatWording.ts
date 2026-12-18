@@ -1,6 +1,8 @@
 import {
   BeatTelling,
   describeBeatTime,
+  tellOffscreen,
+  type OffscreenTelling,
   type BeatAside,
   type SceneBeat,
   type SceneBeatDetail,
@@ -11,11 +13,13 @@ export interface BeatWording {
   readonly castName: (ref: string) => string;
   readonly beatTime: (index: number) => string | undefined;
   readonly passageTime: (indexes: readonly number[]) => string | undefined;
+  readonly offscreenAt?: (index: number) => string[];
 }
 
 export interface PromptBeatWording extends BeatWording {
   readonly timetable: readonly ToldTimetableBeat[];
   readonly asides: readonly BeatAside[];
+  readonly offscreen: OffscreenTelling;
 }
 
 export function wordBeatsForPrompt(
@@ -24,13 +28,16 @@ export function wordBeatsForPrompt(
   jumpMinutes: number,
 ): PromptBeatWording {
   const telling: BeatTelling = new BeatTelling(beats, { jumpMinutes });
+  const offscreen: OffscreenTelling = tellOffscreen(beats, castName);
 
   return {
     castName,
     beatTime: (index) => telling.tellBeat(index),
     passageTime: (indexes) => telling.tellPassage(indexes),
+    offscreenAt: (index) => offscreen.linesAt(index),
     timetable: telling.listToldBeats(),
     asides: telling.listAsides(),
+    offscreen,
   };
 }
 

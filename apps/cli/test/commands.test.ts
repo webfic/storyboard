@@ -1765,6 +1765,23 @@ describe('scene set and scene unset --beat (#241)', () => {
       expect(unset.message).toContain('작가가 적은 것');
       expect(readBeatsFile()).toBe(byAuthor);
     });
+
+    it('leaves the beat times the author wrote to the author (#339)', async () => {
+      await run('scene set', args(['scene', 'set'], { beat: '2', time: '오후 4시' }, ['001-harbor']));
+      const beatsFile: string = join(workspace, 'scene', '001-harbor.card', 'beats.yaml');
+      const byAuthor: string = readBeatsFile().replace("clock: '16:00', from: agent", "clock: '16:00', from: author");
+      expect(byAuthor).not.toBe(readBeatsFile());
+      writeFileSync(beatsFile, byAuthor);
+
+      const changed = await run('scene set', args(['scene', 'set'], { beat: '2', time: '밤' }, ['001-harbor']));
+      const removed = await run('scene unset', args(['scene', 'unset'], { beat: '2' }, ['001-harbor', 'time']));
+      const retold = await run('scene set', args(['scene', 'set'], { beat: '2', text: '배가 늦게 들어온다.' }, ['001-harbor']));
+
+      expect(changed).toMatchObject({ ok: false, message: expect.stringContaining('작가가 적은 것') });
+      expect(removed).toMatchObject({ ok: false, message: expect.stringContaining('작가가 적은 것') });
+      expect(retold.ok).toBe(true);
+      expect(readBeatsFile()).toContain("clock: '16:00', from: author");
+    });
   });
 
   it('keeps a break: false beat in the passage before it even when its time jumps', async () => {

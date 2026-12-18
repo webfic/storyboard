@@ -100,6 +100,15 @@ describe("SceneSkeletonPrompt golden", () => {
     expect(systemOf(["meanwhile"])).toContain("앞 대목과 같은 때 다른 곳")
   })
 
+  it.each(["generic", "xs"] as const)("explains the off-screen lines to the %s variant only when the scene has them (#339)", (variant) => {
+    const text = (hasOffscreen: boolean): string =>
+      JSON.stringify(SceneSkeletonPrompt.build({ ...bare, ...(hasOffscreen ? { hasOffscreen } : {}) }, variant))
+
+    expect(text(false)).not.toContain("화면 밖")
+    expect(text(true)).toContain("(화면 밖: …)")
+    expect(text(true)).toContain("알게 됨")
+  })
+
   it.each(["generic", "xs"] as const)("leaves optional blocks out for the %s variant", (variant) => {
     expect(SceneSkeletonPrompt.build(bare, variant)).toMatchSnapshot()
     expect(

@@ -82,12 +82,14 @@ export function toBeatDirective(
       ? undefined
       : formatSceneBeatCoordinates(sourceBeat, wording.castName, () => wording.beatTime(beat.number - 1));
   const aside: BeatAside | undefined = typeof sourceBeat === 'string' ? undefined : sourceBeat?.aside;
+  const offscreen: readonly string[] = sourceBeat === undefined ? [] : (wording.offscreenAt?.(beat.number - 1) ?? []);
 
   return {
     number: beat.number,
     text: beat.text,
     ...(coordinates === undefined ? {} : { coordinates }),
     ...(aside === undefined ? {} : { aside }),
+    ...(offscreen.length === 0 ? {} : { offscreen }),
   };
 }
 

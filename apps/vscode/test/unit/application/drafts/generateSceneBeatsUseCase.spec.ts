@@ -28,6 +28,13 @@ function scene(overrides: Record<string, unknown> = {}): unknown {
   }
 }
 
+const passThroughFill = vi.fn(async ({ beats }: { beats: readonly SceneBeat[] }) => ({
+  beats: [...beats],
+  filled: [],
+  coveredByChronology: 0,
+  open: 0
+}))
+
 function createUseCase(sceneFile: unknown, fixed: SceneFixedTimes = { lines: [] }): {
   proposeSceneBeats: ReturnType<typeof vi.fn>
   writeBeats: ReturnType<typeof vi.fn>
@@ -62,7 +69,8 @@ function createUseCase(sceneFile: unknown, fixed: SceneFixedTimes = { lines: [] 
       } as never,
       scenes: { readByUri: read, writeBeatsByUri: writeBeats } as never,
       sceneContext: { build: buildSceneContextMock, buildNarrative: vi.fn() },
-      questions: { fixedTimes: vi.fn(async () => fixed) }
+      questions: { fixedTimes: vi.fn(async () => fixed) },
+      offscreen: { fill: passThroughFill }
     })
   }
 }
@@ -249,6 +257,68 @@ describe("GenerateSceneBeatsUseCase", () => {
       ok: false,
       kind: "failed",
       message: expect.stringContaining("summary 파일이 없습니다.")
+    })
+  })
+
+  it("fills the off-screen gaps of the new beats before writing them (#339)", async () => {
+    const { useCase, writeBeats } = createUseCase(scene())
+    passThroughFill.mockImplementationOnce(async ({ beats }) => ({
+      beats: beats.map((beat, index) =>
+        index === 1
+          ? {
+              ...(typeof beat === "string" ? { text: beat } : beat),
+              offscreen: [{ who: "jun", doing: "볼일을 본다", known: false, from: "agent" as const }]
+            }
+          : beat
+      ),
+      filled: [{ who: "jun", beat: 2, doing: "볼일을 본다" }],
+      coveredByChronology: 1,
+      open: 0
+    }))
+
+    const result = await useCase.execute({ workspaceRoot, sceneUri, fileName: "01-intro.card" })
+
+    expect(result).toMatchObject({
+      ok: true,
+      kind: "proposed",
+      written: true,
+      offscreen: { filled: [{ who: "jun", beat: 2, doing: "볼일을 본다" }], coveredByChronology: 1, open: 0 }
+    })
+    expect(writeBeats).toHaveBeenCalledWith(sceneUri, [
+      expect.anything(),
+      expect.objectContaining({ offscreen: [expect.objectContaining({ who: "jun", from: "agent" })] }),
+      expect.anything()
+    ])
+  })
+
+  it("fills only the gaps of existing beats with gapsOnly, and leaves a scene without beats (#339)", async () => {
+    const existing: SceneBeat[] = [{ text: "하나", cast: ["hana"] }, { text: "둘", cast: ["hana"] }]
+    const plotted = createUseCase(scene({ card: { type: "scene", id: "01-intro", beats: existing } }))
+    passThroughFill.mockImplementationOnce(async ({ beats }) => ({
+      beats: [...beats],
+      filled: [{ who: "jun", beat: 2, doing: "볼일을 본다" }],
+      coveredByChronology: 0,
+      open: 0
+    }))
+
+    const filled = await plotted.useCase.execute({ workspaceRoot, sceneUri, fileName: "01-intro.card", gapsOnly: true })
+
+    expect(filled).toMatchObject({ ok: true, kind: "filled", written: true })
+    expect(plotted.proposeSceneBeats).not.toHaveBeenCalled()
+    expect(plotted.writeBeats).toHaveBeenCalledTimes(1)
+
+    const nothing = createUseCase(scene({ card: { type: "scene", id: "01-intro", beats: existing } }))
+    expect(await nothing.useCase.execute({ workspaceRoot, sceneUri, fileName: "01-intro.card", gapsOnly: true })).toMatchObject({
+      kind: "filled",
+      written: false
+    })
+    expect(nothing.writeBeats).not.toHaveBeenCalled()
+
+    const empty = createUseCase(scene())
+    expect(await empty.useCase.execute({ workspaceRoot, sceneUri, fileName: "01-intro.card", gapsOnly: true })).toEqual({
+      ok: true,
+      kind: "kept",
+      beats: []
     })
   })
 })

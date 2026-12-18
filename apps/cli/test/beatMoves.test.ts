@@ -103,4 +103,20 @@ describe('findMovesToCheck (#329)', () => {
     expect(findMovesToCheck(['비가 온다.', '그친다.'], thresholds)).toEqual([]);
     expect(findMovesToCheck(undefined, thresholds)).toEqual([]);
   });
+
+  it('leaves out a move an off-screen entry already explains (#339)', () => {
+    const beats: WrittenBeat[] = [
+      beat('오후 4시', '항구', 'hana', 'jun'),
+      { ...beat('오후 5시', '등대', 'hana'), offscreen: [{ who: 'jun', doing: '시장에 간다', known: false, from: 'agent' }] },
+      beat('저녁 8시 반', '시장', 'hana', 'jun'),
+    ];
+    const elsewhere: WrittenBeat[] = [
+      beat('오후 4시', '항구', 'hana', 'jun'),
+      { ...beat('오후 5시', '등대', 'hana'), offscreen: [{ who: 'sora', doing: '잔다', known: false, from: 'agent' }] },
+      beat('저녁 8시 반', '시장', 'hana', 'jun'),
+    ];
+
+    expect(findMovesToCheck(beats, thresholds)).toEqual([]);
+    expect(findMovesToCheck(elsewhere, thresholds)).toHaveLength(1);
+  });
 });

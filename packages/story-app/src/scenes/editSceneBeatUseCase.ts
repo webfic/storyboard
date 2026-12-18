@@ -60,7 +60,7 @@ export type EditSceneBeatResult =
     }
   | {
       readonly ok: false;
-      readonly kind: 'missing' | 'no-beat' | 'unknown-reference' | 'refused-offscreen';
+      readonly kind: 'missing' | 'no-beat' | 'unknown-reference' | 'refused-offscreen' | 'refused-time';
       readonly message: string;
     }
   | UseCaseFailure;
@@ -104,6 +104,11 @@ function applyBeatChanges(
   };
 }
 
+function isAuthorTimeTouchedByAgent(beat: SceneBeat, { changes, removedFields, origin }: EditSceneBeatRequest): boolean {
+  const isTimeTouched: boolean = changes.time !== undefined || removedFields.includes('time');
+  return origin !== 'author' && isTimeTouched && typeof beat !== 'string' && beat.time?.from === 'author';
+}
+
 export interface EditSceneBeatUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly scenes: ISceneRepository;
@@ -134,6 +139,14 @@ export class EditSceneBeatUseCase implements IUseCase<EditSceneBeatRequest, Edit
         ok: false,
         kind: 'no-beat',
         message: `${found.file.stem} 에는 비트 ${request.beatNumber}번이 없습니다 (비트 ${beats.length}개).`,
+      };
+    }
+
+    if (isAuthorTimeTouchedByAgent(current, request)) {
+      return {
+        ok: false,
+        kind: 'refused-time',
+        message: `비트 ${request.beatNumber}번의 시각은 작가가 적은 것이라 바꾸거나 지우지 않습니다. 작가가 터미널에서 고칩니다.`,
       };
     }
 

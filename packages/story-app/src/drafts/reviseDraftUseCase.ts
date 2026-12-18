@@ -48,7 +48,7 @@ import {
   scenePath,
 } from '@storyboard/story-model';
 import type { GenerationTraceRecorder, TraceRunSession } from '@storyboard/story-ai';
-import { describeNarratorPhraseOveruse, describeReviseRound, describeStatedCountMismatch, type DraftCandidateRejectionReason, findNarratorPhraseOveruse, findStatedCountMismatches, type DraftHistoryArchiver, listSceneCoordinates, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext, wordBeatsForPrompt, type BeatWording } from '@storyboard/story-drafts';
+import { describeNarratorPhraseOveruse, describeReviseRound, describeStatedCountMismatch, type DraftCandidateRejectionReason, findNarratorPhraseOveruse, findStatedCountMismatches, type DraftHistoryArchiver, listSceneCoordinates, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, ReviseLoop, type ReviseLoopContext, type ReviseLoopFailure, type ReviseLoopResult, type ReviseRound, type ReviseSeedIssues, type RevisionPlanRecorder, sceneCoordinatesFromBeats, type SceneNarrationResolver, type SceneThreadContext, wordBeatsForPrompt, type PromptBeatWording } from '@storyboard/story-drafts';
 import {
   FinalBeatCoverageTracer,
   type FinalBeatCoverageRequest,
@@ -241,11 +241,11 @@ async function loadSceneCoordinateLines(
     characters.map((character) => [character.id, character.name]),
   );
   const beats: readonly SceneBeat[] = scene.card?.beats ?? [];
-  const wording: BeatWording = wordBeatsForPrompt(beats, (ref) => nameById.get(ref) ?? ref, jumpMinutes);
+  const wording: PromptBeatWording = wordBeatsForPrompt(beats, (ref) => nameById.get(ref) ?? ref, jumpMinutes);
   const coordinates: readonly string[] =
     recorded ?? listSceneCoordinates(sceneCoordinatesFromBeats(beats, wording));
 
-  return coordinates.map((line) => `장면 좌표 ${line}`);
+  return [...coordinates.map((line) => `장면 좌표 ${line}`), ...wording.offscreen.listForCheck()];
 }
 
 async function readRecordedSceneCache(

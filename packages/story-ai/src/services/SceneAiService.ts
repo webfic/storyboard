@@ -7,7 +7,9 @@ import {
   listBackgroundFactLines,
   parseJsonArray,
   coerceExpandedSceneBeats,
+  coerceProposedOffscreenEntries,
   type ExpandedSceneBeat,
+  type ProposedOffscreenEntry,
   parseJsonObject,
   readBackgroundFactConflictResponse,
   type BackgroundFactConflict,
@@ -28,6 +30,7 @@ import { BackgroundFactConflictsPrompt } from '#ai/prompts/backgroundFactConflic
 import { GenreFormattingPrompt } from '#ai/prompts/genreFormatting';
 import { PersonaGenerationPrompt } from '#ai/prompts/personaGeneration';
 import { SceneBeatsPrompt } from '#ai/prompts/sceneBeats';
+import { SceneOffscreenPrompt, type SceneOffscreenPromptInput } from '#ai/prompts/sceneOffscreen';
 import { SceneSkeletonPrompt, type SceneSkeletonInput } from '#ai/prompts/sceneSkeleton';
 import { SkeletonFactsPrompt, type SkeletonFactsInput } from '#ai/prompts/skeletonFacts';
 import {
@@ -99,6 +102,21 @@ export class SceneAiService {
     });
 
     return coerceExpandedSceneBeats(response.text);
+  }
+
+  public async proposeSceneOffscreen(
+    input: SceneOffscreenPromptInput,
+    options: GenerateTextOptions = {},
+  ): Promise<ProposedOffscreenEntry[]> {
+    const variant: PromptVariantId = this.gateway.resolvePromptVariant('sceneOffscreen', options);
+    const prompt: PromptArtifact = SceneOffscreenPrompt.build(input, variant);
+    const response: AiGenerateResponse = await this.gateway.generate('sceneOffscreen', toPromptMessages(prompt), {
+      ...options,
+      temperature: options.temperature ?? SceneOffscreenPrompt.config.temperature,
+      maxTokens: options.maxTokens ?? SceneOffscreenPrompt.config.maxTokens,
+    });
+
+    return coerceProposedOffscreenEntries(response.text);
   }
 
   public async createCharacterPersona(

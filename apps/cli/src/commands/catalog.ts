@@ -278,6 +278,7 @@ export const flagCatalog: readonly FlagSpec[] = [
   },
   { name: 'session', valueLabel: '<id>', summary: 'card interview --step: 이을 세션 (생략하면 그 카드의 열린 세션)' },
   { name: 'question', valueLabel: '<id>', summary: 'scene plot --step: 답하는 질문 (start, appointments)' },
+  { name: 'gaps', summary: 'scene plot: 비트는 두고, 인물이 빠졌다 다시 나오는 빈 곳에 화면 밖 항목만 채웁니다 (모델 호출 하나)' },
   { name: 'every-day', valueLabel: '<card>', summary: 'scene plot --step --question appointments: 매일 그런 약속이면 그 카드에 사실 제안으로도 남깁니다 (card apply 로 받음)' },
   { name: 'answer', valueLabel: '<n>', summary: 'card interview, scene plot --step: 작가가 고른 선택지 번호' },
   { name: 'write', valueLabel: '<text>', summary: 'card interview, scene plot --step: 작가가 직접 쓴 답' },

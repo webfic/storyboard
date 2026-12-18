@@ -210,6 +210,8 @@ export { coerceStoryStateUpdate } from '#contracts/contracts/storyStateUpdate';
 export type { StoryStateUpdateItem } from '#contracts/contracts/storyStateUpdate';
 export type { ExpandedSceneBeat } from '#contracts/contracts/expandedSceneBeat';
 export { coerceExpandedSceneBeats } from '#contracts/contracts/expandedSceneBeat';
+export type { ProposedOffscreenEntry } from '#contracts/contracts/proposedOffscreen';
+export { coerceProposedOffscreenEntries } from '#contracts/contracts/proposedOffscreen';
 export type {
   StudioAgentEntityKind,
   StudioAgentLookupRequest,

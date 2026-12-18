@@ -142,6 +142,7 @@ export type { SaveDraftEditResult } from '#app/drafts/saveDraftEditUseCase';
 export type {
   GenerateSceneBeatsRequest,
   GenerateSceneBeatsResult,
+  OffscreenSummary,
 } from '#app/drafts/generateSceneBeatsUseCase';
 export type { GenerateStoryStateResult } from '#app/drafts/generateStoryStateUseCase';
 export type { SummarizeChaptersResult } from '#app/memory/summarizeChaptersUseCase';

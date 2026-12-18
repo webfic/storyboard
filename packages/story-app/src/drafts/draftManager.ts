@@ -24,6 +24,7 @@ import { InlineCompleter, type InlineCompletionRequest } from '#app/drafts/inlin
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { SceneStores } from '#app/composition/sceneStores';
 import type { SceneQuestionDesk } from '#app/scenes/sceneQuestionDesk';
+import { SceneOffscreenFiller } from '#app/drafts/sceneOffscreenFiller';
 import type { AiGateway, StageUsage } from '@storyboard/story-ai';
 import type { IWorkspaceStores } from '@storyboard/story-cache';
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
@@ -34,6 +35,8 @@ import {
   type ChapterNarrationDefaults,
   draftPath,
   getStoryboardProjectPaths,
+  type ICardRepository,
+  type IChronologyRepository,
   type IProjectRepository,
   type ISceneSidebarRepository,
   type SceneRoster,
@@ -98,6 +101,8 @@ export interface DraftManagerDependencies {
   readonly memory: Pick<MemoryManager, 'summaryRefresher'>;
   readonly workspaceStores: IWorkspaceStores;
   readonly sceneQuestions: SceneQuestionDesk;
+  readonly cards: ICardRepository;
+  readonly chronology: IChronologyRepository;
 }
 
 type DraftEditingParts = Pick<
@@ -408,6 +413,7 @@ export class DraftManager {
         scenes: dependencies.scenes.bundles,
         sceneContext: dependencies.memoryStores.sceneContext,
         questions: dependencies.sceneQuestions,
+        offscreen: this.createOffscreenFiller(dependencies),
       }),
       generateStoryStateUseCase: this.createGenerateStoryStateUseCase(dependencies),
       reviseDraftUseCase,
@@ -421,6 +427,16 @@ export class DraftManager {
       sceneNarration: stores.sceneNarration,
       sceneRunReporter,
     };
+  }
+
+  private createOffscreenFiller(dependencies: DraftManagerDependencies): SceneOffscreenFiller {
+    return new SceneOffscreenFiller({
+      aiGateway: dependencies.aiGateway,
+      scenes: dependencies.scenes.bundles,
+      cards: dependencies.cards,
+      chronology: dependencies.chronology,
+      findMoves: (beats) => this.findMovesToCheck(beats),
+    });
   }
 
   private createSceneRunReporter(dependencies: DraftManagerDependencies): SceneRunReporter {

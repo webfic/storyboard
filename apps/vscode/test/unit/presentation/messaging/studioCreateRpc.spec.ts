@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { StudioCreateRpc } from "@/presentation/messaging/studioCreateRpcHandlers"
 import { StudioLauncher } from "@/presentation/providers/studioLauncher"
-import { commands } from "../../../stubs/vscode"
+import { commands } from "../../../../../../tests/packages/stubs/vscode"
 
 const workspaceRoot = vscode.Uri.file("/ws")
 const appliedEdit = { ok: true, kind: "applied", sessionId: "s", summary: "설명으로 채움", message: "" }

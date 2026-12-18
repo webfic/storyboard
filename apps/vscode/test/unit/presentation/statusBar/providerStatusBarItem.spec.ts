@@ -5,7 +5,7 @@ import { SettingsManager } from '../../../../../../packages/story-app/src/settin
 import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
 
 import { ProviderStatusBarItem, describeProviderStatus } from "@/presentation/statusBar/providerStatusBarItem"
-import { createdStatusBarItems } from "../../../stubs/vscode"
+import { createdStatusBarItems } from "../../../../../../tests/packages/stubs/vscode"
 
 function createConfiguration(values: Map<string, unknown>, workspaceKeys: readonly string[] = []): StoryboardConfigurationLike {
   return {

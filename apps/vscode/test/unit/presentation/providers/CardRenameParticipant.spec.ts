@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { parseBundleFolderRename, validateCardRenameId } from "@/infrastructure/vscode/bundleFolderRename"
 import { CardRenameParticipant } from "@/presentation/providers/CardRenameParticipant"
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import { fireDidRenameFiles, window, workspace, type WorkspaceFolder } from "../../../stubs/vscode"
+import { fireDidRenameFiles, window, workspace, type WorkspaceFolder } from "../../../../../../tests/packages/stubs/vscode"
 
 const workspaceRoot = vscode.Uri.file("/ws/project")
 const workspaceFolder = { uri: workspaceRoot, name: "project", index: 0 }

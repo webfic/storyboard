@@ -1,7 +1,7 @@
-import { cardsFromFiles } from "../../../stubs/cards"
-import { scenesFromFiles } from "../../../stubs/scenes"
+import { cardsFromFiles } from "../../../../../../tests/packages/stubs/cards"
+import { scenesFromFiles } from "../../../../../../tests/packages/stubs/scenes"
 import * as vscode from "vscode"
-import { createMemoryRevisionPlans } from "../../../stubs/caches"
+import { createMemoryRevisionPlans } from "../../../../../../tests/packages/stubs/caches"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { StudioManager } from '../../../../../../packages/story-app/src/studio/studioManager';

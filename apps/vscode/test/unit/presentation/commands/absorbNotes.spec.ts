@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { CommandRegistrar } from "@/bootstrap/commandRegistrar"
 import { AbsorbNotesCommand } from "@/presentation/commands/absorbNotesCommand"
-import { commands, FileType, window, workspace, type WorkspaceFolder } from "../../../stubs/vscode"
+import { commands, FileType, window, workspace, type WorkspaceFolder } from "../../../../../../tests/packages/stubs/vscode"
 
 describe("absorbNotes command", () => {
   const workspaceRoot = vscode.Uri.file("/ws/project")

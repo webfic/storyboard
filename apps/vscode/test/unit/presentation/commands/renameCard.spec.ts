@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { CommandRegistrar } from "@/bootstrap/commandRegistrar"
 import { RenameBackgroundCardCommand } from "@/presentation/commands/renameBackgroundCardCommand"
 import { RenameCharacterCardCommand } from "@/presentation/commands/renameCharacterCardCommand"
-import { commands, FileType, window, workspace, type WorkspaceFolder } from "../../../stubs/vscode"
+import { commands, FileType, window, workspace, type WorkspaceFolder } from "../../../../../../tests/packages/stubs/vscode"
 
 describe("renameCard command", () => {
   const workspaceRoot = vscode.Uri.file("/ws/project")

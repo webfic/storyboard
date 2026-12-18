@@ -1,10 +1,10 @@
-import { stubFileSystem } from "../../../stubs/fileSystem"
-import { createSwitchedOffTraceRecorder } from "../../../stubs/traceRecorder"
+import { stubFileSystem } from "../../../../../../tests/packages/stubs/fileSystem"
+import { createSwitchedOffTraceRecorder } from "../../../../../../tests/packages/stubs/traceRecorder"
 import * as vscode from "vscode"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { SceneParseError } from '@storyboard/story-format';
-import { workspace, type WorkspaceFolder } from "../../../stubs/vscode"
+import { workspace, type WorkspaceFolder } from "../../../../../../tests/packages/stubs/vscode"
 
 const readSceneFileMock = vi.fn()
 const readProjectJsonMock = vi.fn()

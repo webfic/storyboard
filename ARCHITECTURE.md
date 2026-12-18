@@ -284,6 +284,7 @@ events:
 - 씬에 알리는 내용(`chronologyHashInput`)은 씬 입력 해시(§4.10)에 들어가 «낡음»을 정한다. 연대기가 없거나 비었거나 그 씬에 알릴 것이 없으면 해시와 프롬프트는 그대로다. 읽지 못하는 연대기는 경고를 남기고 그 생성에 쓰지 않는다.
 - 에이전트는 이 파일을 스스로 쓰지 않는다. `chronology propose`는 작품 개요, 인물·배경 카드, 씬의 때·요약·비트, 지금의 연대기를 `chronologyProposal`에 넘겨 1일째, 씬이 놓일 날, 씬 밖의 사건을 근거(`source`·`why`)와 함께 받고(`planning/chronologyProposalDesk.ts`), 이미 적힌 것, 작가가 버린 것, 겹치는 것을 뺀 뒤(`format/chronologyProposals.ts`) `.storyboard/cache/chronology-proposals.json`에 남긴다. 다시 제안하면 남은 제안을 바꾸고, 버린 제안의 열쇠는 남겨 같은 제안을 다시 하지 않는다. 사건의 `tell`은 제안하지 않는다(작가가 정한다).
 - 제안은 작가가 `chronology interview`(터미널은 하나씩 고르고, 에이전트는 `--step --json`으로 하나씩 받아 작가에게 묻는다)나 `chronology take`·`drop`으로 정한다. 받은 것만 `from: agent`로 들어가고(`ChronologyManager.takeProposal`), 그 사이 작가가 같은 자리를 적었으면 받지 않는다. 고쳐서 받으면(`--write`) 씬은 날을, 사건은 `what`을 바꾼다. 받은 뒤 초고가 새로 «낡음»이 된 씬과 `state reseal` 명령을 알려 준다(봉인은 원장만 봉인하므로 초고의 «낡음» 표시는 남는다). 제안 파일은 캐시라 다른 기기로 넘어가지 않고, 남은 제안은 `chronology show`와 `doctor`가 알려 준다.
+- `chronology scene <사건>`은 사건 하나를 씬으로 옮긴다(`planning/eventSceneMaker.ts`). 사건의 날보다 이르거나 같은 날에 놓인 마지막 씬 뒤(또는 `--after`)에 스튜디오의 씬 만들기로 씬을 끼우고(모델 호출 1회), 씬 머리말에 사건의 `who`·`place`·때를 적고, 비트가 비었으면 사건의 `what`을 첫 비트로 적는다. 그 뒤 `ChronologyManager.moveEventToScene`이 한 번의 쓰기로 사건을 지우고 새 씬을 사건의 날(이야기 앞이면 `aside: past`)에 놓아, 같은 일이 사건과 씬에 함께 남지 않는다. 사건의 `reveal` 씬보다 앞자리는 받지 않는다. 연대기를 고치지 못하면 만든 씬은 남기고 고치는 명령을 알려 준다.
 
 ### 4.2 카드 번들 (`character/`·`background/`)
 

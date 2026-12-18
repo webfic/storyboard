@@ -260,6 +260,35 @@ function removeEvent(id: string): ChronologyChange {
   };
 }
 
+function moveEventToScene(id: string, scene: string, isPast: boolean): ChronologyChange {
+  return (chronology, lookup) => {
+    const event: ChronologyEvent | undefined = chronology.events.find((candidate) => candidate.id === id);
+    if (event === undefined) {
+      return fail(`연대기에 없는 사건입니다: ${id}`);
+    }
+    if (!lookup.sketches.some((sketch) => sketch.id === scene) || chronology.scenes.some((entry) => entry.scene === scene)) {
+      return fail(`사건을 옮길 씬이 없거나 이미 연대기에 놓였습니다: ${lookup.names.get(scene) ?? scene}`);
+    }
+
+    const { day, before } = event.when;
+    const placement: ChronologyScene = {
+      scene,
+      ...(day === undefined ? {} : { day }),
+      ...(before === undefined ? {} : { before }),
+      ...(isPast ? { aside: 'past' } : {}),
+      from: event.from,
+    };
+    return {
+      ok: true,
+      value: {
+        ...chronology,
+        scenes: orderPlacements([...chronology.scenes, placement], lookup),
+        events: chronology.events.filter((candidate) => candidate.id !== id),
+      },
+    };
+  };
+}
+
 function setFrame(frame: ChronologyFrame): ChronologyChange {
   return (chronology) => ({ ok: true, value: { ...chronology, ...frame } });
 }
@@ -296,6 +325,10 @@ export class ChronologyManager {
 
   public changeEvent(workspaceRoot: StoryUri, id: string, fields: ChronologyEventFields): Promise<ChronologyEditResult> {
     return this.change(workspaceRoot, changeEvent(id, fields));
+  }
+
+  public moveEventToScene(workspaceRoot: StoryUri, id: string, scene: string, isPast: boolean): Promise<ChronologyEditResult> {
+    return this.change(workspaceRoot, moveEventToScene(id, scene, isPast));
   }
 
   public removeEvent(workspaceRoot: StoryUri, id: string): Promise<ChronologyEditResult> {

@@ -117,6 +117,7 @@ export type {
   DescribedChronologyProposal,
 } from '#app/planning/chronologyProposalDesk';
 export type { ConfirmationOverview, OpenConfirmation } from '#app/drafts/draftConfirmations';
+export type { EventScenePlan, EventSceneResult } from '#app/planning/eventSceneMaker';
 export {
   passedQuestionId,
   type ConfirmationReply,

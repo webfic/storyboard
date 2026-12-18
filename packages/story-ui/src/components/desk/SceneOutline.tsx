@@ -6,13 +6,13 @@ import { usageAmountOf } from '#ui/lib/messaging';
 import type { SceneChapterGroup } from '#ui/lib/sceneChapters';
 import type { SceneListItem, UsageSummaryByEntity } from '#ui/lib/types';
 
-const statusLabels: Readonly<Record<SceneListItem['status'], string>> = {
+export const sceneStatusLabels: Readonly<Record<SceneListItem['status'], string>> = {
   ready: '초안 있음',
   stale: '초안 있음 · 씬이 바뀜',
   missing: '초안 없음',
 };
 
-const statusDotClasses: Readonly<Record<SceneListItem['status'], string>> = {
+export const sceneStatusDotClasses: Readonly<Record<SceneListItem['status'], string>> = {
   ready: 'bg-sb-accent-background',
   stale: 'bg-sb-accent-character',
   missing: 'bg-sb-border',
@@ -54,8 +54,8 @@ export function SceneOutline({ groups, selectedStem, usage, onSelect }: SceneOut
                       <CostBadge usage={usageAmountOf(usage.scenes, scene.stem)} className="shrink-0" />
                     </span>
                     <span className="flex items-center gap-1.5 text-xs text-sb-fg-muted">
-                      <span aria-hidden className={clsx('inline-block h-2 w-2 rounded-full', statusDotClasses[scene.status])} />
-                      {statusLabels[scene.status]}
+                      <span aria-hidden className={clsx('inline-block h-2 w-2 rounded-full', sceneStatusDotClasses[scene.status])} />
+                      {sceneStatusLabels[scene.status]}
                     </span>
                   </button>
                 </li>
@@ -81,7 +81,7 @@ export function ScenePicker({ groups, selectedStem, onSelect }: SceneOutlineProp
           <optgroup key={group.title ?? `unplaced-${groupIndex}`} label={group.title ?? '장 없음'}>
             {group.scenes.map((scene: SceneListItem) => (
               <option key={scene.stem} value={scene.stem}>
-                {sceneLabel(scene)} · {statusLabels[scene.status]}
+                {sceneLabel(scene)} · {sceneStatusLabels[scene.status]}
               </option>
             ))}
           </optgroup>

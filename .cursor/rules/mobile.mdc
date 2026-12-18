@@ -25,7 +25,8 @@ The page draws the shared screens (`@storyboard/story-ui`, see `screens.mdc`) an
 ## Page
 
 - `index.html` CSP: scripts `'self'` and `'wasm-unsafe-eval'`, workers `'self'`, `connect-src` only the provider APIs; widen by one origin at a time.
-- The theme comes with `story-ui`; `src/ui/phone.css` overrides only the font size and safe areas.
+- The theme comes with `story-ui`; `src/ui/phone.css` overrides only the font size and safe areas. `tailwind.config.cjs` extends `story-ui`'s config with `src/ui`, so a class only the phone's pages use is generated too.
+- On a narrow screen `StoryboardScreens` puts the desk's four places in bottom tabs (원고, 설정집, 실행, 스튜디오): the run drawer becomes the 실행 tab, 설정 stays at the top, and «원고 받기» hands the assembled manuscript over as a file (`manuscript.export`).
 - `public/sw.js` keeps an offline shell of the built app; the dev server never registers it.
 
 ## Build and run

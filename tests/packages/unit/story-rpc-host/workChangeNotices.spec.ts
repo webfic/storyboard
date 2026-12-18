@@ -20,7 +20,12 @@ describe("work change notices", () => {
   it("reports a burst once per kind after it settles, and nothing after dispose", () => {
     vi.useFakeTimers()
     const changes: WorkChange[] = []
-    const notices = new WorkChangeNotices({ settleMs: 100, onChange: (change) => changes.push(change) })
+    const notices = new WorkChangeNotices({
+      settleMs: 100,
+      onChange: (change: WorkChange): void => {
+        changes.push(change)
+      },
+    })
 
     notices.notice("draft/001.md")
     notices.notice("draft/001.md")

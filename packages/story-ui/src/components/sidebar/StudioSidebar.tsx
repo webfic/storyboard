@@ -866,7 +866,7 @@ function Composer({
         <div className={`${sbInputClass} flex min-h-12 flex-1 flex-col gap-1 p-1`}>
           {pinned ? (
             <div className="flex items-center gap-1">
-              <span className="inline-flex items-center gap-1 rounded bg-[var(--vscode-badge-background)] px-1.5 py-0.5 text-[11px] text-[var(--vscode-badge-foreground)]">
+              <span className="inline-flex items-center gap-1 rounded bg-[var(--sb-badge-background)] px-1.5 py-0.5 text-[11px] text-[var(--sb-badge-foreground)]">
                 /{pinned.command}
                 <button
                   type="button"

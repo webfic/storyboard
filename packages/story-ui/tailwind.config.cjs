@@ -7,22 +7,22 @@ module.exports = {
     extend: {
       colors: {
         sb: {
-          bg: "var(--vscode-editor-background)",
-          "bg-sidebar": "var(--vscode-sideBar-background)",
-          "bg-input": "var(--vscode-input-background)",
-          "bg-button": "var(--vscode-button-background)",
-          "bg-button-hover": "var(--vscode-button-hoverBackground)",
-          "bg-list-hover": "var(--vscode-list-hoverBackground)",
-          "bg-widget": "var(--vscode-editorWidget-background)",
-          fg: "var(--vscode-foreground)",
-          "fg-muted": "var(--vscode-descriptionForeground)",
-          "fg-error": "var(--vscode-errorForeground)",
-          "fg-button": "var(--vscode-button-foreground)",
-          "fg-input": "var(--vscode-input-foreground)",
-          "fg-link": "var(--vscode-textLink-foreground)",
-          border: "var(--vscode-panel-border)",
-          "border-focus": "var(--vscode-focusBorder)",
-          "border-warning": "var(--vscode-notificationsWarningIcon-foreground)",
+          bg: "var(--sb-editor-background)",
+          "bg-sidebar": "var(--sb-sideBar-background)",
+          "bg-input": "var(--sb-input-background)",
+          "bg-button": "var(--sb-button-background)",
+          "bg-button-hover": "var(--sb-button-hoverBackground)",
+          "bg-list-hover": "var(--sb-list-hoverBackground)",
+          "bg-widget": "var(--sb-editorWidget-background)",
+          fg: "var(--sb-foreground)",
+          "fg-muted": "var(--sb-descriptionForeground)",
+          "fg-error": "var(--sb-errorForeground)",
+          "fg-button": "var(--sb-button-foreground)",
+          "fg-input": "var(--sb-input-foreground)",
+          "fg-link": "var(--sb-textLink-foreground)",
+          border: "var(--sb-panel-border)",
+          "border-focus": "var(--sb-focusBorder)",
+          "border-warning": "var(--sb-notificationsWarningIcon-foreground)",
           parchment: "rgba(251, 243, 219, 0.08)",
           accent: {
             character: {
@@ -39,7 +39,7 @@ module.exports = {
         }
       },
       fontFamily: {
-        sans: ["var(--sb-font-sans)", "var(--vscode-font-family)", "system-ui", "sans-serif"],
+        sans: ["var(--sb-font-sans)", "var(--sb-font-family)", "system-ui", "sans-serif"],
         display: ["var(--sb-font-display)", "Georgia", "serif"]
       },
       boxShadow: {

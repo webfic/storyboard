@@ -14,7 +14,7 @@ Claude Max 구독자는 구독에 포함된 월 API 크레딧으로 키를 만�
 | 앱                    | 이런 분께                    | 특징                         |
 | -------------------- | ------------------------ | -------------------------- |
 | **CLI** `storyboard` | 터미널에 익숙한 사용자, AI 에이전트    | 레퍼런스 구현. 모든 기능을 명령 한 줄로 실행 |
-| **VS Code 확장**       | 에디터에서 카드·씬·초안을 다루고 싶은 작가 | 카드 편집기, 초안 진단, 스튜디오 패널     |
+| **데스크톱 앱** (개발 중)   | 창에서 카드·씬·스튜디오를 다루고 싶은 작가 | 스튜디오 대화, 카드·씬 목록, 초안 생성, 설정. 아직 배포 전 |
 
 
 ## 설치
@@ -25,11 +25,13 @@ Claude Max 구독자는 구독에 포함된 월 API 크레딧으로 키를 만�
 curl -fsSL https://raw.githubusercontent.com/webfic/storyboard/main/scripts/install.sh | bash
 ```
 
-**VS Code 확장** — [최신 릴리즈](https://github.com/webfic/storyboard/releases/latest)에서 `.vsix`를 받아 설치합니다.
+**데스크톱 앱** — 아직 설치 파일로 배포하지 않는 개발용 첫 골격입니다. 저장소에서 `npm ci` 뒤
+`npm run start --workspace storyboard-desktop`으로 창을 띄우고, «파일 → 작품 열기…»로 `storyboard init`으로
+만든 작품 폴더를 고릅니다. 마지막으로 연 작품은 `~/.storyboard/desktop.json`에 기억합니다. 왼쪽의 네 탭은
+스튜디오(대화, 열린 카드의 대기 제안과 인터뷰), 카드(인물·배경 카드 목록), 씬(씬 목록과 초안 생성), 설정(프로바이더·키·작업별
+모델·설정 값)이고, 설정은 CLI와 같은 `~/.storyboard/config.json`·`secrets.json`을 씁니다.
 
-```bash
-code --install-extension storyboard-vscode-*.vsix
-```
+VS Code 확장은 더 이상 만들지 않습니다. 예전 릴리즈의 `.vsix`는 그 릴리즈에 남아 있습니다.
 
 ## 한 사이클
 
@@ -62,13 +64,15 @@ npm workspaces 모노레포입니다. 패키지는 빌드 없이 TypeScript 소�
 
 | 워크스페이스                                            | 이름                         | 역할                                                |
 | ------------------------------------------------- | -------------------------- | ------------------------------------------------- |
-| [`apps/vscode`](apps/vscode/)                     | `storyboard-vscode`        | VSCode 확장 — 소설 저작 IDE                             |
+| [`apps/desktop`](apps/desktop/)                   | `storyboard-desktop`       | 데스크톱 앱(Electron) — 개발 중, 아직 배포하지 않음            |
 | [`apps/cli`](apps/cli/)                           | `@storyboard/cli`          | CLI(`storyboard`) — 헤드라인 제품이자 레퍼런스 구현             |
 | [`packages/story-app`](packages/story-app/)       | `@storyboard/story-app`    | 두 앱이 공유하는 컴포지션 루트와 매니저 파사드, 도메인마다의 흐름(카드·씬·기획·기억·초안과 씬 실행기·스튜디오·인터뷰·노트·원고·작품 폴더·장편 파이프라인) |
 | [`packages/story-*`](packages/)                   | `@storyboard/story-*`      | 모듈 패키지: 카드·씬·기획·기억·초안(씬 파이프라인의 단계)·노트·인터뷰·스튜디오·작품 폴더·장편 실행 기록, 캐시 DB·호스트 포트 |
-| [`packages/story-format`](packages/story-format/) | `@storyboard/story-format` | 요소 어휘와 파일 포맷(스키마·코덱·경로 규약·공유 픽스처), 웹뷰도 읽음 |
-| [`packages/story-contracts`](packages/story-contracts/) | `@storyboard/story-contracts` | AI 계약·카탈로그, 모듈 사이에 넘기는 기록, 웹뷰도 읽음 |
-| [`packages/story-rpc`](packages/story-rpc/)       | `@storyboard/story-rpc`    | 확장과 웹뷰 사이의 계약                                     |
+| [`packages/story-format`](packages/story-format/) | `@storyboard/story-format` | 요소 어휘와 파일 포맷(스키마·코덱·경로 규약·공유 픽스처), 화면도 읽음 |
+| [`packages/story-contracts`](packages/story-contracts/) | `@storyboard/story-contracts` | AI 계약·카탈로그, 모듈 사이에 넘기는 기록, 화면도 읽음 |
+| [`packages/story-rpc`](packages/story-rpc/)       | `@storyboard/story-rpc`    | 화면과 엔진 사이의 RPC 계약                                 |
+| [`packages/story-ui`](packages/story-ui/)         | `@storyboard/story-ui`     | 화면(React, 브라우저에서 돎): 앱이 넘겨준 전송로 위에서 RPC 계약으로만 엔진과 말함 |
+| [`packages/story-rpc-host`](packages/story-rpc-host/) | `@storyboard/story-rpc-host` | 화면의 RPC 호출을 엔진의 매니저 동사로 답함               |
 | [`packages/story-model`](packages/story-model/)   | `@storyboard/story-model`  | 도메인 정책·경로 규칙·모듈이 나누는 저장 계약                       |
 | [`packages/story-ai`](packages/story-ai/)         | `@storyboard/story-ai`     | AI 엔진: 프로바이더 레지스트리·프롬프트 카탈로그·포트                   |
 | [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | 공용 홈(`~/.storyboard`): 설정 계층·시크릿 파일·변경 감시         |
@@ -80,13 +84,13 @@ npm workspaces 모노레포입니다. 패키지는 빌드 없이 TypeScript 소�
 ```bash
 npm ci            # 루트에서 전체 워크스페이스 설치
 npm run lint      # 아키텍처 검사·eslint·tsc·prettier (전 워크스페이스)
-npm test          # 두 앱 테스트 — API 키 없이 mock 프로바이더로 돈다
-npm run build     # 확장·CLI 번들
-npm run package:vsix   # 확장 VSIX 패키징 (apps/vscode/에 생성)
+npm test          # 패키지·데스크톱 앱·CLI 테스트 — API 키 없이 mock 프로바이더로 돈다
+npm run build     # 데스크톱 앱·CLI 번들
 npm run cli:build      # CLI 번들 빌드 (apps/cli/dist/)
+npm run start --workspace storyboard-desktop   # 데스크톱 앱을 빌드해 창 하나로 띄움
 ```
 
-사용법은 [확장](apps/vscode/README.md)·[CLI](apps/cli/README.md) README, 작품
+사용법은 [CLI](apps/cli/README.md) README, 작품
 저장소의 구조와 파일 형식은 [`ARCHITECTURE.md`](ARCHITECTURE.md), 릴리스 절차는 [`RELEASE.md`](RELEASE.md)를
 참고하세요.
 

@@ -1,8 +1,8 @@
 # Contributing to Storyboard
 
 Storyboard generates long-form fiction in small, inspectable steps: a project contract, cards,
-an outline, scene seeds, scene drafts, reviews, and an assembled manuscript. Two apps (a VS Code
-extension and a CLI) run the same engine. The goal is a tool many writers use, so
+an outline, scene seeds, scene drafts, reviews, and an assembled manuscript. Two apps (a CLI and a
+desktop app, still in development) run the same engine. The goal is a tool many writers use, so
 contributions of any size are welcome — new features and changes to existing behavior as much as bug
 fixes. Small, focused pull requests get the fastest turnaround; for a larger change, open an issue
 first so the direction is agreed before the code is written.
@@ -17,8 +17,8 @@ provider.
 ```bash
 npm ci              # install every workspace from the root
 npm run lint        # architecture checks, eslint, tsc, prettier — for every workspace
-npm test            # both apps' test suites (packages are tested through the apps)
-npm run build       # bundle the extension and the CLI
+npm test            # the package tests (tests/packages), then the desktop app's and the CLI's
+npm run build       # bundle the desktop app and the CLI
 npm run cli:build && node apps/cli/dist/index.mjs --help
 ```
 
@@ -31,7 +31,9 @@ green too.
 |---|---|
 | `packages/story-format` | Element vocabulary and workspace file format (schemas, codecs, paths, the round-trip fixtures); browser-safe |
 | `packages/story-contracts` | AI contracts and catalogs, and the records modules hand between them; browser-safe |
-| `packages/story-rpc` | The extension–webview RPC contract; browser-safe, the extension alone imports it |
+| `packages/story-rpc` | The RPC contract between the screens and the engine; browser-safe, only the two screen packages and the desktop app import it |
+| `packages/story-ui` | The screens (React, browser-safe): studio, cards, scenes, settings, drawn over an RPC transport the app hands in |
+| `packages/story-rpc-host` | Answers the screens' RPC calls by calling the engine's manager verbs |
 | `packages/story-model` | Pure policies, path rules and the storage contracts modules share |
 | `packages/story-ai` | Providers, prompts (`src/ai/prompts/resources/*.md`) |
 | `packages/story-*` (cards, scenes, planning, memory, drafts, notes, interviews, studio, workspace, novel) | One module each: its stores, pure rules, parts and the ports it declares; its flow (the desk `XManager` and its use cases) lives in `story-app/src/<domain>/`; the scene pipeline's stages are in `story-drafts`, its runner and stage order in `story-app/src/drafts/`, the novel pipeline in `story-app/src/novel/` |
@@ -39,9 +41,10 @@ green too.
 | `packages/story-cache`, `packages/story-host` | The cache database; the ports a host implements |
 | `packages/story-app` | `StoryboardApplication`: builds every module's desk once for every app; every domain's flow in `src/<domain>/` |
 | `packages/story-settings` | `~/.storyboard`: config layers, the 0600 secrets file, watchers |
-| `packages/story-host-node` | Node adapters the CLI runs on |
+| `packages/story-host-node` | Node adapters the CLI and the desktop app run on |
 | `apps/cli` | The reference implementation. Every verb calls the engine; it owns no orchestration |
-| `apps/vscode` | The extension: VS Code adapters, commands, the webview |
+| `apps/desktop` | The desktop app (Electron): the main process builds the engine, a preload script exposes a narrow IPC bridge, the window draws `story-ui`'s screens; its tests in `apps/desktop/test` |
+| `tests/packages` | The shared packages' tests (`unit/`, `unit/story-ui` and `unit/story-rpc-host` included) and the generation harness |
 
 `ARCHITECTURE.md` describes the workspace a writer sees. The rules under `.claude/rules/` are the
 detailed conventions; `coding-standards.md` and `clean-code.md` are the two to read before a larger
@@ -57,9 +60,10 @@ Typical changes and what they touch:
   next to the zod schema that documents it.
 - **A CLI verb**: the handler in `apps/cli/src/commands/`, its row in `commands/catalog.ts`, and the
   tests in `apps/cli/test/` that fail when the two disagree.
-- **An extension command**: `apps/vscode/package.json`, its registration, and a CLI verb or a
-  documented exemption. `apps/cli/test/parity.test.ts` fails when the extension gains a command the
-  CLI cannot run.
+- **A screen call**: the method in `packages/story-rpc/src/registry.ts`, its handler in
+  `packages/story-rpc-host`, the screen in `packages/story-ui`, and a CLI verb or a documented
+  screen-only exemption. `apps/cli/test/parity.test.ts` fails when a screen gains a method the CLI
+  cannot run.
 
 ## What the checks enforce
 

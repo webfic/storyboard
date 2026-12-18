@@ -9,7 +9,7 @@ alwaysApply: true
 
 - Confirm product scope, assumptions, tradeoffs, and verifiable success criteria.
 - Inspect nearby code, tests, scripts, and rules before introducing a pattern.
-- Identify security, configuration, subprocess, file-system, and extension/webview boundary risks.
+- Identify security, configuration, subprocess, file-system, and desktop main/preload/renderer or screen/host boundary risks.
 - Decide whether tests, documentation, or rule updates are required.
 
 ## Before finalizing

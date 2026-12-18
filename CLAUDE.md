@@ -3,8 +3,8 @@
 @.claude/rules/architecture.md
 @.claude/rules/storyboard-overview.md
 @.claude/rules/cli.md
-@.claude/rules/vscode-extension.md
-@.claude/rules/webview.md
+@.claude/rules/desktop.md
+@.claude/rules/screens.md
 @.claude/rules/testing.md
 @.claude/rules/clean-code.md
 @.claude/rules/coding-standards.md

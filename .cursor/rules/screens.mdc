@@ -1,0 +1,41 @@
+---
+description: Screens (story-ui), their RPC host (story-rpc-host) and contract (story-rpc) — messaging, security, UX, tests
+globs: packages/story-ui/**/*,packages/story-rpc-host/**/*,packages/story-rpc/src/**/*,packages/story-contracts/src/records/**/*,apps/desktop/src/renderer/**/*
+alwaysApply: false
+---
+
+# Screens
+
+## Two packages, one contract
+
+- **`story-ui`** draws the screens (React + tailwind, own modules via `#ui/`, also in its tsconfig `paths` since `.ts` and `.tsx` mix). Entry: `StoryboardScreens` (+ `StoryboardWork`) and the transport port `IRpcTransport` (`send`, `onMessage`).
+- **`story-rpc-host`** answers them: `ScreenRpcServer` (`attach(channel)`, `publish(method, payload)`) over the port `IRpcChannel`; `ScreenRpcHandlers` builds every `XRpc` handler group from `StoryboardApplication`. Own modules via `#rpc-host/`.
+- **`story-rpc`** is the contract: `registry.ts` (a zod schema per request and response payload), `envelope.ts`.
+- Screen layer (`SCREEN_PACKAGE_IMPORTS`): `story-ui` imports only `story-format`, `story-contracts`, `story-rpc` and no Node module; `story-rpc-host` imports `story-app` and the base packages; no package imports a screen package; only screen packages import `story-rpc`; only an app with screens imports them.
+
+## Messaging
+
+- Screens draw over the injected `IRpcTransport` (`useScreenTransport()`), never a window global or host API.
+- Every call is a `story-rpc` method through `callRpc(transport, method, payload)`, correlated by request id. A new call = a `registry.ts` row with schemas + a handler in its domain's `XRpc` class + its row in the CLI parity test.
+- **Validate** on the host: `ScreenRpcServer` parses each request against the schemas (`malformed-request`, `validation-error`); handlers still treat paths and ids as untrusted. Handlers call manager verbs; flows live in `story-app`.
+- Long work publishes progress events (`studio.chat.progress`, `ai.generateStream.chunk`), read with `useHostMessages`.
+- The screens never call an editor (no open-in-editor, diff preview or host command RPC).
+
+## Security
+
+- **Never** send a stored key to a screen: `secrets.writeApiKey` goes one way and the host answers only `hasApiKey`.
+- Render user and model text as text; no `dangerouslySetInnerHTML`.
+- The hosting page carries a CSP without `unsafe-eval` (`apps/desktop/src/renderer/index.html`).
+
+## UX
+
+- Style with the `sb-*` tailwind tokens, which read the theme variables the host page defines (`theme.css`; names keep the `--vscode-*` form); no hard-coded theme colors.
+- Stay responsive during long host work: loading, empty, cancel, and error states should be explicit. Screen state is transient; ask the host again rather than copy persisted state.
+
+## Tests
+
+- `tests/packages/unit/story-ui` (`*.spec.tsx`, jsdom + React Testing Library, stub transport `stubs/screenTransport.tsx`) and `tests/packages/unit/story-rpc-host` (`stubs/screenServer.ts`). After a `story-ui` change also run `npm run build --workspace storyboard-desktop` — lint and tests do not bundle the screens.
+
+## Reference
+
+Cline’s `webview-ui` is a mature React reference—grow the screens only as far as a need requires.

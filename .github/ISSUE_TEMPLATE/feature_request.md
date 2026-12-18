@@ -15,5 +15,5 @@ labels: enhancement
 ## Which app
 
 - [ ] CLI
-- [ ] VS Code extension
+- [ ] Desktop app
 - [ ] Both (engine)

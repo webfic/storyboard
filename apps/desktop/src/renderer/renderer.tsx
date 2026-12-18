@@ -4,7 +4,6 @@ import { createRoot, type Root } from 'react-dom/client';
 import { StoryboardScreens, type StoryboardWork } from '@storyboard/story-ui';
 
 import { PreloadRpcTransport } from '@/renderer/preloadRpcTransport';
-import './theme.css';
 
 function readWork(value: unknown): StoryboardWork | null {
   const fields: Record<string, unknown> =

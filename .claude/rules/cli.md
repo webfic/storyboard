@@ -113,16 +113,16 @@ stderr after a successful run. The TUI's color preset is app-only state in `~/.s
 
 Only the host adapters are host-specific, which is the whole point of the engine
 boundary: `NodeFileSystem` (temp-file-then-rename writes), `NodeUri` (posix `path`, OS `fsPath`),
-`NodeWorkspaceLocator` (one workspace, containment test), `NodeSqlDatabaseHost` (the cache
-database), `NodeHostProcess` (host name, pid, whether a pid still runs, the run lock's
-heartbeat), `NodeCliRunner` and `NodeLoginCallbackServer` (capabilities some providers need),
-`ConsoleLogger` (stderr), the file stores under `SecretStore`/`ConfigBridge`
+`NodeSqlDatabaseHost` (the cache database), `NodeHostProcess` (host name, pid, whether a pid still
+runs, the run lock's heartbeat), `NodeCliRunner` and `NodeLoginCallbackServer` (capabilities some
+providers need), `ConsoleLogger` (stderr), the file stores under `SecretStore`/`ConfigBridge`
 (`createFileSecretStorage`, `createEnvironmentSecretStorage`, `createFileConfiguration`,
-`resolveStoryboardHomePaths`), and `gitRepository` (probe and `git init` through
-`execFileSync`, used by `init` and `doctor` only). All but `ConsoleLogger` and `gitRepository` live
-in `@storyboard/story-host-node` because every Node host needs the same ones; the desktop app's
-main process takes them too (every one but `NodeLoginCallbackServer`), with its own logger
-(`DesktopLogger`).
+`resolveStoryboardHomePaths`), `SingleWorkspaceLocator` (one workspace, containment test) and
+`gitRepository` (probe and `git init` through `execFileSync`, used by `init` and `doctor` only).
+The Node ones live in `@storyboard/story-host-node` because every Node host needs the same ones;
+`SingleWorkspaceLocator` uses no Node and lives in `story-host`, shared with the phone app. The
+desktop app's main process takes them too (every one but `NodeLoginCallbackServer`), with its own
+logger (`DesktopLogger`).
 
 ## Config
 

@@ -1,0 +1,35 @@
+---
+description: Phone app (apps/mobile, PWA) worker and page, browser storage, the window lock and the page's CSP
+globs: apps/mobile/**/*
+alwaysApply: false
+---
+
+# Phone app (PWA)
+
+The page draws the shared screens (`@storyboard/story-ui`, see `screens.mdc`) and a web worker runs the same engine the CLI and the desktop app run. Works, settings and keys stay in the browser's origin private file system; providers are called from the worker.
+
+## Two threads, three folders
+
+- **`src/worker/`**: `engineWorker.ts` opens OPFS and the SQLite pool once; `MobileEngineHost` builds one `StoryboardApplication` per open work from `story-host-web` (`SingleWorkspaceLocator`, `callsProvidersFromBrowser: true`, run-lock owner `'mobile'`) and attaches a `ScreenRpcServer` through `WorkerRpcChannel`; opening another work disposes the running one first; requests are answered one at a time.
+- **`src/ui/`**: `main.tsx` takes the window lock, starts the worker and draws `MobileApp` (work shelf, then `StoryboardScreens` over `WorkerConnection`).
+- **`src/shared/hostMessages.ts`**: the `screen` channel carries the RPC envelopes; host requests (`list-works`, `open-work`, `create-work-folder`) and `work-changed` travel on their own.
+- `apps/mobile/scripts/check-architecture.mjs`: `ui` and `worker` import only themselves and `shared`; every source import through `@/`; only what `refuseEnginePackages` allows an app with screens.
+
+## Storage
+
+- `/home/.storyboard/config.json` and `secrets.json` in OPFS; each work under `/works/<folder>/`. `WorkShelf` names the folders, the engine owns their contents.
+- Config files are read at open (`PreloadedConfigFileAccess`) and written back in order; a failed write is logged.
+- The cache database is in the SQLite OPFS pool, whose handles are exclusive: a Web Lock (`engineWindowLock.ts`) lets one window hold the engine; a second window shows `AlreadyOpenNotice`.
+- The engine's writes become `cards.listChanged`/`scenes.listChanged` through `NoticingFileSystem` and `WorkChangeNotices`.
+
+## Page
+
+- `index.html` CSP: scripts `'self'` and `'wasm-unsafe-eval'`, workers `'self'`, `connect-src` only the provider APIs; widen by one origin at a time.
+- The theme comes with `story-ui`; `src/ui/phone.css` overrides only the font size and safe areas.
+- `public/sw.js` keeps an offline shell of the built app; the dev server never registers it.
+
+## Build and run
+
+- `npm run build --workspace storyboard-mobile` (vite, aliases from both tsconfigs); `start` serves the dev page, `preview` the built one.
+- `lint`: eslint, both type-checks (`tsconfig.json`, `tsconfig.worker.json` with the WebWorker lib), the architecture check; `test`: `apps/mobile/test` in Node over a memory OPFS and SQLite WASM.
+- Not released yet; a release ships the CLI.

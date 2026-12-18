@@ -4,6 +4,7 @@
 @.claude/rules/storyboard-overview.md
 @.claude/rules/cli.md
 @.claude/rules/desktop.md
+@.claude/rules/mobile.md
 @.claude/rules/screens.md
 @.claude/rules/testing.md
 @.claude/rules/clean-code.md

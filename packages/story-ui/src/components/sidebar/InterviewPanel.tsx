@@ -14,7 +14,7 @@ import type {
   InterviewQuestion,
   InterviewSessionSummary,
 } from '#ui/lib/types';
-import type { VscodeApi } from '#ui/lib/vscodeApi';
+import type { IRpcTransport } from '#ui/lib/rpcTransport';
 
 const panelClass: string =
   'flex flex-col gap-4 rounded-xl border border-sb-border bg-sb-bg-sidebar/90 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]';
@@ -56,7 +56,7 @@ const staleContractNotice: string =
 export type InterviewPanelProps = {
   readonly cardKey: string;
   readonly documentUri: string;
-  readonly vscodeApi?: VscodeApi;
+  readonly transport?: IRpcTransport;
   readonly onStatusChange?: (status: string) => void;
 };
 
@@ -75,7 +75,7 @@ function errorMessage(error: unknown, fallback: string): string {
 export function InterviewPanel({
   cardKey,
   documentUri,
-  vscodeApi,
+  transport,
   onStatusChange,
 }: InterviewPanelProps): React.ReactElement {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
@@ -102,12 +102,12 @@ export function InterviewPanel({
 
   const finish: (opening: InterviewOpening) => void = useCallback(
     (opening: InterviewOpening): void => {
-      if (!vscodeApi) {
+      if (!transport) {
         return;
       }
 
       setPhase({ kind: 'finishing', opening });
-      void callRpc<{ readonly summary: InterviewSessionSummary }>(vscodeApi, 'interviews.finish', {
+      void callRpc<{ readonly summary: InterviewSessionSummary }>(transport, 'interviews.finish', {
         uri: documentUri,
         sessionId: opening.sessionId,
       })
@@ -125,17 +125,17 @@ export function InterviewPanel({
           setPhase({ kind: 'idle' });
         });
     },
-    [vscodeApi, documentUri, fail, onStatusChange],
+    [transport, documentUri, fail, onStatusChange],
   );
 
   const askNext: (opening: InterviewOpening) => void = useCallback(
     (opening: InterviewOpening): void => {
-      if (!vscodeApi) {
+      if (!transport) {
         return;
       }
 
       setPhase({ kind: 'asking', opening });
-      void callRpc<{ readonly question: InterviewQuestion | null }>(vscodeApi, 'interviews.next', {
+      void callRpc<{ readonly question: InterviewQuestion | null }>(transport, 'interviews.next', {
         uri: documentUri,
         sessionId: opening.sessionId,
         ...(shouldAskKnownRef.current ? { shouldAskKnown: true } : {}),
@@ -154,12 +154,12 @@ export function InterviewPanel({
           setPhase({ kind: 'idle' });
         });
     },
-    [vscodeApi, documentUri, fail, finish],
+    [transport, documentUri, fail, finish],
   );
 
   const start: (options?: StartOptions) => void = useCallback(
     (options?: StartOptions): void => {
-      if (!vscodeApi) {
+      if (!transport) {
         setError('VS Code API를 사용할 수 없습니다.');
         return;
       }
@@ -173,7 +173,7 @@ export function InterviewPanel({
         shouldResetAxes ? '축 어휘를 다시 뽑는 중입니다…' : '인터뷰를 준비하는 중입니다…',
       );
 
-      void callRpc<{ readonly opening: InterviewOpening }>(vscodeApi, 'interviews.start', {
+      void callRpc<{ readonly opening: InterviewOpening }>(transport, 'interviews.start', {
         uri: documentUri,
         ...(shouldResetAxes ? { shouldResetAxes: true } : {}),
       })
@@ -189,7 +189,7 @@ export function InterviewPanel({
           setPhase({ kind: 'idle' });
         });
     },
-    [vscodeApi, documentUri, onStatusChange, askNext, fail],
+    [transport, documentUri, onStatusChange, askNext, fail],
   );
 
   const submit: (
@@ -202,12 +202,12 @@ export function InterviewPanel({
       question: InterviewQuestion,
       answer: InterviewAnswerInput,
     ): void => {
-      if (!vscodeApi) {
+      if (!transport) {
         return;
       }
 
       setPhase({ kind: 'asking', opening });
-      void callRpc<{ readonly outcome: InterviewAnswerOutcome }>(vscodeApi, 'interviews.answer', {
+      void callRpc<{ readonly outcome: InterviewAnswerOutcome }>(transport, 'interviews.answer', {
         uri: documentUri,
         sessionId: opening.sessionId,
         questionId: question.id,
@@ -233,7 +233,7 @@ export function InterviewPanel({
           setPhase({ kind: 'question', opening, question });
         });
     },
-    [vscodeApi, documentUri, onStatusChange, askNext, fail],
+    [transport, documentUri, onStatusChange, askNext, fail],
   );
 
   const confirm: (
@@ -246,13 +246,13 @@ export function InterviewPanel({
       question: InterviewQuestion,
       confirmation: InterviewConfirmation | undefined,
     ): void => {
-      if (!vscodeApi || confirmation === undefined) {
+      if (!transport || confirmation === undefined) {
         askNext(opening);
         return;
       }
 
       setPhase({ kind: 'asking', opening });
-      void callRpc<Record<string, never>>(vscodeApi, 'interviews.confirm', {
+      void callRpc<Record<string, never>>(transport, 'interviews.confirm', {
         uri: documentUri,
         sessionId: opening.sessionId,
         questionId: question.id,
@@ -267,7 +267,7 @@ export function InterviewPanel({
           askNext(opening);
         });
     },
-    [vscodeApi, documentUri, askNext, fail],
+    [transport, documentUri, askNext, fail],
   );
 
   const header: React.ReactElement = (
@@ -286,18 +286,18 @@ export function InterviewPanel({
         <div className="flex flex-wrap gap-2">
           <Button
             variant="primary"
-            disabled={!vscodeApi || phase.kind === 'starting'}
+            disabled={!transport || phase.kind === 'starting'}
             onClick={() => start()}
           >
             {phase.kind === 'starting' ? '준비 중…' : '인터뷰 시작'}
           </Button>
           <Button
-            disabled={!vscodeApi || phase.kind === 'starting'}
+            disabled={!transport || phase.kind === 'starting'}
             onClick={() => start({ shouldResetAxes: true })}
           >
             축 다시 뽑고 시작
           </Button>
-          <Button disabled={!vscodeApi || phase.kind === 'starting'} onClick={() => start({ shouldAskKnown: true })}>
+          <Button disabled={!transport || phase.kind === 'starting'} onClick={() => start({ shouldAskKnown: true })}>
             적힌 호칭도 다시 묻기
           </Button>
         </div>

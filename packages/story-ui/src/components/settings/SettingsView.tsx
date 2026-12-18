@@ -1,7 +1,9 @@
 import { CheckCircle2, ListChecks, Plug, ScrollText, SlidersHorizontal, Star } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { createRequestId } from '#ui/lib/messaging';
+import { callRpc } from '#ui/lib/rpcClient';
+import type { IRpcTransport } from '#ui/lib/rpcTransport';
+import { useHostMessages, useScreenTransport } from '#ui/lib/screenTransport';
 
 import { Button } from '#ui/components/ui/Button';
 import { SectionHeader } from '#ui/components/ui/SectionHeader';
@@ -20,7 +22,6 @@ import {
   type ConnectionTestState,
   type SettingsReadSnapshot,
 } from '#ui/components/settings/settingsSnapshot';
-import type { VscodeApi } from '#ui/lib/vscodeApi';
 import type { SettingsMutationOkResponsePayload } from '@storyboard/story-rpc';
 
 interface SavedNotice {
@@ -32,32 +33,6 @@ const savedNoticeDurationMs: number = 4000;
 
 const settingsPanelClass: string = 'mx-auto flex w-full max-w-5xl flex-col gap-4';
 
-interface StoryboardRpcRequest {
-  readonly protocolVersion: '1.0.0';
-  readonly type: 'request';
-  readonly id: string;
-  readonly method: string;
-  readonly payload: Record<string, unknown>;
-}
-
-interface StoryboardRpcSuccessResponse {
-  readonly protocolVersion: '1.0.0';
-  readonly type: 'response';
-  readonly id: string;
-  readonly method: string;
-  readonly ok: true;
-  readonly payload: unknown;
-}
-
-interface StoryboardRpcErrorResponse {
-  readonly protocolVersion: '1.0.0';
-  readonly type: 'response';
-  readonly id: string;
-  readonly method: string;
-  readonly ok: false;
-  readonly error: { readonly code: string; readonly message: string };
-}
-
 interface SettingsChangedEvent {
   readonly type: 'event';
   readonly method: 'settings.changed';
@@ -66,52 +41,17 @@ interface SettingsChangedEvent {
 
 function useStoryboardRpc(): {
   readonly callRpc: (method: string, payload: Record<string, unknown>) => Promise<unknown>;
-  readonly vscodeApi: { readonly postMessage: (message: unknown) => void } | undefined;
 } {
-  const vscodeApi: VscodeApi | undefined = useMemo(() => window.acquireVsCodeApi?.(), []);
+  const transport: IRpcTransport = useScreenTransport();
 
-  const callRpc: (method: string, payload: Record<string, unknown>) => Promise<unknown> =
+  const callSettingsRpc: (method: string, payload: Record<string, unknown>) => Promise<unknown> =
     useCallback(
-      (method: string, payload: Record<string, unknown>): Promise<unknown> => {
-        if (!vscodeApi) {
-          return Promise.reject(new Error('VS Code API를 사용할 수 없습니다.'));
-        }
-
-        const id: string = createRequestId();
-        const request: StoryboardRpcRequest = {
-          protocolVersion: '1.0.0',
-          type: 'request',
-          id,
-          method,
-          payload,
-        };
-
-        return new Promise((resolve, reject) => {
-          const handler = (event: MessageEvent): void => {
-            const response: StoryboardRpcSuccessResponse | StoryboardRpcErrorResponse | undefined =
-              event.data as StoryboardRpcSuccessResponse | StoryboardRpcErrorResponse | undefined;
-            if (!response || response.type !== 'response' || response.id !== id) {
-              return;
-            }
-
-            window.removeEventListener('message', handler);
-
-            if (response.ok) {
-              resolve(response.payload);
-              return;
-            }
-
-            reject(new Error(response.error.message));
-          };
-
-          window.addEventListener('message', handler);
-          vscodeApi.postMessage(request);
-        });
-      },
-      [vscodeApi],
+      (method: string, payload: Record<string, unknown>): Promise<unknown> =>
+        callRpc<unknown>(transport, method, payload),
+      [transport],
     );
 
-  return { callRpc, vscodeApi };
+  return { callRpc: callSettingsRpc };
 }
 
 export function SettingsView({
@@ -142,7 +82,7 @@ export function SettingsView({
   >({});
   const [activeTabId, setActiveTabId] = useState('defaults');
 
-  const { callRpc, vscodeApi } = useStoryboardRpc();
+  const { callRpc } = useStoryboardRpc();
 
   const onRpcError: (message: string) => void = useCallback((message: string): void => {
     setRpcError(message);
@@ -176,83 +116,61 @@ export function SettingsView({
   );
 
   useEffect(() => {
-    if (snapshot || !vscodeApi) {
+    if (snapshot) {
       return;
     }
 
-    const id: string = createRequestId();
-    const request: StoryboardRpcRequest = {
-      protocolVersion: '1.0.0',
-      type: 'request',
-      id,
-      method: 'settings.read',
-      payload: {},
+    let isStillMounted: boolean = true;
+    const readSettings = async (): Promise<void> => {
+      try {
+        const payload: unknown = await callRpc('settings.read', {});
+        const next: SettingsReadSnapshot | undefined = parseSettingsReadSnapshot(payload);
+        if (!isStillMounted) {
+          return;
+        }
+        if (!next) {
+          setLoadError('설정 응답 형식이 올바르지 않습니다.');
+          return;
+        }
+        setSnapshot(next);
+        setLoadError(null);
+      } catch (error) {
+        if (isStillMounted) {
+          setLoadError(error instanceof Error ? error.message : String(error));
+        }
+      }
     };
-
-    const handler = (event: MessageEvent): void => {
-      const response: StoryboardRpcSuccessResponse | StoryboardRpcErrorResponse | undefined =
-        event.data as StoryboardRpcSuccessResponse | StoryboardRpcErrorResponse | undefined;
-      if (!response || response.type !== 'response' || response.id !== id) {
-        return;
-      }
-
-      window.removeEventListener('message', handler);
-
-      if (!response.ok) {
-        setLoadError(response.error.message);
-        return;
-      }
-
-      const next: SettingsReadSnapshot | undefined = parseSettingsReadSnapshot(response.payload);
-      if (!next) {
-        setLoadError('설정 응답 형식이 올바르지 않습니다.');
-        return;
-      }
-
-      setSnapshot(next);
-      setLoadError(null);
-    };
-
-    window.addEventListener('message', handler);
-    vscodeApi.postMessage(request);
+    void readSettings();
 
     return (): void => {
-      window.removeEventListener('message', handler);
+      isStillMounted = false;
     };
-  }, [snapshot, vscodeApi]);
+  }, [snapshot, callRpc]);
 
-  useEffect(() => {
-    const receiveSettingsChange = (event: MessageEvent): void => {
-      const settingsChange: SettingsChangedEvent | undefined = event.data as
-        | SettingsChangedEvent
-        | undefined;
-      if (
-        !settingsChange ||
-        settingsChange.type !== 'event' ||
-        settingsChange.method !== 'settings.changed'
-      ) {
-        return;
-      }
+  const receiveSettingsChange: (message: unknown) => void = useCallback((message: unknown): void => {
+    const settingsChange: SettingsChangedEvent | undefined = message as
+      | SettingsChangedEvent
+      | undefined;
+    if (
+      !settingsChange ||
+      settingsChange.type !== 'event' ||
+      settingsChange.method !== 'settings.changed'
+    ) {
+      return;
+    }
 
-      const next: SettingsReadSnapshot | undefined = parseSettingsReadSnapshot(
-        settingsChange.payload,
-      );
-      if (!next) {
-        return;
-      }
+    const next: SettingsReadSnapshot | undefined = parseSettingsReadSnapshot(settingsChange.payload);
+    if (!next) {
+      return;
+    }
 
-      setSnapshot(next);
+    setSnapshot(next);
 
-      if (!baseUrlFocusedRef.current) {
-        setOllamaBaseUrlDraft(null);
-      }
-    };
-
-    window.addEventListener('message', receiveSettingsChange);
-    return (): void => {
-      window.removeEventListener('message', receiveSettingsChange);
-    };
+    if (!baseUrlFocusedRef.current) {
+      setOllamaBaseUrlDraft(null);
+    }
   }, []);
+  useHostMessages(receiveSettingsChange);
 
   if (loadError || !snapshot) {
     return (

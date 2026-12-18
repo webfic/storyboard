@@ -1,6 +1,5 @@
 import { readPayloadFields, type PayloadFields } from '#ui/lib/payloadFields';
 import type {
-  CardViewerData,
   SceneListItem,
   SidebarCardsInitialData,
   SidebarScenesInitialData,
@@ -33,14 +32,6 @@ import type {
 
 export function createRequestId(): string {
   return crypto.randomUUID();
-}
-
-export function parseCardViewerData(value: unknown): CardViewerData {
-  if (isCardViewerData(value)) {
-    return value;
-  }
-
-  return { documentUri: '', warnings: [], error: '카드 데이터를 읽을 수 없습니다.' };
 }
 
 const emptyUsageSummary: UsageSummaryByEntity = {
@@ -366,13 +357,6 @@ export function parseProgressPayload(payload: unknown): StudioChatStage {
     stage.stage === 'validating'
     ? stage.stage
     : 'idle';
-}
-
-function isCardViewerData(value: unknown): value is CardViewerData {
-  const fields: PayloadFields = readPayloadFields(value);
-  const hasView: boolean = fields.view === undefined || typeof fields.view === 'object';
-
-  return typeof fields.documentUri === 'string' && Array.isArray(fields.warnings) && hasView;
 }
 
 export function parseUsageChangedPayload(payload: unknown): UsageSummaryByEntity {

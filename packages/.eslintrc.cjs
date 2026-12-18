@@ -25,5 +25,9 @@ module.exports = {
       ],
       rules: functionSizeExemption,
     },
+    {
+      files: ['story-ui/src/**/*.tsx'],
+      rules: functionSizeExemption,
+    },
   ],
 };

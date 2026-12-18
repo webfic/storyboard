@@ -19,18 +19,15 @@ import {
   parseProgressPayload,
   parseProposalApplyPayload,
   parsePendingFollowUpsPayload,
-  parsePreviewFailure,
   parseSessionListPayload,
   parseSessionLoadPayload,
   parseStagePayload,
-  parseStudioTarget,
 } from '#ui/lib/messaging';
 import { editTargetFile, stageFacts, stageTitle } from '#ui/lib/studioStage';
 import type {
   StoryboardEventMessage,
   StudioChatStage,
   StudioChatTurn,
-  StudioFollowUpTarget,
   StudioInitialData,
   StudioPendingFollowUp,
   StudioProposalTurn,
@@ -59,9 +56,10 @@ import {
   StudioTurnView,
   type StudioProposalActions,
 } from '#ui/components/sidebar/StudioTurnView';
-import type { VscodeApi } from '#ui/lib/vscodeApi';
+import type { IRpcTransport } from '#ui/lib/rpcTransport';
+import { useScreenTransport } from '#ui/lib/screenTransport';
 import { readPayloadFields, type PayloadFields } from '#ui/lib/payloadFields';
-import type { StudioCreatableKind } from '@storyboard/story-contracts';
+import type { DisposableHandle, StudioCreatableKind } from '@storyboard/story-contracts';
 import type { BibleSubjectKind } from '@storyboard/story-format';
 
 type StudioView = 'chat' | 'history' | 'interview';
@@ -80,15 +78,6 @@ const creationQuestions: Readonly<Record<StudioCreatableKind, string>> = {
   background: '어떤 배경을 만드시겠어요?',
   scene: '어떤 씬을 만드시겠어요?',
 };
-
-function isStudioCreatableKind(value: unknown): value is StudioCreatableKind {
-  return value === 'character' || value === 'background' || value === 'scene';
-}
-
-function parseCreatePendingPayload(payload: unknown): StudioCreatableKind | undefined {
-  const kind: unknown = readPayloadFields(payload).kind;
-  return isStudioCreatableKind(kind) ? kind : undefined;
-}
 
 function parseCreatePayload(payload: unknown): StudioCreateOutcome {
   const fields: PayloadFields = readPayloadFields(payload);
@@ -127,8 +116,8 @@ export function StudioSidebar({
 }: {
   readonly initialData: StudioInitialData;
 }): React.ReactElement {
-  const vscodeApi: VscodeApi | undefined = useMemo(() => window.acquireVsCodeApi?.(), []);
-  const [target, setTarget] = useState<StudioTarget>(initialData.target);
+  const transport: IRpcTransport = useScreenTransport();
+  const target: StudioTarget = initialData.target;
   const [sessionId, setSessionId] = useState(() => initialData.session?.id ?? createRequestId());
   const [createdAt, setCreatedAt] = useState(
     () => initialData.session?.createdAt ?? new Date().toISOString(),
@@ -166,9 +155,6 @@ export function StudioSidebar({
   const createRequestIdRef: React.MutableRefObject<string | undefined> = useRef<string | undefined>(
     undefined,
   );
-  const pendingCreateRequestIdRef: React.MutableRefObject<string | undefined> = useRef<
-    string | undefined
-  >(undefined);
   const opensInterviewRef: React.MutableRefObject<boolean> = useRef(false);
   const followUpRequestIdRef: React.MutableRefObject<string | undefined> = useRef<
     string | undefined
@@ -176,16 +162,12 @@ export function StudioSidebar({
   const applyRequestsRef: React.MutableRefObject<Map<string, string>> = useRef<Map<string, string>>(
     new Map(),
   );
-  const previewRequestIdRef: React.MutableRefObject<string | undefined> = useRef<
-    string | undefined
-  >(undefined);
   const loadedEntityRef: React.MutableRefObject<StudioTarget['entity']> = useRef<
     StudioTarget['entity']
   >(initialData.target.entity);
-  const startsFreshRef: React.MutableRefObject<boolean> = useRef(false);
 
   const post = (method: string, payload: unknown, id = createRequestId()): string => {
-    vscodeApi?.postMessage({ protocolVersion: '1.0.0', type: 'request', id, method, payload });
+    transport.send({ protocolVersion: '1.0.0', type: 'request', id, method, payload });
     return id;
   };
 
@@ -245,17 +227,6 @@ export function StudioSidebar({
         return;
       }
 
-      if (data.id === pendingCreateRequestIdRef.current) {
-        pendingCreateRequestIdRef.current = undefined;
-        const pendingKind: StudioCreatableKind | undefined = parseCreatePendingPayload(
-          data.payload,
-        );
-        if (pendingKind !== undefined) {
-          beginCreate(pendingKind);
-        }
-        return;
-      }
-
       if (data.id === createRequestIdRef.current) {
         createRequestIdRef.current = undefined;
         setChatStage('idle');
@@ -269,18 +240,6 @@ export function StudioSidebar({
         return;
       }
 
-      if (data.id === previewRequestIdRef.current) {
-        previewRequestIdRef.current = undefined;
-        const failure: string | undefined = parsePreviewFailure(data.payload);
-        if (failure) {
-          setTurns((prev) => [
-            ...prev,
-            { id: createRequestId(), role: 'assistant', kind: 'say', message: failure },
-          ]);
-        }
-        return;
-      }
-
       const settledTurnId: string | undefined = applyRequestsRef.current.get(data.id);
 
       if (settledTurnId !== undefined) {
@@ -290,28 +249,13 @@ export function StudioSidebar({
       }
     };
 
-    const receiveHostMessage = (
-      event: MessageEvent<StoryboardEventMessage | StudioResponseMessage>,
-    ): void => {
-      const hostMessage: StoryboardEventMessage | StudioResponseMessage = event.data;
+    const receiveHostMessage = (message: unknown): void => {
+      const hostMessage: StoryboardEventMessage | StudioResponseMessage = message as
+        | StoryboardEventMessage
+        | StudioResponseMessage;
 
       if (hostMessage.type === 'response' && 'id' in hostMessage) {
         receiveStudioResponse(hostMessage);
-        return;
-      }
-
-      if (hostMessage.type === 'event' && hostMessage.method === 'studio.beginCreate') {
-        const requestedKind: StudioCreatableKind | undefined = parseCreatePendingPayload(
-          hostMessage.payload,
-        );
-        if (requestedKind !== undefined) {
-          beginCreate(requestedKind);
-        }
-        return;
-      }
-
-      if (hostMessage.type === 'event' && hostMessage.method === 'studio.targetChanged') {
-        setTarget(parseStudioTarget(hostMessage.payload));
         return;
       }
 
@@ -320,13 +264,9 @@ export function StudioSidebar({
       }
     };
 
-    window.addEventListener('message', receiveHostMessage);
-    return (): void => window.removeEventListener('message', receiveHostMessage);
-  }, []);
-
-  useEffect(() => {
-    pendingCreateRequestIdRef.current = post('studio.create.pending', {});
-  }, []);
+    const subscription: DisposableHandle = transport.onMessage(receiveHostMessage);
+    return (): void => subscription.dispose();
+  }, [transport]);
 
   useEffect(() => {
     if (!target.entity) {
@@ -354,11 +294,9 @@ export function StudioSidebar({
     setView(opensInterviewRef.current && readInterviewCard(target) ? 'interview' : 'chat');
     opensInterviewRef.current = false;
 
-    if (target.entity && !startsFreshRef.current) {
+    if (target.entity) {
       latestRequestIdRef.current = post('studio.session.latest', { entity: target.entity });
     }
-
-    startsFreshRef.current = false;
   }, [target.entity?.kind, target.entity?.key]);
 
   useEffect(() => {
@@ -469,16 +407,6 @@ export function StudioSidebar({
     return token === undefined ? [] : toolCandidates(token, target);
   }, [draft, pinnedTool, target.kind]);
 
-  const openFollowUp = (followUp: StudioFollowUpTarget): void => {
-    startsFreshRef.current = true;
-    post('studio.followUp.open', {
-      entity: { kind: followUp.kind, key: followUp.key },
-      targetFile: followUp.targetFile,
-    });
-    startNewSession();
-    setDraft(followUp.instruction);
-  };
-
   const dismissFollowUp = (id: string): void => {
     setPendingFollowUps((prev) => prev.filter((followUp) => followUp.id !== id));
     post('studio.followUp.dismiss', { id });
@@ -491,14 +419,6 @@ export function StudioSidebar({
   };
 
   const proposalActions: StudioProposalActions = {
-    onPreview: (turn) => {
-      if (target.entity) {
-        previewRequestIdRef.current = post('studio.proposal.preview', {
-          entity: target.entity,
-          turn,
-        });
-      }
-    },
     onApply: (turn: StudioProposalTurn) => {
       if (!target.entity) {
         return;
@@ -559,10 +479,10 @@ export function StudioSidebar({
           <InterviewPanel
             cardKey={interviewCard.cardKey}
             documentUri={interviewCard.cardUri}
-            vscodeApi={vscodeApi}
+            transport={transport}
           />
         ) : !canChat ? (
-          <StudioWelcome target={target} />
+          <StudioWelcome target={target} onCreate={beginCreate} />
         ) : (
           <>
             <StageCard target={target} stage={stage} />
@@ -570,7 +490,7 @@ export function StudioSidebar({
               <PendingChangesBand
                 slug={interviewCard.cardKey}
                 refreshKey={`${view}:${stageToken}`}
-                vscodeApi={vscodeApi}
+                transport={transport}
                 onSettled={reloadSession}
               />
             )}
@@ -586,7 +506,6 @@ export function StudioSidebar({
                   <StudioTurnView
                     turn={turn}
                     onAnswer={sendInstruction}
-                    onOpenFollowUp={openFollowUp}
                     proposalActions={proposalActions}
                   />
                 </li>
@@ -738,15 +657,32 @@ function HeaderButton({
   );
 }
 
-function StudioWelcome({ target }: { readonly target: StudioTarget }): React.ReactElement {
+function StudioWelcome({
+  target,
+  onCreate,
+}: {
+  readonly target: StudioTarget;
+  readonly onCreate: (kind: StudioCreatableKind) => void;
+}): React.ReactElement {
   return (
     <div className="flex flex-col items-start gap-3 rounded-lg border border-sb-border bg-sb-bg-sidebar/70 p-4">
       <FileText className="h-8 w-8 shrink-0 text-sb-fg-muted" aria-hidden />
       <p className="m-0 text-sm leading-normal text-sb-fg-muted">
         {target.kind === 'none'
-          ? 'Storyboard 프로젝트를 열면 카드와 씬을 대화로 다듬을 수 있습니다.'
-          : '인물·배경 카드나 씬·초안 파일을 열면 그 대상과 대화를 시작할 수 있습니다.'}
+          ? '카드나 씬 탭에서 대상을 고르면 그 대상과 대화로 다듬을 수 있습니다.'
+          : '인물·배경 카드나 씬을 고르면 그 대상과 대화를 시작할 수 있습니다.'}
       </p>
+      <div className="flex flex-wrap gap-1.5">
+        <Button variant="secondary" onClick={() => onCreate('character')}>
+          새 인물
+        </Button>
+        <Button variant="secondary" onClick={() => onCreate('background')}>
+          새 배경
+        </Button>
+        <Button variant="secondary" onClick={() => onCreate('scene')}>
+          새 씬
+        </Button>
+      </div>
     </div>
   );
 }

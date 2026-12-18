@@ -32,7 +32,6 @@ import type {
   StudioStage,
   StudioStageCard,
   StudioTarget,
-  CardView,
 } from '@storyboard/story-contracts';
 import type {
   RelationLink,
@@ -146,17 +145,6 @@ export type { NarratorCard };
 
 export type EditorCard = StoryboardCard | SceneCard | NarratorCard;
 
-export type { CardView, CardViewLine, CardViewSection } from '@storyboard/story-contracts';
-
-export interface CardViewerData {
-  readonly documentUri: string;
-  readonly view?: CardView;
-  readonly warnings: readonly string[];
-  readonly imageUri?: string;
-  readonly error?: string;
-}
-
-export type { SidebarRunnableCommand } from '@storyboard/story-rpc';
 
 export type StudioReviewState = 'unreviewed' | 'clean' | 'issues';
 
@@ -169,24 +157,10 @@ export type StudioChatStage = 'thinking' | 'looking-up' | 'invoking' | 'validati
 export interface StoryboardEventMessage {
   readonly type: 'event';
   readonly method:
-    | 'cards.changed'
     | 'cards.listChanged'
     | 'scenes.listChanged'
-    | 'relations.listChanged'
-    | 'studio.targetChanged'
     | 'studio.chat.progress'
-    | 'studio.beginCreate'
     | 'usage.changed'
     | 'ai.generateStream.chunk';
   readonly payload: unknown;
-}
-
-declare global {
-  interface Window {
-    readonly __STORYBOARD_VIEW__?: string;
-    readonly __STORYBOARD_INITIAL_DATA__?: unknown;
-    readonly acquireVsCodeApi?: () => {
-      readonly postMessage: (message: unknown) => void;
-    };
-  }
 }

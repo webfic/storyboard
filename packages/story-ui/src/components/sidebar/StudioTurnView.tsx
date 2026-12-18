@@ -2,7 +2,6 @@ import {
   ArrowRight,
   Check,
   CircleAlert,
-  FileDiff,
   ShieldCheck,
   ShieldQuestion,
   Sparkles,
@@ -23,12 +22,9 @@ import {
 } from '#ui/lib/cardPatchSnapshot';
 
 export interface StudioProposalActions {
-  readonly onPreview: (turn: StudioProposalTurn) => void;
   readonly onApply: (turn: StudioProposalTurn) => void;
   readonly onReject: (turn: StudioProposalTurn) => void;
 }
-
-export type StudioFollowUpHandler = (followUp: StudioFollowUpTarget) => void;
 
 const bubbleClass: string =
   'flex max-w-[92%] flex-col gap-2 rounded-lg rounded-bl-sm border border-sb-border bg-sb-bg-widget px-3 py-2';
@@ -36,12 +32,10 @@ const bubbleClass: string =
 export function StudioTurnView({
   turn,
   onAnswer,
-  onOpenFollowUp,
   proposalActions,
 }: {
   readonly turn: StudioChatTurn;
   readonly onAnswer: (text: string) => void;
-  readonly onOpenFollowUp: StudioFollowUpHandler;
   readonly proposalActions: StudioProposalActions;
 }): React.ReactElement {
   if (turn.role === 'user') {
@@ -56,7 +50,7 @@ export function StudioTurnView({
     return (
       <div className={bubbleClass}>
         <p className="m-0 whitespace-pre-wrap text-sm text-sb-fg">{turn.message}</p>
-        <FollowUpList followUps={turn.followUps} onOpen={onOpenFollowUp} />
+        <FollowUpList followUps={turn.followUps} />
       </div>
     );
   }
@@ -95,15 +89,13 @@ export function StudioTurnView({
     );
   }
 
-  return <ProposalCard turn={turn} actions={proposalActions} onOpenFollowUp={onOpenFollowUp} />;
+  return <ProposalCard turn={turn} actions={proposalActions} />;
 }
 
 function FollowUpList({
   followUps,
-  onOpen,
 }: {
   readonly followUps?: readonly StudioFollowUpTarget[];
-  readonly onOpen: StudioFollowUpHandler;
 }): React.ReactElement | null {
   if (!followUps || followUps.length === 0) {
     return null;
@@ -118,18 +110,16 @@ function FollowUpList({
         이어서 고칠 대상
       </p>
       {followUps.map((followUp) => (
-        <button
+        <div
           key={followUp.targetFile}
-          type="button"
-          className="flex w-full cursor-pointer items-start gap-1.5 rounded border border-sb-border bg-sb-bg-widget px-2 py-1.5 text-left outline-none hover:border-sb-border-focus focus-visible:ring-1 focus-visible:ring-sb-border-focus"
-          onClick={() => onOpen(followUp)}
+          className="flex w-full items-start gap-1.5 rounded border border-sb-border bg-sb-bg-widget px-2 py-1.5"
         >
           <ArrowRight className="mt-0.5 h-3 w-3 shrink-0 text-sb-fg-muted" aria-hidden />
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="text-xs font-medium text-sb-fg">{followUp.targetFile}</span>
             <span className="text-xs text-sb-fg-muted">{followUp.reason}</span>
           </span>
-        </button>
+        </div>
       ))}
     </section>
   );
@@ -138,11 +128,9 @@ function FollowUpList({
 function ProposalCard({
   turn,
   actions,
-  onOpenFollowUp,
 }: {
   readonly turn: StudioProposalTurn;
   readonly actions: StudioProposalActions;
-  readonly onOpenFollowUp: StudioFollowUpHandler;
 }): React.ReactElement {
   return (
     <div className={bubbleClass}>
@@ -157,10 +145,6 @@ function ProposalCard({
       <ValidationBadge validation={turn.validation} />
       {turn.status === 'pending' ? (
         <div className="flex flex-wrap gap-1.5">
-          <Button variant="secondary" onClick={() => actions.onPreview(turn)}>
-            <FileDiff className="mr-1 inline h-3.5 w-3.5" aria-hidden />
-            diff 보기
-          </Button>
           <Button onClick={() => actions.onApply(turn)}>적용</Button>
           <Button variant="secondary" onClick={() => actions.onReject(turn)}>
             버림
@@ -170,7 +154,7 @@ function ProposalCard({
         <ProposalStatusLine turn={turn} />
       )}
       {turn.status === 'applied' ? (
-        <FollowUpList followUps={turn.followUps} onOpen={onOpenFollowUp} />
+        <FollowUpList followUps={turn.followUps} />
       ) : null}
     </div>
   );

@@ -4,20 +4,24 @@ import {
   ChatGptProvider,
   type FetchLike,
 } from '@storyboard/story-ai';
-import type {
-  AiConnectionResult,
-  AiGenerateRequest,
-  AiGenerateResponse,
-  AiProviderId,
-  AiProviderStatus,
-  AiStreamChunk,
+import {
+  AiProviderError,
+  unknownProviderMessage,
+  type AiConnectionResult,
+  type AiGenerateRequest,
+  type AiGenerateResponse,
+  type AiProviderId,
+  type AiProviderStatus,
+  type AiStreamChunk,
 } from '@storyboard/story-contracts';
+import type { ILoginCallbackServer } from '@storyboard/story-host';
 import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 
 export interface AiManagerDependencies {
   readonly aiGateway: AiGateway;
   readonly configBridge: ConfigBridge;
   readonly secretStore: SecretStore;
+  readonly loginCallbackServer?: ILoginCallbackServer;
 }
 
 export interface ChatGptLoginOptions {
@@ -64,7 +68,13 @@ export class AiManager {
   }
 
   public createChatGptLoginFlow(options: ChatGptLoginOptions): ChatGptLoginFlow {
-    return new ChatGptLoginFlow({ secretStore: this.dependencies.secretStore, ...options });
+    const { secretStore, loginCallbackServer } = this.dependencies;
+    if (loginCallbackServer === undefined) {
+      const providerId: AiProviderId = AiManager.chatGptProviderId;
+      throw new AiProviderError('provider-not-enabled', providerId, unknownProviderMessage(providerId));
+    }
+
+    return new ChatGptLoginFlow({ secretStore, callbackServer: loginCallbackServer, ...options });
   }
 
   public async createChatGptProvider(fetchImpl?: FetchLike): Promise<ChatGptProvider> {

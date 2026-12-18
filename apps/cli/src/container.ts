@@ -30,6 +30,7 @@ import {
   NodeCliRunner,
   NodeFileSystem,
   NodeHostProcess,
+  NodeLoginCallbackServer,
   NodeSqlDatabaseHost,
   NodeWorkspaceLocator,
 } from '@storyboard/story-host-node';
@@ -161,6 +162,7 @@ export function createCliContainer(options: CliContainerOptions): CliContainer {
       sqlDatabaseHost: new NodeSqlDatabaseHost(),
       hostProcess: new NodeHostProcess(),
       cliRunner: new NodeCliRunner(),
+      loginCallbackServer: new NodeLoginCallbackServer(),
       ...(options.usageSink === undefined ? {} : { usageObserver: options.usageSink }),
       ...(options.runParameters === undefined ? {} : { runParameters: options.runParameters }),
       resourceRoots: [

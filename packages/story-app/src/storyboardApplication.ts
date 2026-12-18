@@ -28,6 +28,7 @@ import {
   type ICliRunner,
   type IFileSystem,
   type IHostProcess,
+  type ILoginCallbackServer,
   type ISqlDatabaseHost,
   type IStoryboardLogger,
   type IUsageSink,
@@ -68,6 +69,7 @@ export interface StoryboardApplicationDependencies {
   readonly sqlDatabaseHost: ISqlDatabaseHost;
   readonly hostProcess: IHostProcess;
   readonly cliRunner?: ICliRunner;
+  readonly loginCallbackServer?: ILoginCallbackServer;
   readonly usageObserver?: IUsageSink;
   readonly resourceRoots?: readonly StoryUri[];
   readonly runParameters?: RunParameters;
@@ -358,6 +360,9 @@ function buildServices(
       aiGateway: foundation.aiGateway,
       configBridge: foundation.configBridge,
       secretStore: foundation.secretStore,
+      ...(dependencies.loginCallbackServer === undefined
+        ? {}
+        : { loginCallbackServer: dependencies.loginCallbackServer }),
     }),
     settings: foundation.settings,
     fileSystem: foundation.fileSystem,

@@ -16,7 +16,7 @@ const sizeClass: Record<IconButtonSize, IconButtonDimensions> = {
 };
 
 const baseClass: string =
-  'inline-flex shrink-0 cursor-pointer items-center justify-center rounded border border-[color:var(--vscode-button-border)] bg-sb-bg-button p-0 text-sb-fg-button outline-none hover:bg-sb-bg-button-hover focus-visible:border-sb-border-focus focus-visible:ring-1 focus-visible:ring-sb-border-focus';
+  'inline-flex shrink-0 cursor-pointer items-center justify-center rounded border border-[color:var(--sb-button-border)] bg-sb-bg-button p-0 text-sb-fg-button outline-none hover:bg-sb-bg-button-hover focus-visible:border-sb-border-focus focus-visible:ring-1 focus-visible:ring-sb-border-focus';
 
 export type IconButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
   readonly 'aria-label': string;

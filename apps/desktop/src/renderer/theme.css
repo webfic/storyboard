@@ -1,47 +1,47 @@
 :root {
   color-scheme: light dark;
-  --vscode-font-family: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --vscode-font-size: 13px;
-  --vscode-foreground: #e6e6e6;
-  --vscode-descriptionForeground: #a3a3a3;
-  --vscode-errorForeground: #f48771;
-  --vscode-textLink-foreground: #4daafc;
-  --vscode-focusBorder: #0d9488;
-  --vscode-editor-background: #1e1e1e;
-  --vscode-sideBar-background: #1b1b1d;
-  --vscode-editorWidget-background: #242427;
-  --vscode-panel-border: #3a3a3f;
-  --vscode-input-background: #2a2a2e;
-  --vscode-input-foreground: #e6e6e6;
-  --vscode-input-border: #3a3a3f;
-  --vscode-button-background: #0d9488;
-  --vscode-button-hoverBackground: #0f766e;
-  --vscode-button-foreground: #ffffff;
-  --vscode-button-border: transparent;
-  --vscode-badge-background: #3a3a3f;
-  --vscode-badge-foreground: #e6e6e6;
-  --vscode-list-hoverBackground: #2a2a2e;
-  --vscode-list-activeSelectionBackground: #0f766e;
-  --vscode-list-activeSelectionForeground: #ffffff;
-  --vscode-notificationsWarningIcon-foreground: #d97706;
+  --sb-font-family: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --sb-font-size: 13px;
+  --sb-foreground: #e6e6e6;
+  --sb-descriptionForeground: #a3a3a3;
+  --sb-errorForeground: #f48771;
+  --sb-textLink-foreground: #4daafc;
+  --sb-focusBorder: #0d9488;
+  --sb-editor-background: #1e1e1e;
+  --sb-sideBar-background: #1b1b1d;
+  --sb-editorWidget-background: #242427;
+  --sb-panel-border: #3a3a3f;
+  --sb-input-background: #2a2a2e;
+  --sb-input-foreground: #e6e6e6;
+  --sb-input-border: #3a3a3f;
+  --sb-button-background: #0d9488;
+  --sb-button-hoverBackground: #0f766e;
+  --sb-button-foreground: #ffffff;
+  --sb-button-border: transparent;
+  --sb-badge-background: #3a3a3f;
+  --sb-badge-foreground: #e6e6e6;
+  --sb-list-hoverBackground: #2a2a2e;
+  --sb-list-activeSelectionBackground: #0f766e;
+  --sb-list-activeSelectionForeground: #ffffff;
+  --sb-notificationsWarningIcon-foreground: #d97706;
 }
 
 @media (prefers-color-scheme: light) {
   :root {
-    --vscode-foreground: #1f2328;
-    --vscode-descriptionForeground: #57606a;
-    --vscode-errorForeground: #cf222e;
-    --vscode-textLink-foreground: #0969da;
-    --vscode-editor-background: #ffffff;
-    --vscode-sideBar-background: #f6f8fa;
-    --vscode-editorWidget-background: #ffffff;
-    --vscode-panel-border: #d0d7de;
-    --vscode-input-background: #ffffff;
-    --vscode-input-foreground: #1f2328;
-    --vscode-input-border: #d0d7de;
-    --vscode-badge-background: #eaeef2;
-    --vscode-badge-foreground: #1f2328;
-    --vscode-list-hoverBackground: #eaeef2;
+    --sb-foreground: #1f2328;
+    --sb-descriptionForeground: #57606a;
+    --sb-errorForeground: #cf222e;
+    --sb-textLink-foreground: #0969da;
+    --sb-editor-background: #ffffff;
+    --sb-sideBar-background: #f6f8fa;
+    --sb-editorWidget-background: #ffffff;
+    --sb-panel-border: #d0d7de;
+    --sb-input-background: #ffffff;
+    --sb-input-foreground: #1f2328;
+    --sb-input-border: #d0d7de;
+    --sb-badge-background: #eaeef2;
+    --sb-badge-foreground: #1f2328;
+    --sb-list-hoverBackground: #eaeef2;
   }
 }
 

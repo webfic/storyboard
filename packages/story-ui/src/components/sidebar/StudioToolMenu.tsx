@@ -19,7 +19,7 @@ export function StudioToolMenu({
 
   return (
     <ul
-      className="m-0 mb-2 flex list-none flex-col gap-0.5 rounded border border-[var(--vscode-panel-border)] bg-[var(--vscode-editorWidget-background)] p-1"
+      className="m-0 mb-2 flex list-none flex-col gap-0.5 rounded border border-[var(--sb-panel-border)] bg-[var(--sb-editorWidget-background)] p-1"
       aria-label="도구 목록"
     >
       {candidates.map((entry, index) => (
@@ -28,8 +28,8 @@ export function StudioToolMenu({
             type="button"
             className={`flex w-full items-baseline gap-2 rounded px-2 py-1 text-left text-xs ${
               index === activeIndex
-                ? 'bg-[var(--vscode-list-activeSelectionBackground)] text-[var(--vscode-list-activeSelectionForeground)]'
-                : 'text-[var(--vscode-foreground)]'
+                ? 'bg-[var(--sb-list-activeSelectionBackground)] text-[var(--sb-list-activeSelectionForeground)]'
+                : 'text-[var(--sb-foreground)]'
             }`}
             onMouseDown={(event) => {
               event.preventDefault();

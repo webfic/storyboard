@@ -43,6 +43,7 @@ export type {
   ExportManuscriptResult,
   LoadExportSourceResult,
 } from '#app/manuscript/exportManuscriptUseCase';
+export type { ManuscriptManager } from '#app/manuscript/manuscriptManager';
 export type { ReviewManuscriptResult } from '#app/manuscript/reviewManuscriptUseCase';
 export type { ResourceOverrideReport } from '#app/workspace/resourceOverrideLoader';
 export type { RunGate, WorkspaceHoldResult } from '#app/workspace/runGate';

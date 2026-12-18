@@ -14,7 +14,7 @@ import {
 } from './runner.mjs';
 
 // The rules here belong to the repository, not to one app: a package that imports `vscode` breaks
-// the CLI just as much as the extension, and an owned literal may be repeated from any workspace. Each app's own `scripts/check-architecture.mjs` keeps only its own layer rules.
+// the CLI just as much as the desktop app, and an owned literal may be repeated from any workspace. Each app's own `scripts/check-architecture.mjs` keeps only its own layer rules.
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PACKAGES_ROOT = path.join(REPO_ROOT, 'packages');
@@ -278,7 +278,7 @@ function checkSharedPackages(failures) {
           failures.push(`${name} imports the Node module ${importPath}, but the screens run this package in a browser: ${relative}`);
         }
 
-        if (importPath.startsWith('@/') || importPath.startsWith('@webview/')) {
+        if (importPath.startsWith('@/')) {
           failures.push(`${name} imports an app module: ${relative} -> ${importPath}`);
         }
 

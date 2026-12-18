@@ -9,6 +9,8 @@ export interface WorkShelfScreenProps {
   readonly onClose?: () => void;
 }
 
+const missingTitleMessage: string = '새 작품의 이름을 적어 주세요.';
+
 export function WorkShelfScreen({ connection, onOpen, onCreate, onClose }: WorkShelfScreenProps): React.ReactElement {
   const [works, setWorks] = useState<readonly string[] | undefined>(undefined);
   const [newTitle, setNewTitle] = useState<string>('');
@@ -22,6 +24,10 @@ export function WorkShelfScreen({ connection, onOpen, onCreate, onClose }: WorkS
   }, [connection]);
 
   const create = async (): Promise<void> => {
+    if (newTitle.trim().length === 0) {
+      setFailure(missingTitleMessage);
+      return;
+    }
     setFailure(undefined);
     try {
       onCreate(await connection.request({ kind: 'create-work-folder', name: newTitle }), newTitle.trim());
@@ -79,8 +85,7 @@ export function WorkShelfScreen({ connection, onOpen, onCreate, onClose }: WorkS
         </label>
         <button
           type="submit"
-          disabled={newTitle.trim().length === 0}
-          className="cursor-pointer rounded border-0 bg-sb-bg-button px-3 py-2 text-base text-sb-fg-button disabled:cursor-default disabled:opacity-50"
+          className="cursor-pointer rounded border-0 bg-sb-bg-button px-3 py-2 text-base text-sb-fg-button"
         >
           새 작품 시작
         </button>

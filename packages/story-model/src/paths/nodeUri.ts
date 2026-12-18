@@ -3,6 +3,7 @@ import { isAbsolute, resolve, sep } from 'node:path';
 import type { StoryUri } from '@storyboard/story-format';
 
 const isWindows: boolean = sep === '\\';
+const fileUriPrefix: string = 'file://';
 
 export class NodeUri implements StoryUri {
   public readonly scheme: string = 'file';
@@ -18,6 +19,13 @@ export class NodeUri implements StoryUri {
     return new NodeUri(posix.startsWith('/') ? posix : `/${posix}`);
   }
 
+  public static parse(text: string): NodeUri {
+    if (!text.startsWith(fileUriPrefix)) {
+      throw new Error(`파일 주소가 아닙니다: ${text}`);
+    }
+    return new NodeUri(text.slice(fileUriPrefix.length));
+  }
+
   public get fsPath(): string {
     if (!isWindows) {
       return this.path;
@@ -30,7 +38,7 @@ export class NodeUri implements StoryUri {
   }
 
   public toString(): string {
-    return `file://${this.path}`;
+    return `${fileUriPrefix}${this.path}`;
   }
 
   public toJSON(): unknown {

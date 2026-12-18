@@ -1000,7 +1000,7 @@ function composerPlaceholder(
   }
 
   if (!target.entity || target.entity.kind === 'project') {
-    return '카드나 씬 파일을 열거나, /update 로 카드를 만드세요.';
+    return '카드나 씬 탭에서 대상을 고르거나, /update 로 카드를 만드세요.';
   }
 
   if (target.entity.kind !== 'scene') {

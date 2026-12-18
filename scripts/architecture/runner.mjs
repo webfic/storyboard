@@ -85,15 +85,26 @@ const APP_IMPORTABLE_PACKAGES = new Set([
   '@storyboard/story-host-node',
   '@storyboard/story-settings',
 ]);
-// The RPC contract is what the extension host and its webview say to each other; no other app has a
-// webview to speak it with.
+// The RPC contract is what a screen and the engine say to each other; only an app with screens has
+// one to speak it with, and only such an app draws the shared screens and answers them.
 const RPC_CONTRACT_PACKAGE = '@storyboard/story-rpc';
+const SCREEN_PACKAGES = new Set(['@storyboard/story-ui', '@storyboard/story-rpc-host']);
 
-export function refuseEnginePackages(appName, { canImportRpcContract = false } = {}) {
+export function refuseEnginePackages(
+  appName,
+  { canImportRpcContract = false, canImportScreens = false } = {},
+) {
   return (filePath, importPath, _statement, report) => {
     if (importPath === RPC_CONTRACT_PACKAGE) {
       if (!canImportRpcContract) {
-        report(`${appName} imports ${importPath}; only the extension speaks the webview RPC contract`, filePath);
+        report(`${appName} imports ${importPath}; only an app with screens speaks the RPC contract`, filePath);
+      }
+      return;
+    }
+
+    if (SCREEN_PACKAGES.has(importPath)) {
+      if (!canImportScreens) {
+        report(`${appName} imports ${importPath}; only an app with screens draws or answers them`, filePath);
       }
       return;
     }

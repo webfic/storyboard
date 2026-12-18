@@ -2,10 +2,10 @@ type WorkspaceRunLockVersion = 1;
 
 const workspaceRunLockVersion: WorkspaceRunLockVersion = 1;
 
-export type WorkspaceRunLockOwner = 'cli' | 'vscode';
+export type WorkspaceRunLockOwner = 'cli' | 'vscode' | 'desktop';
 
 export const workspaceRunLockOwners: readonly [WorkspaceRunLockOwner, ...WorkspaceRunLockOwner[]] =
-  ['cli', 'vscode'];
+  ['cli', 'vscode', 'desktop'];
 
 interface WorkspaceRunLockTiming {
   readonly heartbeatIntervalMs: number;
@@ -55,6 +55,7 @@ export function describeWorkspaceRunLockHolder(record: WorkspaceRunLockHolder): 
   const appLabel: Record<WorkspaceRunLockOwner, string> = {
     cli: 'CLI',
     vscode: 'VSCode 확장',
+    desktop: '데스크톱 앱',
   };
 
   return `${appLabel[record.owner]}이(가) «${record.label}» 작업 중입니다`;

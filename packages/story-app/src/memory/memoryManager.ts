@@ -27,6 +27,7 @@ import type { MemoryStores } from '#app/composition/memoryStores';
 import { ChapterMemoryAuditor, type ChapterMemoryAudit } from '#app/memory/chapterMemoryAuditor';
 import { ChapterSummaryRefresher } from '#app/memory/chapterSummaryRefresher';
 import { StoryMemoryAuditor, type StoryMemoryAudit } from '#app/memory/storyMemoryAuditor';
+import { DraftRecordResealer } from '#app/memory/draftRecordResealer';
 import {
   type SummarizeChaptersRequest,
   type SummarizeChaptersResult,
@@ -59,6 +60,12 @@ export interface MemoryManagerParts {
   readonly sceneBreakFormat: ISceneBreakFormat;
   readonly summarizeChaptersUseCase: SummarizeChaptersUseCase;
   readonly chapterSummaryRefresher: ChapterSummaryRefresher;
+  readonly draftRecordResealer: DraftRecordResealer;
+}
+
+export interface StoryStateReseal {
+  readonly sceneOrders: readonly number[];
+  readonly draftStems: readonly string[];
 }
 
 const nothingSealedWhileTheProjectIsUnreadable: readonly number[] = [];
@@ -105,12 +112,18 @@ export class MemoryManager {
   public async resealStoryState(
     workspaceRoot: StoryUri,
     sceneOrders?: readonly number[],
-  ): Promise<readonly number[]> {
+  ): Promise<StoryStateReseal> {
     const paths: StoryboardProjectPaths = getStoryboardProjectPaths(workspaceRoot);
+    const project: StoryboardProject = await this.readProject(paths);
+    const resealedOrders: readonly number[] = await this.createStoryMemoryAuditor(paths, project).reseal(sceneOrders);
+    const draftStems: readonly string[] = await this.deps.draftRecordResealer.reseal({
+      paths,
+      format: project.format,
+      sceneBreakJoiner: this.deps.sceneBreakFormat.readJoiner(),
+      ...(sceneOrders === undefined ? {} : { sceneOrders }),
+    });
 
-    return await this.createStoryMemoryAuditor(paths, await this.readProject(paths)).reseal(
-      sceneOrders,
-    );
+    return { sceneOrders: resealedOrders, draftStems };
   }
 
   public auditChapterMemory(workspaceRoot: StoryUri): Promise<ChapterMemoryAudit> {
@@ -178,6 +191,12 @@ export class MemoryManager {
         chapterSummaries,
         summarizer: summarizeChaptersUseCase,
         confirmations: dependencies.confirmations,
+      }),
+      draftRecordResealer: new DraftRecordResealer({
+        fileSystem,
+        scenes: scenes.bundles,
+        draftInputRecord: stores.draftInputRecord,
+        sceneInputHasher: stores.sceneInputHasher,
       }),
     };
   }

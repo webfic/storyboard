@@ -284,7 +284,7 @@ events:
 - 알리지 않는 비밀 가운데 씬 인물이 얽힌 것은 연속성 검사에만 `[밝히지 않은 일]`로 간다(초고 확인에서는 이야기 상태 추출에도 같은 줄이 가서 그 비밀에 닿는 항목이 원장에 들어가지 않게 한다, §4.10). 검사가 `secret`으로 표시한 지적과 이유가 비밀 줄과 겹치는 지적은 재작성에 이유 없이 «이 사실을 정하지 말 것»으로 간다(`rewriteReasonOf`). 일관성 검사, 비평, 재작성 프롬프트에는 비밀이 가지 않는다.
 - 씬에 알리는 내용(`chronologyHashInput`)은 씬 입력 해시(§4.10)에 들어가 «낡음»을 정한다. 연대기가 없거나 비었거나 그 씬에 알릴 것이 없으면 해시와 프롬프트는 그대로다. 읽지 못하는 연대기는 경고를 남기고 그 생성에 쓰지 않는다.
 - 에이전트는 이 파일을 스스로 쓰지 않는다. `chronology propose`는 작품 개요, 인물·배경 카드, 씬의 때·요약·비트, 지금의 연대기를 `chronologyProposal`에 넘겨 1일째, 씬이 놓일 날, 씬 밖의 사건을 근거(`source`·`why`)와 함께 받고(`planning/chronologyProposalDesk.ts`), 이미 적힌 것, 작가가 버린 것, 겹치는 것을 뺀 뒤(`format/chronologyProposals.ts`) `.storyboard/cache/chronology-proposals.json`에 남긴다. 다시 제안하면 남은 제안을 바꾸고, 버린 제안의 열쇠는 남겨 같은 제안을 다시 하지 않는다. 사건의 `tell`은 제안하지 않는다(작가가 정한다).
-- 제안은 작가가 `chronology interview`(터미널은 하나씩 고르고, 에이전트는 `--step --json`으로 하나씩 받아 작가에게 묻는다)나 `chronology take`·`drop`으로 정한다. 받은 것만 `from: agent`로 들어가고(`ChronologyManager.takeProposal`), 그 사이 작가가 같은 자리를 적었으면 받지 않는다. 고쳐서 받으면(`--write`) 씬은 날을, 사건은 `what`을 바꾼다. 받은 뒤 초고가 새로 «낡음»이 된 씬과 `state reseal` 명령을 알려 준다(봉인은 원장만 봉인하므로 초고의 «낡음» 표시는 남는다). 제안 파일은 캐시라 다른 기기로 넘어가지 않고, 남은 제안은 `chronology show`와 `doctor`가 알려 준다.
+- 제안은 작가가 `chronology interview`(터미널은 하나씩 고르고, 에이전트는 `--step --json`으로 하나씩 받아 작가에게 묻는다)나 `chronology take`·`drop`으로 정한다. 받은 것만 `from: agent`로 들어가고(`ChronologyManager.takeProposal`), 그 사이 작가가 같은 자리를 적었으면 받지 않는다. 고쳐서 받으면(`--write`) 씬은 날을, 사건은 `what`을 바꾼다. 받은 뒤 초고가 새로 «낡음»이 된 씬과 `state reseal` 명령을 알려 준다(봉인은 원장 항목과 그 초고의 «낡음» 표시를 함께 지운다). 제안 파일은 캐시라 다른 기기로 넘어가지 않고, 남은 제안은 `chronology show`와 `doctor`가 알려 준다.
 - `chronology scene <사건>`은 사건 하나를 씬으로 옮긴다(`planning/eventSceneMaker.ts`). 사건의 날보다 이르거나 같은 날에 놓인 마지막 씬 뒤(또는 `--after`)에 스튜디오의 씬 만들기로 씬을 끼우고(모델 호출 1회), 씬 머리말에 사건의 `who`·`place`·때를 적고, 비트가 비었으면 사건의 `what`을 첫 비트로 적는다. 그 뒤 `ChronologyManager.moveEventToScene`이 한 번의 쓰기로 사건을 지우고 새 씬을 사건의 날(이야기 앞이면 `aside: past`)에 놓아, 같은 일이 사건과 씬에 함께 남지 않는다. 사건의 `reveal` 씬보다 앞자리는 받지 않는다. 연대기를 고치지 못하면 만든 씬은 남기고 고치는 명령을 알려 준다.
 - VSCode의 연대기 화면은 `planning/chronologyBoardMaker.ts`가 만든 표 자료(`ChronologyBoard`: 날, 그날의 씬과 사건, 인물, 날에 놓이지 않은 씬, 어긋남)를 RPC `chronology.board`로 받아 그린다. 연대기 보기(`ChronologyManager.view`)를 그대로 쓰고, 씬·카드의 파일 경로(작품 기준)를 함께 실어 `chronology.open`으로 연다. 어긋남 문구(`planning/chronologyFindingText.ts`)는 CLI의 `chronology show`·`doctor`와 같은 것을 쓴다. 제안은 스튜디오의 질문 창구(`StudioQuestionDesk`, 작품 범위)로 받는다.
 
@@ -698,7 +698,7 @@ statements: []
 - 표시된 항목은 **프롬프트에서만 빠진다.** 생성 결과 warnings에 `씬 22~32`처럼 범위로 보고하되,
   **현재 씬보다 앞의 것만** 보고한다 — 뒤 항목은 어차피 주입되지 않으므로, 32씬을 순서대로 다시 만드는
   동안 매 씬 경고가 뜨면 진짜 경고가 묻힌다.
-- 카드를 고친 뒤 초안이 여전히 맞으면 `storyboard state reseal`이 그 시점의 카드·씬으로 해시를 다시 봉인하고,
+- 카드를 고친 뒤 초안이 여전히 맞으면 `storyboard state reseal`이 그 시점의 카드·씬으로 원장의 해시와 범위 안 초안의 입력 기록(캐시의 `generation.json`, `DraftRecordResealer`)을 다시 봉인하고,
   아니면 `draft generate <씬> --force`로 다시 만든다. `storyboard doctor`가 낡은 씬을 알려 준다.
 - 감사는 생성 경로(`sceneGenerationInputs`)에서 서사 컨텍스트를 만들기 **전에** 돈다. 표시를 먼저
   쓴 뒤 원장을 읽어야 그 항목이 빠진다. 수정(revise)은 원장을 읽기만

@@ -16,6 +16,7 @@
     "src"
   ],
   "dependencies": {
+    "@storyboard/story-contracts": "*",
     "@storyboard/story-format": "*",
     "@storyboard/story-host": "*",
     "node-sqlite3-wasm": "0.8.61"

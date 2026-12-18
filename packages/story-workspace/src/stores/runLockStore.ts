@@ -1,5 +1,3 @@
-import { hostname } from 'node:os';
-
 import {
   createWorkspaceRunLockRecord,
   isWorkspaceRunLockStale,
@@ -10,7 +8,8 @@ import {
   type WorkspaceRunLockRecord,
 } from '@storyboard/story-model';
 
-import type { SqlRow } from '@storyboard/story-host';
+import type { DisposableHandle } from '@storyboard/story-contracts';
+import type { IHostProcess, SqlRow } from '@storyboard/story-host';
 import type { CacheDatabase } from '@storyboard/story-cache';
 
 export interface WorkspaceRunLock {
@@ -22,23 +21,9 @@ export type AcquireWorkspaceRunLockResult =
   | { readonly ok: true; readonly lock: WorkspaceRunLock }
   | { readonly ok: false; readonly heldBy: WorkspaceRunLockRecord };
 
-const errorCodeOfProcessWithoutPermission: string = 'EPERM';
-
-function isProcessAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === errorCodeOfProcessWithoutPermission;
-  }
-}
-
-export function isHolderGoneFromThisMachine(record: WorkspaceRunLockRecord): boolean {
-  return record.hostname === hostname() && !isProcessAlive(record.pid);
-}
-
 export interface RunLockStoreDependencies {
   readonly database: CacheDatabase;
+  readonly hostProcess: IHostProcess;
   readonly now?: () => Date;
   readonly isHolderGone?: (record: WorkspaceRunLockRecord) => boolean;
 }
@@ -71,8 +56,13 @@ export class RunLockStore {
 
   public constructor(private readonly dependencies: RunLockStoreDependencies) {
     this.now = dependencies.now ?? ((): Date => new Date());
-    this.isHolderGone = dependencies.isHolderGone ?? isHolderGoneFromThisMachine;
+    this.isHolderGone = dependencies.isHolderGone ?? this.isHolderGoneFromThisMachine;
   }
+
+  private readonly isHolderGoneFromThisMachine = (record: WorkspaceRunLockRecord): boolean => {
+    const { hostProcess } = this.dependencies;
+    return record.hostname === hostProcess.hostname && !hostProcess.isRunning(record.pid);
+  };
 
   public readHolder(): WorkspaceRunLockRecord | undefined {
     const row: SqlRow | undefined = this.dependencies.database.first(
@@ -140,19 +130,21 @@ export class RunLockStore {
 
   private holdLock(record: WorkspaceRunLockRecord): WorkspaceRunLock {
     let isReleased: boolean = false;
-    const timer: NodeJS.Timeout = setInterval((): void => {
-      if (isReleased) {
-        return;
-      }
-      if (!this.dependencies.database.isOpen) {
-        isReleased = true;
-        clearInterval(timer);
-        return;
-      }
+    const heartbeatTimer: DisposableHandle = this.dependencies.hostProcess.repeatInBackground(
+      workspaceRunLockTiming.heartbeatIntervalMs,
+      (): void => {
+        if (isReleased) {
+          return;
+        }
+        if (!this.dependencies.database.isOpen) {
+          isReleased = true;
+          heartbeatTimer.dispose();
+          return;
+        }
 
-      this.heartbeat(record.token);
-    }, workspaceRunLockTiming.heartbeatIntervalMs);
-    timer.unref?.();
+        this.heartbeat(record.token);
+      },
+    );
 
     return {
       record,
@@ -162,7 +154,7 @@ export class RunLockStore {
         }
 
         isReleased = true;
-        clearInterval(timer);
+        heartbeatTimer.dispose();
         this.release(record.token);
       },
     };

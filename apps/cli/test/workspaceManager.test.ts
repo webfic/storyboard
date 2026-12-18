@@ -9,7 +9,7 @@ import { MemoryManager } from '../../../packages/story-app/src/memory/memoryMana
 import { ProjectRepository } from '@storyboard/story-planning';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeUri } from '@storyboard/story-host-node';
-import { NodeFileSystem } from '@storyboard/story-host-node';
+import { NodeFileSystem, NodeHostProcess } from '@storyboard/story-host-node';
 
 import {
   createWorkspaceCaches,
@@ -29,7 +29,7 @@ function createManager(): WorkspaceManager {
   return new WorkspaceManager({
     fileSystem,
     runLocks,
-    runGate: new RunGate({ runLocks, owner: 'cli' }),
+    runGate: new RunGate({ runLocks, owner: 'cli', hostProcess: new NodeHostProcess() }),
     logger: {
       info: () => undefined,
       warn: (message: string) => warnings.push(message),

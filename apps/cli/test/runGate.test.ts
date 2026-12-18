@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RunGate } from '../../../packages/story-app/src/workspace/runGate';
 import type { AcquireWorkspaceRunLockResult } from '@storyboard/story-workspace';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import { NodeUri } from '@storyboard/story-host-node';
+import { NodeHostProcess, NodeUri } from '@storyboard/story-host-node';
 
 import {
   createWorkspaceCaches,
@@ -31,7 +31,7 @@ afterEach(async () => {
 describe('RunGate', () => {
   it('holds the workspace while the work runs and releases it afterwards', async () => {
     const root = NodeUri.file(workspace);
-    const gate = new RunGate({ runLocks: createWorkspaceRunLocks(caches), owner: 'cli' });
+    const gate = new RunGate({ runLocks: createWorkspaceRunLocks(caches), owner: 'cli', hostProcess: new NodeHostProcess() });
 
     const held = await gate.hold(root, 'storyboard novel generate', async () => {
       return await readRunLockToken(caches, workspace);
@@ -44,7 +44,7 @@ describe('RunGate', () => {
   it('refuses while another app holds the workspace and names that holder', async () => {
     const root = NodeUri.file(workspace);
     const runLocks = createWorkspaceRunLocks(caches);
-    const cli = new RunGate({ runLocks, owner: 'cli' });
+    const cli = new RunGate({ runLocks, owner: 'cli', hostProcess: new NodeHostProcess() });
 
     const acquired: AcquireWorkspaceRunLockResult = await runLocks.acquire(root, {
       owner: 'vscode',

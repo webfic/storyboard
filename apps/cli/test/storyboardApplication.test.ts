@@ -3,7 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { StoryboardApplication } from '@storyboard/story-app';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { NodeUri } from '@storyboard/story-host-node';
-import { NodeFileSystem, NodeSqlDatabaseHost, NodeWorkspaceLocator } from '@storyboard/story-host-node';
+import {
+  NodeFileSystem,
+  NodeHostProcess,
+  NodeSqlDatabaseHost,
+  NodeWorkspaceLocator,
+} from '@storyboard/story-host-node';
 
 function createApplication(): StoryboardApplication {
   return new StoryboardApplication(
@@ -20,6 +25,7 @@ function createApplication(): StoryboardApplication {
         getConfiguration: () => ({ get: <T>(_section: string, defaultValue: T): T => defaultValue }),
       }),
       sqlDatabaseHost: new NodeSqlDatabaseHost(),
+      hostProcess: new NodeHostProcess(),
     },
     { generator: 'storyboard@0.0.0-test' },
   );

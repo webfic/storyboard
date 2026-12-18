@@ -1,6 +1,5 @@
-import { hostname } from 'node:os';
-
 import type { AcquireWorkspaceRunLockResult, WorkspaceRunLocks } from '@storyboard/story-workspace';
+import type { IHostProcess } from '@storyboard/story-host';
 import {
   describeWorkspaceRunLockHolder,
   type WorkspaceRunLockOwner,
@@ -11,6 +10,7 @@ import type { StoryUri } from '@storyboard/story-format';
 export interface RunGateDependencies {
   readonly runLocks: WorkspaceRunLocks;
   readonly owner: WorkspaceRunLockOwner;
+  readonly hostProcess: IHostProcess;
 }
 
 export type WorkspaceHoldResult<T> =
@@ -24,8 +24,8 @@ export class RunGate {
     return this.deps.runLocks.acquire(workspaceRoot, {
       owner: this.deps.owner,
       label,
-      pid: process.pid,
-      hostname: hostname(),
+      pid: this.deps.hostProcess.pid,
+      hostname: this.deps.hostProcess.hostname,
     });
   }
 

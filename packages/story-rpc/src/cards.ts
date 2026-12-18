@@ -1,4 +1,10 @@
-import { type CardType, cardTypes, cardSectionIds } from '@storyboard/story-format';
+import {
+  type CardType,
+  type CharacterRole,
+  cardTypes,
+  cardSectionIds,
+  characterRoles,
+} from '@storyboard/story-format';
 import { z } from 'zod';
 import { uriStringSchema } from '#rpc/atoms';
 import {
@@ -25,12 +31,18 @@ interface CardSummary {
   id: string;
   name: string;
   uri: string;
+  description?: string;
+  error?: string;
+  role?: CharacterRole;
 }
 const cardSummarySchema: z.ZodType<CardSummary> = z.object({
   type: z.enum(cardTypes),
   id: z.string().trim().min(1),
   name: z.string().trim().min(1),
   uri: uriStringSchema,
+  description: z.string().optional(),
+  error: z.string().optional(),
+  role: z.enum(characterRoles).optional(),
 });
 export interface CardsListResponsePayload {
   cards: CardSummary[];

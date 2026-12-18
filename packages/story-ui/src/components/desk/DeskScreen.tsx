@@ -23,6 +23,7 @@ import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
 export interface DeskScreenProps {
   readonly hasWork: boolean;
   readonly onOpenInStudio: (scene: SceneListItem) => void;
+  readonly initialStem?: string;
 }
 
 interface DeskData {
@@ -38,11 +39,11 @@ function personOf(card: SidebarCardSummary): ManuscriptPerson {
   return { name: card.name, summary: card.description ?? '' };
 }
 
-export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.ReactElement {
+export function DeskScreen({ hasWork, onOpenInStudio, initialStem }: DeskScreenProps): React.ReactElement {
   const transport: IRpcTransport = useScreenTransport();
   const [data, setData] = useState<DeskData | undefined>(undefined);
   const [usage, setUsage] = useState<UsageSummaryByEntity>(() => parseUsageChangedPayload(undefined));
-  const [selectedStem, setSelectedStem] = useState<string | undefined>(undefined);
+  const [selectedStem, setSelectedStem] = useState<string | undefined>(initialStem);
   const [generatingStem, setGeneratingStem] = useState<string | undefined>(undefined);
   const [draftVersion, setDraftVersion] = useState<number>(0);
   const [listVersion, setListVersion] = useState<number>(0);
@@ -111,16 +112,22 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
     return <p className="m-0 p-4 text-xs text-sb-fg-muted">불러오는 중…</p>;
   }
 
-  const drawer: React.ReactElement = isDrawerOpen ? (
-    <RunDrawer
+  const drawer: React.ReactElement = (
+    <div
       key={drawerKeepsItsRunWhenTheDeskReshapes}
-      scenes={data.scenes}
-      selectedStem={selected?.stem}
-      onSelectScene={(stem: string): void => setSelectedStem(stem)}
-      onClose={(): void => setIsDrawerOpen(false)}
-    />
-  ) : (
-    <DrawerHandle key={drawerKeepsItsRunWhenTheDeskReshapes} onOpen={(): void => setIsDrawerOpen(true)} />
+      className="hidden min-w-0 md:col-span-2 md:flex md:flex-col lg:col-span-1"
+    >
+      {isDrawerOpen ? (
+        <RunDrawer
+          scenes={data.scenes}
+          selectedStem={selected?.stem}
+          onSelectScene={(stem: string): void => setSelectedStem(stem)}
+          onClose={(): void => setIsDrawerOpen(false)}
+        />
+      ) : (
+        <DrawerHandle onOpen={(): void => setIsDrawerOpen(true)} />
+      )}
+    </div>
   );
 
   if (selected === undefined) {
@@ -190,7 +197,7 @@ function DrawerHandle({ onOpen }: { readonly onOpen: () => void }): React.ReactE
     <button
       type="button"
       onClick={onOpen}
-      className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-sb-border bg-sb-bg-widget px-2.5 py-2 text-xs text-sb-fg-muted outline-none hover:border-sb-border-focus hover:text-sb-fg focus-visible:ring-1 focus-visible:ring-sb-border-focus md:col-span-2 lg:col-span-1 lg:flex-col lg:justify-start lg:px-0 lg:py-3"
+      className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-sb-border bg-sb-bg-widget px-2.5 py-2 text-xs text-sb-fg-muted outline-none hover:border-sb-border-focus hover:text-sb-fg focus-visible:ring-1 focus-visible:ring-sb-border-focus lg:flex-1 lg:flex-col lg:justify-start lg:px-0 lg:py-3"
     >
       <PanelRightOpen size={16} aria-hidden />
       <span className="lg:[writing-mode:vertical-rl]">장편 실행 서랍</span>

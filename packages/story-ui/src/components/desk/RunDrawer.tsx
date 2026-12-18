@@ -37,7 +37,7 @@ export interface RunDrawerProps {
   readonly scenes: readonly SceneListItem[];
   readonly selectedStem: string | undefined;
   readonly onSelectScene: (stem: string) => void;
-  readonly onClose: () => void;
+  readonly onClose?: () => void;
 }
 
 const progressLogLength: number = 40;
@@ -197,14 +197,16 @@ export function RunDrawer({ scenes, selectedStem, onSelectScene, onClose }: RunD
               실행
             </Button>
           ) : null}
-          <button
-            type="button"
-            aria-label="서랍 닫기"
-            onClick={onClose}
-            className="cursor-pointer rounded border border-transparent bg-transparent p-1 text-sb-fg-muted hover:text-sb-fg focus-visible:ring-1 focus-visible:ring-sb-border-focus"
-          >
-            <PanelRightClose size={16} aria-hidden />
-          </button>
+          {onClose === undefined ? null : (
+            <button
+              type="button"
+              aria-label="서랍 닫기"
+              onClick={onClose}
+              className="cursor-pointer rounded border border-transparent bg-transparent p-1 text-sb-fg-muted hover:text-sb-fg focus-visible:ring-1 focus-visible:ring-sb-border-focus"
+            >
+              <PanelRightClose size={16} aria-hidden />
+            </button>
+          )}
         </span>
       </header>
 

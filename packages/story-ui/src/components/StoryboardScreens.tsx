@@ -1,11 +1,12 @@
 import clsx from 'clsx';
-import { BookUser, FileText, MessagesSquare, Settings } from 'lucide-react';
+import { BookUser, FileText, MessagesSquare, Play, Settings } from 'lucide-react';
 import type { AiProviderStatus } from '@storyboard/story-contracts';
 import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
 import React, { useEffect, useState } from 'react';
 
 import { CodexScreen } from '#ui/components/codex/CodexScreen';
 import { DeskScreen } from '#ui/components/desk/DeskScreen';
+import { RunScreen } from '#ui/components/desk/RunScreen';
 import { SettingsView } from '#ui/components/settings/SettingsView';
 import { FirstRunScreen } from '#ui/components/setup/FirstRunScreen';
 import { NewWorkWizard } from '#ui/components/setup/NewWorkWizard';
@@ -21,7 +22,7 @@ export interface StoryboardWork {
   readonly needsSetup?: boolean;
 }
 
-type ScreenTab = 'desk' | 'cards' | 'studio' | 'settings';
+type ScreenTab = 'desk' | 'cards' | 'run' | 'studio' | 'settings';
 
 interface ScreenTabEntry {
   readonly id: ScreenTab;
@@ -36,6 +37,13 @@ const workTabs: readonly ScreenTabEntry[] = [
 ];
 
 const settingsTab: ScreenTabEntry = { id: 'settings', label: '설정', Icon: Settings };
+
+const phoneTabs: readonly ScreenTabEntry[] = [
+  { id: 'desk', label: '원고', Icon: FileText },
+  { id: 'cards', label: '설정집', Icon: BookUser },
+  { id: 'run', label: '실행', Icon: Play },
+  { id: 'studio', label: '스튜디오', Icon: MessagesSquare },
+];
 
 const noTarget: StudioTarget = { kind: 'none', hasSelection: false };
 const untitledWorkTitle: string = 'Storyboard';
@@ -137,6 +145,7 @@ function TabButton({
 function ScreenFrame({ work }: { readonly work: StoryboardWork | null }): React.ReactElement {
   const [tab, setTab] = useState<ScreenTab>('desk');
   const [target, setTarget] = useState<StudioTarget>(noTarget);
+  const [deskStem, setDeskStem] = useState<string | undefined>(undefined);
   const title: string = work?.title ?? untitledWorkTitle;
 
   const openInStudio = (next: StudioTarget): void => {
@@ -144,11 +153,16 @@ function ScreenFrame({ work }: { readonly work: StoryboardWork | null }): React.
     setTab('studio');
   };
 
+  const openOnDesk = (stem: string): void => {
+    setDeskStem(stem);
+    setTab('desk');
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-sb-bg-sidebar text-sb-fg">
       <header className="flex flex-wrap items-center gap-2 border-b border-sb-border px-3 py-2">
         <span className="font-display mr-2 truncate text-base text-sb-fg">{title}</span>
-        <nav className="flex flex-wrap gap-1" aria-label="화면">
+        <nav className="hidden flex-wrap gap-1 md:flex" aria-label="화면">
           {workTabs.map((entry: ScreenTabEntry) => (
             <TabButton key={entry.id} entry={entry} isCurrent={tab === entry.id} onSelect={setTab} />
           ))}
@@ -158,8 +172,13 @@ function ScreenFrame({ work }: { readonly work: StoryboardWork | null }): React.
       </header>
       <section className="min-w-0 flex-1">
         {tab === 'desk' ? (
-          <DeskScreen hasWork={work !== null} onOpenInStudio={(scene) => openInStudio(targetOfScene(scene))} />
+          <DeskScreen
+            hasWork={work !== null}
+            initialStem={deskStem}
+            onOpenInStudio={(scene) => openInStudio(targetOfScene(scene))}
+          />
         ) : null}
+        {tab === 'run' ? <RunScreen onOpenScene={openOnDesk} /> : null}
         {tab === 'studio' ? (
           <StudioSidebar
             key={`${target.entity?.kind ?? 'none'}:${target.entity?.key ?? ''}`}
@@ -171,7 +190,41 @@ function ScreenFrame({ work }: { readonly work: StoryboardWork | null }): React.
         ) : null}
         {tab === 'settings' ? <SettingsView initialData={undefined} /> : null}
       </section>
+      <nav
+        className="sticky bottom-0 z-10 grid grid-cols-4 border-t border-sb-border bg-sb-bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden"
+        aria-label="아래 탭"
+      >
+        {phoneTabs.map((entry: ScreenTabEntry) => (
+          <PhoneTabButton key={entry.id} entry={entry} isCurrent={tab === entry.id} onSelect={setTab} />
+        ))}
+      </nav>
     </div>
+  );
+}
+
+function PhoneTabButton({
+  entry,
+  isCurrent,
+  onSelect,
+}: {
+  readonly entry: ScreenTabEntry;
+  readonly isCurrent: boolean;
+  readonly onSelect: (tab: ScreenTab) => void;
+}): React.ReactElement {
+  const { id, label, Icon } = entry;
+  return (
+    <button
+      type="button"
+      aria-current={isCurrent ? 'page' : undefined}
+      className={clsx(
+        'flex cursor-pointer flex-col items-center gap-0.5 border-0 border-t-2 bg-transparent px-1 pb-2 pt-1.5 text-xs outline-none focus-visible:ring-1 focus-visible:ring-sb-border-focus',
+        isCurrent ? 'border-sb-border-focus text-sb-fg' : 'border-transparent text-sb-fg-muted',
+      )}
+      onClick={() => onSelect(id)}
+    >
+      <Icon size={20} aria-hidden />
+      {label}
+    </button>
   );
 }
 

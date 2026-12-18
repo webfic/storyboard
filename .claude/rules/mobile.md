@@ -43,7 +43,12 @@ called from the worker.
   `'wasm-unsafe-eval'` for SQLite), workers from `'self'`, and `connect-src` only for the provider
   APIs. A new provider or service widens it by its one origin.
 - The theme comes with `story-ui`; `src/ui/phone.css` overrides only what a phone needs (the font
-  size, the safe areas).
+  size, the safe areas). `tailwind.config.cjs` extends `story-ui`'s config with `src/ui`, so a
+  class only the phone's own pages use is generated too.
+- On a narrow screen `StoryboardScreens` puts the desk's four places in bottom tabs (원고,
+  설정집, 실행, 스튜디오): the novel run drawer becomes the 실행 tab, and 설정 stays at the top.
+  The 실행 tab's «원고 받기» hands the assembled manuscript over as a file
+  (`manuscript.export`), since the work's files stay inside the browser.
 - `public/sw.js` keeps an offline shell of the built app; the dev server never registers it.
 
 ## Build and Run

@@ -30,6 +30,7 @@ const SHARED_PACKAGES = [
   'story-cache',
   'story-host',
   'story-host-node',
+  'story-host-web',
   'story-cards',
   'story-scenes',
   'story-planning',
@@ -58,6 +59,7 @@ const PACKAGE_INTERNAL_PREFIXES = {
   'story-cache': '#cache/',
   'story-host': '#host/',
   'story-host-node': '#host-node/',
+  'story-host-web': '#host-web/',
   'story-cards': '#cards/',
   'story-scenes': '#scenes/',
   'story-planning': '#planning/',
@@ -92,6 +94,7 @@ const MODULE_PACKAGES = [
 const BASE_PACKAGE_ORDER = [
   'story-ai',
   'story-host-node',
+  'story-host-web',
   'story-settings',
   'story-bundles',
   'story-cache',
@@ -113,9 +116,10 @@ const SCREEN_PACKAGE_IMPORTS = {
   'story-rpc-host': [APP_PACKAGE, ...BASE_PACKAGE_ORDER],
 };
 // The engine runs inside a phone's web view worker as well as on Node, and the screens in a browser,
-// so only the Node host may use Node: every other package imports no Node module, and no package
-// imports the Node host (the apps hand its adapters to the engine).
+// so only the Node host may use Node: every other package imports no Node module. No package imports
+// a host package (the Node host or the browser host): the apps hand their adapters to the engine.
 const NODE_HOST_PACKAGE = 'story-host-node';
+const HOST_PACKAGES = [NODE_HOST_PACKAGE, 'story-host-web'];
 const BROWSER_PACKAGES = SHARED_PACKAGES.filter((name) => name !== NODE_HOST_PACKAGE);
 
 function packageNameOf(importPath) {
@@ -282,7 +286,7 @@ function checkSharedPackages(failures) {
           failures.push(`${name} imports the Node module ${importPath}, but this package also runs where there is no Node (a browser or a web view worker): ${relative}`);
         }
 
-        if (packageNameOf(importPath) === NODE_HOST_PACKAGE && name !== NODE_HOST_PACKAGE) {
+        if (HOST_PACKAGES.includes(packageNameOf(importPath)) && packageNameOf(importPath) !== name) {
           failures.push(`${name} imports ${importPath}, which only the apps hand to the engine: ${relative}`);
         }
 
@@ -331,6 +335,7 @@ const OWNED_LITERAL_ROOTS = [
   ...SHARED_PACKAGES.map((name) => path.join(PACKAGES_ROOT, name, 'src')),
   path.join(REPO_ROOT, 'apps', 'cli', 'src'),
   path.join(REPO_ROOT, 'apps', 'desktop', 'src'),
+  path.join(REPO_ROOT, 'apps', 'mobile', 'src'),
 ];
 
 function checkOwnersStillHoldTheirLiterals(failures) {
@@ -370,7 +375,7 @@ function checkOwnedLiterals(failures) {
 // A package entry is the package's public surface, so it names what it exports and exports only
 // what another package or an app actually imports from it. A name only tests use stays in its
 // module, and the test imports that module directly.
-const APP_SOURCE_ROOTS = ['apps/cli/src', 'apps/desktop/src', 'tests/packages/harness'];
+const APP_SOURCE_ROOTS = ['apps/cli/src', 'apps/desktop/src', 'apps/mobile/src', 'tests/packages/harness'];
 
 function listPackageEntries(name) {
   const manifest = JSON.parse(
@@ -451,6 +456,7 @@ function checkEntryExportsAreUsed(failures) {
 const WORKSPACE_SOURCE_FOLDERS = {
   'apps/cli': ['src', 'test', 'scripts'],
   'apps/desktop': ['src', 'test', 'scripts'],
+  'apps/mobile': ['src', 'test', 'scripts'],
   'tests/packages': ['unit', 'stubs', 'harness'],
   ...Object.fromEntries(SHARED_PACKAGES.map((name) => [`packages/${name}`, ['src']])),
 };

@@ -3,6 +3,8 @@
     { "tsconfig": "apps/cli/tsconfig.json", "owns": "apps/cli/" },
     { "tsconfig": "apps/desktop/tsconfig.json", "owns": "apps/desktop/" },
     { "tsconfig": "apps/desktop/tsconfig.renderer.json", "owns": "apps/desktop/src/renderer/" },
+    { "tsconfig": "apps/mobile/tsconfig.json", "owns": "apps/mobile/" },
+    { "tsconfig": "apps/mobile/tsconfig.worker.json", "owns": "apps/mobile/src/worker/" },
     { "tsconfig": "packages/story-ui/tsconfig.json", "owns": "packages/story-ui/" },
     { "tsconfig": "tests/packages/tsconfig.json", "owns": "tests/packages/" }
   ],
@@ -17,13 +19,16 @@
     "apps/cli/src/index.ts",
     "apps/desktop/src/main/main.ts",
     "apps/desktop/src/preload/preload.ts",
-    "apps/desktop/src/renderer/renderer.tsx"
+    "apps/desktop/src/renderer/renderer.tsx",
+    "apps/mobile/src/ui/main.tsx",
+    "apps/mobile/src/worker/engineWorker.ts"
   ],
   "toolRoots": ["tests/packages/harness/**/*.harness.ts"],
   "testRoots": [
     "apps/cli/test/**/*.test.ts",
     "apps/cli/test/**/*.test.tsx",
     "apps/desktop/test/**/*.test.ts",
+    "apps/mobile/test/**/*.test.ts",
     "tests/packages/unit/**/*.spec.ts",
     "tests/packages/unit/**/*.spec.tsx"
   ],

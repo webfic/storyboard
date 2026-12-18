@@ -336,6 +336,17 @@
       ]
     },
     {
+      "id": "story-host-web",
+      "paths": [
+        "packages/story-host-web/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-host-web",
+        "npm run test --workspace @storyboard/package-tests -- unit/shared/webHost.spec.ts",
+        "npm run test --workspace storyboard-mobile"
+      ]
+    },
+    {
       "id": "package-tests",
       "paths": [
         "tests/packages/**"
@@ -388,6 +399,17 @@
         "npm run lint --workspace storyboard-desktop",
         "npm run test --workspace storyboard-desktop",
         "npm run build --workspace storyboard-desktop"
+      ]
+    },
+    {
+      "id": "mobile",
+      "paths": [
+        "apps/mobile/**"
+      ],
+      "checks": [
+        "npm run lint --workspace storyboard-mobile",
+        "npm run test --workspace storyboard-mobile",
+        "npm run build --workspace storyboard-mobile"
       ]
     },
     {

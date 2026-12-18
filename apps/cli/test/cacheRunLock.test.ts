@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CacheDatabase } from '@storyboard/story-cache';
 import { RunLockStore } from '../../../packages/story-workspace/src/stores/runLockStore';
-import { NodeUri, type WorkspaceRunLockHolder } from '@storyboard/story-model';
+import { type WorkspaceRunLockHolder } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 
 const workspaces: string[] = [];

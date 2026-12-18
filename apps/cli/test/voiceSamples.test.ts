@@ -6,7 +6,8 @@ import { pipelineDefaults } from '@storyboard/story-drafts';
 import { SceneDialogueStore } from '../../../packages/story-memory/src/stores/cardMemoryStores';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import { NodeFileSystem } from '@storyboard/story-host-node';
-import { getStoryboardProjectPaths, NodeUri, type SceneDialogueRecord } from '@storyboard/story-model';
+import { getStoryboardProjectPaths, type SceneDialogueRecord } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { writeCardBundleFromYaml } from './fixtures/cardBundles';

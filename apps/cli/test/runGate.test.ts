@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RunGate } from '../../../packages/story-app/src/workspace/runGate';
 import type { AcquireWorkspaceRunLockResult } from '@storyboard/story-workspace';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 
 import {
   createWorkspaceCaches,

@@ -9,7 +9,7 @@ import { SceneContextReader } from '../../../packages/story-app/src/memory/scene
 import { type WorkspaceScenes } from '@storyboard/story-scenes';
 import { type WorkspaceCards } from '@storyboard/story-cards';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import {

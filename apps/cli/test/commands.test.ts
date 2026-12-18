@@ -12,9 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import {
-  NodeUri,
-} from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import type {
   UsageRecord,
 } from '@storyboard/story-contracts';

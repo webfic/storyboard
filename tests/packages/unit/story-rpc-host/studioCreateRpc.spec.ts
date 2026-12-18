@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { NodeUri } from "../../../../packages/story-model/src/paths/nodeUri"
+import { NodeUri } from "../../../../packages/story-host-node/src/nodeUri"
 import { StudioCreateRpc } from "../../../../packages/story-rpc-host/src/studioCreateRpcHandlers"
 
 const workspaceRoot = NodeUri.file("/ws")

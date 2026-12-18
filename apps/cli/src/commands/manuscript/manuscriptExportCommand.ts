@@ -4,7 +4,8 @@ import type { CommandSpec } from '@/commands/catalog';
 import { flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
 import type { ExportManuscriptResult, LoadExportSourceResult } from '@storyboard/story-app';
-import { NodeUri, type ManuscriptExportFormat } from '@storyboard/story-model';
+import { type ManuscriptExportFormat } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { resolve } from 'node:path';
 
 export class ManuscriptExportCommand implements ICommandHandler {

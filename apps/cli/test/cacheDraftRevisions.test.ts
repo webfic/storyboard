@@ -7,7 +7,7 @@ import {
   DraftRevisionStore,
   keptDraftRevisionCount,
 } from '../../../packages/story-drafts/src/stores/draftRevisionStore';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';

@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import {
   getStoryboardProjectPaths,
-  NodeUri,
 } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import {
   STORYBOARD_RELATIVE_PATHS,
   type StoryUri,

@@ -7,10 +7,10 @@ import { FindingStore } from '../../../packages/story-cards/src/stores/findingSt
 import { type WorkspaceCaches } from '@storyboard/story-cache';
 import {
   createEmptyRevisionPlan,
-  NodeUri,
   upsertRevisionEntry,
   type RevisionPlan,
 } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';

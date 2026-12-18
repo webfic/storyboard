@@ -9,7 +9,7 @@ import { BundleWriteError } from '../../../packages/story-bundles/src/stores/ele
 import { WorkspaceCards } from '@storyboard/story-cards';
 import { StructureRepository } from '../../../packages/story-scenes/src/stores/structureRepository';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import type { ElementBundle } from '@storyboard/story-contracts';
 import { BundleFileError } from '@storyboard/story-format';
 import { NodeFileSystem } from '@storyboard/story-host-node';

@@ -8,7 +8,7 @@ import { WorkspaceManager } from '../../../packages/story-app/src/workspace/work
 import { MemoryManager } from '../../../packages/story-app/src/memory/memoryManager';
 import { ProjectRepository } from '@storyboard/story-planning';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import {

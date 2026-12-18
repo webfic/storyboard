@@ -10,9 +10,9 @@ import type {
   StyleDirective,
 } from '@storyboard/story-contracts';
 import {
-  NodeUri,
   getStoryboardProjectPaths,
 } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import {
   serializeStoryStructure,
   createDraft,

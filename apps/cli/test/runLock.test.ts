@@ -7,8 +7,8 @@ import type { WorkspaceRunLocks } from '@storyboard/story-workspace';
 import {
   workspaceRunLockTiming,
   type WorkspaceRunLockHolder,
-  NodeUri,
 } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {

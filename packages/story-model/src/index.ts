@@ -1,4 +1,3 @@
-export { NodeUri } from '#model/paths/nodeUri';
 export { computePersonaCardHash, computeBackgroundCardHash } from '#model/domain/files/cardMemory';
 export {
   computeInterviewContractHash,

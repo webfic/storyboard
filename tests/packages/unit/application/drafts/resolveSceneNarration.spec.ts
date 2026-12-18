@@ -10,7 +10,8 @@ import {
 } from '@storyboard/story-format';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { getStoryboardProjectPaths, NodeUri } from '@storyboard/story-model';
+import { getStoryboardProjectPaths } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { SceneNarrationResolver } from '@storyboard/story-drafts';
 import { NarratorCardRepository } from '@storyboard/story-cards';

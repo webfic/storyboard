@@ -30,7 +30,7 @@ export class SceneGenerationPipeline {
     const plan: readonly SceneStageId[] = this.input.stages ?? resolveScenePipelinePlan();
     const warnings: SceneStageWarning[] = [...run.checkpoints.restoreInto(run)];
 
-    this.input.observer?.onPlan(plan, run.wording.timetable);
+    this.input.observer?.onPlan(plan, run.wording.timetable, run.wording.castNames);
     for (const stage of plan) {
       if (run.checkpoints.isFinished(stage)) {
         run.report({ kind: 'stage-reused', subject: stage });

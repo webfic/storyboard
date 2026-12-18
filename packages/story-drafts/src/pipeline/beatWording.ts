@@ -18,6 +18,7 @@ export interface BeatWording {
 
 export interface PromptBeatWording extends BeatWording {
   readonly timetable: readonly ToldTimetableBeat[];
+  readonly castNames: Readonly<Record<string, string>>;
   readonly asides: readonly BeatAside[];
   readonly offscreen: OffscreenTelling;
 }
@@ -29,16 +30,26 @@ export function wordBeatsForPrompt(
 ): PromptBeatWording {
   const telling: BeatTelling = new BeatTelling(beats, { jumpMinutes });
   const offscreen: OffscreenTelling = tellOffscreen(beats, castName);
+  const timetable: readonly ToldTimetableBeat[] = telling.listToldBeats();
 
   return {
     castName,
     beatTime: (index) => telling.tellBeat(index),
     passageTime: (indexes) => telling.tellPassage(indexes),
     offscreenAt: (index) => offscreen.linesAt(index),
-    timetable: telling.listToldBeats(),
+    timetable,
+    castNames: nameTimetableCast(timetable, castName),
     asides: telling.listAsides(),
     offscreen,
   };
+}
+
+function nameTimetableCast(
+  timetable: readonly ToldTimetableBeat[],
+  castName: (ref: string) => string,
+): Readonly<Record<string, string>> {
+  const refs: readonly string[] = [...new Set(timetable.flatMap(({ presences }) => presences.map(({ who }) => who)))];
+  return Object.fromEntries(refs.map((ref) => [ref, castName(ref)]).filter(([ref, name]) => name !== ref));
 }
 
 function describeTimeOf(beat: SceneBeat | undefined): string | undefined {

@@ -214,15 +214,15 @@ describe("what the trace and the input hash keep (#339)", () => {
     expect(chronologyHashInput(undefined)).toBeUndefined()
   })
 
-  it("records ids for the trace and the events themselves for the hash", () => {
+  it("records ids with the lines told for the trace and the events themselves for the hash", () => {
     const told: ChronologyEvent = event("day4", { day: 4 }, "배를 고친다")
     const secret: ChronologyEvent = event("letter", { day: 4 }, "남의 편지를 숨긴다", { reveal: "s4" })
     const telling: ChronologyTelling = tellAt("s3", [told, secret])
 
     expect(describeToldChronology(telling)).toEqual({
       gap: "앞 씬과의 사이: 사흘 뒤, 저녁",
-      told: ["day4"],
-      checkOnly: [{ event: "letter", why: "secret" }]
+      told: [{ event: "day4", line: "하루 전, 준: 배를 고친다" }],
+      checkOnly: [{ event: "letter", line: "4일째, 준: 남의 편지를 숨긴다 · 아는 인물: 준", why: "secret" }]
     })
     expect(chronologyHashInput(telling)).toEqual({ gap: "앞 씬과의 사이: 사흘 뒤, 저녁", told: [told], checkOnly: [secret] })
   })

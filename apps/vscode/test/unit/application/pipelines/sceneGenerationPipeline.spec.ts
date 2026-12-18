@@ -831,6 +831,40 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
     ]);
   });
 
+  it('hands the names of the cast in the timetable with the plan, and none for a ref it cannot name', async () => {
+    const names: unknown[] = [];
+    const castScene = (context: SceneContext): SceneContext =>
+      ({
+        ...context,
+        scene: {
+          ...context.scene,
+          card: {
+            type: 'scene',
+            id: '01-opening',
+            beats: [
+              { text: '밥을 먹는다', place: '집 식탁', time: at('아침 7시'), cast: ['elia', 'stranger'] },
+              { text: '교문을 나선다', place: '학교 교문 앞', time: at('오후 4시'), cast: ['jihoon'] },
+            ],
+          },
+        },
+      }) as SceneContext;
+
+    await runSceneGenerationPipeline({
+      sceneStem: '01-opening',
+      context: castScene(contextFor([eliaCard, jihoonCard], '본문')),
+      aiService: createRecordingAiService(),
+      format: 'novel',
+      observer: {
+        onPlan: (_stageIds, _timetable, castNames) => names.push(castNames),
+        onEvent: () => undefined,
+        onStageStart: () => undefined,
+        onStageEnd: () => undefined,
+      },
+    });
+
+    expect(names).toEqual([{ elia: '엘리아', jihoon: '지훈' }]);
+  });
+
   it('marks the planned segments for the skeleton and keeps breaks only there', async () => {
     const ai = createRecordingAiService();
     ai.draftSceneSkeleton.mockResolvedValueOnce(

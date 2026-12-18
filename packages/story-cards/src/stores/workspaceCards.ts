@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
   type CardBundleKind,
   type CardRoster,
@@ -268,7 +266,7 @@ export class WorkspaceCards implements ICardRepository {
     const newIds: Map<string, string> = new Map(
       cards
         .filter((card) => this.findBundle(roster, kindOfCard(card), card.id) === undefined)
-        .map((card) => [`${kindOfCard(card)}:${card.id}`, randomUUID()]),
+        .map((card) => [`${kindOfCard(card)}:${card.id}`, crypto.randomUUID()]),
     );
     const lookup: ElementSlugLookup = {
       slugOf: roster.lookup.slugOf,
@@ -277,7 +275,7 @@ export class WorkspaceCards implements ICardRepository {
 
     const written: StoryUri[] = [];
     for (const card of cards) {
-      const newId: string = newIds.get(`${kindOfCard(card)}:${card.id}`) ?? randomUUID();
+      const newId: string = newIds.get(`${kindOfCard(card)}:${card.id}`) ?? crypto.randomUUID();
       written.push(await this.writePlannedCard(workspaceRoot, card, { roster, lookup, newId, source }));
     }
 
@@ -295,7 +293,7 @@ export class WorkspaceCards implements ICardRepository {
       .find((bundle) => bundle.header.slug === card.id);
     const planned: ElementBundleContent<NarratorHeader> = planNarratorBundle(card, {
       ...optionalCurrent(current),
-      newId: randomUUID(),
+      newId: crypto.randomUUID(),
       lookup: roster.lookup,
       source,
     });
@@ -368,7 +366,7 @@ export class WorkspaceCards implements ICardRepository {
       for (const copy of copies.slice(1)) {
         await repository.writeBundle(copy.header.kind, {
           directoryName: copy.path.split('/').at(-1) ?? copy.path,
-          header: { ...copy.header, id: randomUUID() },
+          header: { ...copy.header, id: crypto.randomUUID() },
           statements: copy.statements,
         });
         reassigned.push(copy.path);
@@ -461,7 +459,7 @@ export class WorkspaceCards implements ICardRepository {
     const planned: PlannedCard = this.planCard(card, {
       roster,
       lookup: roster.lookup,
-      newId: current?.header.id ?? randomUUID(),
+      newId: current?.header.id ?? crypto.randomUUID(),
       source,
     });
     const currentLines: ReadonlySet<string> = new Set(

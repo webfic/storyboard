@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type {
   StudioChatTurn,
   StudioEntity,
@@ -95,9 +93,9 @@ export class StudioEditUseCase implements IUseCase<StudioEditRequest, StudioEdit
       return { ok: false, kind: 'missing', message: `고칠 대상이 없습니다: ${request.entity.key}` };
     }
 
-    const sessionId: string = randomUUID();
+    const sessionId: string = crypto.randomUUID();
     const createdAt: string = new Date().toISOString();
-    const userTurn: StudioChatTurn = { id: randomUUID(), role: 'user', text: request.instruction };
+    const userTurn: StudioChatTurn = { id: crypto.randomUUID(), role: 'user', text: request.instruction };
     const replies: readonly StudioChatTurn[] = await this.runChat(request, entityContext);
     const proposal: StudioProposalTurn | undefined = findProposal(replies);
     const shouldKeepSession: boolean = request.isPreview !== true;
@@ -141,7 +139,7 @@ export class StudioEditUseCase implements IUseCase<StudioEditRequest, StudioEdit
       ...(request.attribution === undefined ? {} : { attribution: request.attribution }),
       resolveLookup: (requests) => context.resolveLookups(request.workspaceRoot, requests),
       resolveFollowUps: (followUps) => context.resolveFollowUps(request.workspaceRoot, followUps),
-      createTurnId: () => randomUUID(),
+      createTurnId: () => crypto.randomUUID(),
     });
   }
 

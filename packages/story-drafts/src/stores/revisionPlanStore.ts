@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
   parseRevisionPlan,
   serializeRevisionPlan,
@@ -23,7 +21,7 @@ export class RevisionPlanStore {
 
   public save(plan: RevisionPlan): StoredRevisionPlan {
     const stored: StoredRevisionPlan = {
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       createdAt: this.now().toISOString(),
       plan,
     };

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '#model/domain/contentHash';
 
 import type { z } from 'zod';
 
@@ -21,7 +21,7 @@ export function computeInterviewContractHash(setting: ProjectSetting | undefined
     tags: setting?.tags ?? [],
   };
 
-  return `sha256:${createHash('sha256').update(JSON.stringify(digestSource)).digest('hex')}`;
+  return `sha256:${sha256Hex(JSON.stringify(digestSource))}`;
 }
 
 export function computeInterviewSceneHash(scene: SceneFile): string {
@@ -31,7 +31,7 @@ export function computeInterviewSceneHash(scene: SceneFile): string {
     beats: (scene.card.beats ?? []).map((beat) => sceneBeatText(beat)),
   };
 
-  return `sha256:${createHash('sha256').update(JSON.stringify(digestSource)).digest('hex')}`;
+  return `sha256:${sha256Hex(JSON.stringify(digestSource))}`;
 }
 
 export function parseInterviewAxesFile(text: string): InterviewAxesFile {

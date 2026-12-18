@@ -20,7 +20,7 @@ import {
   type StoryboardProject,
 } from '@storyboard/story-format';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '@storyboard/story-model';
 
 import type {
   StoryboardProjectPaths,
@@ -236,7 +236,7 @@ async function snapshotDirectory(fs: IFileSystem, uri: StoryUri): Promise<StoryF
 }
 
 function sha256(bytes: Uint8Array): string {
-  return createHash('sha256').update(bytes).digest('hex');
+  return sha256Hex(bytes);
 }
 
 function formatParseError(error: unknown): string {

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { ConfigBridge } from '@storyboard/story-settings';
 import type {
   NarratorInterviewAnswer,
@@ -325,7 +323,7 @@ export class NarratorInterviewStrategy implements IQuestionStrategy {
     }
 
     const record: InterviewRecord = {
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       sessionId,
       askedAt: this.now().toISOString(),
       source: { kind: 'beat', sceneStem: beat.sceneStem, beatIndex: beat.beatIndex },

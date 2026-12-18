@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import {
   type ProjectFormat,
   type StoryboardProject,
@@ -17,7 +16,7 @@ export interface CreateProjectJsonInput {
 export function createDefaultProjectJson(input: CreateProjectJsonInput): StoryboardProject {
   return {
     version: storyboardProjectVersion,
-    id: randomUUID(),
+    id: crypto.randomUUID(),
     name: input.name.trim(),
     format: input.format ?? 'novel',
     language: input.language ?? 'ko',

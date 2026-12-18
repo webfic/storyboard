@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { SceneRenameStep } from '@storyboard/story-model';
 import { z } from 'zod';
 
@@ -54,7 +52,7 @@ export class JournalStore {
 
   public beginSceneRename(steps: readonly SceneRenameStep[]): SceneRenameJournal {
     const journal: SceneRenameJournal = {
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       createdAt: this.now().toISOString(),
       completedSteps: 0,
       steps,

@@ -20,7 +20,16 @@ export class NovelModule implements IApplicationModule {
   public constructor(private readonly platform: IPlatformServices) {}
 
   public initialize(_context: vscode.ExtensionContext): void {
-    const { runGate, logger, manuscript, memory, novel, proposalReviewService } = this.platform;
+    const {
+      runGate,
+      logger,
+      manuscript,
+      memory,
+      novel,
+      proposalReviewService,
+      drafts,
+      studioLauncher,
+    } = this.platform;
 
     this.disposables.add(
       new CommandRegistrar().register([
@@ -30,7 +39,7 @@ export class NovelModule implements IApplicationModule {
         new AssembleManuscriptCommand({ manuscript, logger }),
         new ReviewManuscriptCommand({ logger, manuscript }),
         new SummarizeChaptersCommand({ logger, memory }),
-        new GenerateNovelCommand({ novel, runGate }),
+        new GenerateNovelCommand({ novel, runGate, drafts, launcher: studioLauncher }),
         new ExportManuscriptCommand({ manuscript, logger }),
       ]),
     );

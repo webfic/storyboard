@@ -19,6 +19,7 @@ import type {
 import type { StudioChatStage } from '@storyboard/story-app';
 import type { CardManager } from '@storyboard/story-app';
 import type { InterviewManager } from '@storyboard/story-app';
+import type { StudioQuestionDesk } from '@storyboard/story-app';
 import {
   type StudioManager,
   type IStudioSessionRepository,
@@ -33,6 +34,7 @@ import { StudioProposalRpc } from '@/presentation/messaging/studioProposalRpcHan
 import { StudioSessionRpc } from '@/presentation/messaging/studioSessionRpcHandlers';
 import { StudioInterviewRpc } from '@/presentation/messaging/studioInterviewRpcHandlers';
 import { StudioPendingRpc } from '@/presentation/messaging/studioPendingRpcHandlers';
+import { StudioQuestionRpc } from '@/presentation/messaging/studioQuestionRpcHandlers';
 import {
   computeStudioTarget,
   resolveActiveStudioFocus,
@@ -65,6 +67,7 @@ export class SidebarStudioProvider implements vscode.WebviewViewProvider, vscode
       InterviewManager,
       'start' | 'next' | 'answer' | 'confirm' | 'finish'
     >,
+    private readonly questions: Pick<StudioQuestionDesk, 'list' | 'answer'>,
     private readonly launcher: StudioLauncher,
     private readonly logger: IStoryboardLogger,
   ) {}
@@ -73,6 +76,7 @@ export class SidebarStudioProvider implements vscode.WebviewViewProvider, vscode
     return vscode.Disposable.from(
       vscode.window.registerWebviewViewProvider(sidebarViewIds.studio, this),
       this.launcher.onDidRequestCreate(() => void this.forwardCreateRequest()),
+      this.launcher.onDidRequestQuestions(() => void this.forwardQuestionRequest()),
       this,
       this.toolDiagnostics,
     );
@@ -108,6 +112,20 @@ export class SidebarStudioProvider implements vscode.WebviewViewProvider, vscode
         payload: { kind },
       });
     }
+  }
+
+  private async forwardQuestionRequest(): Promise<void> {
+    if (!this.isWebviewMounted || !this.launcher.takePendingQuestions()) {
+      return;
+    }
+
+    const target: StudioTarget = await computeStudioTarget(resolveActiveStudioFocus());
+    this.lastTargetKey = JSON.stringify(target);
+    await this.webviewView?.webview.postMessage({
+      type: 'event',
+      method: 'studio.openQuestions',
+      payload: target,
+    });
   }
 
   private async bootstrapWebview(webviewView: vscode.WebviewView): Promise<void> {
@@ -206,6 +224,10 @@ export class SidebarStudioProvider implements vscode.WebviewViewProvider, vscode
       ...new StudioInterviewRpc({
         interviews: this.interviews,
         cards: this.cards,
+        getProjectRoot: () => resolveStoryboardWorkspaceRoot(),
+      }).handlers(),
+      ...new StudioQuestionRpc({
+        questions: this.questions,
         getProjectRoot: () => resolveStoryboardWorkspaceRoot(),
       }).handlers(),
     };

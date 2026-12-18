@@ -41,6 +41,7 @@ export interface IPlatformServices extends Pick<
   | 'project'
   | 'workspace'
   | 'studio'
+  | 'studioQuestions'
   | 'runGate'
   | 'ai'
   | 'settings'
@@ -135,6 +136,7 @@ export class PlatformModule implements IApplicationModule {
       project: application.project,
       workspace: application.workspace,
       studio: application.studio,
+      studioQuestions: application.studioQuestions,
       runGate: application.runGate,
       ai: application.ai,
       settings: application.settings,

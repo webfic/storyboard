@@ -307,6 +307,15 @@ export type {
   CardPendingOrigin,
 } from '#contracts/records/sidebarCards';
 export type {
+  StudioQuestionAnswer,
+  StudioQuestionChoice,
+  StudioQuestionKind,
+  StudioQuestionPicks,
+  StudioQuestionScope,
+  StudioQuestionSet,
+  StudioQuestionView,
+} from '#contracts/records/studioQuestions';
+export type {
   CharacterRosterEntry,
   RelationListCharacter,
 } from '#contracts/records/relationRoster';

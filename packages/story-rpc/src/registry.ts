@@ -102,6 +102,12 @@ import {
   interviewsStartResponsePayloadSchema,
 } from '#rpc/interviews';
 import {
+  questionsAnswerRequestPayloadSchema,
+  questionsAnswerResponsePayloadSchema,
+  questionsListRequestPayloadSchema,
+  questionsListResponsePayloadSchema,
+} from '#rpc/questions';
+import {
   workspaceRunCommandRequestPayloadSchema,
   workspaceRunCommandResponsePayloadSchema,
 } from '#rpc/commands';
@@ -155,6 +161,8 @@ export const storyboardRequestPayloadSchemas = {
   'interviews.answer': interviewsAnswerRequestPayloadSchema,
   'interviews.confirm': interviewsConfirmRequestPayloadSchema,
   'interviews.finish': interviewsSessionRequestPayloadSchema,
+  'questions.list': questionsListRequestPayloadSchema,
+  'questions.answer': questionsAnswerRequestPayloadSchema,
 } satisfies Readonly<Record<string, z.ZodType>>;
 
 export const storyboardResponsePayloadSchemas = {
@@ -205,6 +213,8 @@ export const storyboardResponsePayloadSchemas = {
   'interviews.answer': interviewsAnswerResponsePayloadSchema,
   'interviews.confirm': interviewsConfirmResponsePayloadSchema,
   'interviews.finish': interviewsFinishResponsePayloadSchema,
+  'questions.list': questionsListResponsePayloadSchema,
+  'questions.answer': questionsAnswerResponsePayloadSchema,
   'workspace.runCommand': workspaceRunCommandResponsePayloadSchema,
 } satisfies Readonly<Record<string, z.ZodType>>;
 

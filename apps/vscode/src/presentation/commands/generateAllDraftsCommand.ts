@@ -14,11 +14,14 @@ import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspac
 import { stageProgressLabel } from '@/presentation/commands/sceneStageLabels';
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';
 import { runHoldingWorkspaceLock } from '@/presentation/commands/workspaceRunLock';
+import { offerOpenQuestions } from '@/presentation/commands/studioQuestionPrompts';
+import type { StudioLauncher } from '@/presentation/providers/studioLauncher';
 
 export type GenerateAllDraftsCommandDependencies = {
   readonly runGate: Pick<RunGate, 'hold'>;
-  readonly drafts: Pick<DraftManager, 'generateAll'>;
+  readonly drafts: Pick<DraftManager, 'generateAll' | 'confirmations'>;
   readonly logger: IStoryboardLogger;
+  readonly launcher: Pick<StudioLauncher, 'requestQuestions'>;
 };
 
 export class GenerateAllDraftsCommand implements IExtensionCommand {
@@ -66,6 +69,17 @@ export class GenerateAllDraftsCommand implements IExtensionCommand {
   }
 
   private async reportSummary(summary: GenerateAllDraftsSummary): Promise<void> {
+    if (summary.heldMessage !== undefined) {
+      await offerOpenQuestions(
+        {
+          confirmations: this.dependencies.drafts.confirmations,
+          launcher: this.dependencies.launcher,
+        },
+        `생성 ${summary.generated}건 뒤 멈췄습니다. 남은 씬 ${summary.pausedWithRemaining ?? 0}개는 초고가 정한 것을 확인한 뒤에 씁니다.`,
+      );
+      return;
+    }
+
     const parts: string[] = [
       `총 ${summary.sceneCount}개 씬 중 생성 ${summary.generated}건, 캐시 재사용 ${summary.cacheHits}건`,
     ];

@@ -26,6 +26,7 @@ import { ChronologyProposalDesk } from '#app/planning/chronologyProposalDesk';
 import { DraftConfirmationDesk } from '#app/drafts/draftConfirmationDesk';
 import { DraftConfirmations } from '#app/drafts/draftConfirmations';
 import { EventSceneMaker } from '#app/planning/eventSceneMaker';
+import { StudioQuestionDesk } from '#app/studio/studioQuestionDesk';
 import { SceneQuestionDesk } from '#app/scenes/sceneQuestionDesk';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import { buildCardStores, type CardStores } from '#app/composition/cardStores';
@@ -88,6 +89,7 @@ interface EngineGraph {
   readonly chronologyProposalDesk: ChronologyProposalDesk;
   readonly draftConfirmationDesk: DraftConfirmationDesk;
   readonly eventSceneMaker: EventSceneMaker;
+  readonly studioQuestionDesk: StudioQuestionDesk;
   readonly manuscriptDesk: ManuscriptManager;
   readonly noteDesk: NoteManager;
   readonly interviewDesk: InterviewManager;
@@ -122,6 +124,7 @@ export class StoryboardApplication {
   public readonly chronologyProposals: ChronologyProposalDesk;
   public readonly draftConfirmations: DraftConfirmationDesk;
   public readonly eventScenes: EventSceneMaker;
+  public readonly studioQuestions: StudioQuestionDesk;
   public readonly workspace: WorkspaceManager;
   public readonly runGate: RunGate;
   private readonly resourceRoots: readonly StoryUri[];
@@ -153,6 +156,7 @@ export class StoryboardApplication {
     this.chronologyProposals = services.chronologyProposalDesk;
     this.draftConfirmations = services.draftConfirmationDesk;
     this.eventScenes = services.eventSceneMaker;
+    this.studioQuestions = services.studioQuestionDesk;
     this.workspace = services.workspaceDesk;
     this.runGate = services.workspaceDesk.runGate;
     this.resourceRoots = dependencies.resourceRoots ?? [];
@@ -372,6 +376,13 @@ function buildServices(
     scenes: foundation.scenes,
     studio: studioDesk,
   });
+  const studioQuestionDesk: StudioQuestionDesk = new StudioQuestionDesk({
+    sceneQuestions: sceneDesk.questions,
+    proposals: chronologyProposalDesk,
+    confirmations: draftConfirmationDesk,
+    cards: cardDesk,
+    drafts: draftDesk,
+  });
   const runLocks: WorkspaceRunLocks = new WorkspaceRunLocks({ caches: foundation.caches });
   const workspaceDesk: WorkspaceManager = new WorkspaceManager({
     fileSystem: foundation.fileSystem,
@@ -412,6 +423,7 @@ function buildServices(
     chronologyProposalDesk,
     draftConfirmationDesk,
     eventSceneMaker,
+    studioQuestionDesk,
     manuscriptDesk,
     noteDesk,
     interviewDesk,

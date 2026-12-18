@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 
 import type { NovelApprovalKind, NovelPipelineResult } from '@storyboard/story-app';
 import type { NovelManager, NovelRunResult } from '@storyboard/story-app';
-import type { RunGate } from '@storyboard/story-app';
+import type { DraftManager, RunGate } from '@storyboard/story-app';
 import {
   validateGenerationContract,
   getStoryboardProjectPaths,
@@ -16,6 +16,8 @@ import type { StoryboardProjectPaths } from '@storyboard/story-model';
 import type { ContractFieldKey, StoryboardProject } from '@storyboard/story-format';
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';
 import { runHoldingWorkspaceLock } from '@/presentation/commands/workspaceRunLock';
+import { offerOpenQuestions } from '@/presentation/commands/studioQuestionPrompts';
+import type { StudioLauncher } from '@/presentation/providers/studioLauncher';
 
 const contractFieldLabels: Record<ContractFieldKey, string> = {
   genre: '장르',
@@ -34,6 +36,8 @@ const runModeLabels: Record<NovelRunMode, string> = {
 export interface GenerateNovelCommandDependencies {
   readonly runGate: Pick<RunGate, 'hold'>;
   readonly novel: Pick<NovelManager, 'run' | 'runState' | 'findResumableRun'>;
+  readonly drafts: Pick<DraftManager, 'confirmations'>;
+  readonly launcher: Pick<StudioLauncher, 'requestQuestions'>;
 }
 
 export class GenerateNovelCommand implements IExtensionCommand {
@@ -205,9 +209,18 @@ export class GenerateNovelCommand implements IExtensionCommand {
       return;
     }
 
-    await vscode.window.showWarningMessage(
-      `${pipelineResult.message} (다시 실행하면 이어서 진행합니다.)`,
+    const isOffered: boolean = await offerOpenQuestions(
+      {
+        confirmations: this.dependencies.drafts.confirmations,
+        launcher: this.dependencies.launcher,
+      },
+      `${pipelineResult.message} 다시 실행하면 이어서 진행합니다.`,
     );
+    if (!isOffered) {
+      await vscode.window.showWarningMessage(
+        `${pipelineResult.message} (다시 실행하면 이어서 진행합니다.)`,
+      );
+    }
   }
 }
 

@@ -133,10 +133,12 @@ export const studioCreatePendingRequestPayloadSchema: z.ZodType<StudioCreatePend
   z.object({});
 export interface StudioCreatePendingResponsePayload {
   kind?: StudioCreatableKind;
+  openQuestions?: boolean;
 }
 export const studioCreatePendingResponsePayloadSchema: z.ZodType<StudioCreatePendingResponsePayload> =
   z.object({
     kind: z.enum(studioCreatableKinds).optional(),
+    openQuestions: z.boolean().optional(),
   });
 export interface StudioChatCancelResponsePayload {
   [key: string]: never;

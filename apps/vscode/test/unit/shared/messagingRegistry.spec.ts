@@ -26,6 +26,8 @@ const expectedMethods = [
   'interviews.start',
   'project.readContract',
   'project.updateContract',
+  'questions.answer',
+  'questions.list',
   'relations.list',
   'scenes.generateDraft',
   'scenes.list',

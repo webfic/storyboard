@@ -36,6 +36,7 @@ export class WorkbenchModule implements IApplicationModule {
       settings,
       studio,
       studioLauncher,
+      studioQuestions,
     } = this.platform;
     const configFiles = (): { readonly user: string; readonly workspace?: string } => ({
       user: homeStores.paths.configFile,
@@ -65,6 +66,7 @@ export class WorkbenchModule implements IApplicationModule {
         studio.followUps,
         { drafts, project },
         interviews,
+        studioQuestions,
         studioLauncher,
         logger,
       ).register(),

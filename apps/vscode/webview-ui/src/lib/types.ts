@@ -176,6 +176,7 @@ export interface StoryboardEventMessage {
     | 'studio.targetChanged'
     | 'studio.chat.progress'
     | 'studio.beginCreate'
+    | 'studio.openQuestions'
     | 'usage.changed'
     | 'ai.generateStream.chunk';
   readonly payload: unknown;

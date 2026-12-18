@@ -7,7 +7,7 @@ import type {
   ChronologyWhen,
   StoryChronology,
 } from '#format/format/chronology';
-import { chronologyDayIndex, chronologyMinuteOfDay } from '#format/format/chronologyWhen';
+import { chronologyDayIndex, chronologyMinuteOfDay, describeChronologyPoint } from '#format/format/chronologyWhen';
 
 export interface ChronologySceneSketch {
   readonly id: string;
@@ -89,6 +89,7 @@ function eventRow(event: ChronologyEvent): ChronologyRow {
 }
 
 const unknownMinute: number = Number.MAX_SAFE_INTEGER;
+const unknownTimeLabel: string = '때 모름';
 
 function compareRows(left: ChronologyRow, right: ChronologyRow): number {
   return (
@@ -96,6 +97,18 @@ function compareRows(left: ChronologyRow, right: ChronologyRow): number {
     (left.minute ?? unknownMinute) - (right.minute ?? unknownMinute) ||
     (left.order ?? unknownMinute) - (right.order ?? unknownMinute)
   );
+}
+
+export function describeChronologyRowTime(row: ChronologyRow, rows: readonly ChronologyRow[]): string {
+  const point: string = describeChronologyPoint(row.when);
+  if (point.length > 0) {
+    return point;
+  }
+
+  const isOrderedAfterTimedRows: boolean = rows.some(
+    (other) => other.dayIndex === row.dayIndex && other.minute !== undefined,
+  );
+  return isOrderedAfterTimedRows ? unknownTimeLabel : '';
 }
 
 export function arrangeChronology(

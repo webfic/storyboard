@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   arrangeChronology,
+  describeChronologyRowTime,
   describeChronologyWhen,
   findChronologyIssues,
   parseStoryChronology,
@@ -144,6 +145,36 @@ describe("chronology table", () => {
     ])
     expect(table.rows[2]?.when).toEqual({ day: 1, part: "evening" })
     expect(table.unplaced.map(({ id }) => id)).toEqual([market])
+  })
+
+  it("says a scene's time is unknown only on a day that also has timed rows, which it follows", () => {
+    const chronology: StoryChronology = parseStoryChronology(
+      [
+        "scenes:",
+        `  - scene: ${arrival}`,
+        "    day: 1",
+        "    from: author",
+        `  - scene: ${market}`,
+        "    day: 2",
+        "    from: author",
+        "events:",
+        "  - id: lamp",
+        "    when:",
+        "      day: 1",
+        "      part: night",
+        "    what: 노인이 등대의 불을 바꾼다.",
+        "    from: author",
+        ""
+      ].join("\n"),
+      "chronology.yaml"
+    )
+    const table: ChronologyTable = arrangeChronology(chronology, [sketch(arrival, 1), sketch(market, 2)])
+
+    expect(table.rows.map((row) => `${row.id}:${describeChronologyRowTime(row, table.rows)}`)).toEqual([
+      "lamp:밤",
+      `${arrival}:때 모름`,
+      `${market}:`
+    ])
   })
 })
 

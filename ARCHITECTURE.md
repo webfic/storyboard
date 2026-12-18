@@ -277,6 +277,7 @@ events:
 - `events[]`는 사건마다 slug `id`, 때(`when`: `day`나 `before`, 선택으로 `clock` 또는 `part`, `until`), `what`, 선택으로 `who`(인물 카드 uuid), `place`(배경 카드 uuid나 글), `knows`(처음부터 아는 인물, 비우면 `who`), `learns`(나중에 알게 되는 인물과 그 씬), `reveal`(독자에게 밝히는 씬), `tell`(밝히기 전이라도 아는 인물이 나오는 씬의 생성에 알릴지)을 가진다.
 - `from`은 적은 쪽이다(`author`·`agent`). CLI로 적으면 `author`다.
 - 엔진은 카드와 씬을 uuid로 가리키므로 씬 이름을 바꿔도 이 파일은 그대로다. `scene remove`는 그 씬의 자리를 지우고, 그 씬을 가리키던 `reveal`·`learns`를 다음 씬(마지막 씬이면 앞 씬)으로 옮긴 뒤 알려 준다. `card remove`는 그 카드를 사건의 `who`·`knows`·`learns`·`place`에서 빼고, `--force` 전에 이 파일을 가리키는 곳으로 보여 준다.
+- 표의 순서는 날, 그 안에서 때(`clock`이나 `part`)의 시각, 때가 없는 줄은 그날 맨 뒤에 읽는 순서다(`arrangeChronology`). 때가 있는 줄과 같은 날에 놓인, 때가 없는 줄은 «때 모름»으로 보인다(`describeChronologyRowTime`). 생성은 순서가 아니라 시각을 견주므로, 때가 없는 씬에는 같은 날의 사건을 앞선 일로 전하지 않는다.
 - `chronology show`와 `doctor`는 모델 없이 어긋남을 찾는다. 한 인물이 같은 날 같은 시각에 두 곳에 있음(경고), 같은 때(`part`)에 두 곳에 있음(살펴볼 것), 회상 표시 없이 앞 씬보다 이른 씬, 알게 되는 씬에 나오지 않는 인물, 없는 씬·카드를 가리키는 항목이다. 읽지 못하는 파일은 `doctor`의 실패다.
 - 생성은 씬마다 연대기에서 알릴 것을 고른다(`format/chronologyTelling.ts`, 읽기는 `memory/sceneChronologyTeller.ts`). 씬이 날에 놓였으면 읽는 순서로 앞 씬(회상 씬은 건너뛴다)과의 간격과, 씬 인물이 마지막으로 나온 씬 뒤의 사건 가운데 알려도 되는 것(최근 8줄)을 `[씬 사이]`로 뼈대와 배우 뼈대의 중재에 넘긴다(`buildSkeletonContext`). 날짜와 «N일째»는 넘기지 않고, 사건마다 시점 인물이 아는지를 적는다. 퇴고에는 같은 줄이 «씬 사이 —»로 설정에 간다.
 - 알려도 되는지는 `format/chronologyKnowledge.ts`가 정한다. `reveal`이 지금 씬보다 뒤이거나 그 순서를 모르면 비밀이고, 비밀은 `tell: true`이며 아는 인물(`knows`, 비면 `who`, 앞 씬에서 `learns`한 인물)이 씬에 있을 때만 알린다. 밝히는 씬에서는 그 사건을 «이 씬에서 밝혀짐»과 함께 넘긴다. `scene plot`의 화면 밖 채우기(`listToldDayEvents`)도 같은 규칙을 쓴다.

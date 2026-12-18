@@ -35,7 +35,7 @@ function findEndOfCentralDirectory(view: DataView): number {
 }
 
 async function inflateRaw(compressed: Uint8Array): Promise<Uint8Array> {
-  const inflated: ReadableStream<Uint8Array> = new Blob([compressed])
+  const inflated: ReadableStream<Uint8Array> = new Blob([new Uint8Array(compressed)])
     .stream()
     .pipeThrough(new DecompressionStream('deflate-raw'));
   return new Uint8Array(await new Response(inflated).arrayBuffer());

@@ -54,7 +54,7 @@ function encodeBase64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function decodeBase64Url(segment: string): Uint8Array {
+function decodeBase64Url(segment: string): Uint8Array<ArrayBuffer> {
   const base64: string = segment.replace(/-/g, '+').replace(/_/g, '/');
   const padded: string = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
   return Uint8Array.from(atob(padded), (character: string): number => character.charCodeAt(0));

@@ -8,6 +8,7 @@ import { CardRpc } from '#rpc-host/cardRpcHandlers';
 import { ContractRpc } from '#rpc-host/contractRpcHandlers';
 import { SceneRpc } from '#rpc-host/sceneRpcHandlers';
 import { DraftRpc } from '#rpc-host/draftRpcHandlers';
+import { ManuscriptRpc } from '#rpc-host/manuscriptRpcHandlers';
 import { NovelRpc } from '#rpc-host/novelRpcHandlers';
 import { WorkspaceRpc } from '#rpc-host/workspaceRpcHandlers';
 import type { StoryboardRpcHandlers } from '#rpc-host/screenRpcServer';
@@ -70,6 +71,7 @@ export class ScreenRpcHandlers {
         getProjectRoot,
         publish: this.deps.publish,
       }).handlers(),
+      ...new ManuscriptRpc({ manuscript: app.manuscript, getProjectRoot }).handlers(),
       ...new WorkspaceRpc({
         workspace: app.workspace,
         getNewWorkFolder: this.deps.getNewWorkFolder,

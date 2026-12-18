@@ -146,6 +146,36 @@ describe("RunDrawer", () => {
     })
   })
 
+  it("hands over the assembled manuscript as a file", async () => {
+    const createObjectURL = vi.fn(() => "blob:manuscript")
+    const revokeObjectURL = vi.fn()
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL }))
+    const clicked: string[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push(this.download)
+    })
+    const transport = drawerTransport({
+      "manuscript.export": () => ({ isReady: true, projectName: "달빛 서점", markdown: "# 달빛 서점" }),
+    })
+    renderDrawer(transport)
+
+    fireEvent.click(await screen.findByText("원고 받기 (.md)"))
+
+    expect(await screen.findByText("원고를 파일로 내보냅니다.")).toBeTruthy()
+    expect(clicked).toEqual(["달빛 서점.md"])
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:manuscript")
+    click.mockRestore()
+    vi.unstubAllGlobals()
+  })
+
+  it("says when no manuscript has been assembled yet", async () => {
+    renderDrawer(drawerTransport({ "manuscript.export": () => ({ isReady: false, reason: "not-assembled" }) }))
+
+    fireEvent.click(await screen.findByText("원고 받기 (.md)"))
+
+    expect(await screen.findByText(/조립된 원고가 아직 없습니다/)).toBeTruthy()
+  })
+
   it("shows why a run could not start", async () => {
     const transport = drawerTransport({
       "novel.run": () => {

@@ -31,6 +31,11 @@ async function cli(...args: string[]): Promise<number> {
   return (await new CommandDispatcher(deps()).dispatch([...args, '--json'])).exitCode;
 }
 
+async function showText(): Promise<string> {
+  const result = await new CommandDispatcher(deps()).dispatch(['chronology', 'show', '--json']);
+  return (JSON.parse(result.stdout) as { message: string }).message;
+}
+
 function createApplication(): StoryboardApplication {
   return new StoryboardApplication(
     {
@@ -132,7 +137,9 @@ describe('the chronology board for VS Code (#339 step 13)', () => {
       isAgent: false,
     });
     expect(errand?.path).toBeUndefined();
-    expect(letter).toMatchObject({ kind: 'scene', id: '003-letter', path: 'scene/003-letter.card/card.yaml' });
+    expect(letter).toMatchObject({ kind: 'scene', id: '003-letter', time: '때 모름', path: 'scene/003-letter.card/card.yaml' });
+    expect(dayOf(placed.days, '1일째').items[0]).toMatchObject({ id: '001-harbor', time: '' });
+    expect(await showText()).toContain('씬 003-letter «letter» — 때 모름 · 준');
     expect(placed.people.map(({ name, path }) => `${name} ${path}`)).toEqual([
       '하나 character/hana.card/card.yaml',
       '준 character/jun.card/card.yaml',

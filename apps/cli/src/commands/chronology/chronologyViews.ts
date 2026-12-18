@@ -1,7 +1,7 @@
 import { describeChronologyFinding, type ChronologyView } from '@storyboard/story-app';
 import {
   describeChronologyDay,
-  describeChronologyPoint,
+  describeChronologyRowTime,
   describeChronologyWhen,
   isChronologyConflict,
   type ChronologyFinding,
@@ -13,11 +13,12 @@ function nameOf(names: ReadonlyMap<string, string>, id: string): string {
   return names.get(id) ?? id;
 }
 
-function describeRow(row: ChronologyRow, names: ReadonlyMap<string, string>): string {
+function describeRow(row: ChronologyRow, view: ChronologyView): string {
+  const { names } = view;
   const head: string =
     row.kind === 'scene' ? `씬 ${nameOf(names, row.id)} «${row.what}»` : `사건 ${row.id}: ${row.what}`;
   const details: readonly string[] = [
-    describeChronologyPoint(row.when),
+    describeChronologyRowTime(row, view.table.rows),
     row.who.map((id) => nameOf(names, id)).join(', '),
     row.place === undefined ? '' : nameOf(names, row.place),
     row.aside === 'past' ? '회상' : '',
@@ -36,7 +37,7 @@ function describeHeader(chronology: StoryChronology): string {
 }
 
 export function renderChronology(view: ChronologyView, rows: readonly ChronologyRow[]): string {
-  const { chronology, names } = view;
+  const { chronology } = view;
   const lines: string[] = [describeHeader(chronology)];
   let previousDay: string | undefined;
 
@@ -46,7 +47,7 @@ export function renderChronology(view: ChronologyView, rows: readonly Chronology
       lines.push(day);
       previousDay = day;
     }
-    lines.push(describeRow(row, names));
+    lines.push(describeRow(row, view));
   }
 
   return lines.join('\n');

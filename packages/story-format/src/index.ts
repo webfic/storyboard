@@ -165,7 +165,7 @@ export {
   readChronologyWhen,
 } from '#format/format/chronologyWhen';
 export type { ChronologyRow, ChronologySceneSketch, ChronologyTable } from '#format/format/chronologyTable';
-export { arrangeChronology } from '#format/format/chronologyTable';
+export { arrangeChronology, describeChronologyRowTime } from '#format/format/chronologyTable';
 export type { ChronologyFinding, ChronologySpot } from '#format/format/chronologyChecks';
 export { findChronologyIssues, isChronologyConflict } from '#format/format/chronologyChecks';
 export type { ChronologyRemoval } from '#format/format/chronologyEdits';

@@ -1,14 +1,13 @@
-import type * as vscode from 'vscode';
-
 import type { CardManager } from '@storyboard/story-app';
+import type { StoryUri } from '@storyboard/story-format';
 import type { CardPendingApplyReport, CardPendingResult } from '@storyboard/story-app';
 import type { StoryboardRequestPayload, StoryboardResponsePayload } from '@storyboard/story-rpc';
 import type { CardPendingChangeView } from '@storyboard/story-contracts';
-import type { StoryboardRpcHandlers } from '#rpc-host/bridge';
+import type { StoryboardRpcHandlers } from '#rpc-host/screenRpcServer';
 
 export interface StudioPendingRpcDependencies {
   readonly cards: Pick<CardManager, 'readPendingView' | 'applyPending' | 'discardPending'>;
-  readonly getProjectRoot: () => Promise<vscode.Uri | undefined>;
+  readonly getProjectRoot: () => Promise<StoryUri | undefined>;
 }
 
 const missingProjectMessage: string = 'Storyboard 프로젝트를 먼저 열어 주세요.';
@@ -39,7 +38,7 @@ export class StudioPendingRpc {
   private readonly list = async (
     payload: StoryboardRequestPayload<'cards.pending.list'>,
   ): Promise<StoryboardResponsePayload<'cards.pending.list'>> => {
-    const root: vscode.Uri | undefined = await this.deps.getProjectRoot();
+    const root: StoryUri | undefined = await this.deps.getProjectRoot();
     if (!root) {
       return { ok: false, message: missingProjectMessage, changes: [] };
     }
@@ -54,7 +53,7 @@ export class StudioPendingRpc {
   private readonly apply = async (
     payload: StoryboardRequestPayload<'cards.pending.apply'>,
   ): Promise<StoryboardResponsePayload<'cards.pending.apply'>> => {
-    const root: vscode.Uri | undefined = await this.deps.getProjectRoot();
+    const root: StoryUri | undefined = await this.deps.getProjectRoot();
     if (!root) {
       return { ok: false, message: missingProjectMessage };
     }
@@ -74,7 +73,7 @@ export class StudioPendingRpc {
   private readonly discard = async (
     payload: StoryboardRequestPayload<'cards.pending.discard'>,
   ): Promise<StoryboardResponsePayload<'cards.pending.discard'>> => {
-    const root: vscode.Uri | undefined = await this.deps.getProjectRoot();
+    const root: StoryUri | undefined = await this.deps.getProjectRoot();
     if (!root) {
       return { ok: false, message: missingProjectMessage };
     }

@@ -1,11 +1,11 @@
-import type * as vscode from 'vscode';
-import type { StoryboardRpcHandlers } from '#rpc-host/bridge';
+import type { StoryboardRpcHandlers } from '#rpc-host/screenRpcServer';
 import { buildCompositionPreset, type CompositionPreset } from '@storyboard/story-model';
 import type { StoryboardRequestPayload, StoryboardResponsePayload } from '@storyboard/story-rpc';
 import {
   type NarratorCard,
   type ProjectSetting,
   type StoryboardProject,
+  type StoryUri,
   contractFieldKeys,
 } from '@storyboard/story-format';
 import { validateGenerationContract } from '@storyboard/story-model';
@@ -13,7 +13,6 @@ import { describeNarration } from '@storyboard/story-contracts';
 import type { UpdateProjectContractResult } from '@storyboard/story-app';
 import type { CardManager } from '@storyboard/story-app';
 import type { ProjectManager } from '@storyboard/story-app';
-import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 
 type ProjectContractSnapshot = StoryboardResponsePayload<'project.readContract'>;
 
@@ -22,6 +21,7 @@ type NarratorSummary = { id: string; name: string; summary: string };
 export interface ContractRpcDependencies {
   readonly project: Pick<ProjectManager, 'read' | 'updateContract'>;
   readonly cards: Pick<CardManager, 'listNarrators'>;
+  readonly getProjectRoot: () => Promise<StoryUri | undefined>;
 }
 
 export class ContractRpc {
@@ -41,7 +41,7 @@ export class ContractRpc {
   }
 
   private async readContractSnapshot(): Promise<ProjectContractSnapshot> {
-    const root: vscode.Uri | undefined = await resolveStoryboardWorkspaceRoot();
+    const root: StoryUri | undefined = await this.dependencies.getProjectRoot();
     if (!root) {
       return notAProjectSnapshot();
     }
@@ -50,7 +50,7 @@ export class ContractRpc {
     return buildSnapshot(project, await this.readNarratorSummaries(root));
   }
 
-  private async readNarratorSummaries(root: vscode.Uri): Promise<NarratorSummary[]> {
+  private async readNarratorSummaries(root: StoryUri): Promise<NarratorSummary[]> {
     const narrators: ReadonlyMap<string, NarratorCard> =
       await this.dependencies.cards.listNarrators(root);
 
@@ -69,7 +69,7 @@ export class ContractRpc {
   private async updateContract(
     payload: StoryboardRequestPayload<'project.updateContract'>,
   ): Promise<ProjectContractSnapshot> {
-    const root: vscode.Uri | undefined = await resolveStoryboardWorkspaceRoot();
+    const root: StoryUri | undefined = await this.dependencies.getProjectRoot();
     if (!root) {
       return notAProjectSnapshot();
     }

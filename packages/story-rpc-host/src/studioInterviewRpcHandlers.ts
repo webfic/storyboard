@@ -1,20 +1,19 @@
-import * as vscode from 'vscode';
-
 import type { CardManager, CardReading } from '@storyboard/story-app';
 import { type InterviewManager, type InterviewStartResult } from '@storyboard/story-app';
 import { parseCardIdFromPath } from '@storyboard/story-model';
 import type { StoryboardRequestPayload, StoryboardResponsePayload } from '@storyboard/story-rpc';
-import type { InterviewQuestion, StoryboardCard } from '@storyboard/story-format';
-import type { StoryboardRpcHandlers } from '#rpc-host/bridge';
+import type { InterviewQuestion, StoryboardCard, StoryUri } from '@storyboard/story-format';
+import type { StoryboardRpcHandlers } from '#rpc-host/screenRpcServer';
 
 export interface StudioInterviewRpcDependencies {
   readonly interviews: Pick<InterviewManager, 'start' | 'next' | 'answer' | 'confirm' | 'finish'>;
   readonly cards: Pick<CardManager, 'read'>;
-  readonly getProjectRoot: () => Promise<vscode.Uri | undefined>;
+  readonly getProjectRoot: () => Promise<StoryUri | undefined>;
+  readonly parseUri: (text: string) => StoryUri;
 }
 
 interface InterviewedCard {
-  readonly workspaceRoot: vscode.Uri;
+  readonly workspaceRoot: StoryUri;
   readonly cardId: string;
   readonly card: StoryboardCard;
 }
@@ -41,8 +40,8 @@ export class StudioInterviewRpc {
   }
 
   private async loadCard(uri: string): Promise<InterviewedCard> {
-    const workspaceRoot: vscode.Uri | undefined = await this.deps.getProjectRoot();
-    const slug: string | undefined = parseCardIdFromPath(vscode.Uri.parse(uri));
+    const workspaceRoot: StoryUri | undefined = await this.deps.getProjectRoot();
+    const slug: string | undefined = parseCardIdFromPath(this.deps.parseUri(uri));
     const reading: CardReading | undefined =
       workspaceRoot === undefined || slug === undefined
         ? undefined

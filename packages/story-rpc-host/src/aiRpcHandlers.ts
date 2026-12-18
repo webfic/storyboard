@@ -1,8 +1,7 @@
-import type * as vscode from 'vscode';
-import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
+import type { StoryUri } from '@storyboard/story-format';
 import { emptyUsageSummary } from '@storyboard/story-model';
 import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
-import { type StoryboardRpcHandlers } from '#rpc-host/bridge';
+import { type StoryboardRpcHandlers } from '#rpc-host/screenRpcServer';
 import { type AiManager, type UsageLedgerRecorder } from '@storyboard/story-app';
 
 export interface AiRpcHandlersOptions {
@@ -61,19 +60,24 @@ export class AiRpc {
   }
 }
 
+export interface UsageRpcDependencies {
+  readonly recorder: UsageLedgerRecorder;
+  readonly getProjectRoot: () => Promise<StoryUri | undefined>;
+}
+
 export class UsageRpc {
-  public constructor(private readonly recorder: UsageLedgerRecorder) {}
+  public constructor(private readonly deps: UsageRpcDependencies) {}
 
   public handlers(): Pick<StoryboardRpcHandlers, 'usage.read'> {
     return {
       'usage.read': async (): Promise<StoryboardResponsePayload<'usage.read'>> => {
-        const root: vscode.Uri | undefined = await resolveStoryboardWorkspaceRoot();
+        const root: StoryUri | undefined = await this.deps.getProjectRoot();
 
         if (!root) {
           return emptyUsageSummary();
         }
 
-        return this.recorder.getSummary(root);
+        return this.deps.recorder.getSummary(root);
       },
     };
   }

@@ -1,32 +1,12 @@
-import * as vscode from 'vscode';
-
 import { type IStudioFollowUpRepository } from '@storyboard/story-app';
-import type { StoryboardRpcHandlers } from '#rpc-host/bridge';
-import { isSafeStudioEntityKey } from '@storyboard/story-model';
+import type { StoryboardRpcHandlers } from '#rpc-host/screenRpcServer';
 import type { StudioFollowUp } from '@storyboard/story-model';
 import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
-import type { StudioEntity } from '@storyboard/story-contracts';
+import type { StoryUri } from '@storyboard/story-format';
 
 export interface StudioFollowUpRpcHandlersDependencies {
   readonly repository: IStudioFollowUpRepository;
-  readonly getProjectRoot: () => Promise<vscode.Uri | undefined>;
-}
-
-function entityTargetFile(entity: StudioEntity): string | undefined {
-  if (!isSafeStudioEntityKey(entity.key)) {
-    return undefined;
-  }
-
-  switch (entity.kind) {
-    case 'character':
-    case 'background':
-    case 'narrator':
-      return `${entity.kind}/${entity.key}.card`;
-    case 'scene':
-      return `scene/${entity.key}.card`;
-    case 'project':
-      return undefined;
-  }
+  readonly getProjectRoot: () => Promise<StoryUri | undefined>;
 }
 
 export class StudioFollowUpRpc {
@@ -37,7 +17,7 @@ export class StudioFollowUpRpc {
       'studio.followUp.list': async (
         payload,
       ): Promise<StoryboardResponsePayload<'studio.followUp.list'>> => {
-        const root: vscode.Uri | undefined = await this.deps.getProjectRoot();
+        const root: StoryUri | undefined = await this.deps.getProjectRoot();
 
         if (!root) {
           return { followUps: [] };
@@ -61,37 +41,13 @@ export class StudioFollowUpRpc {
       'studio.followUp.dismiss': async (
         payload,
       ): Promise<StoryboardResponsePayload<'studio.followUp.dismiss'>> => {
-        const root: vscode.Uri | undefined = await this.deps.getProjectRoot();
+        const root: StoryUri | undefined = await this.deps.getProjectRoot();
 
         if (root) {
           await this.deps.repository.dismiss(root, payload.id);
         }
 
         return {};
-      },
-
-      'studio.followUp.open': async (
-        payload,
-      ): Promise<StoryboardResponsePayload<'studio.followUp.open'>> => {
-        const root: vscode.Uri | undefined = await this.deps.getProjectRoot();
-
-        if (!root) {
-          return { opened: false };
-        }
-
-        const targetFile: string | undefined = entityTargetFile(payload.entity);
-
-        if (!targetFile || targetFile !== payload.targetFile) {
-          return { opened: false };
-        }
-
-        try {
-          const uri: vscode.Uri = vscode.Uri.joinPath(root, targetFile);
-          await vscode.window.showTextDocument(uri, { preview: true });
-          return { opened: true };
-        } catch {
-          return { opened: false };
-        }
       },
     };
   }

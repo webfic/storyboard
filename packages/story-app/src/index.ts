@@ -118,6 +118,8 @@ export type {
 } from '#app/planning/chronologyProposalDesk';
 export type { ConfirmationOverview, OpenConfirmation } from '#app/drafts/draftConfirmations';
 export type { EventScenePlan, EventSceneResult } from '#app/planning/eventSceneMaker';
+export type { ChronologyBoardMaker, ChronologyBoardResult } from '#app/planning/chronologyBoardMaker';
+export { describeChronologyFinding } from '#app/planning/chronologyFindingText';
 export type { StudioQuestionDesk, StudioQuestionListing, StudioQuestionAnswerResult } from '#app/studio/studioQuestionDesk';
 export {
   passedQuestionId,

@@ -13,6 +13,10 @@ export interface RelationGraphInitialData {
   readonly characters: readonly RelationListCharacter[];
   readonly isStoryboardProject: boolean;
 }
+export interface ChronologyPanelInitialData {
+  readonly title: string;
+  readonly isStoryboardProject: boolean;
+}
 export interface SidebarCardsInitialData {
   readonly type: BibleSubjectKind;
   readonly title: string;

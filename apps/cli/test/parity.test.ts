@@ -53,6 +53,7 @@ const commandToVerb: Readonly<Record<string, string>> = {
   'storyboard.manuscript.assemble': 'manuscript assemble',
   'storyboard.manuscript.review': 'manuscript review',
   'storyboard.manuscript.summaries': 'manuscript summarize',
+  'storyboard.chronology.open': 'chronology show',
 };
 
 describe('extension/CLI parity', () => {

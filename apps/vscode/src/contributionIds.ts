@@ -44,6 +44,7 @@ export interface StoryboardCommandIds {
   readonly sceneRename: string;
   readonly sceneOpenDraft: string;
   readonly relationGraphOpen: string;
+  readonly chronologyOpen: string;
   readonly settingsOpen: string;
   readonly draftGrammarCheck: string;
   readonly draftContinuityCheck: string;
@@ -87,6 +88,7 @@ export const storyboardCommandIds: StoryboardCommandIds = {
   sceneRename: 'storyboard.scene.rename',
   sceneOpenDraft: 'storyboard.scene.openDraft',
   relationGraphOpen: 'storyboard.relationGraph.open',
+  chronologyOpen: 'storyboard.chronology.open',
   settingsOpen: 'storyboard.settings.open',
   draftGrammarCheck: 'storyboard.draft.grammarCheck',
   draftContinuityCheck: 'storyboard.draft.continuityCheck',

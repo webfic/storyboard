@@ -187,6 +187,14 @@ export {
 export type { AuthorValueCarry, UnplacedAuthorValue } from '#format/format/sceneBeatCarry';
 export { carryAuthorBeatValues, hasAuthorBeatValues, placeSceneStart, removeSceneStart } from '#format/format/sceneBeatCarry';
 export { findCoveringEvents, listToldDayEvents } from '#format/format/offscreenCoverage';
+export type { ChronologyHashInput, ChronologyTelling, ToldChronology } from '#format/format/chronologyTelling';
+export {
+  chronologyCheckLines,
+  chronologyHashInput,
+  chronologyPromptLines,
+  describeToldChronology,
+  tellChronology,
+} from '#format/format/chronologyTelling';
 export type { OffscreenTelling } from '#format/format/offscreenTelling';
 export { tellOffscreen } from '#format/format/offscreenTelling';
 export {

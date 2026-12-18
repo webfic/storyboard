@@ -55,6 +55,8 @@ vi.mock('../../../../../../packages/story-app/src/drafts/sceneGenerationPipeline
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { DraftInputRecord, SceneMemoryStores, StoryLedger } from '@storyboard/story-memory';
 import { SceneInputHasher } from '../../../../../../packages/story-app/src/memory/sceneInputHasher';
+import { SceneChronologyTeller } from '../../../../../../packages/story-app/src/memory/sceneChronologyTeller';
+import { ChronologyRepository } from '@storyboard/story-planning';
 import { ChapterSummaryRefresher } from '../../../../../../packages/story-app/src/memory/chapterSummaryRefresher';
 import { DraftHistoryArchiver, DraftRepository, type IDraftRepository, type GenerateDraftRequest, type GenerateDraftResult, SceneGenerationPipelineCancelledError, SceneNarrationResolver } from '@storyboard/story-drafts';
 import { GenerateDraftUseCase, type GenerateDraftUseCaseDependencies } from '../../../../../../packages/story-app/src/drafts/generateDraftUseCase';
@@ -237,6 +239,7 @@ function createDependencies(overrides: DependencyOverrides = {}): GenerateDraftU
     sceneContext: { build: buildSceneContextMock, buildNarrative: buildNarrativeContextMock },
     storyLedger: new StoryLedger({ scenes, cards }),
     sceneInputHasher: new SceneInputHasher({ fileSystem, cards, scenes, summaries: undefined as never }),
+    chronologyTeller: new SceneChronologyTeller({ chronology: new ChronologyRepository(fileSystem), scenes, cards }),
     sceneNarration: new SceneNarrationResolver({
       scenes,
       chapterOutlines,

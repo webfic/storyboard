@@ -65,6 +65,7 @@ export interface ReviseLoopContext {
   readonly intent: string;
   readonly beats: readonly string[];
   readonly factLines: readonly string[];
+  readonly secretLines?: readonly string[];
   readonly castProfileLines: readonly string[];
   readonly characterNames: readonly string[];
   readonly characterCards: readonly string[];
@@ -629,6 +630,7 @@ export class ReviseLoop {
       aiService.checkContinuity(body, continuityFacts, {
         providerId: registry.getTaskProvider('continuityCheck'),
         attribution,
+        ...(loopContext.secretLines === undefined ? {} : { secrets: loopContext.secretLines }),
       }),
       aiService.checkConsistency(body, continuityFacts, {
         providerId: registry.getTaskProvider('draftConsistency'),

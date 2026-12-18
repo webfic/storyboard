@@ -52,7 +52,14 @@ function createFiller(
       createService: () => ({ proposeSceneOffscreen }),
       getTaskProvider: (task: string) => `provider:${task}`
     } as never,
-    scenes: { find: vi.fn(async () => ({ content: { header: { id: "scene-a" } } })) } as never,
+    scenes: {
+      loadRoster: vi.fn(async () => ({
+        entries: [
+          { file: { stem: "001-scene-a", order: 1 }, content: { header: { id: "scene-a" } } },
+          { file: { stem: "002-scene-z", order: 2 }, content: { header: { id: "scene-z" } } }
+        ]
+      }))
+    } as never,
     cards: { loadRoster } as never,
     chronology: { read: vi.fn(async () => chronology) } as never,
     findMoves: (written: readonly SceneBeat[]): BeatMove[] => findMovesToCheck(written, { minimumMinutes: 120, minimumSkippedBeats: 5 })

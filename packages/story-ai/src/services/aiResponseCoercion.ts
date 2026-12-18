@@ -23,6 +23,40 @@ export interface ContinuityIssue {
   readonly reason: string;
   readonly severity: Severity;
   readonly sceneStem?: string;
+  readonly secret?: boolean;
+}
+
+const secretShingleLength: number = 6;
+
+function isSecretReference(value: unknown): boolean {
+  return value === true || (typeof value === 'number' && value > 0) || (typeof value === 'string' && /^\d+$/.test(value.trim()));
+}
+
+function normalizeForMatch(text: string): string {
+  return text.replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+function shinglesOf(text: string): ReadonlySet<string> {
+  const normalized: string = normalizeForMatch(text);
+  const shingles: Set<string> = new Set<string>();
+  for (let start: number = 0; start + secretShingleLength <= normalized.length; start += 1) {
+    shingles.add(normalized.slice(start, start + secretShingleLength));
+  }
+
+  return shingles;
+}
+
+function sharesSecretText(reason: string, secrets: readonly string[]): boolean {
+  const reasonShingles: ReadonlySet<string> = shinglesOf(reason);
+  return secrets.some((secret) => [...shinglesOf(secret)].some((shingle) => reasonShingles.has(shingle)));
+}
+
+export function markSecretIssue(issue: ContinuityIssue, secrets: readonly string[]): ContinuityIssue {
+  if (issue.secret === true || secrets.length === 0 || !sharesSecretText(issue.reason, secrets)) {
+    return issue;
+  }
+
+  return { ...issue, secret: true };
 }
 
 export function isAttributed(attribution: UsageAttribution): boolean {
@@ -93,6 +127,7 @@ export function toContinuityIssue(value: unknown): ContinuityIssue[] {
       ...(typeof candidate.sceneStem === 'string' && candidate.sceneStem.trim().length > 0
         ? { sceneStem: candidate.sceneStem.trim() }
         : {}),
+      ...(isSecretReference(candidate.secret) ? { secret: true } : {}),
     },
   ];
 }

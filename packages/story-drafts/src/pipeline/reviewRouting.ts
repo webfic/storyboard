@@ -1,4 +1,5 @@
 import {
+  rewriteReasonOf,
   type ContinuityIssueLike,
   type CritiqueCategory,
   type DraftCritiqueIssue,
@@ -97,7 +98,7 @@ export function adaptContinuityIssues(issues: readonly ContinuityIssueLike[]): R
     severity: issue.severity,
     category: 'continuity' as const,
     target: { agent: 'canon' as const },
-    note: `"${issue.original}" — ${issue.reason}`,
+    note: `"${issue.original}" — ${rewriteReasonOf(issue)}`,
   }));
 }
 

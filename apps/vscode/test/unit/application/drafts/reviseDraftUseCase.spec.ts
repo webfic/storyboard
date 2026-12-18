@@ -13,7 +13,8 @@ import { stubScenes } from "../../../stubs/scenes";
 import { stubCards } from "../../../stubs/cards";
 import { createSwitchedOffTraceRecorder } from "../../../stubs/traceRecorder";
 
-const checkContinuityMock = vi.fn<[], Promise<ContinuityIssueLike[]>>()
+const checkContinuityMock = vi.fn<[string?, (readonly string[])?, unknown?], Promise<ContinuityIssueLike[]>>()
+const tellChronologyMock = vi.fn(async (): Promise<SceneChronologyReading> => ({ kind: "none" }))
 const critiqueDraftMock = vi.fn(async (input: unknown): Promise<DraftCritiqueIssue[]> => {
   void input
   return []
@@ -29,7 +30,8 @@ const fileWriteMock = vi.fn<[unknown, Uint8Array], Promise<undefined>>(async () 
 vi.mock("../../../../../../packages/story-ai/src/services/AiService", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../../../../packages/story-ai/src/services/AiService")>()),
   StoryboardAiService: class {
-    checkContinuity = (): Promise<ContinuityIssueLike[]> => checkContinuityMock()
+    checkContinuity = (body: string, facts: readonly string[], options?: unknown): Promise<ContinuityIssueLike[]> =>
+      checkContinuityMock(body, facts, options)
     checkConsistency = async (): Promise<ContinuityIssueLike[]> => []
     critiqueDraft = (input: unknown): Promise<DraftCritiqueIssue[]> => critiqueDraftMock(input)
     reviseDraft = async (input: unknown): Promise<DraftRevisionAnswer> => {
@@ -51,6 +53,7 @@ import { DraftHistoryArchiver, RevisionPlanRecorder } from '@storyboard/story-dr
 import { describeReviseOutcome, ReviseDraftUseCase, type ReviseDraftRequest, type ReviseDraftUseCaseDependencies, type ReviseDraftWorkflowResult } from '../../../../../../packages/story-app/src/drafts/reviseDraftUseCase';
 import { StoryLedger } from '@storyboard/story-memory';
 import type { SceneContextReader } from '../../../../../../packages/story-app/src/memory/sceneContextReader';
+import type { SceneChronologyReading } from '../../../../../../packages/story-app/src/memory/sceneChronologyTeller';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { type IFileSystem } from '@storyboard/story-host';
 
@@ -135,7 +138,8 @@ function reviseDependencies(
     draftHistoryArchiver: new DraftHistoryArchiver({
       scenes,
       fileSystem
-    })
+    }),
+    chronologyTeller: { tell: tellChronologyMock }
   }
 }
 
@@ -327,6 +331,41 @@ describe("ReviseDraftUseCase", () => {
     expect(result.remainingBlocking).toBe(0)
     expect(reviseDraftMock).toHaveBeenCalledTimes(1)
     expect(writeDraftFileMock).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps a secret of the chronology out of everything but the continuity check (#339)", async () => {
+    const secretLine = "7년 전, 준: 준이 남의 편지를 숨긴다 · 아는 인물: 준"
+    const secretReason = "준이 남의 편지를 숨긴 일을 주인공이 이미 알고 있다"
+    tellChronologyMock.mockResolvedValueOnce({
+      kind: "read",
+      telling: {
+        gap: "앞 씬과의 사이: 사흘 뒤, 저녁",
+        told: [{ event: { id: "post", when: { day: 2 }, what: "우체국에 다녀온다", who: ["jun"], from: "author" }, line: "하루 전, 준: 우체국에 다녀온다" }],
+        checkOnly: [
+          {
+            event: { id: "letter", when: { before: { years: 7 } }, what: "준이 남의 편지를 숨긴다", who: ["jun"], reveal: "later", from: "author" },
+            line: secretLine,
+            why: "secret"
+          }
+        ],
+        overLimit: []
+      }
+    })
+    checkContinuityMock
+      .mockResolvedValueOnce([{ original: "편지 이야기", reason: secretReason, severity: "high", secret: true }])
+      .mockResolvedValue([])
+
+    await runReviseDraftWorkflow(baseOptions({ maxIterations: 3 }))
+
+    const [, facts, options] = checkContinuityMock.mock.calls[0] ?? []
+    expect(facts).toEqual(expect.arrayContaining(["씬 사이 — 앞 씬과의 사이: 사흘 뒤, 저녁", "씬 사이 — 하루 전, 준: 우체국에 다녀온다"]))
+    expect(facts).not.toContain(secretLine)
+    expect(options).toMatchObject({ secrets: [secretLine] })
+    const rewrite = JSON.stringify(reviseDraftMock.mock.calls[0]?.[0])
+    expect(rewrite).toContain("편지 이야기")
+    expect(rewrite).toContain("이 사실을 정하지 말 것")
+    expect(rewrite).not.toContain("숨긴")
+    expect(JSON.stringify(critiqueDraftMock.mock.calls)).not.toContain("숨긴")
   })
 
   it("keeps the current draft as a revision before writing the revised one", async () => {

@@ -2,9 +2,11 @@ import type { GenerateTextOptions } from '#ai/services/aiServiceTypes';
 
 export interface ContinuityCheckOptions extends GenerateTextOptions {
   readonly hasSceneMarkers?: boolean;
+  readonly secrets?: readonly string[];
 }
 import { AiTextGateway } from '#ai/services/AiTextGateway';
 import {
+  markSecretIssue,
   toContinuityIssue,
   toGrammarIssue,
   toPromptMessages,
@@ -91,7 +93,8 @@ export class DraftAiService {
     facts: readonly string[],
     options: ContinuityCheckOptions = {},
   ): Promise<ContinuityIssue[]> {
-    if (facts.length === 0) return [];
+    const secrets: readonly string[] = options.secrets ?? [];
+    if (facts.length === 0 && secrets.length === 0) return [];
 
     const variant: PromptVariantId = this.gateway.resolvePromptVariant('continuityCheck', options);
     const prompt: PromptArtifact = ContinuityCheckPrompt.build(
@@ -99,6 +102,7 @@ export class DraftAiService {
       facts,
       variant,
       options.hasSceneMarkers,
+      secrets,
     );
     const response: AiGenerateResponse = await this.generateWithDefaults(
       'continuityCheck',
@@ -109,7 +113,8 @@ export class DraftAiService {
     refuseTruncatedReview(response);
     const parsedArray: unknown[] | null = parseJsonArray(response.text);
 
-    return parsedArray ? parsedArray.flatMap((value) => toContinuityIssue(value)) : [];
+    const issues: ContinuityIssue[] = parsedArray ? parsedArray.flatMap((value) => toContinuityIssue(value)) : [];
+    return issues.map((issue) => markSecretIssue(issue, secrets));
   }
 
   public async checkConsistency(

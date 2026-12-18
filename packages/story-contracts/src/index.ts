@@ -107,6 +107,7 @@ export {
   scoreCritique,
   shouldPassRevise,
   buildRevisionInstructions,
+  rewriteReasonOf,
   critiqueCategoryLabels,
 } from '#contracts/contracts/draftReview';
 export type { GenerationKnobs } from '#contracts/contracts/generationParameters';

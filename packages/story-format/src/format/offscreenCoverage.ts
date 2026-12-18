@@ -1,6 +1,7 @@
 import type { BeatTime } from '#format/element/beatTime';
 import { minuteRangeOf } from '#format/format/beatTimetable';
 import type { ChronologyEvent, ChronologyScene, StoryChronology } from '#format/format/chronology';
+import { isToldAt, type SceneInReadingOrder } from '#format/format/chronologyKnowledge';
 
 export interface OffscreenSpan {
   readonly who: string;
@@ -60,6 +61,7 @@ export function findCoveringEvents(
 
 export function listToldDayEvents(
   chronology: StoryChronology | undefined,
+  scenes: readonly SceneInReadingOrder[],
   sceneId: string,
   cast: readonly string[],
 ): ChronologyEvent[] {
@@ -71,7 +73,7 @@ export function listToldDayEvents(
   return chronology.events.filter(
     (event) =>
       event.when.day === placedDay &&
-      (event.reveal === undefined || event.tell === true) &&
+      isToldAt(event, scenes, sceneId, cast) &&
       (event.who ?? []).some((who) => cast.includes(who)),
   );
 }

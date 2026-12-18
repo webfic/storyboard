@@ -211,7 +211,7 @@ export class SkeletonDrafter {
       castFacts,
       background: run.background,
       backgroundConflicts: run.backgroundFactConflicts.map(formatBackgroundFactConflict),
-      previousContext: buildSkeletonContext(run.condensedPreviousContext, run.input.canonFactLines),
+      previousContext: buildSkeletonContext(run.condensedPreviousContext, run.input),
       grounding: run.context.scene.frontmatter.grounding,
       ...(targetLength === undefined ? {} : { targetLength }),
       ...(run.breakPlan === undefined ? {} : { plannedBreaks: true }),

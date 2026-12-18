@@ -12,6 +12,8 @@ import {
 } from '@storyboard/story-memory';
 import { SceneContextReader } from '#app/memory/sceneContextReader';
 import { SceneInputHasher } from '#app/memory/sceneInputHasher';
+import { SceneChronologyTeller } from '#app/memory/sceneChronologyTeller';
+import { ChronologyRepository } from '@storyboard/story-planning';
 import type { IProjectRepository, VoiceSampleSettings } from '@storyboard/story-model';
 
 export interface MemoryStoresDependencies {
@@ -29,6 +31,7 @@ export interface MemoryStores {
   readonly sceneContext: SceneContextReader;
   readonly storyLedger: StoryLedger;
   readonly sceneInputHasher: SceneInputHasher;
+  readonly chronologyTeller: SceneChronologyTeller;
   readonly draftInputRecord: DraftInputRecord;
   readonly sceneMemory: SceneMemoryStores;
 }
@@ -49,6 +52,7 @@ export function buildMemoryStores(dependencies: MemoryStoresDependencies): Memor
     sceneContext: new SceneContextReader(fileSystem, cards, scenes, summaries),
     storyLedger: new StoryLedger({ scenes, cards }),
     sceneInputHasher: new SceneInputHasher({ fileSystem, cards, scenes, summaries }),
+    chronologyTeller: new SceneChronologyTeller({ chronology: new ChronologyRepository(fileSystem), scenes, cards }),
     draftInputRecord: new DraftInputRecord({ fileSystem, scenes, sceneCache }),
     sceneMemory: new SceneMemoryStores({
       fileSystem,

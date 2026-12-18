@@ -60,8 +60,14 @@ interface OffscreenGap {
   readonly start: number;
 }
 
+interface SceneOrder {
+  readonly id: string;
+  readonly order: number;
+}
+
 interface FillSetting {
   readonly sceneId: string | undefined;
+  readonly readingOrder: readonly SceneOrder[];
   readonly chronology: StoryChronology | undefined;
   readonly bundles: readonly ElementBundle[];
   readonly characterOf: ReadonlyMap<string, string>;
@@ -144,10 +150,12 @@ export class SceneOffscreenFiller {
   private async settingOf(request: OffscreenFillRequest): Promise<FillSetting> {
     const { cards, scenes } = this.dependencies;
     const roster: CardRoster = await cards.loadRoster(request.workspaceRoot, ['character', 'background']);
-    const entry: SceneRosterEntry | undefined = await scenes.find(request.workspaceRoot, request.stem);
+    const entries: readonly SceneRosterEntry[] = (await scenes.loadRoster(request.workspaceRoot)).entries;
+    const entry: SceneRosterEntry | undefined = entries.find(({ file }) => file.stem === request.stem);
     const places: { id: string; name: string; aliases: string[] }[] = placeRefsOf(roster.bundles);
     return {
       sceneId: entry?.content.header.id,
+      readingOrder: entries.map(({ file, content }) => ({ id: content.header.id, order: file.order })),
       chronology: await this.readChronology(request.workspaceRoot),
       bundles: roster.bundles,
       characterOf: refsOf(request.characters),
@@ -195,7 +203,7 @@ export class SceneOffscreenFiller {
     const nameOf = (ref: string): string => setting.nameOf.get(ref) ?? ref;
     const cast: readonly string[] = request.characters.map((character) => uuidOf(setting, character.id));
     const told: readonly ChronologyEvent[] =
-      setting.sceneId === undefined ? [] : listToldDayEvents(setting.chronology, setting.sceneId, cast);
+      setting.sceneId === undefined ? [] : listToldDayEvents(setting.chronology, setting.readingOrder, setting.sceneId, cast);
 
     return await aiGateway.createService(request.workspaceRoot).proposeSceneOffscreen(
       {

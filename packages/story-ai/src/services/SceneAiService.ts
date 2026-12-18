@@ -76,6 +76,7 @@ export class SceneAiService {
       readonly grounding?: SceneGrounding;
       readonly characterNames: readonly string[];
       readonly beatCount: number;
+      readonly fixedTimes?: readonly string[];
     },
     options: GenerateTextOptions = {},
   ): Promise<ExpandedSceneBeat[]> {
@@ -87,6 +88,7 @@ export class SceneAiService {
         grounding: sceneGroundingLines(input.grounding),
         characterNames: input.characterNames,
         beatCount: input.beatCount,
+        ...(input.fixedTimes === undefined ? {} : { fixedTimes: input.fixedTimes }),
       },
       variant,
     );

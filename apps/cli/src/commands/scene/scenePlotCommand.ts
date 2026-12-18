@@ -2,18 +2,62 @@ import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean } from '@/cliArguments';
+import {
+  askSceneQuestionsInTerminal,
+  describeOpenSceneQuestions,
+  describeSceneQuestion,
+  readSceneStepInput,
+  runSceneQuestionStep,
+  viewSceneQuestion,
+  type SceneStepInput,
+  type SceneStepTurn,
+} from '@/commands/scene/scenePlotQuestions';
 import { failure, success } from '@/commands/outcomes';
 import { describeMovesToCheck } from '@/commands/scene/beatMoveViews';
 import { viewProposedBeat } from '@/commands/scene/sceneBeatViews';
 import { resolveSceneStemFrom, sceneUriFor } from '@/commands/sceneArguments';
 import type { CliContainer } from '@/container';
-import type { BeatMove, GenerateSceneBeatsResult } from '@storyboard/story-app';
+import type { BeatMove, GenerateSceneBeatsResult, SceneQuestionLookup } from '@storyboard/story-app';
+import type { UnplacedAuthorValue } from '@storyboard/story-format';
+
+interface PlotOptions {
+  readonly force: boolean;
+  readonly dryRun: boolean;
+  readonly lead: readonly string[];
+}
+
+function describeUnplaced(unplaced: readonly UnplacedAuthorValue[]): string[] {
+  return unplaced.map(({ beat, text, time, offscreen }) =>
+    [`  비트 ${beat} «${text}»`, time ?? '', ...offscreen.map((entry) => `화면 밖 ${entry}`)].filter(Boolean).join(' · '),
+  );
+}
+
+function describeFailure(beatGeneration: Extract<GenerateSceneBeatsResult, { ok: false }>): string {
+  return beatGeneration.kind === 'unplaced'
+    ? [beatGeneration.message, ...describeUnplaced(beatGeneration.unplaced), '새 비트에 그 시각의 비트가 오도록 다시 뽑거나, scene unset <씬> --beat <n> time (화면 밖 항목은 offscreen --offscreen <인물>) 로 그 값을 지운 뒤 다시 뽑으세요.'].join('\n')
+    : beatGeneration.message;
+}
+
+async function hasBeats(container: CliContainer, stem: string): Promise<boolean> {
+  const roster: Awaited<ReturnType<CliContainer['drafts']['loadSceneRoster']>> = await container.drafts.loadSceneRoster(container.workspaceRoot);
+  return roster.entries.some((entry) => entry.file.stem === stem && entry.content.beats.length > 0);
+}
+
+async function openQuestionLines(container: CliContainer, stem: string): Promise<string[]> {
+  const opened: SceneQuestionLookup = await container.scenes.questions.open(container.workspaceRoot, stem);
+  return opened.ok ? describeOpenSceneQuestions(opened.view) : [];
+}
 
 class ScenePlotTally {
   private readonly beatsByStem: Record<string, unknown> = {};
   private readonly failures: string[] = [];
   private readonly movesByStem: Record<string, readonly BeatMove[]> = {};
+  private readonly questionLines: string[] = [];
   private proposed: number = 0;
+
+  public recordQuestions(lines: readonly string[]): void {
+    this.questionLines.push(...lines);
+  }
 
   public recordMoves(stem: string, moves: readonly BeatMove[]): void {
     if (moves.length > 0) {
@@ -26,7 +70,7 @@ class ScenePlotTally {
       ? { ...beatGeneration, beats: beatGeneration.beats.map(viewProposedBeat) }
       : beatGeneration;
     if (!beatGeneration.ok) {
-      this.failures.push(stem);
+      this.failures.push(beatGeneration.kind === 'unplaced' ? `${stem} (작가의 값을 놓지 못함)` : stem);
     } else if (beatGeneration.kind === 'proposed') {
       this.proposed += 1;
     }
@@ -45,6 +89,7 @@ class ScenePlotTally {
           `[${stem}]`,
           ...describeMovesToCheck(moves),
         ]),
+        ...this.questionLines,
       ].join('\n'),
       data: { proposed, failures, results: this.beatsByStem, movesToCheck: this.movesByStem },
     };
@@ -56,11 +101,16 @@ export class ScenePlotCommand implements ICommandHandler {
     verb: 'scene plot',
     writesWorkspace: true,
     group: '씬',
-    usage: 'scene plot <stem> | --all',
+    usage: 'scene plot <stem> | --all [--step --json [--question <id> --answer <n> | --write <text> | --skip] | --finish]',
     summary:
-      '씬 카드의 사건 비트를 전개해 beats 필드에 씁니다 (--force 로 다시, --dry-run 은 제안만)',
-    flags: ['all', 'force', 'dry-run'],
-    examples: ['storyboard scene plot 001-scene-1-1', 'storyboard scene plot --all --dry-run'],
+      '씬 카드의 사건 비트를 전개해 beats 필드에 씁니다. 먼저 씬이 시작하는 때와 약속을 묻습니다 (--force 로 다시, --dry-run 은 제안만, 에이전트는 --step --json)',
+    flags: ['all', 'force', 'dry-run', 'step', 'question', 'answer', 'write', 'every-day', 'skip', 'finish'],
+    examples: [
+      'storyboard scene plot 001-scene-1-1',
+      'storyboard scene plot --all --dry-run',
+      'storyboard scene plot 3 --step --json',
+      'storyboard scene plot 3 --step --json --question start --write "오후 3시 40분"',
+    ],
   };
 
   public async execute({ container, args }: CommandContext): Promise<CommandOutcome> {
@@ -76,32 +126,66 @@ export class ScenePlotCommand implements ICommandHandler {
       return failure('씬 stem을 지정해 주세요. 예: storyboard scene plot 001-scene-1-1');
     }
 
-    const beatGeneration: GenerateSceneBeatsResult = await this.generateBeats(
-      container,
-      stem,
-      force,
-      dryRun,
-    );
-    if (!beatGeneration.ok) {
-      return failure(beatGeneration.message);
+    if (flagBoolean(args.flags, 'step')) {
+      return this.runStep(container, stem, args.flags, force);
+    }
+    if (container.prompter !== undefined && !flagBoolean(args.flags, 'json') && !dryRun && (force || !(await hasBeats(container, stem)))) {
+      await askSceneQuestionsInTerminal(container.prompter, container, stem);
     }
 
+    return this.plotOne(container, stem, { force, dryRun, lead: [] });
+  }
+
+  private async runStep(
+    container: CliContainer,
+    stem: string,
+    flags: Readonly<Record<string, string | boolean>>,
+    force: boolean,
+  ): Promise<CommandOutcome> {
+    const input: SceneStepInput | string = readSceneStepInput(flags);
+    if (!flagBoolean(flags, 'json') || flagBoolean(flags, 'dry-run')) {
+      return failure('--step 은 --json 과 함께, --dry-run 없이 씁니다: storyboard scene plot <씬> --step --json');
+    }
+    if (typeof input === 'string') {
+      return failure(input);
+    }
+
+    const turn: SceneStepTurn = await runSceneQuestionStep(container, stem, input);
+    if (turn.kind === 'failed') {
+      return failure(turn.message);
+    }
+
+    return turn.kind === 'ask'
+      ? success(describeSceneQuestion(turn), viewSceneQuestion(turn))
+      : this.plotOne(container, stem, { force, dryRun: false, lead: turn.written });
+  }
+
+  private async plotOne(container: CliContainer, stem: string, options: PlotOptions): Promise<CommandOutcome> {
+    const beatGeneration: GenerateSceneBeatsResult = await this.generateBeats(container, stem, options.force, options.dryRun);
+    if (!beatGeneration.ok) {
+      return failure([...options.lead, describeFailure(beatGeneration)].join('\n'), beatGeneration);
+    }
+
+    const questions: readonly string[] = await openQuestionLines(container, stem);
     if (beatGeneration.kind === 'kept') {
       return success(
-        `이미 비트 ${beatGeneration.beats.length}개가 있습니다 (--force 로 다시 뽑습니다).`,
-        { stem, beats: beatGeneration.beats.map(viewProposedBeat), written: false },
+        [...options.lead, `이미 비트 ${beatGeneration.beats.length}개가 있습니다 (--force 로 다시 뽑습니다).`, ...questions].join('\n'),
+        { step: 'plotted', stem, beats: beatGeneration.beats.map(viewProposedBeat), written: false },
       );
     }
 
     const moves: readonly BeatMove[] = container.drafts.findMovesToCheck(beatGeneration.beats);
     return success(
       [
+        ...options.lead,
         beatGeneration.written
           ? `비트 ${beatGeneration.beats.length}개를 카드에 썼습니다.`
           : `비트 ${beatGeneration.beats.length}개를 제안했습니다 (적용하지 않음).`,
         ...describeMovesToCheck(moves),
+        ...questions,
       ].join('\n'),
       {
+        step: 'plotted',
         stem,
         beats: beatGeneration.beats.map(viewProposedBeat),
         written: beatGeneration.written,
@@ -131,6 +215,7 @@ export class ScenePlotCommand implements ICommandHandler {
       if (beatGeneration.ok && beatGeneration.kind === 'proposed') {
         container.logger.info(`${stem}: 비트 ${beatGeneration.beats.length}개`);
         tally.recordMoves(stem, container.drafts.findMovesToCheck(beatGeneration.beats));
+        tally.recordQuestions(await openQuestionLines(container, stem));
       }
     }
 

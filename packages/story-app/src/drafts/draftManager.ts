@@ -23,6 +23,7 @@ import { type MeasuredSceneRun, SceneRunReporter } from '#app/drafts/sceneRunRep
 import { InlineCompleter, type InlineCompletionRequest } from '#app/drafts/inlineCompleter';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { SceneStores } from '#app/composition/sceneStores';
+import type { SceneQuestionDesk } from '#app/scenes/sceneQuestionDesk';
 import type { AiGateway, StageUsage } from '@storyboard/story-ai';
 import type { IWorkspaceStores } from '@storyboard/story-cache';
 import type { IFileSystem, IStoryboardLogger, IWorkspaceLocator } from '@storyboard/story-host';
@@ -96,6 +97,7 @@ export interface DraftManagerDependencies {
   readonly memoryStores: MemoryStores;
   readonly memory: Pick<MemoryManager, 'summaryRefresher'>;
   readonly workspaceStores: IWorkspaceStores;
+  readonly sceneQuestions: SceneQuestionDesk;
 }
 
 type DraftEditingParts = Pick<
@@ -405,6 +407,7 @@ export class DraftManager {
         aiGateway,
         scenes: dependencies.scenes.bundles,
         sceneContext: dependencies.memoryStores.sceneContext,
+        questions: dependencies.sceneQuestions,
       }),
       generateStoryStateUseCase: this.createGenerateStoryStateUseCase(dependencies),
       reviseDraftUseCase,

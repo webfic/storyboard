@@ -9,6 +9,7 @@ export interface SceneBeatsPromptInput {
   readonly grounding: readonly string[];
   readonly characterNames: readonly string[];
   readonly beatCount: number;
+  readonly fixedTimes?: readonly string[];
 }
 
 export const SceneBeatsPrompt: PromptModule<
@@ -17,6 +18,8 @@ export const SceneBeatsPrompt: PromptModule<
   config: promptTuning('sceneBeats'),
   build(input: SceneBeatsPromptInput, variant: PromptVariantId = 'generic'): PromptArtifact {
     const hasSummary: boolean = input.summary !== undefined && input.summary.trim().length > 0;
+    const fixedTimes: string | undefined =
+      input.fixedTimes === undefined || input.fixedTimes.length === 0 ? undefined : input.fixedTimes.join('\n');
 
     return renderPrompt('sceneBeats', variant, {
       view: {
@@ -26,7 +29,10 @@ export const SceneBeatsPrompt: PromptModule<
         hasCharacterNames: input.characterNames.length > 0,
         characterNames: input.characterNames.join(', '),
         grounding: input.grounding.join('\n'),
-        xsMaterial: [input.sceneBody, input.summary].filter(Boolean).join('\n\n'),
+        fixedTimes,
+        xsMaterial: [input.sceneBody, input.summary, fixedTimes === undefined ? undefined : `[정해진 시각]\n${fixedTimes}`]
+          .filter(Boolean)
+          .join('\n\n'),
       },
     });
   },

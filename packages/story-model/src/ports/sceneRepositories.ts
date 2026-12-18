@@ -11,6 +11,7 @@ import type {
   SceneStoryState,
   ChapterPlan,
   SceneHeader,
+  SceneAnchor,
   Beat,
 } from '@storyboard/story-format';
 import type { BundleWarning } from '@storyboard/story-contracts';
@@ -66,6 +67,7 @@ export interface ISceneRepository {
     stem: string,
     targetWordCount: number | undefined,
   ): Promise<void>;
+  writeAnchors(workspaceRoot: StoryUri, stem: string, anchors: readonly SceneAnchor[]): Promise<void>;
   writeStructure(workspaceRoot: StoryUri, structure: StoryStructure): Promise<void>;
   rewriteContent(
     workspaceRoot: StoryUri,

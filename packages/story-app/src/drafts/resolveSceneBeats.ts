@@ -4,12 +4,15 @@ import type { ConfigBridge } from '@storyboard/story-settings';
 import type { ISceneRepository } from '@storyboard/story-model';
 import {
   type BeatTime,
+  describeSceneAnchor,
+  placeSceneStart,
   readBeatTime,
   type SceneCard,
   type StoryUri,
   planSceneBeatCount,
   renderSceneCardBody,
   resolveSceneTargetLength,
+  type SceneAnchor,
   type SceneBeat,
   type SceneFile,
 } from '@storyboard/story-format';
@@ -53,9 +56,13 @@ export class SceneBeatsResolver {
       return scene;
     }
 
+    const anchors: readonly SceneAnchor[] = scene.card.anchors ?? [];
     let beats: SceneBeat[];
     try {
-      beats = await this.propose(target.workspaceRoot, scene, characters);
+      beats = placeSceneStart(
+        await this.propose(target.workspaceRoot, scene, characters, anchors.map(describeSceneAnchor)),
+        anchors.find(({ kind }) => kind === 'start'),
+      );
     } catch (error) {
       logger.warn(`씬 비트를 전개하지 못했습니다: ${String(error)}`);
       return scene;
@@ -79,6 +86,7 @@ export class SceneBeatsResolver {
     workspaceRoot: StoryUri,
     scene: SceneFile,
     characters: readonly SceneBeatCastCard[],
+    fixedTimes: readonly string[] = [],
   ): Promise<SceneBeat[]> {
     const { configBridge, aiGateway } = this.dependencies;
     const targetLength: number | undefined = resolveSceneTargetLength(
@@ -100,6 +108,7 @@ export class SceneBeatsResolver {
           grounding: scene.frontmatter.grounding,
           characterNames: characters.map((character) => character.name),
           beatCount,
+          ...(fixedTimes.length === 0 ? {} : { fixedTimes }),
         },
         {
           providerId: aiGateway.getTaskProvider('sceneBeats'),

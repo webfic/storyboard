@@ -24,4 +24,11 @@ describe("SceneBeatsPrompt golden", () => {
     expect(SceneBeatsPrompt.build(emptyBody, variant)).toMatchSnapshot()
     expect(SceneBeatsPrompt.build({ ...emptyBody, summary: "요약만" }, variant)).toMatchSnapshot()
   })
+
+  it.each(["generic", "xs"] as const)("adds the fixed times only when a scene has them for the %s variant", (variant) => {
+    const fixed: SceneBeatsPromptInput = { ...full, fixedTimes: ["시작 저녁", "약속 오후 4시 기차"] }
+
+    expect(SceneBeatsPrompt.build(fixed, variant)).toMatchSnapshot()
+    expect(SceneBeatsPrompt.build({ ...full, fixedTimes: [] }, variant)).toEqual(SceneBeatsPrompt.build(full, variant))
+  })
 })

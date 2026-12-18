@@ -169,6 +169,23 @@ export type { ChronologyFinding, ChronologySpot } from '#format/format/chronolog
 export { findChronologyIssues, isChronologyConflict } from '#format/format/chronologyChecks';
 export type { ChronologyRemoval } from '#format/format/chronologyEdits';
 export { removeCardFromChronology, removeSceneFromChronology } from '#format/format/chronologyEdits';
+export type {
+  KnownAppointment,
+  SceneAnswer,
+  SceneAnswerReading,
+  SceneQuestion,
+  SceneQuestionId,
+} from '#format/format/sceneQuestions';
+export {
+  describeKnownAppointment,
+  describeSceneAnchor,
+  findOpenSceneQuestions,
+  knownAppointmentsOf,
+  readSceneAnswer,
+  sceneQuestionIds,
+} from '#format/format/sceneQuestions';
+export type { AuthorValueCarry, UnplacedAuthorValue } from '#format/format/sceneBeatCarry';
+export { carryAuthorBeatValues, hasAuthorBeatValues, placeSceneStart, removeSceneStart } from '#format/format/sceneBeatCarry';
 export {
   isStaleChapterSection,
   formatChapterInputComment,

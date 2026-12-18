@@ -22,6 +22,7 @@ import { type NoteHttpFetch } from '@storyboard/story-notes';
 import { buildPlanningStores, type PlanningStores } from '#app/composition/planningStores';
 import { ProjectManager } from '#app/planning/projectManager';
 import { ChronologyManager } from '#app/planning/chronologyManager';
+import { SceneQuestionDesk } from '#app/scenes/sceneQuestionDesk';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import { buildCardStores, type CardStores } from '#app/composition/cardStores';
 import { CardManager } from '#app/cards/cardManager';
@@ -203,6 +204,13 @@ function buildServices(
     chapterDrafts: foundation.draftStores.drafts,
     sceneBreakFormat: foundation.draftStores.sceneBreakFormat,
   });
+  const sceneQuestions: SceneQuestionDesk = new SceneQuestionDesk({
+    scenes: foundation.scenes,
+    chronology: foundation.planningStores.chronology,
+    fileSystem: foundation.fileSystem,
+    cards: foundation.cards,
+    workspaceStores: foundation.workspaceStores,
+  });
   const draftDesk: DraftManager = new DraftManager({
     stores: foundation.draftStores,
     fileSystem: foundation.fileSystem,
@@ -216,6 +224,7 @@ function buildServices(
     memoryStores: foundation.memoryStores,
     memory: memoryDesk,
     workspaceStores: foundation.workspaceStores,
+    sceneQuestions,
   });
   const studioContext: StudioContextRepository = new StudioContextRepository(
     foundation.fileSystem,
@@ -255,6 +264,7 @@ function buildServices(
     logger: foundation.logger,
     cards: foundation.cards,
     chronology: foundation.planningStores.chronology,
+    questions: sceneQuestions,
     renameFollowers: [foundation.draftStores.revisionPlanRecorder],
   });
   const chronologyDesk: ChronologyManager = new ChronologyManager({

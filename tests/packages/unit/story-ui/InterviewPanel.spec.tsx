@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { InterviewPanel } from "../../../../packages/story-ui/src/components/sidebar/InterviewPanel"
 import type { InterviewOpening, InterviewQuestion, StoryboardCard } from "../../../../packages/story-ui/src/lib/types"
+import { WindowMessageTransport } from "../../stubs/screenTransport"
 
 const card: StoryboardCard = { type: "character", id: "hana", name: "하나", role: "main" }
 
@@ -87,9 +88,8 @@ describe("InterviewPanel", () => {
 
   it("starts a session, shows one question, records a chosen answer, and finishes on 여기까지", async () => {
     const postMessage = vi.fn()
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage }))
     const statuses: string[] = []
-    render(<InterviewPanel cardKey={card.id} documentUri="file:///ws/character/hana.card" vscodeApi={{ postMessage } as never} onStatusChange={(status) => statuses.push(status)} />)
+    render(<InterviewPanel cardKey={card.id} documentUri="file:///ws/character/hana.card" transport={new WindowMessageTransport(postMessage)} onStatusChange={(status) => statuses.push(status)} />)
 
     fireEvent.click(screen.getByRole("button", { name: "인터뷰 시작" }))
     await respond(postMessage, "interviews.start", { opening })
@@ -118,8 +118,7 @@ describe("InterviewPanel", () => {
 
   it("asks for the speech the card already has on every next call when started that way", async () => {
     const postMessage = vi.fn()
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage }))
-    render(<InterviewPanel card={card} documentUri="file:///ws/character/hana.card" vscodeApi={{ postMessage } as never} />)
+    render(<InterviewPanel card={card} documentUri="file:///ws/character/hana.card" transport={new WindowMessageTransport(postMessage)} />)
 
     fireEvent.click(screen.getByRole("button", { name: "적힌 호칭도 다시 묻기" }))
     await respond(postMessage, "interviews.start", { opening })
@@ -131,8 +130,7 @@ describe("InterviewPanel", () => {
 
   it("warns when the contract changed after the axes were drawn and can redraw them", async () => {
     const postMessage = vi.fn()
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage }))
-    render(<InterviewPanel cardKey={card.id} documentUri="file:///ws/character/hana.card" vscodeApi={{ postMessage } as never} />)
+    render(<InterviewPanel cardKey={card.id} documentUri="file:///ws/character/hana.card" transport={new WindowMessageTransport(postMessage)} />)
 
     fireEvent.click(screen.getByRole("button", { name: "인터뷰 시작" }))
     await respond(postMessage, "interviews.start", { opening: { ...opening, isContractStale: true } })
@@ -153,8 +151,7 @@ describe("InterviewPanel", () => {
 
   it("offers to redraw the axes before a session starts", async () => {
     const postMessage = vi.fn()
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage }))
-    render(<InterviewPanel cardKey={card.id} documentUri="file:///ws/character/hana.card" vscodeApi={{ postMessage } as never} />)
+    render(<InterviewPanel cardKey={card.id} documentUri="file:///ws/character/hana.card" transport={new WindowMessageTransport(postMessage)} />)
 
     fireEvent.click(screen.getByRole("button", { name: "축 다시 뽑고 시작" }))
 
@@ -163,8 +160,7 @@ describe("InterviewPanel", () => {
 
   it("clears an answer error once the retry succeeds", async () => {
     const postMessage = vi.fn()
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage }))
-    render(<InterviewPanel cardKey={card.id} documentUri="file:///ws/character/hana.card" vscodeApi={{ postMessage } as never} />)
+    render(<InterviewPanel cardKey={card.id} documentUri="file:///ws/character/hana.card" transport={new WindowMessageTransport(postMessage)} />)
 
     fireEvent.click(screen.getByRole("button", { name: "인터뷰 시작" }))
     await respond(postMessage, "interviews.start", { opening })
@@ -185,8 +181,7 @@ describe("InterviewPanel", () => {
 
   it("asks the writer to confirm how a written answer was read and sends the rename", async () => {
     const postMessage = vi.fn()
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage }))
-    render(<InterviewPanel cardKey={card.id} documentUri="file:///ws/character/hana.card" vscodeApi={{ postMessage } as never} />)
+    render(<InterviewPanel cardKey={card.id} documentUri="file:///ws/character/hana.card" transport={new WindowMessageTransport(postMessage)} />)
 
     fireEvent.click(screen.getByRole("button", { name: "인터뷰 시작" }))
     await respond(postMessage, "interviews.start", { opening })
@@ -210,9 +205,8 @@ describe("InterviewPanel", () => {
 
   it("sends 맞다 as a confirmation of the value it read and names a new value with an id the axis lacks", async () => {
     const postMessage = vi.fn()
-    vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage }))
     const crowded: InterviewQuestion = { ...question, values: [{ id: "custom-3", label: "먼저 쓴 새 값" }, ...question.values] }
-    render(<InterviewPanel cardKey={card.id} documentUri="file:///ws/character/hana.card" vscodeApi={{ postMessage } as never} />)
+    render(<InterviewPanel cardKey={card.id} documentUri="file:///ws/character/hana.card" transport={new WindowMessageTransport(postMessage)} />)
 
     fireEvent.click(screen.getByRole("button", { name: "인터뷰 시작" }))
     await respond(postMessage, "interviews.start", { opening })

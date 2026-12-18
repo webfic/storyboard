@@ -47,7 +47,7 @@ describe('impact map', () => {
   }
 
   const workspaceFolders: Readonly<Record<string, string>> = {
-    'storyboard-vscode': 'apps/vscode',
+    'storyboard-desktop': 'apps/desktop',
     '@storyboard/cli': 'apps/cli',
     '@storyboard/package-tests': 'tests/packages',
   };

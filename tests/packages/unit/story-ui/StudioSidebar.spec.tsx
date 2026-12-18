@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { StudioSidebar } from '../../../../packages/story-ui/src/components/sidebar/StudioSidebar';
 import type { StudioChatTurn, StudioInitialData, StudioTarget } from '../../../../packages/story-ui/src/lib/types';
+import { renderOnTransport } from '../../stubs/screenTransport';
 
 const characterTarget: StudioTarget = {
   kind: 'character',
@@ -55,10 +56,7 @@ function renderStudio(
   target: StudioTarget,
   session?: StudioInitialData['session'],
 ): ReturnType<typeof vi.fn> {
-  const postMessage = vi.fn();
-  vi.stubGlobal('acquireVsCodeApi', () => ({ postMessage }));
-  render(<StudioSidebar initialData={{ title: 'Studio', target, session }} />);
-  return postMessage;
+  return renderOnTransport(<StudioSidebar initialData={{ title: 'Studio', target, session }} />);
 }
 
 function messagesByMethod(
@@ -91,10 +89,10 @@ afterEach(() => {
 });
 
 describe('StudioSidebar chat', () => {
-  it('asks what to make when the host opens it from a + button and sends the description', async () => {
+  it('asks what to make when the writer picks a kind on the welcome view and sends the description', async () => {
     const postMessage = renderStudio(projectTarget);
 
-    respondTo(postMessage, 'studio.create.pending', { kind: 'character' });
+    fireEvent.click(screen.getByRole('button', { name: '새 인물' }));
 
     expect(await screen.findByText('어떤 캐릭터를 만드시겠어요?')).toBeTruthy();
     fireEvent.change(screen.getByRole('textbox'), {
@@ -109,11 +107,7 @@ describe('StudioSidebar chat', () => {
 
   it('shows the creation result and stops asking', async () => {
     const postMessage = renderStudio(projectTarget);
-    window.dispatchEvent(
-      new MessageEvent('message', {
-        data: { type: 'event', method: 'studio.beginCreate', payload: { kind: 'background' } },
-      }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: '새 배경' }));
     await screen.findByText('어떤 배경을 만드시겠어요?');
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '자정에 닫는 야시장' } });
     fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
@@ -287,18 +281,6 @@ describe('StudioSidebar chat', () => {
     expect(screen.getByText('적용')).toBeTruthy();
   });
 
-  it('opens a diff without applying', async () => {
-    const postMessage = renderStudio(characterTarget);
-    typeAndSend('과거사 보강해줘');
-    respondTo(postMessage, 'studio.chat.send', { turns: [proposalTurn] });
-
-    await waitFor(() => expect(screen.getByText('diff 보기')).toBeTruthy());
-    fireEvent.click(screen.getByText('diff 보기'));
-
-    expect(messagesByMethod(postMessage, 'studio.proposal.preview')).toHaveLength(1);
-    expect(messagesByMethod(postMessage, 'studio.proposal.apply')).toHaveLength(0);
-  });
-
   it('rejects a proposal locally without touching the host', async () => {
     const postMessage = renderStudio(characterTarget);
     typeAndSend('과거사 보강해줘');
@@ -438,93 +420,6 @@ describe('StudioSidebar sessions', () => {
   });
 });
 
-function switchTargetTo(target: StudioTarget): void {
-  window.dispatchEvent(
-    new MessageEvent('message', {
-      data: { type: 'event', method: 'studio.targetChanged', payload: target },
-    }),
-  );
-}
-
-describe('StudioSidebar target switching', () => {
-  const junoTarget: StudioTarget = {
-    kind: 'character',
-    label: 'juno.card',
-    entity: { kind: 'character', key: 'juno' },
-    cardUri: 'file:///character/juno.card',
-    hasSelection: false,
-  };
-
-  it("clears the previous entity's turns when the open file changes", async () => {
-    const postMessage = renderStudio(characterTarget);
-    typeAndSend('서하 이야기');
-    respondTo(postMessage, 'studio.chat.send', {
-      turns: [{ id: 's1', role: 'assistant', kind: 'say', message: '서하 답변' }],
-    });
-    await waitFor(() => expect(screen.getByText('서하 답변')).toBeTruthy());
-
-    switchTargetTo(junoTarget);
-
-    await waitFor(() => expect(screen.queryByText('서하 답변')).toBeNull());
-    expect(screen.queryByText('서하 이야기')).toBeNull();
-  });
-
-  it("asks for the new entity's latest conversation and restores it", async () => {
-    const postMessage = renderStudio(characterTarget);
-
-    switchTargetTo(junoTarget);
-
-    await waitFor(() =>
-      expect(messagesByMethod(postMessage, 'studio.session.latest')).not.toHaveLength(0),
-    );
-    const latest = messagesByMethod(postMessage, 'studio.session.latest').at(-1) as {
-      payload: { entity: unknown };
-    };
-    expect(latest.payload.entity).toEqual({ kind: 'character', key: 'juno' });
-
-    respondTo(postMessage, 'studio.session.latest', {
-      session: {
-        id: 'juno-1',
-        entity: { kind: 'character', key: 'juno' },
-        createdAt: '2026-08-01T00:00:00.000Z',
-        updatedAt: '2026-08-01T00:00:00.000Z',
-        title: '준오 대화',
-        hasAppliedChanges: false,
-        turns: [{ id: 'u1', role: 'user', text: '준오 지난 대화' }],
-      },
-    });
-
-    await waitFor(() => expect(screen.getByText('준오 지난 대화')).toBeTruthy());
-  });
-
-  it("never saves one entity's turns under another entity", async () => {
-    const postMessage = renderStudio(characterTarget);
-    typeAndSend('서하 이야기');
-    await waitFor(() =>
-      expect(messagesByMethod(postMessage, 'studio.session.save')).not.toHaveLength(0),
-    );
-
-    switchTargetTo(junoTarget);
-    await waitFor(() => expect(screen.queryByText('서하 이야기')).toBeNull());
-
-    for (const saved of messagesByMethod(postMessage, 'studio.session.save')) {
-      const payload = saved.payload as { entity: { key: string }; turns: { text?: string }[] };
-      const mentionsSeoha = payload.turns.some((turn) => turn.text === '서하 이야기');
-      expect(mentionsSeoha ? payload.entity.key : 'seorin').toBe('seorin');
-    }
-  });
-
-  it('frees the composer when the target changes mid-request', async () => {
-    renderStudio(characterTarget);
-    typeAndSend('서하 이야기');
-    expect(screen.getByRole('textbox')).toHaveProperty('disabled', true);
-
-    switchTargetTo(junoTarget);
-
-    await waitFor(() => expect(screen.getByRole('textbox')).toHaveProperty('disabled', false));
-  });
-});
-
 describe('StudioSidebar follow-ups', () => {
   const followUpTurn: StudioChatTurn = {
     id: 's1',
@@ -542,61 +437,13 @@ describe('StudioSidebar follow-ups', () => {
     ],
   };
 
-  it('offers a button for each follow-up the agent named', async () => {
+  it('lists each follow-up the agent named', async () => {
     const postMessage = renderStudio(characterTarget);
     typeAndSend('배경을 바꿔줘');
     respondTo(postMessage, 'studio.chat.send', { turns: [followUpTurn] });
 
     await waitFor(() => expect(screen.getByText('character/jiho.card')).toBeTruthy());
     expect(screen.getByText('관계 서술이 어긋납니다')).toBeTruthy();
-  });
-
-  it('opens the follow-up file and stages its instruction without sending', async () => {
-    const postMessage = renderStudio(characterTarget);
-    typeAndSend('배경을 바꿔줘');
-    respondTo(postMessage, 'studio.chat.send', { turns: [followUpTurn] });
-
-    await waitFor(() => expect(screen.getByText('character/jiho.card')).toBeTruthy());
-
-    const sentBefore = messagesByMethod(postMessage, 'studio.chat.send').length;
-    fireEvent.click(screen.getByText('character/jiho.card'));
-
-    const opened = messagesByMethod(postMessage, 'studio.followUp.open').at(-1) as {
-      payload: { entity: unknown; targetFile: string };
-    };
-    expect(opened.payload).toEqual({
-      entity: { kind: 'character', key: 'jiho' },
-      targetFile: 'character/jiho.card',
-    });
-
-    expect(messagesByMethod(postMessage, 'studio.chat.send')).toHaveLength(sentBefore);
-    await waitFor(() =>
-      expect(screen.getByRole('textbox')).toHaveProperty('value', '서린과의 관계 서술을 맞춰줘'),
-    );
-  });
-
-  it('starts a fresh conversation on a handoff instead of restoring the old one', async () => {
-    const postMessage = renderStudio(characterTarget);
-    typeAndSend('배경을 바꿔줘');
-    respondTo(postMessage, 'studio.chat.send', { turns: [followUpTurn] });
-
-    await waitFor(() => expect(screen.getByText('character/jiho.card')).toBeTruthy());
-    fireEvent.click(screen.getByText('character/jiho.card'));
-
-    const before = messagesByMethod(postMessage, 'studio.session.latest').length;
-
-    switchTargetTo({
-      kind: 'character',
-      label: 'jiho.card',
-      entity: { kind: 'character', key: 'jiho' },
-      cardUri: 'file:///character/jiho.card',
-      hasSelection: false,
-    });
-
-    await waitFor(() =>
-      expect(screen.getByRole('textbox')).toHaveProperty('value', '서린과의 관계 서술을 맞춰줘'),
-    );
-    expect(messagesByMethod(postMessage, 'studio.session.latest')).toHaveLength(before);
   });
 
   it('asks the host for the ripples waiting on the open entity', () => {

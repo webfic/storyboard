@@ -5,11 +5,13 @@
   "description": "The tests of the shared packages: packages have no runner of their own, so their tests run here",
   "license": "Apache-2.0",
   "scripts": {
-    "lint": "eslint . --ext .ts",
-    "test": "vitest run"
+    "lint": "eslint . --ext .ts,.tsx && tsc --noEmit -p tsconfig.harness.json && node scripts/check-architecture.mjs",
+    "test": "vitest run",
+    "harness": "vitest run --config vitest.harness.config.ts"
   },
   "devDependencies": {
     "@storyboard/story-ai": "*",
+    "@storyboard/story-app": "*",
     "@storyboard/story-cache": "*",
     "@storyboard/story-cards": "*",
     "@storyboard/story-contracts": "*",
@@ -22,15 +24,21 @@
     "@storyboard/story-model": "*",
     "@storyboard/story-planning": "*",
     "@storyboard/story-rpc": "*",
+    "@storyboard/story-rpc-host": "*",
     "@storyboard/story-scenes": "*",
     "@storyboard/story-settings": "*",
     "@storyboard/story-studio": "*",
+    "@testing-library/react": "^16.3.2",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^20.12.12",
+    "@types/react": "^18.3.28",
     "@typescript-eslint/eslint-plugin": "^8.59.1",
     "@typescript-eslint/parser": "^8.59.1",
+    "@vitejs/plugin-react": "^4.7.0",
     "eslint": "^8.57.1",
+    "jsdom": "^29.1.1",
     "js-yaml": "^4.1.1",
+    "react": "^18.3.1",
     "typescript": "^5.6.3",
     "vitest": "^2.1.9"
   }

@@ -27,6 +27,7 @@ function harness(): {
     interviews: interviews as never,
     cards: { read } as never,
     getProjectRoot: async (): Promise<vscode.Uri> => workspaceRoot,
+    parseUri: (text: string): vscode.Uri => vscode.Uri.parse(text),
   });
 
   return { rpc, interviews, read };

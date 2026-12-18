@@ -43,37 +43,25 @@ function resolverWith(
   readProject: () => Promise<unknown> = async () => ({ format: 'screenplay' }),
 ): {
   resolve: (request: unknown) => Promise<string>;
-  diagnostics: {
-    publishContinuity: ReturnType<typeof vi.fn>;
-    publishGrammar: ReturnType<typeof vi.fn>;
-  };
 } {
-  const diagnostics = {
-    publishContinuity: vi.fn(async () => undefined),
-    publishGrammar: vi.fn(async () => undefined),
-  };
-
   const deps = {
     logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
-    diagnostics,
     documents: { drafts, project: { read: vi.fn(readProject) } },
   } as unknown as StudioInvokeResolverDependencies;
 
   const input: StudioInvokeResolverInput = {
     workspaceRoot: vscode.Uri.file('/workspace'),
     sceneStem: '01-intro',
-    draftUri: vscode.Uri.file('/workspace/draft/01-intro.md'),
     baseline,
   };
 
   return {
     resolve: new StudioInvokeResolver(deps, input).resolve as (request: unknown) => Promise<string>,
-    diagnostics,
   };
 }
 
 describe('createStudioInvokeResolver', () => {
-  it('reports grammar issues and publishes them to the editor', async () => {
+  it('reports grammar issues', async () => {
     const drafts = fakeDrafts();
     drafts.check.mockResolvedValue({
       ok: true,
@@ -82,14 +70,13 @@ describe('createStudioInvokeResolver', () => {
         { start: 0, end: 3, original: '골목은', suggestion: '골목길은', reason: '어색한 조사' },
       ],
     });
-    const { resolve, diagnostics } = resolverWith(drafts);
+    const { resolve } = resolverWith(drafts);
 
     const report = await resolve({ tool: 'grammarCheck' });
 
     expect(report).toContain('[도구 결과: grammarCheck] 문제 1건');
     expect(report).toContain('어색한 조사');
     expect(report).toContain('골목길은');
-    expect(diagnostics.publishGrammar).toHaveBeenCalledTimes(1);
     expect(drafts.check).toHaveBeenCalledWith(
       expect.objectContaining({ kind: 'grammar', sceneStem: '01-intro', text: baseline }),
     );
@@ -101,7 +88,7 @@ describe('createStudioInvokeResolver', () => {
     await expect(resolve({ tool: 'grammarCheck' })).resolves.toContain('문제가 없다');
   });
 
-  it('reports continuity issues from the draft check and publishes them', async () => {
+  it('reports continuity issues from the draft check', async () => {
     const drafts = fakeDrafts();
     drafts.check.mockResolvedValue({
       ok: true,
@@ -109,33 +96,30 @@ describe('createStudioInvokeResolver', () => {
       hasFacts: true,
       issues: [{ severity: 'major', reason: '설정과 다른 장소', original: '골목은 어둑했고' }],
     });
-    const { resolve, diagnostics } = resolverWith(drafts);
+    const { resolve } = resolverWith(drafts);
 
     const report = await resolve({ tool: 'continuityCheck' });
 
     expect(report).toContain('[도구 결과: continuityCheck] 불일치 1건');
     expect(report).toContain('설정과 다른 장소');
-    expect(diagnostics.publishContinuity).toHaveBeenCalledTimes(1);
   });
 
   it('says there is nothing to compare when the scene has no facts', async () => {
     const drafts = fakeDrafts();
     drafts.check.mockResolvedValue({ ok: true, kind: 'continuity', issues: [], hasFacts: false });
-    const { resolve, diagnostics } = resolverWith(drafts);
+    const { resolve } = resolverWith(drafts);
 
     await expect(resolve({ tool: 'continuityCheck' })).resolves.toContain('검사할 수 없었다');
-    expect(diagnostics.publishContinuity).not.toHaveBeenCalled();
   });
 
   it('reports a failed continuity check as a tool failure', async () => {
     const drafts = fakeDrafts();
     drafts.check.mockResolvedValue(failedByTheEngine);
-    const { resolve, diagnostics } = resolverWith(drafts);
+    const { resolve } = resolverWith(drafts);
 
     await expect(resolve({ tool: 'continuityCheck' })).resolves.toContain(
       '[도구 실패: continuityCheck]',
     );
-    expect(diagnostics.publishContinuity).not.toHaveBeenCalled();
   });
 
   it('expands a span whose anchor matches the body', async () => {

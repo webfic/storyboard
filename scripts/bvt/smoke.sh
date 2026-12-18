@@ -3,11 +3,10 @@
 #
 #   scripts/bvt/smoke.sh <release-dir> <version>
 #
-# <release-dir> holds storyboard-cli-<version>.tar.gz, storyboard-vscode-<version>.vsix and
-# install.sh (scripts/package-release.sh writes them). The CLI is installed with the real
-# install.sh into a scratch prefix and driven through a work with the mock provider; the VSIX is
-# opened and its manifest, bundle and changelog checked. Nothing outside the scratch directory is
-# touched: the home is a scratch directory and the shell rc files are left alone.
+# <release-dir> holds storyboard-cli-<version>.tar.gz and install.sh (scripts/package-release.sh
+# writes them). The CLI is installed with the real install.sh into a scratch prefix and driven
+# through a work with the mock provider. Nothing outside the scratch directory is touched: the home
+# is a scratch directory and the shell rc files are left alone.
 set -euo pipefail
 
 release_dir="${1:?usage: smoke.sh <release-dir> <version>}"
@@ -73,26 +72,6 @@ if [ -x "$cli" ]; then
   check "help prints" "$cli" help --all
   check "completion zsh prints a script" "$cli" completion zsh
   cd "$scratch"
-fi
-
-echo "Smoke: VSIX"
-vsix="$release_dir/storyboard-vscode-${version}.vsix"
-if [ -f "$vsix" ]; then
-  mkdir -p "$scratch/vsix"
-  check "the VSIX unzips" unzip -q -o "$vsix" -d "$scratch/vsix"
-  manifest="$scratch/vsix/extension/package.json"
-  for file in extension/package.json extension/out/extension.js extension/out/webview-ui/index.html extension/changelog.md; do
-    if [ -f "$scratch/vsix/$file" ]; then pass "carries $file"; else fail "missing $file"; fi
-  done
-  if [ -f "$manifest" ]; then
-    vsix_version="$(node -p "require('$manifest').version")"
-    if [ "$vsix_version" = "$version" ]; then pass "manifest version is $version"; else fail "manifest version is $vsix_version, expected $version"; fi
-    main_file="$(node -p "require('$manifest').main")"
-    if [ -f "$scratch/vsix/extension/$main_file" ]; then pass "manifest main ($main_file) exists"; else fail "manifest main ($main_file) is missing"; fi
-    check "the extension bundle parses" node --check "$scratch/vsix/extension/out/extension.js"
-  fi
-else
-  fail "no $vsix"
 fi
 
 if [ "$failures" -gt 0 ]; then

@@ -32,11 +32,7 @@ jobs:
         run: npm ci
 
       # 세 검사를 한 스텝에 묶지 않는다. 무엇이 깨졌는지 체크 목록에서 바로 보이게 한다.
-      - name: Compile
-        run: npm run compile
-
-      # `compile` only covers the extension host. Bundling both apps is what catches a change
-      # that typechecks but cannot be built.
+      # Bundling both apps is what catches a change that typechecks but cannot be built.
       - name: Build
         run: npm run build
 

@@ -22,19 +22,6 @@ describe("storyboard messaging protocol", () => {
     expect(request.payload).toEqual({ type: "character" })
   })
 
-  it("parses a card viewer action with an empty payload", () => {
-    const request = parseStoryboardRequestMessage({
-      protocolVersion: storyboardMessageProtocolVersion,
-      type: "request",
-      id: "cards-open-text-1",
-      method: "cards.openText",
-      payload: {}
-    })
-
-    expect(request.method).toBe("cards.openText")
-    expect(request.payload).toEqual({})
-  })
-
   it("parses project.readContract and project.updateContract requests", () => {
     const readRequest = parseStoryboardRequestMessage({
       protocolVersion: storyboardMessageProtocolVersion,
@@ -124,7 +111,7 @@ describe("storyboard messaging protocol", () => {
         protocolVersion: storyboardMessageProtocolVersion,
         type: "request",
         id: "request-1",
-        method: "cards.open",
+        method: "cards.delete",
         payload: {}
       })
     ).toThrow()
@@ -209,7 +196,7 @@ describe("storyboard messaging protocol", () => {
     expect(() => aiProvidersCheckConnectionResponsePayloadSchema.parse({ ok: "yes" })).toThrow()
   })
 
-  it("parses scenes.list and scenes.openScene requests", () => {
+  it("parses scenes.list requests", () => {
     const listRequest = parseStoryboardRequestMessage({
       protocolVersion: storyboardMessageProtocolVersion,
       type: "request",
@@ -219,16 +206,6 @@ describe("storyboard messaging protocol", () => {
     })
     expect(listRequest.method).toBe("scenes.list")
     expect(listRequest.payload).toEqual({})
-
-    const openRequest = parseStoryboardRequestMessage({
-      protocolVersion: storyboardMessageProtocolVersion,
-      type: "request",
-      id: "scenes-2",
-      method: "scenes.openScene",
-      payload: { uri: "file:///workspace/scene/01-a.txt" }
-    })
-    expect(openRequest.method).toBe("scenes.openScene")
-    expect(openRequest.payload).toEqual({ uri: "file:///workspace/scene/01-a.txt" })
   })
 
   it("parses scenes.generateDraft request", () => {
@@ -240,45 +217,6 @@ describe("storyboard messaging protocol", () => {
       payload: { uri: "file:///workspace/scene/01-a.txt" }
     })
     expect(request.method).toBe("scenes.generateDraft")
-  })
-
-  it("parses relations.list request and creates validated success response", () => {
-    const request = parseStoryboardRequestMessage({
-      protocolVersion: storyboardMessageProtocolVersion,
-      type: "request",
-      id: "relations-1",
-      method: "relations.list",
-      payload: {}
-    })
-    expect(request.method).toBe("relations.list")
-    expect(request.payload).toEqual({})
-
-    if (request.method !== "relations.list") {
-      throw new Error("Expected relations.list")
-    }
-
-    const response = createStoryboardSuccessResponse(request, {
-      characters: [
-        {
-          id: "hero",
-          name: "주인공",
-          role: "lead",
-          uri: "file:///ws/character/hero.card",
-          relations: [{ target: "rival", type: "enemy" }]
-        },
-        {
-          id: "rival",
-          name: "라이벌",
-          uri: "file:///ws/character/rival.card",
-          relations: [{ target: "hero", type: "enemy" }]
-        }
-      ]
-    })
-    expect(response.ok).toBe(true)
-    if (response.ok) {
-      expect(response.payload.characters).toHaveLength(2)
-      expect(response.payload.characters[0]?.relations[0]?.target).toBe("rival")
-    }
   })
 
   it("creates validated scenes.list success response", () => {

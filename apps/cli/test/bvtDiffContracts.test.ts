@@ -52,7 +52,7 @@ describe('diff contracts', () => {
     const source = 'packages/story-engine/src/application/novel/stages/outline.ts';
     expect(statusOf({ changed: [source, 'CHANGELOG.md'] }, 'changelog-both')).toBe('failed');
     expect(statusOf({ changed: [source, 'CHANGELOG.md', 'CHANGELOG.en.md'] }, 'changelog-both')).toBe('passed');
-    expect(statusOf({ changed: ['apps/vscode/webview-ui/src/App.tsx', 'CHANGELOG.md'] }, 'changelog-both')).toBe('failed');
+    expect(statusOf({ changed: ['packages/story-ui/src/components/StoryboardScreens.tsx', 'CHANGELOG.md'] }, 'changelog-both')).toBe('failed');
     expect(statusOf({ changed: ['apps/cli/test/help.test.ts'] }, 'changelog-both')).toBe('skipped');
   });
 

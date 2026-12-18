@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { createWebviewBridge, type StoryboardWebviewLike } from "../../../../packages/story-rpc-host/src/bridge"
+import type { IRpcChannel } from "../../../../packages/story-rpc-host/src/rpcChannel"
+import { attachScreenServer } from "../../stubs/screenServer"
 import { StudioSessionRpc } from "../../../../packages/story-rpc-host/src/studioSessionRpcHandlers"
 import { storyboardMessageProtocolVersion } from "../../../../packages/story-rpc/src/atoms"
 import type { IStudioSessionRepository } from '@storyboard/story-studio';
@@ -56,7 +57,7 @@ class FakeStudioSessionRepository implements IStudioSessionRepository {
   }
 }
 
-class FakeWebview implements StoryboardWebviewLike {
+class FakeWebview implements IRpcChannel {
   public readonly postedMessages: unknown[] = []
   private listener: ((message: unknown) => void | PromiseLike<void>) | undefined
 
@@ -89,7 +90,7 @@ describe("studio session rpc handlers", () => {
   it("routes a save to the repository with derived args", async () => {
     const repository = new FakeStudioSessionRepository()
     const webview = new FakeWebview()
-    createWebviewBridge(
+    attachScreenServer(
       webview,
       new StudioSessionRpc({ repository, getProjectRoot: async (): Promise<typeof fakeRoot> => fakeRoot }).handlers()
     )
@@ -127,7 +128,7 @@ describe("studio session rpc handlers", () => {
     ]
     const repository = new FakeStudioSessionRepository(summaries)
     const webview = new FakeWebview()
-    createWebviewBridge(
+    attachScreenServer(
       webview,
       new StudioSessionRpc({ repository, getProjectRoot: async (): Promise<typeof fakeRoot> => fakeRoot }).handlers()
     )
@@ -141,7 +142,7 @@ describe("studio session rpc handlers", () => {
   it("returns an undefined session for an unknown load id", async () => {
     const repository = new FakeStudioSessionRepository()
     const webview = new FakeWebview()
-    createWebviewBridge(
+    attachScreenServer(
       webview,
       new StudioSessionRpc({ repository, getProjectRoot: async (): Promise<typeof fakeRoot> => fakeRoot }).handlers()
     )
@@ -166,7 +167,7 @@ describe("studio session rpc handlers", () => {
     }
     const repository = new FakeStudioSessionRepository([], snapshot)
     const webview = new FakeWebview()
-    createWebviewBridge(
+    attachScreenServer(
       webview,
       new StudioSessionRpc({ repository, getProjectRoot: async (): Promise<typeof fakeRoot> => fakeRoot }).handlers()
     )
@@ -180,7 +181,7 @@ describe("studio session rpc handlers", () => {
   it("skips the repository when there is no storyboard project", async () => {
     const repository = new FakeStudioSessionRepository()
     const webview = new FakeWebview()
-    createWebviewBridge(
+    attachScreenServer(
       webview,
       new StudioSessionRpc({ repository, getProjectRoot: async (): Promise<undefined> => undefined }).handlers()
     )

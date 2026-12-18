@@ -38,6 +38,7 @@ import type { DisposableHandle } from '@storyboard/story-contracts';
 import { DesktopLogger } from '@/main/desktopLogger';
 import { DesktopWindow } from '@/main/desktopWindow';
 import { IpcRpcChannel } from '@/main/ipcRpcChannel';
+import { WorkFolderWatcher } from '@/main/workFolderWatcher';
 import { WorkspacePicker } from '@/main/workspacePicker';
 import { currentWorkChannel } from '@/preload/hostChannels';
 
@@ -49,6 +50,7 @@ interface OpenWork {
 interface RunningEngine {
   readonly application: StoryboardApplication;
   readonly server: ScreenRpcServer;
+  readonly folderWatch: DisposableHandle | undefined;
 }
 
 export interface DesktopApplicationOptions {
@@ -85,6 +87,11 @@ export class DesktopApplication {
   public async dispose(): Promise<void> {
     this.channelSubscription?.dispose();
     killRunningCliChildren();
+    await this.stopEngine();
+  }
+
+  private async stopEngine(): Promise<void> {
+    this.engine?.folderWatch?.dispose();
     await this.engine?.application.dispose();
     this.engine = undefined;
   }
@@ -100,7 +107,7 @@ export class DesktopApplication {
   }
 
   private async switchWork(workPath: string | undefined): Promise<void> {
-    await this.engine?.application.dispose();
+    await this.stopEngine();
     this.work = workPath === undefined ? undefined : this.readWork(workPath);
     this.engine = this.createEngine(workPath);
     this.attachEngineToWindow();
@@ -129,6 +136,8 @@ export class DesktopApplication {
       ...(workspaceConfigFile === undefined ? {} : { workspaceConfigFile }),
       onUnknownKey: (warning) => this.logger.warn(warning.message),
     });
+    let server: ScreenRpcServer | undefined = undefined;
+    const publish = (method: string, payload: unknown): void => server?.publish(method, payload);
     const application: StoryboardApplication = new StoryboardApplication(
       {
         fileSystem: new NodeFileSystem(),
@@ -141,6 +150,10 @@ export class DesktopApplication {
         sqlDatabaseHost: new NodeSqlDatabaseHost(),
         hostProcess: new NodeHostProcess(),
         cliRunner: new NodeCliRunner(),
+        usageObserver: {
+          record: async (workspaceRoot: StoryUri): Promise<void> =>
+            publish('usage.changed', await application.usageLedger.getSummary(workspaceRoot)),
+        },
         resourceRoots: [
           NodeUri.file(this.homePaths.home),
           ...(this.work === undefined ? [] : [getStoryboardProjectPaths(root).metadataDirectory]),
@@ -149,7 +162,6 @@ export class DesktopApplication {
       { generator: `storyboard-desktop@${app.getVersion()}`, lockOwner: 'desktop' },
     );
 
-    let server: ScreenRpcServer | undefined = undefined;
     const handlers: ScreenRpcHandlers = new ScreenRpcHandlers({
       app: application,
       getProjectRoot: async (): Promise<StoryUri | undefined> => this.work?.root,
@@ -158,10 +170,14 @@ export class DesktopApplication {
         user: this.homePaths.configFile,
         ...(workspaceConfigFile === undefined ? {} : { workspace: workspaceConfigFile }),
       }),
-      publish: (method: string, payload: unknown): void => server?.publish(method, payload),
+      publish,
     });
     server = new ScreenRpcServer({ handlers: handlers.all() });
-    return { application, server };
+    const folderWatch: DisposableHandle | undefined =
+      this.work === undefined
+        ? undefined
+        : new WorkFolderWatcher({ folderPath: root.fsPath, onChange: (change) => publish(change, {}) }).start();
+    return { application, server, folderWatch };
   }
 
   private menuTemplate(): MenuItemConstructorOptions[] {

@@ -22,6 +22,7 @@ import { type NoteHttpFetch } from '@storyboard/story-notes';
 import { buildPlanningStores, type PlanningStores } from '#app/composition/planningStores';
 import { ProjectManager } from '#app/planning/projectManager';
 import { ChronologyManager } from '#app/planning/chronologyManager';
+import { ChronologyProposalDesk } from '#app/planning/chronologyProposalDesk';
 import { SceneQuestionDesk } from '#app/scenes/sceneQuestionDesk';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import { buildCardStores, type CardStores } from '#app/composition/cardStores';
@@ -81,6 +82,7 @@ export interface StoryboardApplicationOptions {
 interface EngineGraph {
   readonly projectDesk: ProjectManager;
   readonly chronologyDesk: ChronologyManager;
+  readonly chronologyProposalDesk: ChronologyProposalDesk;
   readonly manuscriptDesk: ManuscriptManager;
   readonly noteDesk: NoteManager;
   readonly interviewDesk: InterviewManager;
@@ -112,6 +114,7 @@ export class StoryboardApplication {
   public readonly interviews: InterviewManager;
   public readonly project: ProjectManager;
   public readonly chronology: ChronologyManager;
+  public readonly chronologyProposals: ChronologyProposalDesk;
   public readonly workspace: WorkspaceManager;
   public readonly runGate: RunGate;
   private readonly resourceRoots: readonly StoryUri[];
@@ -140,6 +143,7 @@ export class StoryboardApplication {
     this.interviews = services.interviewDesk;
     this.project = services.projectDesk;
     this.chronology = services.chronologyDesk;
+    this.chronologyProposals = services.chronologyProposalDesk;
     this.workspace = services.workspaceDesk;
     this.runGate = services.workspaceDesk.runGate;
     this.resourceRoots = dependencies.resourceRoots ?? [];
@@ -274,6 +278,15 @@ function buildServices(
     scenes: foundation.scenes,
     cards: foundation.cards,
   });
+  const chronologyProposalDesk: ChronologyProposalDesk = new ChronologyProposalDesk({
+    chronology: foundation.planningStores.chronology,
+    scenes: foundation.scenes,
+    cards: foundation.cards,
+    outline: foundation.planningStores.outline,
+    fileSystem: foundation.fileSystem,
+    aiGateway: foundation.aiGateway,
+    manager: chronologyDesk,
+  });
   const projectDesk: ProjectManager = new ProjectManager({
     stores: foundation.planningStores,
     fileSystem: foundation.fileSystem,
@@ -369,6 +382,7 @@ function buildServices(
   return {
     projectDesk,
     chronologyDesk,
+    chronologyProposalDesk,
     manuscriptDesk,
     noteDesk,
     interviewDesk,

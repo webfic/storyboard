@@ -160,7 +160,7 @@
 
 ## 역할 프롬프트 전체 명단
 
-46개 중 파이프라인이 기본으로 부르는 것은 16개이고, 선택 단계 `actBeats` 가 3개를 더 부른다. 나머지는
+47개 중 파이프라인이 기본으로 부르는 것은 16개이고, 선택 단계 `actBeats` 가 3개를 더 부른다. 나머지는
 사람이 명령으로 부르는 도구이거나 노트 흡수·스튜디오·인터뷰 같은 별도 경로에 속한다. 온도와 상한은 리소스 파일 front-matter의 값이다.
 프롬프트 본문은 `prompts/<key>.md`를 `~/.storyboard` 또는 워크스페이스 `.storyboard`에 두면
 작가가 바꿀 수 있고, 리소스를 고친 뒤에는 `npm run build:prompts --workspace @storyboard/story-ai`를
@@ -208,7 +208,7 @@
 | `cardRecommendation` | `card recommend`, 확장의 카드 추천 | 원고에서 카드 만들 만한 인물·장소 추천 | 0.2 / 700 |
 | `inlineCompletion` | 에디터 인라인 완성 | 커서 뒤 짧은 이어쓰기 | 0.5 / 120 |
 
-### 별도 경로 18개
+### 별도 경로 19개
 
 - **노트 흡수** (`notes absorb`): `noteExtraction` (0.2 / 16000) → `noteSynthesis` (0.3 / 2000) →
   `noteCardConsolidation` (0.1 / 8000). Obsidian·Notion 노트를 카드·씬·계약 후보로 바꾸는, 작품
@@ -228,6 +228,10 @@
   답 하나마다 그 인물·장소에 대한 지금까지의 이해를 고쳐 쓰고, `interviewDistill` (0.4 / 3000)이 카드 제안으로 증류한다.
 - **서술자 인터뷰** (`card interview <서술자>`): `narratorInterviewQuestion` (0.9 / 1500)이 묻고
   `narratorInterviewDistill` (0.3 / 1200)이 `voice` 제안으로 증류한다.
+- **연대기 제안** (`chronology propose`): `chronologyProposal` (0.3 / 6000)이 작품 개요, 인물·배경 카드,
+  씬의 때·요약·비트, 지금의 연대기를 읽어 1일째, 씬이 놓일 날, 씬 밖의 사건을 근거와 함께 제안한다.
+  연대기에 바로 쓰지 않고 작품 캐시에 남기며, 작가가 `chronology interview`·`chronology take`로 받은 것만
+  에이전트의 줄(`from: agent`)로 들어간다.
 
 ## 한 장으로 다시 읽으면
 

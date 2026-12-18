@@ -13,6 +13,7 @@ import {
   type NoteExtractionKnownCard,
   type NoteExtractionNote,
   type ExpandedSceneBeat,
+  type ProposedChronology,
   type ProposedOffscreenEntry,
   type NoteConsolidationResult,
   type NoteConsolidationTarget,
@@ -175,6 +176,13 @@ export class StoryboardAiService {
     options: GenerateTextOptions = {},
   ): Promise<ProposedOffscreenEntry[]> {
     return this.sceneAiService.proposeSceneOffscreen(input, options);
+  }
+
+  public async proposeChronology(
+    input: Parameters<SceneAiService['proposeChronology']>[0],
+    options: GenerateTextOptions = {},
+  ): Promise<ProposedChronology> {
+    return this.sceneAiService.proposeChronology(input, options);
   }
 
   public async createCharacterPersona(

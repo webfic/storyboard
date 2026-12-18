@@ -282,6 +282,8 @@ events:
 - 알려도 되는지는 `format/chronologyKnowledge.ts`가 정한다. `reveal`이 지금 씬보다 뒤이거나 그 순서를 모르면 비밀이고, 비밀은 `tell: true`이며 아는 인물(`knows`, 비면 `who`, 앞 씬에서 `learns`한 인물)이 씬에 있을 때만 알린다. 밝히는 씬에서는 그 사건을 «이 씬에서 밝혀짐»과 함께 넘긴다. `scene plot`의 화면 밖 채우기(`listToldDayEvents`)도 같은 규칙을 쓴다.
 - 알리지 않는 비밀 가운데 씬 인물이 얽힌 것은 연속성 검사에만 `[밝히지 않은 일]`로 간다. 검사가 `secret`으로 표시한 지적과 이유가 비밀 줄과 겹치는 지적은 재작성에 이유 없이 «이 사실을 정하지 말 것»으로 간다(`rewriteReasonOf`). 일관성 검사, 비평, 재작성 프롬프트에는 비밀이 가지 않는다.
 - 씬에 알리는 내용(`chronologyHashInput`)은 씬 입력 해시(§4.10)에 들어가 «낡음»을 정한다. 연대기가 없거나 비었거나 그 씬에 알릴 것이 없으면 해시와 프롬프트는 그대로다. 읽지 못하는 연대기는 경고를 남기고 그 생성에 쓰지 않는다.
+- 에이전트는 이 파일을 스스로 쓰지 않는다. `chronology propose`는 작품 개요, 인물·배경 카드, 씬의 때·요약·비트, 지금의 연대기를 `chronologyProposal`에 넘겨 1일째, 씬이 놓일 날, 씬 밖의 사건을 근거(`source`·`why`)와 함께 받고(`planning/chronologyProposalDesk.ts`), 이미 적힌 것, 작가가 버린 것, 겹치는 것을 뺀 뒤(`format/chronologyProposals.ts`) `.storyboard/cache/chronology-proposals.json`에 남긴다. 다시 제안하면 남은 제안을 바꾸고, 버린 제안의 열쇠는 남겨 같은 제안을 다시 하지 않는다. 사건의 `tell`은 제안하지 않는다(작가가 정한다).
+- 제안은 작가가 `chronology interview`(터미널은 하나씩 고르고, 에이전트는 `--step --json`으로 하나씩 받아 작가에게 묻는다)나 `chronology take`·`drop`으로 정한다. 받은 것만 `from: agent`로 들어가고(`ChronologyManager.takeProposal`), 그 사이 작가가 같은 자리를 적었으면 받지 않는다. 고쳐서 받으면(`--write`) 씬은 날을, 사건은 `what`을 바꾼다. 받은 뒤 초고가 새로 «낡음»이 된 씬과 `state reseal` 명령을 알려 준다(봉인은 원장만 봉인하므로 초고의 «낡음» 표시는 남는다). 제안 파일은 캐시라 다른 기기로 넘어가지 않고, 남은 제안은 `chronology show`와 `doctor`가 알려 준다.
 
 ### 4.2 카드 번들 (`character/`·`background/`)
 

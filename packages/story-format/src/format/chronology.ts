@@ -124,7 +124,7 @@ const chronologyWhenSchema: z.ZodType<ChronologyWhen> = z
     message: 'clock 과 part 는 함께 적지 않습니다.',
   });
 
-const chronologySceneSchema: z.ZodType<ChronologyScene> = z
+export const chronologySceneSchema: z.ZodType<ChronologyScene> = z
   .object({
     scene: elementIdSchema,
     day: countSchema.optional(),
@@ -139,7 +139,7 @@ const chronologyLearningSchema: z.ZodType<ChronologyLearning> = z
   .object({ who: elementIdSchema, scene: elementIdSchema })
   .strict();
 
-const chronologyEventSchema: z.ZodType<ChronologyEvent> = z
+export const chronologyEventSchema: z.ZodType<ChronologyEvent> = z
   .object({
     id: elementSlugSchema,
     when: chronologyWhenSchema,

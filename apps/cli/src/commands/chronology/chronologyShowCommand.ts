@@ -3,8 +3,9 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagString } from '@/cliArguments';
 import { chronologyData, renderChronology, renderChronologyFindings } from '@/commands/chronology/chronologyViews';
+import { viewProposal } from '@/commands/chronology/chronologyProposalViews';
 import { failure, success } from '@/commands/outcomes';
-import type { ChronologyView } from '@storyboard/story-app';
+import type { ChronologyView, DescribedChronologyProposal } from '@storyboard/story-app';
 import { ChronologyParseError, type ChronologyRow } from '@storyboard/story-format';
 
 const noChronologyMessage: string = [
@@ -42,14 +43,20 @@ export class ChronologyShowCommand implements ICommandHandler {
     const rows: readonly ChronologyRow[] =
       who === undefined ? view.table.rows : view.table.rows.filter((row) => row.who.includes(who));
     const unplaced: readonly string[] = view.table.unplaced.map(({ stem }) => stem);
-    const text: string = !view.exists
-      ? noChronologyMessage
-      : [
-          renderChronology(view, rows),
-          ...(unplaced.length === 0 ? [] : ['', `날에 놓이지 않은 씬: ${unplaced.join(', ')}`]),
-          ...(view.findings.length === 0 ? [] : ['', ...renderChronologyFindings(view)]),
-        ].join('\n');
+    const pending: readonly DescribedChronologyProposal[] = await container.chronologyProposals.pending(container.workspaceRoot);
+    const text: string = [
+      ...(!view.exists
+        ? [noChronologyMessage]
+        : [
+            renderChronology(view, rows),
+            ...(unplaced.length === 0 ? [] : ['', `날에 놓이지 않은 씬: ${unplaced.join(', ')}`]),
+            ...(view.findings.length === 0 ? [] : ['', ...renderChronologyFindings(view)]),
+          ]),
+      ...(pending.length === 0
+        ? []
+        : ['', `받지 않은 연대기 제안 ${pending.length}개 (하나씩 정하기: storyboard chronology interview). 다른 기기로 넘어가지 않습니다.`]),
+    ].join('\n');
 
-    return success(text, chronologyData(view, rows));
+    return success(text, { ...chronologyData(view, rows), proposals: pending.map(viewProposal) });
   }
 }

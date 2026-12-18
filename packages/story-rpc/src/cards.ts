@@ -99,3 +99,105 @@ export const cardsPendingSettleResponsePayloadSchema: z.ZodType<CardsPendingSett
     ok: z.boolean(),
     message: z.string(),
   });
+
+export type CodexCardKind = 'character' | 'background' | 'narrator';
+const codexCardKinds: readonly [CodexCardKind, ...CodexCardKind[]] = ['character', 'background', 'narrator'];
+const cardSlugSchema: z.ZodString = z.string().trim().min(1);
+
+export interface CardsViewRequestPayload {
+  slug: string;
+}
+export const cardsViewRequestPayloadSchema: z.ZodType<CardsViewRequestPayload> = z.object({
+  slug: cardSlugSchema,
+});
+export interface CodexCardView {
+  kind: CodexCardKind;
+  slug: string;
+  name: string;
+  facts: string[];
+  sections: CardViewSection[];
+}
+const codexCardViewSchema: z.ZodType<CodexCardView> = z.object({
+  kind: z.enum(codexCardKinds),
+  slug: cardSlugSchema,
+  name: z.string(),
+  facts: z.array(z.string()),
+  sections: z.array(cardViewSectionSchema),
+});
+export interface CardsViewResponsePayload {
+  view?: CodexCardView;
+}
+export const cardsViewResponsePayloadSchema: z.ZodType<CardsViewResponsePayload> = z.object({
+  view: codexCardViewSchema.optional(),
+});
+
+export interface CardsRenameRequestPayload {
+  type: CardType;
+  fromSlug: string;
+  toSlug: string;
+}
+export const cardsRenameRequestPayloadSchema: z.ZodType<CardsRenameRequestPayload> = z.object({
+  type: z.enum(cardTypes),
+  fromSlug: cardSlugSchema,
+  toSlug: cardSlugSchema,
+});
+export interface CardsRenameResponsePayload {
+  slug: string;
+  rewrittenCount: number;
+}
+export const cardsRenameResponsePayloadSchema: z.ZodType<CardsRenameResponsePayload> = z.object({
+  slug: cardSlugSchema,
+  rewrittenCount: z.number().int().nonnegative(),
+});
+
+export interface CardsRelationsRequestPayload {
+  [key: string]: never;
+}
+export const cardsRelationsRequestPayloadSchema: z.ZodType<CardsRelationsRequestPayload> = z.object({});
+export interface CodexRelationPerson {
+  id: string;
+  slug: string;
+  name: string;
+  role?: CharacterRole;
+}
+export interface CodexRelation {
+  fromId: string;
+  toId: string;
+  text: string;
+}
+export interface CardsRelationsResponsePayload {
+  people: CodexRelationPerson[];
+  relations: CodexRelation[];
+}
+export const cardsRelationsResponsePayloadSchema: z.ZodType<CardsRelationsResponsePayload> = z.object({
+  people: z.array(
+    z.object({
+      id: z.string().trim().min(1),
+      slug: cardSlugSchema,
+      name: z.string(),
+      role: z.enum(characterRoles).optional(),
+    }),
+  ),
+  relations: z.array(
+    z.object({
+      fromId: z.string().trim().min(1),
+      toId: z.string().trim().min(1),
+      text: z.string(),
+    }),
+  ),
+});
+
+export interface CardsNarratorsRequestPayload {
+  [key: string]: never;
+}
+export const cardsNarratorsRequestPayloadSchema: z.ZodType<CardsNarratorsRequestPayload> = z.object({});
+export interface CodexNarrator {
+  slug: string;
+  name: string;
+}
+export interface CardsNarratorsResponsePayload {
+  narrators: CodexNarrator[];
+}
+export const cardsNarratorsResponsePayloadSchema: z.ZodType<CardsNarratorsResponsePayload> = z.object({
+  narrators: z.array(z.object({ slug: cardSlugSchema, name: z.string() })),
+});

@@ -2,6 +2,7 @@ import {
   type CollectCardProposalsRequest,
   CollectCardProposalsUseCase,
 } from '#app/cards/collectCardProposalsUseCase';
+import { buildCardRelationGraph, type CardRelationGraph } from '#app/cards/cardRelationGraph';
 import {
   CreateCardUseCase,
 } from '#app/cards/createCardUseCase';
@@ -228,6 +229,17 @@ export class CardManager {
       bundlePath: reading.bundle.path,
       warnings: reading.warnings.map((warning) => warning.message),
     };
+  }
+
+  public async readViewOf(workspaceRoot: StoryUri, slug: string): Promise<CardView | undefined> {
+    const bundle: ElementBundle | undefined = await this.readBundle(workspaceRoot, slug);
+    return bundle === undefined ? undefined : buildCardView(bundle, await this.loadNameLookup(workspaceRoot));
+  }
+
+  public async listRelations(workspaceRoot: StoryUri): Promise<CardRelationGraph> {
+    return buildCardRelationGraph(
+      (await this.deps.cards.loadRoster(workspaceRoot, ['character'])).bundles,
+    );
   }
 
   public async readPendingView(

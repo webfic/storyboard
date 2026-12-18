@@ -68,6 +68,7 @@ export type {
   CardReading,
   CardViewReading,
 } from '#app/cards/cardManager';
+export type { CardRelationGraph } from '#app/cards/cardRelationGraph';
 export type { UnsetCardStatementResult } from '#app/cards/unsetCardStatementUseCase';
 export {
   type BuildStoryCardsProposal,

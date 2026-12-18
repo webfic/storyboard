@@ -68,7 +68,7 @@ const gettingStartedLabelWidth: number = 40;
 function renderGettingStarted(stream: TerminalStream): string[] {
   const steps: readonly ColumnRow[] = [
     { label: 'init --title "작품 이름"', description: '빈 디렉터리를 워크스페이스로' },
-    { label: 'setup', description: 'AI 프로바이더와 키 설정 (익스텐션과 공유)' },
+    { label: 'setup', description: 'AI 프로바이더와 키 설정 (데스크톱 앱과 공유)' },
     { label: 'outline generate', description: '작품 계약에서 시놉시스·챕터 계획' },
     { label: 'scene seed', description: '챕터 계획에서 씬 시드' },
     { label: 'draft generate --all', description: '초안 생성 (검수·수정 포함)' },

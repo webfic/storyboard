@@ -160,7 +160,7 @@ export function InterviewPanel({
   const start: (options?: StartOptions) => void = useCallback(
     (options?: StartOptions): void => {
       if (!transport) {
-        setError('VS Code API를 사용할 수 없습니다.');
+        setError('화면이 엔진에 연결되지 않았습니다.');
         return;
       }
 

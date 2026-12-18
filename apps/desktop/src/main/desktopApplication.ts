@@ -1,0 +1,174 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  type MenuItemConstructorOptions,
+} from 'electron';
+
+import { StoryboardApplication } from '@storyboard/story-app';
+import {
+  STORYBOARD_RELATIVE_PATHS,
+  type StoryUri,
+  type StoryWorkspaceFolder,
+} from '@storyboard/story-format';
+import { NodeFileSystem, NodeSqlDatabaseHost, NodeWorkspaceLocator } from '@storyboard/story-host-node';
+import { getStoryboardProjectPaths, NodeUri } from '@storyboard/story-model';
+import type { SettingsConfigFiles } from '@storyboard/story-rpc';
+import { ScreenRpcHandlers, ScreenRpcServer } from '@storyboard/story-rpc-host';
+import {
+  ConfigBridge,
+  createEnvironmentSecretStorage,
+  createFileConfiguration,
+  createFileSecretStorage,
+  type FileConfiguration,
+  resolveStoryboardHomePaths,
+  resolveWorkspaceConfigFile,
+  SecretStore,
+  type StoryboardHomePaths,
+} from '@storyboard/story-settings';
+import type { DisposableHandle } from '@storyboard/story-contracts';
+
+import { DesktopLogger } from '@/main/desktopLogger';
+import { DesktopWindow } from '@/main/desktopWindow';
+import { IpcRpcChannel } from '@/main/ipcRpcChannel';
+import { WorkspacePicker } from '@/main/workspacePicker';
+import { currentWorkChannel } from '@/preload/hostChannels';
+
+interface OpenWork {
+  readonly title: string;
+  readonly root: StoryUri;
+}
+
+interface RunningEngine {
+  readonly application: StoryboardApplication;
+  readonly server: ScreenRpcServer;
+}
+
+export interface DesktopApplicationOptions {
+  readonly bundleDirectory: string;
+}
+
+export class DesktopApplication {
+  private readonly logger: DesktopLogger = new DesktopLogger();
+  private readonly homePaths: StoryboardHomePaths = resolveStoryboardHomePaths();
+  private readonly picker: WorkspacePicker = new WorkspacePicker({
+    dialog,
+    storyboardHome: this.homePaths.home,
+  });
+  private readonly window: DesktopWindow;
+  private engine: RunningEngine | undefined;
+  private channel: IpcRpcChannel | undefined;
+  private channelSubscription: DisposableHandle | undefined;
+  private work: OpenWork | undefined;
+
+  public constructor(options: DesktopApplicationOptions) {
+    this.window = new DesktopWindow({ bundleDirectory: options.bundleDirectory });
+  }
+
+  public async start(): Promise<void> {
+    ipcMain.handle(currentWorkChannel, () => (this.work === undefined ? null : { title: this.work.title }));
+    Menu.setApplicationMenu(Menu.buildFromTemplate(this.menuTemplate()));
+
+    await this.switchWork(this.picker.lastWorkPath());
+    const browserWindow: BrowserWindow = this.window.open();
+    this.channel = new IpcRpcChannel(ipcMain, browserWindow.webContents);
+    this.attachEngineToWindow();
+  }
+
+  public async dispose(): Promise<void> {
+    this.channelSubscription?.dispose();
+    await this.engine?.application.dispose();
+    this.engine = undefined;
+  }
+
+  private async openWork(): Promise<void> {
+    const workPath: string | undefined = await this.picker.choose();
+    if (workPath === undefined) {
+      return;
+    }
+
+    await this.switchWork(workPath);
+    this.window.reload();
+  }
+
+  private async switchWork(workPath: string | undefined): Promise<void> {
+    await this.engine?.application.dispose();
+    this.work = workPath === undefined ? undefined : this.readWork(workPath);
+    this.engine = this.createEngine(workPath);
+    this.attachEngineToWindow();
+  }
+
+  private attachEngineToWindow(): void {
+    this.channelSubscription?.dispose();
+    this.channelSubscription =
+      this.channel === undefined || this.engine === undefined
+        ? undefined
+        : this.engine.server.attach(this.channel);
+  }
+
+  private readWork(workPath: string): OpenWork | undefined {
+    const isWork: boolean = existsSync(path.join(workPath, STORYBOARD_RELATIVE_PATHS.projectJson));
+    return isWork ? { title: path.basename(workPath), root: NodeUri.file(workPath) } : undefined;
+  }
+
+  private createEngine(workPath: string | undefined): RunningEngine {
+    const root: NodeUri = NodeUri.file(workPath ?? this.homePaths.home);
+    const folder: StoryWorkspaceFolder = { uri: root, name: path.basename(root.fsPath) };
+    const workspaceConfigFile: string | undefined =
+      this.work === undefined ? undefined : resolveWorkspaceConfigFile(root.fsPath);
+    const configuration: FileConfiguration = createFileConfiguration({
+      userConfigFile: this.homePaths.configFile,
+      ...(workspaceConfigFile === undefined ? {} : { workspaceConfigFile }),
+      onUnknownKey: (warning) => this.logger.warn(warning.message),
+    });
+    const application: StoryboardApplication = new StoryboardApplication(
+      {
+        fileSystem: new NodeFileSystem(),
+        workspaceLocator: new NodeWorkspaceLocator(folder),
+        logger: this.logger,
+        secretStore: new SecretStore(
+          createEnvironmentSecretStorage(createFileSecretStorage(this.homePaths.secretsFile)),
+        ),
+        configBridge: new ConfigBridge({ getConfiguration: () => configuration }),
+        sqlDatabaseHost: new NodeSqlDatabaseHost(),
+        resourceRoots: [
+          NodeUri.file(this.homePaths.home),
+          ...(this.work === undefined ? [] : [getStoryboardProjectPaths(root).metadataDirectory]),
+        ],
+      },
+      { generator: `storyboard-desktop@${app.getVersion()}`, lockOwner: 'desktop' },
+    );
+
+    let server: ScreenRpcServer | undefined = undefined;
+    const handlers: ScreenRpcHandlers = new ScreenRpcHandlers({
+      app: application,
+      getProjectRoot: async (): Promise<StoryUri | undefined> => this.work?.root,
+      parseUri: (text: string): StoryUri => NodeUri.parse(text),
+      configFiles: (): SettingsConfigFiles => ({
+        user: this.homePaths.configFile,
+        ...(workspaceConfigFile === undefined ? {} : { workspace: workspaceConfigFile }),
+      }),
+      publish: (method: string, payload: unknown): void => server?.publish(method, payload),
+    });
+    server = new ScreenRpcServer({ handlers: handlers.all() });
+    return { application, server };
+  }
+
+  private menuTemplate(): MenuItemConstructorOptions[] {
+    const fileMenu: MenuItemConstructorOptions = {
+      label: '파일',
+      submenu: [
+        { label: '작품 열기…', accelerator: 'CmdOrCtrl+O', click: (): void => void this.openWork() },
+        { type: 'separator' },
+        { role: 'quit', label: '끝내기' },
+      ],
+    };
+    const appMenu: MenuItemConstructorOptions[] = process.platform === 'darwin' ? [{ role: 'appMenu' }] : [];
+    return [...appMenu, fileMenu, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }];
+  }
+}

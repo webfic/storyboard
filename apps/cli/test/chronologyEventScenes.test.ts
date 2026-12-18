@@ -113,6 +113,7 @@ describe('scenes from chronology events (#339 step 11)', () => {
     const made: Outcome = await cli('chronology', 'scene', 'post-office');
 
     expect(made.exitCode, made.text).toBe(0);
+    expect(made.text.split('\n')[0]).toBe('003-post-office.card 를 만들었습니다.');
     expect(made.data).toMatchObject({ stem: '003-post-office' });
     expect(sceneBundles()).toEqual(['001-harbor.card', '002-station.card', '003-post-office.card', '004-letter.card']);
     const card: string = read('scene/003-post-office.card/card.yaml');

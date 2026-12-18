@@ -85,7 +85,7 @@ export class ChronologySceneCommand implements ICommandHandler {
     const stale: readonly string[] = describeNewlyStale(before, await readStaleScenes(container));
     return success(
       [
-        `✓ ${result.made.created.key}.card 를 만들었습니다.`,
+        `${result.made.created.key}.card 를 만들었습니다.`,
         ...describeFill(result.made.created.edit),
         ...describePlan(result.plan),
         ...(result.made.isBeatWritten ? ['스튜디오가 비트를 채우지 않아, 사건을 씬의 첫 비트로 적었습니다.'] : []),

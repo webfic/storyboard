@@ -112,7 +112,11 @@ const SCREEN_PACKAGE_IMPORTS = {
   'story-ui': BROWSER_SAFE_PACKAGES,
   'story-rpc-host': [APP_PACKAGE, ...BASE_PACKAGE_ORDER],
 };
-const BROWSER_PACKAGES = [...BROWSER_SAFE_PACKAGES, 'story-ui'];
+// The engine runs inside a phone's web view worker as well as on Node, and the screens in a browser,
+// so only the Node host may use Node: every other package imports no Node module, and no package
+// imports the Node host (the apps hand its adapters to the engine).
+const NODE_HOST_PACKAGE = 'story-host-node';
+const BROWSER_PACKAGES = SHARED_PACKAGES.filter((name) => name !== NODE_HOST_PACKAGE);
 
 function packageNameOf(importPath) {
   const match = /^@storyboard\/([^/]+)/.exec(importPath);
@@ -275,7 +279,11 @@ function checkSharedPackages(failures) {
         checkImportLayer(name, importPath, relative, failures);
 
         if (BROWSER_PACKAGES.includes(name) && isNodeModule(importPath)) {
-          failures.push(`${name} imports the Node module ${importPath}, but the screens run this package in a browser: ${relative}`);
+          failures.push(`${name} imports the Node module ${importPath}, but this package also runs where there is no Node (a browser or a web view worker): ${relative}`);
+        }
+
+        if (packageNameOf(importPath) === NODE_HOST_PACKAGE && name !== NODE_HOST_PACKAGE) {
+          failures.push(`${name} imports ${importPath}, which only the apps hand to the engine: ${relative}`);
         }
 
         if (importPath.startsWith('@/')) {

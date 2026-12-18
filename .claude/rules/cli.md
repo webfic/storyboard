@@ -111,13 +111,18 @@ stderr after a successful run. The TUI's color preset is app-only state in `~/.s
 
 ## Host adapters
 
-Only six pieces are host-specific, which is the whole point of the engine
+Only the host adapters are host-specific, which is the whole point of the engine
 boundary: `NodeFileSystem` (temp-file-then-rename writes), `NodeUri` (posix `path`, OS `fsPath`),
-`NodeWorkspaceLocator` (one workspace, containment test), `ConsoleLogger` (stderr), the
-file-backed `SecretStore`/`ConfigBridge`, and `gitRepository` (probe and `git init` through
-`execFileSync`, used by `init` and `doctor` only). `NodeFileSystem` and `NodeWorkspaceLocator` live
-in `@storyboard/story-host-node` because every Node host needs the same two; the desktop app's
-main process takes them too, with its own logger (`DesktopLogger`).
+`NodeWorkspaceLocator` (one workspace, containment test), `NodeSqlDatabaseHost` (the cache
+database), `NodeHostProcess` (host name, pid, whether a pid still runs, the run lock's
+heartbeat), `NodeCliRunner` and `NodeLoginCallbackServer` (capabilities some providers need),
+`ConsoleLogger` (stderr), the file stores under `SecretStore`/`ConfigBridge`
+(`createFileSecretStorage`, `createEnvironmentSecretStorage`, `createFileConfiguration`,
+`resolveStoryboardHomePaths`), and `gitRepository` (probe and `git init` through
+`execFileSync`, used by `init` and `doctor` only). All but `ConsoleLogger` and `gitRepository` live
+in `@storyboard/story-host-node` because every Node host needs the same ones; the desktop app's
+main process takes them too (every one but `NodeLoginCallbackServer`), with its own logger
+(`DesktopLogger`).
 
 ## Config
 
@@ -125,7 +130,8 @@ main process takes them too, with its own logger (`DesktopLogger`).
 `.storyboard/config.json`, overridable wholesale
 with `STORYBOARD_HOME`. Keys are the keys of `storyboardSettingCatalog`, the same ones the settings
 screen writes. Secrets live in `~/.storyboard/secrets.json` at 0600. Both
-files come from `@storyboard/story-settings` and are validated against its config schema when read: a
+files are read by the file stores of `@storyboard/story-host-node` and validated against the config
+schema of `@storyboard/story-settings` when read: a
 value the schema rejects fails the run with `ConfigFileError('invalid-value')`, a key nothing reads is
 logged as a warning and kept; the pre-0.8 `cli.json`/`cli-secrets.json` are no longer
 read at all. **Writes follow git's rule**: `setup`, `config set` and `config unset` write the

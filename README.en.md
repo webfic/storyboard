@@ -80,8 +80,8 @@ An npm-workspaces monorepo. Packages expose TypeScript source with no build step
 | [`packages/story-rpc-host`](packages/story-rpc-host/) | `@storyboard/story-rpc-host` | Answers the screens' RPC calls with the engine's manager verbs |
 | [`packages/story-model`](packages/story-model/) | `@storyboard/story-model` | Pure policies, path rules, the storage contracts modules share |
 | [`packages/story-ai`](packages/story-ai/) | `@storyboard/story-ai` | AI engine: provider registry, prompt catalog, ports |
-| [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | The shared home (`~/.storyboard`): config layers, the secrets file, watchers |
-| [`packages/story-host-node`](packages/story-host-node/) | `@storyboard/story-host-node` | Node host adapters: file system, workspace locator |
+| [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | How the shared home (`~/.storyboard`) is read: config layers and the secrets file, and the config schema |
+| [`packages/story-host-node`](packages/story-host-node/) | `@storyboard/story-host-node` | Node host adapters: file system, workspace locator, cache database, host process, the config and secrets files and their watchers. The only package that uses Node |
 
 ## Development
 

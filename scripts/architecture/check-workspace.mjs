@@ -91,10 +91,10 @@ const MODULE_PACKAGES = [
 ];
 const BASE_PACKAGE_ORDER = [
   'story-ai',
+  'story-host-node',
   'story-settings',
   'story-bundles',
   'story-cache',
-  'story-host-node',
   'story-host',
   'story-model',
   'story-rpc',

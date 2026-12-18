@@ -58,6 +58,7 @@ const expectedMethods = [
   'studio.session.save',
   'studio.stage',
   'usage.read',
+  'workspace.create',
 ];
 
 describe('storyboard RPC registry', () => {

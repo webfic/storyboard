@@ -39,12 +39,17 @@ import { DesktopLogger } from '@/main/desktopLogger';
 import { DesktopWindow } from '@/main/desktopWindow';
 import { IpcRpcChannel } from '@/main/ipcRpcChannel';
 import { WorkFolderWatcher } from '@/main/workFolderWatcher';
-import { WorkspacePicker } from '@/main/workspacePicker';
+import { WorkspacePicker, type WorkFolderPurpose } from '@/main/workspacePicker';
 import { currentWorkChannel } from '@/preload/hostChannels';
 
 interface OpenWork {
   readonly title: string;
   readonly root: StoryUri;
+}
+
+interface CurrentWorkDescription {
+  readonly title: string;
+  readonly needsSetup: boolean;
 }
 
 interface RunningEngine {
@@ -69,13 +74,14 @@ export class DesktopApplication {
   private channel: IpcRpcChannel | undefined;
   private channelSubscription: DisposableHandle | undefined;
   private work: OpenWork | undefined;
+  private newWorkFolder: NodeUri | undefined;
 
   public constructor(options: DesktopApplicationOptions) {
     this.window = new DesktopWindow({ bundleDirectory: options.bundleDirectory });
   }
 
   public async start(): Promise<void> {
-    ipcMain.handle(currentWorkChannel, () => (this.work === undefined ? null : { title: this.work.title }));
+    ipcMain.handle(currentWorkChannel, () => this.describeCurrentWork());
     Menu.setApplicationMenu(Menu.buildFromTemplate(this.menuTemplate()));
 
     await this.switchWork(this.picker.lastWorkPath());
@@ -96,8 +102,17 @@ export class DesktopApplication {
     this.engine = undefined;
   }
 
-  private async openWork(): Promise<void> {
-    const workPath: string | undefined = await this.picker.choose();
+  private describeCurrentWork(): CurrentWorkDescription | null {
+    if (this.work !== undefined) {
+      return { title: this.work.title, needsSetup: false };
+    }
+    return this.newWorkFolder === undefined
+      ? null
+      : { title: path.basename(this.newWorkFolder.fsPath), needsSetup: true };
+  }
+
+  private async openWork(purpose: WorkFolderPurpose): Promise<void> {
+    const workPath: string | undefined = await this.picker.choose(purpose);
     if (workPath === undefined) {
       return;
     }
@@ -106,9 +121,23 @@ export class DesktopApplication {
     this.window.reload();
   }
 
+  private readonly reopenCreatedWork = (): void => {
+    const createdFolder: NodeUri | undefined = this.newWorkFolder;
+    if (createdFolder === undefined) {
+      return;
+    }
+    setTimeout(() => void this.reopenAfterAnswerIsSent(createdFolder.fsPath), 0);
+  };
+
+  private async reopenAfterAnswerIsSent(workPath: string): Promise<void> {
+    await this.switchWork(workPath);
+    this.window.reload();
+  }
+
   private async switchWork(workPath: string | undefined): Promise<void> {
     await this.stopEngine();
     this.work = workPath === undefined ? undefined : this.readWork(workPath);
+    this.newWorkFolder = workPath !== undefined && this.work === undefined ? NodeUri.file(workPath) : undefined;
     this.engine = this.createEngine(workPath);
     this.work = await this.titleWork(this.work, this.engine.application);
     this.attachEngineToWindow();
@@ -188,6 +217,8 @@ export class DesktopApplication {
         ...(workspaceConfigFile === undefined ? {} : { workspace: workspaceConfigFile }),
       }),
       publish,
+      getNewWorkFolder: (): StoryUri | undefined => this.newWorkFolder,
+      onWorkCreated: this.reopenCreatedWork,
     });
     server = new ScreenRpcServer({ handlers: handlers.all() });
     const folderWatch: DisposableHandle | undefined =
@@ -201,7 +232,8 @@ export class DesktopApplication {
     const fileMenu: MenuItemConstructorOptions = {
       label: '파일',
       submenu: [
-        { label: '작품 열기…', accelerator: 'CmdOrCtrl+O', click: (): void => void this.openWork() },
+        { label: '새 작품…', accelerator: 'CmdOrCtrl+N', click: (): void => void this.openWork('create') },
+        { label: '작품 열기…', accelerator: 'CmdOrCtrl+O', click: (): void => void this.openWork('open') },
         { type: 'separator' },
         { role: 'quit', label: '끝내기' },
       ],

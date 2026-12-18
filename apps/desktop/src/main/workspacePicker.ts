@@ -12,7 +12,13 @@ interface DesktopState {
   readonly lastWorkPath?: string;
 }
 
+export type WorkFolderPurpose = 'open' | 'create';
+
 const desktopStateFileName: string = 'desktop.json';
+const dialogTitles: Readonly<Record<WorkFolderPurpose, string>> = {
+  open: '작품 폴더 열기',
+  create: '새 작품을 만들 빈 폴더 고르기',
+};
 
 export class WorkspacePicker {
   public constructor(private readonly deps: WorkspacePickerDependencies) {}
@@ -23,9 +29,9 @@ export class WorkspacePicker {
     return lastWorkPath !== undefined && fs.existsSync(lastWorkPath) ? lastWorkPath : undefined;
   }
 
-  public async choose(): Promise<string | undefined> {
+  public async choose(purpose: WorkFolderPurpose): Promise<string | undefined> {
     const picked: OpenDialogReturnValue = await this.deps.dialog.showOpenDialog({
-      title: '작품 폴더 열기',
+      title: dialogTitles[purpose],
       properties: ['openDirectory', 'createDirectory'],
     });
     const workPath: string | undefined = picked.canceled ? undefined : picked.filePaths[0];

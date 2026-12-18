@@ -32,6 +32,7 @@ interface DeskData {
 }
 
 const emptyDesk: DeskData = { scenes: [], chapters: [], people: [] };
+const drawerKeepsItsRunWhenTheDeskReshapes: string = 'run-drawer';
 
 function personOf(card: SidebarCardSummary): ManuscriptPerson {
   return { name: card.name, summary: card.description ?? '' };
@@ -112,13 +113,14 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
 
   const drawer: React.ReactElement = isDrawerOpen ? (
     <RunDrawer
+      key={drawerKeepsItsRunWhenTheDeskReshapes}
       scenes={data.scenes}
       selectedStem={selected?.stem}
       onSelectScene={(stem: string): void => setSelectedStem(stem)}
       onClose={(): void => setIsDrawerOpen(false)}
     />
   ) : (
-    <DrawerHandle onOpen={(): void => setIsDrawerOpen(true)} />
+    <DrawerHandle key={drawerKeepsItsRunWhenTheDeskReshapes} onOpen={(): void => setIsDrawerOpen(true)} />
   );
 
   if (selected === undefined) {

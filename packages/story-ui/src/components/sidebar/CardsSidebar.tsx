@@ -1,11 +1,10 @@
 import { Pencil, Sparkles, Trash2 } from 'lucide-react';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { CostBadge } from '#ui/components/ui/CostBadge';
 import { Button } from '#ui/components/ui/Button';
 import { EmptyState } from '#ui/components/ui/EmptyState';
 import {
-  parseSidebarCardsInitialData,
   parseUsageChangedPayload,
   sumUsageMap,
   usageAmountOf,
@@ -102,6 +101,7 @@ export function CardsSidebar({
 }): React.ReactElement {
   const transport: IRpcTransport = useScreenTransport();
   const [sidebarState, setSidebarState] = useState(initialData);
+  const [listVersion, setListVersion] = useState<number>(0);
 
   const receiveHostMessage: (message: unknown) => void = useCallback((message: unknown): void => {
     const event: StoryboardEventMessage = message as StoryboardEventMessage;
@@ -110,7 +110,7 @@ export function CardsSidebar({
     }
 
     if (event.method === 'cards.listChanged') {
-      setSidebarState(parseSidebarCardsInitialData(event.payload));
+      setListVersion((version: number): number => version + 1);
       return;
     }
 
@@ -123,12 +123,18 @@ export function CardsSidebar({
   }, []);
   useHostMessages(receiveHostMessage);
 
-  const refreshCards = async (): Promise<void> => {
+  const refreshCards: () => Promise<void> = useCallback(async (): Promise<void> => {
     const listed: StoryboardResponsePayload<'cards.list'> = await callRpc(transport, 'cards.list', {
       type: sidebarState.type === 'character' ? 'character' : 'location',
     });
     setSidebarState((prev) => ({ ...prev, cards: [...listed.cards] }));
-  };
+  }, [transport, sidebarState.type]);
+
+  useEffect(() => {
+    if (listVersion > 0) {
+      void refreshCards();
+    }
+  }, [listVersion, refreshCards]);
 
   const deleteCard = async (card: SidebarCardSummary): Promise<void> => {
     if (!window.confirm(`${card.name} 카드를 지울까요?`)) {

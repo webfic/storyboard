@@ -110,7 +110,24 @@ export class DesktopApplication {
     await this.stopEngine();
     this.work = workPath === undefined ? undefined : this.readWork(workPath);
     this.engine = this.createEngine(workPath);
+    this.work = await this.titleWork(this.work, this.engine.application);
     this.attachEngineToWindow();
+  }
+
+  private async titleWork(
+    work: OpenWork | undefined,
+    application: StoryboardApplication,
+  ): Promise<OpenWork | undefined> {
+    if (work === undefined) {
+      return undefined;
+    }
+    try {
+      const name: string = (await application.project.read(work.root)).name.trim();
+      return name.length > 0 ? { ...work, title: name } : work;
+    } catch (error: unknown) {
+      this.logger.warn(`작품 이름을 읽지 못해 폴더 이름을 씁니다: ${String(error)}`);
+      return work;
+    }
   }
 
   private attachEngineToWindow(): void {

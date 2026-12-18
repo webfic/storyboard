@@ -5,7 +5,16 @@ import { DraftRpc } from "../../../../packages/story-rpc-host/src/draftRpcHandle
 
 const workspaceRoot = NodeUri.file("/ws")
 
-function draftRpc(overrides: Record<string, unknown> = {}, { hasWork = true }: { hasWork?: boolean } = {}) {
+interface DraftRpcUnderTest {
+  readonly handlers: ReturnType<DraftRpc["handlers"]>
+  readonly drafts: Record<string, ReturnType<typeof vi.fn>>
+  readonly novel: { listChapters: ReturnType<typeof vi.fn> }
+}
+
+function draftRpc(
+  overrides: Record<string, unknown> = {},
+  { hasWork = true }: { hasWork?: boolean } = {}
+): DraftRpcUnderTest {
   const root: NodeUri | undefined = hasWork ? workspaceRoot : undefined
   const drafts = {
     readDraft: vi.fn(async () => undefined),
@@ -20,7 +29,7 @@ function draftRpc(overrides: Record<string, unknown> = {}, { hasWork = true }: {
     novel: novel as never,
     getProjectRoot: async (): Promise<NodeUri | undefined> => root,
   })
-  return { handlers: rpc.handlers(), drafts, novel }
+  return { handlers: rpc.handlers(), drafts: drafts as Record<string, ReturnType<typeof vi.fn>>, novel }
 }
 
 describe("draft rpc", () => {

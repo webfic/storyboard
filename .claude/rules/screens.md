@@ -60,7 +60,7 @@ settings — and any app with screens draws them; today that is the desktop app
 
 - Style through the `sb-*` tailwind tokens (`packages/story-ui/tailwind.config.cjs`), which read
   the theme variables the host page defines (the desktop's `src/renderer/theme.css`; the variable
-  names keep their `--vscode-*` form). Do not hard-code a theme color in a component.
+  names are `--sb-*`). Do not hard-code a theme color in a component.
 - Keep a screen responsive while the host works, and show loading, empty (`EmptyState`, no work
   open), cancellation and error states explicitly. A failed `callRpc` rejects with the host's
   message, and the screen shows it.

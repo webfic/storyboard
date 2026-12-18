@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Desktop app (Electron)
 
-A window over the same engine the CLI runs: the main process builds `StoryboardApplication` and answers the screens, the window draws the shared screens (`@storyboard/story-ui`, see `screens.mdc`). Four tabs — 스튜디오, 카드, 씬, 설정 — and the File menu's «작품 열기…».
+A window over the same engine the CLI runs: the main process builds `StoryboardApplication` and answers the screens, the window draws the shared screens (`@storyboard/story-ui`, see `screens.mdc`). Tabs 원고 (desk and novel run drawer), 설정집, 스튜디오, with 설정 at the right, and the File menu's «새 작품…» and «작품 열기…».
 
 ## Three processes, three folders
 

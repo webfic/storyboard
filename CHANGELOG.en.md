@@ -16,7 +16,7 @@ after the first public release.
 
 ### Changed
 
-- **Importing a Notion export zip needs Node 20.12 or newer.** To let the engine run inside the phone app as well, it no longer uses Node-only features, so a zip is now unpacked with a standard feature that browsers and Node share. Node has it from 20.12, so on an older Node `notes absorb` stops on a zip and asks you to update Node. Other commands and the files of a work do not change.
+- **Importing a Notion export zip needs Node 20.12 or newer.** The engine no longer uses Node-only features, so a zip is now unpacked with a standard feature that browsers and Node share. Node has it from 20.12, so on an older Node `notes absorb` stops on a zip and asks you to update Node. Other commands and the files of a work do not change.
 
 ### Removed
 

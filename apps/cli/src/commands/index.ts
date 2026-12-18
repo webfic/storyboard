@@ -51,6 +51,7 @@ import { DraftFormatCommand } from '@/commands/draft/draftFormatCommand';
 import { DraftCheckCommand } from '@/commands/draft/draftCheckCommand';
 import { StateGenerateCommand } from '@/commands/state/stateGenerateCommand';
 import { StateResealCommand } from '@/commands/state/stateResealCommand';
+import { StateInterviewCommand } from '@/commands/state/stateInterviewCommand';
 import { CardListCommand } from '@/commands/card/cardListCommand';
 import { CardShowCommand } from '@/commands/card/cardShowCommand';
 import { CardCreateCommand } from '@/commands/card/cardCreateCommand';
@@ -131,6 +132,7 @@ const workCommands: readonly ICommandHandler[] = [
   new DraftCheckCommand(),
   new StateGenerateCommand(),
   new StateResealCommand(),
+  new StateInterviewCommand(),
   new CardListCommand(),
   new CardShowCommand(),
   new CardCreateCommand(),

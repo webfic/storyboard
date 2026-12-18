@@ -48,7 +48,9 @@ storyboard help            # 이 파일은 명령을 다 적지 않는다. 지�
    연대기를 세울 때는 `storyboard chronology propose`로 제안을 받고, `storyboard chronology interview --step --json`으로
    하나씩 작가에게 물어 작가의 답으로만 `--answer`·`--write`·`--skip`을 준다. 제안을 스스로 받지 않는다
 4. 생성: `storyboard draft generate <씬>` (씬은 `002-rooftop`, `2`, `rooftop` 어느 것으로도),
-   필요한 씬만은 `storyboard draft generate --all`, 장편 전체는 `storyboard novel generate`
+   필요한 씬만은 `storyboard draft generate --all`, 장편 전체는 `storyboard novel generate`.
+   연대기를 쓰는 작품은 초고가 새로 정한 것을 `storyboard state interview <씬> --step --json`으로
+   하나씩 작가에게 묻는다. 답하기 전에는 다음 씬을 쓰지 않는다. `--unconfirmed`는 작가가 시킬 때만 준다
 5. 검수: `storyboard draft check continuity <씬>`, `storyboard draft check grammar <씬>`,
    `storyboard draft check slop <씬>` → 문제는 `storyboard draft revise` 또는 `storyboard draft edit`
 6. 제안 처리: `storyboard card apply <slug> --dry-run`으로 보고 작가에게 물은 뒤 `storyboard card apply`,

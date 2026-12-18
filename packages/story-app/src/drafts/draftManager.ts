@@ -1,3 +1,4 @@
+import type { DraftConfirmations } from '#app/drafts/draftConfirmations';
 import type { ConfigBridge } from '@storyboard/story-settings';
 import { type BeatMove, type BeatRange, type DraftHistoryArchiver, findMovesToCheck, type GenerateDraftRequest, type GenerateDraftResult, planScenePassages, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, type SceneNarrationResolver, type ScenePassage, type SceneThreadContext } from '@storyboard/story-drafts';
 import type { DraftStores } from '#app/composition/draftStores';
@@ -103,6 +104,7 @@ export interface DraftManagerDependencies {
   readonly sceneQuestions: SceneQuestionDesk;
   readonly cards: ICardRepository;
   readonly chronology: IChronologyRepository;
+  readonly confirmations: DraftConfirmations;
 }
 
 type DraftEditingParts = Pick<
@@ -139,6 +141,7 @@ export interface DraftManagerParts {
   readonly scenes: WorkspaceScenes;
   readonly sceneNarration: SceneNarrationResolver;
   readonly sceneRunReporter: SceneRunReporter;
+  readonly confirmations: DraftConfirmations;
 }
 
 export class DraftManager {
@@ -156,6 +159,10 @@ export class DraftManager {
 
   public get draftReviser(): ReviseDraftUseCase {
     return this.deps.reviseDraftUseCase;
+  }
+
+  public get confirmations(): DraftConfirmations {
+    return this.deps.confirmations;
   }
 
   public async listScenes(workspaceRoot: StoryUri): Promise<SceneListItem[]> {
@@ -385,7 +392,8 @@ export class DraftManager {
   private buildParts(dependencies: DraftManagerDependencies): DraftManagerParts {
     const { stores, fileSystem, logger, workspaceLocator, configBridge, aiGateway } = dependencies;
     const sceneRunReporter: SceneRunReporter = this.createSceneRunReporter(dependencies);
-    const generateDraftUseCase: GenerateDraftUseCase = this.createGenerateDraftUseCase(dependencies);
+    const { confirmations } = dependencies;
+    const generateDraftUseCase: GenerateDraftUseCase = this.createGenerateDraftUseCase(dependencies, confirmations);
     const reviseDraftUseCase: ReviseDraftUseCase = this.createReviseDraftUseCase(dependencies);
     const reviseAfterGenerateGate: ReviseAfterGenerateGate = new ReviseAfterGenerateGate({
       logger,
@@ -415,13 +423,14 @@ export class DraftManager {
         questions: dependencies.sceneQuestions,
         offscreen: this.createOffscreenFiller(dependencies),
       }),
-      generateStoryStateUseCase: this.createGenerateStoryStateUseCase(dependencies),
+      generateStoryStateUseCase: this.createGenerateStoryStateUseCase(dependencies, confirmations),
       reviseDraftUseCase,
       reviseAfterGenerateGate,
       draftHistoryArchiver: stores.draftHistoryArchiver,
       ...this.createEditingParts(dependencies),
       configBridge,
       sceneSidebarRepository: stores.sceneSidebar,
+      confirmations,
       fileSystem,
       scenes: dependencies.scenes.bundles,
       sceneNarration: stores.sceneNarration,
@@ -450,7 +459,10 @@ export class DraftManager {
     });
   }
 
-  private createGenerateDraftUseCase(dependencies: DraftManagerDependencies): GenerateDraftUseCase {
+  private createGenerateDraftUseCase(
+    dependencies: DraftManagerDependencies,
+    confirmations: DraftConfirmations,
+  ): GenerateDraftUseCase {
     const { stores, memoryStores, aiGateway } = dependencies;
 
     return new GenerateDraftUseCase({
@@ -477,6 +489,7 @@ export class DraftManager {
       draftHistoryArchiver: stores.draftHistoryArchiver,
       chapterSummaryRefresher: dependencies.memory.summaryRefresher,
       chronologyTeller: memoryStores.chronologyTeller,
+      confirmations,
     });
   }
 
@@ -505,6 +518,7 @@ export class DraftManager {
 
   private createGenerateStoryStateUseCase(
     dependencies: DraftManagerDependencies,
+    confirmations: DraftConfirmations,
   ): GenerateStoryStateUseCase {
     const { stores, memoryStores, aiGateway } = dependencies;
 
@@ -525,6 +539,7 @@ export class DraftManager {
       chapterOutlines: dependencies.scenes.chapters,
       chapterSummaryLedger: memoryStores.summaries,
       chronologyTeller: memoryStores.chronologyTeller,
+      confirmations,
     });
   }
 

@@ -36,7 +36,7 @@ export class DraftGenerateCommand implements ICommandHandler {
     group: '초안',
     usage: 'draft generate <stem> | --all',
     summary: '씬 초안을 생성합니다 (--force 로 재생성, --all 은 필요한 씬만, --all --force 는 모든 씬을 다시)',
-    flags: ['all', 'force', 'no-revise', 'revise-iterations', 'params'],
+    flags: ['all', 'force', 'no-revise', 'revise-iterations', 'params', 'unconfirmed'],
     examples: ['storyboard draft generate 001-scene-1-1', 'storyboard draft generate --all'],
   };
 
@@ -58,6 +58,7 @@ export class DraftGenerateCommand implements ICommandHandler {
 
     const batchGeneration: GenerateAllDraftsResult = await container.drafts.generateAll({
       force: isForced,
+      ...(flagBoolean(args.flags, 'unconfirmed') ? { allowUnconfirmed: true } : {}),
       shouldPause: container.pauseRequests.watch(),
       onProgress: (progress) => {
         const step: string = describeBatchStep(progress);
@@ -86,6 +87,7 @@ export class DraftGenerateCommand implements ICommandHandler {
       await container.drafts.generateAndRevise({
         sceneUri: sceneUriFor(container.workspaceRoot, stem),
         force: flagBoolean(args.flags, 'force'),
+        ...(flagBoolean(args.flags, 'unconfirmed') ? { allowUnconfirmed: true } : {}),
         isReviseAllowed: !flagBoolean(args.flags, 'no-revise'),
         onPipelineProgress: (stage, current, total) => {
           const step: string = `${sceneStageLabels[stage] ?? stage} ${current}/${total}`;
@@ -103,7 +105,7 @@ export class DraftGenerateCommand implements ICommandHandler {
       return describeStoppedRun(generation);
     }
 
-    return this.describeGeneratedScene(container, {
+    const described: CommandOutcome = this.describeGeneratedScene(container, {
       generation,
       revision,
       usage,
@@ -111,6 +113,10 @@ export class DraftGenerateCommand implements ICommandHandler {
       beatRanges,
       beatLocations,
     });
+    const open: number = generation.kind === 'generated' ? await container.drafts.confirmations.openFor(container.workspaceRoot, stem) : 0;
+    return open === 0
+      ? described
+      : { ...described, message: `${described.message}\n${describeOpenQuestions(stem, open)}` };
   }
 
   private describeGeneratedScene(
@@ -158,6 +164,10 @@ interface GeneratedSceneRun {
   readonly beatLocations: readonly BeatLocation[] | undefined;
 }
 
+function describeOpenQuestions(stem: string, open: number): string {
+  return `초고가 새로 정한 것 ${open}건을 확인해 주세요: storyboard state interview ${stem}\n  답하기 전에는 다음 씬을 쓰지 않습니다.`;
+}
+
 function draftWarningsOf(draft: ReadyDraft): readonly DraftWarning[] {
   return draft.kind === 'generated' ? draft.warnings : [];
 }
@@ -191,14 +201,14 @@ function describeBatchSummary(
   summary: GenerateAllDraftsSummary,
   { isForced }: { readonly isForced: boolean },
 ): CommandOutcome {
-  const { cacheHits, failureLabels, failures, generated, pausedWithRemaining } = summary;
+  const { cacheHits, failureLabels, failures, generated, pausedWithRemaining, heldMessage } = summary;
 
   if (pausedWithRemaining !== undefined) {
     return {
       ok: false,
       message:
         `멈췄습니다: 생성 ${generated}건, 남은 씬 ${pausedWithRemaining}개. ` +
-        (isForced ? pausedForcedBatchResumeHint : pausedBatchResumeHint),
+        (heldMessage ?? (isForced ? pausedForcedBatchResumeHint : pausedBatchResumeHint)),
       data: summary,
       stop: 'paused',
     };

@@ -72,9 +72,9 @@ function resolveAll(
   return missing === undefined ? { ok: true, value: ids } : fail(`${missingMessage}: ${missing}`);
 }
 
-function completeEvent(id: string, fields: Partial<ChronologyEvent>): ChronologyEvent | undefined {
+function completeEvent(id: string, fields: Partial<ChronologyEvent>, from: ChronologyEvent['from']): ChronologyEvent | undefined {
   const { when, what, ...rest } = fields;
-  return when === undefined || what === undefined ? undefined : { ...rest, id, when, what, from: 'author' };
+  return when === undefined || what === undefined ? undefined : { ...rest, id, when, what, from };
 }
 
 function resolveLearnings(references: readonly string[], lookup: ChronologyLookup): Built<ChronologyLearning[]> {
@@ -144,8 +144,7 @@ export function buildAgentEvent(id: string, fields: ChronologyEventFields, looku
     return resolved.message;
   }
 
-  const event: ChronologyEvent | undefined = completeEvent(id, resolved.value);
-  return event === undefined ? '사건에는 때와 무슨 일인지가 있어야 합니다.' : { ...event, from: 'agent' };
+  return completeEvent(id, resolved.value, 'agent') ?? '사건에는 때와 무슨 일인지가 있어야 합니다.';
 }
 
 function takeProposal(proposal: ChronologyProposal): ChronologyChange {
@@ -215,7 +214,7 @@ function unplaceScene(reference: string): ChronologyChange {
   };
 }
 
-function addEvent(id: string, fields: ChronologyEventFields): ChronologyChange {
+function addEvent(id: string, fields: ChronologyEventFields, from: ChronologyEvent['from']): ChronologyChange {
   return (chronology, lookup) => {
     if (!isElementSlug(id)) {
       return fail(`사건 id 는 영소문자·숫자·하이픈으로 적습니다: ${id}`);
@@ -224,7 +223,7 @@ function addEvent(id: string, fields: ChronologyEventFields): ChronologyChange {
       return fail(`이미 있는 사건입니다: ${id} (고치려면 storyboard chronology event set)`);
     }
     const resolved: Built<Partial<ChronologyEvent>> = resolveEventFields(fields, lookup);
-    const event: ChronologyEvent | undefined = resolved.ok ? completeEvent(id, resolved.value) : undefined;
+    const event: ChronologyEvent | undefined = resolved.ok ? completeEvent(id, resolved.value, from) : undefined;
     if (!resolved.ok) {
       return fail(resolved.message);
     }
@@ -286,8 +285,13 @@ export class ChronologyManager {
     return this.change(workspaceRoot, setFrame(frame));
   }
 
-  public addEvent(workspaceRoot: StoryUri, id: string, fields: ChronologyEventFields): Promise<ChronologyEditResult> {
-    return this.change(workspaceRoot, addEvent(id, fields));
+  public addEvent(
+    workspaceRoot: StoryUri,
+    id: string,
+    fields: ChronologyEventFields,
+    from: ChronologyEvent['from'] = 'author',
+  ): Promise<ChronologyEditResult> {
+    return this.change(workspaceRoot, addEvent(id, fields, from));
   }
 
   public changeEvent(workspaceRoot: StoryUri, id: string, fields: ChronologyEventFields): Promise<ChronologyEditResult> {

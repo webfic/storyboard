@@ -1,3 +1,4 @@
+import type { DraftConfirmations } from '#app/drafts/draftConfirmations';
 import {
   type ChapterNarrationDefaults,
   deriveSceneGrounding,
@@ -30,6 +31,7 @@ import {
   type StoryboardProject,
   type StoryUri,
   type StoryWorkspaceFolder,
+  type StoryStateEntry,
 } from '@storyboard/story-format';
 import type {
   DraftGenerationStepId,
@@ -85,7 +87,7 @@ export type WorkflowFailureRequest = Pick<GenerateDraftRequest, 'suppressLoggerP
 
 export type SceneGenerationInputsRequest = Pick<
   GenerateDraftRequest,
-  'skipSceneBeats' | 'suppressLoggerPanel'
+  'skipSceneBeats' | 'suppressLoggerPanel' | 'allowUnconfirmed'
 >;
 
 export interface SceneGenerationInputsLoaderDependencies {
@@ -105,6 +107,7 @@ export interface SceneGenerationInputsLoaderDependencies {
   readonly chapterOutlines: IChapterOutlineStore;
   readonly chapterSummaryLedger: IChapterSummaryLedger;
   readonly chronologyTeller: Pick<SceneChronologyTeller, 'tell'>;
+  readonly confirmations?: DraftConfirmations;
 }
 
 type SceneGenerationTargetResult =
@@ -362,6 +365,7 @@ export class SceneGenerationInputsLoader {
       setup.thread,
       setup.narration,
       context,
+      await this.unconfirmedEntries(paths.workspaceRoot, scene, setup.thread, request),
     );
 
     return assembleSceneContextBundle(scene, context, project, setup, narrativeContext);
@@ -501,15 +505,30 @@ export class SceneGenerationInputsLoader {
     return [memoryAudit.staleWarning, chapterAudit.staleWarning];
   }
 
+  private async unconfirmedEntries(
+    workspaceRoot: StoryUri,
+    scene: SceneFile,
+    thread: SceneThreadContext,
+    request: SceneGenerationInputsRequest,
+  ): Promise<readonly StoryStateEntry[]> {
+    const { confirmations } = this.dependencies;
+    if (request.allowUnconfirmed !== true || confirmations === undefined || !(await confirmations.isConfirming(workspaceRoot))) {
+      return [];
+    }
+    return await confirmations.unconfirmedEntries(workspaceRoot, scene.order, thread.threadPaths.threadId);
+  }
+
   private async loadSceneNarrative(
     thread: SceneThreadContext,
     narration: NarrationDirective | undefined,
     context: SceneContext,
+    extraEntries: readonly StoryStateEntry[],
   ): Promise<NarrativeContext> {
     return await this.dependencies.sceneContext.buildNarrative(
       sceneContextPaths(thread.threadPaths),
       context,
       {
+        ...(extraEntries.length === 0 ? {} : { extraEntries }),
         previousSceneOrder: thread.previousSceneOrder,
         focalFilter: {
           ...(narration?.knowledge === 'witnessed' && narration.focal

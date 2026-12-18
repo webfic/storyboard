@@ -2,7 +2,7 @@ import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import type { IPrompter } from '@/adapters/prompter';
-import { flagString } from '@/cliArguments';
+import { flagBoolean, flagString } from '@/cliArguments';
 import { describeMissingChapterSummaries, WorkspaceInput, cancelledBeforeRun } from '@/commands/workspaceInput';
 import type { NovelRunResult } from '@storyboard/story-app';
 import { novelStageLabel, resolveNovelPipelinePlan } from '@storyboard/story-app';
@@ -49,7 +49,7 @@ export class NovelGenerateCommand implements ICommandHandler {
     group: '기획',
     usage: 'novel generate',
     summary: '기획부터 원고 조립까지 한 번에 돌립니다 (모든 승인 자동)',
-    flags: ['revise-iterations'],
+    flags: ['revise-iterations', 'unconfirmed'],
   };
 
   public async execute(context: CommandContext): Promise<CommandOutcome> {
@@ -103,6 +103,7 @@ export class NovelGenerateCommand implements ICommandHandler {
       runMode: unattendedRunApprovesEveryGate,
       ...(reviseIterations === undefined ? {} : { reviseMaxIterations: Number(reviseIterations) }),
       ...(resumeState === undefined ? {} : { resumeState }),
+      ...(flagBoolean(args.flags, 'unconfirmed') ? { allowUnconfirmed: true } : {}),
       onProgress: (stage, message) =>
         container.progress.update({
           line: `${novelStageLabel(stage)}: ${message}`,

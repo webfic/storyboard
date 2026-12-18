@@ -297,6 +297,7 @@ const mockResponseBuilders: Readonly<Partial<Record<AiTaskName, MockResponseBuil
   sceneBeats: (): string => JSON.stringify(['모의 비트 하나', '모의 비트 둘', '모의 비트 셋']),
   sceneOffscreen: createMockSceneOffscreen,
   chronologyProposal: createMockChronologyProposal,
+  storyStateUpdate: createMockStoryStateUpdate,
   outlineSynopsis: (): string =>
     JSON.stringify({
       logline: '모의 로그라인',
@@ -327,6 +328,34 @@ function createMockChronologyProposal(prompt: string): string {
       character === undefined
         ? []
         : [{ id: 'mock-errand', when: '1일째 저녁', what: '모의 볼일을 본다', who: [character], source: `인물 ${character}`, why: '모의 근거' }],
+  });
+}
+
+function blockLines(prompt: string, title: string): string[] {
+  const start: number = prompt.indexOf(`[${title}]\n`);
+  if (start === -1) {
+    return [];
+  }
+  const rest: string = prompt.slice(start + title.length + 3);
+  const end: number = rest.search(/\n\n|\n\[/);
+  return (end === -1 ? rest : rest.slice(0, end)).split('\n').map((line) => line.replace(/^- /, '').trim()).filter((line) => line.length > 0);
+}
+
+function createMockStoryStateUpdate(prompt: string): string {
+  if (!/^\[비트\]$/m.test(prompt)) {
+    return `[Mock AI: storyStateUpdate] ${prompt}`;
+  }
+
+  const taken: ReadonlySet<string> = new Set(blockLines(prompt, '이미 받은 것'));
+  const secret: string | undefined = blockLines(prompt, '밝히지 않은 일')[0];
+  const originOf = (text: string, origin: string): string => (taken.has(text) ? 'taken' : origin);
+  const item = (text: string, origin: string, at: number): object => ({ text, from: originOf(text, origin), at });
+
+  return JSON.stringify({
+    facts: [item('모의 사실: 비트에 적힌 일이 일어났다', 'beat 1', 1), { ...item('모의 사실: 초고가 정한 신상', 'new', 2), when: '1일째 밤' }],
+    relations: [item('모의 관계: 서로 존댓말을 쓴다', 'new', 2)],
+    revealed: secret === undefined ? [] : [item(secret, 'secret', 3)],
+    motifs: [item('모의 소품: 낡은 등불', 'new', 1), item('모의 소품: 젖은 장화', 'new', 3)],
   });
 }
 

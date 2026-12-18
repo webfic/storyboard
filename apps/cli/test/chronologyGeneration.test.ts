@@ -111,7 +111,7 @@ async function writeChronology(): Promise<void> {
 }
 
 describe('the chronology in generation (#339)', () => {
-  it('finds the secret in no prompt but the continuity check, and tells the rest to the skeleton', async () => {
+  it('finds the secret in no writing prompt, only in the checks, and tells the rest to the skeleton', async () => {
     await writeChronology();
 
     const generated: GeneratedSceneData = await generate('002-market', '--force');
@@ -123,7 +123,7 @@ describe('the chronology in generation (#339)', () => {
 
     expect(calls.length).toBeGreaterThan(5);
     expect(withSecret.length).toBeGreaterThan(0);
-    expect([...new Set(withSecret)]).toEqual(['continuityCheck']);
+    expect([...new Set(withSecret)].sort()).toEqual(['continuityCheck', 'storyStateUpdate']);
     expect(withTold).toContain('sceneSkeleton');
     expect(calls.find(({ taskName }) => taskName === 'sceneSkeleton')?.prompt).toContain('앞 씬과의 사이: 이틀 뒤');
     expect(JSON.parse(readFileSync(join(run, 'plan.json'), 'utf8'))).toMatchObject({

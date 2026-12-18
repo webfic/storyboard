@@ -3,7 +3,7 @@ import { characterMatchTokens, type BackgroundCard, type CharacterCard } from '#
 import type { SceneFile } from '#format/format/scene';
 import { revealKnownBy, type BibleFact } from '#format/format/bible';
 import { detectCharactersInText } from '#format/format/characterDetector';
-import type { StoryStateFocalFilter } from '#format/format/storyState';
+import type { StoryStateEntry, StoryStateFocalFilter } from '#format/format/storyState';
 
 export interface SceneContextWorkspacePaths {
   readonly workspaceRoot: StoryUri;
@@ -31,6 +31,7 @@ export interface NarrativeContext {
 export interface NarrativeContextOptions {
   readonly previousSceneOrder?: number;
   readonly focalFilter?: StoryStateFocalFilter;
+  readonly extraEntries?: readonly StoryStateEntry[];
 }
 
 export function resolveSceneCharacters(

@@ -104,6 +104,7 @@ storyboard chronology place 004 7년 전 --past   # put a scene on a day of the 
 storyboard chronology event add letter --when "7년 전" --what "준이 편지를 숨긴다" --who jun --reveal 004   # an event no scene shows
 storyboard chronology propose     # proposals for day 1, scene days and events from the cards and scenes (one model call); nothing goes in yet
 storyboard chronology interview   # take, change, drop or skip the proposals one at a time (an agent: --step --json); take|drop <id>… for several
+storyboard state interview 003    # with a chronology: take, change, keep secret or drop what a draft newly decided (an agent: --step --json)
 storyboard scene list             # number · thread · title · state (초안 없음 / 초안 / 낡음); the thread column only when there are two
 storyboard scene create "옥상에서 둘이 처음 마주친다" --name rooftop --after 2   # the studio fills it; --after inserts and renumbers
 storyboard scene move rooftop --after 5   # folders and drafts behind it are renumbered (001-…, 002-…)
@@ -360,7 +361,7 @@ actor stage what happened between scenes, under `[씬 사이]`: the gap to the s
 («앞 씬과의 사이: 사흘 뒤, 저녁», no date or day count) and, at most 8 lines, what the cast did off screen
 since they last appeared, each with whether the point-of-view character knows it. An event is a secret
 until the scene its `reveal` names; a secret goes to no generation prompt, only to the continuity check
-under `[밝히지 않은 일]`, and a finding about it reaches the rewrite as «이 사실을 정하지 말 것» without
+(and, when drafts are confirmed, the story-state extraction) under `[밝히지 않은 일]`, and a finding about it reaches the rewrite as «이 사실을 정하지 말 것» without
 its reason. With `tell: true` it is told once someone who knows it is in the scene. The trace's
 `plan.json` records what was told and kept back under `chronology`, and a change to what a scene is told
 makes its draft stale. A work without a chronology gets the same prompts as before.
@@ -375,6 +376,21 @@ changed or `--skip`), and `chronology take|drop <id>…|--all` decides several a
 as `from: agent`; what is dropped is not proposed again; a slot the author wrote in the meantime is refused.
 After a take it names the scenes whose drafts went stale and the `storyboard state reseal <scenes>` command,
 which keeps their story-state facts in later prompts when the draft still stands (the draft keeps its stale mark).
+
+In a work with a chronology, a draft's new decisions wait for the author. The story-state extraction after
+a draft says where each item came from; items from a beat, a card, the chronology or an earlier answer go
+into the ledger, items touching an untold event stay out, and only what the draft newly decided becomes a
+question (new motifs are asked together). The scene's `state.yaml` gets `open: <n>` and the questions wait
+in the cache (`.storyboard/cache/scenes/<scene uuid>/confirmation.json`). `storyboard state interview <scene>`
+asks them one at a time; an agent uses `--step --json`, relays each question and answers with
+`--question <id>` plus `--answer 1` (take), `--answer 2` (keep it as an untold event in the chronology, with
+`--reveal <scene|none>` and `--when <time>`), `--answer 3` (drop; it stays in the draft, so the beat and a
+`draft edit` command are named), `--write <text>` (take it changed) or `--skip`. Motifs are answered with the
+numbers to keep (`--answer 1,3`, `0` for none), and the list of what passed with `--question passed
+--drop 2,5` or `--answer 0`. While an earlier scene has open questions, `draft generate` (and `--all`,
+`novel generate`) stops before the next scene; `--unconfirmed` lets one run through, passing the open items
+on marked «(확인 전)». On another machine the questions are not in the cache; `storyboard state generate
+<number> --force` extracts them again (one call), and `doctor` says so.
 
 ```bash
 storyboard scene set 3 --target-words 20000

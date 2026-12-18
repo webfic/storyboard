@@ -20,6 +20,7 @@ export interface GenerateDraftRequest {
   readonly skipSceneBeats?: boolean;
   readonly suppressLoggerPanel?: boolean;
   readonly reviseFollows?: ReviseFollowing;
+  readonly allowUnconfirmed?: boolean;
 }
 
 export type ReviseFollowing = 'always' | 'when-enabled';
@@ -57,6 +58,6 @@ export type GenerateDraftResult =
       readonly ok: false;
       readonly kind: 'failed';
       readonly message: string;
-      readonly reason?: 'usage-limit';
+      readonly reason?: 'usage-limit' | 'unconfirmed';
     } & Partial<DraftRunStop>)
   | ({ readonly ok: false; readonly kind: 'cancelled' } & Partial<DraftRunStop>);

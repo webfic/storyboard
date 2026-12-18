@@ -1,3 +1,4 @@
+import { describeHeldScene, type DraftConfirmations, type OpenConfirmation } from '#app/drafts/draftConfirmations';
 import type { AiGateway } from '@storyboard/story-ai';
 import { type BeatLocationSource, computeDraftRunFingerprint, type DraftHistoryArchiver, type DraftRunFingerprint, type DraftRunReuse, type DraftRunStop, emptyDraftBodyMessage, type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, type IScenePipelineObserver, type RunSceneGenerationPipelineResult, type SceneDraftCheckpointRun, SceneDraftCheckpoints, SceneGenerationPipelineCancelledError, type SceneGenerationPipelineTaskProviders, type SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { DraftInputRecord } from '@storyboard/story-memory';
@@ -34,6 +35,7 @@ import {
 } from '@storyboard/story-contracts';
 import {
   type StoryUri,
+  type StoryWorkspaceFolder,
   type BackgroundCard,
   type Draft,
   chronologyPromptLines,
@@ -132,6 +134,7 @@ export interface GenerateDraftUseCaseDependencies {
   readonly draftHistoryArchiver: DraftHistoryArchiver;
   readonly chapterSummaryRefresher: ChapterSummaryRefresher;
   readonly chronologyTeller: Pick<SceneChronologyTeller, 'tell'>;
+  readonly confirmations?: DraftConfirmations;
 }
 
 export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, GenerateDraftResult> {
@@ -294,6 +297,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
         aiService,
         pipelineResult.draftBody,
         pipelineResult.skeletonFacts,
+        request.allowUnconfirmed === true,
       ),
     );
     const isReviseAboutToFollow: boolean =
@@ -575,9 +579,14 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
   private async generateDraftForWorkspaceSceneWorkflow(
     request: GenerateDraftRequest,
   ): Promise<GenerateDraftResult> {
+    const held: GenerateDraftResult | undefined = await this.holdForConfirmation(request);
+    if (held !== undefined && request.force) {
+      return held;
+    }
+
     const loaded: SceneGenerationInputsResult = await this.inputsLoader.load(
       request.sceneUri,
-      request,
+      held === undefined ? request : { ...request, skipSceneBeats: true },
     );
     if (!loaded.ok) {
       return loaded.result;
@@ -588,12 +597,32 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     if (await this.isCurrentDraftReusable(inputs, request)) {
       return await this.openCachedDraft(inputs.draftUri);
     }
+    if (held !== undefined) {
+      return held;
+    }
 
     const refreshed: SceneGenerationInputsResult = await this.refreshChapterSummaries(
       inputs,
       request,
     );
     return refreshed.ok ? await this.runAndPersistDraft(refreshed.inputs, request) : refreshed.result;
+  }
+
+  private async holdForConfirmation(request: GenerateDraftRequest): Promise<GenerateDraftResult | undefined> {
+    const { confirmations, workspaceLocator } = this.dependencies;
+    const folder: StoryWorkspaceFolder | undefined = workspaceLocator.folderFor(request.sceneUri);
+    if (request.allowUnconfirmed === true || confirmations === undefined || folder === undefined) {
+      return undefined;
+    }
+    if (!(await confirmations.isConfirming(folder.uri))) {
+      return undefined;
+    }
+
+    const stem: string = (request.sceneUri.path.split('/').pop() ?? '').replace(/\.card$/, '');
+    const open: readonly OpenConfirmation[] = await confirmations.openBeforeStem(folder.uri, stem);
+    return open.length === 0
+      ? undefined
+      : { ok: false, kind: 'failed', reason: 'unconfirmed', message: describeHeldScene(stem, open) };
   }
 
   private async isCurrentDraftReusable(

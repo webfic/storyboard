@@ -74,6 +74,9 @@ export function composeStoryState(
 ): StoryState {
   const recorded: readonly LedgerSceneState[] = scenes.filter((scene) => scene.state !== undefined);
 
+  const openCounts: [number, number][] = recorded.flatMap((scene): [number, number][] =>
+    scene.state?.open === undefined ? [] : [[scene.order, scene.state.open]],
+  );
   return {
     throughSceneOrder: Math.max(0, ...recorded.map((scene) => scene.order)),
     sceneInputHashes: new Map(
@@ -84,6 +87,7 @@ export function composeStoryState(
     entries: recorded.flatMap((scene) =>
       (scene.state?.statements ?? []).map((statement) => toEntry(statement, scene, lookup)),
     ),
+    ...(openCounts.length === 0 ? {} : { openCounts: new Map(openCounts) }),
   };
 }
 
@@ -98,7 +102,8 @@ export function splitStoryState(
         (entry) => entry.throughScene === order,
       );
       const inputHash: string | undefined = state.sceneInputHashes.get(order);
-      if (entries.length === 0 && inputHash === undefined) {
+      const open: number = state.openCounts?.get(order) ?? 0;
+      if (entries.length === 0 && inputHash === undefined && open === 0) {
         return [];
       }
 
@@ -109,6 +114,7 @@ export function splitStoryState(
           {
             ...(inputHash === undefined ? {} : { inputHash }),
             ...(isStale ? { stale: true } : {}),
+            ...(open === 0 ? {} : { open }),
             statements: entries.map((entry) => toStatement(entry, lookup)),
           },
         ],

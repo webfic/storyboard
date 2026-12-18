@@ -41,6 +41,7 @@ export interface ElementMemory {
 export interface SceneStoryState {
   readonly inputHash?: string;
   readonly stale?: true;
+  readonly open?: number;
   readonly statements: readonly StoryStateStatement[];
 }
 
@@ -69,6 +70,7 @@ export const sceneStoryStateSchema: z.ZodType<SceneStoryState> = z
   .object({
     inputHash: contentHashSchema.optional(),
     stale: z.literal(true).optional(),
+    open: z.number().int().positive().optional(),
     statements: z.array(storyStateStatementSchema).readonly(),
   })
   .strict();

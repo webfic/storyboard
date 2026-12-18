@@ -8,6 +8,7 @@ import type {
 import {
   extractDraftBody,
   formatBibleFactLines,
+  addStoryStateEntries,
   formatStoryStateForPrompt,
   isStaleChapterSection,
   resolveSceneBackground,
@@ -27,6 +28,7 @@ import {
   type SceneFile,
   type StoryBible,
   type StoryState,
+  type StoryStateEntry,
   type StoryUri,
 } from '@storyboard/story-format';
 import type { FileSystemDirectoryEntry, IFileSystem } from '@storyboard/story-host';
@@ -244,10 +246,15 @@ export class SceneContextReader {
     const previousContext: string | undefined =
       rawPreviousContext === undefined ? undefined : stripForeignScript(rawPreviousContext);
     const bibleFacts: readonly BibleFact[] = await this.resolveBibleFacts(paths, context);
-    const ledger: StoryState | undefined = await this.readSceneStoryLedger(
+    const recorded: StoryState | undefined = await this.readSceneStoryLedger(
       paths,
       context.scene.order,
     );
+    const extra: readonly StoryStateEntry[] = options?.extraEntries ?? [];
+    const ledger: StoryState | undefined =
+      extra.length === 0
+        ? recorded
+        : addStoryStateEntries(recorded ?? { throughSceneOrder: 0, sceneInputHashes: new Map<number, string>(), entries: [] }, extra);
     const storyState: string | undefined =
       ledger === undefined
         ? undefined

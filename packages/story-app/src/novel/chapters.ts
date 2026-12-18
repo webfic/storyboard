@@ -137,13 +137,14 @@ export class ChaptersStage implements INovelStage {
           suppressLoggerPanel: true,
           shouldCancel: options.shouldCancel,
           reviseFollows: 'always',
+          ...(options.allowUnconfirmed === true ? { allowUnconfirmed: true } : {}),
         });
 
       if (!draftResult.ok) {
         if (draftResult.kind === 'cancelled') {
           return 'cancelled';
         }
-        if (draftResult.reason === 'usage-limit') {
+        if (draftResult.reason === 'usage-limit' || draftResult.reason === 'unconfirmed') {
           return { limitReached: draftResult.message };
         }
         throw new Error(`초안 생성 실패(${stem}): ${draftResult.message}`);

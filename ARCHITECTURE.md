@@ -86,7 +86,7 @@ MagicBoy/                         # 사용자가 VSCode로 여는 폴더 (= 1 �
 │   │   ├── statements.yaml       # 설계 진술 (purpose, conflict …)
 │   │   ├── beats.yaml            # 비트
 │   │   ├── dialogue.json         # 씬 대사 사이드카
-│   │   ├── state.yaml            # 이 씬이 확정한 이야기 상태 (inputHash + statements)
+│   │   ├── state.yaml            # 이 씬이 확정한 이야기 상태 (inputHash + statements, 연대기 작품은 남은 질문 수 open)
 │   │   └── summary.md            # 창작자 요약 (선택)
 │   └── 002-chapter-01.card/
 │
@@ -280,7 +280,7 @@ events:
 - `chronology show`와 `doctor`는 모델 없이 어긋남을 찾는다. 한 인물이 같은 날 같은 시각에 두 곳에 있음(경고), 같은 때(`part`)에 두 곳에 있음(살펴볼 것), 회상 표시 없이 앞 씬보다 이른 씬, 알게 되는 씬에 나오지 않는 인물, 없는 씬·카드를 가리키는 항목이다. 읽지 못하는 파일은 `doctor`의 실패다.
 - 생성은 씬마다 연대기에서 알릴 것을 고른다(`format/chronologyTelling.ts`, 읽기는 `memory/sceneChronologyTeller.ts`). 씬이 날에 놓였으면 읽는 순서로 앞 씬(회상 씬은 건너뛴다)과의 간격과, 씬 인물이 마지막으로 나온 씬 뒤의 사건 가운데 알려도 되는 것(최근 8줄)을 `[씬 사이]`로 뼈대와 배우 뼈대의 중재에 넘긴다(`buildSkeletonContext`). 날짜와 «N일째»는 넘기지 않고, 사건마다 시점 인물이 아는지를 적는다. 퇴고에는 같은 줄이 «씬 사이 —»로 설정에 간다.
 - 알려도 되는지는 `format/chronologyKnowledge.ts`가 정한다. `reveal`이 지금 씬보다 뒤이거나 그 순서를 모르면 비밀이고, 비밀은 `tell: true`이며 아는 인물(`knows`, 비면 `who`, 앞 씬에서 `learns`한 인물)이 씬에 있을 때만 알린다. 밝히는 씬에서는 그 사건을 «이 씬에서 밝혀짐»과 함께 넘긴다. `scene plot`의 화면 밖 채우기(`listToldDayEvents`)도 같은 규칙을 쓴다.
-- 알리지 않는 비밀 가운데 씬 인물이 얽힌 것은 연속성 검사에만 `[밝히지 않은 일]`로 간다. 검사가 `secret`으로 표시한 지적과 이유가 비밀 줄과 겹치는 지적은 재작성에 이유 없이 «이 사실을 정하지 말 것»으로 간다(`rewriteReasonOf`). 일관성 검사, 비평, 재작성 프롬프트에는 비밀이 가지 않는다.
+- 알리지 않는 비밀 가운데 씬 인물이 얽힌 것은 연속성 검사에만 `[밝히지 않은 일]`로 간다(초고 확인에서는 이야기 상태 추출에도 같은 줄이 가서 그 비밀에 닿는 항목이 원장에 들어가지 않게 한다, §4.10). 검사가 `secret`으로 표시한 지적과 이유가 비밀 줄과 겹치는 지적은 재작성에 이유 없이 «이 사실을 정하지 말 것»으로 간다(`rewriteReasonOf`). 일관성 검사, 비평, 재작성 프롬프트에는 비밀이 가지 않는다.
 - 씬에 알리는 내용(`chronologyHashInput`)은 씬 입력 해시(§4.10)에 들어가 «낡음»을 정한다. 연대기가 없거나 비었거나 그 씬에 알릴 것이 없으면 해시와 프롬프트는 그대로다. 읽지 못하는 연대기는 경고를 남기고 그 생성에 쓰지 않는다.
 - 에이전트는 이 파일을 스스로 쓰지 않는다. `chronology propose`는 작품 개요, 인물·배경 카드, 씬의 때·요약·비트, 지금의 연대기를 `chronologyProposal`에 넘겨 1일째, 씬이 놓일 날, 씬 밖의 사건을 근거(`source`·`why`)와 함께 받고(`planning/chronologyProposalDesk.ts`), 이미 적힌 것, 작가가 버린 것, 겹치는 것을 뺀 뒤(`format/chronologyProposals.ts`) `.storyboard/cache/chronology-proposals.json`에 남긴다. 다시 제안하면 남은 제안을 바꾸고, 버린 제안의 열쇠는 남겨 같은 제안을 다시 하지 않는다. 사건의 `tell`은 제안하지 않는다(작가가 정한다).
 - 제안은 작가가 `chronology interview`(터미널은 하나씩 고르고, 에이전트는 `--step --json`으로 하나씩 받아 작가에게 묻는다)나 `chronology take`·`drop`으로 정한다. 받은 것만 `from: agent`로 들어가고(`ChronologyManager.takeProposal`), 그 사이 작가가 같은 자리를 적었으면 받지 않는다. 고쳐서 받으면(`--write`) 씬은 날을, 사건은 `what`을 바꾼다. 받은 뒤 초고가 새로 «낡음»이 된 씬과 `state reseal` 명령을 알려 준다(봉인은 원장만 봉인하므로 초고의 «낡음» 표시는 남는다). 제안 파일은 캐시라 다른 기기로 넘어가지 않고, 남은 제안은 `chronology show`와 `doctor`가 알려 준다.
@@ -666,6 +666,17 @@ statements: []
   거부한다(§4.5의 초안 검증과 같은 판별기).
 - `state.yaml`은 스키마로 읽는다. 읽을 수 없는 항목을 따로 알리던 doctor 검사는 없다.
 - 초안은 있는데 상태가 비어 있으면 `state generate`로 초안에서 세운다.
+
+#### 초고 확인 (연대기가 있는 작품)
+
+연대기(`.storyboard/chronology.yaml`)가 있는 작품에서는 초고가 새로 정한 것을 작가가 받기 전에는 원장에 넣지 않는다.
+
+- 추출(`storyStateUpdate`)이 항목마다 출처(`from`: 비트 번호, `card`, `chronology`, `taken`, `secret`, `new`)와 비트(`at`), 때(`when`)를 함께 낸다. 프롬프트에는 그 씬의 비트, 카드 사실, 연대기에서 알린 것, 밝히지 않은 일, 그 씬이 이미 받은 항목이 더 간다(`drafts/updateStoryState.ts`).
+- `format/draftConfirmation.ts`가 항목을 나눈다. `new`만 질문이 되고(새 `motif`가 둘 이상이면 `motifs` 한 질문으로 묶는다), `secret`은 버리고, 나머지는 그대로 원장에 들어간다. 남은 질문 수는 그 씬의 `state.yaml`에 `open`으로 적고(0이면 적지 않는다), 질문과 그대로 받은 목록, 버린 항목, `--unconfirmed`로 받아 쓴 앞 씬의 항목(`received`)은 캐시 `cache/scenes/<씬 uuid>/confirmation.json`에 둔다.
+- `state interview`(`drafts/draftConfirmationDesk.ts`)가 답을 적는다. 받기는 그 씬의 원장에 항목을 더하고, 숨은 일은 연대기에 사건으로 적고(`ChronologyManager.addEvent`, 고쳐 쓰지 않았으면 `from: agent`, 때는 항목의 `when` → 그 씬의 날 → `--when`), 버리기는 캐시의 `dropped`에만 남긴다. 어느 쪽이든 `open`이 하나 준다. 그대로 받은 목록에서 뺀 항목은 원장에서 지운다.
+- 생성의 문(`GenerateDraftUseCase.holdForConfirmation`)은 입력을 읽기 전에 같은 줄기의 앞 씬에 `open`이 있는지 본다. 있으면 자동 비트 전개를 건너뛰고 입력만 읽어, 초고를 그대로 쓸 수 있으면 쓰고 아니면 `reason: 'unconfirmed'`로 멈춘다. `--all`과 장편 생성은 사용 한도와 같은 길로 멈춘다. `--unconfirmed`는 앞 씬의 질문 항목을 «(확인 전)»을 붙여 `[이야기 상태]`에 더한다(`NarrativeContextOptions.extraEntries`). 초안 입력 해시에는 원장이 들어가지 않으므로 «낡음»은 바뀌지 않는다.
+- 장 요약은 `open`이 있는 씬이 든 장을 자동으로 만들지 않고(`ChapterSummaryRefresher`), 버린 항목을 `[요약에 넣지 않을 것]`으로 넘긴다(`SummarizeChaptersUseCase`).
+- 질문은 캐시라 기기를 옮기면 없다. `state.yaml`의 `open`은 남으므로 문은 그대로 닫혀 있고, `state interview`와 `doctor`가 `state generate <번호> --force`로 다시 뽑으라고 알린다.
 
 #### 무효화 (낡은 항목 판정)
 

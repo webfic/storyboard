@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { WorkspaceInitializer } from '../../../packages/story-app/src/workspace/workspaceInitializer';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import { createWorkspaceCaches, createWorkspaceCards } from './fixtures/workspaceCacheFixture';

@@ -2,14 +2,9 @@ import yaml from 'js-yaml';
 import { ZodError } from 'zod';
 
 import {
-  parseSceneFileName,
-  renderSceneCardBody,
   sceneCardSchema,
-  toSceneFrontmatter,
   type SceneBeat,
   type SceneCard,
-  type SceneFile,
-  type SceneFileNameParts,
 } from '#format/format/scene';
 
 export type SceneParseErrorCode =
@@ -27,39 +22,6 @@ export class SceneParseError extends Error {
     super(message);
     this.name = 'SceneParseError';
   }
-}
-
-export function parseScene(rawScene: string, fileName: string, summaryText?: string): SceneFile {
-  return toSceneFile(requireSceneFileNameParts(fileName), parseSceneCard(rawScene), summaryText);
-}
-
-function requireSceneFileNameParts(fileName: string): SceneFileNameParts {
-  const fileNameParts: SceneFileNameParts | undefined = parseSceneFileName(fileName);
-
-  if (!fileNameParts) {
-    throw new SceneParseError(
-      'invalid-scene-file-name',
-      'Scene 파일명은 `NN-slug.card` 형식이어야 합니다.',
-    );
-  }
-
-  return fileNameParts;
-}
-
-function toSceneFile(
-  fileNameParts: SceneFileNameParts,
-  card: SceneCard,
-  summaryText: string | undefined,
-): SceneFile {
-  const resolvedSummary: string | undefined = summaryText ?? card.summary;
-
-  return {
-    ...fileNameParts,
-    card,
-    frontmatter: toSceneFrontmatter(card),
-    body: renderSceneCardBody(card, resolvedSummary),
-    ...(resolvedSummary === undefined ? {} : { summaryText: resolvedSummary }),
-  };
 }
 
 export function parseSceneCard(rawScene: string): SceneCard {

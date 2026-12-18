@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local form of the release smoke: packages the VSIX, the CLI tarball and install.sh into a scratch
+# Local form of the release smoke: packages the CLI tarball and install.sh into a scratch
 # directory exactly as the release workflow does, then installs and runs them (scripts/bvt/smoke.sh).
 set -euo pipefail
 

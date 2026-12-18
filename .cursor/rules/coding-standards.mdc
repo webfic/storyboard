@@ -18,13 +18,14 @@ for schema-first types and the error-class template. Generic readability and ver
   lives in exactly one layer, and a layer imports only itself and layers to its left.
 - The engine's object graph is built once, for every app, by `StoryboardApplication` in
   `packages/story-app`. Each app keeps one thin root of its own — `createCliContainer()` (cli),
-  `PlatformModule.initialize()` (vscode) — that builds only its host adapters and hands them in. Do not construct engine use cases anywhere else — and do not
+  `DesktopApplication` (desktop, in its main process) — that builds only its host adapters and hands them in. Do not construct engine use cases anywhere else — and do not
   construct ones no command or handler calls.
 - A package's public contract is its entry (`index.ts`) only; deep imports into `src/` are not
   part of the contract. The entry names what it exports (no
   `export *`) and exports only what another package or an app source imports
   (`checkEntryExportsAreUsed` in `scripts/architecture/check-workspace.mjs`). Code only tests use
-  does not stay in a package or an app source either: a test helper lives under the app's `test/`
+  does not stay in a package or an app source either: a test helper lives in a test folder
+  (`tests/packages/stubs/`, or the app's `test/`)
   (`scripts/architecture/check-orphans.mjs` fails a file, a name or a class member that nothing
   uses or only tests use). Inside a package,
   organize by role. A domain's flow — its manager (`XManager`) and its
@@ -39,24 +40,29 @@ for schema-first types and the error-class template. Generic readability and ver
   keeps one folder per origin, a folder importing only the ones before it: `story-format` holds
   `element/` (element kinds, statement facets and the statement schema) and `format/` (file
   format); `story-contracts` holds `contracts/` (AI contracts and catalogs) and `records/` (the
-  records the engine hands between modules); `story-rpc` is the extension-to-webview contract, flat
+  records the engine hands between modules); `story-rpc` is the contract between the screens and
+  the host that answers them, flat
   in `src/`; `story-model` holds `domain/` (pure policies), `paths/` (path rules) and `ports/` (the
   storage contracts one module implements and another reads, with the records they hand over).
-  The first three use no Node module, so the webview reads them as they are.
+  None of the four uses Node (no shared package but `story-host-node` does); the screens read
+  the first three as they are.
 - Packages ship TypeScript source (no build); every app must resolve `@storyboard/*` identically in
   tsconfig `paths`, esbuild `alias`, and vitest `alias` — keep all three in sync when adding a
   package.
 - A use case is one file: its request and result types, the class, and the private methods that
   are its steps. Shared contracts of a workflow go in a module named for what they are
   (`draftGenerationContract.ts`, `novelPipelineContract.ts`), never in a `*Types.ts` grab bag.
-- Tests belong to the apps (packages have no runners). The CLI uses flat `test/*.test.ts`; vscode
-  uses `test/unit/**/*.spec.ts(x)` mirroring layers. A new app follows the CLI's shape. Git tests
+- Packages have no runner of their own, so the tests of the shared packages live in the test
+  workspace `tests/packages` (`@storyboard/package-tests`): `unit/**/*.spec.ts(x)` (the screens'
+  `*.spec.tsx` under jsdom), with their stubs in `stubs/` and the generation harness in
+  `harness/`. An app's own tests stay in the app: the CLI and the desktop app use flat
+  `test/*.test.ts`. A new app follows the CLI's shape. Git tests
   run against real repositories in a temp directory — never replace them with stubs.
 
 ## Naming
 
 - **Files are camelCase, including class modules** (`jobManager.ts` → `class JobManager`). Never
-  kebab-case. Existing PascalCase files in `apps/vscode` and `packages/story-ai` stay as they are —
+  kebab-case. Existing PascalCase files in `packages/story-ai` and `packages/story-ui` stay as they are —
   no batch renames — but new files are camelCase.
 - Acronyms in identifiers capitalize the first letter only: `Ai`, not `AI` (`AiProviderId`,
   `OpenAiProvider`).
@@ -66,11 +72,10 @@ for schema-first types and the error-class template. Generic readability and ver
   `...Like` suffix (`StoryboardConfigurationLike`) — the shape without the import.
 - Injection names: dependency bags are `XDependencies`, request/result pairs `XRequest`/`XResult`,
   zod schemas camelCase `xSchema`. A CLI verb is `XCommand implements ICommandHandler`
-  (`sceneCreateCommand.ts`), a contributed extension command `XCommand implements IExtensionCommand`
-  (`renameSceneCommand.ts`), an extension provider a class with `register(): Disposable`, and an RPC
-  handler group an `XRpc` class (`StudioSceneRpc`).
-- Command surfaces: vscode `storyboard.<noun>.<verb>`, CLI `<noun> <verb>`, RPC methods dotted
-  `noun.verb` (`cards.list`).
+  (`sceneCreateCommand.ts`), and an RPC handler group in `story-rpc-host` an `XRpc` class
+  (`StudioChatRpc`).
+- Command surfaces: CLI `<noun> <verb>`, RPC methods dotted `noun.verb` (`cards.list`), the
+  desktop app's IPC channels `storyboard:<name>` (`hostChannels.ts`).
 
 ## Interfaces and Data Definitions
 
@@ -147,21 +152,25 @@ for schema-first types and the error-class template. Generic readability and ver
   and the program-run path on without the accepted risk notice is refused
   (`requiresSubscriptionRiskNotice`); the browser-login path has no notice, only a preview warning.
   The keys stay out of the setting catalog, help, completion, README and the changelogs. A
-  program-run provider goes through `ICliRunner`, hands the child no `ANTHROPIC_*` variable, starts
+  program-run provider goes through `ICliRunner` (a `story-host` port the app hands in as
+  `cliRunner`; `NodeCliRunner` in `story-host-node`), hands the child no `ANTHROPIC_*` variable, starts
   it in an empty directory (so it discovers no `CLAUDE.md` an API provider would not see), and
-  reads no credential itself. A browser-login provider keeps its session (`OAuthConnection`: host
+  reads no credential itself. A browser-login provider waits for the login callback through
+  `ILoginCallbackServer` (handed in as `loginCallbackServer`; `NodeLoginCallbackServer`, which only
+  the CLI hands in), keeps its session (`OAuthConnection`: host
   id, issued client id, tokens) in the same 0600 `secrets.json` through `SecretStore`, refreshes
   it itself, and turns the provider's usage limit into `AiProviderError('usage-limit')`, which the
   draft use case returns as `reason: 'usage-limit'` and the novel runner and the batch turn into a
-  scene-boundary pause.
+  scene-boundary pause. A host that did not hand in the capability a provider needs gets that
+  provider refused as not enabled (`AiProviderError('provider-not-enabled')`).
 - Process contract (cli): exit 0/non-0 is the API; stdout carries only the result, progress and
   warnings go to stderr.
 - State: story content lives in the git workspace only. Engine settings live in the shared
   `~/.storyboard/config.json` (overridden by `<workspace>/.storyboard/config.json`) and API keys in
-  `~/.storyboard/secrets.json` at 0600, both via `@storyboard/story-settings` and honoring
-  `STORYBOARD_HOME` (with tilde expansion). App-operational state that only one app needs
-  lives under `~/.storyboard/<app>.json`. The extension contributes no
-  VSCode `configuration` and uses neither `globalState` nor `context.secrets` as a store.
+  `~/.storyboard/secrets.json` at 0600, both read through `ConfigBridge`/`SecretStore`
+  (`@storyboard/story-settings`) over the file stores of `@storyboard/story-host-node`, which
+  honor `STORYBOARD_HOME` (with tilde expansion). App-operational state that only one app needs
+  lives under `~/.storyboard/<app>.json` (`tui.json`, `desktop.json`).
 
 ## Parameters and Tables
 
@@ -185,21 +194,30 @@ exactly one file; everything else derives from it.
   or a `Math.min`/`Math.max` bound at a call site.
 - **Record why a measured value is what it is** next to the value, as `modelProfiles.params.json` does with
   its `measured` block. A number with no provenance cannot be re-tuned.
-- **The webview reads the real tables**, not copies: it imports the catalogs from `story-format`
-  and `story-contracts`. Export a table from its package's entry rather than declare a second one
-  under `webview-ui`.
-- **Two homes that cannot be merged** (`package.json` contributions versus code constants, or the
-  webview security allowlist) get a test that fails when they disagree — see
-  `apps/vscode/test/unit/presentation/manifest.spec.ts`.
+- **The screens read the real tables**, not copies: `story-ui` imports the catalogs from
+  `story-format` and `story-contracts`. Export a table from its package's entry rather than declare
+  a second one under `story-ui`.
+- **Two homes that cannot be merged** (a prompt resource and its generated module, the screen RPC
+  contract and the CLI's verbs) get a test that fails when they disagree — see
+  `apps/cli/test/promptResources.test.ts` and `apps/cli/test/parity.test.ts`.
 - **`scripts/architecture/check-workspace.mjs` (root `npm run lint`) fails the build** when a literal
   appears outside the file that owns it. Add the pair to `OWNED_LITERALS` when you give a value a single home.
-- **Browser-safe packages**: the webview bundle runs in a browser, so it imports only the three
-  packages that use no Node module — `story-format`, `story-contracts` and `story-rpc`
-  (`BROWSER_SAFE_PACKAGES` in `scripts/architecture/check-workspace.mjs`, which fails a `node:` or
-  Node built-in import in them and any other `@storyboard/*` import from the webview). Their
-  tsconfigs carry no Node types, and their `package.json` says `"sideEffects": false` so the bundle
-  drops the modules the webview does not use; a module of theirs declares and never runs anything
-  when it is loaded. A value the webview needs from the engine moves into one of the three.
+- **Only the Node host uses Node**: every shared package but `story-host-node` also runs where
+  there is no Node, so it imports no `node:` or Node built-in module (`BROWSER_PACKAGES` and
+  `NODE_HOST_PACKAGE` in `scripts/architecture/check-workspace.mjs`) and uses no Node global: its
+  tsconfig carries no Node types (`"types": []`, `"lib"` ES2022 and DOM), so `Buffer`, `process`
+  or `NodeJS.*` fail its type-check. It uses the web-standard APIs Node also has instead
+  (`crypto.randomUUID()` for ids, `TextEncoder`, `DecompressionStream`), and `story-model`'s
+  `Sha256`/`sha256Hex` for content hashes. What it needs from the machine is a `story-host` port
+  the app hands in (`IHostProcess`, `ICliRunner`, `ILoginCallbackServer`, …); no package imports
+  `story-host-node`.
+- **Browser-safe packages**: the screens run in a browser and reach the engine only through the
+  RPC contract, so `story-ui` imports only three vocabulary packages — `story-format`, `story-contracts` and `story-rpc`
+  (`BROWSER_SAFE_PACKAGES` and `SCREEN_PACKAGE_IMPORTS` in `scripts/architecture/check-workspace.mjs`,
+  which fails any other `@storyboard/*` import from `story-ui`). Their `package.json` says
+  `"sideEffects": false` so the bundle
+  drops the modules the screens do not use; a module of theirs declares and never runs anything
+  when it is loaded. A value the screens need from the engine moves into one of the three.
 
 - **One registry reads them all**: `describeParameters` in `packages/story-app/src/parameterRegistry.ts`
   lists every setting, generation knob and prompt sampling value with its origin (workspace, home,
@@ -230,20 +248,24 @@ author's override file may carry its own. `reasoningEffort` reaches only a model
 Identifier tables stay TypeScript (declared type first) and live with their owner:
 `providerCatalog.ts`, `settingCatalog.ts` and `generationParameters.ts` (story-contracts `contracts/`; the last names every
 `generation.*` knob the model profiles and a `--params` file may move), `project.ts` / `paths.ts` / `narrator.ts`
-(story-format `format/`), `contributionIds.ts` and `storyboardMessages.ts` (vscode), `commands/catalog.ts` (cli).
+(story-format `format/`), `commands/catalog.ts` (cli).
 
 Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a row in this table.
 
 ## Shared Package References
 
 - Direction: apps import `@storyboard/*` entry points only; packages import other packages (declared
-  ones only) and Node builtins — never `vscode`, app code, or browser APIs, and the three
-  browser-safe packages not even Node builtins. Three layers
-  (`scripts/architecture/check-workspace.mjs`): `story-app` on top imports any package; the module
+  ones only) — never `vscode` or app code, the engine packages no browser-only API, and no package
+  but `story-host-node` a Node builtin; no package imports `story-host-node`. Four layers
+  (`scripts/architecture/check-workspace.mjs`): `story-app` on top imports any package; beside it
+  the screen packages (`SCREEN_PACKAGE_IMPORTS`) import what that table lists — `story-ui` the
+  browser-safe packages, `story-rpc-host` `story-app` and the base packages — and no package
+  imports them; the module
   packages (`MODULE_PACKAGES`) sit side by side and import only base packages; the base packages
-  import only the ones after them in `BASE_PACKAGE_ORDER` (`ai ← settings ← bundles ← cache ←
-  host-node ← host ← model ← rpc ← contracts ← format`, read «imports»). No package imports
-  `story-rpc`: only the extension and its webview speak it.
+  import only the ones after them in `BASE_PACKAGE_ORDER` (`ai ← host-node ← settings ← bundles ←
+  cache ← host ← model ← rpc ← contracts ← format`, read «imports»). No package but a screen
+  package imports `story-rpc`: only the screens, the host that answers them and the desktop app
+  speak it.
 - **The flow of a domain lives in story-app.** A domain package's entry exports the parts and
   data `story-app`'s flows use; the flow itself — use cases and manager — is in
   `story-app/src/<domain>/`, so reading `story-app` shows how the engine runs.
@@ -264,7 +286,8 @@ Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a 
   symbols (`refusePipelineAssembly` in `scripts/architecture/runner.mjs` owns the list), and no app
   imports a package outside `APP_IMPORTABLE_PACKAGES` (`story-app`, `story-format`,
   `story-contracts`, `story-model`, `story-host`, `story-host-node`, `story-settings`;
-  `refuseEnginePackages`), plus `story-rpc` for the extension alone (`canImportRpcContract`).
+  `refuseEnginePackages`), plus `story-rpc` and the screen packages for an app with screens alone
+  (`canImportRpcContract`, `canImportScreens`; the desktop app).
 - When a utility is needed in a second app or package (atomic write, hashing, a logger contract),
   promote the existing one into a shared package instead of re-implementing it locally.
 
@@ -275,14 +298,17 @@ Two kinds of reference, two mechanisms. The architecture checks enforce both.
 - **Inside an app**: `@/` maps to that app's `src/`, and every import of a source module uses it —
   `./sibling` and `../` are both build failures, so a file reads the same wherever it sits. Only a
   data or style file beside its module (`./x.params.json`, `./styles.css`) stays relative, since no
-  alias reaches it. Tests import what they test through `@/` as well. The webview keeps its own
-  `@webview/` so the host and the browser bundle never share one prefix.
+  alias reaches it. Tests import what they test through `@/` as well. The desktop app's main
+  process, preload script and renderer share its `@/`, one folder each, and its architecture check
+  keeps them apart: the main process reads only the preload script's channel names
+  (`.cursor/rules/desktop.mdc`).
 - **Inside a package**: a Node subpath import declared in the package's own `package.json`
   (`#novel/`, `#model/`, `#ai/`, `#git/`). It is **not** a bundler alias, and that is
   the point: apps bundle package source, and a bundler's alias table is global, so a package using
   `@/` would silently resolve to the *app's* `src/` — a wrong file, no error, in a green build.
   Every import of the package's own modules uses its prefix, `./sibling` included. A package must
-  never use another package's prefix.
+  never use another package's prefix. `story-ui`'s `#ui/` is also in its tsconfig `paths` (and in
+  the desktop renderer's, which bundles it), because its `.ts` and `.tsx` modules mix.
 - **Across packages**: the package name (`@storyboard/story-model`), never a path.
 - **One source of truth**: a project's own `tsconfig.json` holds its `paths`; `scripts/aliases.mjs`
   reads it and hands the same table to esbuild, Vite and Vitest. Never restate a path in a bundler

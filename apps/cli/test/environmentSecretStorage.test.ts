@@ -4,11 +4,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  createApiKeySecretKey,
-  createEnvironmentSecretStorage,
-  type StoryboardSecretStorageLike,
-} from '@storyboard/story-settings';
+import { createEnvironmentSecretStorage } from '@storyboard/story-host-node';
+import { createApiKeySecretKey, type StoryboardSecretStorageLike } from '../../../packages/story-settings/src/stores/SecretStore';
 
 import { findCommand } from '@/commands/index';
 import { createCliContainer, type CliContainer } from '@/container';

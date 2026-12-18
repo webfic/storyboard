@@ -14,7 +14,7 @@ import {
 } from './runner.mjs';
 
 // The rules here belong to the repository, not to one app: a package that imports `vscode` breaks
-// the CLI just as much as the extension, and an owned literal may be repeated from any workspace. Each app's own `scripts/check-architecture.mjs` keeps only its own layer rules.
+// the CLI just as much as the desktop app, and an owned literal may be repeated from any workspace. Each app's own `scripts/check-architecture.mjs` keeps only its own layer rules.
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PACKAGES_ROOT = path.join(REPO_ROOT, 'packages');
@@ -30,6 +30,7 @@ const SHARED_PACKAGES = [
   'story-cache',
   'story-host',
   'story-host-node',
+  'story-host-web',
   'story-cards',
   'story-scenes',
   'story-planning',
@@ -40,6 +41,8 @@ const SHARED_PACKAGES = [
   'story-studio',
   'story-workspace',
   'story-novel',
+  'story-ui',
+  'story-rpc-host',
 ];
 // Each package addresses its own files through a Node subpath import declared in its package.json.
 // The prefix is private to the package: reaching for another one's would bind two packages through
@@ -56,6 +59,7 @@ const PACKAGE_INTERNAL_PREFIXES = {
   'story-cache': '#cache/',
   'story-host': '#host/',
   'story-host-node': '#host-node/',
+  'story-host-web': '#host-web/',
   'story-cards': '#cards/',
   'story-scenes': '#scenes/',
   'story-planning': '#planning/',
@@ -66,6 +70,8 @@ const PACKAGE_INTERNAL_PREFIXES = {
   'story-studio': '#studio/',
   'story-workspace': '#workspace/',
   'story-novel': '#novel/',
+  'story-ui': '#ui/',
+  'story-rpc-host': '#rpc-host/',
 };
 
 // Three layers. story-app, the composition root that holds every flow, may import any package. A
@@ -87,21 +93,34 @@ const MODULE_PACKAGES = [
 ];
 const BASE_PACKAGE_ORDER = [
   'story-ai',
+  'story-host-node',
+  'story-host-web',
   'story-settings',
   'story-bundles',
   'story-cache',
-  'story-host-node',
   'story-host',
   'story-model',
   'story-rpc',
   'story-contracts',
   'story-format',
 ];
-// The webview bundle runs in a browser, so what it reads is kept in packages that use no Node
-// module: the file format, the AI contracts and records, and the RPC contract. The RPC contract is
-// what the extension and its webview say to each other, so no package imports it.
+// The screens run in a browser, so what they read is kept in packages that use no Node module: the
+// file format, the AI contracts and records, and the RPC contract.
 const BROWSER_SAFE_PACKAGES = ['story-rpc', 'story-contracts', 'story-format'];
-const WEBVIEW_CONTRACT_PACKAGE = 'story-rpc';
+const RPC_CONTRACT_PACKAGE = 'story-rpc';
+// A fourth layer beside story-app, for the apps with screens: story-ui draws them and reads only the
+// browser-safe packages; story-rpc-host answers them through story-app. They are the only packages
+// that speak the RPC contract, and no package imports them.
+const SCREEN_PACKAGE_IMPORTS = {
+  'story-ui': BROWSER_SAFE_PACKAGES,
+  'story-rpc-host': [APP_PACKAGE, ...BASE_PACKAGE_ORDER],
+};
+// The engine runs inside a phone's web view worker as well as on Node, and the screens in a browser,
+// so only the Node host may use Node: every other package imports no Node module. No package imports
+// a host package (the Node host or the browser host): the apps hand their adapters to the engine.
+const NODE_HOST_PACKAGE = 'story-host-node';
+const HOST_PACKAGES = [NODE_HOST_PACKAGE, 'story-host-web'];
+const BROWSER_PACKAGES = SHARED_PACKAGES.filter((name) => name !== NODE_HOST_PACKAGE);
 
 function packageNameOf(importPath) {
   const match = /^@storyboard\/([^/]+)/.exec(importPath);
@@ -119,12 +138,17 @@ function layerOf(name) {
   if (MODULE_PACKAGES.includes(name)) {
     return 'module';
   }
+  if (name in SCREEN_PACKAGE_IMPORTS) {
+    return 'screen';
+  }
   return BASE_PACKAGE_ORDER.includes(name) ? 'base' : undefined;
 }
 
 function checkPackageHasLayer(name, failures) {
   if (layerOf(name) === undefined) {
-    failures.push(`${name} is in no layer: add it to MODULE_PACKAGES or BASE_PACKAGE_ORDER`);
+    failures.push(
+      `${name} is in no layer: add it to MODULE_PACKAGES, BASE_PACKAGE_ORDER or SCREEN_PACKAGE_IMPORTS`,
+    );
   }
 }
 
@@ -142,13 +166,26 @@ function checkImportLayer(name, importPath, relative, failures) {
     return;
   }
 
-  if (imported === WEBVIEW_CONTRACT_PACKAGE) {
-    failures.push(`${name} imports ${imported}; only the extension and its webview speak the RPC contract: ${relative}`);
+  const importerLayer = layerOf(name);
+  const importedLayer = layerOf(imported);
+
+  if (importedLayer === 'screen') {
+    failures.push(`${name} imports ${imported}; only the apps with screens import a screen package: ${relative}`);
     return;
   }
 
-  const importerLayer = layerOf(name);
-  const importedLayer = layerOf(imported);
+  if (importerLayer === 'screen') {
+    const allowed = SCREEN_PACKAGE_IMPORTS[name];
+    if (!allowed.includes(imported)) {
+      failures.push(`${name} imports ${imported}; it imports only ${allowed.join(', ')}: ${relative}`);
+    }
+    return;
+  }
+
+  if (imported === RPC_CONTRACT_PACKAGE) {
+    failures.push(`${name} imports ${imported}; only the screen packages speak the RPC contract: ${relative}`);
+    return;
+  }
 
   if (importerLayer === 'app') {
     return;
@@ -245,11 +282,15 @@ function checkSharedPackages(failures) {
 
         checkImportLayer(name, importPath, relative, failures);
 
-        if (BROWSER_SAFE_PACKAGES.includes(name) && isNodeModule(importPath)) {
-          failures.push(`${name} imports the Node module ${importPath}, but the webview reads this package: ${relative}`);
+        if (BROWSER_PACKAGES.includes(name) && isNodeModule(importPath)) {
+          failures.push(`${name} imports the Node module ${importPath}, but this package also runs where there is no Node (a browser or a web view worker): ${relative}`);
         }
 
-        if (importPath.startsWith('@/') || importPath.startsWith('@webview/')) {
+        if (HOST_PACKAGES.includes(packageNameOf(importPath)) && packageNameOf(importPath) !== name) {
+          failures.push(`${name} imports ${importPath}, which only the apps hand to the engine: ${relative}`);
+        }
+
+        if (importPath.startsWith('@/')) {
           failures.push(`${name} imports an app module: ${relative} -> ${importPath}`);
         }
 
@@ -283,14 +324,6 @@ function checkSharedPackages(failures) {
 // «아직 아무도 쓰지 않는 새 사본»도 잡는다.
 const OWNED_LITERALS = [
   { literal: "'.storyboard/project.json'", owner: 'packages/story-format/src/format/paths.ts' },
-  {
-    literal: "'storyboard.settings.open'",
-    owner: 'apps/vscode/src/contributionIds.ts',
-    // SECURITY: 웹뷰가 부를 수 있는 명령 목록은 익스텐션을 import 할 수 없는 패키지에 있어야 해서
-    // 이 id 는 그곳에도 적힌다. 둘이 어긋나는지는 manifest.spec 이 본다.
-    alsoAllowed: ['packages/story-rpc/src/commands.ts'],
-  },
-  { literal: "'storyboard.card'", owner: 'apps/vscode/src/contributionIds.ts' },
   { literal: "'gpt-5.6-sol'", owner: 'packages/story-contracts/src/contracts/providerCatalog.ts' },
   {
     literal: "'http://localhost:11434'",
@@ -299,10 +332,10 @@ const OWNED_LITERALS = [
 ];
 
 const OWNED_LITERAL_ROOTS = [
-  path.join(REPO_ROOT, 'apps', 'vscode', 'src'),
-  path.join(REPO_ROOT, 'apps', 'vscode', 'webview-ui', 'src'),
   ...SHARED_PACKAGES.map((name) => path.join(PACKAGES_ROOT, name, 'src')),
   path.join(REPO_ROOT, 'apps', 'cli', 'src'),
+  path.join(REPO_ROOT, 'apps', 'desktop', 'src'),
+  path.join(REPO_ROOT, 'apps', 'mobile', 'src'),
 ];
 
 function checkOwnersStillHoldTheirLiterals(failures) {
@@ -339,45 +372,10 @@ function checkOwnedLiterals(failures) {
   }
 }
 
-const WEBVIEW_ROOT = path.join(REPO_ROOT, 'apps', 'vscode', 'webview-ui', 'src');
-
-// The webview bundle has no architecture check of its own, so its import rules are kept here: its
-// own modules through its alias, and of the packages only the browser-safe ones.
-function checkWebviewImports(failures) {
-  const requireWebviewAlias = requireAliasForSourceImport(WEBVIEW_ROOT, '@webview/');
-  const toRepo = (file) => path.relative(REPO_ROOT, file).replaceAll(path.sep, '/');
-
-  for (const filePath of collectSourceFiles(WEBVIEW_ROOT)) {
-    for (const statement of parseSourceFile(filePath).statements) {
-      const importPath = getImportPath(statement);
-
-      if (!importPath) {
-        continue;
-      }
-
-      requireWebviewAlias(filePath, importPath, statement, (message, from, target) => {
-        failures.push(`webview ${message}: ${toRepo(from)} -> ${toRepo(target)}`);
-      });
-
-      const imported = packageNameOf(importPath);
-      if (imported && !BROWSER_SAFE_PACKAGES.includes(imported)) {
-        failures.push(
-          `webview imports ${importPath}; it imports only the browser-safe packages ${BROWSER_SAFE_PACKAGES.join(', ')}: ${toRepo(filePath)}`,
-        );
-      }
-    }
-  }
-}
-
 // A package entry is the package's public surface, so it names what it exports and exports only
 // what another package or an app actually imports from it. A name only tests use stays in its
 // module, and the test imports that module directly.
-const APP_SOURCE_ROOTS = [
-  'apps/cli/src',
-  'apps/vscode/src',
-  'apps/vscode/webview-ui/src',
-  'apps/vscode/scripts/harness',
-];
+const APP_SOURCE_ROOTS = ['apps/cli/src', 'apps/desktop/src', 'apps/mobile/src', 'tests/packages/harness'];
 
 function listPackageEntries(name) {
   const manifest = JSON.parse(
@@ -453,10 +451,13 @@ function checkEntryExportsAreUsed(failures) {
 }
 
 // A workspace's package.json names the packages it stands on: every package it imports is declared
-// there and every package declared there is imported. An app counts its tests and scripts too.
+// there and every package declared there is imported. An app counts its tests and scripts too, and
+// the package tests' workspace counts its tests and stubs.
 const WORKSPACE_SOURCE_FOLDERS = {
   'apps/cli': ['src', 'test', 'scripts'],
-  'apps/vscode': ['src', 'test', 'scripts', 'webview-ui/src'],
+  'apps/desktop': ['src', 'test', 'scripts'],
+  'apps/mobile': ['src', 'test', 'scripts'],
+  'tests/packages': ['unit', 'stubs', 'harness'],
   ...Object.fromEntries(SHARED_PACKAGES.map((name) => [`packages/${name}`, ['src']])),
 };
 
@@ -522,7 +523,6 @@ function checkDeclaredWorkspaceDependencies(failures) {
 const failures = [];
 
 checkSharedPackages(failures);
-checkWebviewImports(failures);
 checkOwnedLiterals(failures);
 checkEntryExportsAreUsed(failures);
 checkDeclaredWorkspaceDependencies(failures);

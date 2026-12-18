@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
   type CardBundleKind,
   type CardReferenceRemoval,
@@ -128,13 +126,13 @@ export class RemoveCardUseCase implements IUseCase<RemoveCardRequest, RemoveCard
     const removedAt: string = new Date().toISOString();
     const session: StudioSession = {
       version: studioSessionVersion,
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       entity: { kind, key: slug },
       createdAt: removedAt,
       updatedAt: removedAt,
       title: `${slug} 삭제`,
       hasAppliedChanges: true,
-      turns: [{ id: randomUUID(), role: 'assistant', kind: 'say', message: describeRemoval(plan) }],
+      turns: [{ id: crypto.randomUUID(), role: 'assistant', kind: 'say', message: describeRemoval(plan) }],
     };
 
     const sessions: ISessionStore = await this.dependencies.workspaceStores.openSessions(root);

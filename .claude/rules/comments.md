@@ -1,7 +1,7 @@
 # Comments (TypeScript / TSX)
 
-Applies to every app and package: `apps/*/src/`, `apps/vscode/webview-ui/src/`, `packages/*/src/`
-and their tests.
+Applies to every app and package: `apps/*/src/`, `packages/*/src/` (the screens in
+`packages/story-ui/src/` included) and their tests.
 
 ## No comments
 

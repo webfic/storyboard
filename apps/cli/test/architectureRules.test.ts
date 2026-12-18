@@ -79,21 +79,33 @@ describe('refuseEnginePackages', () => {
     expect(reports).toEqual([]);
   });
 
-  it('refuses the webview RPC contract to an app that has no webview', () => {
+  it('refuses the screen RPC contract and the screen packages to an app that has no screens', () => {
     const reports: string[] = reportsFor(
-      ["import type { StoryboardRequestMethod } from '@storyboard/story-rpc';", ''].join('\n'),
+      [
+        "import type { StoryboardRequestMethod } from '@storyboard/story-rpc';",
+        "import { StoryboardScreens } from '@storyboard/story-ui';",
+        "import { ScreenRpcServer } from '@storyboard/story-rpc-host';",
+        '',
+      ].join('\n'),
       refuseEnginePackages('CLI'),
     );
 
     expect(reports).toEqual([
-      'CLI imports @storyboard/story-rpc; only the extension speaks the webview RPC contract',
+      'CLI imports @storyboard/story-rpc; only an app with screens speaks the RPC contract',
+      'CLI imports @storyboard/story-ui; only an app with screens draws or answers them',
+      'CLI imports @storyboard/story-rpc-host; only an app with screens draws or answers them',
     ]);
   });
 
-  it('lets the extension import the webview RPC contract', () => {
+  it('lets an app with screens import the RPC contract and the screen packages', () => {
     const reports: string[] = reportsFor(
-      ["import type { StoryboardRequestMethod } from '@storyboard/story-rpc';", ''].join('\n'),
-      refuseEnginePackages('Extension', { canImportRpcContract: true }),
+      [
+        "import type { StoryboardRequestMethod } from '@storyboard/story-rpc';",
+        "import { StoryboardScreens } from '@storyboard/story-ui';",
+        "import { ScreenRpcServer } from '@storyboard/story-rpc-host';",
+        '',
+      ].join('\n'),
+      refuseEnginePackages('Desktop', { canImportRpcContract: true, canImportScreens: true }),
     );
 
     expect(reports).toEqual([]);

@@ -1,6 +1,6 @@
 ---
-description: Scripts-first verification and extension/webview testing expectations
-globs: apps/vscode/package.json,apps/vscode/src/**/*,apps/vscode/test/**/*,apps/vscode/webview-ui/**/*
+description: Scripts-first verification and desktop/screen testing expectations
+globs: apps/desktop/**/*,apps/cli/test/**/*,packages/story-ui/**/*,packages/story-rpc-host/**/*,tests/packages/**/*
 alwaysApply: false
 ---
 
@@ -9,37 +9,37 @@ alwaysApply: false
 ## Before commands
 
 - Read **`package.json`** scripts first; prefer **project scripts** over ad-hoc commands.
-- Do not assume `build`—many extensions use **`npm run compile`**.
+- Do not assume script names; each workspace defines its own (the desktop app's `start` and `typecheck`, the package tests' `harness`).
 
 ## When scripts exist
 
 Prefer in order when defined:
 
 ```bash
-npm run compile
 npm run lint
 npm test
+npm run build
 ```
 
-Those root scripts delegate to the `apps/vscode` workspace. Scripts the root does not define (`check:architecture`, `build:webview`, `watch`, `format`, `format:check:src`) must be run from `apps/vscode`, or with `--workspace storyboard-vscode`.
+Those root scripts fan out to every app (`lint` and `test` also to `tests/packages`). An app's own scripts run from its folder, or with `--workspace storyboard-desktop` / `--workspace @storyboard/cli`.
 
-Use webview-specific scripts if the repo defines them.
+For screen work (`story-ui`, the desktop renderer) also run `npm run build --workspace storyboard-desktop`: lint and tests do not bundle the screens.
 
-Run focused tests first for narrow changes. Broaden verification when shared behavior, message contracts, persistence, or extension lifecycle code changes.
+Run focused tests first for narrow changes. Broaden verification when shared behavior, message contracts, persistence, or the desktop app's lifecycle code changes.
 
 Mock external APIs, subprocesses, Git repositories, and network access in unit tests by default.
 
-## Extension tests
+## Desktop app tests
 
-- Cover command registration and activation-related behavior.
-- Test services **without** a webview when possible.
-- Use VSCode integration tests when behavior depends on VSCode APIs.
+- Test main-process classes **without** Electron, over fakes of the narrow Electron types they take (`apps/desktop/test`).
+- Test screen handlers without a window (`tests/packages/unit/story-rpc-host`).
 
-## Webview tests
+## Screen tests
 
+- `tests/packages/unit/story-ui` (`*.spec.tsx`, jsdom + React Testing Library, stub transport `stubs/screenTransport.tsx`).
 - Separate **message handling** from visual rendering where practical.
 - Cover loading, empty, error, and cancellation—not screenshots alone for logic.
 
 ## Manual fallback
 
-If automation is missing, state limitations and check: imports/paths, **`apps/vscode/package.json`** contribution consistency, message contracts, TypeScript and obvious runtime issues.
+If automation is missing, state limitations and check: imports/paths, the RPC contract (`story-rpc` `registry.ts`) against its `story-rpc-host` handlers and the CLI parity test, message contracts, TypeScript and obvious runtime issues.

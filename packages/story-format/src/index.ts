@@ -103,13 +103,9 @@ export {
   backgroundCardRelativePath,
   characterCardRelativePath,
   characterProfileRelativePath,
-  isDirectBackgroundCardRelativePath,
-  isDirectCharacterCardRelativePath,
   narratorCardRelativePath,
   numberedDraftRelativePath,
   parseElementSlugFromCardPath,
-  parseSceneBundleStemFromRelativePath,
-  sceneCardRelativePath,
   sceneGenerationCacheRelativePath,
   sceneReviseRoundsRelativePath,
 } from '#format/format/bundlePaths';
@@ -191,10 +187,8 @@ export type {
 export {
   STORYBOARD_RELATIVE_PATHS,
   STORYBOARD_FILE_EXTENSIONS,
-  STORYBOARD_GLOBS,
   draftRelativePath,
   isDirectSceneCardRelativePath,
-  isDraftMarkdownRelativePath,
   parseCardIdFromFileName,
   sceneRelativePath,
 } from '#format/format/paths';
@@ -248,7 +242,6 @@ export type {
 } from '#format/format/project';
 export {
   sceneFileNamePattern,
-  sceneStemPattern,
   sceneBeatText,
   findUnknownBeatCast,
   sceneBeatCoordinateLabels,
@@ -345,7 +338,6 @@ export {
 } from '#format/format/files/outline';
 export {
   SceneParseError,
-  parseScene,
   parseSceneCard,
   serializeSceneCard,
 } from '#format/format/files/scene';

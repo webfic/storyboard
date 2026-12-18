@@ -1,0 +1,346 @@
+import { describe, expect, it } from "vitest"
+import { parseScene } from "../../../stubs/sceneFiles"
+
+import {
+  findUnknownBeatCast,
+  splitSceneNarrativeSource,
+  parseSceneCard,
+  parseSceneFileName,
+  parseSceneStem,
+  renderSceneCardBody,
+  serializeSceneCard,
+  SceneParseError,
+} from '@storyboard/story-format';
+import { resolveSceneOrder } from '../../../../../packages/story-format/src/format/scene';
+const sceneFixtures: Readonly<Record<string, string>> = {
+  "01-prologue.card": "type: scene\nid: 01-prologue\ntitle: 프롤로그\ncharacters:\n  - sample\nlocation: sample\nsummary: 샘플 캐릭터가 샘플 배경 안에서 첫 장면을 시작한다.\n",
+  "02-no-frontmatter.card": "type: scene\nid: 02-no-frontmatter\nsummary: |-\n  두 번째 장면은 frontmatter 없이 시작한다.\n\n  샘플 캐릭터는 조용히 다음 장소로 이동한다.\n",
+  "03-summary-file.card": "type: scene\nid: 03-summary-file\ntitle: 파일 요약\ntargetWordCount: 3000\nsummary: 03-summary-file.summary.md\nbeats:\n  - 샘플 캐릭터가 방송실 문을 연다.\n  - 책상 위에 낯선 사연 엽서가 놓여 있다.\n",
+  "04-beat-coordinates.card": "type: scene\nid: 04-beat-coordinates\ntitle: 좌표 비트\ncharacters:\n  - elia\n  - jihoon\nbeats:\n  - text: 엘리아가 정문 앞에서 숨을 고른다.\n    cast:\n      - elia\n    place: 교문 앞\n    time: 등교 직전\n  - 지훈이 먼저 이름을 부른다.\n  - text: 둘은 나란히 교문을 지난다.\n    cast:\n      - elia\n      - jihoon\n",
+}
+
+describe("scene file codec", () => {
+  it("parses a scene card into frontmatter view and prompt body", () => {
+    const scene = parseScene(readFixtureScene("01-prologue.card"), "01-prologue.card")
+
+    expect(scene).toMatchObject({
+      stem: "01-prologue",
+      order: 1,
+      orderText: "01",
+      slug: "prologue",
+      card: {
+        type: "scene",
+        id: "01-prologue",
+        summary: "샘플 캐릭터가 샘플 배경 안에서 첫 장면을 시작한다."
+      },
+      frontmatter: {
+        title: "프롤로그",
+        characters: ["sample"],
+        location: "sample"
+      },
+      body: "샘플 캐릭터가 샘플 배경 안에서 첫 장면을 시작한다.\n"
+    })
+  })
+
+  it("parses a numeric targetWordCount", () => {
+    const scene = parseScene(
+      "type: scene\nid: 01-scene\ntitle: 장면\ntargetWordCount: 5000\nsummary: 본문\n",
+      "01-scene.card"
+    )
+
+    expect(scene.frontmatter.targetWordCount).toBe(5000)
+  })
+
+  it("rejects a non-integer targetWordCount", () => {
+    const rawScene = "type: scene\nid: 01-scene\ntitle: 장면\ntargetWordCount: many\nsummary: 본문\n"
+
+    expect(() => parseScene(rawScene, "01-scene.card")).toThrow(SceneParseError)
+
+    try {
+      parseScene(rawScene, "01-scene.card")
+    } catch (error) {
+      expect((error as SceneParseError).code).toBe("invalid-scene-card-schema")
+    }
+  })
+
+  it("renders structured seed fields as labeled prompt blocks", () => {
+    const scene = parseScene(
+      [
+        "type: scene",
+        "id: 03-turn",
+        "title: 전환",
+        "targetWordCount: 3000",
+        "purpose: 목적 문장",
+        "conflict: 갈등 문장",
+        "foreshadowing:",
+        "  - 복선 하나",
+        "summary: 자유 메모",
+        ""
+      ].join("\n"),
+      "03-turn.card"
+    )
+
+    expect(scene.body).toBe(
+      "[목적]\n목적 문장\n\n[갈등]\n갈등 문장\n\n[회수할 복선]\n- 복선 하나\n\n[목표 분량]\n약 3,000자\n\n자유 메모\n"
+    )
+  })
+
+  it("keeps a summary-only card round-trippable", () => {
+    const rawScene = readFixtureScene("02-no-frontmatter.card")
+    const scene = parseScene(rawScene, "02-no-frontmatter.card")
+
+    expect(scene.frontmatter).toEqual({})
+    expect(scene.body).toBe(`${scene.card.summary}\n`)
+    expect(serializeSceneCard(parseSceneCard(rawScene))).toBe(rawScene)
+  })
+
+  it("serializes scene cards canonically", () => {
+    const serialized = serializeSceneCard({
+      type: "scene",
+      id: "01-prologue",
+      summary: "본문",
+      title: "프롤로그"
+    })
+
+    expect(serialized).toBe("type: scene\nid: 01-prologue\ntitle: 프롤로그\nsummary: 본문\n")
+  })
+
+  it("rejects a card whose type is not scene", () => {
+    expect(() => parseScene("type: character\nid: sample\nname: 샘플\n", "01-scene.card")).toThrow(
+      SceneParseError
+    )
+  })
+
+  it("rejects invalid scene file names", () => {
+    expect(parseSceneFileName("prologue.card")).toBeUndefined()
+  })
+
+  it("parses scene file names and stems consistently", () => {
+    expect(parseSceneFileName("12-chapter-10.card")).toEqual({
+      stem: "12-chapter-10",
+      order: 12,
+      orderText: "12",
+      slug: "chapter-10"
+    })
+    expect(parseSceneStem("12-chapter-10")).toEqual({
+      stem: "12-chapter-10",
+      order: 12,
+      orderText: "12",
+      slug: "chapter-10"
+    })
+  })
+})
+
+describe("resolveSceneOrder", () => {
+  it("returns a positive integer order unchanged", () => {
+    expect(resolveSceneOrder(4)).toBe(4)
+  })
+
+  it("rejects non-positive or non-integer numbers", () => {
+    expect(resolveSceneOrder(0)).toBeUndefined()
+    expect(resolveSceneOrder(-4)).toBeUndefined()
+    expect(resolveSceneOrder(4.5)).toBeUndefined()
+  })
+
+  it("parses a numeric string into its order", () => {
+    expect(resolveSceneOrder("4")).toBe(4)
+  })
+
+  it("parses an NN-slug scene stem into its order", () => {
+    expect(resolveSceneOrder("04-the-fall")).toBe(4)
+  })
+
+  it("returns undefined for unparseable references", () => {
+    expect(resolveSceneOrder("banana")).toBeUndefined()
+    expect(resolveSceneOrder("")).toBeUndefined()
+  })
+})
+
+function readFixtureScene(fixtureName: string): string {
+  return sceneFixtures[fixtureName] ?? ""
+}
+
+describe("scene card endState", () => {
+  const cardText = [
+    "type: scene",
+    "id: 07-auction",
+    "endState: 발키리 일행이 경매홀에 들어서는 순간까지",
+    "purpose: 기록 조각의 단서를 손에 넣는다",
+    "summary: 이준과 채린이 경매장에 들어선다.",
+    ""
+  ].join("\n")
+
+  it("parses the end state", () => {
+    const scene = parseScene(cardText, "07-auction.card")
+
+    expect(scene.card.endState).toBe("발키리 일행이 경매홀에 들어서는 순간까지")
+  })
+
+  it("renders the end state as a prompt block that forbids overrunning it", () => {
+    const scene = parseScene(cardText, "07-auction.card")
+
+    expect(scene.body).toContain("[이 장면의 종료 지점]")
+    expect(scene.body).toContain("발키리 일행이 경매홀에 들어서는 순간까지")
+    expect(scene.body).toContain("다음 장면의 몫이므로 쓰지 마라")
+  })
+
+  it("round-trips the end state through serialization", () => {
+    const scene = parseScene(cardText, "07-auction.card")
+    const reparsed = parseScene(serializeSceneCard(scene.card), "07-auction.card")
+
+    expect(reparsed.card.endState).toBe(scene.card.endState)
+  })
+
+  it("omits the end state block when the field is absent", () => {
+    const scene = parseScene("type: scene\nid: 01-a\nsummary: 본문\n", "01-a.card")
+
+    expect(scene.body).not.toContain("[이 장면의 종료 지점]")
+  })
+})
+
+describe("scene card twist directive", () => {
+  const cardText = [
+    "type: scene",
+    "id: 01-square",
+    "twist: 공지가 뜬 순간 광장의 모든 NPC가 반 박자 멈췄고, 그걸 본 사람은 이준뿐이다",
+    "summary: 광장에 공지가 뜬다.",
+    ""
+  ].join("\n")
+
+  it("asks for the anomaly to be legible and its witness unique", () => {
+    const scene = parseScene(cardText, "01-square.card")
+
+    expect(scene.body).toContain("[반전]")
+    expect(scene.body).toContain("그걸 본 사람은 이준뿐이다")
+    expect(scene.body).toContain("독자가 이상을 분명히 알아볼 수 있게")
+    expect(scene.body).toContain("평소에는 어땠는지를 먼저 보이고")
+    expect(scene.body).toContain("다른 사람들은 알아채지 못한다는 것까지")
+  })
+
+  it("omits the directive when the card has no twist", () => {
+    const scene = parseScene("type: scene\nid: 01-a\nsummary: 본문\n", "01-a.card")
+
+    expect(scene.body).not.toContain("독자가 이상을 분명히 알아볼 수 있게")
+  })
+})
+
+describe("scene narrative source", () => {
+  it("drops craft blocks so only the event summary reaches situation extraction", () => {
+    const cardText = [
+      "type: scene",
+      "id: 01-square",
+      "conflict: 발키리가 레벨 0을 조롱하며 시비를 건다",
+      "endState: 광장을 벗어나는 데까지 쓰고 브로크와의 대면은 다음 장면에 넘긴다",
+      "summary: 이준이 좌판을 정리한다. 하늘에 공지가 뜬다.",
+      ""
+    ].join("\n")
+    const scene = parseScene(cardText, "01-square.card")
+
+    const narrative = splitSceneNarrativeSource(scene.body).narrative
+
+    expect(narrative).toBe("이준이 좌판을 정리한다. 하늘에 공지가 뜬다.")
+    expect(narrative).not.toContain("[갈등]")
+    expect(narrative).not.toContain("시비를 건다")
+    expect(narrative).not.toContain("브로크와의 대면")
+  })
+
+  it("falls back to the whole body when it holds no plain narrative", () => {
+    const scene = parseScene("type: scene\nid: 01-a\nconflict: 다툰다\n", "01-a.card")
+
+    expect(splitSceneNarrativeSource(scene.body).narrative).toContain("[갈등]")
+  })
+})
+
+describe("splitSceneNarrativeSource", () => {
+  it("keeps the craft blocks as design instead of dropping them", () => {
+    const cardText = [
+      "type: scene",
+      "id: 01-square",
+      "purpose: 종료 공지로 세계의 시한을 박는다",
+      "conflict: 발키리가 레벨 0을 조롱하며 시비를 건다",
+      "summary: 이준이 좌판을 정리한다. 하늘에 공지가 뜬다.",
+      ""
+    ].join("\n")
+    const scene = parseScene(cardText, "01-square.card")
+
+    const parts = splitSceneNarrativeSource(scene.body)
+
+    expect(parts.narrative).toBe("이준이 좌판을 정리한다. 하늘에 공지가 뜬다.")
+    expect(parts.design).toContain("[목적]")
+    expect(parts.design).toContain("[갈등]")
+    expect(parts.narrative).not.toContain("[갈등]")
+  })
+
+  it("leaves design empty when the whole body is already the material", () => {
+    const scene = parseScene("type: scene\nid: 01-a\nconflict: 다툰다\n", "01-a.card")
+
+    const parts = splitSceneNarrativeSource(scene.body)
+
+    expect(parts.narrative).toContain("[갈등]")
+    expect(parts.design).toBe("")
+  })
+})
+
+describe("scene summary file and beats", () => {
+  it("keeps the summary reference and beats round-trippable in canonical order", () => {
+    const rawScene = readFixtureScene("03-summary-file.card")
+    const scene = parseScene(rawScene, "03-summary-file.card")
+
+    expect(scene.card.summary).toBe("03-summary-file.summary.md")
+    expect(scene.card.beats).toHaveLength(2)
+    expect(serializeSceneCard(parseSceneCard(rawScene))).toBe(rawScene)
+  })
+
+  it("renders beats as the narrative and keeps the summary prose as a design block", () => {
+    const scene = parseScene(
+      readFixtureScene("03-summary-file.card"),
+      "03-summary-file.card",
+      "요약 산문 첫 문단.\n\n둘째 문단에는 말버릇 메모가 있다."
+    )
+
+    expect(scene.summaryText).toBe("요약 산문 첫 문단.\n\n둘째 문단에는 말버릇 메모가 있다.")
+    expect(scene.body).toBe(
+      "[목표 분량]\n약 3,000자\n\n[창작자 요약]\n요약 산문 첫 문단.\n둘째 문단에는 말버릇 메모가 있다.\n\n샘플 캐릭터가 방송실 문을 연다.\n\n책상 위에 낯선 사연 엽서가 놓여 있다.\n"
+    )
+    expect(splitSceneNarrativeSource(scene.body).narrative).toBe(
+      "샘플 캐릭터가 방송실 문을 연다.\n\n책상 위에 낯선 사연 엽서가 놓여 있다."
+    )
+    expect(splitSceneNarrativeSource(scene.body).design).toContain("[창작자 요약]\n요약 산문 첫 문단.\n둘째 문단에는 말버릇 메모가 있다.")
+  })
+
+  it("round-trips beat coordinates and renders them under the beat", () => {
+    const rawScene = readFixtureScene("04-beat-coordinates.card")
+    const scene = parseScene(rawScene, "04-beat-coordinates.card")
+
+    expect(serializeSceneCard(parseSceneCard(rawScene))).toBe(rawScene)
+    expect(scene.card.beats?.[0]).toEqual({ text: "엘리아가 정문 앞에서 숨을 고른다.", cast: ["elia"], place: "교문 앞", time: "등교 직전" })
+    expect(scene.card.beats?.[1]).toBe("지훈이 먼저 이름을 부른다.")
+    expect(splitSceneNarrativeSource(scene.body).narrative).toBe(
+      [
+        "엘리아가 정문 앞에서 숨을 고른다.\n(출연: elia / 장소: 교문 앞 / 시각: 등교 직전)",
+        "지훈이 먼저 이름을 부른다.",
+        "둘은 나란히 교문을 지난다.\n(출연: elia, jihoon)",
+      ].join("\n\n")
+    )
+    expect(renderSceneCardBody(scene.card, undefined, (ref) => ({ elia: "엘리아", jihoon: "지훈" })[ref] ?? ref)).toContain(
+      "(출연: 엘리아, 지훈)"
+    )
+  })
+
+  it("renders the summary file text when the card has no beats", () => {
+    const scene = parseScene("type: scene\nid: 04-a\nsummary: 04-a.summary.md\n", "04-a.card", "파일 산문\n")
+
+    expect(scene.body).toBe("파일 산문\n")
+  })
+})
+
+describe("findUnknownBeatCast", () => {
+  it("names the cast entries no character id, name or alias answers to, by beat number", () => {
+    const unknown = findUnknownBeatCast(
+      ["문자열 비트", { text: "둘이 만난다", cast: ["hana", "하나 씨", "minsu"] }, { text: "혼자 남는다" }],
+      [{ id: "hana", name: "김하나", aliases: ["하나 씨"] }]
+    )
+
+    expect(unknown).toEqual([{ beat: 2, ref: "minsu" }])
+  })
+})

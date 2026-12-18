@@ -9,9 +9,9 @@ import { readFileSync } from 'node:fs';
 import { ConfigBridge } from '@storyboard/story-settings';
 import {
   ConfigFileError,
-  configurationTargets,
-  createFileConfiguration,
 } from '@storyboard/story-settings';
+import { createFileConfiguration } from '@storyboard/story-host-node';
+import { configurationTargets } from '@storyboard/story-settings';
 
 let home: string;
 
@@ -46,7 +46,7 @@ describe('CLI configuration precedence', () => {
   it('lets the workspace file win key by key', () => {
     const user = write('user.json', {
       'ai.provider.default': 'openai',
-      editor: { grammar: { realtime: true } },
+      trace: { enabled: true },
     });
     const workspace = write('workspace.json', { 'ai.provider.default': 'mock' });
 
@@ -56,7 +56,7 @@ describe('CLI configuration precedence', () => {
     });
 
     expect(configuration.get('ai.provider.default', undefined)).toBe('mock');
-    expect(configuration.get('editor.grammar.realtime', undefined)).toBe(true);
+    expect(configuration.get('trace.enabled', undefined)).toBe(true);
   });
 
   it('replaces a section outright when a flag overrides it', () => {

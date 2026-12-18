@@ -1,15 +1,15 @@
-import { createHash } from 'node:crypto';
+import { Sha256 } from '@storyboard/story-model';
 
 const contentHashPrefix: string = 'sha256:';
 
 const bundleFileSeparator: string = '\0';
 
 export function computeBundleCardHash(cardText: string, statementsText: string): string {
-  const digest: string = createHash('sha256')
+  const digest: string = new Sha256()
     .update(cardText)
     .update(bundleFileSeparator)
     .update(statementsText)
-    .digest('hex');
+    .digestHex();
 
   return `${contentHashPrefix}${digest}`;
 }

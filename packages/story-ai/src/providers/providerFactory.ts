@@ -1,6 +1,6 @@
 import type { AiProvider, AiProviderId } from '@storyboard/story-contracts';
 import type { ConfigBridge, ProviderModelConfig } from '@storyboard/story-settings';
-import type { ICliRunner } from '#ai/ports/cliRunner';
+import type { ICliRunner } from '@storyboard/story-host';
 import type { SecretStore } from '@storyboard/story-settings';
 import type { FetchLike } from '#ai/providers/chatGptOAuth';
 import type { ClaudeClientLike } from '#ai/providers/ClaudeProvider';
@@ -22,6 +22,7 @@ export interface ProviderFactoryContext {
   readonly configBridge: ConfigBridge;
   readonly secretStore: SecretStore;
   readonly clients: ProviderClientFactories;
+  readonly runsInBrowser: boolean;
   readonly modelOverride?: string;
 }
 

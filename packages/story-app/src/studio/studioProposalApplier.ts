@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
   applyStudioPatch,
   isSafeStudioEntityKey,
@@ -292,7 +290,7 @@ export class StudioProposalApplier implements IStudioProposalApplier {
     await this.dependencies.followUps.add(
       workspaceRoot,
       (proposal?.followUps ?? []).map((followUp) => ({
-        id: this.dependencies.createFollowUpId?.() ?? randomUUID(),
+        id: this.dependencies.createFollowUpId?.() ?? crypto.randomUUID(),
         target: { kind: followUp.kind, key: followUp.key },
         origin,
         reason: followUp.reason,

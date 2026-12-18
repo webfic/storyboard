@@ -25,7 +25,10 @@ import { buildCardStores, type CardStores } from '#app/composition/cardStores';
 import { CardManager } from '#app/cards/cardManager';
 import { type IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
 import {
+  type ICliRunner,
   type IFileSystem,
+  type IHostProcess,
+  type ILoginCallbackServer,
   type ISqlDatabaseHost,
   type IStoryboardLogger,
   type IUsageSink,
@@ -64,6 +67,10 @@ export interface StoryboardApplicationDependencies {
   readonly secretStore: SecretStore;
   readonly configBridge: ConfigBridge;
   readonly sqlDatabaseHost: ISqlDatabaseHost;
+  readonly hostProcess: IHostProcess;
+  readonly cliRunner?: ICliRunner;
+  readonly loginCallbackServer?: ILoginCallbackServer;
+  readonly callsProvidersFromBrowser?: boolean;
   readonly usageObserver?: IUsageSink;
   readonly resourceRoots?: readonly StoryUri[];
   readonly runParameters?: RunParameters;
@@ -177,7 +184,6 @@ export class StoryboardApplication {
   }
 
   public async dispose(): Promise<void> {
-    this.usageLedger.dispose();
     await this.caches.closeAll();
   }
 }
@@ -306,7 +312,10 @@ function buildServices(
     configBridge: foundation.configBridge,
     project: projectDesk,
   });
-  const runLocks: WorkspaceRunLocks = new WorkspaceRunLocks({ caches: foundation.caches });
+  const runLocks: WorkspaceRunLocks = new WorkspaceRunLocks({
+    caches: foundation.caches,
+    hostProcess: dependencies.hostProcess,
+  });
   const workspaceDesk: WorkspaceManager = new WorkspaceManager({
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,
@@ -319,7 +328,7 @@ function buildServices(
       roots: dependencies.resourceRoots ?? [],
     }),
     runLocks,
-    runGate: new RunGate({ runLocks, owner: options.lockOwner }),
+    runGate: new RunGate({ runLocks, owner: options.lockOwner, hostProcess: dependencies.hostProcess }),
   });
   const novelDesk: NovelManager = new NovelManager({
     fileSystem: foundation.fileSystem,
@@ -352,6 +361,9 @@ function buildServices(
       aiGateway: foundation.aiGateway,
       configBridge: foundation.configBridge,
       secretStore: foundation.secretStore,
+      ...(dependencies.loginCallbackServer === undefined
+        ? {}
+        : { loginCallbackServer: dependencies.loginCallbackServer }),
     }),
     settings: foundation.settings,
     fileSystem: foundation.fileSystem,
@@ -397,11 +409,14 @@ function buildEngineFoundation(
     voiceSamples: pipelineDefaults.voiceSamples,
   });
   const summaries: ChapterSummaryLedger = memoryStores.summaries;
+  const { cliRunner } = dependencies;
   const providerRegistry: AiProviderRegistry = createAiProviderRegistry({
     secretStore,
     configBridge,
     requireConfiguredProvider: true,
     onRiskWarning: (message) => logger.warn(message),
+    runsInBrowser: dependencies.callsProvidersFromBrowser === true,
+    ...(cliRunner === undefined ? {} : { createCliRunner: (): ICliRunner => cliRunner }),
   });
   const usageLedger: UsageLedgerRecorder = new UsageLedgerRecorder({ caches });
   const usageMeter: UsageMeter = new UsageMeter();

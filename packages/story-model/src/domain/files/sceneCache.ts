@@ -17,7 +17,7 @@ import {
   aiProviderIds,
   aiTaskCatalog,
 } from '@storyboard/story-contracts';
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '#model/domain/contentHash';
 import { z } from 'zod';
 
 
@@ -260,7 +260,7 @@ export function computeSceneInputHash(input: SceneInputHashInput): string {
       : {}),
     ...(hasNarrationInput(input.narration) ? { narration: input.narration } : {}),
   };
-  const hash: string = createHash('sha256').update(JSON.stringify(digestSource)).digest('hex');
+  const hash: string = sha256Hex(JSON.stringify(digestSource));
 
   return `sha256:${hash}`;
 }

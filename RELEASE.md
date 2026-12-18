@@ -1,18 +1,18 @@
 # Release Guide
 
-This guide describes how to publish a Storyboard release to GitHub Releases. One tag ships every
-app: the VSCode extension and the CLI.
+This guide describes how to publish a Storyboard release to GitHub Releases. One tag ships the CLI:
+its tarball and `install.sh`. The desktop app (`apps/desktop`) carries the same version but is not
+packaged or released yet.
 
 ## Prerequisites
 
 - The release branch is ready to publish.
 - **The version lives in the root `package.json`.** Every app mirrors it; `npm run version:sync`
-  writes the root version into `apps/vscode`, `apps/cli` and the version string the
+  writes the root version into `apps/desktop`, `apps/cli` and the version string the
   CLI prints. Never hand-edit an app's version.
 - The single root `package-lock.json` is refreshed by `npm install` after the sync.
 - `CHANGELOG.md` and `CHANGELOG.en.md` carry the target version's section.
-  They live at the repo root because one tag ships every app and the notes cover all of them;
-  `package:vsix` copies `CHANGELOG.md` into `apps/vscode` (gitignored) so the VSIX still carries it.
+  They live at the repo root because the notes cover every app.
 - The working tree contains only intentional release changes.
 
 ## Cutting a version
@@ -38,8 +38,7 @@ tests and `npm run bvt`, and ends with `Preflight passed for v<version>`. Nothin
 is tagged or uploaded. The pieces are also available one by one:
 
 ```bash
-npm run compile
-npm run build      # bundles both apps
+npm run build      # bundles the desktop app and the CLI
 npm run lint
 npm test
 npm run bvt        # the build verification test, see below
@@ -65,10 +64,9 @@ jobs. Its steps are also separate scripts:
   `draft generate --all` must generate nothing, though the git-ignored cache is not there. When a
   difference is intended, run `npm run bvt:golden -- --update`, read the snapshot diff, and commit
   it with the change.
-- `npm run bvt:smoke` — the artifact smoke: `scripts/package-release.sh` packages the VSIX, the
-  CLI tarball and `install.sh` into a scratch directory, then `scripts/bvt/smoke.sh` installs the
-  tarball with the real `install.sh`, drives a mock work with the installed `storyboard` and checks
-  the VSIX contents.
+- `npm run bvt:smoke` — the artifact smoke: `scripts/package-release.sh` packages the CLI tarball
+  and `install.sh` into a scratch directory, then `scripts/bvt/smoke.sh` installs the tarball with
+  the real `install.sh` and drives a mock work with the installed `storyboard`.
 
 Reproduce the artifacts (the workflow runs the same script):
 
@@ -86,7 +84,7 @@ the tarball root, never the source one.
 The version commit should include at least:
 
 - `package.json` (the version) and `package-lock.json`
-- `apps/vscode/package.json`, `apps/cli/package.json`
+- `apps/desktop/package.json`, `apps/cli/package.json`
 - `apps/cli/src/index.ts` (the printed version)
 - `CHANGELOG.md`, `CHANGELOG.en.md`
 
@@ -118,10 +116,9 @@ Pushing a `v*.*.*` tag starts `.github/workflows/release.yml`. The workflow:
    release as a **draft** with no assets.
 2. `bvt` (ubuntu, Node 20, full clone for the tags) runs the build verification test described
    under *Local verification*: the diff contracts, the impact map, the golden workspaces, then
-   packages the VSIX and the CLI tarball and smokes them. A failure here leaves the draft release
-   empty.
-3. `publish` packages `storyboard-vscode-<version>.vsix` and `storyboard-cli-<version>.tar.gz`,
-   copies `scripts/install.sh` alongside and creates `SHA256SUMS` over everything.
+   packages the CLI tarball and smokes it. A failure here leaves the draft release empty.
+3. `publish` packages `storyboard-cli-<version>.tar.gz`, copies `scripts/install.sh` alongside and
+   creates `SHA256SUMS` over both.
 4. Builds the release notes from the `## [<version>]` section of `CHANGELOG.md`
    (with `CHANGELOG.en.md` in a collapsed `English` block). Only that version's entries go into
    the release body; the job fails if the section is missing.
@@ -131,7 +128,7 @@ Pushing a `v*.*.*` tag starts `.github/workflows/release.yml`. The workflow:
 ## One public repository
 
 `webfic/storyboard` is public and is the whole product: the source under Apache-2.0, the
-changelogs, `scripts/install.sh`, and the releases every app installs and updates from. There is
+changelogs, `scripts/install.sh`, and the releases the CLI installs and updates from. There is
 no mirror; the former `webfic/storyboard` is gone, and a release is published once, here.
 
 - `scripts/install.sh` defaults to `STORYBOARD_REPO=webfic/storyboard`; set the variable to
@@ -139,7 +136,6 @@ no mirror; the former `webfic/storyboard` is gone, and a release is published on
 
 ## How users install
 
-- **Extension** — download the `.vsix` and install it from VS Code.
 - **CLI** — `curl -fsSL https://raw.githubusercontent.com/webfic/storyboard/main/scripts/install.sh | bash`.
   The script resolves the latest release, verifies the checksum, unpacks the CLI into
   `~/.local/share/storyboard` and links `~/.local/bin/storyboard`. The tarball is a bundled Node

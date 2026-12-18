@@ -49,12 +49,6 @@ export type AugmentDraftResult =
   | { readonly kind: 'empty'; readonly ok: false }
   | { readonly kind: 'failed'; readonly message: string; readonly ok: false };
 
-export type ApplyAugmentedDraftRequest = {
-  readonly draftUri: StoryUri;
-  readonly sceneStem: string;
-  readonly workspaceRoot: StoryUri;
-};
-
 export interface AugmentDraftUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly scenes: ISceneRepository;
@@ -104,18 +98,6 @@ export class AugmentDraftUseCase {
     } catch (error) {
       this.dependencies.logger.error('Augment draft failed', error);
       return failedResult(error);
-    }
-  }
-
-  public async applyAugmentedDraft(request: ApplyAugmentedDraftRequest): Promise<void> {
-    try {
-      await this.dependencies.draftHistoryArchiver.archive(
-        request.workspaceRoot,
-        request.sceneStem,
-        request.draftUri,
-      );
-    } catch (error) {
-      this.dependencies.logger.warn(`이전 초안을 판본으로 보관하지 못했습니다: ${String(error)}`);
     }
   }
 

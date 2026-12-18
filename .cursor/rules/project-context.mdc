@@ -1,5 +1,5 @@
 ---
-description: Storyboard VSCode extension identity, boundaries, and source of truth
+description: Storyboard identity (a CLI, a desktop app and a phone app over one engine), boundaries, and source of truth
 alwaysApply: true
 ---
 
@@ -7,35 +7,36 @@ alwaysApply: true
 
 ## Identity
 
-- `storyboard` is a VSCode extension. Cline (a local checkout) is a **reference for patterns only**—do not copy implementation blindly or treat Cline as a dependency contract.
+- `storyboard` is three apps over one engine: a CLI (`apps/cli`, the reference implementation), a desktop app (`apps/desktop`, Electron) and a phone app (`apps/mobile`, a PWA whose web worker runs the engine). Cline (a local checkout) is a **reference for patterns only**—do not copy implementation blindly or treat Cline as a dependency contract.
 - Prefer **incremental scaffolding**; keep the first version smaller than Cline’s mature stack unless the user asks for more.
-- Treat `scene/NNN-slug.card/ → draft/NNN-slug.md`, cards with their fact statements, and draft diagnostics as the first working slice of a larger autonomous fiction pipeline rather than the final product boundary.
+- Treat `scene/NNN-slug.card/ → draft/NNN-slug.md`, cards with their fact statements, and draft checks as the first working slice of a larger autonomous fiction pipeline rather than the final product boundary.
 
 ## Source of truth
 
 - **Priority**: latest user instruction, existing code/tests, `package.json`, tracked product docs, agent rules, then the `CLAUDE.md` import index.
-- **`apps/vscode/package.json`**: extension metadata, scripts, activation, commands, views, menus, configuration.
+- **`package.json`** (root and each workspace): scripts, dependencies, and the one version the root holds.
 - **`.claude/rules/`** (canonical, Claude Code is the main tool), **`CLAUDE.md`**, **`AGENTS.md`**: agent working rules (this rule mirrors the essentials for Cursor).
 - **`.claude/rules/agent-behavior.md`** / **`.cursor/rules/agent-behavior.mdc`**: Karpathy-inspired agent behavior for explicit assumptions, simplicity, surgical edits, and verifiable goals.
 - **`.claude/rules/clean-code.md`** / **`.cursor/rules/clean-code.mdc`**: agent clean-code guidance.
 - **`.claude/rules/architecture.md`** / **`.cursor/rules/architecture-oop.mdc`**: boundaries and pattern adoption rules.
+- **`.claude/rules/desktop.md`** / **`.cursor/rules/desktop.mdc`** and **`.claude/rules/screens.md`** / **`.cursor/rules/screens.mdc`**: the desktop app and the screens.
 - **Code and tests win** over docs: if they disagree, investigate before changing behavior.
 
 ## Principles
 
-- Check **`package.json` scripts** before compile, lint, test, or package.
+- Check **`package.json` scripts** before build, lint, test, or package.
 - Inspect nearby files and existing conventions before introducing new patterns.
 - For non-trivial work, state assumptions and success criteria before editing; ask when ambiguity could change the implementation.
 - Keep changes surgical: every changed line should trace directly to the user request.
-- **Separate**: extension host vs shared types vs webview UI.
+- **Separate**: host process (CLI, desktop main) vs shared types vs screens (`story-ui`); in the desktop app, main vs preload vs renderer.
 - Use **TypeScript** with explicit types for messages, state, and command payloads.
 - Prefer **small, focused modules** over large catch-alls.
 - **Never** commit secrets, API keys, tokens, or user-private paths.
 
 ## Import aliases
 
-- **`@/`** → `apps/vscode/src/` (extension bundle).
-- **`@webview/`** → `apps/vscode/webview-ui/src/` (webview only). Do not use `@/` inside webview code.
+- **`@/`** → the app's own `src/` (`apps/cli/src/`, `apps/desktop/src/`).
+- **`#…/`** → a package's own `src/`, declared in its `package.json` (`#ui/` in `story-ui`, `#rpc-host/` in `story-rpc-host`); never another package's prefix.
 - Every import of a source module goes through its alias, `./sibling` included; only a data or style file beside its module (`./x.params.json`, `./styles.css`) stays relative.
 
 ## Narration and Composition
@@ -64,15 +65,15 @@ alwaysApply: true
 
 ## Domain boundaries
 
-| Layer          | Owns                                                                                                                              |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Extension host | Activation, commands, webviews, `globalState` / `workspaceState` / `secrets`, FS, terminals, integrations, long-running work      |
-| Shared         | Message contracts, DTOs, settings interfaces, validation; **no** `vscode` or browser-only APIs                                    |
-| Webview        | Rendering, local UI state, typed client to extension host—**no** direct `vscode` import; use `acquireVsCodeApi()` (or equivalent) |
+| Layer        | Owns                                                                                                                         |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Host process | The CLI, or the desktop app's main process: the engine (`StoryboardApplication`), FS, subprocesses, integrations, long-running work |
+| Shared       | The screen RPC contract (`story-rpc`), records, settings interfaces, validation; **no** `vscode`/`electron`, browser-only APIs, or Node module or global (only `story-host-node` uses Node) |
+| Screens      | `story-ui`: rendering, local UI state, calls over the injected `IRpcTransport`—**no** Node, Electron or engine import         |
 
 ## Current layout
 
-The repo root is a private npm workspaces monorepo (`apps/*`, `packages/*`) with two apps over one engine (extension, CLI). The engine is the module packages (`packages/story-*`, one per domain, each behind a desk) over the shared vocabulary (`story-model`, `story-contracts`, `story-format`); each app supplies host adapters and nothing else.
+The repo root is a private npm workspaces monorepo (`apps/*`, `packages/*`, `tests/*`) with three apps over one engine (CLI, desktop, phone). The engine is the module packages (`packages/story-*`, one per domain, each behind a desk) over the shared vocabulary (`story-model`, `story-contracts`, `story-format`); each app supplies host adapters and nothing else, and the desktop app also draws the screen packages.
 
 ```text
 packages/story-format/src/    # bottom of BASE_PACKAGE_ORDER; browser-safe, imports no package
@@ -81,23 +82,24 @@ packages/story-format/src/    # bottom of BASE_PACKAGE_ORDER; browser-safe, impo
 packages/story-contracts/src/ # browser-safe, imports story-format
   contracts/      # AI contracts and catalogs
   records/        # The records the engine hands between modules
-packages/story-rpc/src/       # The extension-to-webview contract; browser-safe, only the extension imports it
-packages/story-model/src/     # engine only (uses Node modules; the webview never imports it)
-  domain/         # Runtime-agnostic policies and file records (no vscode)
+packages/story-rpc/src/       # The screen RPC contract; browser-safe, only the screen packages and the desktop app import it
+packages/story-model/src/     # engine only (no Node module, but the screens never import it)
+  domain/         # Runtime-agnostic policies and file records (no vscode); the content hash Sha256/sha256Hex
   paths/          # Project path rules
   ports/          # Storage contracts one module implements and another reads
 
-packages/story-host/src/           # ports/: IFileSystem, WorkspaceLocator, UsageSink, StoryboardLogger, SqlDatabaseHost; workspaceFiles.ts
+packages/story-host/src/           # ports/: IFileSystem, WorkspaceLocator, UsageSink, StoryboardLogger, SqlDatabaseHost, HostProcess, CliRunner, LoginCallbackServer; workspaceFiles.ts
 packages/story-bundles/src/        # Element bundle folders every element kind shares: bundle read/write, element index, content hash
 packages/story-cache/src/          # The cache database (.storyboard/cache/storyboard.db), the session, run and journal tables, and its WorkspaceCaches desk
 
-apps/vscode/src/extension.ts       # Thin entry point
-apps/vscode/src/bootstrap/         # Lifecycle and feature modules; the DI graph
-apps/vscode/src/presentation/      # Commands, providers, webview RPC (VS Code I/O only)
-apps/vscode/src/infrastructure/    # VSCode adapters: fs, settings, secrets, usage
 apps/cli/src/                      # adapters/ then commands/ (verb definitions)
+apps/desktop/src/main/             # Electron main process: DesktopApplication builds the engine, IpcRpcChannel, WorkspacePicker
+apps/desktop/src/preload/          # contextBridge: window.storyboardHost; the IPC channel names
+apps/desktop/src/renderer/         # The window page: draws StoryboardScreens over PreloadRpcTransport
+packages/story-ui/src/             # The screens (React, tailwind) over an injected IRpcTransport; browser-safe
+packages/story-rpc-host/src/       # ScreenRpcServer and the XRpc handler groups that answer the screens through story-app
 packages/story-app/src/            # StoryboardApplication; composition/ (every module's store build); the flows of cards/, scenes/, planning/, memory/, drafts/, studio/, interviews/, notes/, manuscript/, workspace/, novel/, settings/, ai/ (managers, use cases, the gathering readers, the scene runner and stage order, the novel pipeline and its stages); author resources, parameter registry, workspace status
-packages/story-settings/src/       # ConfigBridge, SecretStore, config files (the settings desk is in story-app/src/settings/)
+packages/story-settings/src/       # ConfigBridge, SecretStore, the config schema, the ports the file stores implement (the file stores are in story-host-node; the settings desk is in story-app/src/settings/)
 packages/story-ai/src/             # AiGateway (what the flows use), providers, prompts, usage meter and ledger, generation trace (the apps' AI desk is in story-app/src/ai/)
 packages/story-cards/src/          # Card bundles and stores, card rules, ports the upper modules implement (flow in story-app/src/cards/)
 packages/story-scenes/src/         # Scene bundles, structure, chapter plan, scene numbering (flow in story-app/src/scenes/)
@@ -109,25 +111,27 @@ packages/story-interviews/src/     # Interview question strategies, option rules
 packages/story-studio/src/         # Studio session and follow-up stores (flow in story-app/src/studio/)
 packages/story-workspace/src/      # Run lock store, AGENTS.md guide text (flow in story-app/src/workspace/)
 packages/story-novel/src/          # Novel run record and review stores (flow in story-app/src/novel/)
-packages/story-host-node/src/      # Node fs, workspace locator, SQLite host for the cache database
+packages/story-host-node/src/      # The only package that uses Node, imported by no package: Node fs, SQLite host for the cache database, host process, CLI runner, login callback server, NodeUri, the settings file stores and watcher
+packages/story-host-web/src/       # Browser host for the phone app's worker, imported by no package: OPFS file system, preloaded config files, secrets file, host process, WebAssembly SQLite on its OPFS pool, WebUri
+apps/mobile/src/                   # The phone app: worker/ runs the engine per open work, ui/ draws the screens and the work shelf, shared/ holds the messages between them
+tests/packages/                    # The shared packages' tests (unit/), their stubs (stubs/) and the generation harness (harness/)
 ```
 
-Both apps write through the same codecs, so a card the extension writes and one the terminal writes serialize to identical bytes — the shared fixtures in `packages/story-format/test/fixtures/` are the round-trip guard for that claim.
+Both apps write through the same codecs, so a card the desktop app writes and one the terminal writes serialize to identical bytes — the shared fixtures in `packages/story-format/test/fixtures/` are the round-trip guard for that claim.
 
-The root `scripts/architecture/check-workspace.mjs` (first step of the root `npm run lint`) enforces: every shared package stays free of `vscode`, app imports and another package's `#` internal prefix, never imports its own entry file or a folder `index` through its prefix (an entry file or barrel gathering barrels, and an import with no bindings, are exempt), addresses its own modules through its prefix rather than a relative path, imports only by the layer rule (`story-app` anything, a module package only base packages and never another module package, a base package only the base packages after it in `BASE_PACKAGE_ORDER`, and no package `story-rpc`), the browser-safe packages (`story-format`, `story-contracts`, `story-rpc`) import no Node module and the webview imports no other `@storyboard/*` package (`BROWSER_SAFE_PACKAGES`), every owned literal (`OWNED_LITERALS`) stays in its owner file, no package imports itself through its own package name, every package entry names what it exports (no `export *`) and exports only names another package or an app source (the extension's harness counting as one) imports, and every workspace declares in its `package.json` exactly the `@storyboard/*` packages it imports, an app counting its tests and scripts (`checkDeclaredWorkspaceDependencies`). Apps import only `story-app`, `story-format`, `story-contracts`, `story-model`, `story-host`, `story-host-node` and `story-settings`, and the extension also `story-rpc` (`refuseEnginePackages`). `apps/vscode/scripts/check-architecture.mjs` enforces: `extension.ts` imports only `vscode` and `bootstrap`; `infrastructure` imports no `presentation`/`bootstrap`; no cycles. The generation harness (`apps/vscode/scripts/harness`) drives the engine through `StoryboardApplication` like an app: it imports only what an app may (`refuseEnginePackages`), and the extension's `lint` type-checks it with `tsconfig.harness.json`. `story-format` (`element` ← `format`), `story-contracts` (`contracts` ← `records`) and `story-model` (`domain` ← `paths` ← `ports`) enforce their own folder direction, and `packages/story-drafts` keeps `pipeline` to itself. `scripts/architecture/check-orphans.mjs` (the last step of the root `npm run lint`, set up in `scripts/architecture/orphans.config.json`) fails a source file, an exported name or a public class member that nothing uses or only tests use, following the imports from the apps' entry points, the harness and the tests; `activate`/`deactivate`, `dispose`, error-class fields and library-interface members are kept by rule, and a member handed over through a structural type is listed with its reason in `scripts/architecture/orphanExceptions.json`.
+The root `scripts/architecture/check-workspace.mjs` (first step of the root `npm run lint`) enforces: every shared package stays free of `vscode`, app imports and another package's `#` internal prefix, never imports its own entry file or a folder `index` through its prefix (an entry file or barrel gathering barrels, and an import with no bindings, are exempt), addresses its own modules through its prefix rather than a relative path, imports only by the layer rule (`story-app` anything, a screen package only what `SCREEN_PACKAGE_IMPORTS` lists — `story-ui` the browser-safe packages, `story-rpc-host` `story-app` and the base packages —, a module package only base packages and never another module package, a base package only the base packages after it in `BASE_PACKAGE_ORDER`, no package a screen package, no package but a screen package `story-rpc`, and no package `story-host-node`), every shared package but `story-host-node` (`BROWSER_PACKAGES`) imports no Node module (and its type-check, with `"types": []`, refuses a Node global), every owned literal (`OWNED_LITERALS`) stays in its owner file, no package imports itself through its own package name, every package entry names what it exports (no `export *`) and exports only names another package or an app source (the generation harness counting as one) imports, and every workspace declares in its `package.json` exactly the `@storyboard/*` packages it imports, an app counting its tests and scripts (`checkDeclaredWorkspaceDependencies`). Apps import only `story-app`, `story-format`, `story-contracts`, `story-model`, `story-host`, `story-host-node` and `story-settings`, and an app with screens (the desktop app) also `story-rpc`, `story-ui` and `story-rpc-host` (`refuseEnginePackages` with `canImportRpcContract`, `canImportScreens`). `apps/desktop/scripts/check-architecture.mjs` enforces: `main` imports only `main` and `preload`, `preload` and `renderer` only themselves; every source import through `@/`; no cycles. The generation harness (`tests/packages/harness`) drives the engine through `StoryboardApplication` like an app: `tests/packages/scripts/check-architecture.mjs` lets it import only what an app with screens may, and the package tests' `lint` type-checks it with `tsconfig.harness.json`. `story-format` (`element` ← `format`), `story-contracts` (`contracts` ← `records`) and `story-model` (`domain` ← `paths` ← `ports`) enforce their own folder direction, and `packages/story-drafts` keeps `pipeline` to itself. `scripts/architecture/check-orphans.mjs` (the last step of the root `npm run lint`, set up in `scripts/architecture/orphans.config.json`) fails a source file, an exported name or a public class member that nothing uses or only tests use, following the imports from the apps' entry points (the CLI, the desktop main, preload and renderer), the harness and the tests; `dispose`, error-class fields and library-interface members are kept by rule, and a member handed over through a structural type is listed with its reason in `scripts/architecture/orphanExceptions.json`.
 
 ## Messaging and state
 
-- Prefer discriminated unions: `{ type: "...", payload: ... }`.
-- Split extension→webview vs webview→extension message types when it helps clarity.
-- **Validate** at extension boundaries for user input, paths, or external data.
-- Extension host is **source of truth** for persistence; avoid duplicating state in the webview without a deliberate sync strategy.
-- **State**: settings in `~/.storyboard/config.json` + `<workspace>/.storyboard/config.json` and keys in `~/.storyboard/secrets.json` via `@storyboard/story-settings` (no VSCode `configuration`, no `globalState`, no `context.secrets`); `workspaceState` only for transient editor state.
+- Screen ↔ host messages are the `story-rpc` envelopes: requests and responses correlated by id, events `{ type: 'event', method, payload }` for progress.
+- **Validate** at the host boundary (`ScreenRpcServer` parses every request against the contract's zod schemas) and treat paths and ids as untrusted.
+- The engine's files are the **source of truth** for persistence; avoid duplicating state in the screens.
+- **State**: settings in `~/.storyboard/config.json` + `<workspace>/.storyboard/config.json` and keys in `~/.storyboard/secrets.json` via `ConfigBridge`/`SecretStore` (`@storyboard/story-settings`) over the file stores of `@storyboard/story-host-node`; state only one app needs in `~/.storyboard/<app>.json` (`tui.json`, `desktop.json`).
 
 ## Security
 
-- No secrets in logs or webview. Strict CSP for webviews; nonces for scripts; avoid `unsafe-eval` unless documented tradeoff. Sanitize user Markdown/HTML.
+- No secrets in logs or screens (a stored key never travels to a screen). The renderer page carries a strict CSP (scripts from `'self'`, no `unsafe-eval`); `contextIsolation` and `sandbox` stay on. Render user text as text.
 
 ## Reference to Cline
 
-Borrow lifecycle, messaging, persistence, webview security, and testing ideas—**simplify** for this repo’s maturity. Skip Cline-specific providers, marketplace, protobuf, CLI/TUI, telemetry, release automation unless explicitly requested.
+Borrow lifecycle, messaging, persistence, UI security, and testing ideas—**simplify** for this repo’s maturity. Skip Cline-specific providers, marketplace, protobuf, CLI/TUI, telemetry, release automation unless explicitly requested.

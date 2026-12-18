@@ -2,10 +2,9 @@ import {
   type CollectCardProposalsRequest,
   CollectCardProposalsUseCase,
 } from '#app/cards/collectCardProposalsUseCase';
+import { buildCardRelationGraph, type CardRelationGraph } from '#app/cards/cardRelationGraph';
 import {
   CreateCardUseCase,
-  type CreateCardRequest,
-  type CreateCardResult,
 } from '#app/cards/createCardUseCase';
 import {
   type RecommendCardsRequest,
@@ -66,7 +65,6 @@ import {
   type BackgroundFactConflict,
   type CardCollectProposal,
   type SidebarCardSummary,
-  type RelationListCharacter,
 } from '@storyboard/story-contracts';
 import {
   BundleFileError,
@@ -76,7 +74,6 @@ import {
   type StoryboardCard,
   type StoryUri,
   type BibleSubjectKind,
-  type CharacterCard,
 } from '@storyboard/story-format';
 
 export interface CardReading {
@@ -184,14 +181,6 @@ export class CardManager {
     return reports;
   }
 
-  public listRelationCharacters(workspaceRoot: StoryUri): Promise<RelationListCharacter[]> {
-    return this.deps.cardCollectRepository.listRelationCharacters(workspaceRoot);
-  }
-
-  public async listCharacters(workspaceRoot: StoryUri): Promise<readonly CharacterCard[]> {
-    return (await this.deps.cards.loadRoster(workspaceRoot)).characters;
-  }
-
   public listNarrators(workspaceRoot: StoryUri): Promise<ReadonlyMap<string, NarratorCard>> {
     return this.deps.narratorCardRepository.list(workspaceRoot);
   }
@@ -201,10 +190,6 @@ export class CardManager {
     card: NarratorCard,
   ): Promise<CreateNarratorCardResult> {
     return this.deps.narratorCardRepository.create(workspaceRoot, card);
-  }
-
-  public create(request: CreateCardRequest): Promise<CreateCardResult> {
-    return this.deps.createCardUseCase.execute(request);
   }
 
   public setStatement(request: SetCardStatementRequest): Promise<SetCardStatementResult> {
@@ -244,6 +229,17 @@ export class CardManager {
       bundlePath: reading.bundle.path,
       warnings: reading.warnings.map((warning) => warning.message),
     };
+  }
+
+  public async readViewOf(workspaceRoot: StoryUri, slug: string): Promise<CardView | undefined> {
+    const bundle: ElementBundle | undefined = await this.readBundle(workspaceRoot, slug);
+    return bundle === undefined ? undefined : buildCardView(bundle, await this.loadNameLookup(workspaceRoot));
+  }
+
+  public async listRelations(workspaceRoot: StoryUri): Promise<CardRelationGraph> {
+    return buildCardRelationGraph(
+      (await this.deps.cards.loadRoster(workspaceRoot, ['character'])).bundles,
+    );
   }
 
   public async readPendingView(

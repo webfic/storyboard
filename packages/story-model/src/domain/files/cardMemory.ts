@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '#model/domain/contentHash';
 
 import {
   backgroundPlaceFacts,
@@ -38,7 +38,7 @@ export function computeBackgroundCardHash(card: BackgroundCard): string {
 }
 
 function digestCard(digestSource: unknown): string {
-  const hash: string = createHash('sha256').update(JSON.stringify(digestSource)).digest('hex');
+  const hash: string = sha256Hex(JSON.stringify(digestSource));
   return `sha256:${hash}`;
 }
 

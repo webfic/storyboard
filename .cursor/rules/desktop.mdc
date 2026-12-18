@@ -1,0 +1,34 @@
+---
+description: Desktop app (apps/desktop, Electron) processes, preload bridge, renderer security, lifecycle and state
+globs: apps/desktop/**/*
+alwaysApply: false
+---
+
+# Desktop app (Electron)
+
+A window over the same engine the CLI runs: the main process builds `StoryboardApplication` and answers the screens, the window draws the shared screens (`@storyboard/story-ui`, see `screens.mdc`). Tabs 원고 (desk and novel run drawer), 설정집, 스튜디오, with 설정 at the right; the File menu's «새 작품…» (an empty folder, then the new-work wizard) and «작품 열기…».
+
+## Three processes, three folders
+
+- **`src/main/`** owns the engine, the file system, dialogs and menus. `main.ts` only starts `DesktopApplication` and disposes it before quitting; `DesktopApplication` builds `StoryboardApplication` from the Node host adapters (`story-host-node`: file system, SQLite host, `NodeHostProcess`, `NodeCliRunner`, the settings file stores; `SingleWorkspaceLocator` from `story-host`; `SecretStore`/`ConfigBridge` from `story-settings` over those stores; `DesktopLogger`) with the run-lock owner `'desktop'` and attaches a `ScreenRpcServer` (`story-rpc-host`) through `IpcRpcChannel`.
+- **`src/preload/`** is the only bridge: `preload.ts` exposes `window.storyboardHost` (`send`, `onMessage`, `readCurrentWork`) through `contextBridge`; `hostChannels.ts` names the IPC channels (`storyboard:<name>`).
+- **`src/renderer/`** is a browser page (`index.html`) drawing `StoryboardScreens` over `PreloadRpcTransport`; the theme variables come with `story-ui` (`src/theme.css`).
+- `apps/desktop/scripts/check-architecture.mjs`: `main` imports `main` and `preload` only, `preload` and `renderer` only themselves, no cycles, every source import through `@/`; the app may import `story-rpc` and the screen packages (`refuseEnginePackages` with `canImportRpcContract`, `canImportScreens`).
+
+## Main process
+
+- **No orchestration**, like the CLI: call manager verbs on `StoryboardApplication`; never construct an engine class or string a flow together here.
+- On quit: dispose the channel subscription, stop the programs `NodeCliRunner` still runs (`killRunningCliChildren` from `story-host-node`), then `await` `StoryboardApplication.dispose()`; opening another work disposes the running engine before building the next.
+- Main-process work is a class with deps through the constructor; take Electron objects as narrow `Pick<…>` types so tests hand in fakes. Avoid expensive work before the window opens.
+
+## Preload and renderer
+
+- Keep the bridge **narrow and typed**: a new capability is a channel in `hostChannels.ts`, a function in `preload.ts` and its type in `src/renderer/storyboardHost.ts`; never expose `ipcRenderer`, Node modules or a generic invoke. Screen RPC uses the one channel `storyboard:screen-message`.
+- The renderer never imports Node, `electron` or an engine package (`tsconfig.renderer.json`: DOM types, browser-safe packages only).
+- Keep **`contextIsolation: true`**, **`sandbox: true`**, **`nodeIntegration: false`** (`DesktopWindow`). `index.html` carries the **CSP** (scripts from `'self'`, no `unsafe-eval`); widen it by one source, never a wildcard.
+
+## Build, state, errors
+
+- `build`: esbuild for main + preload (CommonJS, `electron` external, SQLite wasm copied), vite for the renderer; `start` builds and opens the window; `lint` = eslint + both type-checks + architecture check; `test` runs `apps/desktop/test`. Not packaged: a release ships the CLI.
+- Settings in the shared `~/.storyboard/config.json` / work `.storyboard/config.json`, keys in `~/.storyboard/secrets.json`, via the settings desk. App-only state in **`~/.storyboard/desktop.json`** (last opened work).
+- Expected failures go back to the screen as RPC error responses; log through `DesktopLogger` but **never** secrets; with no work open, start on the home folder rather than fail.

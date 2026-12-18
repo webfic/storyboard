@@ -1,6 +1,4 @@
-import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
-
+import type { ILoginCallbackServer, LoginCallback } from '@storyboard/story-host';
 import type { OAuthRegistration, SecretStore } from '@storyboard/story-settings';
 import type { OAuthConnection } from '@storyboard/story-settings';
 import type { AiProviderId } from '@storyboard/story-contracts';
@@ -32,6 +30,7 @@ const callbackPage = (title: string, body: string): string =>
 
 export interface ChatGptLoginFlowDependencies {
   readonly secretStore: SecretStore;
+  readonly callbackServer: ILoginCallbackServer;
   readonly fetch?: FetchLike;
   readonly timeoutMs?: number;
   readonly preferredPort?: number;
@@ -53,61 +52,9 @@ export interface ChatGptLogoutResult {
   readonly isRevoked: boolean;
 }
 
-interface CallbackListener {
-  readonly server: Server;
-  readonly port: number;
-  readonly query: Promise<URLSearchParams>;
-}
-
-async function listenForCallback(preferredPort: number): Promise<CallbackListener> {
-  const server: Server = createServer();
-  let settle: ((query: URLSearchParams) => void) | undefined;
-  const query: Promise<URLSearchParams> = new Promise<URLSearchParams>((resolve) => {
-    settle = resolve;
-  });
-
-  server.on('request', (request, response) => {
-    const url: URL = new URL(request.url ?? '/', 'http://127.0.0.1');
-
-    if (url.pathname !== chatGptCallbackPath) {
-      response.writeHead(404).end();
-      return;
-    }
-
-    const isDenied: boolean = url.searchParams.has('error');
-    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    response.end(
-      isDenied
-        ? callbackPage('로그인이 끝나지 않았습니다', '터미널로 돌아가 안내를 확인하세요.')
-        : callbackPage('로그인이 끝났습니다', '이 창을 닫고 터미널로 돌아가세요.'),
-    );
-    settle?.(url.searchParams);
-  });
-
-  const port: number = await new Promise<number>((resolve, reject) => {
-    const tryListen = (candidate: number): void => {
-      server.once('error', (error: NodeJS.ErrnoException) => {
-        if (error.code === 'EADDRINUSE' && candidate !== 0) {
-          tryListen(0);
-          return;
-        }
-        reject(error);
-      });
-      server.listen(candidate, '127.0.0.1', () => {
-        server.removeAllListeners('error');
-        resolve((server.address() as AddressInfo).port);
-      });
-    };
-
-    tryListen(preferredPort);
-  });
-
-  return { server, port, query };
-}
-
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer: NodeJS.Timeout = setTimeout(
+    const timer: ReturnType<typeof setTimeout> = setTimeout(
       () => reject(new ChatGptOAuthError('access-denied', message)),
       timeoutMs,
     );
@@ -175,9 +122,14 @@ export class ChatGptLoginFlow {
     const hostId: string = existing?.hostId ?? createHostId();
     const registration: OAuthRegistration | undefined = existing?.registration;
 
-    const listener: CallbackListener = await listenForCallback(
-      this.deps.preferredPort ?? chatGptPreferredCallbackPort,
-    );
+    const listener: LoginCallback = await this.deps.callbackServer.listen({
+      preferredPort: this.deps.preferredPort ?? chatGptPreferredCallbackPort,
+      path: chatGptCallbackPath,
+      pages: {
+        accepted: callbackPage('로그인이 끝났습니다', '이 창을 닫고 터미널로 돌아가세요.'),
+        denied: callbackPage('로그인이 끝나지 않았습니다', '터미널로 돌아가 안내를 확인하세요.'),
+      },
+    });
 
     try {
       const attempt: AuthorizationAttempt = createLoginAttempt(existing, hostId, listener.port);
@@ -199,7 +151,7 @@ export class ChatGptLoginFlow {
 
       return { accountLabel: identity.email, isNewRegistration: registration === undefined };
     } finally {
-      listener.server.close();
+      listener.close();
     }
   }
 
@@ -237,7 +189,7 @@ export class ChatGptLoginFlow {
   private async waitForAuthorizedCallback(
     browser: BrowserPrompt,
     attempt: AuthorizationAttempt,
-    listener: CallbackListener,
+    listener: LoginCallback,
   ): Promise<AuthorizedCallback> {
     const wasOpened: boolean = await browser.openBrowser(attempt.url).catch(() => false);
     browser.onAuthorizationUrl(attempt.url, wasOpened);
@@ -265,7 +217,7 @@ export class ChatGptLoginFlow {
 
     const discovery: DiscoveryDocument = await this.oauth.fetchDiscoveryDocument();
 
-    return validateIdToken(tokenResponse.idToken, {
+    return await validateIdToken(tokenResponse.idToken, {
       clientId: callback.clientId,
       nonce: attempt.nonce,
       keys: await this.oauth.fetchJsonWebKeys(discovery.jwksUri),

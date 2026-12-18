@@ -152,10 +152,6 @@ export class BuildStoryCardsUseCase implements IUseCase<BuildStoryCardsRequest, 
     };
   }
 
-  public async hasCurrentSources(snapshots: readonly StoryFileSnapshot[]): Promise<boolean> {
-    return await this.dependencies.storyFeatures.hasCurrentSnapshots(snapshots);
-  }
-
   private async extractEntities(
     workspaceRoot: StoryUri,
     source: StoryFeatureSource,

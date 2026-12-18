@@ -1,0 +1,40 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ES2022"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "isolatedModules": true,
+    "types": [],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "#ui/*": [
+        "../../packages/story-ui/src/*"
+      ],
+      "@storyboard/story-ui": [
+        "../../packages/story-ui/src/index.ts"
+      ],
+      "@storyboard/story-contracts": [
+        "../../packages/story-contracts/src/index.ts"
+      ],
+      "@storyboard/story-format": [
+        "../../packages/story-format/src/index.ts"
+      ],
+      "@storyboard/story-rpc": [
+        "../../packages/story-rpc/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/ui/**/*.ts",
+    "src/ui/**/*.tsx",
+    "src/shared/**/*.ts"
+  ]
+}

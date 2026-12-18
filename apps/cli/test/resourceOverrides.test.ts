@@ -12,8 +12,8 @@ import {
 } from '../../../packages/story-app/src/drafts/sceneStageCatalog';
 import {
   buildCompositionPreset,
-  NodeUri,
 } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import {
   novelStageNames,
 } from '@storyboard/story-contracts';

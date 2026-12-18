@@ -47,6 +47,7 @@ export interface OpenAiProviderOptions {
   readonly apiKey: string | undefined;
   readonly model: string | undefined;
   readonly createClient?: (apiKey: string) => OpenAiClientLike;
+  readonly runsInBrowser?: boolean;
 }
 
 interface OpenAiChatCompletionRequest {
@@ -95,7 +96,9 @@ export class OpenAiProvider implements AiProvider {
     }
 
     this.model = model;
-    this.client = options.createClient?.(apiKey) ?? createDefaultOpenAiClient(apiKey);
+    this.client =
+      options.createClient?.(apiKey) ??
+      createDefaultOpenAiClient(apiKey, { runsInBrowser: options.runsInBrowser === true });
   }
 
   public async checkConnection(): Promise<boolean> {
@@ -161,8 +164,11 @@ function usageFromOpenAiResponse(response: OpenAiChatCompletionResponse): AiUsag
   };
 }
 
-function createDefaultOpenAiClient(apiKey: string): OpenAiClientLike {
-  const client: OpenAI = new OpenAI({ apiKey });
+function createDefaultOpenAiClient(
+  apiKey: string,
+  { runsInBrowser }: { readonly runsInBrowser: boolean },
+): OpenAiClientLike {
+  const client: OpenAI = new OpenAI({ apiKey, dangerouslyAllowBrowser: runsInBrowser });
 
   return {
     models: {
@@ -183,5 +189,6 @@ registerProviderFactory(
     new OpenAiProvider({
       ...(await resolveApiKeyProviderOptions('openai', context)),
       createClient: context.clients.createOpenAiClient,
+      runsInBrowser: context.runsInBrowser,
     }),
 );

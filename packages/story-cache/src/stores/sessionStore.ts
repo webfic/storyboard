@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { SqlRow, SqlValue } from '@storyboard/story-host';
 import type {
   ISessionStore,
@@ -64,7 +62,7 @@ export class SessionStore implements ISessionStore {
   public open(request: OpenSessionRequest): SessionRecord {
     const openedAt: string = this.now().toISOString();
     const record: SessionRecord = {
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       kind: request.kind,
       ...(request.elementId === undefined ? {} : { elementId: request.elementId }),
       openedAt,

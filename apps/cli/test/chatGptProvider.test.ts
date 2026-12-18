@@ -33,7 +33,8 @@ import {
 } from '../../../packages/story-ai/src/providers/chatGptOAuth';
 import { toResponsesInput } from '../../../packages/story-ai/src/providers/chatGptProvider';
 import { ConfigBridge, SecretStore, type OAuthConnection } from '@storyboard/story-settings';
-import { createFileConfiguration } from '@storyboard/story-settings';
+import { createFileConfiguration } from '@storyboard/story-host-node';
+import { NodeLoginCallbackServer } from '@storyboard/story-host-node';
 
 import { commandCatalog } from '@/commands/index';
 
@@ -150,6 +151,16 @@ function expectOAuthError(action: () => unknown, code: string): ChatGptOAuthErro
   expect(caught).toBeInstanceOf(ChatGptOAuthError);
   expect((caught as ChatGptOAuthError).code).toBe(code);
   return caught as ChatGptOAuthError;
+}
+
+async function expectOAuthRejection(action: () => Promise<unknown>, code: string): Promise<void> {
+  const caught: unknown = await action().then(
+    () => undefined,
+    (error: unknown) => error,
+  );
+
+  expect(caught).toBeInstanceOf(ChatGptOAuthError);
+  expect((caught as ChatGptOAuthError).code).toBe(code);
 }
 
 describe('the ChatGPT plan provider: the catalog row', () => {
@@ -343,10 +354,10 @@ describe('the ChatGPT plan provider: the authorization request', () => {
 describe('the ChatGPT plan provider: the ID token', () => {
   const expectation = { clientId: 'oaiapp_1', nonce: 'nonce-1', keys: jwks };
 
-  it('accepts a token signed by a published key for this client and attempt', () => {
-    expect(
+  it('accepts a token signed by a published key for this client and attempt', async () => {
+    await expect(
       validateIdToken(mintIdToken({ aud: 'oaiapp_1', nonce: 'nonce-1' }), expectation),
-    ).toEqual({ subject: 'user-1', email: 'writer@example.com' });
+    ).resolves.toEqual({ subject: 'user-1', email: 'writer@example.com' });
   });
 
   it.each([
@@ -354,19 +365,22 @@ describe('the ChatGPT plan provider: the ID token', () => {
     ['another nonce', { aud: 'oaiapp_1', nonce: 'nonce-2' }],
     ['an expired token', { aud: 'oaiapp_1', nonce: 'nonce-1', exp: 1 }],
     ['another issuer', { aud: 'oaiapp_1', nonce: 'nonce-1', iss: 'https://evil.example' }],
-  ])('rejects %s', (_label, claims) => {
-    expectOAuthError(() => validateIdToken(mintIdToken(claims), expectation), 'invalid-id-token');
+  ])('rejects %s', async (_label, claims) => {
+    await expectOAuthRejection(
+      () => validateIdToken(mintIdToken(claims), expectation),
+      'invalid-id-token',
+    );
   });
 
-  it('rejects a token signed by another key or naming an unknown key', () => {
+  it('rejects a token signed by another key or naming an unknown key', async () => {
     const otherKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
 
-    expectOAuthError(
+    await expectOAuthRejection(
       () =>
         validateIdToken(mintIdToken({ aud: 'oaiapp_1', nonce: 'nonce-1' }, otherKey), expectation),
       'invalid-id-token',
     );
-    expectOAuthError(
+    await expectOAuthRejection(
       () =>
         validateIdToken(
           mintIdToken({ aud: 'oaiapp_1', nonce: 'nonce-1' }, privateKey, {
@@ -377,7 +391,7 @@ describe('the ChatGPT plan provider: the ID token', () => {
         ),
       'invalid-id-token',
     );
-    expectOAuthError(
+    await expectOAuthRejection(
       () =>
         validateIdToken(
           mintIdToken({ aud: 'oaiapp_1', nonce: 'nonce-1' }, privateKey, {
@@ -748,6 +762,7 @@ describe('the ChatGPT plan provider: the login', () => {
 
     const result = await new ChatGptLoginFlow({
       secretStore,
+      callbackServer: new NodeLoginCallbackServer(),
       fetch: fetchImpl,
       preferredPort: 0,
     }).login({
@@ -803,6 +818,7 @@ describe('the ChatGPT plan provider: the login', () => {
 
     const result = await new ChatGptLoginFlow({
       secretStore,
+      callbackServer: new NodeLoginCallbackServer(),
       fetch: fetchImpl,
       preferredPort: 0,
     }).login({
@@ -826,6 +842,7 @@ describe('the ChatGPT plan provider: the login', () => {
 
     const error = await new ChatGptLoginFlow({
       secretStore,
+      callbackServer: new NodeLoginCallbackServer(),
       fetch: fetchImpl,
       preferredPort: 0,
     })
@@ -850,6 +867,7 @@ describe('the ChatGPT plan provider: the login', () => {
 
     const error = await new ChatGptLoginFlow({
       secretStore,
+      callbackServer: new NodeLoginCallbackServer(),
       fetch: fetchImpl,
       preferredPort: 0,
     })
@@ -879,6 +897,7 @@ describe('the ChatGPT plan provider: the login', () => {
 
     const error = await new ChatGptLoginFlow({
       secretStore,
+      callbackServer: new NodeLoginCallbackServer(),
       fetch: fetchImpl,
       preferredPort: 0,
     })
@@ -899,6 +918,7 @@ describe('the ChatGPT plan provider: the login', () => {
 
     const error = await new ChatGptLoginFlow({
       secretStore: new SecretStore(memorySecretStorage()),
+      callbackServer: new NodeLoginCallbackServer(),
       fetch: fetchImpl,
       preferredPort: 0,
       timeoutMs: 20,
@@ -919,7 +939,11 @@ describe('the ChatGPT plan provider: the login', () => {
       memorySecretStorage({ 'storyboard.oauth.chatgpt': JSON.stringify(connection()) }),
     );
 
-    const result = await new ChatGptLoginFlow({ secretStore, fetch: fetchImpl }).logout();
+    const result = await new ChatGptLoginFlow({
+      secretStore,
+      callbackServer: new NodeLoginCallbackServer(),
+      fetch: fetchImpl,
+    }).logout();
 
     expect(result).toEqual({ wasConnected: true, isRevoked: true });
     const revocation = fetchImpl.requests.find((request) => request.url.endsWith('/revoke'));
@@ -932,7 +956,11 @@ describe('the ChatGPT plan provider: the login', () => {
       hostId: 'urn:uuid:host-1',
       registration: { clientId: 'oaiapp_1', subject: 'user-1', email: 'writer@example.com' },
     });
-    expect(await new ChatGptLoginFlow({ secretStore, fetch: fetchImpl }).logout()).toEqual({
+    expect(await new ChatGptLoginFlow({
+      secretStore,
+      callbackServer: new NodeLoginCallbackServer(),
+      fetch: fetchImpl,
+    }).logout()).toEqual({
       wasConnected: false,
       isRevoked: false,
     });

@@ -6,8 +6,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CacheDatabase } from '@storyboard/story-cache';
 import { RunLockStore } from '../../../packages/story-workspace/src/stores/runLockStore';
-import { NodeUri, type WorkspaceRunLockHolder } from '@storyboard/story-model';
-import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
+import { type WorkspaceRunLockHolder } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
+import { NodeFileSystem, NodeHostProcess, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 
 const workspaces: string[] = [];
 const databases: CacheDatabase[] = [];
@@ -38,8 +39,8 @@ afterEach(() => {
 describe('run lock in the cache database', () => {
   it('lets one writer in and names it to the next one, even from another connection', async () => {
     const workspace: string = await openWorkspace();
-    const cli: RunLockStore = new RunLockStore({ database: await openDatabase(workspace), isHolderGone: () => false });
-    const editor: RunLockStore = new RunLockStore({ database: await openDatabase(workspace), isHolderGone: () => false });
+    const cli: RunLockStore = new RunLockStore({ hostProcess: new NodeHostProcess(), database: await openDatabase(workspace), isHolderGone: () => false });
+    const editor: RunLockStore = new RunLockStore({ hostProcess: new NodeHostProcess(), database: await openDatabase(workspace), isHolderGone: () => false });
 
     const first = cli.acquire(cliHolder);
     const second = editor.acquire(editorHolder);
@@ -57,21 +58,21 @@ describe('run lock in the cache database', () => {
     const startedAt: Date = new Date('2026-11-11T00:00:00.000Z');
     let now: Date = startedAt;
     const database: CacheDatabase = await openDatabase(workspace);
-    const stale = new RunLockStore({ database, now: () => now, isHolderGone: () => false });
+    const stale = new RunLockStore({ hostProcess: new NodeHostProcess(), database, now: () => now, isHolderGone: () => false });
 
     expect(stale.acquire(cliHolder).ok).toBe(true);
     now = new Date(startedAt.getTime() + 46_000);
     expect(stale.readHolder()).toBeUndefined();
     expect(stale.acquire(editorHolder).ok).toBe(true);
 
-    const gone = new RunLockStore({ database, now: () => now, isHolderGone: (record) => record.pid === 202 });
+    const gone = new RunLockStore({ hostProcess: new NodeHostProcess(), database, now: () => now, isHolderGone: (record) => record.pid === 202 });
     expect(gone.acquire(cliHolder).ok).toBe(true);
   });
 
   it('refreshes the heartbeat and releases only its own token', async () => {
     const workspace: string = await openWorkspace();
     let now: Date = new Date('2026-11-11T00:00:00.000Z');
-    const store = new RunLockStore({ database: await openDatabase(workspace), now: () => now, isHolderGone: () => false });
+    const store = new RunLockStore({ hostProcess: new NodeHostProcess(), database: await openDatabase(workspace), now: () => now, isHolderGone: () => false });
     const result = store.acquire(cliHolder);
     if (!result.ok) throw new Error('expected the lock');
 
@@ -87,7 +88,7 @@ describe('run lock in the cache database', () => {
   it('stops the heartbeat instead of throwing once the database is closed with the lock still held (#212)', async () => {
     const workspace: string = await openWorkspace();
     const database: CacheDatabase = await openDatabase(workspace);
-    const store = new RunLockStore({ database, isHolderGone: () => false });
+    const store = new RunLockStore({ hostProcess: new NodeHostProcess(), database, isHolderGone: () => false });
     vi.useFakeTimers();
     try {
       expect(store.acquire(cliHolder).ok).toBe(true);

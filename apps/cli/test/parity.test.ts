@@ -1,85 +1,96 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-
 import { describe, expect, it } from 'vitest';
+
+import { storyboardRequestPayloadSchemas } from '../../../packages/story-rpc/src/registry';
 
 import { commands } from '@/commands/index';
 
-const manifest = JSON.parse(
-  readFileSync(fileURLToPath(new URL('../../vscode/package.json', import.meta.url)), 'utf8'),
-) as { contributes: { commands: { command: string }[] } };
-
-const editorOnlyCommands = new Set([
-  'storyboard.relationGraph.open',
-  'storyboard.settings.open',
-  'storyboard.scene.openDraft',
+const screenOnlyMethods: ReadonlySet<string> = new Set([
+  'ai.generate',
+  'ai.generateStream',
+  'drafts.complete',
+  'novel.pause',
+  'novel.approve',
+  'studio.chat.cancel',
+  'studio.stage',
+  'studio.followUp.list',
+  'studio.followUp.dismiss',
+  'studio.session.save',
+  'studio.session.list',
+  'studio.session.latest',
+  'studio.session.load',
+  'usage.read',
 ]);
 
-const pendingVerbs = new Set([]);
+const pendingVerbs: ReadonlySet<string> = new Set([]);
 
-const commandToVerb: Readonly<Record<string, string>> = {
-  'storyboard.character.rename': 'card rename',
-  'storyboard.background.rename': 'card rename',
-  'storyboard.draft.condense': 'draft condense',
-  'storyboard.draft.expand': 'draft expand',
-  'storyboard.draft.augmentSelection': 'draft augment',
-  'storyboard.draft.editSelection': 'draft edit',
-  'storyboard.state.reseal': 'state reseal',
-  'storyboard.scene.beats': 'scene plot',
-  'storyboard.scene.generateAllSeeds': 'scene seed',
-  'storyboard.scene.completeStory': 'scene complete',
-  'storyboard.cards.buildFromScenes': 'card build',
-  'storyboard.character.create': 'card create',
-  'storyboard.background.create': 'card create',
-  'storyboard.scene.create': 'scene create',
-  'storyboard.scene.rename': 'scene rename',
-  'storyboard.draft.applyFormat': 'draft format',
-  'storyboard.draft.augment': 'draft augment',
-  'storyboard.draft.export': 'manuscript export',
-  'storyboard.init': 'init',
-  'storyboard.notes.absorb': 'notes absorb',
-  'storyboard.draft.grammarCheck': 'draft check',
-  'storyboard.draft.continuityCheck': 'draft check',
-  'storyboard.draft.slopCheck': 'draft check',
-  'storyboard.apiKey.set': 'apikey set',
-  'storyboard.character.recommend': 'card recommend',
-  'storyboard.background.recommend': 'card recommend',
-  'storyboard.draft.generate': 'draft generate',
-  'storyboard.draft.regenerate': 'draft generate',
-  'storyboard.draft.generateAll': 'draft generate',
-  'storyboard.draft.reviseLoop': 'draft revise',
-  'storyboard.outline.generate': 'outline generate',
-  'storyboard.novel.generate': 'novel generate',
-  'storyboard.manuscript.assemble': 'manuscript assemble',
-  'storyboard.manuscript.review': 'manuscript review',
-  'storyboard.manuscript.summaries': 'manuscript summarize',
+const methodToVerb: Readonly<Record<string, string>> = {
+  'cards.list': 'card list',
+  'cards.delete': 'card remove',
+  'cards.pending.list': 'card apply',
+  'cards.pending.apply': 'card apply',
+  'cards.pending.discard': 'card discard',
+  'cards.view': 'card show',
+  'cards.rename': 'card rename',
+  'cards.relations': 'card show',
+  'cards.narrators': 'card list',
+  'scenes.list': 'scene list',
+  'scenes.generateDraft': 'draft generate',
+  'scenes.chapters': 'outline show',
+  'novel.status': 'novel generate',
+  'novel.run': 'novel generate',
+  'workspace.create': 'init',
+  'drafts.read': 'draft show',
+  'drafts.save': 'draft edit',
+  'drafts.check': 'draft check',
+  'ai.providers.list': 'apikey show',
+  'ai.providers.checkConnection': 'apikey set',
+  'settings.read': 'config show',
+  'settings.updateDefaultProvider': 'config set',
+  'settings.updateProviderModel': 'config set',
+  'settings.updateProviderBaseUrl': 'config set',
+  'settings.updateTaskAiConfig': 'config set',
+  'settings.updateSettingValue': 'config set',
+  'secrets.writeApiKey': 'apikey set',
+  'secrets.deleteApiKey': 'apikey set',
+  'project.readContract': 'project show',
+  'project.updateContract': 'project set',
+  'studio.chat.send': 'card edit',
+  'studio.create': 'card create',
+  'studio.proposal.apply': 'card apply',
+  'interviews.start': 'card interview',
+  'interviews.next': 'card interview',
+  'interviews.answer': 'card interview',
+  'interviews.confirm': 'card interview',
+  'interviews.finish': 'card interview',
 };
 
-describe('extension/CLI parity', () => {
-  it('maps every extension command to a CLI verb, an editor-only exemption, or a tracked gap', () => {
-    const unmapped = manifest.contributes.commands
-      .map(({ command }) => command)
-      .filter(
-        (command) =>
-          commandToVerb[command] === undefined &&
-          !editorOnlyCommands.has(command) &&
-          !pendingVerbs.has(command),
-      );
+const screenMethods: readonly string[] = Object.keys(storyboardRequestPayloadSchemas);
+
+describe('screen/CLI parity', () => {
+  it('maps every screen method to a CLI verb, a screen-only exemption, or a tracked gap', () => {
+    const unmapped: string[] = screenMethods.filter(
+      (method) =>
+        methodToVerb[method] === undefined &&
+        !screenOnlyMethods.has(method) &&
+        !pendingVerbs.has(method),
+    );
 
     expect(unmapped).toEqual([]);
   });
 
   it('points every mapping at a verb the CLI actually implements', () => {
-    for (const verb of Object.values(commandToVerb)) {
+    for (const verb of Object.values(methodToVerb)) {
       expect(commands.map((command) => command.spec.verb)).toContain(verb);
     }
   });
 
-  it('keeps the exemption lists free of commands the extension no longer contributes', () => {
-    const contributed = new Set(manifest.contributes.commands.map(({ command }) => command));
-    const stale = [...editorOnlyCommands, ...pendingVerbs].filter(
-      (command) => !contributed.has(command),
-    );
+  it('keeps the mappings and exemptions free of methods the screens no longer call', () => {
+    const contracted: Set<string> = new Set(screenMethods);
+    const stale: string[] = [
+      ...Object.keys(methodToVerb),
+      ...screenOnlyMethods,
+      ...pendingVerbs,
+    ].filter((method) => !contracted.has(method));
 
     expect(stale).toEqual([]);
   });

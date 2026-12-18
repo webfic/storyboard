@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { sha256Hex } from '@storyboard/story-model';
 
 import type { AiCallObservation } from '#ai/services/aiServiceTypes';
 import {
@@ -104,7 +104,7 @@ function retentionGroupOf(header: TraceRunHeader): string {
 
 function sortableRunIdAt(startedAt: Date): string {
   const timestamp: string = startedAt.toISOString().replace(/[-:.]/g, '');
-  return `${timestamp}-${randomUUID().slice(0, 8)}`;
+  return `${timestamp}-${crypto.randomUUID().slice(0, 8)}`;
 }
 
 function errorMessageOf(error: unknown): string {
@@ -431,7 +431,7 @@ export class GenerationTraceRecorder {
   }
 
   private async storeText(workspaceRoot: StoryUri, run: OpenTraceRun, text: string): Promise<TraceTextRef> {
-    const hash: string = createHash('sha256').update(text).digest('hex');
+    const hash: string = sha256Hex(text);
     const writeInFlight: Promise<void> =
       run.blobWrites.get(hash) ??
       this.dependencies.fileSystem.writeFile(

@@ -6,11 +6,11 @@ their dependencies. Functions are for pure computation.
 
 ## Runtime Boundaries
 
-- Keep extension activation and contribution wiring focused on lifecycle concerns.
-- Keep VSCode APIs, file system access, terminals, subprocesses, and external integrations behind extension-host services or adapters when that improves testability.
-- Keep shared domain code runtime-agnostic: no `vscode` imports and no browser-only APIs.
-- Keep webview rendering and transient UI state separate from persisted extension-host state.
-- Long-running work belongs in the extension host and must report progress without blocking activation or message handling.
+- Keep each app's entry focused on lifecycle concerns: the CLI's `index.ts`, the desktop app's `src/main/main.ts`.
+- Keep Electron APIs, file system access, terminals, subprocesses, and external integrations behind host services or adapters when that improves testability.
+- Keep shared domain code runtime-agnostic: no host API imports (`electron`, `vscode`), no browser-only APIs, and no Node module or Node global. `story-host-node` is the one package that uses Node, and no package imports it: what the engine needs from the machine (the host process, the capabilities some providers need) is a `story-host` port the app hands in. The screens (`story-ui`) are the one package that draws in a browser.
+- Keep screen rendering and transient UI state separate from the state the engine persists.
+- Long-running work belongs in the engine, run by the host process (the CLI, the desktop app's main process), and must report progress without blocking start-up or message handling.
 
 ## Objects and Functions
 
@@ -42,10 +42,11 @@ of a class builds an instance).
 - Strategy and Factory where several implementations already vary behind one `I`-port; a registry
   with self-registration when adding a variant must not edit the factory
   (`registerProviderFactory` is the model).
-- Command-style handlers for CLI verbs and contributed commands, so each has its own validation,
-  execution and tests: one class per command in a file of its own, `ICommandHandler` in the CLI
-  (the class carries its `spec`) and `IExtensionCommand` in the extension (the class carries its
-  `id`), registered by one registrar per app rather than by a function per command.
+- Command-style handlers for CLI verbs, so each has its own validation, execution and tests: one
+  class per command in a file of its own, `ICommandHandler` (the class carries its `spec`), listed
+  once in `apps/cli/src/commands/index.ts` rather than registered by a function per command. The
+  screens' requests are answered the same way: one `XRpc` class per handler group in
+  `story-rpc-host`, gathered once by `ScreenRpcHandlers`.
 - Facade: `StoryboardApplication` is the one composition root and a manager fronts each domain; a
   further facade only when orchestration spans several services and the direct flow is no longer
   readable.
@@ -53,16 +54,17 @@ of a class builds an instance).
   reads a setting the engine decides with, and never strings together a flow another app also needs —
   that flow becomes one manager verb. An app imports only `story-app`, the shared vocabulary
   (`story-format`, `story-contracts`, `story-model`), the host packages and `story-settings`, and
-  the extension also the webview RPC contract `story-rpc`; `refuseEnginePackages` in
+  an app with screens (the desktop app) also the screen RPC contract `story-rpc` and the screen
+  packages `story-ui` and `story-rpc-host`; `refuseEnginePackages` in
   `scripts/architecture/runner.mjs` fails any other `@storyboard/*` import, so an app cannot reach
   an engine class to construct it. A record or class an app needs from the engine is re-exported
   by `story-app`.
 - An app never calls the AI service itself. `AiGateway.createService` and `getTaskProvider` are for
   the flows in `story-app`, and `StoryboardApplication` does not hand the gateway to the apps; an AI
-  call an app needs is a verb of the desk that owns the work (`drafts.completeInline`,
-  `drafts.check`, `studio.auditCard`), which also decides the task's provider. What an app may call
-  on the AI desk (`AiManager`, `StoryboardApplication.ai`) is its own verbs: the provider list, the
-  connection check, the webview's direct generate calls and the login flow.
+  call an app needs is a verb of the desk that owns the work (`drafts.check`,
+  `studio.auditCard`), which also decides the task's provider. What an app may call on the AI desk
+  (`AiManager`, `StoryboardApplication.ai`) is its own verbs: the provider list, the connection
+  check, the screens' direct generate calls and the login flow.
 - Adapters keep external APIs and runtime-specific details out of domain code.
 - Abstraction follows variation: an `I`-port, a Strategy or a Factory needs at least two real
   implementations or a defined extension point. A single-use behaviour is a plain class (when it

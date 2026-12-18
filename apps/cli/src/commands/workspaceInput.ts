@@ -1,9 +1,9 @@
 import {
   buildCompositionPreset,
   type CompositionPreset,
-  NodeUri,
   type SceneRoster,
 } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import type {
   AiProviderId,
 } from '@storyboard/story-contracts';

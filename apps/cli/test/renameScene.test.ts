@@ -6,7 +6,7 @@ import { SceneRenumberer, WorkspaceScenes } from '@storyboard/story-scenes';
 import { RenameSceneUseCase } from '../../../packages/story-app/src/scenes/renameSceneUseCase';
 import { RevisionPlanRecorder } from '@storyboard/story-drafts';
 import { type IStoryboardLogger } from '@storyboard/story-host';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { createDraft, parseDraft, serializeDraft } from '@storyboard/story-format';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

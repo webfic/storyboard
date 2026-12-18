@@ -1,0 +1,39 @@
+{
+  "name": "@storyboard/story-rpc-host",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The engine side of the screens' RPC contract: checks each request, calls the manager verb that answers it and sends the answer back over the channel the app hands in",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "imports": {
+    "#rpc-host/*": "./src/*.ts"
+  },
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@storyboard/story-app": "*",
+    "@storyboard/story-contracts": "*",
+    "@storyboard/story-format": "*",
+    "@storyboard/story-host": "*",
+    "@storyboard/story-model": "*",
+    "@storyboard/story-rpc": "*",
+    "@storyboard/story-settings": "*",
+    "zod": "^4.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.12",
+    "@typescript-eslint/eslint-plugin": "^8.59.1",
+    "@typescript-eslint/parser": "^8.59.1",
+    "eslint": "^8.57.1",
+    "typescript": "^5.6.3"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint \"src/**/*.ts\" && npm run typecheck"
+  }
+}

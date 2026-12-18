@@ -1,4 +1,3 @@
-export { NodeUri } from '#model/paths/nodeUri';
 export { computePersonaCardHash, computeBackgroundCardHash } from '#model/domain/files/cardMemory';
 export {
   computeInterviewContractHash,
@@ -173,23 +172,17 @@ export { selectRepresentativeDialogue } from '#model/domain/dialogueCorpus';
 export { countPendingProposals } from '#model/domain/pendingProposals';
 export {
   hasStoryboardProjectAt,
-  anyStoryboardProjectInWorkspaceFolders,
 } from '#model/paths/projectDetection';
 export type { StoryboardProjectPaths } from '#model/paths/projectPaths';
 export {
   getStoryboardProjectPaths,
   resolveThreadPaths,
-  isDraftMarkdownFile,
   isDirectSceneCardFile,
-  resolveSceneBundleStem,
   isSafeStudioEntityKey,
-  isDirectCharacterCardFile,
-  isDirectBackgroundCardFile,
   characterCardPath,
   characterProfilePath,
   backgroundCardPath,
   narratorCardPath,
-  sceneCardPath,
   scenePath,
   draftPath,
   joinUri,
@@ -204,6 +197,7 @@ export {
 } from '#model/paths/sceneCacheWorkspace';
 export type { SlopFinding } from '#model/domain/slop';
 export { analyzeSlop } from '#model/domain/slop';
+export { Sha256, sha256Hex } from '#model/domain/contentHash';
 export type { CompositionPreset } from '#model/domain/compositionPresets';
 export { buildCompositionPreset } from '#model/domain/compositionPresets';
 export type { TextSpan } from '#model/domain/beatLocations';

@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light dark;
+  --sb-font-family: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --sb-font-size: 13px;
+  --sb-foreground: #e6e6e6;
+  --sb-descriptionForeground: #a3a3a3;
+  --sb-errorForeground: #f48771;
+  --sb-textLink-foreground: #4daafc;
+  --sb-focusBorder: #0d9488;
+  --sb-editor-background: #1e1e1e;
+  --sb-sideBar-background: #1b1b1d;
+  --sb-editorWidget-background: #242427;
+  --sb-panel-border: #3a3a3f;
+  --sb-input-background: #2a2a2e;
+  --sb-input-foreground: #e6e6e6;
+  --sb-input-border: #3a3a3f;
+  --sb-button-background: #0d9488;
+  --sb-button-hoverBackground: #0f766e;
+  --sb-button-foreground: #ffffff;
+  --sb-button-border: transparent;
+  --sb-badge-background: #3a3a3f;
+  --sb-badge-foreground: #e6e6e6;
+  --sb-list-hoverBackground: #2a2a2e;
+  --sb-list-activeSelectionBackground: #0f766e;
+  --sb-list-activeSelectionForeground: #ffffff;
+  --sb-notificationsWarningIcon-foreground: #d97706;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --sb-foreground: #1f2328;
+    --sb-descriptionForeground: #57606a;
+    --sb-errorForeground: #cf222e;
+    --sb-textLink-foreground: #0969da;
+    --sb-editor-background: #ffffff;
+    --sb-sideBar-background: #f6f8fa;
+    --sb-editorWidget-background: #ffffff;
+    --sb-panel-border: #d0d7de;
+    --sb-input-background: #ffffff;
+    --sb-input-foreground: #1f2328;
+    --sb-input-border: #d0d7de;
+    --sb-badge-background: #eaeef2;
+    --sb-badge-foreground: #1f2328;
+    --sb-list-hoverBackground: #eaeef2;
+  }
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}

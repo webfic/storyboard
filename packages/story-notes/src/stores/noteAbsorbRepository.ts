@@ -42,7 +42,7 @@ import type {
 import type { IFileSystem } from '@storyboard/story-host';
 
 const absorbedSource: StatementSource = { origin: 'studio' };
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '@storyboard/story-model';
 
 function encodeText(text: string): Uint8Array {
   return new TextEncoder().encode(text);
@@ -57,7 +57,7 @@ interface AbsorbSessionData {
 }
 
 function locationKeyOf(location: string): string {
-  return createHash('sha256').update(location).digest('hex').slice(0, 16);
+  return sha256Hex(location).slice(0, 16);
 }
 
 function absorbSessionId(location: string): string {

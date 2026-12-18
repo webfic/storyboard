@@ -1,0 +1,46 @@
+{
+  "name": "@storyboard/story-ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The screens every Storyboard window shows: React components that speak to the engine only through the RPC contract, over a transport the app hands in",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "imports": {
+    "#ui/*": "./src/*"
+  },
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tailwind.config.cjs": "./tailwind.config.cjs"
+  },
+  "files": [
+    "src",
+    "tailwind.config.cjs"
+  ],
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5.2.6",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@storyboard/story-contracts": "*",
+    "@storyboard/story-format": "*",
+    "@storyboard/story-rpc": "*",
+    "clsx": "^2.1.1",
+    "framer-motion": "^11.18.2",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@types/react": "^18.3.28",
+    "@types/react-dom": "^18.3.7",
+    "@typescript-eslint/eslint-plugin": "^8.59.1",
+    "@typescript-eslint/parser": "^8.59.1",
+    "eslint": "^8.57.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.6.3"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" && npm run typecheck"
+  }
+}

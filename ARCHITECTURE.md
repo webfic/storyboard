@@ -5,9 +5,9 @@
 
 ## 1. 한 줄 정의
 
-**Storyboard는 VSCode에서 장편 소설 한 권을 기획, 집필, 검수, 수정, 조립까지 자동 수행하는 원클릭 장편 생성 IDE이다.**
+**Storyboard는 장편 소설 한 권을 기획, 집필, 검수, 수정, 조립까지 자동 수행하는 원클릭 장편 생성 도구이다.** 터미널의 CLI(`storyboard`)가 레퍼런스 구현이고, 개발 중인 데스크톱 앱이 같은 엔진을 창으로 보인다.
 
-기존 Picktion 웹앱을 폐기하고, 동일한 AI 핵심을 VSCode Extension으로 옮긴다. 제품 방향은 Scrivener류의 보조형 창작 도구가 아니라, **Novel Factory / Autonomous Fiction Studio**에 가깝다. 사용자는 작품 목표와 제약을 지정하고, Storyboard는 장편을 작은 검증 가능한 산출물로 나누어 생성·검수·재작성·조립한다.
+기존 Picktion 웹앱을 폐기하고, 동일한 AI 핵심을 작품 폴더 위에서 도는 로컬 엔진으로 옮긴다. 제품 방향은 Scrivener류의 보조형 창작 도구가 아니라, **Novel Factory / Autonomous Fiction Studio**에 가깝다. 사용자는 작품 목표와 제약을 지정하고, Storyboard는 장편을 작은 검증 가능한 산출물로 나누어 생성·검수·재작성·조립한다.
 
 이 문서는 사용자 멘탈 모델, 워크스페이스 구조, 파일 포맷, 명령어 체계, 장편 자동 생성 로드맵의 합의된 정의를 담는다.
 
@@ -28,7 +28,7 @@
 ## 2. 멘탈 모델
 
 - **워크스페이스 폴더 = 1 프로젝트 = 1 소설**.
-  - 사용자가 `~/novels/MagicBoy/`를 VSCode로 열면, `MagicBoy` 라는 이름의 소설을 그곳에 적는다는 의미.
+  - 사용자가 `~/novels/MagicBoy/`에서 `storyboard`를 실행하거나 데스크톱 앱으로 열면, `MagicBoy` 라는 이름의 소설을 그곳에 적는다는 의미.
   - 멀티 프로젝트, 프로젝트 선택 화면은 존재하지 않는다.
 - **프로젝트 설정 = 생성 계약**.
   - 장르, 국가, 컨셉, 태그, 설명, 독자층, 금지 조건, 목표 분량은 자동 생성 파이프라인의 입력 계약이다.
@@ -39,8 +39,8 @@
   - 사용자가 스튜디오에서 설명으로 만들 수도 있고, 장편 자동 생성 파이프라인이 outline에서 파생해 만들 수도 있다.
 - **카드 = 자료**.
   - 캐릭터·배경·서술자 정보는 `<종류>/<slug>.card/` 번들 폴더 하나에 한 자료. `card.yaml`(머리말)과 `statements.yaml`(출처가 붙은 진술)로 나뉜다.
-  - 카드는 동사(`card set`·`card edit`·스튜디오)로 고친다. VSCode의 카드 에디터는 읽기 전용 뷰어이고, 만들기·고치기는 스튜디오로 간다.
-  - Characters / Backgrounds 사이드바 목록은 각 자료를 이미지 없는 컴팩트 카드 항목으로 보여 주며, 항목에서 열기와 삭제를 수행할 수 있다.
+  - 카드는 동사(`card set`·`card edit`·스튜디오)로 고친다. 카드를 읽는 것은 `card show`이고, 만들기·고치기는 스튜디오로 간다.
+  - 데스크톱 앱의 카드 탭은 인물·배경 카드를 이미지 없는 컴팩트 항목으로 보여 주며, 항목을 열면 스튜디오로 가고 항목에서 삭제할 수 있다.
 - **원고는 생성·검수·재작성되는 산출물**.
   - `project setting` → outline/card/scene seed → AI 파이프라인 → `draft/*.md` → 검사/재작성 → 조립 원고.
   - `draft/`는 Git이 추적하는 읽는 결과물이다(새 작품의 `.gitignore`는 `.storyboard/cache/`와 `manuscript/`만 제외한다).
@@ -52,7 +52,7 @@
 ## 3. 디렉토리 구조
 
 ```
-MagicBoy/                         # 사용자가 VSCode로 여는 폴더 (= 1 프로젝트)
+MagicBoy/                         # 작품 폴더 (= 1 프로젝트)
 ├── .storyboard/
 │   ├── project.json              # 작품 계약과 메타 (id, name, format, version 2.0.0, setting)
 │   ├── structure.yaml            # 줄기(threads)와 씬 순서 (씬 uuid·thread·narrator·storyTime)
@@ -117,7 +117,7 @@ MagicBoy/                         # 사용자가 VSCode로 여는 폴더 (= 1 �
 | `scene/` | 씬 번들 (설계 진술, 비트, 대사, 이야기 상태, 요약) | 추적 |
 | `draft/` | AI가 생성한 원고 마크다운 | 추적 |
 | `manuscript/` | chapter/volume로 조립한 원고 | **제외** (재생성 가능) |
-| `AGENTS.md`, `CLAUDE.md` | 작품 저장소에서 도는 코딩 에이전트가 본문을 직접 쓰지 않고 `storyboard` CLI를 거치게 하는 지침. 두 앱의 init이 없을 때만 쓰고 `storyboard init --repair`가 빠진 것만 채운다. 작가가 «작품 메모» 절을 채운다 | 추적 |
+| `AGENTS.md`, `CLAUDE.md` | 작품 저장소에서 도는 코딩 에이전트가 본문을 직접 쓰지 않고 `storyboard` CLI를 거치게 하는 지침. `storyboard init`이 없을 때만 쓰고 `storyboard init --repair`가 빠진 것만 채운다. 작가가 «작품 메모» 절을 채운다 | 추적 |
 
 ## 4. 파일 포맷 명세
 
@@ -140,7 +140,7 @@ MagicBoy/                         # 사용자가 VSCode로 여는 폴더 (= 1 �
 - `format`: `novel` | `screenplay` | `play` | `essay` | `poem`
 - 씬 번호는 항상 세 자리이고 구조 순서에서 나오므로 번호 자릿수 설정은 없다.
 
-작품 단위 자동 생성 입력은 `setting`에 둔다. genre/country/concept/tags/description에 더해, **Phase A(생성 계약)**로 독자층(`audience`), 목표 분량(`targetWordCount`), 시점(`pov`: `first` | `third-limited` | `third-omniscient`), 금지 조건(`prohibitions`), 문체 제약(`styleConstraints`), 품질 기준(`qualityCriteria`)을 추가했다. 이 계약 필드는 `Storyboard: Open Settings`의 **작품 계약** 탭이나 `storyboard project set`으로 편집하며, 원클릭 생성 전 누락·위험 조합을 검증한다. chapter 단위 목표 분량은 `chapters.yaml`의 `targetWordCount`로, 씬 단위 목표 분량은 씬 `card.yaml`의 `targetWordCount`로 둔다.
+작품 단위 자동 생성 입력은 `setting`에 둔다. genre/country/concept/tags/description에 더해, **Phase A(생성 계약)**로 독자층(`audience`), 목표 분량(`targetWordCount`), 시점(`pov`: `first` | `third-limited` | `third-omniscient`), 금지 조건(`prohibitions`), 문체 제약(`styleConstraints`), 품질 기준(`qualityCriteria`)을 추가했다. 이 계약 필드는 데스크톱 앱 설정 탭의 **작품 계약**이나 `storyboard project set`으로 편집하며, 원클릭 생성 전 누락·위험 조합을 검증한다. chapter 단위 목표 분량은 `chapters.yaml`의 `targetWordCount`로, 씬 단위 목표 분량은 씬 `card.yaml`의 `targetWordCount`로 둔다.
 
 `setting.craftContract`는 생성 프롬프트에 항상 주입되는 작법 규칙이다. 설정하지 않아도 기본 계약이
 걸리고, 넣은 항목만 덮어쓴다.
@@ -285,11 +285,11 @@ role: main
 - **제안은 캐시 세션에 머문다.** 노트 흡수(`notes absorb`)·인터뷰 정리·스튜디오 `--propose`가 남긴 AI 제안은 캐시 DB의 세션에서 `card apply`로 받거나 `card discard`로 버릴 때까지 기다린다. `card promote`는 `card apply`가 되었다.
 - **서술자도 카드다.** `narrator` 명사는 `card`에 합쳐졌다(`card create narrator <slug> --person …`, `card list narrator`).
 - `card remove <slug>`는 그 카드를 가리키는 곳(씬 출연·장소, 다른 카드의 관계, 서술자의 초점, 구조의 서술자·목격자)과 함께 지울 줄을 먼저 보이고, `--force`일 때만 정리하며 번들을 지운다.
-- 폴더 이름(slug)을 바꿔도(`card rename`) 참조가 uuid라 고칠 곳이 없다. 탐색기에서 번들 폴더를 바꾸면 확장이 되돌리고 같은 엔진 동사로 바꾼다.
+- 폴더 이름(slug)을 바꿔도(`card rename`) 참조가 uuid라 고칠 곳이 없다.
 
-#### 카드 뷰어 (VSCode)
+#### 카드 보기
 
-`**/*.card/card.yaml`을 열면 읽기 전용 뷰어가 뜬다. 번들의 `statements.yaml`을 함께 읽어 머리말 한 줄(역할·나이·별칭, 씬이면 장소·출연)과 facet 섹션별 진술을 보여 준다(관계 줄에는 상대 카드의 이름). 줄마다의 출처는 보이지 않으며(`card show --sources`), 엔진 밖에서 바뀐 파일은 경고와 함께 읽는다. «텍스트로 열기»는 `card.yaml`과 `statements.yaml`을 기본 편집기로 열고, «스튜디오에서 고치기»는 스튜디오로 간다. 카드를 만들고 고치는 일은 스튜디오(사이드바의 «+», 제안의 «적용»·«버림», 인터뷰)가 맡는다.
+`card show <slug>`가 카드 하나의 내용을 보여 준다. `--sources`는 진술마다 줄 번호와 출처를, `--history`는 그 카드의 세션 기록을 보인다. 데스크톱 앱에서는 카드 탭에서 고른 카드가 스튜디오 탭에 열리고, 카드를 만들고 고치는 일(설명으로 만들기, 대기 제안의 «적용»·«버림», 인터뷰)도 스튜디오가 맡는다.
 
 ### 4.2a 서술자 카드 (`narrator/<slug>.card/`)
 
@@ -376,7 +376,7 @@ cast: [b3762d78-6f0b-476a-8419-9f14e1eca60b]
   `draft generate`는 `beats`가 비어 있으면 카드 재료·summary로 먼저
   `max(generation.beats.minimum, ceil(targetWordCount / generation.beats.charsPerBeat))`개를 뽑아 카드에 쓴다
   (`GenerateSceneBeatsUseCase`; summary가 있으면 그 범위 안에서만, `generation.beats.auto`로 끔).
-  `scene plot` verb와 확장 명령은 같은 사용 사례를 미리 돌리는 입구이고, 이미 있는
+  `scene plot` verb는 같은 사용 사례를 미리 돌리는 입구이고, 이미 있는
   비트는 `--force`로만 덮어쓴다. 프롬프트 본문(`renderSceneCardBody`)에서는 `beats`가 사건 재료이고
   `summary`는 `[창작자 요약]` 설계 블록으로 함께 간다.
 - 비트는 `text`와 선택 좌표(`cast`·`place`·`time`)를 가진 항목이다. 좌표는 사건 줄 아래
@@ -528,24 +528,25 @@ warnings:                     # 생성 검증이 잡았으나 재시도로 못 �
 
 장편 자동 생성은 outline을 명시적 산출물로 저장해야 재시도와 검수가 가능하다.
 
-- `synopsis.md`: 로그라인, 장르 약속, 주요 갈등, 결말, 주제, 톤, 시점, 문체 규칙. (`storyboard.outline.generate`가 생성)
-- `chapters.yaml`: act/chapter 구조, 장의 제목·요약·목표 분량·`narrator`·`thread`, 그리고 장에 속한 씬의 uuid 목록. (`storyboard.outline.generate`가 생성) 씬 하나하나의 계획(목적·갈등·출연·장소 …)은 여기에 없고 씬 번들의 설계 진술이 가지며, 순서는 `structure.yaml`이다.
+- `synopsis.md`: 로그라인, 장르 약속, 주요 갈등, 결말, 주제, 톤, 시점, 문체 규칙. (`outline generate`가 생성)
+- `chapters.yaml`: act/chapter 구조, 장의 제목·요약·목표 분량·`narrator`·`thread`, 그리고 장에 속한 씬의 uuid 목록. (`outline generate`가 생성) 씬 하나하나의 계획(목적·갈등·출연·장소 …)은 여기에 없고 씬 번들의 설계 진술이 가지며, 순서는 `structure.yaml`이다.
 - 씬 계획: `outline generate`는 계획에 나오지만 카드가 없는 인물의 카드를 함께 만든다(장편 생성의 characters 단계와 같은 일). 그래서 바로 이어지는 `scene seed`가 출연을 카드 uuid로 적는다. `outline generate`가 만든 씬 계획은 씬이 생기기 전까지 캐시 DB 의 세션(작품 단위 `studio` 세션의 대기 계획)에서 기다린다. `scene seed`(또는 장편 생성의 seeds 단계)가 씬 번들을 만들고 나면 `chapters.yaml`의 장이 씬 uuid를 적고 그 세션을 닫는다.
 - 검수·재작성 계획은 더 이상 파일이 아니다. 씬 단위 기록은 캐시 DB의 `revision_plans` 표에 있고 `manuscript review --show`로 본다. 캐시를 지우면 검수를 다시 돌려야 한다.
 
-이 파일들은 사람이 검토할 수 있는 계획이면서, `scene/*.card/`와 `draft/*.md`를 생성하는 입력이다. `synopsis.md`·`chapters.yaml`는 `storyboard.outline.generate`로 생성하며, 사용자가 VSCode에서 직접 편집한다. 씬 시드를 파생하는 흐름은 `storyboard.scene.generateAllSeeds`가 담당하고, 생성된 시드는 기존 `Generate All Drafts`가 그대로 처리한다. 노트가 남긴 시놉시스 후보는 `outline show --pending`으로 보고 `outline apply`(가장 새 후보를 `synopsis.md`에 쓰고 나머지는 버림)·`outline discard`로 처리한다.
+이 파일들은 사람이 검토할 수 있는 계획이면서, `scene/*.card/`와 `draft/*.md`를 생성하는 입력이다. `synopsis.md`·`chapters.yaml`는 `outline generate`로 생성하며, 사용자가 직접 편집한다. 씬 시드를 파생하는 흐름은 `scene seed`가 담당하고, 생성된 시드는 `draft generate --all`이 그대로 처리한다. 노트가 남긴 시놉시스 후보는 `outline show --pending`으로 보고 `outline apply`(가장 새 후보를 `synopsis.md`에 쓰고 나머지는 버림)·`outline discard`로 처리한다.
 
 ### 4.8a 대기 중인 AI 제안 (캐시 DB의 세션)
 
 AI가 카드에 대해 낸 제안은 카드를 곧바로 바꾸지 않고 캐시 DB의 `sessions`에 카드의 대기 진술로 남는다. 노트 흡수(위치마다 하나), 인터뷰 정리(출처 `interview`, 카드마다 한 벌), 스튜디오의 `card edit --propose`/`card build --propose`(출처 `studio`)가 이 길을 쓴다. 인터뷰는 카드 종류마다 질문 전략이 다르다(`IQuestionStrategy`): 인물·배경은 다가올 씬의 비트에서 그 인물·장소가 어떻게 반응하는지를 축별로 묻고, 서술자는 자기가 서술하는 씬의 비트마다 그 순간을 어떻게 서술하는지 물어 «목소리»(`voice`) 제안으로 증류한다. 초안 생성은 제안을 내지 않는다(옛 `.storyboard/cache/cards/<scene>.json`은 없다).
 
 - `card apply [<slug> …]`는 대기 제안을 보이고 `statements.yaml`에 쓴다(`--dry-run`이면 보이기만). `card discard [<slug> …]`는 같은 제안을 버린다. 두 노트가 한 칸에 다른 값을 주면 나중에 흡수한 위치가 이긴다.
-- `status`는 «제안» 줄로 대기 중인 카드 제안과 시놉시스 후보를 알린다. VSCode의 스튜디오는 열린 카드에 «이 카드에 제안 n건이 기다려요» 띠를 보이고 «적용»·«버림»을 둔다.
+- `status`는 «제안» 줄로 대기 중인 카드 제안과 시놉시스 후보를 알린다. 데스크톱 앱의 스튜디오는 열린 카드에 «이 카드에 제안 n건이 기다려요» 띠를 보이고 «적용»·«버림»을 둔다.
 
 ### 4.8b 노트 흡수 (`notes absorb`)
 
 `storyboard notes absorb`·`init --from-notes`가 Obsidian 볼트, Notion 페이지, Notion «Markdown & CSV» 내보내기
-zip(`notion-export`: 파일·폴더 이름 끝의 32자리 id 를 떼고, 행 페이지가 따로 있는 데이터베이스 CSV 는 건너뛴다)에서
+zip(`notion-export`: 파일·폴더 이름 끝의 32자리 id 를 떼고, 행 페이지가 따로 있는 데이터베이스 CSV 는 건너뛴다. 압축은
+표준 `DecompressionStream('deflate-raw')`로 풀므로 Node 20.12 이상이 필요하다)에서
 읽은 것을 둔다. 수집한 노트·정리 계획·모델 응답은 캐시 DB의 흡수 세션에 붙고, 워크스페이스에 들어가는 것은 카드·씬·시놉시스뿐이다.
 
 - 수집한 노트 원문과 출처(트리에서 읽었는지 링크로 따라왔는지), 읽지 못한 노트.
@@ -635,9 +636,9 @@ statements: []
 |---|---|
 | `sessions` | 스튜디오 대화(카드·씬 uuid별, 캐시를 지울 때까지 모두 보관)와 인터뷰 세션, 노트 흡수 세션, 대기 중인 제안 |
 | `runs` | 중단된 장편 생성이 이어 갈 진행 상태와, 도중에 멈춘 씬 초안 생성의 저장 지점(씬마다 한 행, `kind: scene-draft`) |
-| `usage` | 호출마다의 사용량 원장(CLI와 확장 모두 기록) |
+| `usage` | 호출마다의 사용량 원장(CLI와 데스크톱 앱 모두 기록) |
 | `element_index` | 카드·씬 인덱스 |
-| `lock` | 작품 하나에 쓰는 앱 하나만 두는 실행 잠금(확장이나 다른 CLI가 쥐고 있으면 쓰기 동사는 exit 1) |
+| `lock` | 작품 하나에 쓰는 앱 하나만 두는 실행 잠금(데스크톱 앱이나 다른 CLI가 쥐고 있으면 쓰기 동사는 exit 1) |
 | `findings` | 점검 기록(사실 시트 대신 배경 카드 줄끼리의 상충 판정 등). 입력이 같으면 다시 묻지 않는다 |
 | `journal` | 씬 번호를 다시 매기는 단계의 기록. 끊기면 다음 쓰기 동사나 `init --repair`가 마무리한다 |
 | `chapter_summaries` | 줄기별 장 요약. 초안이 바뀌면 낡은 요약은 지워진다 |
@@ -672,43 +673,35 @@ statements: []
 
 ## 5. 명령어 (확정)
 
-| 명령어 ID | 표시 이름 | 동작 |
-|---|---|---|
-| `storyboard.init` | `Storyboard: Initialize Project` | 빈 폴더에 디렉토리·`.storyboard/project.json`·.gitignore·README 생성 |
-| `storyboard.character.create` | `Storyboard: Create Character` | 스튜디오가 «어떤 캐릭터를 만드시겠어요?»를 묻고, 설명 하나로 `character/<slug>.card/` 번들을 만들어 채운 뒤 뷰어로 연다 |
-| `storyboard.background.create` | `Storyboard: Create Background` | 같은 방식으로 `background/<slug>.card/` 번들을 만들어 연다 |
-| `storyboard.scene.create` | `Storyboard: New Scene` | 설명으로 `scene/NNN-<slug>.card/` 번들을 만들고 스튜디오가 채운다 |
-| `storyboard.scene.rename` | `Storyboard: Rename Scene...` | 씬 이름(slug)을 바꾼다 (번호는 구조 순서에서 나오므로 바꾸지 않음) |
-| `storyboard.draft.generate` | `Storyboard: Generate Draft (Current Scene)` | 활성/지정 씬 → `draft/<scene>.md` 생성 |
-| `storyboard.draft.generateAll` | `Storyboard: Generate All Drafts` | scene 일괄 처리 |
-| `storyboard.novel.generate` | `Storyboard: Generate Novel` | 작품 설정 → outline→characters→seeds→장별 draft/검수→조립→검사→요약 전체 실행(모드 선택·재개) |
-| `storyboard.outline.generate` | `Storyboard: Generate Novel Outline` | 작품 설정 → `.storyboard/outline/synopsis.md`·`chapters.yaml` 생성 |
-| `storyboard.scene.generateAllSeeds` | `Storyboard: Generate Scene Seeds` | 씬 계획 → `scene/NNN-slug.card/` 번들 생성 |
-| `storyboard.manuscript.assemble` | `Storyboard: Assemble Manuscript` | `chapters.yaml` 순서로 `draft/*.md`를 `manuscript/` 챕터·볼륨 파일로 조립 |
-| `storyboard.manuscript.review` | `Storyboard: Review Manuscript` | 조립한 원고를 장 단위 창으로 continuity·비평 검사해 `manuscript/REVIEW.md` 보고서 생성 |
-| `storyboard.manuscript.summaries` | `Storyboard: Summarize Chapters` | 장별 AI 요약을 캐시 DB의 `chapter_summaries`에 만들고 새 편집기 탭에 보여 줌 |
-| `storyboard.draft.continuityCheck` | `Storyboard: Continuity Check (Draft)` | 초안을 카드의 `fact` 진술·인물 카드의 설명과 속성·이야기 상태와 대조해 설정 모순 진단 |
-| `storyboard.draft.reviseLoop` | `Storyboard: Review & Revise Draft (Current Scene)` | 초안을 연속성·비평으로 검사하고 차단 이슈를 재작성으로 고치는 루프 |
-| `storyboard.cards.buildFromScenes` | `Storyboard: Build Story Cards from Scenes` | 씬에서 카드 변경을 제안받아 고른 것만 `statements.yaml`에 씀 (출처 `studio`) |
-| `storyboard.apiKey.set` | `Storyboard: Set API Key…` | provider 선택 → 키 입력 → `SecretStorage` |
-| `storyboard.relationGraph.open` | `Storyboard: Open Character Relation Graph` | 관계 그래프 webview Panel |
-| `storyboard.draft.export` | `Storyboard: Export Draft…` | 조립 원고(`manuscript/manuscript.md`)를 Markdown/TXT로 내보내기 (PDF/DOCX 후속) |
+작품을 다루는 명령은 CLI의 `storyboard <명사> <동사>`이고, 전체 목록은 `storyboard help --all`이 보인다.
+데스크톱 앱의 화면은 이 가운데 일부를 같은 매니저 동사로 부른다(§12.0).
+
+| 명령 | 동작 |
+|---|---|
+| `init` | 빈 폴더에 디렉토리·`.storyboard/project.json`·.gitignore·README 생성 |
+| `card create character "<설명>"` | 설명 하나로 `character/<slug>.card/` 번들을 만들고 스튜디오가 채운다 |
+| `card create background "<설명>"` | 같은 방식으로 `background/<slug>.card/` 번들을 만든다 |
+| `scene create "<설명>"` | 설명으로 `scene/NNN-<slug>.card/` 번들을 만들고 스튜디오가 채운다 |
+| `scene rename <씬> --to <slug>` | 씬 이름(slug)을 바꾼다 (번호는 구조 순서에서 나오므로 바꾸지 않음) |
+| `draft generate <씬>` | 지정 씬 → `draft/<scene>.md` 생성 |
+| `draft generate --all` | scene 일괄 처리 |
+| `novel generate` | 작품 설정 → outline→characters→seeds→장별 draft/검수→조립→검사→요약 전체 실행(모든 승인 자동·재개) |
+| `outline generate` | 작품 설정 → `.storyboard/outline/synopsis.md`·`chapters.yaml` 생성 |
+| `scene seed` | 씬 계획 → `scene/NNN-slug.card/` 번들 생성 |
+| `manuscript assemble` | `chapters.yaml` 순서로 `draft/*.md`를 `manuscript/` 챕터·볼륨 파일로 조립 |
+| `manuscript review` | 조립한 원고를 장 단위 창으로 continuity·비평 검사해 `manuscript/REVIEW.md` 보고서 생성 |
+| `manuscript summarize` | 장별 AI 요약을 캐시 DB의 `chapter_summaries`에 만든다 |
+| `draft check continuity <씬>` | 초안을 카드의 `fact` 진술·인물 카드의 설명과 속성·이야기 상태와 대조해 설정 모순 진단 |
+| `draft revise <씬>` | 초안을 연속성·비평으로 검사하고 차단 이슈를 재작성으로 고치는 루프 |
+| `card build` | 씬만 읽어 카드를 만든다 (`--propose`면 있던 카드의 변경은 세션 제안으로 남고 `card apply`로 받는다) |
+| `apikey set` | provider 선택 → 키 입력 → `~/.storyboard/secrets.json` |
+| `manuscript export` | 조립 원고를 stdout 또는 `--out` 파일로 내보내기 (PDF/DOCX 후속) |
 
 Storyboard 워크스페이스는 git 저장소 그 자체이며, 교환용 아카이브 포맷은 두지 않는다.
 
-### 5.1 활성화 조건
-
-```json
-"activationEvents": [
-  "workspaceContains:.storyboard/project.json"
-]
-```
-
-그 외 contributed command는 VSCode의 command activation 동작으로 실행된다.
-
 ## 6. 설정 키
 
-설정은 VSCode `contributes.configuration`이 아니라 두 앱이 함께 쓰는 파일에 있다. 공통값은
+설정은 두 앱이 함께 쓰는 파일에 있다. 공통값은
 `~/.storyboard/config.json`, 작품별 재정의는 `<워크스페이스>/.storyboard/config.json`이며, 키 이름은 아래에서
 `영역.대상.속성` 세 단이다(예: `ai.provider.default`, `providers.claude.model`, `revise.loop.maxIterations`).
 두 파일은 읽을 때마다 `packages/story-settings/src/rules/configSchema.ts`의 스키마로 검증한다 — 스키마가 거부하는 값은
@@ -734,13 +727,11 @@ OpenAI 프로바이더는 노력을 보내는 호출에는 온도를 싣지 않�
 - `trace.enabled`: 모델 호출마다 프롬프트·응답을 `.storyboard/cache/traces/` 에 남긴다(§4.12). 기본 `false`.
 - `trace.keepRuns`: 같은 종류·같은 씬의 추적을 최근 몇 회 남길지. 기본 `3`, 1~50.
 - `trace.checkFinalBeats`: 추적을 켠 생성·검수에서, 끝난 원고가 씬 카드의 비트를 담았는지 확인해 추적에 남긴다(단계 `checkFinalBeats`). 검수 루프가 이어지면 그 루프가 끝난 원고를, 이어지지 않으면 저장한 초안을 본다. 씬마다 모델 호출이 하나 늘어난다. 기본 `false`.
-- `revise.loop.afterGenerate`: 생성(Generate / Regenerate / Generate All) 직후 검수·재작성 루프를 자동 실행해 한 동작으로 검수된 초안을 만든다. 기본 `true`(품질 우선); 끄면 AI 호출·비용을 줄인다.
-- `editor.grammar.realtime`: 기본 `false`
+- `revise.loop.afterGenerate`: 초안 생성(재생성·일괄 생성 포함) 직후 검수·재작성 루프를 자동 실행해 한 동작으로 검수된 초안을 만든다. 기본 `true`(품질 우선); 끄면 AI 호출·비용을 줄인다.
 - `revise.loop.maxIterations`: 검수·재작성 루프 최대 재작성 횟수, 기본 `2`
 - `budget.run.limitUsd`: 장편 생성 1회 실행의 AI 비용 상한(USD, 0.01 단위), 기본 `0`(제한 없음). 넘으면 파이프라인의 `shouldPause`가 켜져 진행 중인 씬까지 마치고 `paused`로 멈추며, 다시 실행하면 이어 간다. 요금이 없는 호출(로컬 모델)은 상한에 걸리지 않는다. 호스트마다 컴포지션 루트에서 사용량 싱크를 `UsageMeter`로 한 번 감싸고, 실행마다 세션을 열어 쓴 비용을 잰다.
 - `generation.section.outputLimit`: 한 번의 살붙임 호출이 낼 수 있는 최대 글자 수, 기본 `7000`. 목표 분량을 이 값으로 나눠 구간 수가 정해지므로, **낮추면 호출이 늘고 분량이 늘어난다.** 프롬프트의 목표 글자 수 지시는 실측에서 무력했고(비단조), 분량을 실제로 움직이는 손잡이는 호출 수다. 모델·목표 분량에 따라 최적값이 다르므로 설정으로 열어 둔다.
 - `revise.loop.scoreThreshold`: 비평 루브릭 점수(0–100)가 이 값 이상이면 검수·재작성 루프를 조기 통과시키는 선택적 품질 기준, 기본 `0`(비활성, AI 호출 수·중단 동작은 기존과 동일). 연속성 high 이슈는 점수와 무관하게 계속 차단한다.
-- 확장 UI 다국어(i18n): `package.nls.json`(기본/영어) + `package.nls.<locale>.json`(예: `package.nls.ko.json`) 메커니즘을 사용한다. `displayName`·`description`과 **모든 명령 제목**을 외부화했다. 설정 설명, 런타임 문자열(`vscode.l10n`), webview 문자열은 점진적으로 이관한다. 소설 본문 언어와는 별개다.
 
 ### 6.1 작가 리소스 계층
 
@@ -784,11 +775,11 @@ RPC, «CLI 미설치» 연결 상태, 사용 한도 폴백(`--fallback`), 그리
 ## 7. 비목표 (Non-Goals)
 
 - 멀티 프로젝트 / 프로젝트 선택 화면
-- 자체 텍스트 에디터, 자체 자동완성 UI, 자체 toaster — VSCode 네이티브 사용
+- 자체 텍스트 에디터, 자체 자동완성 UI — 초안은 파일이므로 작가가 쓰는 편집기로 고친다
 - 자체 버전 히스토리·스냅샷 — Git 사용
 - 클라우드 동기화·로그인·계정 — 로컬 우선
 - 모바일/태블릿 사용 시나리오
-- 웹앱 병행 운영 (확장 안정화 후 재고)
+- 웹앱 병행 운영
 - `.picktion` 파일 import 및 Picktion 브라우저 저장 포맷과의 **자동 호환·변환**
 - “완성 품질 보장”을 검수 없이 한 번의 모델 응답에 맡기는 방식
 
@@ -981,18 +972,18 @@ ReviewIssue {
 
 - 작품 설정에서 로그라인, 시놉시스, 결말, 주요 갈등, 캐릭터 기능, 세계관 규칙을 생성한다.
 - `.storyboard/outline/`을 도입해 계획을 사람이 읽고 수정할 수 있게 저장한다.
-- `chapters.yaml`가 씬보다 최신이면 Scenes 사이드바에 "outline" stale 배지로 표시한다.
+- `chapters.yaml`가 씬보다 최신이면 데스크톱 앱의 씬 탭에 "outline" stale 배지로 표시한다.
 - chapter/scene 단위 목표 분량을 `chapters.yaml`에 저장한다.
 
 ### Phase C: Scene Seed Factory (초기 구현)
 
 - outline을 chapter/scene 단위로 분해해 `scene/*.card/` 번들을 자동 생성한다.
 - 씬마다 목적, 갈등(`conflict`), 반전(`twist`), 감정 변화, 회수할 복선은 씬 번들의 설계 진술로 담는다.
-- 기존 `Generate All Drafts`는 자동 생성된 씬 시드도 그대로 처리한다.
+- `draft generate --all`은 자동 생성된 씬 시드도 그대로 처리한다.
 
 ### Phase D: Autonomous Draft Loop (초기 구현)
 
-- 단일 씬 초안에 대해 continuity와 통합 비평(character voice, plot purpose, repetition) 검사를 묶어 실행한다(`storyboard.draft.reviseLoop`).
+- 단일 씬 초안에 대해 continuity와 통합 비평(character voice, plot purpose, repetition) 검사를 묶어 실행한다(`draft revise`).
 - 검사 결과를 재작성 지시로 변환해 초안을 다시 쓰고, 차단 이슈가 없거나 최대 횟수에 도달할 때까지 review→revise→re-review를 반복한다.
 - 작품 계약의 문체 제약(`styleConstraints`)과 품질 기준(`qualityCriteria`)을 비평 프롬프트에 반영한다.
 - 비용, 토큰, provider, 모델 선택을 작업별로(`draftCritique`/`draftRevision`/`continuityCheck`) 사용량 원장에 기록한다.
@@ -1003,15 +994,15 @@ ReviewIssue {
 
 ### Phase E: Manuscript Assembly (초기 구현)
 
-- `chapters.yaml` 순서로 `draft/*.md`를 chapter별 파일과 전체 volume 파일(`manuscript/`)로 결정적으로 조립한다(`storyboard.manuscript.assemble`).
+- `chapters.yaml` 순서로 `draft/*.md`를 chapter별 파일과 전체 volume 파일(`manuscript/`)로 결정적으로 조립한다(`manuscript assemble`).
 - 초안이 없는 계획 씬은 자리표시·집계, 계획 밖 초안은 "기타" 챕터로 보존한다.
-- 조립한 원고를 카드의 사실 기준 연속성·비평(보이스/목적/반복)으로 검사해 `manuscript/REVIEW.md` 보고서를 남긴다(`storyboard.manuscript.review`).
+- 조립한 원고를 카드의 사실 기준 연속성·비평(보이스/목적/반복)으로 검사해 `manuscript/REVIEW.md` 보고서를 남긴다(`manuscript review`).
   검사는 **장을 창으로 삼아** 돈다 — 한 장의 본문에 앞 장들의 요약(§4.10의 낡음 표시를 제외한 것)을
   `[설정]` 줄로 실어 장마다 연속성·비평 한 쌍을 호출한다. 전권을 한 호출에 넣으면 뒤로 갈수록 모델의
   주의가 옅어져 30만 자 한복판의 모순이 검출되지 않는다. 이슈의 offset은 그 장 본문 기준이 되지만,
   보고서와 재작성 라우팅은 `<!-- scene: <stem> -->` 주석으로 씬을 짚으므로 영향이 없다.
 - 조립 시 `chapters.yaml`의 회수 대상 복선을 장별 체크리스트(`manuscript/FORESHADOWING.md`)로 정리한다.
-- 장별 AI 요약과 이전 장 recap을 캐시 DB의 `chapter_summaries` 표(줄기별 행)에 생성한다(`storyboard.manuscript.summaries`). 이후 씬 생성(order > 1)은 이전 장면 컨텍스트로 raw 마지막 1000자 대신 이 롤링 요약(최대 8000자)을 read-only로 우선 사용한다. 요약이 없으면 기존 1000자 tail 동작과 동일하다. 확장의 «Summarize Chapters»는 요약을 파일이 아니라 새 편집기 탭에 보여 준다.
+- 장별 AI 요약과 이전 장 recap을 캐시 DB의 `chapter_summaries` 표(줄기별 행)에 생성한다(`manuscript summarize`). 이후 씬 생성(order > 1)은 이전 장면 컨텍스트로 raw 마지막 1000자 대신 이 롤링 요약(최대 8000자)을 read-only로 우선 사용한다. 요약이 없으면 기존 1000자 tail 동작과 동일하다.
 - 요약은 **그 장의 초안에서 나온 것**이므로 초안이 바뀌면 낡는다. 낡은 요약은 표시하지 않고 **지워지며**, 지워진(또는 캐시를 지워 없는) 앞 장의 요약은 씬 초안을 쓰기 직전에 다시 만든다(이미 최신인 초안은 건드리지 않는다). `draft generate --all`과 `novel generate`의 실행 확인(TUI)은 다시 만들 요약 수를 알린다. 모든 장이 낡아 요약이 하나도 없으면 이전 초안 꼬리로 돌아간다.
 - 원클릭 실행에서는 이 요약을 **장마다** 갱신한다. 한 장의 초안·검수가 끝나면 그 장만 요약하므로, 다음 장은 «지금까지의 줄거리»를 받고 시작한다.
   마지막 summaries 단계는 그대로 남아 전체를 다시 요약한다. 요약이 예산을 넘으면 앞을 잘라내지 않고
@@ -1019,7 +1010,7 @@ ReviewIssue {
 
 ### Phase F: One-Click Novel (초기 구현)
 
-- `Storyboard: Generate Novel`(`storyboard.novel.generate`) 명령이 validate(A)→outline(B)→characters→seeds(C)→장별 draft/검수(D)→assemble/review/재작성/재검사/summaries(E)를 한 진행 상태로 실행한다. characters 단계는 장 계획이 부르는데 카드가 없는 인물만 모델 호출 한 번으로 카드를 만들고(빠진 인물이 없으면 호출하지 않음), 있는 카드는 덮어쓰지 않는다. 다시 실행하면 씬이 있는 장 계획과 이미 있는 씬 카드를 그대로 쓴다.
+- `novel generate`가 validate(A)→outline(B)→characters→seeds(C)→장별 draft/검수(D)→assemble/review/재작성/재검사/summaries(E)를 한 진행 상태로 실행한다. characters 단계는 장 계획이 부르는데 카드가 없는 인물만 모델 호출 한 번으로 카드를 만들고(빠진 인물이 없으면 호출하지 않음), 있는 카드는 덮어쓰지 않는다. 다시 실행하면 씬이 있는 장 계획과 이미 있는 씬 카드를 그대로 쓴다.
 - 최종 검사는 조립 원고에 `<!-- scene: <stem> -->` 주석을 넣어 읽으므로, 각 이슈가 자기 씬을
   `sceneStem`으로 지목한다. high 이슈는 씬별로 모아 해당 초안을 **1회 재작성**하고, 그 뒤 전권을
   **재검사**해 보고서를 다시 쓴다. 재검사에 high 가 남고 바뀐 초안이 있었으면 이 회차를
@@ -1027,8 +1018,8 @@ ReviewIssue {
   «재작성 결과»에 건수로 남는다. 재작성이 넘겨받는 이슈는 씬 단위 검사가 볼 수 없는 장거리 모순이라,
   수정 루프의 첫 회차 검사 결과에 합쳐져 들어간다.
 - 실패·중단 시 단계·장 진행 상태를 캐시 DB의 `runs` 표(재시작 가능한 작업 큐)에 남기고, 다시 실행하면 중단 지점부터 재개한다.
-- 사용자는 전체 자동 실행, outline 승인 후 실행, chapter별 승인 실행, 최종 검사 후 재작성 승인
-  실행(`review-approval`) 중 하나를 고를 수 있다. CLI는 무인 실행이라 항상 `auto`다.
+- 엔진은 전체 자동 실행, outline 승인 후 실행, chapter별 승인 실행, 최종 검사 후 재작성 승인
+  실행(`review-approval`) 네 모드를 갖는다. 장편 생성을 부르는 앱은 지금 CLI뿐이고, CLI는 무인 실행이라 항상 `auto`다.
 - 문서 export(PDF/DOCX)와 매우 긴 원고의 분할 검사는 후속에서 다룬다.
 
 ### Phase G: Multi-Agent Collaboration (계획)
@@ -1042,8 +1033,8 @@ ReviewIssue {
 
 ## 10. 환경
 
-- VSCode `^1.90.0` 이상
-- Node.js 18+ (extension host)
+- Node.js 20 이상 (CLI, 저장소 개발)
+- Electron 45 (데스크톱 앱, 개발 중)
 - Repository: `maroomir/storyboard` (신규)
 - License: Apache-2.0
 
@@ -1056,41 +1047,44 @@ ReviewIssue {
 
 ### 12.0 모노레포 배치
 
-저장소 루트는 `apps/*`·`packages/*`를 워크스페이스로 두는 private npm workspaces 매니페스트(`storyboard-monorepo`)이고, 패키지 잠금 파일(`package-lock.json`)은 루트 하나만 둔다. **버전도 루트 하나**이며 `npm run version:sync`가 두 앱에 복제한다.
+저장소 루트는 `apps/*`·`packages/*`를 워크스페이스로 두는 private npm workspaces 매니페스트(`storyboard-monorepo`)이고, 패키지 잠금 파일(`package-lock.json`)은 루트 하나만 둔다. **버전도 루트 하나**이며 `npm run version:sync`가 세 앱에 복제한다.
 
-앱은 둘이고 서로를 모른다. 모두 모듈 패키지(`packages/story-*`: 도메인마다 하나, 저장소·순수 규칙·부품을 둔다)와 그 아래 공용 어휘(`story-format`: 요소 어휘·파일 포맷, `story-contracts`: AI 계약·기록, `story-model`: 도메인 정책·경로 규칙·저장 계약)를 소비하며, 다른 것은 호스트 어댑터뿐이다 — 파일시스템, 워크스페이스 탐색, 로거, 비밀 저장소, 설정, 사용량 기록. Node 위에서 도는 앱이 똑같이 쓰는 파일시스템(`NodeFileSystem`)과 워크스페이스 탐색(`NodeWorkspaceLocator`)은 `packages/story-host-node`에 한 벌만 둔다. 어댑터를 받아 모듈마다 저장소 조립 함수(`buildXStores`, `packages/story-app/src/composition/`)를 한 번씩 부르고 도메인마다 창구를 만드는 컴포지션 루트는 `packages/story-app`의 `StoryboardApplication`이고(창구와 유즈케이스, 곧 도메인의 흐름은 `packages/story-app/src/<도메인>/`에 있고 창구가 생성자에서 자기 유즈케이스를 만든다), 각 앱의 컨테이너는 자기 어댑터만 만들어 넘긴다. 앱은 그 창구(매니저: `drafts`·`manuscript`·`cards`·`scenes`·`memory`·`novel`·`project`·`workspace`·`studio`·`notes`·`interviews`·`settings`·`ai`)의 동사만 부르고, 유즈케이스는 `IUseCase<Request, Result>` 한 형태(`execute(request)`)를 구현한다.
+앱은 셋(CLI, 데스크톱, 폰)이고 서로를 모른다. 모두 모듈 패키지(`packages/story-*`: 도메인마다 하나, 저장소·순수 규칙·부품을 둔다)와 그 아래 공용 어휘(`story-format`: 요소 어휘·파일 포맷, `story-contracts`: AI 계약·기록, `story-model`: 도메인 정책·경로 규칙·저장 계약)를 소비하며, 다른 것은 호스트 어댑터뿐이다 — 파일시스템, 워크스페이스 탐색, 로거, 비밀 저장소, 설정, 캐시 DB 호스트, 호스트 프로세스(`IHostProcess`: 호스트 이름·pid·그 pid 가 살아 있는지·백그라운드 반복), 사용량 기록, 그리고 호스트에 있을 때만 넘기는, 일부 프로바이더가 쓰는 기능(`ICliRunner`·`ILoginCallbackServer`). 넘겨받지 못한 기능이 필요한 프로바이더는 켜지지 않은 것으로 거부된다. Node 위에서 도는 앱이 똑같이 쓰는 어댑터(`NodeFileSystem`·`NodeSqlDatabaseHost`·`NodeHostProcess`·`NodeCliRunner`·`NodeLoginCallbackServer`·`NodeUri`와 설정·비밀 파일 저장소)는 `packages/story-host-node`에 한 벌만 두고, 엔진을 브라우저의 웹 워커에서 돌리는 폰 앱의 어댑터(OPFS 파일 시스템, 시작할 때 읽어 둔 설정 파일, 비밀 파일, SQLite WASM 캐시 DB, `WebUri`)는 `packages/story-host-web`에 둔다. 어느 호스트에도 매이지 않는 작품 위치 `SingleWorkspaceLocator`와 설정 층 합치기 `LayeredConfiguration`은 `story-host`·`story-settings`에 있어 둘이 함께 쓴다. Node 를 쓰는 패키지는 이것 하나이고 어느 패키지도 이것을 import 하지 않는다 — 나머지 패키지는 Node 모듈도 Node 전역도 쓰지 않아서, 엔진은 호스트가 넘겨준 것 말고는 Node 에 기대지 않는다. 어댑터를 받아 모듈마다 저장소 조립 함수(`buildXStores`, `packages/story-app/src/composition/`)를 한 번씩 부르고 도메인마다 창구를 만드는 컴포지션 루트는 `packages/story-app`의 `StoryboardApplication`이고(창구와 유즈케이스, 곧 도메인의 흐름은 `packages/story-app/src/<도메인>/`에 있고 창구가 생성자에서 자기 유즈케이스를 만든다), 각 앱의 컨테이너는 자기 어댑터만 만들어 넘긴다. 앱은 그 창구(매니저: `drafts`·`manuscript`·`cards`·`scenes`·`memory`·`novel`·`project`·`workspace`·`studio`·`notes`·`interviews`·`settings`·`ai`)의 동사만 부르고, 유즈케이스는 `IUseCase<Request, Result>` 한 형태(`execute(request)`)를 구현한다. 화면이 있는 앱(데스크톱 앱)은 화면 두 패키지를 더 쓴다 — `story-ui`가 화면을 그리고, `story-rpc-host`가 화면의 RPC 호출(계약은 `story-rpc`)을 받아 매니저 동사로 답한다.
 
 | 앱 | 워크스페이스 | 실행 이름 |
 |---|---|---|
-| VSCode 확장 | `apps/vscode` (`storyboard-vscode`) | 확장 ID `maroomir.storyboard-vscode` |
+| 데스크톱 앱 | `apps/desktop` (`storyboard-desktop`) | Electron 창 — 개발용 골격, 아직 패키징·배포하지 않음 |
 | CLI | `apps/cli` (`@storyboard/cli`) | `storyboard` — 헤드라인 제품이자 레퍼런스 구현 |
 
-CLI에 없는 기능이 확장에 생기지 않도록 `apps/cli/test/parity.test.ts`가 확장의 `contributes.commands` 전 항목을 CLI 동사·에디터 전용·미구현 중 하나로 분류하도록 강제한다.
+CLI에 없는 기능이 화면에 생기지 않도록 `apps/cli/test/parity.test.ts`가 화면 RPC 계약(`packages/story-rpc/src/registry.ts`)의 모든 메서드를 CLI 동사·화면 전용·미구현 중 하나로 분류하도록 강제한다.
 
-아래 12.1의 경로는 모두 `apps/vscode/` 기준이며, import alias는 `@/*` → `apps/vscode/src/*`, `@webview/*` → `apps/vscode/webview-ui/src/*`이다.
+앱 안의 import alias는 `@/*` → 그 앱의 `src/*`이고, 패키지 안은 자기 `#` 접두(`#ui/`, `#rpc-host/` 등)를 쓴다.
 
 ### 12.1 계층 구조
 
 내부 계층은 공용 어휘 패키지와 모듈 패키지에 있고 모든 앱이 공유한다. 패키지는 세 층이다 —
 맨 위의 `story-app`은 어느 패키지든 쓴다. 모듈 패키지(`story-cards`·`story-scenes`·`story-planning`·
 `story-memory`·`story-drafts`·`story-notes`·`story-interviews`·`story-studio`·`story-workspace`·`story-novel`)는
-나란히 놓여 서로를 모르고 바탕 패키지만 쓴다. 바탕 패키지는 `story-ai` ← `story-settings` ← `story-bundles` ←
-`story-cache` ← `story-host-node` ← `story-host` ← `story-model` ← `story-rpc` ← `story-contracts` ←
-`story-format` 순서로 자기 뒤의 것만 쓴다. 마지막 넷이 공용 어휘이고 읽는 쪽에 따라 나뉜다: 웹뷰는 Node 모듈을
-쓰지 않는 셋(`story-format`·`story-contracts`·`story-rpc`)만 읽고, `story-rpc`는 확장과 웹뷰만 읽는다. 한 모듈이 다른
+나란히 놓여 서로를 모르고 바탕 패키지만 쓴다. 바탕 패키지는 `story-ai` ← `story-host-node` ← `story-settings` ←
+`story-bundles` ← `story-cache` ← `story-host` ← `story-model` ← `story-rpc` ← `story-contracts` ←
+`story-format` 순서로 자기 뒤의 것만 쓴다. `story-host-node`는 설정 파일 저장소를 구현하므로 `story-settings` 위에 있고,
+Node 를 쓰는 유일한 패키지라서 어느 패키지도 import 하지 않는다(그 어댑터는 앱과 테스트가 엔진에 넘겨준다). 마지막 넷이 공용 어휘이고 읽는 쪽에 따라 나뉜다: 화면은
+셋(`story-format`·`story-contracts`·`story-rpc`)만 읽고, `story-rpc`는 화면 두 패키지와 데스크톱 앱만 읽는다. 한 모듈이 다른
 모듈의 저장소를 읽어야 하면 `story-model`의 `ports/`에 있는 계약을 생성자로 받고 `story-app`의 조립이 그 구현을
 넣어 준다. 다른 모듈의 일은 창구(매니저)로만 부른다. 앱에 남은 것은 호스트 어댑터와 그 호스트의 입출력뿐이다.
+이 세 층 옆에 화면이 있는 앱을 위한 화면 층이 하나 더 있다: `story-ui`는 브라우저에서 도는 화면을 그리며 그 셋만 읽고,
+`story-rpc-host`는 `story-app`과 바탕 패키지를 써서 화면의 호출에 답한다. 어느 패키지도 화면 층을 import 하지 않는다.
 
 ```text
-packages/story-format/src/      # 맨 아래, 다른 패키지를 쓰지 않음, 웹뷰도 읽음
+packages/story-format/src/      # 맨 아래, 다른 패키지를 쓰지 않음, 화면도 읽음
   element/        # 요소 어휘: 네 종류(캐릭터·배경·씬·서술자), 진술 facet·섹션, 진술 스키마와 병합 규칙, 종류별 머리말
   format/         # 워크스페이스 파일 포맷: 스키마·코덱·경로 규약(번들 폴더, structure.yaml)
-packages/story-contracts/src/   # story-format 만 씀, 웹뷰도 읽음
+packages/story-contracts/src/   # story-format 만 씀, 화면도 읽음
   contracts/      # AI 계약·카탈로그
   records/        # 엔진이 모듈 사이에 건네는 레코드
-packages/story-rpc/src/         # 확장↔웹뷰 계약(폴더 없음), 확장과 웹뷰만 읽음
-packages/story-model/src/       # Node 모듈을 씀, 웹뷰는 읽지 않음
-  domain/         # runtime-agnostic policies·file records
+packages/story-rpc/src/         # 화면↔엔진 RPC 계약(폴더 없음), 화면 두 패키지와 데스크톱 앱만 읽음
+packages/story-model/src/       # Node 모듈을 쓰지 않지만 화면은 읽지 않음
+  domain/         # runtime-agnostic policies·file records, 내용 해시(Sha256·sha256Hex: node:crypto 와 같은 값을 내는 순수 TypeScript SHA-256)
   paths/          # 프로젝트 경로 규칙
   ports/          # 한 모듈이 구현하고 다른 모듈이 읽는 저장 약속과 그 레코드
 
@@ -1101,12 +1095,13 @@ packages/story-<모듈>/src/    # cards·scenes·planning·memory·drafts·notes
   stages/         # 파이프라인 단계(drafts 의 씬 단계는 pipeline/, 그 실행기와 순서표는 story-app/src/drafts/; 장편 단계는 story-app/src/novel/)
   rules/          # 순수 계산
 
-packages/story-host/src/        # IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger, ISqlDatabaseHost, IUseCase
+packages/story-host/src/        # IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger, ISqlDatabaseHost, IHostProcess, ICliRunner, ILoginCallbackServer, IUseCase
+packages/story-host-node/src/   # Node 를 쓰는 유일한 패키지: story-host 포트의 Node 구현, NodeUri, 설정·비밀 파일 저장소와 파일 감시
 packages/story-bundles/src/     # 네 종류 요소가 함께 쓰는 번들 폴더: 읽기·쓰기, 요소 색인, 내용 해시
 packages/story-cache/src/       # 캐시 DB(.storyboard/cache/storyboard.db)와 그 표, 작품마다 DB 를 여는 WorkspaceCaches
 
 packages/story-app/src/
-  storyboardApplication.ts   # 호스트 어댑터 6개 → 캐시·설정 창구·AI 게이트웨이와 저장소를 한 번 만들고 매니저를 만드는 컴포지션 루트
+  storyboardApplication.ts   # 호스트 어댑터(필수 7개와 선택 cliRunner·loginCallbackServer·usageObserver) → 캐시·설정 창구·AI 게이트웨이와 저장소를 한 번 만들고 매니저를 만드는 컴포지션 루트
   composition/               # 모듈마다의 저장소 조립(buildCardStores·buildSceneStores·buildPlanningStores·buildMemoryStores·buildDraftStores·buildNoteStores)
   cards/ scenes/ planning/ studio/ interviews/ notes/ manuscript/ workspace/ settings/   # 도메인마다의 흐름: 매니저(생성자에서 자기 유즈케이스를 만듦)와 유즈케이스
   memory/                    # 기억 흐름: 매니저와 유즈케이스, 여러 곳을 모아 읽는 씬 맥락 읽기와 입력 지문
@@ -1117,22 +1112,24 @@ packages/story-app/src/
   parameterRegistry.ts       # 설정·생성 손잡이·프롬프트 온도를 출처와 함께 한 목록으로
   workspaceStatus.ts         # 여러 창구를 읽어 작품 상태와 다음 단계를 알려 준다
 
-apps/vscode/src/extension.ts
-  -> bootstrap/                 # ExtensionApplication, lifecycle, DI 그래프
-       -> presentation/         # commands, providers, messaging(웹뷰 RPC)
-       -> infrastructure/       # VSCode 어댑터: fs·settings·secrets·usage
+packages/story-ui/src/          # 화면(React, 브라우저 안전): 스튜디오·카드·씬·설정
+  components/     # 화면과 그 부품
+  lib/            # RPC 클라이언트, 앱이 넘겨주는 전송로 포트(IRpcTransport), 화면이 쓰는 계산
+packages/story-rpc-host/src/    # 화면의 RPC 요청을 검사해 매니저 동사로 답함(ScreenRpcServer·ScreenRpcHandlers), 앱이 넘겨주는 채널 포트(IRpcChannel)
+
+apps/desktop/src/
+  main/           # 주 프로세스: Node 어댑터로 StoryboardApplication 을 만들고 ScreenRpcServer 를 IPC 채널에 붙임, «작품 열기»
+  preload/        # 창에 좁은 IPC 다리(storyboardHost)만 내놓는 preload 스크립트와 채널 이름
+  renderer/       # 창: 그 다리를 전송로로 삼아 story-ui 의 화면을 그림
 ```
 
-- 앱 의존 방향: `bootstrap → {presentation, infrastructure} → @storyboard/story-app`(과 모듈 패키지의 타입).
-- `extension.ts`는 `vscode`와 `bootstrap` 외에는 import하지 않는다(fan-out 1).
-- `StoryboardApplication`은 Platform·Project·Card·Draft·Novel·Workbench module의 초기화와 역순 종료를 소유한다.
-- 상태·I/O·수명주기를 가진 협력자는 생성자 주입으로 연결하고, `DisposableStore`가 feature module의 reverse dispose를 담당한다.
-- 엔진은 `vscode`를 import하지 않는다(패키지 순수성 검사로 강제). 호스트 차이는 포트 구현으로만 표현한다.
+- 데스크톱 앱의 방향: `main`은 `main`과 `preload`(채널 이름)만, `preload`와 `renderer`는 자기만 import 한다. 엔진은 주 프로세스에만 있고, 창은 RPC로만 엔진과 말한다.
+- 상태·I/O·수명주기를 가진 협력자는 생성자 주입으로 연결한다.
+- 엔진은 `vscode`도 Node 모듈도 import하지 않는다(패키지 순수성 검사로 강제, Node 는 `story-host-node`만 쓴다). 호스트 차이는 포트 구현으로만 표현한다.
 
 **검사가 실제로 강제하는 것** — 초록불을 그 이상으로 읽지 않도록 적어 둔다.
 
-- `apps/vscode`: `extension.ts`의 fan-out, `infrastructure → presentation/bootstrap` 금지, 순환 금지,
-  공유 패키지의 `vscode`·앱 import 금지.
+- `apps/desktop`: 세 프로세스 폴더(`main`·`preload`·`renderer`)의 import 방향, 앱 안 import 의 `@/` alias, 순환 금지.
 - `apps/cli`: 레이어 방향과 순환 금지. 엔진의 파이프라인 조립 심볼
   (`scripts/architecture/runner.mjs`의 `refusePipelineAssembly`) import도 거부한다(생성 루프의 두 번째 사본 방지).
 - 공용 어휘의 폴더 방향 — `story-format` 은 `element` ← `format`, `story-contracts` 는 `contracts` ← `records`,
@@ -1140,11 +1137,13 @@ apps/vscode/src/extension.ts
 - `packages/story-drafts`: `pipeline` 은 자기 폴더(와 다른 패키지)만 import 한다. 순환도 막는다.
 - 저장소 루트의 `scripts/architecture/check-workspace.mjs`: 모든 패키지는 자기 층의 규칙대로만 import
   한다 — `story-app`은 무엇이든, 모듈 패키지(`MODULE_PACKAGES`)는 바탕 패키지만(다른 모듈 패키지는 안 됨),
-  바탕 패키지는 `BASE_PACKAGE_ORDER`에서 자기 뒤의 바탕만. 패키지는 자기 이름으로 자기를 import 하지 않고,
-  `story-rpc` 도 import 하지 않는다. 브라우저에서 도는 세 패키지(`BROWSER_SAFE_PACKAGES`: `story-format`·`story-contracts`·`story-rpc`)는
-  Node 모듈을 import 하지 않고, 웹뷰는 그 셋 말고 다른 `@storyboard` 패키지를 import 하지 않는다. 각 워크스페이스는
+  바탕 패키지는 `BASE_PACKAGE_ORDER`에서 자기 뒤의 바탕만, 화면 층(`SCREEN_PACKAGE_IMPORTS`)은 `story-ui`가 브라우저 안전한 셋만,
+  `story-rpc-host`가 `story-app`과 바탕 패키지만. 어느 패키지도 화면 층을 import 하지 않는다. 패키지는 자기 이름으로 자기를 import 하지 않고,
+  화면 두 패키지 말고는 `story-rpc` 도 import 하지 않는다. `story-host-node`(`NODE_HOST_PACKAGE`) 말고는 어느 패키지도(`BROWSER_PACKAGES`)
+  Node 모듈을 import 하지 않고, 어느 패키지도 `story-host-node`를 import 하지 않는다. Node 전역(`Buffer`·`process`)은 각 패키지의
+  타입 검사가 막는다(`"types": []`). 각 워크스페이스는
   import 하는 `@storyboard` 패키지를 `package.json` 에 정확히 선언한다(`checkDeclaredWorkspaceDependencies`).
-- 앱은 `story-app`·`story-format`·`story-contracts`·`story-model`·`story-host`·`story-host-node`·`story-settings` 만 import 하고, 확장만 `story-rpc` 도 import 한다(`refuseEnginePackages`). 엔진의 기록이나 클래스가 필요하면 `story-app` 이 다시 내놓는다.
+- 앱은 `story-app`·`story-format`·`story-contracts`·`story-model`·`story-host`·`story-host-node`·`story-settings` 만 import 하고, 화면이 있는 앱(데스크톱 앱)만 `story-rpc`와 화면 두 패키지(`story-ui`·`story-rpc-host`)도 import 한다(`refuseEnginePackages`의 `canImportRpcContract`·`canImportScreens`). 엔진의 기록이나 클래스가 필요하면 `story-app` 이 다시 내놓는다.
 - 패키지 entry 는 내놓는 이름을 나열하고(`export *` 금지) 다른 패키지나 앱 소스가 쓰는 이름만 내놓는다(`checkEntryExportsAreUsed`).
 - 아무도 쓰지 않거나 테스트만 쓰는 소스 파일·export 이름·클래스 공개 멤버는 두지 않는다. `scripts/architecture/check-orphans.mjs`(루트 `npm run lint`의 마지막 단계, 설정은 `orphans.config.json`)가 앱 진입점·하니스·테스트에서 import 를 따라가 실패시킨다. 테스트 도우미는 앱의 `test/`에 두고, 구조적 타입으로 넘겨 참조 찾기가 보지 못하는 멤버는 `orphanExceptions.json`에 사유와 함께 적는다.
 

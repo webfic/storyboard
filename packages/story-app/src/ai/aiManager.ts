@@ -3,24 +3,25 @@ import {
   ChatGptLoginFlow,
   ChatGptProvider,
   type FetchLike,
-  type HiddenProviderConsentQuestion,
-  killRunningCliChildren,
-  requestHiddenProviderConsent,
 } from '@storyboard/story-ai';
-import type {
-  AiConnectionResult,
-  AiGenerateRequest,
-  AiGenerateResponse,
-  AiProviderId,
-  AiProviderStatus,
-  AiStreamChunk,
+import {
+  AiProviderError,
+  unknownProviderMessage,
+  type AiConnectionResult,
+  type AiGenerateRequest,
+  type AiGenerateResponse,
+  type AiProviderId,
+  type AiProviderStatus,
+  type AiStreamChunk,
 } from '@storyboard/story-contracts';
+import type { ILoginCallbackServer } from '@storyboard/story-host';
 import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 
 export interface AiManagerDependencies {
   readonly aiGateway: AiGateway;
   readonly configBridge: ConfigBridge;
   readonly secretStore: SecretStore;
+  readonly loginCallbackServer?: ILoginCallbackServer;
 }
 
 export interface ChatGptLoginOptions {
@@ -67,7 +68,13 @@ export class AiManager {
   }
 
   public createChatGptLoginFlow(options: ChatGptLoginOptions): ChatGptLoginFlow {
-    return new ChatGptLoginFlow({ secretStore: this.dependencies.secretStore, ...options });
+    const { secretStore, loginCallbackServer } = this.dependencies;
+    if (loginCallbackServer === undefined) {
+      const providerId: AiProviderId = AiManager.chatGptProviderId;
+      throw new AiProviderError('provider-not-enabled', providerId, unknownProviderMessage(providerId));
+    }
+
+    return new ChatGptLoginFlow({ secretStore, callbackServer: loginCallbackServer, ...options });
   }
 
   public async createChatGptProvider(fetchImpl?: FetchLike): Promise<ChatGptProvider> {
@@ -81,15 +88,5 @@ export class AiManager {
       saveConnection: (connection) => secretStore.setOAuthConnection(providerId, connection),
       ...(fetchImpl === undefined ? {} : { fetch: fetchImpl }),
     });
-  }
-
-  public requestHiddenProviderConsent(
-    ask: (question: HiddenProviderConsentQuestion) => Promise<boolean>,
-  ): Promise<void> {
-    return requestHiddenProviderConsent(this.dependencies.configBridge, ask);
-  }
-
-  public killRunningCliChildren(): void {
-    killRunningCliChildren();
   }
 }

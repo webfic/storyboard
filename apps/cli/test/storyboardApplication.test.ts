@@ -2,14 +2,19 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { StoryboardApplication } from '@storyboard/story-app';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
-import { NodeUri } from '@storyboard/story-model';
-import { NodeFileSystem, NodeSqlDatabaseHost, NodeWorkspaceLocator } from '@storyboard/story-host-node';
+import { NodeUri } from '@storyboard/story-host-node';
+import { SingleWorkspaceLocator } from '@storyboard/story-host';
+import {
+  NodeFileSystem,
+  NodeHostProcess,
+  NodeSqlDatabaseHost,
+} from '@storyboard/story-host-node';
 
 function createApplication(): StoryboardApplication {
   return new StoryboardApplication(
     {
       fileSystem: new NodeFileSystem(),
-      workspaceLocator: new NodeWorkspaceLocator({ uri: NodeUri.file('/ws'), name: 'ws' }),
+      workspaceLocator: new SingleWorkspaceLocator({ uri: NodeUri.file('/ws'), name: 'ws' }),
       logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), show: vi.fn() },
       secretStore: new SecretStore({
         get: async () => undefined,
@@ -20,6 +25,7 @@ function createApplication(): StoryboardApplication {
         getConfiguration: () => ({ get: <T>(_section: string, defaultValue: T): T => defaultValue }),
       }),
       sqlDatabaseHost: new NodeSqlDatabaseHost(),
+      hostProcess: new NodeHostProcess(),
     },
     { generator: 'storyboard@0.0.0-test' },
   );

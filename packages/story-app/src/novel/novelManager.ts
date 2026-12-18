@@ -12,6 +12,11 @@ import type { ManuscriptManager } from '#app/manuscript/manuscriptManager';
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
 import type { MemoryManager } from '#app/memory/memoryManager';
 import type { PlanningStores } from '#app/composition/planningStores';
+import {
+  groupChapterStems,
+  type ChapterGroup,
+  type SceneSeedRepository,
+} from '@storyboard/story-planning';
 import type {
   ApplyCompletedScenesResult,
   ApplyStoryProposals,
@@ -52,7 +57,6 @@ import {
   type INovelOutlineRepository,
   isResumable,
   type NovelRunState,
-  type StoryFileSnapshot,
   type WorkspaceRunLockRecord,
   type IChapterDraftSource,
 } from '@storyboard/story-model';
@@ -95,6 +99,7 @@ export interface NovelManagerParts {
   readonly applyStoryProposals: ApplyStoryProposals;
   readonly novelRunStateRepository: INovelRunStateRepository;
   readonly novelOutline: INovelOutlineRepository;
+  readonly sceneSeeds: SceneSeedRepository;
   readonly configBridge: ConfigBridge;
   readonly usageMeter: UsageMeter;
   readonly runLocks: WorkspaceRunLocks;
@@ -165,6 +170,10 @@ export class NovelManager {
     }
   }
 
+  public readRunBudgetUsd(): number {
+    return this.deps.configBridge.getRunBudgetUsd();
+  }
+
   public async findResumableRun(
     workspaceRoot: StoryUri,
     options: { readonly holdsRunLock: boolean },
@@ -195,6 +204,17 @@ export class NovelManager {
       : undefined;
   }
 
+  public async listChapters(workspaceRoot: StoryUri): Promise<readonly ChapterGroup[]> {
+    const plan: ChapterPlan | undefined = await this.readChapterPlan(workspaceRoot);
+    if (plan === undefined) {
+      return [];
+    }
+
+    const sceneStemsByOrder: ReadonlyMap<number, string> =
+      await this.deps.sceneSeeds.listSceneStemsByOrder(workspaceRoot);
+    return groupChapterStems(plan, sceneStemsByOrder);
+  }
+
   public seedScenes(request: SeedScenesRequest): Promise<SeedScenesResult> {
     return this.deps.seedScenesUseCase.execute(request);
   }
@@ -208,10 +228,6 @@ export class NovelManager {
     scenes: readonly CompletedStoryScene[],
   ): Promise<ApplyCompletedScenesResult> {
     return this.deps.applyStoryProposals.applyCompletedScenes(workspaceRoot, scenes);
-  }
-
-  public hasCurrentCompletionSources(snapshots: readonly StoryFileSnapshot[]): Promise<boolean> {
-    return this.deps.completeStoryScenesUseCase.hasCurrentSources(snapshots);
   }
 
   private buildParts(dependencies: NovelManagerDependencies): NovelManagerParts {
@@ -252,6 +268,7 @@ export class NovelManager {
       applyStoryProposals: project.storyProposals,
       novelRunStateRepository: novelRunState,
       novelOutline: planning.outline,
+      sceneSeeds: planning.sceneSeeds,
       configBridge,
       usageMeter: aiGateway.usage,
       runLocks: dependencies.workspace.runLocks,

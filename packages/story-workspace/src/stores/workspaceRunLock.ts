@@ -7,11 +7,13 @@ import type {
 } from '@storyboard/story-format';
 
 import type { CacheDatabase } from '@storyboard/story-cache';
+import type { IHostProcess } from '@storyboard/story-host';
 import { RunLockStore, type AcquireWorkspaceRunLockResult } from '#workspace/stores/runLockStore';
 import type { WorkspaceCaches } from '@storyboard/story-cache';
 
 export interface WorkspaceRunLocksDependencies {
   readonly caches: WorkspaceCaches;
+  readonly hostProcess: IHostProcess;
   readonly now?: () => Date;
   readonly isHolderGone?: (record: WorkspaceRunLockRecord) => boolean;
 }
@@ -35,6 +37,7 @@ export class WorkspaceRunLocks {
 
     return new RunLockStore({
       database,
+      hostProcess: this.dependencies.hostProcess,
       ...(this.dependencies.now === undefined ? {} : { now: this.dependencies.now }),
       ...(this.dependencies.isHolderGone === undefined
         ? {}

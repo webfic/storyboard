@@ -46,13 +46,19 @@ describe('impact map', () => {
     return existsSync(target) || (existsSync(dirname(target)) && readdirSync(dirname(target)).some((name) => name.startsWith(basename(target))));
   }
 
+  const workspaceFolders: Readonly<Record<string, string>> = {
+    'storyboard-desktop': 'apps/desktop',
+    '@storyboard/cli': 'apps/cli',
+    '@storyboard/package-tests': 'tests/packages',
+  };
+
   it('refers only to test files, folders and prefixes that exist', () => {
     const testPaths = impactMap.areas
       .flatMap((area) => area.checks)
-      .filter((run) => run.includes('-- test/'))
+      .filter((run) => run.startsWith('npm run test --workspace') && run.includes(' -- '))
       .flatMap((run) => {
-        const workspace = /--workspace (\S+)/.exec(run)?.[1];
-        const folder = workspace === 'storyboard-vscode' ? 'apps/vscode' : 'apps/cli';
+        const workspace = /--workspace (\S+)/.exec(run)?.[1] ?? '';
+        const folder = workspaceFolders[workspace]!;
         return run.split(' -- ')[1]!.split(' ').map((target) => join(repoRoot, folder, target));
       });
 
@@ -72,11 +78,11 @@ describe('impact map', () => {
     expect(result.ignored).toEqual(['README.md']);
     expect(result.unmapped).toEqual([]);
 
-    const vscodeRuns = result.checks.filter((check) => check.run.startsWith('npm run test --workspace storyboard-vscode'));
-    expect(vscodeRuns).toHaveLength(1);
-    expect(vscodeRuns[0]!.run).toContain('test/unit/core');
-    expect(vscodeRuns[0]!.run).toContain('test/unit/infrastructure');
-    expect(vscodeRuns[0]!.areas).toEqual(['drafts-pipeline', 'story-novel', 'story-drafts']);
+    const packageTestRuns = result.checks.filter((check) => check.run.startsWith('npm run test --workspace @storyboard/package-tests'));
+    expect(packageTestRuns).toHaveLength(1);
+    expect(packageTestRuns[0]!.run).toContain('unit/core');
+    expect(packageTestRuns[0]!.run).toContain('unit/infrastructure');
+    expect(packageTestRuns[0]!.areas).toEqual(['drafts-pipeline', 'story-novel', 'story-drafts']);
   });
 
   it('lets a whole-workspace test run subsume the filtered ones', () => {

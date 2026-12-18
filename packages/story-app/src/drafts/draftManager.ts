@@ -2,7 +2,7 @@ import type { ConfigBridge } from '@storyboard/story-settings';
 import { type BeatMove, type BeatRange, type DraftHistoryArchiver, findMovesToCheck, type GenerateDraftRequest, type GenerateDraftResult, planScenePassages, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, type SceneNarrationResolver, type ScenePassage, type SceneThreadContext } from '@storyboard/story-drafts';
 import type { DraftStores } from '#app/composition/draftStores';
 import { type ApplyDraftFormatRequest, type ApplyDraftFormatResult, ApplyDraftFormatUseCase } from '#app/drafts/applyDraftFormatUseCase';
-import { type ApplyAugmentedDraftRequest, type AugmentDraftRequest, type AugmentDraftResult, AugmentDraftUseCase } from '#app/drafts/augmentDraftUseCase';
+import { type AugmentDraftRequest, type AugmentDraftResult, AugmentDraftUseCase } from '#app/drafts/augmentDraftUseCase';
 import { BeatLocator } from '#app/drafts/beatLocator';
 import { type CheckDraftRequest, type CheckDraftResult, CheckDraftUseCase } from '#app/drafts/checkDraftUseCase';
 import {
@@ -249,22 +249,6 @@ export class DraftManager {
 
   public prepareAugmentation(request: AugmentDraftRequest): Promise<AugmentDraftResult> {
     return this.deps.augmentDraftUseCase.prepareAugmentedDraft(request);
-  }
-
-  public applyAugmentation(request: ApplyAugmentedDraftRequest): Promise<void> {
-    return this.deps.augmentDraftUseCase.applyAugmentedDraft(request);
-  }
-
-  public archiveDraft(
-    workspaceRoot: StoryUri,
-    sceneStem: string,
-    draftUri?: StoryUri,
-  ): Promise<string | undefined> {
-    return this.deps.draftHistoryArchiver.archive(
-      workspaceRoot,
-      sceneStem,
-      draftUri,
-    );
   }
 
   public condense(request: CondenseDraftRequest): Promise<CondenseDraftResult> {

@@ -42,7 +42,7 @@ Use three lenses:
 - Split long functions/classes when one screen no longer shows the meaningful unit.
 - Keep a function to about 40 lines; a public method that runs longer is a list of private steps (`coding-standards.md`, "A function reads as a table of contents").
 - Choose organization by role or by flow based on what makes the current code easiest to read.
-- Keep VSCode extension-host logic, shared types, and webview UI concerns separate.
+- Keep host-process logic (the CLI, the desktop app's main process), shared types, and screen UI concerns separate.
 
 Before finalizing structure, ask:
 

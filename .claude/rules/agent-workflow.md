@@ -7,7 +7,7 @@ This file carries the reusable agent workflow adopted from `remote-coder`.
 - Confirm the task is within documented product scope.
 - State assumptions, tradeoffs, and verifiable success criteria for non-trivial work.
 - Inspect nearby code, tests, scripts, and rule files before introducing a pattern.
-- Identify security, configuration, subprocess, file-system, and extension/webview boundary risks.
+- Identify security, configuration, subprocess, file-system, and desktop main/preload/renderer or screen/host boundary risks.
 - Decide whether tests, user documentation, or rule synchronization are required.
 
 ## Before Finalizing

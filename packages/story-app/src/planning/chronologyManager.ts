@@ -7,6 +7,7 @@ import {
   type ChronologyEvent,
   type ChronologyFinding,
   type ChronologyLearning,
+  type ChronologyProposal,
   type ChronologyScene,
   type ChronologyTable,
   type ChronologyWhenReading,
@@ -137,6 +138,40 @@ function resolveEventFields(fields: ChronologyEventFields, lookup: ChronologyLoo
       };
 }
 
+export function buildAgentEvent(id: string, fields: ChronologyEventFields, lookup: ChronologyLookup): ChronologyEvent | string {
+  const resolved: Built<Partial<ChronologyEvent>> = resolveEventFields(fields, lookup);
+  if (!resolved.ok) {
+    return resolved.message;
+  }
+
+  const event: ChronologyEvent | undefined = completeEvent(id, resolved.value);
+  return event === undefined ? '사건에는 때와 무슨 일인지가 있어야 합니다.' : { ...event, from: 'agent' };
+}
+
+function takeProposal(proposal: ChronologyProposal): ChronologyChange {
+  return (chronology, lookup) => {
+    switch (proposal.kind) {
+      case 'day-one':
+        return chronology.dayOne === undefined
+          ? { ok: true, value: { ...chronology, dayOne: proposal.dayOne } }
+          : fail(`1일째가 이미 적혀 있습니다: ${chronology.dayOne}`);
+      case 'scene': {
+        const { placement } = proposal;
+        if (!lookup.sketches.some(({ id }) => id === placement.scene)) {
+          return fail(`씬이 없습니다: ${placement.scene}`);
+        }
+        return chronology.scenes.some(({ scene }) => scene === placement.scene)
+          ? fail(`이미 연대기에 놓인 씬입니다: ${lookup.names.get(placement.scene) ?? placement.scene}`)
+          : { ok: true, value: { ...chronology, scenes: orderPlacements([...chronology.scenes, placement], lookup) } };
+      }
+      case 'event':
+        return chronology.events.some(({ id }) => id === proposal.event.id)
+          ? fail(`이미 있는 사건입니다: ${proposal.event.id}`)
+          : { ok: true, value: { ...chronology, events: [...chronology.events, proposal.event] } };
+    }
+  };
+}
+
 function placeScene(reference: string, whenText: string, isPast: boolean): ChronologyChange {
   return (chronology, lookup) => {
     const scene: string | undefined = lookup.sceneIdOf(reference);
@@ -261,6 +296,10 @@ export class ChronologyManager {
 
   public removeEvent(workspaceRoot: StoryUri, id: string): Promise<ChronologyEditResult> {
     return this.change(workspaceRoot, removeEvent(id));
+  }
+
+  public takeProposal(workspaceRoot: StoryUri, proposal: ChronologyProposal): Promise<ChronologyEditResult> {
+    return this.change(workspaceRoot, takeProposal(proposal));
   }
 
   private viewOf(chronology: StoryChronology, lookup: ChronologyLookup, exists: boolean): ChronologyView {

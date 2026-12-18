@@ -214,6 +214,12 @@ export { coerceExpandedSceneBeats } from '#contracts/contracts/expandedSceneBeat
 export type { ProposedOffscreenEntry } from '#contracts/contracts/proposedOffscreen';
 export { coerceProposedOffscreenEntries } from '#contracts/contracts/proposedOffscreen';
 export type {
+  ProposedChronology,
+  ProposedChronologyEvent,
+  ProposedScenePlacement,
+} from '#contracts/contracts/proposedChronology';
+export { coerceProposedChronology } from '#contracts/contracts/proposedChronology';
+export type {
   StudioAgentEntityKind,
   StudioAgentLookupRequest,
   StudioAgentToolSpan,

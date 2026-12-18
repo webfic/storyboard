@@ -7,8 +7,10 @@ import {
   listBackgroundFactLines,
   parseJsonArray,
   coerceExpandedSceneBeats,
+  coerceProposedChronology,
   coerceProposedOffscreenEntries,
   type ExpandedSceneBeat,
+  type ProposedChronology,
   type ProposedOffscreenEntry,
   parseJsonObject,
   readBackgroundFactConflictResponse,
@@ -31,6 +33,7 @@ import { GenreFormattingPrompt } from '#ai/prompts/genreFormatting';
 import { PersonaGenerationPrompt } from '#ai/prompts/personaGeneration';
 import { SceneBeatsPrompt } from '#ai/prompts/sceneBeats';
 import { SceneOffscreenPrompt, type SceneOffscreenPromptInput } from '#ai/prompts/sceneOffscreen';
+import { ChronologyProposalPrompt, type ChronologyProposalPromptInput } from '#ai/prompts/chronologyProposal';
 import { SceneSkeletonPrompt, type SceneSkeletonInput } from '#ai/prompts/sceneSkeleton';
 import { SkeletonFactsPrompt, type SkeletonFactsInput } from '#ai/prompts/skeletonFacts';
 import {
@@ -117,6 +120,21 @@ export class SceneAiService {
     });
 
     return coerceProposedOffscreenEntries(response.text);
+  }
+
+  public async proposeChronology(
+    input: ChronologyProposalPromptInput,
+    options: GenerateTextOptions = {},
+  ): Promise<ProposedChronology> {
+    const variant: PromptVariantId = this.gateway.resolvePromptVariant('chronologyProposal', options);
+    const prompt: PromptArtifact = ChronologyProposalPrompt.build(input, variant);
+    const response: AiGenerateResponse = await this.gateway.generate('chronologyProposal', toPromptMessages(prompt), {
+      ...options,
+      temperature: options.temperature ?? ChronologyProposalPrompt.config.temperature,
+      maxTokens: options.maxTokens ?? ChronologyProposalPrompt.config.maxTokens,
+    });
+
+    return coerceProposedChronology(response.text);
   }
 
   public async createCharacterPersona(

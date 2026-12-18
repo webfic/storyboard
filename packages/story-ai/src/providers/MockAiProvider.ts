@@ -296,6 +296,7 @@ const mockResponseBuilders: Readonly<Partial<Record<AiTaskName, MockResponseBuil
   noteCardConsolidation: (): string => JSON.stringify({ cards: [] }),
   sceneBeats: (): string => JSON.stringify(['모의 비트 하나', '모의 비트 둘', '모의 비트 셋']),
   sceneOffscreen: createMockSceneOffscreen,
+  chronologyProposal: createMockChronologyProposal,
   outlineSynopsis: (): string =>
     JSON.stringify({
       logline: '모의 로그라인',
@@ -307,6 +308,27 @@ const mockResponseBuilders: Readonly<Partial<Record<AiTaskName, MockResponseBuil
   inlineCompletion: createMockInlineCompletion,
   draftExpansion: createMockDraftExpansion,
 };
+
+function createMockChronologyProposal(prompt: string): string {
+  const unplaced: readonly RegExpMatchArray[] = [...prompt.matchAll(/^- (\d{3})-(\S+) .*· 연대기: 놓이지 않음$/gm)];
+  const character: string | undefined = /^\[인물\]\n- ([a-z0-9-]+):/m.exec(prompt)?.[1];
+  const hasDayOne: boolean = /^1일째: /m.test(prompt);
+
+  return JSON.stringify({
+    dayOne: hasDayOne ? null : { text: '모의 첫날', source: '작품', why: '모의 근거' },
+    scenes: unplaced.map((match) => ({
+      scene: `${match[1] ?? ''}-${match[2] ?? ''}`,
+      when: `${Number(match[1])}일째`,
+      past: false,
+      source: `씬 ${match[1] ?? ''}`,
+      why: '모의 근거',
+    })),
+    events:
+      character === undefined
+        ? []
+        : [{ id: 'mock-errand', when: '1일째 저녁', what: '모의 볼일을 본다', who: [character], source: `인물 ${character}`, why: '모의 근거' }],
+  });
+}
 
 function createMockSceneOffscreen(prompt: string): string {
   const gaps: readonly RegExpMatchArray[] = [...prompt.matchAll(/^- (.+?): 비트 (\d+)부터/gm)];

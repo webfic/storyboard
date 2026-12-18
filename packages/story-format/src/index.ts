@@ -168,6 +168,23 @@ export { arrangeChronology } from '#format/format/chronologyTable';
 export type { ChronologyFinding, ChronologySpot } from '#format/format/chronologyChecks';
 export { findChronologyIssues, isChronologyConflict } from '#format/format/chronologyChecks';
 export type { ChronologyRemoval } from '#format/format/chronologyEdits';
+export type {
+  ChronologyProposal,
+  ChronologyProposalBook,
+  ChronologyProposalRevision,
+  ChronologyProposalScreening,
+  SkippedChronologyProposal,
+} from '#format/format/chronologyProposals';
+export {
+  chronologyProposalKey,
+  describeChronologyProposal,
+  emptyChronologyProposalBook,
+  orderChronologyProposals,
+  parseChronologyProposalBook,
+  reviseChronologyProposal,
+  screenChronologyProposals,
+  serializeChronologyProposalBook,
+} from '#format/format/chronologyProposals';
 export { removeCardFromChronology, removeSceneFromChronology } from '#format/format/chronologyEdits';
 export type {
   KnownAppointment,

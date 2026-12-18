@@ -21,6 +21,9 @@ import { ChronologyUnplaceCommand } from '@/commands/chronology/chronologyUnplac
 import { ChronologyEventAddCommand } from '@/commands/chronology/chronologyEventAddCommand';
 import { ChronologyEventSetCommand } from '@/commands/chronology/chronologyEventSetCommand';
 import { ChronologyEventRemoveCommand } from '@/commands/chronology/chronologyEventRemoveCommand';
+import { ChronologyProposeCommand } from '@/commands/chronology/chronologyProposeCommand';
+import { ChronologyDropCommand, ChronologyTakeCommand } from '@/commands/chronology/chronologyDecisionCommands';
+import { ChronologyInterviewCommand } from '@/commands/chronology/chronologyInterviewCommand';
 import { OutlineGenerateCommand } from '@/commands/outline/outlineGenerateCommand';
 import { OutlineShowCommand } from '@/commands/outline/outlineShowCommand';
 import { OutlineApplyCommand } from '@/commands/outline/outlineApplyCommand';
@@ -97,6 +100,10 @@ const workCommands: readonly ICommandHandler[] = [
   new ChronologyEventAddCommand(),
   new ChronologyEventSetCommand(),
   new ChronologyEventRemoveCommand(),
+  new ChronologyProposeCommand(),
+  new ChronologyInterviewCommand(),
+  new ChronologyTakeCommand(),
+  new ChronologyDropCommand(),
   new OutlineGenerateCommand(),
   new OutlineShowCommand(),
   new OutlineApplyCommand(),

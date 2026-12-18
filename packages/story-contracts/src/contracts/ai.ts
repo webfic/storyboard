@@ -32,6 +32,7 @@ import type { AiProviderId } from '#contracts/contracts/providerCatalog';
 export type AiTaskName =
   | 'sceneBeats'
   | 'sceneOffscreen'
+  | 'chronologyProposal'
   | 'personaGeneration'
   | 'personaDialogue'
   | 'backgroundDescription'
@@ -87,6 +88,7 @@ export interface AiTaskCatalogEntry {
 export const aiTaskCatalog: readonly AiTaskCatalogEntry[] = [
   { name: 'sceneBeats', label: '씬 비트 전개' },
   { name: 'sceneOffscreen', label: '씬 화면 밖 채우기' },
+  { name: 'chronologyProposal', label: '연대기 제안' },
   { name: 'personaGeneration', label: '페르소나 생성' },
   { name: 'personaDialogue', label: '페르소나 대화 (사용 안 함)' },
   { name: 'backgroundDescription', label: '배경 묘사' },

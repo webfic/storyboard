@@ -22,13 +22,29 @@ function describeAll(findings: readonly ChronologyFinding[], view: ChronologyVie
   return findings.map((finding) => describeChronologyFinding(finding, view.names)).join(' / ');
 }
 
-export async function checkChronology(container: Pick<CliContainer, 'chronology' | 'workspaceRoot'>): Promise<DoctorCheck[]> {
+async function checkProposals(container: Pick<CliContainer, 'chronologyProposals' | 'workspaceRoot'>): Promise<DoctorCheck[]> {
+  const pending: number = (await container.chronologyProposals.pending(container.workspaceRoot)).length;
+  return pending === 0
+    ? []
+    : [
+        {
+          status: 'info',
+          label,
+          detail: `받지도 버리지도 않은 연대기 제안이 ${pending}개 있습니다. 작품 캐시에만 있어 다른 기기로 넘어가지 않습니다.`,
+          fix: 'storyboard chronology interview',
+        },
+      ];
+}
+
+export async function checkChronology(
+  container: Pick<CliContainer, 'chronology' | 'chronologyProposals' | 'workspaceRoot'>,
+): Promise<DoctorCheck[]> {
   const view: ChronologyView | DoctorCheck = await readView(container);
   if ('status' in view) {
     return [view];
   }
   if (!view.exists) {
-    return [];
+    return await checkProposals(container);
   }
 
   const conflicts: readonly ChronologyFinding[] = view.findings.filter(isChronologyConflict);
@@ -47,5 +63,6 @@ export async function checkChronology(container: Pick<CliContainer, 'chronology'
   return [
     summary,
     ...(looks.length === 0 ? [] : [{ status: 'info', label, detail: `살펴볼 것: ${describeAll(looks, view)}`, fix } satisfies DoctorCheck]),
+    ...(await checkProposals(container)),
   ];
 }

@@ -102,6 +102,8 @@ storyboard project upgrade        # move a 2.0.0 work to 2.1: lists every beat t
 storyboard chronology show        # the work's days in order: scenes placed on days, events outside the scenes, and what does not fit (no model)
 storyboard chronology place 004 7년 전 --past   # put a scene on a day of the work (3, 3일째, 7년 전); --past reads it as a flashback
 storyboard chronology event add letter --when "7년 전" --what "준이 편지를 숨긴다" --who jun --reveal 004   # an event no scene shows
+storyboard chronology propose     # proposals for day 1, scene days and events from the cards and scenes (one model call); nothing goes in yet
+storyboard chronology interview   # take, change, drop or skip the proposals one at a time (an agent: --step --json); take|drop <id>… for several
 storyboard scene list             # number · thread · title · state (초안 없음 / 초안 / 낡음); the thread column only when there are two
 storyboard scene create "옥상에서 둘이 처음 마주친다" --name rooftop --after 2   # the studio fills it; --after inserts and renumbers
 storyboard scene move rooftop --after 5   # folders and drafts behind it are renumbered (001-…, 002-…)
@@ -362,6 +364,17 @@ under `[밝히지 않은 일]`, and a finding about it reaches the rewrite as «
 its reason. With `tell: true` it is told once someone who knows it is in the scene. The trace's
 `plan.json` records what was told and kept back under `chronology`, and a change to what a scene is told
 makes its draft stale. A work without a chronology gets the same prompts as before.
+
+An agent does not write the chronology itself. `chronology propose` reads the outline, the cards and each
+scene's time, summary and beats, and proposes what day 1 is, a day for each unplaced scene and events no
+scene shows, each with where it was read and why. The proposals wait in the work's cache
+(`.storyboard/cache/chronology-proposals.json`, which does not move to another machine) until the author
+decides: `chronology interview` asks one at a time (an agent uses `--step --json`, relays each proposal and
+answers with `--question <id>` plus `--answer 1` to take, `--answer 2` to drop, `--write <text>` to take it
+changed or `--skip`), and `chronology take|drop <id>…|--all` decides several at once. What is taken goes in
+as `from: agent`; what is dropped is not proposed again; a slot the author wrote in the meantime is refused.
+After a take it names the scenes whose drafts went stale and the `storyboard state reseal <scenes>` command,
+which keeps their story-state facts in later prompts when the draft still stands (the draft keeps its stale mark).
 
 ```bash
 storyboard scene set 3 --target-words 20000

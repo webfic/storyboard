@@ -150,7 +150,7 @@ export const flagCatalog: readonly FlagSpec[] = [
   {
     name: 'all',
     summary:
-      'draft generate: 초안이 없거나 입력이 바뀐 씬을 모두 / scene plot: 비트 없는 씬을 모두 / help: 전체 명령',
+      'draft generate: 초안이 없거나 입력이 바뀐 씬을 모두 / scene plot: 비트 없는 씬을 모두 / chronology take|drop: 남은 제안을 모두 / help: 전체 명령',
   },
   {
     name: 'force',
@@ -274,18 +274,18 @@ export const flagCatalog: readonly FlagSpec[] = [
   },
   {
     name: 'step',
-    summary: 'card interview, scene plot: 한 단계만 돌고 질문을 JSON 으로 내고 끝냅니다 (--json 필요, 에이전트가 작가에게 질문을 전할 때)',
+    summary: 'card interview, scene plot, chronology interview: 한 단계만 돌고 질문을 JSON 으로 내고 끝냅니다 (--json 필요, 에이전트가 작가에게 질문을 전할 때)',
   },
   { name: 'session', valueLabel: '<id>', summary: 'card interview --step: 이을 세션 (생략하면 그 카드의 열린 세션)' },
-  { name: 'question', valueLabel: '<id>', summary: 'scene plot --step: 답하는 질문 (start, appointments)' },
+  { name: 'question', valueLabel: '<id>', summary: 'scene plot --step: 답하는 질문 (start, appointments) / chronology interview --step: 답하는 제안' },
   { name: 'gaps', summary: 'scene plot: 비트는 두고, 인물이 빠졌다 다시 나오는 빈 곳에 화면 밖 항목만 채웁니다 (모델 호출 하나)' },
   { name: 'every-day', valueLabel: '<card>', summary: 'scene plot --step --question appointments: 매일 그런 약속이면 그 카드에 사실 제안으로도 남깁니다 (card apply 로 받음)' },
-  { name: 'answer', valueLabel: '<n>', summary: 'card interview, scene plot --step: 작가가 고른 선택지 번호' },
-  { name: 'write', valueLabel: '<text>', summary: 'card interview, scene plot --step: 작가가 직접 쓴 답' },
-  { name: 'skip', summary: 'card interview, scene plot --step: 이 질문을 건너뜁니다' },
+  { name: 'answer', valueLabel: '<n>', summary: 'card interview, scene plot --step, chronology interview --step: 작가가 고른 선택지 번호' },
+  { name: 'write', valueLabel: '<text>', summary: 'card interview, scene plot --step: 작가가 직접 쓴 답 / chronology interview --step, chronology take: 고쳐서 받는 글' },
+  { name: 'skip', summary: 'card interview, scene plot --step, chronology interview --step: 이 질문을 건너뜁니다' },
   { name: 'confirm', valueLabel: '<n>', summary: 'card interview --step: 직접 쓴 답을 읽은 값 확인 (1 = 맞다)' },
   { name: 'rename', valueLabel: '<name>', summary: 'card interview --step: 직접 쓴 답에 새 값 이름을 붙입니다' },
-  { name: 'finish', summary: 'card interview --step: 세션을 끝내고 카드 제안으로 증류합니다 / scene plot --step: 남은 질문을 두고 비트를 씁니다' },
+  { name: 'finish', summary: 'card interview --step: 세션을 끝내고 카드 제안으로 증류합니다 / scene plot --step: 남은 질문을 두고 비트를 씁니다 / chronology interview --step: 남은 제안을 두고 끝냅니다' },
   { name: 'abandon', summary: 'card interview --step: 증류 없이 세션을 닫습니다 (답한 표는 남음)' },
   {
     name: 'replace-candidates',

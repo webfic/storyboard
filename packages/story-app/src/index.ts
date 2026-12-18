@@ -111,6 +111,11 @@ export type {
   ChronologyEventFields,
   ChronologyView,
 } from '#app/planning/chronologyManager';
+export type {
+  ChronologyProposalDecision,
+  ChronologyProposalRun,
+  DescribedChronologyProposal,
+} from '#app/planning/chronologyProposalDesk';
 export {
   type CheckDraftResult,
   type DraftCheckKind,

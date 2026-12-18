@@ -1,5 +1,3 @@
-import { posix } from 'node:path';
-
 import {
   type IProjectRepository,
   projectThreadsOfStructure,
@@ -7,6 +5,7 @@ import {
 } from '@storyboard/story-model';
 import {
   STORYBOARD_RELATIVE_PATHS,
+  joinStoryPath,
   parseStoryStructure,
   serializeStoryStructure,
   type ProjectSetting,
@@ -17,12 +16,12 @@ import {
 import type { IFileSystem } from '@storyboard/story-host';
 import { parseProjectJson, serializeProjectJson } from '#planning/rules/projectJson';
 
-const structureFileName: string = posix.basename(STORYBOARD_RELATIVE_PATHS.structure);
+const structureFileName: string = STORYBOARD_RELATIVE_PATHS.structure.slice(
+  STORYBOARD_RELATIVE_PATHS.structure.lastIndexOf('/') + 1,
+);
 
 function structureUriBeside(projectJsonUri: StoryUri): StoryUri {
-  return projectJsonUri.with({
-    path: posix.join(posix.dirname(projectJsonUri.path), structureFileName),
-  });
+  return joinStoryPath(projectJsonUri, '..', structureFileName);
 }
 
 const emptySetting: ProjectSetting = {

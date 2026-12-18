@@ -24,6 +24,7 @@ import {
   type NovelRunModeOption,
   type NovelStageState,
 } from '#ui/lib/novelRunView';
+import { downloadText, manuscriptFileNameOf } from '#ui/lib/manuscriptDownload';
 import { callRpc } from '#ui/lib/rpcClient';
 import type { IRpcTransport } from '#ui/lib/rpcTransport';
 import { useHostMessages, useScreenTransport } from '#ui/lib/screenTransport';
@@ -299,6 +300,10 @@ export function RunDrawer({ scenes, selectedStem, onSelectScene, onClose }: RunD
         </div>
       </DrawerSection>
 
+      <DrawerSection title="원고">
+        <ManuscriptDownload />
+      </DrawerSection>
+
       <DrawerSection title="진행 로그">
         {progressLog.length === 0 ? (
           <p className="m-0 text-xs text-sb-fg-muted">{isIdle ? '실행하면 여기에 진행이 나옵니다.' : '시작하는 중…'}</p>
@@ -382,6 +387,50 @@ function CostMeter({ costUsd, budgetUsd }: { readonly costUsd: number; readonly 
         >
           <div className="h-1.5 rounded-full bg-sb-accent-background" style={{ width: `${percent}%` }} />
         </div>
+      )}
+    </div>
+  );
+}
+
+const unavailableManuscriptNotes: Readonly<Record<'no-work' | 'not-assembled', string>> = {
+  'no-work': '열린 작품이 없습니다.',
+  'not-assembled': '조립된 원고가 아직 없습니다. 장편 실행을 «원고 조립»까지 돌리면 받을 수 있습니다.',
+};
+
+function ManuscriptDownload(): React.ReactElement {
+  const transport: IRpcTransport = useScreenTransport();
+  const [note, setNote] = useState<string | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const download = async (): Promise<void> => {
+    setIsLoading(true);
+    setNote(undefined);
+    try {
+      const exported: StoryboardResponsePayload<'manuscript.export'> = await callRpc(transport, 'manuscript.export', {});
+      if (exported.isReady && exported.markdown !== undefined) {
+        downloadText(manuscriptFileNameOf(exported.projectName ?? ''), exported.markdown);
+        setNote('원고를 받았습니다.');
+      } else if (exported.reason === 'failed' || exported.reason === undefined) {
+        setNote(exported.message ?? '원고를 읽지 못했습니다.');
+      } else {
+        setNote(unavailableManuscriptNotes[exported.reason]);
+      }
+    } catch (error: unknown) {
+      setNote(error instanceof Error ? error.message : String(error));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Button variant="secondary" disabled={isLoading} onClick={() => void download()}>
+        {isLoading ? '원고를 모으는 중…' : '원고 받기 (.md)'}
+      </Button>
+      {note === undefined ? null : (
+        <p role="status" className="m-0 text-xs text-sb-fg-muted">
+          {note}
+        </p>
       )}
     </div>
   );

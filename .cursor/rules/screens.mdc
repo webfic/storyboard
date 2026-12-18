@@ -29,7 +29,7 @@ alwaysApply: false
 
 ## UX
 
-- Style with the `sb-*` tailwind tokens, which read the theme variables the host page defines (`theme.css`; names keep the `--vscode-*` form); no hard-coded theme colors.
+- Style with the `sb-*` tailwind tokens, which read the `--sb-*` theme variables `story-ui` ships in `src/theme.css` (a host page may override one, as the phone app does for the font size); no hard-coded theme colors.
 - Stay responsive during long host work: loading, empty, cancel, and error states should be explicit. Screen state is transient; ask the host again rather than copy persisted state.
 
 ## Tests

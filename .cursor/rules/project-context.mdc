@@ -1,5 +1,5 @@
 ---
-description: Storyboard identity (a CLI and a desktop app over one engine), boundaries, and source of truth
+description: Storyboard identity (a CLI, a desktop app and a phone app over one engine), boundaries, and source of truth
 alwaysApply: true
 ---
 
@@ -7,7 +7,7 @@ alwaysApply: true
 
 ## Identity
 
-- `storyboard` is two apps over one engine: a CLI (`apps/cli`, the reference implementation) and a desktop app (`apps/desktop`, Electron). Cline (a local checkout) is a **reference for patterns only**—do not copy implementation blindly or treat Cline as a dependency contract.
+- `storyboard` is three apps over one engine: a CLI (`apps/cli`, the reference implementation), a desktop app (`apps/desktop`, Electron) and a phone app (`apps/mobile`, a PWA whose web worker runs the engine). Cline (a local checkout) is a **reference for patterns only**—do not copy implementation blindly or treat Cline as a dependency contract.
 - Prefer **incremental scaffolding**; keep the first version smaller than Cline’s mature stack unless the user asks for more.
 - Treat `scene/NNN-slug.card/ → draft/NNN-slug.md`, cards with their fact statements, and draft checks as the first working slice of a larger autonomous fiction pipeline rather than the final product boundary.
 
@@ -73,7 +73,7 @@ alwaysApply: true
 
 ## Current layout
 
-The repo root is a private npm workspaces monorepo (`apps/*`, `packages/*`, `tests/*`) with two apps over one engine (CLI, desktop). The engine is the module packages (`packages/story-*`, one per domain, each behind a desk) over the shared vocabulary (`story-model`, `story-contracts`, `story-format`); each app supplies host adapters and nothing else, and the desktop app also draws the screen packages.
+The repo root is a private npm workspaces monorepo (`apps/*`, `packages/*`, `tests/*`) with three apps over one engine (CLI, desktop, phone). The engine is the module packages (`packages/story-*`, one per domain, each behind a desk) over the shared vocabulary (`story-model`, `story-contracts`, `story-format`); each app supplies host adapters and nothing else, and the desktop app also draws the screen packages.
 
 ```text
 packages/story-format/src/    # bottom of BASE_PACKAGE_ORDER; browser-safe, imports no package
@@ -111,7 +111,9 @@ packages/story-interviews/src/     # Interview question strategies, option rules
 packages/story-studio/src/         # Studio session and follow-up stores (flow in story-app/src/studio/)
 packages/story-workspace/src/      # Run lock store, AGENTS.md guide text (flow in story-app/src/workspace/)
 packages/story-novel/src/          # Novel run record and review stores (flow in story-app/src/novel/)
-packages/story-host-node/src/      # The only package that uses Node, imported by no package: Node fs, workspace locator, SQLite host for the cache database, host process, CLI runner, login callback server, NodeUri, the settings file stores and watcher
+packages/story-host-node/src/      # The only package that uses Node, imported by no package: Node fs, SQLite host for the cache database, host process, CLI runner, login callback server, NodeUri, the settings file stores and watcher
+packages/story-host-web/src/       # Browser host for the phone app's worker, imported by no package: OPFS file system, preloaded config files, secrets file, host process, WebAssembly SQLite on its OPFS pool, WebUri
+apps/mobile/src/                   # The phone app: worker/ runs the engine per open work, ui/ draws the screens and the work shelf, shared/ holds the messages between them
 tests/packages/                    # The shared packages' tests (unit/), their stubs (stubs/) and the generation harness (harness/)
 ```
 

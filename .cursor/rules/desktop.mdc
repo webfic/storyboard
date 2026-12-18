@@ -6,13 +6,13 @@ alwaysApply: false
 
 # Desktop app (Electron)
 
-A window over the same engine the CLI runs: the main process builds `StoryboardApplication` and answers the screens, the window draws the shared screens (`@storyboard/story-ui`, see `screens.mdc`). Four tabs — 스튜디오, 카드, 씬, 설정 — and the File menu's «작품 열기…».
+A window over the same engine the CLI runs: the main process builds `StoryboardApplication` and answers the screens, the window draws the shared screens (`@storyboard/story-ui`, see `screens.mdc`). Tabs 원고 (desk and novel run drawer), 설정집, 스튜디오, with 설정 at the right; the File menu's «새 작품…» (an empty folder, then the new-work wizard) and «작품 열기…».
 
 ## Three processes, three folders
 
-- **`src/main/`** owns the engine, the file system, dialogs and menus. `main.ts` only starts `DesktopApplication` and disposes it before quitting; `DesktopApplication` builds `StoryboardApplication` from the Node host adapters (`story-host-node`: file system, workspace locator, SQLite host, `NodeHostProcess`, `NodeCliRunner`, the settings file stores; `SecretStore`/`ConfigBridge` from `story-settings` over those stores; `DesktopLogger`) with the run-lock owner `'desktop'` and attaches a `ScreenRpcServer` (`story-rpc-host`) through `IpcRpcChannel`.
+- **`src/main/`** owns the engine, the file system, dialogs and menus. `main.ts` only starts `DesktopApplication` and disposes it before quitting; `DesktopApplication` builds `StoryboardApplication` from the Node host adapters (`story-host-node`: file system, SQLite host, `NodeHostProcess`, `NodeCliRunner`, the settings file stores; `SingleWorkspaceLocator` from `story-host`; `SecretStore`/`ConfigBridge` from `story-settings` over those stores; `DesktopLogger`) with the run-lock owner `'desktop'` and attaches a `ScreenRpcServer` (`story-rpc-host`) through `IpcRpcChannel`.
 - **`src/preload/`** is the only bridge: `preload.ts` exposes `window.storyboardHost` (`send`, `onMessage`, `readCurrentWork`) through `contextBridge`; `hostChannels.ts` names the IPC channels (`storyboard:<name>`).
-- **`src/renderer/`** is a browser page (`index.html`) drawing `StoryboardScreens` over `PreloadRpcTransport`; `theme.css` defines the theme variables.
+- **`src/renderer/`** is a browser page (`index.html`) drawing `StoryboardScreens` over `PreloadRpcTransport`; the theme variables come with `story-ui` (`src/theme.css`).
 - `apps/desktop/scripts/check-architecture.mjs`: `main` imports `main` and `preload` only, `preload` and `renderer` only themselves, no cycles, every source import through `@/`; the app may import `story-rpc` and the screen packages (`refuseEnginePackages` with `canImportRpcContract`, `canImportScreens`).
 
 ## Main process

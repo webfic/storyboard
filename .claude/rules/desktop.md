@@ -3,16 +3,17 @@
 Follow these rules when changing the desktop app (`apps/desktop`, `storyboard-desktop`, Electron).
 It is a window over the same engine the CLI runs: its main process builds `StoryboardApplication`
 and answers the screens, and its window draws the shared screens (`@storyboard/story-ui`, see
-`.claude/rules/screens.md`). The window shows four tabs — 스튜디오, 카드, 씬, 설정 — and the File
-menu's «작품 열기…» picks the work folder.
+`.claude/rules/screens.md`). The window shows the tabs 원고 (the writer's desk with the novel run
+drawer), 설정집 and 스튜디오, with 설정 at the right; the File menu's «새 작품…» picks an empty
+folder (the screens then ask for the new work's contract) and «작품 열기…» picks a work folder.
 
 ## Three Processes, Three Folders
 
 - `src/main/` is Electron's main process. It owns the engine, the file system, dialogs and menus.
   `main.ts` only starts `DesktopApplication` when Electron is ready and disposes it before quitting.
   `DesktopApplication` builds `StoryboardApplication` from the Node host adapters
-  (`NodeFileSystem`, `NodeWorkspaceLocator`, `NodeSqlDatabaseHost`, `NodeHostProcess`,
-  `NodeCliRunner` and the settings file stores from `story-host-node`, `SecretStore` and
+  (`NodeFileSystem`, `NodeSqlDatabaseHost`, `NodeHostProcess`, `NodeCliRunner` and the
+  settings file stores from `story-host-node`, `SingleWorkspaceLocator` from `story-host`, `SecretStore` and
   `ConfigBridge` from `story-settings` over those stores, `DesktopLogger`) with the run-lock owner
   `'desktop'`, builds the handlers (`ScreenRpcHandlers`) and attaches a `ScreenRpcServer` from
   `story-rpc-host` to the window through `IpcRpcChannel`.
@@ -20,8 +21,8 @@ menu's «작품 열기…» picks the work folder.
   `window.storyboardHost` (`send`, `onMessage`, `readCurrentWork`) through `contextBridge`, and
   `hostChannels.ts` names the IPC channels (`storyboard:<name>`).
 - `src/renderer/` is the window: a browser page (`index.html`) whose `renderer.tsx` draws
-  `StoryboardScreens` over `PreloadRpcTransport`, with `theme.css` defining the theme variables the
-  screens read.
+  `StoryboardScreens` over `PreloadRpcTransport`; the theme variables the screens read come with
+  `story-ui` (`src/theme.css`).
 - `apps/desktop/scripts/check-architecture.mjs` holds the direction: `main` imports only `main` and
   `preload` (for the channel names), `preload` and `renderer` only themselves, and no cycles. Every
   source import goes through `@/` (`apps/desktop/src/`), and the app imports only what

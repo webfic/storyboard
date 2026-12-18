@@ -4,7 +4,7 @@ This document gives AI coding agents the project-specific context needed to work
 
 ## Project Identity
 
-`storyboard` is two apps over one engine: a CLI (`apps/cli`, the headline product and reference implementation) and a desktop app (`apps/desktop`, Electron) whose window draws the shared screens. Cline (a local checkout) is a reference for patterns, but do not copy implementation details blindly.
+`storyboard` is three apps over one engine: a CLI (`apps/cli`, the headline product and reference implementation), a desktop app (`apps/desktop`, Electron) whose window draws the shared screens, and a phone app (`apps/mobile`, a PWA) whose web worker runs the engine and whose page draws the same screens. Cline (a local checkout) is a reference for patterns, but do not copy implementation details blindly.
 
 ## Current Status
 
@@ -128,8 +128,16 @@ apps/desktop/                 # `storyboard-desktop` workspace: the Electron app
   src/
     main/                      # Main process: main.ts, DesktopApplication, DesktopWindow, IpcRpcChannel, WorkspacePicker, DesktopLogger
     preload/                   # preload.ts (contextBridge) and hostChannels.ts (the IPC channel names)
-    renderer/                  # index.html, renderer.tsx, PreloadRpcTransport, theme.css
+    renderer/                  # index.html, renderer.tsx, PreloadRpcTransport (the theme comes with story-ui)
   test/                        # Vitest suites for the main-process classes
+  scripts/                     # Architecture check
+apps/mobile/                  # `storyboard-mobile` workspace: the phone app (PWA, vite)
+  index.html, public/          # The page with its CSP, the web manifest, icon and offline service worker
+  src/
+    worker/                    # engineWorker.ts, MobileEngineHost (one engine per open work), WorkShelf, WorkerRpcChannel
+    ui/                        # main.tsx, MobileApp, WorkShelfScreen, WorkerConnection, the window lock
+    shared/                    # hostMessages.ts: the messages between the page and the worker
+  test/                        # Vitest suites (the engine host over a memory OPFS)
   scripts/                     # Architecture check
 ```
 

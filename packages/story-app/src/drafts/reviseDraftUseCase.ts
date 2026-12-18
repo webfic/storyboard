@@ -29,8 +29,11 @@ import {
   type Draft,
   type ProjectSetting,
   sceneBeatText,
+  chronologyCheckLines,
+  chronologyPromptLines,
   createDraft,
   formatBibleFactLines,
+  type ChronologyTelling,
   formatCharacterProfileLines,
   storyStateFactLines,
   parseDraft,
@@ -55,6 +58,7 @@ import {
 } from '#app/drafts/finalBeatCoverageTracer';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
+import { focalOf, tellingOf, type SceneChronologyTeller } from '#app/memory/sceneChronologyTeller';
 import type { StoryLedger } from '@storyboard/story-memory';
 import { formatAugmentCards, type StoryboardAiService } from '@storyboard/story-ai';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
@@ -278,6 +282,13 @@ async function loadSkeletonFactLines(
   return (recorded?.skeletonFacts ?? []).map((fact) => `${skeletonFactLabel} — ${fact}`);
 }
 
+interface ReviseContextOptions {
+  readonly jumpMinutes: number;
+  readonly chronologyTeller: Pick<SceneChronologyTeller, 'tell'>;
+}
+
+const chronologyFactLabel: string = '씬 사이';
+
 interface ReviseSceneSources {
   readonly scene: SceneFile;
   readonly context: SceneContext;
@@ -296,7 +307,7 @@ async function prepareReviseDraftContext(
   draftUri: StoryUri,
   sceneStem: string,
   sceneCacheRepository: ISceneCacheRepository | undefined,
-  jumpMinutes: number,
+  options: ReviseContextOptions,
 ): Promise<ReviseDraftContext> {
   const sources: ReviseSceneSources = await loadReviseSceneSources(
     projectRepository,
@@ -313,11 +324,19 @@ async function prepareReviseDraftContext(
     paths,
     sources,
     sceneCacheRepository,
-    jumpMinutes,
+    options.jumpMinutes,
+  );
+  const chronology: ChronologyTelling | undefined = tellingOf(
+    await options.chronologyTeller.tell(paths.workspaceRoot, sceneStem, focalOf(sources.reviseNarration.narration)),
   );
 
   const draft: Draft = parseDraft(await readDraftFile(draftUri, fs));
-  const loop: ReviseLoopContext = buildReviseLoopContext(draft, factLines, sources);
+  const loop: ReviseLoopContext = buildReviseLoopContext(
+    draft,
+    [...factLines, ...chronologyPromptLines(chronology).map((line) => `${chronologyFactLabel} — ${line}`)],
+    sources,
+    chronologyCheckLines(chronology),
+  );
 
   return { draft, beats: loop.beats, loop };
 }
@@ -392,6 +411,7 @@ function buildReviseLoopContext(
   draft: Draft,
   factLines: string[],
   sources: ReviseSceneSources,
+  secretLines: readonly string[],
 ): ReviseLoopContext {
   const { scene, context, setting } = sources;
 
@@ -400,6 +420,7 @@ function buildReviseLoopContext(
     intent: scene.body,
     beats: (scene.card?.beats ?? []).map(sceneBeatText),
     factLines,
+    ...(secretLines.length === 0 ? {} : { secretLines }),
     castProfileLines: context.characters.flatMap(formatCharacterProfileLines),
     characterNames: context.characters.map((character) => character.name),
     characterCards: formatAugmentCards(context.characters, undefined),
@@ -433,6 +454,7 @@ export interface ReviseDraftUseCaseDependencies {
   readonly sceneCache: ISceneCacheRepository;
   readonly revisionPlanRecorder: RevisionPlanRecorder;
   readonly draftHistoryArchiver: DraftHistoryArchiver;
+  readonly chronologyTeller: Pick<SceneChronologyTeller, 'tell'>;
 }
 
 export class ReviseDraftUseCase {
@@ -490,7 +512,10 @@ export class ReviseDraftUseCase {
       draftUri,
       sceneStem,
       sceneCache,
-      this.resolveTuning().sceneBreakTimeJumpMinutes,
+      {
+        jumpMinutes: this.resolveTuning().sceneBreakTimeJumpMinutes,
+        chronologyTeller: this.dependencies.chronologyTeller,
+      },
     );
 
     const loopResult: ReviseLoopResult = await this.runReviseLoop(

@@ -17,4 +17,14 @@ describe("ContinuityCheckPrompt golden", () => {
   it.each(["generic", "xs"] as const)("renders empty facts for the %s variant", (variant) => {
     expect(ContinuityCheckPrompt.build(body, [], variant)).toMatchSnapshot()
   })
+
+  it.each(["generic", "xs"] as const)("numbers the secrets of the chronology for the %s variant (#339)", (variant) => {
+    const secrets = ["7년 전, 준: 준이 남의 편지를 숨긴다 · 아는 인물: 준", "2일째, 소라: 소라가 섬을 떠난다 · 아는 인물: 소라"]
+
+    expect(ContinuityCheckPrompt.build(body, facts, variant, false, secrets)).toMatchSnapshot()
+  })
+
+  it("renders exactly the old prompt without secrets (#339)", () => {
+    expect(ContinuityCheckPrompt.build(body, facts, "generic", false, [])).toEqual(ContinuityCheckPrompt.build(body, facts))
+  })
 })

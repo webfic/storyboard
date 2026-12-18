@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   STORYBOARD_RELATIVE_PATHS,
   type PipelineStageDefinition,
+  type ToldChronology,
   type ToldTimetableBeat,
 } from '@storyboard/story-format';
 
@@ -89,6 +90,7 @@ export interface TracePipelinePlan {
   readonly stageIds: readonly string[];
   readonly catalog: readonly PipelineStageDefinition[];
   readonly timetable?: readonly ToldTimetableBeat[];
+  readonly chronology?: ToldChronology;
 }
 
 export type DraftGenerationStepId =

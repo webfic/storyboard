@@ -1,6 +1,7 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IDraftRepository, SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
+import type { SceneChronologyTeller } from '#app/memory/sceneChronologyTeller';
 import type { SceneInputHasher } from '#app/memory/sceneInputHasher';
 import type { StoryLedger } from '@storyboard/story-memory';
 import type { GenerationTraceRecorder } from '@storyboard/story-ai';
@@ -80,6 +81,7 @@ export interface GenerateStoryStateUseCaseDependencies {
   readonly sceneNarration: SceneNarrationResolver;
   readonly chapterOutlines: IChapterOutlineStore;
   readonly chapterSummaryLedger: IChapterSummaryLedger;
+  readonly chronologyTeller: Pick<SceneChronologyTeller, 'tell'>;
 }
 
 export class GenerateStoryStateUseCase {

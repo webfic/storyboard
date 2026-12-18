@@ -19,6 +19,16 @@ describe("resolveAgent", () => {
   })
 })
 
+describe("adaptContinuityIssues", () => {
+  it("leaves the reason of a finding about a secret out of the note (#339)", () => {
+    const [issue] = adaptContinuityIssues([
+      { original: "편지 이야기", reason: "준이 남의 편지를 숨긴 일을 이미 안다", severity: "high", secret: true }
+    ])
+
+    expect(issue?.note).toBe('"편지 이야기" — 아직 밝히지 않은 일을 정하고 있다. 이 사실을 정하지 말 것')
+  })
+})
+
 describe("adaptCritiqueIssues", () => {
   it("routes voice issues to persona and resolves cardId from the excerpt", () => {
     const issues: DraftCritiqueIssue[] = [

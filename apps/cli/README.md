@@ -353,6 +353,16 @@ entries without writing them. `draft generate` does not fill gaps, so a draft ma
 Off-screen entries reach generation only as notes: under the beat in the skeleton and the actor stage
 («(화면 밖: …)», with whether the point-of-view character knows), and as a fact for the continuity check.
 
+When `.storyboard/chronology.yaml` places a scene on a day, `draft generate` tells the skeleton and the
+actor stage what happened between scenes, under `[씬 사이]`: the gap to the scene before in reading order
+(«앞 씬과의 사이: 사흘 뒤, 저녁», no date or day count) and, at most 8 lines, what the cast did off screen
+since they last appeared, each with whether the point-of-view character knows it. An event is a secret
+until the scene its `reveal` names; a secret goes to no generation prompt, only to the continuity check
+under `[밝히지 않은 일]`, and a finding about it reaches the rewrite as «이 사실을 정하지 말 것» without
+its reason. With `tell: true` it is told once someone who knows it is in the scene. The trace's
+`plan.json` records what was told and kept back under `chronology`, and a change to what a scene is told
+makes its draft stale. A work without a chronology gets the same prompts as before.
+
 ```bash
 storyboard scene set 3 --target-words 20000
 storyboard scene set --all --target-words 20000

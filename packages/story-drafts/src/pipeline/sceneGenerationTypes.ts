@@ -91,6 +91,7 @@ export interface RunSceneGenerationPipelineInput {
   readonly sceneStem?: string;
   readonly backgroundId?: string;
   readonly canonFactLines?: readonly string[];
+  readonly chronologyLines?: readonly string[];
   readonly characterKnowledge?: ReadonlyMap<string, readonly string[]>;
   readonly characterRelations?: ReadonlyMap<string, readonly string[]>;
   readonly useContextCondense?: boolean;

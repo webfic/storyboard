@@ -41,6 +41,20 @@ describe("the physical viewpoint", () => {
   })
 })
 
+describe("a finding about a secret of the chronology (#339)", () => {
+  it("passes only its place and «do not settle this» to the rewrite", () => {
+    const issues: ContinuityIssueLike[] = [
+      { original: "편지 이야기", reason: "준이 남의 편지를 숨긴 일을 이미 안다", severity: "high", secret: true },
+      { original: "파란 눈", reason: "색 모순", severity: "high" }
+    ]
+
+    expect(buildRevisionInstructions(issues, [])).toEqual([
+      '설정 모순: "편지 이야기" — 아직 밝히지 않은 일을 정하고 있다. 이 사실을 정하지 말 것',
+      '설정 모순: "파란 눈" — 색 모순'
+    ])
+  })
+})
+
 describe("coerceCritiqueIssues", () => {
   it("leaves a withdrawn finding out of the blocking count and the rewrite instructions (#312)", () => {
     const issues: DraftCritiqueIssue[] = coerceCritiqueIssues(

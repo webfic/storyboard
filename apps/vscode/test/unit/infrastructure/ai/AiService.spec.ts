@@ -138,6 +138,24 @@ describe("StoryboardAiService", () => {
     ])
   })
 
+  it("marks the findings about a secret of the chronology, and checks with secrets alone (#339)", async () => {
+    const capture: MessageCapture = {}
+    const service = createAiService({
+      completionText:
+        '[{"start":0,"end":2,"original":"편지","reason":"아직 밝히지 않은 일","severity":"high","secret":1},' +
+        '{"start":3,"end":5,"original":"알았다","reason":"준이 남의 편지를 숨긴 일을 이미 안다","severity":"high"},' +
+        '{"start":6,"end":8,"original":"파란 눈","reason":"색 모순","severity":"low"}]',
+      capture
+    })
+
+    const issues = await service.checkContinuity("편지를 알았다 파란 눈", [], {
+      secrets: ["7년 전, 준: 준이 남의 편지를 숨긴다 · 아는 인물: 준"]
+    })
+
+    expect(issues.map((issue) => issue.secret)).toEqual([true, true, undefined])
+    expect(capture.lastMessages?.[1]?.content).toContain("[밝히지 않은 일]\n1. 7년 전, 준: 준이 남의 편지를 숨긴다")
+  })
+
   it("drops the continuity findings the check itself says need no fix (#312)", async () => {
     const service = createAiService({
       completionText:

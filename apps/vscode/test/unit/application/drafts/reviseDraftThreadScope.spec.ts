@@ -54,6 +54,7 @@ import { DraftHistoryArchiver, RevisionPlanRecorder, SceneNarrationResolver } fr
 import { ReviseDraftUseCase } from '../../../../../../packages/story-app/src/drafts/reviseDraftUseCase';
 import { StoryLedger } from '@storyboard/story-memory';
 import { SceneContextReader } from '../../../../../../packages/story-app/src/memory/sceneContextReader';
+import type { SceneChronologyReading } from '../../../../../../packages/story-app/src/memory/sceneChronologyTeller';
 import { ChapterOutlineStore } from '@storyboard/story-scenes';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { NarratorCardRepository } from '@storyboard/story-cards';
@@ -236,6 +237,7 @@ async function reviseAlleyScene(fs: InMemoryFileSystem): Promise<void> {
       scenes,
       fileSystem: fs,
     }),
+    chronologyTeller: { tell: async (): Promise<SceneChronologyReading> => ({ kind: 'none' }) },
   });
 
   await useCase.execute({

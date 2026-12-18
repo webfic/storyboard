@@ -2,6 +2,7 @@ import type { AiGateway } from '@storyboard/story-ai';
 import { type BeatLocationSource, computeDraftRunFingerprint, type DraftHistoryArchiver, type DraftRunFingerprint, type DraftRunReuse, type DraftRunStop, emptyDraftBodyMessage, type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, type IScenePipelineObserver, type RunSceneGenerationPipelineResult, type SceneDraftCheckpointRun, SceneDraftCheckpoints, SceneGenerationPipelineCancelledError, type SceneGenerationPipelineTaskProviders, type SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { DraftInputRecord } from '@storyboard/story-memory';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
+import type { SceneChronologyTeller } from '#app/memory/sceneChronologyTeller';
 import type { SceneInputHasher } from '#app/memory/sceneInputHasher';
 import type { StoryLedger } from '@storyboard/story-memory';
 import { FinalBeatCoverageTracer } from '#app/drafts/finalBeatCoverageTracer';
@@ -35,8 +36,11 @@ import {
   type StoryUri,
   type BackgroundCard,
   type Draft,
+  chronologyPromptLines,
   createDraft,
+  describeToldChronology,
   joinCardText,
+  type ToldChronology,
   parseDraft,
   serializeDraft,
   sceneBeatText,
@@ -127,6 +131,7 @@ export interface GenerateDraftUseCaseDependencies {
   readonly sceneMemory: ISceneMemoryStores;
   readonly draftHistoryArchiver: DraftHistoryArchiver;
   readonly chapterSummaryRefresher: ChapterSummaryRefresher;
+  readonly chronologyTeller: Pick<SceneChronologyTeller, 'tell'>;
 }
 
 export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, GenerateDraftResult> {
@@ -507,6 +512,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
       styleDirective,
       previousContext,
       canonFactLines: inputs.canonFactLines,
+      chronologyLines: chronologyPromptLines(inputs.chronology),
       characterKnowledge: inputs.characterKnowledge,
       characterRelations: inputs.characterRelations,
       providers,
@@ -518,7 +524,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
         request.onPipelineProgress?.(stage, current, total);
       },
       shouldCancel: request.shouldCancel,
-      observer: this.tracePipelineStages(paths.workspaceRoot, checkpoint),
+      observer: this.tracePipelineStages(paths.workspaceRoot, checkpoint, describeToldChronology(inputs.chronology)),
       useContextCondense: configBridge.isAiContextCondenseEnabled(),
       sectionOutputLimit: configBridge.getSectionOutputLimit(),
       tuning: configBridge.getSceneGenerationTuning(),
@@ -607,6 +613,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
   private tracePipelineStages(
     workspaceRoot: StoryUri,
     checkpoint: SceneDraftCheckpointRun,
+    chronology: ToldChronology | undefined,
   ): IScenePipelineObserver {
     const recorder: GenerationTraceRecorder = this.dependencies.traceRecorder;
 
@@ -617,6 +624,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
           stageIds,
           catalog: sceneStageCatalog,
           ...(timetable.some(({ time, relation }) => time !== undefined || relation.kind === 'aside') ? { timetable } : {}),
+          ...(chronology === undefined ? {} : { chronology }),
         });
       },
       onEvent: (event): void => {

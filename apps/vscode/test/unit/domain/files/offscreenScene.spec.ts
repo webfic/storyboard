@@ -20,9 +20,25 @@ const chronology: StoryChronology = {
     { id: "e2", when: { day: 3, clock: "14:00", until: "17:30" }, what: "병원에 간다", who: ["sora-id"], from: "author" },
     { id: "e3", when: { day: 3, part: "night" }, what: "몰래 편지를 쓴다", who: ["jun-id"], reveal: "scene-z", from: "author" },
     { id: "e4", when: { day: 2, clock: "18:00" }, what: "전날 일", who: ["jun-id"], from: "author" },
-    { id: "e5", when: { day: 3, clock: "09:00" }, what: "모두 아침을 먹는다", who: ["hana-id"], reveal: "scene-z", tell: true, from: "author" }
+    { id: "e5", when: { day: 3, clock: "09:00" }, what: "모두 아침을 먹는다", who: ["hana-id"], reveal: "scene-z", tell: true, from: "author" },
+    {
+      id: "e6",
+      when: { day: 3, clock: "07:00" },
+      what: "남의 부탁으로 짐을 맡는다",
+      who: ["jun-id"],
+      knows: ["sora-id"],
+      reveal: "scene-z",
+      tell: true,
+      from: "author"
+    }
   ]
 }
+
+const readingOrder = [
+  { id: "scene-a", order: 1 },
+  { id: "scene-z", order: 5 },
+  { id: "scene-b", order: 6 }
+]
 
 describe("findCoveringEvents (#339)", () => {
   it("finds an event of the same person that falls inside the absence on the scene's day", () => {
@@ -51,10 +67,29 @@ describe("findCoveringEvents (#339)", () => {
 
 describe("listToldDayEvents (#339)", () => {
   it("lists only the day's events of the cast that may be told", () => {
-    const told = listToldDayEvents(chronology, "scene-a", ["jun-id", "hana-id"])
+    const told = listToldDayEvents(chronology, readingOrder, "scene-a", ["jun-id", "hana-id"])
 
     expect(told.map((event) => event.id)).toEqual(["e1", "e5"])
-    expect(listToldDayEvents(chronology, "scene-unplaced", ["jun-id"])).toEqual([])
+    expect(listToldDayEvents(chronology, readingOrder, "scene-unplaced", ["jun-id"])).toEqual([])
+  })
+
+  it("tells a secret after the scene that reveals it, and a told secret only with someone who knows it", () => {
+    const placedLater: StoryChronology = {
+      ...chronology,
+      scenes: [...chronology.scenes, { scene: "scene-b", day: 3, from: "author" }]
+    }
+
+    expect(listToldDayEvents(placedLater, readingOrder, "scene-b", ["jun-id"]).map((event) => event.id)).toEqual([
+      "e1",
+      "e3",
+      "e6"
+    ])
+    expect(listToldDayEvents(chronology, readingOrder, "scene-a", ["jun-id", "sora-id"]).map((event) => event.id)).toEqual([
+      "e1",
+      "e2",
+      "e6"
+    ])
+    expect(listToldDayEvents(chronology, readingOrder, "scene-a", ["jun-id"]).map((event) => event.id)).toEqual(["e1"])
   })
 })
 

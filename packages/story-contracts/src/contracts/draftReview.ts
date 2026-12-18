@@ -28,6 +28,13 @@ export interface ContinuityIssueLike {
   readonly reason: string;
   readonly severity: Severity;
   readonly sceneStem?: string;
+  readonly secret?: boolean;
+}
+
+const secretRewriteReason: string = '아직 밝히지 않은 일을 정하고 있다. 이 사실을 정하지 말 것';
+
+export function rewriteReasonOf(issue: ContinuityIssueLike): string {
+  return issue.secret === true ? secretRewriteReason : issue.reason;
 }
 
 export const critiqueCategoryLabels: Record<CritiqueCategory, string> = {
@@ -143,7 +150,7 @@ export function buildRevisionInstructions(
   const instructions: string[] = [];
 
   for (const issue of continuityIssues) {
-    instructions.push(`설정 모순: "${issue.original}" — ${issue.reason}`);
+    instructions.push(`설정 모순: "${issue.original}" — ${rewriteReasonOf(issue)}`);
   }
 
   for (const issue of critiqueIssues) {

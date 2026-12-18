@@ -1,4 +1,6 @@
 import { SceneContextReader } from '#app/memory/sceneContextReader';
+import { SceneChronologyTeller, tellingOf } from '#app/memory/sceneChronologyTeller';
+import { ChronologyRepository } from '@storyboard/story-planning';
 import {
   computeSceneInputHash,
   deriveSceneGrounding,
@@ -11,13 +13,15 @@ import {
 import type {
   StoryboardProjectPaths,
 } from '@storyboard/story-model';
-import type {
-  BibleFact,
-  ProjectFormat,
-  SceneContext,
-  SceneContextWorkspacePaths,
-  SceneFile,
-  StoryUri,
+import {
+  chronologyHashInput,
+  type BibleFact,
+  type ChronologyHashInput,
+  type ProjectFormat,
+  type SceneContext,
+  type SceneContextWorkspacePaths,
+  type SceneFile,
+  type StoryUri,
 } from '@storyboard/story-format';
 import type { IFileSystem } from '@storyboard/story-host';
 
@@ -62,7 +66,15 @@ export function memoizeFileReads(fileSystem: IFileSystem): IFileSystem {
 }
 
 export class SceneInputHasher {
-  public constructor(private readonly dependencies: SceneInputHasherDependencies) {}
+  private readonly chronologyTeller: SceneChronologyTeller;
+
+  public constructor(private readonly dependencies: SceneInputHasherDependencies) {
+    this.chronologyTeller = new SceneChronologyTeller({
+      chronology: new ChronologyRepository(dependencies.fileSystem),
+      scenes: dependencies.scenes,
+      cards: dependencies.cards,
+    });
+  }
 
   public async computeCurrent(
     paths: StoryboardProjectPaths,
@@ -89,6 +101,9 @@ export class SceneInputHasher {
     const ctxPaths: SceneContextWorkspacePaths = sceneContextPaths(paths);
     const context: SceneContext = await reader.build(ctxPaths, scene);
     const bibleFacts: readonly BibleFact[] = await reader.resolveBibleFacts(ctxPaths, context);
+    const chronology: ChronologyHashInput | undefined = chronologyHashInput(
+      tellingOf(await this.chronologyTeller.tell(paths.workspaceRoot, scene.stem)),
+    );
 
     return computeSceneInputHash({
       sceneBody: context.scene.body,
@@ -99,6 +114,7 @@ export class SceneInputHasher {
       sceneBreakJoiner: settings.sceneBreakJoiner,
       grounding: deriveSceneGrounding(context.scene, context.background),
       narration: sceneNarrationHashInput(context.scene),
+      ...(chronology === undefined ? {} : { chronology }),
     });
   }
 }

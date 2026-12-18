@@ -18,15 +18,27 @@ export function listBeatTimes(beats: readonly SceneBeat[] | undefined): string[]
   );
 }
 
+export interface SkeletonContextFacts {
+  readonly canonFactLines?: readonly string[];
+  readonly chronologyLines?: readonly string[];
+}
+
+const chronologyNote: string =
+  '앞 씬이 끝난 뒤 이 씬이 시작되기까지 흐른 때와, 그 사이 인물이 화면 밖에서 한 일이다. 이 일을 장면으로 다시 그리지 말고, 필요할 때만 인물의 말이나 생각으로 비춘다. 시점 인물이 모르는 일은 시점 인물이 아는 것처럼 쓰지 않는다. «아직 밝히지 않은 일»은 본문에서 드러내지 않는다.';
+
 export function buildSkeletonContext(
   previousContext: string | undefined,
-  canonFactLines: readonly string[] | undefined,
+  facts: SkeletonContextFacts,
 ): string | undefined {
+  const { canonFactLines, chronologyLines } = facts;
   const sections: string[] = [
     canonFactLines && canonFactLines.length > 0
       ? `[설정 메모]\n${canonFactLines.map((line) => `- ${line}`).join('\n')}\n(작가 참고용 배경지식이다. 인물이 아직 모르는 사실을 대사·사건으로 드러내지 마라.)`
       : undefined,
     previousContext,
+    chronologyLines && chronologyLines.length > 0
+      ? `[씬 사이]\n${chronologyLines.map((line) => `- ${line}`).join('\n')}\n(${chronologyNote})`
+      : undefined,
   ].filter((section): section is string => Boolean(section));
 
   return sections.length > 0 ? sections.join('\n\n') : undefined;

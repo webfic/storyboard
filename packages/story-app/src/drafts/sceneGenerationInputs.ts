@@ -15,8 +15,11 @@ import {
   sceneNarrationHashInput,
 } from '@storyboard/story-model';
 import {
+  chronologyHashInput,
   formatBibleFactLines,
   parseSceneFileName,
+  type ChronologyHashInput,
+  type ChronologyTelling,
   SceneParseError,
   type NarrationDirective,
   findUnknownBeatCast,
@@ -33,6 +36,13 @@ import type {
 } from '@storyboard/story-contracts';
 import { type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, resolveSceneBreakJoiner, type SceneNarrationResolver, type SceneThreadContext } from '@storyboard/story-drafts';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
+import {
+  focalOf,
+  tellingOf,
+  warningOf,
+  type SceneChronologyReading,
+  type SceneChronologyTeller,
+} from '#app/memory/sceneChronologyTeller';
 import type { SceneInputHasher } from '#app/memory/sceneInputHasher';
 import type { StoryLedger } from '@storyboard/story-memory';
 import type { AiGateway } from '@storyboard/story-ai';
@@ -60,6 +70,7 @@ export interface SceneGenerationInputs {
   readonly characterKnowledge: ReadonlyMap<string, readonly string[]> | undefined;
   readonly characterRelations: ReadonlyMap<string, readonly string[]> | undefined;
   readonly sceneBreakJoiner: string | undefined;
+  readonly chronology: ChronologyTelling | undefined;
   readonly inputHash: string;
   readonly warnings: readonly string[];
   readonly draftUri: StoryUri;
@@ -93,6 +104,7 @@ export interface SceneGenerationInputsLoaderDependencies {
   readonly sceneNarration: SceneNarrationResolver;
   readonly chapterOutlines: IChapterOutlineStore;
   readonly chapterSummaryLedger: IChapterSummaryLedger;
+  readonly chronologyTeller: Pick<SceneChronologyTeller, 'tell'>;
 }
 
 type SceneGenerationTargetResult =
@@ -151,6 +163,7 @@ type SceneContextBundleResult =
       readonly characterKnowledge: ReadonlyMap<string, readonly string[]> | undefined;
       readonly characterRelations: ReadonlyMap<string, readonly string[]> | undefined;
       readonly sceneBreakJoiner: string | undefined;
+      readonly chronology: ChronologyTelling | undefined;
       readonly inputHash: string;
       readonly warnings: readonly string[];
       readonly threadPaths: ReturnType<typeof getStoryboardProjectPaths>;
@@ -168,6 +181,7 @@ interface SceneThreadSetup {
   readonly narration: NarrationDirective | undefined;
   readonly sceneBreakJoiner: string | undefined;
   readonly staleWarnings: readonly (string | undefined)[];
+  readonly chronology: SceneChronologyReading;
 }
 
 export class SceneGenerationInputsLoader {
@@ -231,6 +245,7 @@ export class SceneGenerationInputsLoader {
         characterRelations: contextResult.characterRelations,
         canonFactLines: contextResult.canonFactLines,
         sceneBreakJoiner,
+        chronology: contextResult.chronology,
         inputHash,
         warnings: contextResult.warnings,
         draftUri: draftPath(workspaceFolder.uri, scene.stem),
@@ -435,8 +450,13 @@ export class SceneGenerationInputsLoader {
       sceneBreakJoiner,
       scene.order,
     );
+    const chronology: SceneChronologyReading = await this.dependencies.chronologyTeller.tell(
+      paths.workspaceRoot,
+      scene.stem,
+      focalOf(narration),
+    );
 
-    return { thread, narration, sceneBreakJoiner, staleWarnings };
+    return { thread, narration, sceneBreakJoiner, staleWarnings, chronology };
   }
 
   private async auditThreadMemory(
@@ -512,13 +532,11 @@ function assembleSceneContextBundle(
   narrativeContext: NarrativeContext,
 ): SceneContextBundleResult {
   const { thread, narration, sceneBreakJoiner, staleWarnings } = setup;
-  const inputHash: string = computeBundleInputHash(
-    scene,
-    context,
-    project,
-    narrativeContext,
+  const chronology: ChronologyTelling | undefined = tellingOf(setup.chronology);
+  const inputHash: string = computeBundleInputHash(scene, context, project, narrativeContext, {
     sceneBreakJoiner,
-  );
+    chronology,
+  });
 
   return {
     ok: true,
@@ -529,8 +547,9 @@ function assembleSceneContextBundle(
     characterKnowledge: narrativeContext.characterKnowledge,
     characterRelations: narrativeContext.characterRelations,
     sceneBreakJoiner,
+    chronology,
     inputHash,
-    warnings: collectBundleWarnings(staleWarnings, scene, context),
+    warnings: collectBundleWarnings([...staleWarnings, warningOf(setup.chronology)], scene, context),
     threadPaths: thread.threadPaths,
     threadId: thread.threadId,
     narration,
@@ -552,17 +571,19 @@ function computeBundleInputHash(
   context: SceneContext,
   project: GenerationProject,
   narrativeContext: NarrativeContext,
-  sceneBreakJoiner: string | undefined,
+  extras: { readonly sceneBreakJoiner: string | undefined; readonly chronology: ChronologyTelling | undefined },
 ): string {
+  const chronology: ChronologyHashInput | undefined = chronologyHashInput(extras.chronology);
   return computeSceneInputHash({
     sceneBody: context.scene.body,
     characters: context.characters,
     background: context.background,
     format: project.format,
     bibleFacts: narrativeContext.bibleFacts,
-    sceneBreakJoiner,
+    sceneBreakJoiner: extras.sceneBreakJoiner,
     grounding: scene.frontmatter.grounding,
     narration: sceneNarrationHashInput(scene),
+    ...(chronology === undefined ? {} : { chronology }),
   });
 }
 

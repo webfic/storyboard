@@ -5,6 +5,7 @@ import {
   type SceneFile,
   type SceneGrounding,
   type BibleFact,
+  type ChronologyHashInput,
   type ProjectFormat,
   backgroundPlaceFacts,
   formatCardAttributes,
@@ -52,6 +53,7 @@ export interface SceneInputHashInput {
   readonly sceneBreakJoiner?: string;
   readonly grounding?: SceneGrounding;
   readonly narration?: SceneNarrationHashInput;
+  readonly chronology?: ChronologyHashInput;
 }
 
 export interface SceneNarrationHashInput {
@@ -259,6 +261,7 @@ export function computeSceneInputHash(input: SceneInputHashInput): string {
       ? { grounding: input.grounding }
       : {}),
     ...(hasNarrationInput(input.narration) ? { narration: input.narration } : {}),
+    ...(input.chronology === undefined ? {} : { chronology: input.chronology }),
   };
   const hash: string = createHash('sha256').update(JSON.stringify(digestSource)).digest('hex');
 

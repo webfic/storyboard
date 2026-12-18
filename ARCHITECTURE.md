@@ -278,6 +278,10 @@ events:
 - `from`은 적은 쪽이다(`author`·`agent`). CLI로 적으면 `author`다.
 - 엔진은 카드와 씬을 uuid로 가리키므로 씬 이름을 바꿔도 이 파일은 그대로다. `scene remove`는 그 씬의 자리를 지우고, 그 씬을 가리키던 `reveal`·`learns`를 다음 씬(마지막 씬이면 앞 씬)으로 옮긴 뒤 알려 준다. `card remove`는 그 카드를 사건의 `who`·`knows`·`learns`·`place`에서 빼고, `--force` 전에 이 파일을 가리키는 곳으로 보여 준다.
 - `chronology show`와 `doctor`는 모델 없이 어긋남을 찾는다. 한 인물이 같은 날 같은 시각에 두 곳에 있음(경고), 같은 때(`part`)에 두 곳에 있음(살펴볼 것), 회상 표시 없이 앞 씬보다 이른 씬, 알게 되는 씬에 나오지 않는 인물, 없는 씬·카드를 가리키는 항목이다. 읽지 못하는 파일은 `doctor`의 실패다.
+- 생성은 씬마다 연대기에서 알릴 것을 고른다(`format/chronologyTelling.ts`, 읽기는 `memory/sceneChronologyTeller.ts`). 씬이 날에 놓였으면 읽는 순서로 앞 씬(회상 씬은 건너뛴다)과의 간격과, 씬 인물이 마지막으로 나온 씬 뒤의 사건 가운데 알려도 되는 것(최근 8줄)을 `[씬 사이]`로 뼈대와 배우 뼈대의 중재에 넘긴다(`buildSkeletonContext`). 날짜와 «N일째»는 넘기지 않고, 사건마다 시점 인물이 아는지를 적는다. 퇴고에는 같은 줄이 «씬 사이 —»로 설정에 간다.
+- 알려도 되는지는 `format/chronologyKnowledge.ts`가 정한다. `reveal`이 지금 씬보다 뒤이거나 그 순서를 모르면 비밀이고, 비밀은 `tell: true`이며 아는 인물(`knows`, 비면 `who`, 앞 씬에서 `learns`한 인물)이 씬에 있을 때만 알린다. 밝히는 씬에서는 그 사건을 «이 씬에서 밝혀짐»과 함께 넘긴다. `scene plot`의 화면 밖 채우기(`listToldDayEvents`)도 같은 규칙을 쓴다.
+- 알리지 않는 비밀 가운데 씬 인물이 얽힌 것은 연속성 검사에만 `[밝히지 않은 일]`로 간다. 검사가 `secret`으로 표시한 지적과 이유가 비밀 줄과 겹치는 지적은 재작성에 이유 없이 «이 사실을 정하지 말 것»으로 간다(`rewriteReasonOf`). 일관성 검사, 비평, 재작성 프롬프트에는 비밀이 가지 않는다.
+- 씬에 알리는 내용(`chronologyHashInput`)은 씬 입력 해시(§4.10)에 들어가 «낡음»을 정한다. 연대기가 없거나 비었거나 그 씬에 알릴 것이 없으면 해시와 프롬프트는 그대로다. 읽지 못하는 연대기는 경고를 남기고 그 생성에 쓰지 않는다.
 
 ### 4.2 카드 번들 (`character/`·`background/`)
 
@@ -663,7 +667,7 @@ statements: []
 
 #### 무효화 (낡은 항목 판정)
 
-원장 항목은 **그것을 낳은 씬의 입력**(씬 본문·인물/배경 카드·확정 사실·format)에
+원장 항목은 **그것을 낳은 씬의 입력**(씬 본문·인물/배경 카드·확정 사실·format·연대기에서 그 씬에 알린 것)에
 매여 있다. 카드나 씬을 고친 뒤 그 씬을 다시 생성하지 않으면 원장만 옛 전제를 붙들고 있게 되고, 그
 사실이 다음 씬 프롬프트로 들어가 새 설정과 충돌한다. 페르소나 기억에는 `cardHash` 게이트가 있으나
 원장에는 없던 비대칭을 메우는 장치다.
@@ -718,7 +722,7 @@ statements: []
 | 파일 | 내용 |
 | --- | --- |
 | `run.json` | 형식 `version`, `kind`(`draft-generate`, 생성에 이어지지 않은 검수의 `draft-revise`, run 밖의 호출을 모으는 `ambient`), `status`(`running`·`completed`·`failed`·`cancelled`), 시작·종료 시각, 대상 씬, 실패 메시지 |
-| `plan.json` | 씬 파이프라인이 돌았을 때: 적용된 스테이지 순서(`stageIds`)와 그 시점의 스테이지 카탈로그(이름·필수·선택·대체·선행 조건). 순서에 없는 카탈로그 행이 실행되지 않은 스테이지다 |
+| `plan.json` | 씬 파이프라인이 돌았을 때: 적용된 스테이지 순서(`stageIds`)와 그 시점의 스테이지 카탈로그(이름·필수·선택·대체·선행 조건). 순서에 없는 카탈로그 행이 실행되지 않은 스테이지다. 연대기를 쓴 씬은 `chronology`도 남는다: 앞 씬과의 간격 `gap`, 생성에 알린 사건 id `told`, 검사에만 준 사건과 까닭 `checkOnly[{event, why}]`(`secret`·`no-knower`), 8줄을 넘어 뺀 사건 `overLimit` |
 | `stages/NNNNN.json` | 스테이지 또는 파이프라인 앞뒤 단계(`resolveSceneBeats`·`refreshChapterSummaries`·`updateStoryState`·`reviseLoop`) 한 번의 실행: 순번, 스테이지 id, `completed`·`failed`, 시작 시각·소요, 그 안에서 나간 첫 호출 번호와 호출 수, 실패 메시지 |
 | `calls/NNNNN.json` | 호출 한 건: 작업 이름, 프로바이더·모델, 요청 파라미터, 메시지별 본문 해시와 글자 수, 응답 해시·글자 수·끊김 여부와 프로바이더가 준 종료 사유 원문 `stopReason`(또는 오류 메시지), 토큰·비용, 시작 시각·소요, 태그(스테이지 안에서 나간 호출은 `tag.stage` 에 스테이지 id; 뼈대는 호출 번호 `skeletonCallIndex`·비트 번호 `beatIds`·`attempt`, 대사 다듬기는 인물 이름 `subject`·`attempt`, 살붙임은 구간 번호 `expansionSectionIndex`·그 구간이 쓴 비트 `beatIds`·`attempt`, 검수 재작성은 `revisionSectionIndex`·`attempt`; 재시도면 `retryReason`. 0.17.2 까지의 기록은 단계와 상관없이 `sectionIndex` 하나를 썼다) |
 | `events/NNNNN.json` | 호출 사이에 본문에 일어난 일 한 건: `output-rejected`(반려된 시도와 그 까닭, 반려된 본문), `output-kept-despite-violations`(재시도가 다해 위반이 남은 채 채택한 판, `attempt` 가 그 판의 시도 번호), `text-trimmed`(잘라내기 전후 본문과 규칙), `scene-breaks-restored`(장면 구분을 되살린 전후), `section-measured`(구간의 목표·뼈대·살붙임·최종 글자 수와, 그 구간이 쓴 비트 번호 `beatNumbers`. 비트는 `locateSkeletonBeats` 가 찾은 뼈대 문단에서 셈하고, 찾지 못하면 뼈대 호출마다 쓴 문단으로 대신 센다(호출 하나의 비트가 두 구간에 모두 적힐 수 있다). `startOffset` 은 살붙임이 끝난 원고에서 그 구간이 시작하는 글자 위치), `text-measured`(스테이지가 작업 중인 원고의 길이를 바꿨을 때 그 전후 글자 수 `lengths.before`·`after`. 검수 루프도 시작과 끝의 길이를 한 건 남긴다), `beats-checked`(뼈대가 비트를 담았는지 본 판정: 비트 번호·글·`present`/`missing`/`reversed`. 뼈대 기준이다. `trace.checkFinalBeats` 를 켜면 끝난 원고 기준의 판정이 `rule: final-draft` 로 한 건 더 남는다. 검수 루프가 이어지는 생성에서는 그 루프가 끝난 원고가 대상이고, 루프가 중단되거나 실패하면 판정하지 않는다), `dialogue-polished`(인물 한 명의 대사 다듬기 응답 하나: `subject` 가 인물, `lines` 에 번호별 뼈대 대사·다듬은 대사·반영 여부와 줄 단위 반려 까닭, `reasons` 에 장면 단위 반려 까닭), `revision-checked`(검수 회차의 검사 결과 한 줄과 재작성 지시, `attempt` 가 회차), `revision-accepted`·`revision-rejected`(검수가 다시 쓴 구간의 전후 본문과, 기각이면 `rule` 에 까닭; `revisionSectionIndex` 는 장면 구분으로 나눈 검수 구간 번호), `stage-reused`(멈춘 실행을 이어 할 때 건너뛴 스테이지 하나, `subject` 가 스테이지 id), `section-reused`(이어 한 살붙임이 그대로 쓴 구간 하나, `expansionSectionIndex`), `warning`(스테이지가 낸 경고 한 줄). 스테이지 id·그 단계의 구간 번호(`skeletonCallIndex`·`expansionSectionIndex`·`revisionSectionIndex`)·시도 번호가 붙는다 |

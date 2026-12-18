@@ -245,10 +245,7 @@ class BeatActingSession {
         priorPassages: priorPassages(this.beats, this.passages),
         grounding: run.context.scene.frontmatter.grounding,
         ...(run.design.length > 0 ? { design: run.design } : {}),
-        previousContext: buildSkeletonContext(
-          run.condensedPreviousContext,
-          run.input.canonFactLines,
-        ),
+        previousContext: buildSkeletonContext(run.condensedPreviousContext, run.input),
         ...(focal !== undefined && beat.cast.includes(focal) ? { innerCharacter: focal } : {}),
         catchphraseLimit: run.tuning.catchphrasePerBeatLimit,
         ...(isLast ? { endState: run.context.scene.card?.endState } : {}),

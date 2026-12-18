@@ -476,6 +476,7 @@ export class DraftManager {
       sceneMemory: memoryStores.sceneMemory,
       draftHistoryArchiver: stores.draftHistoryArchiver,
       chapterSummaryRefresher: dependencies.memory.summaryRefresher,
+      chronologyTeller: memoryStores.chronologyTeller,
     });
   }
 
@@ -498,6 +499,7 @@ export class DraftManager {
       sceneCache: memoryStores.sceneCache,
       revisionPlanRecorder: stores.revisionPlanRecorder,
       draftHistoryArchiver: stores.draftHistoryArchiver,
+      chronologyTeller: memoryStores.chronologyTeller,
     });
   }
 
@@ -522,6 +524,7 @@ export class DraftManager {
       sceneNarration: stores.sceneNarration,
       chapterOutlines: dependencies.scenes.chapters,
       chapterSummaryLedger: memoryStores.summaries,
+      chronologyTeller: memoryStores.chronologyTeller,
     });
   }
 

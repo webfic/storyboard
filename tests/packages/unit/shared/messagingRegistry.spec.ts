@@ -29,6 +29,7 @@ const expectedMethods = [
   'interviews.finish',
   'interviews.next',
   'interviews.start',
+  'manuscript.export',
   'novel.approve',
   'novel.pause',
   'novel.run',

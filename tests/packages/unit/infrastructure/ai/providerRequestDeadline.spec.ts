@@ -4,7 +4,7 @@ import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { createAiProviderRegistry } from '@storyboard/story-ai';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import { type ClaudeClientLike } from '../../../../../packages/story-ai/src/providers/ClaudeProvider';
-import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
+import { type StoryboardConfigurationLike } from '../../../../../packages/story-settings/src/stores/ConfigBridge';
 import { AiProviderError, type AiGenerateResponse } from '@storyboard/story-contracts';
 
 interface ClaudeCall {

@@ -52,7 +52,6 @@ import {
   type INovelOutlineRepository,
   isResumable,
   type NovelRunState,
-  type StoryFileSnapshot,
   type WorkspaceRunLockRecord,
   type IChapterDraftSource,
 } from '@storyboard/story-model';
@@ -208,10 +207,6 @@ export class NovelManager {
     scenes: readonly CompletedStoryScene[],
   ): Promise<ApplyCompletedScenesResult> {
     return this.deps.applyStoryProposals.applyCompletedScenes(workspaceRoot, scenes);
-  }
-
-  public hasCurrentCompletionSources(snapshots: readonly StoryFileSnapshot[]): Promise<boolean> {
-    return this.deps.completeStoryScenesUseCase.hasCurrentSources(snapshots);
   }
 
   private buildParts(dependencies: NovelManagerDependencies): NovelManagerParts {

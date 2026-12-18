@@ -7,10 +7,8 @@ import { type ClaudeClientLike } from '../../../../../packages/story-ai/src/prov
 import { type GoogleClientLike } from '../../../../../packages/story-ai/src/providers/GoogleProvider';
 import { type OllamaClientLike } from '../../../../../packages/story-ai/src/providers/OllamaProvider';
 import { type OpenAiClientLike } from '../../../../../packages/story-ai/src/providers/OpenAiProvider';
-import type {
-  StoryboardConfigurationLike,
-  StoryboardSecretStorageLike,
-} from '@storyboard/story-settings';
+import { type StoryboardConfigurationLike } from '../../../../../packages/story-settings/src/stores/ConfigBridge';
+import { type StoryboardSecretStorageLike } from '../../../../../packages/story-settings/src/stores/SecretStore';
 describe("AiProviderRegistry", () => {
   it("lists all provider statuses and marks every Phase 3 provider as available", async () => {
     const registry = createRegistry()

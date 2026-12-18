@@ -24,10 +24,6 @@ export interface SettingsRpcHandlersDependencies {
 export class SettingsRpc {
   public constructor(private readonly deps: SettingsRpcHandlersDependencies) {}
 
-  public readSnapshot(): Promise<StoryboardResponsePayload<'settings.read'>> {
-    return this.buildSettingsReadSnapshot();
-  }
-
   public handlers(): StoryboardRpcHandlers {
     const { settings } = this.deps;
     const savedTo = (key: string): StoryboardResponsePayload<'settings.updateDefaultProvider'> =>

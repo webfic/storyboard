@@ -135,22 +135,6 @@ export const storyboardSettingCatalog: readonly StoryboardSettingDefinition[] = 
     group: '편집기',
   },
   {
-    key: 'editor.grammar.realtime',
-    label: '문법 실시간 검사',
-    description: '초안을 입력하는 동안 문법 검사를 돌립니다. 요청이 많이 발생합니다.',
-    kind: 'boolean',
-    defaultValue: false,
-    group: '편집기',
-  },
-  {
-    key: 'editor.slop.realtime',
-    label: '슬롭 저장 시 검사',
-    description: '초안을 저장할 때마다 상투적 표현 검사를 돌립니다. AI를 쓰지 않습니다.',
-    kind: 'boolean',
-    defaultValue: false,
-    group: '편집기',
-  },
-  {
     key: 'trace.enabled',
     label: '생성 추적 기록',
     description:

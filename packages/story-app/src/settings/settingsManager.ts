@@ -2,7 +2,6 @@ import type {
   AiProviderId,
   AiTaskName,
   ConfigValueOrigin,
-  DisposableHandle,
   ModelProfile,
 } from '@storyboard/story-contracts';
 
@@ -48,10 +47,6 @@ export class SettingsManager {
     return this.dependencies.secretStore.getOAuthConnection(providerId);
   }
 
-  public onDidChangeApiKey(providerId: AiProviderId, listener: () => void): DisposableHandle {
-    return this.dependencies.secretStore.onDidChangeApiKey(providerId, listener);
-  }
-
   public getDefaultProvider(): AiProviderId {
     return this.dependencies.configBridge.getDefaultProvider();
   }
@@ -88,10 +83,6 @@ export class SettingsManager {
     return this.dependencies.configBridge.getModelProfileDefault(key);
   }
 
-  public getTaskProviderOverride(taskName: AiTaskName): AiProviderId | null {
-    return this.dependencies.configBridge.getTaskProviderOverride(taskName);
-  }
-
   public getTaskAiConfigOverride(taskName: AiTaskName): TaskAiConfigOverride | null {
     return this.dependencies.configBridge.getTaskAiConfigOverride(taskName);
   }
@@ -124,24 +115,12 @@ export class SettingsManager {
     return this.dependencies.configBridge.getValueOrigin(section);
   }
 
-  public isGrammarRealtimeEnabled(): boolean {
-    return this.dependencies.configBridge.isGrammarRealtimeEnabled();
-  }
-
-  public isSlopRealtimeEnabled(): boolean {
-    return this.dependencies.configBridge.isSlopRealtimeEnabled();
-  }
-
   public isHiddenProviderEnabled(providerId: AiProviderId): boolean {
     return this.dependencies.configBridge.isHiddenProviderEnabled(providerId);
   }
 
   public isHiddenProviderRiskAcknowledged(providerId: AiProviderId): boolean {
     return this.dependencies.configBridge.isHiddenProviderRiskAcknowledged(providerId);
-  }
-
-  public getEnabledHiddenProviderIds(): AiProviderId[] {
-    return this.dependencies.configBridge.getEnabledHiddenProviderIds();
   }
 
   public enableHiddenProvider(providerId: AiProviderId): Promise<void> {
@@ -158,9 +137,5 @@ export class SettingsManager {
 
   public setCliProviderConfig(providerId: AiProviderId, config: CliProviderConfig): Promise<void> {
     return this.dependencies.configBridge.setCliProviderConfig(providerId, config);
-  }
-
-  public onDidChange(listener: () => void): DisposableHandle {
-    return this.dependencies.configBridge.onDidChange(listener);
   }
 }

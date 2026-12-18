@@ -39,7 +39,6 @@ import type {
   CardType,
   CharacterRole,
   NarratorCard,
-  SceneBeat,
   InterviewAnswerInput,
   InterviewAnswerOutcome,
   InterviewClassification,
@@ -94,56 +93,8 @@ export type {
   StudioValidationVerdict,
 };
 
-type CardAttributeValue = string | number | boolean | null;
-
-export interface StoryboardCard {
-  readonly type: CardType;
-  readonly id: string;
-  readonly name: string;
-  readonly description?: readonly string[];
-  readonly profile?: string;
-  readonly role?: CharacterRole;
-  readonly aliases?: readonly string[];
-  readonly voice?: readonly string[];
-  readonly catchphrases?: readonly string[];
-  readonly desire?: readonly string[];
-  readonly time?: string;
-  readonly weather?: string;
-  readonly senses?: readonly string[];
-  readonly layout?: readonly string[];
-  readonly rules?: readonly string[];
-  readonly characterIds?: readonly string[];
-  readonly attributes?: Record<string, CardAttributeValue>;
-  readonly tags?: readonly string[];
-  readonly traits?: readonly string[];
-  readonly relations?: readonly RelationLink[];
-  readonly arc?: string;
-}
-
-export interface SceneCard {
-  readonly type: 'scene';
-  readonly id: string;
-  readonly title?: string;
-  readonly characters?: readonly string[];
-  readonly location?: string;
-  readonly narrator?: string;
-  readonly thread?: string;
-  readonly targetWordCount?: number;
-  readonly grounding?: SceneGrounding;
-  readonly purpose?: string;
-  readonly conflict?: string;
-  readonly twist?: string;
-  readonly emotionalShift?: string;
-  readonly endState?: string;
-  readonly foreshadowing?: readonly string[];
-  readonly neededCanon?: readonly string[];
-  readonly beats?: readonly SceneBeat[];
-  readonly summary?: string;
-}
-
 export type { NarratorCard };
 
-export type EditorCard = StoryboardCard | SceneCard | NarratorCard;
 
 
 export type StudioReviewState = 'unreviewed' | 'clean' | 'issues';

@@ -9,7 +9,6 @@ import type {
   StudioChatTurn,
   StudioEntity,
   EntityKind,
-  StudioInitialData,
   StudioPendingFollowUp,
   StudioReviewState,
   StudioSceneStage,
@@ -17,7 +16,6 @@ import type {
   StudioSessionSummary,
   StudioStage,
   StudioStageCard,
-  StudioTarget,
   UsageAmount,
   UsageCacheAmount,
   UsageSummaryByEntity,
@@ -68,42 +66,6 @@ export function parseSidebarScenesInitialData(value: unknown): SidebarScenesInit
   };
 }
 
-const noneStudioTarget: StudioTarget = { kind: 'none', hasSelection: false };
-
-export function parseStudioTarget(value: unknown): StudioTarget {
-  if (!value || typeof value !== 'object') {
-    return noneStudioTarget;
-  }
-
-  const candidate: Partial<StudioTarget> = value as Partial<StudioTarget>;
-
-  if (!isStudioTargetKind(candidate.kind)) {
-    return noneStudioTarget;
-  }
-
-  return {
-    kind: candidate.kind,
-    label: typeof candidate.label === 'string' ? candidate.label : undefined,
-    entity: parseStudioEntity(candidate.entity),
-    sceneUri: typeof candidate.sceneUri === 'string' ? candidate.sceneUri : undefined,
-    draftUri: typeof candidate.draftUri === 'string' ? candidate.draftUri : undefined,
-    cardUri: typeof candidate.cardUri === 'string' ? candidate.cardUri : undefined,
-    hasSelection: candidate.hasSelection === true,
-    draftExists: typeof candidate.draftExists === 'boolean' ? candidate.draftExists : undefined,
-  };
-}
-
-function isStudioTargetKind(value: unknown): value is StudioTarget['kind'] {
-  return (
-    value === 'draft' ||
-    value === 'scene' ||
-    value === 'character' ||
-    value === 'background' ||
-    value === 'project' ||
-    value === 'none'
-  );
-}
-
 function parseStudioEntity(value: unknown): StudioEntity | undefined {
   if (!value || typeof value !== 'object') {
     return undefined;
@@ -119,19 +81,6 @@ function parseStudioEntity(value: unknown): StudioEntity | undefined {
   return typeof candidate.key === 'string' && candidate.key.length > 0
     ? { kind, key: candidate.key }
     : undefined;
-}
-
-export function parseStudioInitialData(value: unknown): StudioInitialData {
-  const candidate: Partial<StudioInitialData> = (
-    value && typeof value === 'object' ? value : {}
-  ) as Partial<StudioInitialData>;
-  const title: string = typeof candidate.title === 'string' ? candidate.title : 'Studio';
-
-  return {
-    title,
-    target: parseStudioTarget(candidate.target),
-    session: parseStudioSessionSnapshot(candidate.session),
-  };
 }
 
 function parseStudioSessionSnapshot(value: unknown): StudioSessionSnapshot | undefined {
@@ -334,18 +283,6 @@ function isPendingFollowUp(value: unknown): value is StudioPendingFollowUp {
     typeof candidate.instruction === 'string' &&
     parseStudioEntity(candidate.origin) !== undefined
   );
-}
-
-export function parsePreviewFailure(payload: unknown): string | undefined {
-  const candidate: PayloadFields = readPayloadFields(payload);
-
-  if (candidate.shown !== false) {
-    return undefined;
-  }
-
-  return typeof candidate.message === 'string' && candidate.message.length > 0
-    ? candidate.message
-    : '변경을 보여 드릴 수 없습니다.';
 }
 
 export function parseProgressPayload(payload: unknown): StudioChatStage {

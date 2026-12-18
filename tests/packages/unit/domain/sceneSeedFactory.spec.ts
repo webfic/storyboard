@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
+import { parseScene } from "../../stubs/sceneFiles"
 
 import { buildSceneSeeds } from "@storyboard/story-model";
-import { parseScene, serializeSceneCard, type ChapterPlan } from "@storyboard/story-format";
+import { serializeSceneCard, type ChapterPlan } from "@storyboard/story-format";
 const plan: ChapterPlan = {
   version: "1.0.0",
   acts: [

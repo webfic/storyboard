@@ -303,7 +303,6 @@ const mockResponseBuilders: Readonly<Partial<Record<AiTaskName, MockResponseBuil
     }),
   chapterPlan: createMockChapterPlan,
   outlineCharacters: createMockOutlineCharacters,
-  inlineCompletion: createMockInlineCompletion,
   draftExpansion: createMockDraftExpansion,
 };
 
@@ -402,11 +401,6 @@ function createMockGrammarIssues(prompt: string): string {
       reason: '모의 문법 검사 결과입니다.',
     },
   ]);
-}
-
-function createMockInlineCompletion(prompt: string): string {
-  const seed: string = extractLastContentLine(prompt, '그는 잠시 숨을 고르고');
-  return `${seed} 다음 말을 조심스럽게 이어 갔다.`;
 }
 
 function createMockDraftExpansion(prompt: string): string {

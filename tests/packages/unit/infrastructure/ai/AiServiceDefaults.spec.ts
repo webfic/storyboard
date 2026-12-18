@@ -3,15 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { AiProviderRegistry, createAiProviderRegistry, StoryboardAiService } from '@storyboard/story-ai';
 import { DraftRevisionPrompt } from '../../../../../packages/story-ai/src/prompts/draftRevision';
 import { GrammarCheckPrompt } from '../../../../../packages/story-ai/src/prompts/grammarCheck';
-import { InlineCompletionPrompt } from '../../../../../packages/story-ai/src/prompts/inlineCompletion';
 import { OutlineSynopsisPrompt } from '../../../../../packages/story-ai/src/prompts/outlineSynopsis';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import type { AiGenerateRequest, AiGenerateResponse } from '@storyboard/story-contracts';
 import { type OpenAiClientLike } from '../../../../../packages/story-ai/src/providers/OpenAiProvider';
-import type {
-  StoryboardConfigurationLike,
-  StoryboardSecretStorageLike,
-} from '@storyboard/story-settings';
+import { type StoryboardConfigurationLike } from '../../../../../packages/story-settings/src/stores/ConfigBridge';
+import { type StoryboardSecretStorageLike } from '../../../../../packages/story-settings/src/stores/SecretStore';
 const stubResponse: AiGenerateResponse = { text: "[]", providerId: "openai" }
 
 function createRegistry(): AiProviderRegistry {
@@ -172,24 +169,6 @@ describe("StoryboardAiService temperature/maxTokens contract", () => {
       expect(request.taskName).toBe("draftRevision")
       expect(request.temperature).toBe(0.4)
       expect(request.maxTokens).toBe(77)
-    })
-
-    it("completeInline defaults to InlineCompletionPrompt.config for inlineCompletion", async () => {
-      await harness.service.completeInline("그는 창밖을 보며", {})
-
-      const request = lastRequest(harness.generateSpy)
-      expect(request.taskName).toBe("inlineCompletion")
-      expect(request.temperature).toBe(InlineCompletionPrompt.config.temperature)
-      expect(request.maxTokens).toBe(InlineCompletionPrompt.config.maxTokens)
-    })
-
-    it("completeInline respects a caller override over the config", async () => {
-      await harness.service.completeInline("그는 창밖을 보며", {}, { temperature: 0.8, maxTokens: 9 })
-
-      const request = lastRequest(harness.generateSpy)
-      expect(request.taskName).toBe("inlineCompletion")
-      expect(request.temperature).toBe(0.8)
-      expect(request.maxTokens).toBe(9)
     })
   })
 })

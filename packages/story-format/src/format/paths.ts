@@ -61,24 +61,6 @@ export const STORYBOARD_FILE_EXTENSIONS: StoryboardFileExtensions = {
   profileImage: '.png',
 };
 
-interface StoryboardGlobs {
-  readonly characterBundleFiles: string;
-  readonly backgroundBundleFiles: string;
-  readonly sceneBundleFiles: string;
-  readonly draftMarkdown: string;
-  readonly anyDraftMarkdown: string;
-}
-
-const bundleYamlExtension: string = '.yaml';
-
-export const STORYBOARD_GLOBS: StoryboardGlobs = {
-  characterBundleFiles: `${STORYBOARD_RELATIVE_PATHS.characterDirectory}/*${STORYBOARD_FILE_EXTENSIONS.card}/*${bundleYamlExtension}`,
-  backgroundBundleFiles: `${STORYBOARD_RELATIVE_PATHS.backgroundDirectory}/*${STORYBOARD_FILE_EXTENSIONS.card}/*${bundleYamlExtension}`,
-  sceneBundleFiles: `${STORYBOARD_RELATIVE_PATHS.sceneDirectory}/*${STORYBOARD_FILE_EXTENSIONS.card}/*${bundleYamlExtension}`,
-  draftMarkdown: `${STORYBOARD_RELATIVE_PATHS.draftDirectory}/**/*${STORYBOARD_FILE_EXTENSIONS.draft}`,
-  anyDraftMarkdown: `**/${STORYBOARD_RELATIVE_PATHS.draftDirectory}/*${STORYBOARD_FILE_EXTENSIONS.draft}`,
-};
-
 export function sceneRelativePath(sceneStem: string): string {
   return `${STORYBOARD_RELATIVE_PATHS.sceneDirectory}/${sceneStem}${STORYBOARD_FILE_EXTENSIONS.card}`;
 }
@@ -109,10 +91,6 @@ function isDirectChildWithExtension(
 
   const remainder: string = normalized.slice(prefix.length);
   return !remainder.includes('/') && remainder.endsWith(extension);
-}
-
-export function isDraftMarkdownRelativePath(relativePath: string): boolean {
-  return isDirectChildWithExtension(relativePath, STORYBOARD_RELATIVE_PATHS.draftDirectory, STORYBOARD_FILE_EXTENSIONS.draft);
 }
 
 export function isDirectSceneCardRelativePath(relativePath: string): boolean {

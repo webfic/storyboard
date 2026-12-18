@@ -1,4 +1,5 @@
 import type { IFileSystem } from '@storyboard/story-host';
+import { parseScene } from './sceneFiles';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import {
   getStoryboardProjectPaths,
@@ -9,7 +10,6 @@ import {
 } from '@storyboard/story-model';
 import {
   joinStoryPath,
-  parseScene,
   parseSceneFileName,
   serializeSceneCard,
   type SceneBeat,

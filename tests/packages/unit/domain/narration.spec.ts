@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { parseScene } from '../../stubs/sceneFiles';
 
 import {
   NarrationError,
-  parseScene,
   resolveNarration,
   type NarratorCard,
 } from '@storyboard/story-format';

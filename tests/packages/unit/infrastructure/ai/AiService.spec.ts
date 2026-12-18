@@ -4,10 +4,8 @@ import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { createAiProviderRegistry, StoryboardAiService } from '@storyboard/story-ai';
 import type { AiMessage } from '@storyboard/story-contracts';
 import { type OpenAiClientLike } from '../../../../../packages/story-ai/src/providers/OpenAiProvider';
-import type {
-  StoryboardConfigurationLike,
-  StoryboardSecretStorageLike,
-} from '@storyboard/story-settings';
+import { type StoryboardConfigurationLike } from '../../../../../packages/story-settings/src/stores/ConfigBridge';
+import { type StoryboardSecretStorageLike } from '../../../../../packages/story-settings/src/stores/SecretStore';
 describe("StoryboardAiService", () => {
   it("builds persona and genre-format requests through the registry", async () => {
     const service = createAiService({ completionText: "나는 엘리아다." })
@@ -203,17 +201,10 @@ describe("StoryboardAiService", () => {
     expect(capture.lastMessages).toBeUndefined()
   })
 
-  it("returns trimmed text for inline completion and draft expansion", async () => {
+  it("returns trimmed text for draft expansion", async () => {
     const service = createAiService({
       completionText: "  그는 잠시 웃으며 고개를 끄덕였다.  "
     })
-
-    await expect(
-      service.completeInline("그는 창밖을 보며", {
-        activeCharacter: "엘리아",
-        background: "학교 복도"
-      })
-    ).resolves.toBe("그는 잠시 웃으며 고개를 끄덕였다.")
 
     await expect(
       service.expandDraft("그는 문을 열었다.", {

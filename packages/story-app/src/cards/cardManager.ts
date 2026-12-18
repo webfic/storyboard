@@ -4,8 +4,6 @@ import {
 } from '#app/cards/collectCardProposalsUseCase';
 import {
   CreateCardUseCase,
-  type CreateCardRequest,
-  type CreateCardResult,
 } from '#app/cards/createCardUseCase';
 import {
   type RecommendCardsRequest,
@@ -66,7 +64,6 @@ import {
   type BackgroundFactConflict,
   type CardCollectProposal,
   type SidebarCardSummary,
-  type RelationListCharacter,
 } from '@storyboard/story-contracts';
 import {
   BundleFileError,
@@ -76,7 +73,6 @@ import {
   type StoryboardCard,
   type StoryUri,
   type BibleSubjectKind,
-  type CharacterCard,
 } from '@storyboard/story-format';
 
 export interface CardReading {
@@ -184,14 +180,6 @@ export class CardManager {
     return reports;
   }
 
-  public listRelationCharacters(workspaceRoot: StoryUri): Promise<RelationListCharacter[]> {
-    return this.deps.cardCollectRepository.listRelationCharacters(workspaceRoot);
-  }
-
-  public async listCharacters(workspaceRoot: StoryUri): Promise<readonly CharacterCard[]> {
-    return (await this.deps.cards.loadRoster(workspaceRoot)).characters;
-  }
-
   public listNarrators(workspaceRoot: StoryUri): Promise<ReadonlyMap<string, NarratorCard>> {
     return this.deps.narratorCardRepository.list(workspaceRoot);
   }
@@ -201,10 +189,6 @@ export class CardManager {
     card: NarratorCard,
   ): Promise<CreateNarratorCardResult> {
     return this.deps.narratorCardRepository.create(workspaceRoot, card);
-  }
-
-  public create(request: CreateCardRequest): Promise<CreateCardResult> {
-    return this.deps.createCardUseCase.execute(request);
   }
 
   public setStatement(request: SetCardStatementRequest): Promise<SetCardStatementResult> {

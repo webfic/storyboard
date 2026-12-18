@@ -21,7 +21,7 @@ describe("selectPromptVariant", () => {
     expect(
       selectPromptVariant({
         providerId: "ollama",
-        taskName: "inlineCompletion",
+        taskName: "grammarCheck",
         model: "llama3.3",
         maxTokens: 120
       })

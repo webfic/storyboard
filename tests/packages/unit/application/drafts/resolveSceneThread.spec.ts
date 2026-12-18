@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { parseScene } from '../../../stubs/sceneFiles';
 import { stubCards } from '../../../stubs/cards';
 import { stubScenes } from '../../../stubs/scenes';
 
 import { getStoryboardProjectPaths, NodeUri } from '@storyboard/story-model';
 import {
-  parseScene,
   type SceneFile,
   type StoryboardProject,
   type StoryUri,

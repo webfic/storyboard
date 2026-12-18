@@ -45,7 +45,6 @@ import {
   type ContinuityCheckOptions,
   type DraftExpansionContext,
   type DraftRevisionAnswer,
-  type InlineCompletionContext,
 } from '#ai/services/DraftAiService';
 import { SceneAiService } from '#ai/services/SceneAiService';
 import { InterviewAiService } from '#ai/services/InterviewAiService';
@@ -111,7 +110,6 @@ export type {
   ContinuityCheckOptions,
   DraftExpansionContext,
   DraftRevisionAnswer,
-  InlineCompletionContext,
 } from '#ai/services/DraftAiService';
 
 export class StoryboardAiService {
@@ -363,14 +361,6 @@ export class StoryboardAiService {
     options: GenerateTextOptions = {},
   ): Promise<StoryStateUpdateItem[]> {
     return this.draftAiService.updateStoryState(input, options);
-  }
-
-  public async completeInline(
-    prefix: string,
-    context: InlineCompletionContext = {},
-    options: GenerateTextOptions = {},
-  ): Promise<string> {
-    return this.draftAiService.completeInline(prefix, context, options);
   }
 
   public async expandDraft(

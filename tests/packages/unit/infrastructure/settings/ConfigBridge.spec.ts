@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { ConfigBridge } from '@storyboard/story-settings';
-import type {
-  StoryboardConfigurationChangeEventLike,
-  StoryboardConfigurationLike,
-} from '@storyboard/story-settings';
+import { type StoryboardConfigurationLike } from '../../../../../packages/story-settings/src/stores/ConfigBridge';
 
 class FakeConfiguration implements StoryboardConfigurationLike {
   public constructor(private readonly values: ReadonlyMap<string, unknown>) {}
@@ -147,28 +144,6 @@ describe("ConfigBridge", () => {
       baseUrl: "http://localhost:11435",
       model: "mistral"
     })
-  })
-
-  it("notifies when Storyboard configuration changes", () => {
-    let listener: ((event: StoryboardConfigurationChangeEventLike) => void) | undefined
-    let changeCount = 0
-    const configBridge = new ConfigBridge({
-      getConfiguration: (): StoryboardConfigurationLike => new FakeConfiguration(new Map()),
-      onDidChangeConfiguration: (
-        nextListener
-      ): { readonly dispose: () => void } => {
-        listener = nextListener
-        return { dispose: (): void => undefined }
-      }
-    })
-
-    configBridge.onDidChange(() => {
-      changeCount += 1
-    })
-    listener?.({ affectsConfiguration: (section): boolean => section === "storyboard" })
-    listener?.({ affectsConfiguration: (): boolean => false })
-
-    expect(changeCount).toBe(1)
   })
 
   it("writes default provider and only the keys of the task it routes", async () => {
@@ -319,14 +294,9 @@ describe("ConfigBridge", () => {
     expect(createConfigBridge(new Map([["ai.provider.default", "mock"]])).isDefaultProviderConfigured()).toBe(true)
   })
 
-  it("exposes realtime and studio validation switches with their defaults", () => {
-    const configBridge = createConfigBridge(new Map())
-
-    expect(configBridge.isSlopRealtimeEnabled()).toBe(false)
-    expect(configBridge.isStudioValidationEnabled()).toBe(true)
-    expect(
-      createConfigBridge(new Map([["editor.slop.realtime", true], ["editor.studio.validation", false]])).isSlopRealtimeEnabled()
-    ).toBe(true)
+  it("exposes the studio validation switch with its default", () => {
+    expect(createConfigBridge(new Map()).isStudioValidationEnabled()).toBe(true)
+    expect(createConfigBridge(new Map([["editor.studio.validation", false]])).isStudioValidationEnabled()).toBe(false)
   })
 
   it("writes to the workspace layer only when the key already lives there", async () => {

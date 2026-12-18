@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { createWebviewBridge, type StoryboardWebviewLike } from "../../../../packages/story-rpc-host/src/bridge"
+import type { IRpcChannel } from "../../../../packages/story-rpc-host/src/rpcChannel"
+import { attachScreenServer } from "../../stubs/screenServer"
 import { parseStoryboardRequestMessage } from "@storyboard/story-rpc";
 import {
   aiProviderIds,
@@ -19,10 +20,8 @@ import { type GoogleClientLike } from '../../../../packages/story-ai/src/provide
 import { type OllamaClientLike } from '../../../../packages/story-ai/src/providers/OllamaProvider';
 import { type OpenAiClientLike } from '../../../../packages/story-ai/src/providers/OpenAiProvider';
 import { type AiManager } from '@storyboard/story-app';
-import type {
-  StoryboardConfigurationLike,
-  StoryboardSecretStorageLike,
-} from '@storyboard/story-settings';
+import { type StoryboardConfigurationLike } from '../../../../packages/story-settings/src/stores/ConfigBridge';
+import { type StoryboardSecretStorageLike } from '../../../../packages/story-settings/src/stores/SecretStore';
 import { SettingsRpc } from "../../../../packages/story-rpc-host/src/settingsRpcHandlers"
 
 const configFiles = (): { user: string; workspace?: string } => ({
@@ -247,7 +246,7 @@ describe("createSettingsRpcHandlers", () => {
   })
 
   it("reports where each value came from and where a write landed", async () => {
-    const configuration = new Map<string, unknown>([["ai.provider.default", "codex"], ["editor.grammar.realtime", true]])
+    const configuration = new Map<string, unknown>([["ai.provider.default", "codex"], ["trace.enabled", true]])
     const registry = createTestRegistry(configuration, new Map())
     const secretStore = new SecretStore(new FakeSecretStorage(new Map()))
     const configBridge = new ConfigBridge({
@@ -255,7 +254,7 @@ describe("createSettingsRpcHandlers", () => {
         get: <T>(section: string, defaultValue: T): T =>
           (configuration.has(section) ? configuration.get(section) : defaultValue) as T,
         inspect: <T>(section: string): { globalValue?: T; workspaceValue?: T } =>
-          section === "editor.grammar.realtime"
+          section === "trace.enabled"
             ? { workspaceValue: configuration.get(section) as T }
             : { globalValue: configuration.get(section) as T | undefined },
         update: async (section, value): Promise<void> => {
@@ -268,16 +267,16 @@ describe("createSettingsRpcHandlers", () => {
     const snapshot = await handlers["settings.read"]!({}, {} as never)
 
     expect(snapshot.origins["ai.provider.default"]).toBe("user")
-    expect(snapshot.origins["editor.grammar.realtime"]).toBe("workspace")
+    expect(snapshot.origins["trace.enabled"]).toBe("workspace")
     expect(snapshot.origins["revise.loop.maxIterations"]).toBe("default")
     expect(snapshot.configFiles).toEqual(configFiles())
-    expect(snapshot.settingValues["editor.grammar.realtime"]).toBe(true)
+    expect(snapshot.settingValues["trace.enabled"]).toBe(true)
     expect(snapshot.settingValues["revise.loop.maxIterations"]).toBe(2)
     expect(snapshot.settingCatalog.map((entry) => entry.key)).toContain("editor.studio.validation")
 
-    const saved = await handlers["settings.updateSettingValue"]!({ key: "editor.grammar.realtime", value: false }, {} as never)
+    const saved = await handlers["settings.updateSettingValue"]!({ key: "trace.enabled", value: false }, {} as never)
     expect(saved).toEqual({ origin: "workspace", file: "/work/novel/.storyboard/config.json" })
-    expect(configuration.get("editor.grammar.realtime")).toBe(false)
+    expect(configuration.get("trace.enabled")).toBe(false)
 
     const savedDefault = await handlers["settings.updateDefaultProvider"]!({ providerId: "mock" }, {} as never)
     expect(savedDefault).toEqual({ origin: "user", file: "/home/me/.storyboard/config.json" })
@@ -291,7 +290,7 @@ describe("createSettingsRpcHandlers", () => {
     expect(
       settingsUpdateSettingValueRequestPayloadSchema.safeParse({ key: "revise.loop.maxIterations", value: 3 }).success
     ).toBe(true)
-    expect(settingsUpdateSettingValueRequestPayloadSchema.safeParse({ key: "editor.grammar.realtime", value: "yes" }).success).toBe(false)
+    expect(settingsUpdateSettingValueRequestPayloadSchema.safeParse({ key: "trace.enabled", value: "yes" }).success).toBe(false)
   })
 
   it("writes and deletes API keys via secrets RPC", async () => {
@@ -369,7 +368,7 @@ describe("createSettingsRpcHandlers", () => {
   })
 })
 
-class FakeWebview implements StoryboardWebviewLike {
+class FakeWebview implements IRpcChannel {
   public readonly postedMessages: unknown[] = []
   private listener: ((message: unknown) => void | PromiseLike<void>) | undefined
 
@@ -401,7 +400,7 @@ describe("settings RPC via webview bridge", () => {
     })
     const webview = new FakeWebview()
 
-    createWebviewBridge(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers())
+    attachScreenServer(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers())
 
     await webview.receive({
       protocolVersion: storyboardMessageProtocolVersion,
@@ -430,7 +429,7 @@ describe("settings RPC via webview bridge", () => {
     })
     const webview = new FakeWebview()
 
-    createWebviewBridge(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers())
+    attachScreenServer(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers())
 
     await webview.receive({
       protocolVersion: storyboardMessageProtocolVersion,
@@ -459,7 +458,7 @@ describe("settings RPC via webview bridge", () => {
     })
     const webview = new FakeWebview()
 
-    createWebviewBridge(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers())
+    attachScreenServer(webview, new SettingsRpc({ settings: new SettingsManager({ configBridge, secretStore }), ai: gatewayOver(registry), configFiles }).handlers())
 
     await webview.receive({
       protocolVersion: storyboardMessageProtocolVersion,

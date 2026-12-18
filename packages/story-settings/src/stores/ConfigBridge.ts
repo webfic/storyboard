@@ -27,7 +27,6 @@ import {
   isValidStoryboardSettingValue,
   stringSettingDefault,
   type ConfigValueOrigin,
-  type DisposableHandle,
   type StoryboardSettingDefinition,
 } from '@storyboard/story-contracts';
 
@@ -83,15 +82,8 @@ export interface StoryboardConfigurationLike {
   ) => PromiseLike<void>;
 }
 
-export interface StoryboardConfigurationChangeEventLike {
-  readonly affectsConfiguration: (section: string) => boolean;
-}
-
 export interface ConfigBridgeDependencies {
   readonly getConfiguration: () => StoryboardConfigurationLike;
-  readonly onDidChangeConfiguration?: (
-    listener: (event: StoryboardConfigurationChangeEventLike) => void,
-  ) => DisposableHandle;
   readonly writeTarget?: number;
   readonly generationKnobOverrides?: GenerationKnobs;
 }
@@ -408,14 +400,6 @@ export class ConfigBridge {
     return inspected?.globalValue !== undefined ? 'user' : 'default';
   }
 
-  public isGrammarRealtimeEnabled(): boolean {
-    return this.readBooleanSetting('editor.grammar.realtime');
-  }
-
-  public isSlopRealtimeEnabled(): boolean {
-    return this.readBooleanSetting('editor.slop.realtime');
-  }
-
   public getSeed(): number | undefined {
     const seed: number = this.readIntegerSetting('ai.seed');
     const isSeedUnset: boolean = seed === 0;
@@ -516,18 +500,6 @@ export class ConfigBridge {
       'generation.sceneBreak.separator',
       stringSettingDefault('generation.sceneBreak.separator'),
     );
-  }
-
-  public onDidChange(listener: () => void): DisposableHandle {
-    if (!this.dependencies.onDidChangeConfiguration) {
-      return { dispose: (): void => undefined };
-    }
-
-    return this.dependencies.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration('storyboard')) {
-        listener();
-      }
-    });
   }
 
   private getProviderId(section: string, fallback: AiProviderId): AiProviderId {

@@ -105,10 +105,6 @@ export class CompleteStoryScenesUseCase implements IUseCase<CompleteStoryScenesR
     };
   }
 
-  public async hasCurrentSources(snapshots: readonly StoryFileSnapshot[]): Promise<boolean> {
-    return await this.dependencies.storyFeatures.hasCurrentSnapshots(snapshots);
-  }
-
   private async requestCompletion(
     workspaceRoot: StoryUri,
     source: StoryFeatureSource,

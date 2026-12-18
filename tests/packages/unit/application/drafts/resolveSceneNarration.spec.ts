@@ -1,9 +1,9 @@
 import { legacyCards } from '../../../stubs/cards';
+import { parseScene } from '../../../stubs/sceneFiles';
 import { stubScenes } from '../../../stubs/scenes';
 import { cachesWithPendingChapterPlan, unseededOutlineYaml } from '../../../stubs/chapterOutline';
 import {
   joinStoryPath,
-  parseScene,
   type SceneFile,
   type StoryboardProject,
   type StoryUri,

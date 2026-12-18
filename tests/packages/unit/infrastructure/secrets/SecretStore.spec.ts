@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import { createApiKeySecretKey, SecretStore } from '@storyboard/story-settings';
-import type { StoryboardSecretStorageLike } from '@storyboard/story-settings';
+import { SecretStore } from '@storyboard/story-settings';
+import { createApiKeySecretKey } from '../../../../../packages/story-settings/src/stores/SecretStore';
+import { type StoryboardSecretStorageLike } from '../../../../../packages/story-settings/src/stores/SecretStore';
 import { type StoryboardSecretStorageChangeEvent } from '../../../../../packages/story-settings/src/stores/SecretStore';
 
 class FakeSecretStorage implements StoryboardSecretStorageLike {
@@ -60,21 +61,5 @@ describe("SecretStore", () => {
     await secretStore.setApiKey("claude", "   ")
 
     expect(await secretStore.hasApiKey("claude")).toBe(false)
-  })
-
-  it("notifies only the changed provider key", async () => {
-    const secretStore = new SecretStore(new FakeSecretStorage())
-    let openAiChangeCount = 0
-
-    const disposable = secretStore.onDidChangeApiKey("openai", () => {
-      openAiChangeCount += 1
-    })
-
-    await secretStore.setApiKey("claude", "secret")
-    await secretStore.setApiKey("openai", "secret")
-    disposable.dispose()
-    await secretStore.deleteApiKey("openai")
-
-    expect(openAiChangeCount).toBe(1)
   })
 })

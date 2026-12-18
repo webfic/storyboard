@@ -11,7 +11,7 @@ import {
   type AiProviderId,
 } from '@storyboard/story-contracts';
 import { ConfigBridge } from '@storyboard/story-settings';
-import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
+import { type StoryboardConfigurationLike } from '../../../../packages/story-settings/src/stores/ConfigBridge';
 describe("storyboardModelCatalog vs package.json defaults", () => {
   it("offers the current Claude models", () => {
     const claudeModelIds = storyboardModelCatalog.claude.map((option) => option.id)

@@ -193,13 +193,6 @@ export function elementCardRelativePath(kind: ElementKind, slug: string): string
   );
 }
 
-export function sceneCardRelativePath(sceneStem: string): string {
-  return bundleFileRelativePath(
-    `${STORYBOARD_RELATIVE_PATHS.sceneDirectory}/${sceneStem}${STORYBOARD_FILE_EXTENSIONS.card}`,
-    'card',
-  );
-}
-
 export function characterCardRelativePath(slug: string): string {
   return elementCardRelativePath('character', slug);
 }
@@ -217,41 +210,6 @@ export function characterProfileRelativePath(slug: string): string {
     bundleRelativePath('character', formatBundleDirectoryName('character', { slug })),
     'profileImage',
   );
-}
-
-function parseElementCardRelativePath(kind: ElementKind, relativePath: string): string | undefined {
-  const segments: readonly string[] = relativePath.replace(/\\/g, '/').split('/');
-  const [directory, bundleDirectory, fileName] = segments;
-  const isCardFile: boolean =
-    segments.length === 3 &&
-    directory === elementKindDirectories[kind] &&
-    fileName === bundleFileNames.card;
-
-  return isCardFile && bundleDirectory !== undefined
-    ? parseBundleDirectoryName(kind, bundleDirectory)?.slug
-    : undefined;
-}
-
-export function isDirectCharacterCardRelativePath(relativePath: string): boolean {
-  return parseElementCardRelativePath('character', relativePath) !== undefined;
-}
-
-export function isDirectBackgroundCardRelativePath(relativePath: string): boolean {
-  return parseElementCardRelativePath('background', relativePath) !== undefined;
-}
-
-export function parseSceneBundleStemFromRelativePath(relativePath: string): string | undefined {
-  const segments: readonly string[] = relativePath.replace(/\\/g, '/').split('/');
-  const [directory, bundleDirectory] = segments;
-  const isBundleOrDirectChild: boolean =
-    (segments.length === 2 || segments.length === 3) &&
-    directory === elementKindDirectories.scene;
-
-  return isBundleOrDirectChild &&
-    bundleDirectory !== undefined &&
-    parseBundleDirectoryName('scene', bundleDirectory) !== undefined
-    ? bundleDirectory.slice(0, -STORYBOARD_FILE_EXTENSIONS.card.length)
-    : undefined;
 }
 
 export function parseElementSlugFromCardPath(path: string): string | undefined {

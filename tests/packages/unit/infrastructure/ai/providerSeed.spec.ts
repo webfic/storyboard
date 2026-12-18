@@ -5,7 +5,7 @@ import { createAiProviderRegistry } from '@storyboard/story-ai';
 import type { AiProviderRegistry } from '@storyboard/story-ai';
 import { type ClaudeClientLike } from '../../../../../packages/story-ai/src/providers/ClaudeProvider';
 import { type OpenAiClientLike } from '../../../../../packages/story-ai/src/providers/OpenAiProvider';
-import type { StoryboardConfigurationLike } from '@storyboard/story-settings';
+import { type StoryboardConfigurationLike } from '../../../../../packages/story-settings/src/stores/ConfigBridge';
 
 interface SentRequests {
   readonly openai: unknown[];

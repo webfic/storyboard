@@ -79,19 +79,14 @@ describe("MockAiProvider", () => {
     ])
   })
 
-  it("returns deterministic text for inlineCompletion and draftExpansion", async () => {
+  it("returns deterministic text for draftExpansion", async () => {
     const provider = new MockAiProvider()
 
-    const inlineResponse = await provider.generate({
-      taskName: "inlineCompletion",
-      messages: [{ role: "user", content: "그는 창문을 닫고" }]
-    })
     const expansionResponse = await provider.generate({
       taskName: "draftExpansion",
       messages: [{ role: "user", content: "그는 문을 열었다." }]
     })
 
-    expect(inlineResponse.text).toContain("다음 말을 조심스럽게 이어 갔다.")
     expect(expansionResponse.text).toContain("주변 공기는 묵직했고")
   })
 })

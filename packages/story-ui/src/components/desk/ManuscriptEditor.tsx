@@ -143,7 +143,7 @@ export function ManuscriptEditor(props: ManuscriptEditorProps): React.ReactEleme
 
   return (
     <div
-      className="relative min-h-[60vh] overflow-hidden rounded-lg border border-sb-border bg-sb-bg"
+      className="relative min-h-[24rem] overflow-hidden rounded-lg border border-sb-border bg-sb-bg lg:min-h-[60vh]"
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHovered(undefined)}
     >

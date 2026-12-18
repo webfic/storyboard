@@ -84,7 +84,7 @@ export class DraftModule implements IApplicationModule {
         new CreateSceneCommand({ launcher: studioLauncher }),
         new OpenSceneDraftCommand(),
         new RenameSceneCommand({ scenes, runGate }),
-        new ResealStoryStateCommand({ memory, logger }),
+        new ResealStoryStateCommand({ memory, drafts, logger }),
         ...grammar.commands,
         ...continuity.commands,
         ...slop.commands,

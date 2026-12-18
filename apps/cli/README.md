@@ -53,8 +53,9 @@ Do not open a 0.16 work with 0.15.x: its lists look empty and `status` prints a 
 ledger (the scene bundles' `state.yaml`) against the current cards and scenes: entries whose
 scene has been edited since are reported as stale, and generation drops them from the prompt until
 you regenerate that scene. When the edit was one you do not want redrafted — beats added to a card
-whose prose still stands — `storyboard state reseal [<scene range>]` records the current cards as the
-ledger's basis instead, which is the only way to clear that mark without regenerating. A work that
+whose prose still stands — `storyboard state reseal [<scene range>]` records the current cards and scenes as the
+basis of the ledger and of the drafts in the range instead, which clears both marks — the ledger's stale
+entries and the draft's «낡음» — without regenerating. A work that
 has drafts but no ledger — written before the ledger existed, or brought in from outside — gets one
 from `storyboard state generate [<scene range>]`: one `storyStateUpdate` call per scene with a draft,
 in number order, skipping the scenes the ledger already carries (`--force` records the named scenes
@@ -376,7 +377,7 @@ answers with `--question <id>` plus `--answer 1` to take, `--answer 2` to drop, 
 changed or `--skip`), and `chronology take|drop <id>…|--all` decides several at once. What is taken goes in
 as `from: agent`; what is dropped is not proposed again; a slot the author wrote in the meantime is refused.
 After a take it names the scenes whose drafts went stale and the `storyboard state reseal <scenes>` command,
-which keeps their story-state facts in later prompts when the draft still stands (the draft keeps its stale mark).
+which keeps their story-state facts in later prompts and clears the drafts' «낡음» when the draft still stands.
 
 `chronology scene <event>` makes a scene of an event outside the scenes. It goes after the last scene placed on
 or before the event's day, or where `--after <scene>` says (an event before the story is a flashback and needs

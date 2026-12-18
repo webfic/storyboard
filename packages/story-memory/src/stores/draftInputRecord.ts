@@ -32,6 +32,20 @@ export class DraftInputRecord {
       : await this.readLedgerHash(location);
   }
 
+  public async rerecordCachedHash(cacheUri: StoryUri, inputHash: string): Promise<boolean> {
+    if (!(await this.dependencies.fileSystem.exists(cacheUri))) {
+      return false;
+    }
+
+    const record: SceneCacheRecord = await this.dependencies.sceneCache.read(cacheUri);
+    if (record.inputHash === inputHash) {
+      return false;
+    }
+
+    await this.dependencies.sceneCache.write(cacheUri, { ...record, inputHash });
+    return true;
+  }
+
   private async readCachedHash(cacheUri: StoryUri): Promise<string | undefined> {
     try {
       const record: SceneCacheRecord = await this.dependencies.sceneCache.read(cacheUri);

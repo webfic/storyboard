@@ -162,7 +162,7 @@ export type {
 } from '#app/drafts/generateSceneBeatsUseCase';
 export type { GenerateStoryStateResult } from '#app/drafts/generateStoryStateUseCase';
 export type { SummarizeChaptersResult } from '#app/memory/summarizeChaptersUseCase';
-export type { MemoryManager } from '#app/memory/memoryManager';
+export type { MemoryManager, StoryStateReseal } from '#app/memory/memoryManager';
 export type { StoryMemoryAudit } from '#app/memory/storyMemoryAuditor';
 export type { SettingsManager } from '#app/settings/settingsManager';
 export type { AiManager, ChatGptLoginOptions } from '#app/ai/aiManager';

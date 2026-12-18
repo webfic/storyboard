@@ -6,6 +6,7 @@ import type { PromptVariantId } from '@storyboard/story-contracts';
 export interface ChapterSummaryInput {
   readonly chapterTitle: string;
   readonly body: string;
+  readonly leaveOut?: readonly string[];
 }
 
 export const ChapterSummaryPrompt: PromptModule<
@@ -14,7 +15,12 @@ export const ChapterSummaryPrompt: PromptModule<
   config: promptTuning('chapterSummary'),
   build(input: ChapterSummaryInput, variant: PromptVariantId = 'generic'): PromptArtifact {
     return renderPrompt('chapterSummary', variant, {
-      view: { chapterTitle: input.chapterTitle, body: input.body },
+      view: {
+        chapterTitle: input.chapterTitle,
+        body: input.body,
+        hasLeaveOut: (input.leaveOut ?? []).length > 0,
+        leaveOutLines: (input.leaveOut ?? []).map((line) => `- ${line}`).join('\n'),
+      },
     });
   },
 };

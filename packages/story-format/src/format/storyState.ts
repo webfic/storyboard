@@ -19,6 +19,7 @@ export interface StoryState {
   readonly throughSceneOrder: number;
   readonly sceneInputHashes: ReadonlyMap<number, string>;
   readonly entries: readonly StoryStateEntry[];
+  readonly openCounts?: ReadonlyMap<number, number>;
 }
 const sectionEntries: [StoryStateSection, string][] = Object.entries(storyStateSectionLabels) as [
   StoryStateSection,
@@ -101,6 +102,7 @@ export function mergeStoryState(
     throughSceneOrder: Math.max(previous.throughSceneOrder, throughSceneOrder),
     sceneInputHashes: withSceneInputHash(previous, throughSceneOrder, sceneInputHash),
     entries: merged,
+    ...keptOpenCounts(previous, throughSceneOrder),
   };
 }
 
@@ -113,7 +115,45 @@ export function recordStoryStateScene(
     throughSceneOrder: Math.max(previous.throughSceneOrder, throughSceneOrder),
     sceneInputHashes: withSceneInputHash(previous, throughSceneOrder, sceneInputHash),
     entries: rewindEntriesAfter(previous.entries, throughSceneOrder),
+    ...keptOpenCounts(previous, throughSceneOrder),
   };
+}
+
+function keptOpenCounts(previous: StoryState, rewrittenSceneOrder: number): Pick<StoryState, 'openCounts'> {
+  const counts: [number, number][] = [...(previous.openCounts ?? new Map<number, number>())].filter(
+    ([order]) => order !== rewrittenSceneOrder,
+  );
+  return counts.length === 0 ? {} : { openCounts: new Map(counts) };
+}
+
+export function addStoryStateEntries(state: StoryState, additions: readonly StoryStateEntry[]): StoryState {
+  const seen: Set<string> = new Set(state.entries.map((entry) => `${entry.throughScene ?? ''}:${entry.section}:${entry.text}`));
+  const added: StoryStateEntry[] = additions.filter((entry) => {
+    const key: string = `${entry.throughScene ?? ''}:${entry.section}:${entry.text}`;
+    const isNew: boolean = !seen.has(key);
+    seen.add(key);
+    return isNew;
+  });
+  return { ...state, entries: [...state.entries, ...added] };
+}
+
+export function removeStoryStateEntries(state: StoryState, removals: readonly StoryStateEntry[]): StoryState {
+  const keys: ReadonlySet<string> = new Set(removals.map((entry) => `${entry.throughScene ?? ''}:${entry.section}:${entry.text}`));
+  return {
+    ...state,
+    entries: state.entries.filter((entry) => !keys.has(`${entry.throughScene ?? ''}:${entry.section}:${entry.text}`)),
+  };
+}
+
+export function withOpenCount(state: StoryState, sceneOrder: number, count: number): StoryState {
+  const { openCounts: _previous, ...rest } = state;
+  const counts: Map<number, number> = new Map(
+    [...(state.openCounts ?? new Map<number, number>())].filter(([order]) => order !== sceneOrder),
+  );
+  if (count > 0) {
+    counts.set(sceneOrder, count);
+  }
+  return counts.size === 0 ? rest : { ...rest, openCounts: counts };
 }
 
 function rewindEntriesAfter(

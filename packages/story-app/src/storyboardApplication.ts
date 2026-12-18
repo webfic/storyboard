@@ -23,6 +23,8 @@ import { buildPlanningStores, type PlanningStores } from '#app/composition/plann
 import { ProjectManager } from '#app/planning/projectManager';
 import { ChronologyManager } from '#app/planning/chronologyManager';
 import { ChronologyProposalDesk } from '#app/planning/chronologyProposalDesk';
+import { DraftConfirmationDesk } from '#app/drafts/draftConfirmationDesk';
+import { DraftConfirmations } from '#app/drafts/draftConfirmations';
 import { SceneQuestionDesk } from '#app/scenes/sceneQuestionDesk';
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import { buildCardStores, type CardStores } from '#app/composition/cardStores';
@@ -83,6 +85,7 @@ interface EngineGraph {
   readonly projectDesk: ProjectManager;
   readonly chronologyDesk: ChronologyManager;
   readonly chronologyProposalDesk: ChronologyProposalDesk;
+  readonly draftConfirmationDesk: DraftConfirmationDesk;
   readonly manuscriptDesk: ManuscriptManager;
   readonly noteDesk: NoteManager;
   readonly interviewDesk: InterviewManager;
@@ -115,6 +118,7 @@ export class StoryboardApplication {
   public readonly project: ProjectManager;
   public readonly chronology: ChronologyManager;
   public readonly chronologyProposals: ChronologyProposalDesk;
+  public readonly draftConfirmations: DraftConfirmationDesk;
   public readonly workspace: WorkspaceManager;
   public readonly runGate: RunGate;
   private readonly resourceRoots: readonly StoryUri[];
@@ -144,6 +148,7 @@ export class StoryboardApplication {
     this.project = services.projectDesk;
     this.chronology = services.chronologyDesk;
     this.chronologyProposals = services.chronologyProposalDesk;
+    this.draftConfirmations = services.draftConfirmationDesk;
     this.workspace = services.workspaceDesk;
     this.runGate = services.workspaceDesk.runGate;
     this.resourceRoots = dependencies.resourceRoots ?? [];
@@ -197,7 +202,13 @@ function buildServices(
   options: StoryboardApplicationOptions,
 ): EngineGraph {
   const foundation: EngineFoundation = buildEngineFoundation(dependencies, options);
+  const confirmations: DraftConfirmations = new DraftConfirmations({
+    fileSystem: foundation.fileSystem,
+    chronology: foundation.planningStores.chronology,
+    scenes: foundation.sceneStores.bundles,
+  });
   const memoryDesk: MemoryManager = new MemoryManager({
+    confirmations,
     stores: foundation.memoryStores,
     fileSystem: foundation.fileSystem,
     logger: foundation.logger,
@@ -231,6 +242,7 @@ function buildServices(
     sceneQuestions,
     cards: foundation.cards,
     chronology: foundation.planningStores.chronology,
+    confirmations,
   });
   const studioContext: StudioContextRepository = new StudioContextRepository(
     foundation.fileSystem,
@@ -286,6 +298,12 @@ function buildServices(
     fileSystem: foundation.fileSystem,
     aiGateway: foundation.aiGateway,
     manager: chronologyDesk,
+  });
+  const draftConfirmationDesk: DraftConfirmationDesk = new DraftConfirmationDesk({
+    confirmations,
+    storyLedger: foundation.memoryStores.storyLedger,
+    chronology: chronologyDesk,
+    scenes: foundation.scenes,
   });
   const projectDesk: ProjectManager = new ProjectManager({
     stores: foundation.planningStores,
@@ -383,6 +401,7 @@ function buildServices(
     projectDesk,
     chronologyDesk,
     chronologyProposalDesk,
+    draftConfirmationDesk,
     manuscriptDesk,
     noteDesk,
     interviewDesk,

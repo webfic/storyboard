@@ -39,6 +39,7 @@ export interface NovelPipelineRunOptions {
   readonly shouldCancel: () => boolean;
   readonly shouldPause?: () => boolean;
   readonly stages?: readonly NovelStageName[];
+  readonly allowUnconfirmed?: boolean;
 }
 
 export interface NovelRunDependencies {

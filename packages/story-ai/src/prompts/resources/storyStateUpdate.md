@@ -19,11 +19,18 @@ facts 와 revealed 의 항목은 {"text":"…","witnesses":["이름",…]} 꼴�
 {{#hasCharacterNames}}
 witnesses 의 이름은 [등장인물]에 적힌 이름 그대로 써라. 본문이 가명·호칭·성을 뺀 이름으로 부르더라도 그 인물의 적힌 이름으로 옮겨라. [등장인물]에 없는 인물은 witnesses 에 넣지 마라.
 {{/hasCharacterNames}}
+{{#isConfirming}}
+이 작품은 초고가 새로 정한 것을 작가에게 묻는다. 모든 항목에 from 과 at 을 붙여라.
+- from 은 그 항목이 어디서 왔는지다. [비트]의 한 비트에 이미 적힌 일이면 "beat 번호", [카드에 적힌 것]에 있는 것이면 "card", [연대기]에 있는 것이면 "chronology", [이미 받은 것]과 같은 일이면 "taken", [밝히지 않은 일]과 같은 일이면 "secret", 어디에도 없고 본문이 새로 정한 것이면 "new"다. 헷갈리면 "new"로 적어라.
+- at 은 그 일이 본문에서 나오는 자리의 비트 번호다.
+- when 은 본문이 그 일의 때를 말할 때만 «3일째 저녁», «7년 전»처럼 적는다.
+relations 와 motifs 의 항목도 {"text":"…","from":"…","at":번호} 꼴로 적어라.
+{{/isConfirming}}
 설명 없이 JSON 객체만 출력하라.
-{"facts":[{"text":"","witnesses":[""]}],"relations":string[],"revealed":[{"text":"","witnesses":[""]}],"motifs":string[]}
+{{^isConfirming}}{"facts":[{"text":"","witnesses":[""]}],"relations":string[],"revealed":[{"text":"","witnesses":[""]}],"motifs":string[]}{{/isConfirming}}{{#isConfirming}}{"facts":[{"text":"","witnesses":[""],"from":"new","at":1,"when":""}],"relations":[{"text":"","from":"beat 2","at":2}],"revealed":[{"text":"","witnesses":[""],"from":"new","at":3}],"motifs":[{"text":"","from":"new","at":1}]}{{/isConfirming}}
 
 ## system:xs
-장면에서 다음 장면이 지켜야 할 상태(본문이 새로 정한 신상·기간·수치·몸은 facts 에)만 JSON으로: {"facts":[{"text":"","witnesses":["이름"]}],"relations":[],"revealed":[{"text":"","witnesses":["이름"]}],"motifs":[]}. witnesses 는 그 자리에 있던 인물 이름(모두면 생략, [등장인물]이 있으면 그 표기로). 본문 근거만, 한국어. 대사 원문 인용 금지.
+장면에서 다음 장면이 지켜야 할 상태(본문이 새로 정한 신상·기간·수치·몸은 facts 에)만 JSON으로: {"facts":[{"text":"","witnesses":["이름"]}],"relations":[],"revealed":[{"text":"","witnesses":["이름"]}],"motifs":[]}. witnesses 는 그 자리에 있던 인물 이름(모두면 생략, [등장인물]이 있으면 그 표기로). 본문 근거만, 한국어. 대사 원문 인용 금지.{{#isConfirming}} 모든 항목에 from("beat 번호"·"card"·"chronology"·"taken"·"secret"·"new", 헷갈리면 "new")과 at(본문의 비트 번호)을, 때가 적혀 있으면 when 을 붙이고, relations 와 motifs 도 {"text","from","at"} 꼴로.{{/isConfirming}}
 
 ## user
 {{#hasCharacterNames}}
@@ -43,6 +50,41 @@ witnesses 의 이름은 [등장인물]에 적힌 이름 그대로 써라. 본문
 {{/skeletonFacts}}
 
 {{/hasSkeletonFacts}}
+{{#isConfirming}}
+[비트]
+{{#confirmBeats}}
+{{.}}
+{{/confirmBeats}}
+
+{{#hasCardFacts}}
+[카드에 적힌 것]
+{{#cardFacts}}
+- {{.}}
+{{/cardFacts}}
+
+{{/hasCardFacts}}
+{{#hasChronology}}
+[연대기]
+{{#chronologyLines}}
+- {{.}}
+{{/chronologyLines}}
+
+{{/hasChronology}}
+{{#hasSecrets}}
+[밝히지 않은 일]
+{{#secretLines}}
+- {{.}}
+{{/secretLines}}
+
+{{/hasSecrets}}
+{{#hasTaken}}
+[이미 받은 것]
+{{#takenLines}}
+- {{.}}
+{{/takenLines}}
+
+{{/hasTaken}}
+{{/isConfirming}}
 [장면]
 {{sceneTitle}}
 

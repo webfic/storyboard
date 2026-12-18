@@ -15,4 +15,8 @@ maxTokens: 600
 {{chapterTitle}}
 
 [본문]
-{{body}}
+{{body}}{{#hasLeaveOut}}
+
+[요약에 넣지 않을 것]
+작가가 버린 내용이다. 본문에 남아 있어도 요약에 넣지 마라.
+{{leaveOutLines}}{{/hasLeaveOut}}

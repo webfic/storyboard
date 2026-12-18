@@ -116,6 +116,13 @@ export type {
   ChronologyProposalRun,
   DescribedChronologyProposal,
 } from '#app/planning/chronologyProposalDesk';
+export type { ConfirmationOverview, OpenConfirmation } from '#app/drafts/draftConfirmations';
+export {
+  passedQuestionId,
+  type ConfirmationReply,
+  type DraftConfirmationDecision,
+  type PendingDraftConfirmations,
+} from '#app/drafts/draftConfirmationDesk';
 export {
   type CheckDraftResult,
   type DraftCheckKind,

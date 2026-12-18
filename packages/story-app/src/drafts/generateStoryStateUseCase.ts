@@ -1,3 +1,4 @@
+import type { DraftConfirmations } from '#app/drafts/draftConfirmations';
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IDraftRepository, SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
@@ -82,6 +83,7 @@ export interface GenerateStoryStateUseCaseDependencies {
   readonly chapterOutlines: IChapterOutlineStore;
   readonly chapterSummaryLedger: IChapterSummaryLedger;
   readonly chronologyTeller: Pick<SceneChronologyTeller, 'tell'>;
+  readonly confirmations?: DraftConfirmations;
 }
 
 export class GenerateStoryStateUseCase {

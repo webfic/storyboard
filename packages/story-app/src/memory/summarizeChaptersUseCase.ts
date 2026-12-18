@@ -1,3 +1,4 @@
+import type { DraftConfirmations } from '#app/drafts/draftConfirmations';
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 import type {
@@ -10,8 +11,10 @@ import type {
 import {
   type AssembledChapter,
   type AssembledManuscript,
+  type FlatChapterScene,
   type StoryUri,
   assembleManuscript,
+  flattenChapterPlan,
 } from '@storyboard/story-format';
 import { runUseCase, type IUseCase } from '@storyboard/story-model';
 import {
@@ -27,6 +30,15 @@ export interface SummarizeChaptersUseCaseDependencies {
   readonly logger: IStoryboardLogger;
   readonly aiGateway: AiGateway;
   readonly chapterSummaries: IChapterSummaryRepository;
+  readonly confirmations?: Pick<DraftConfirmations, 'droppedTexts'>;
+}
+
+function chapterOrders(source: ManuscriptAssemblySource, chapterTitle: string): ReadonlySet<number> {
+  return new Set(
+    flattenChapterPlan(source.plan).flatMap((scene: FlatChapterScene, index: number) =>
+      scene.chapterTitle === chapterTitle ? [index + 1] : [],
+    ),
+  );
 }
 
 export type SummarizeChaptersOptions = {
@@ -97,7 +109,7 @@ export class SummarizeChaptersUseCase implements IUseCase<
 
     const summaries: readonly ChapterSummary[] | undefined = await this.summarizeTargetedChapters(
       workspaceRoot,
-      manuscript,
+      { manuscript, source },
       targeted,
       options,
     );
@@ -117,7 +129,7 @@ export class SummarizeChaptersUseCase implements IUseCase<
 
   private async summarizeTargetedChapters(
     workspaceRoot: StoryUri,
-    manuscript: AssembledManuscript,
+    { manuscript, source }: { readonly manuscript: AssembledManuscript; readonly source: ManuscriptAssemblySource },
     targeted: readonly AssembledChapter[],
     options: SummarizeChaptersOptions,
   ): Promise<readonly ChapterSummary[] | undefined> {
@@ -135,8 +147,10 @@ export class SummarizeChaptersUseCase implements IUseCase<
       }
 
       options.onProgress?.(index + 1, targeted.length);
+      const leaveOut: readonly string[] =
+        (await this.dependencies.confirmations?.droppedTexts(workspaceRoot, chapterOrders(source, chapter.chapterTitle))) ?? [];
       const summary: string = await aiService.summarizeChapter(
-        { body: chapter.markdown, chapterTitle: chapter.chapterTitle },
+        { body: chapter.markdown, chapterTitle: chapter.chapterTitle, ...(leaveOut.length === 0 ? {} : { leaveOut }) },
         { providerId },
       );
       summaries = mergeChapterSummary(summaries, {

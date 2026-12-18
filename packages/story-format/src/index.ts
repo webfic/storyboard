@@ -185,6 +185,23 @@ export {
   screenChronologyProposals,
   serializeChronologyProposalBook,
 } from '#format/format/chronologyProposals';
+export {
+  confirmationEntry,
+  describeConfirmationItem,
+  describeConfirmationOrigin,
+  motifQuestionId,
+  parseDraftConfirmationBook,
+  readConfirmationOrigin,
+  serializeDraftConfirmationBook,
+  splitConfirmationItems,
+} from '#format/format/draftConfirmation';
+export type {
+  ConfirmationQuestion,
+  ConfirmationSplit,
+  DraftConfirmationBook,
+  DraftConfirmationItem,
+  ReceivedConfirmation,
+} from '#format/format/draftConfirmation';
 export { removeCardFromChronology, removeSceneFromChronology } from '#format/format/chronologyEdits';
 export type {
   KnownAppointment,
@@ -379,6 +396,9 @@ export type {
 export {
   serializeStoryState,
   mergeStoryState,
+  withOpenCount,
+  addStoryStateEntries,
+  removeStoryStateEntries,
   recordStoryStateScene,
   selectCharacterKnowledge,
   selectCharacterRelations,

@@ -1,3 +1,4 @@
+import type { DraftConfirmations } from '#app/drafts/draftConfirmations';
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IFileSystem, IStoryboardLogger } from '@storyboard/story-host';
 import type { SceneStores } from '#app/composition/sceneStores';
@@ -42,6 +43,7 @@ export interface MemoryManagerDependencies {
   readonly chapterSummaries: IChapterSummaryRepository;
   readonly chapterDrafts: IChapterDraftSource;
   readonly sceneBreakFormat: ISceneBreakFormat;
+  readonly confirmations: DraftConfirmations;
 }
 
 export interface MemoryManagerParts {
@@ -157,6 +159,7 @@ export class MemoryManager {
       logger,
       aiGateway,
       chapterSummaries,
+      confirmations: dependencies.confirmations,
     });
 
     return {
@@ -174,6 +177,7 @@ export class MemoryManager {
       chapterSummaryRefresher: new ChapterSummaryRefresher({
         chapterSummaries,
         summarizer: summarizeChaptersUseCase,
+        confirmations: dependencies.confirmations,
       }),
     };
   }

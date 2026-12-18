@@ -52,6 +52,7 @@ export type GenerateAllDraftsSummary = {
   readonly generated: number;
   readonly sceneCount: number;
   readonly pausedWithRemaining?: number;
+  readonly heldMessage?: string;
   readonly usage: readonly StageUsage[];
   readonly scenes: readonly DraftBatchSceneResult[];
 };
@@ -63,6 +64,7 @@ export type GenerateAllDraftsResult =
 
 export type GenerateAllDraftsOptions = {
   readonly force?: boolean;
+  readonly allowUnconfirmed?: boolean;
   readonly onProgress?: (progress: GenerateAllDraftsProgress) => void;
   readonly shouldCancel?: () => boolean;
   readonly shouldPause?: () => boolean;
@@ -140,6 +142,7 @@ class DraftBatchTally {
   private failures: number = 0;
   private readonly failureLabels: string[] = [];
   private pausedWithRemaining: number | undefined;
+  private heldMessage: string | undefined;
   private readonly sceneResults: DraftBatchSceneResult[] = [];
 
   public constructor(private readonly sceneCount: number) {}
@@ -161,8 +164,9 @@ class DraftBatchTally {
     if (this.failureLabels.length < maxListedFailureLabels) this.failureLabels.push(failureLabel);
   }
 
-  public recordPause(remaining: number): void {
+  public recordPause(remaining: number, heldMessage?: string): void {
     this.pausedWithRemaining = remaining;
+    this.heldMessage = heldMessage;
   }
 
   public toResult(usage: readonly StageUsage[]): GenerateAllDraftsResult {
@@ -178,6 +182,7 @@ class DraftBatchTally {
         failureLabels: this.failureLabels,
         sceneCount: this.sceneCount,
         ...(pausedWithRemaining === undefined ? {} : { pausedWithRemaining }),
+        ...(this.heldMessage === undefined ? {} : { heldMessage: this.heldMessage }),
         usage,
         scenes: this.sceneResults,
       },
@@ -315,6 +320,7 @@ export class GenerateAllDraftsUseCase implements IUseCase<
       force: options.force === true,
       suppressLoggerPanel: true,
       reviseFollows: 'when-enabled',
+      ...(options.allowUnconfirmed === true ? { allowUnconfirmed: true } : {}),
       onPipelineProgress: (stage, stageCurrent, stageTotal) => {
         if (!options.shouldCancel?.()) {
           options.onProgress?.({
@@ -371,6 +377,10 @@ export class GenerateAllDraftsUseCase implements IUseCase<
     if (draftResult.reason === 'usage-limit') {
       this.dependencies.logger.warn(`${label}: ${draftResult.message}`);
       tally.recordPause(position.remaining);
+      return false;
+    }
+    if (draftResult.reason === 'unconfirmed') {
+      tally.recordPause(position.remaining, draftResult.message);
       return false;
     }
 

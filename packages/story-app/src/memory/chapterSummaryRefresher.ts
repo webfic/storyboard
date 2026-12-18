@@ -1,3 +1,4 @@
+import type { DraftConfirmations } from '#app/drafts/draftConfirmations';
 import type {
   ChapterSummary,
   IChapterSummaryRepository,
@@ -16,6 +17,7 @@ import type { SummarizeChaptersUseCase } from '#app/memory/summarizeChaptersUseC
 export interface ChapterSummaryRefresherDependencies {
   readonly chapterSummaries: IChapterSummaryRepository;
   readonly summarizer: SummarizeChaptersUseCase;
+  readonly confirmations?: Pick<DraftConfirmations, 'openOrders'>;
 }
 
 function sceneOrdersByChapter(source: ManuscriptAssemblySource): Map<string, number[]> {
@@ -51,13 +53,18 @@ export class ChapterSummaryRefresher {
   }
 
   public async refreshBefore(workspaceRoot: StoryUri, sceneOrder: number): Promise<number> {
-    const missing: readonly string[] = await this.listMissing(workspaceRoot, sceneOrder);
-    if (missing.length === 0) {
+    const listed: readonly string[] = await this.listMissing(workspaceRoot, sceneOrder);
+    if (listed.length === 0) {
       return 0;
     }
 
     const source: ManuscriptAssemblySource =
       await this.dependencies.chapterSummaries.loadAssemblySource(workspaceRoot);
+    const held: ReadonlySet<number> = (await this.dependencies.confirmations?.openOrders(workspaceRoot)) ?? new Set<number>();
+    const ordersByChapter: Map<string, number[]> = sceneOrdersByChapter(source);
+    const missing: readonly string[] = listed.filter(
+      (chapterTitle) => !(ordersByChapter.get(chapterTitle) ?? []).some((order) => held.has(order)),
+    );
     const manuscript: AssembledManuscript = assembleManuscript({
       draftsByOrder: source.draftsByOrder,
       plan: source.plan,

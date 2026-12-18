@@ -8,6 +8,8 @@ vi.mock("@storyboard/story-model", async (importOriginal) => ({
 }))
 import { GenerateSceneBeatsUseCase } from '../../../../../../packages/story-app/src/drafts/generateSceneBeatsUseCase';
 import { planSceneBeatCount, SceneParseError } from "@storyboard/story-format";
+import type { SceneFixedTimes } from "../../../../../../packages/story-app/src/scenes/sceneQuestionDesk"
+import type { SceneBeat } from "@storyboard/story-format"
 
 const sceneUri = vscode.Uri.file("/workspace/scene/01-intro.card")
 const workspaceRoot = vscode.Uri.file("/workspace")
@@ -26,7 +28,7 @@ function scene(overrides: Record<string, unknown> = {}): unknown {
   }
 }
 
-function createUseCase(sceneFile: unknown): {
+function createUseCase(sceneFile: unknown, fixed: SceneFixedTimes = { lines: [] }): {
   proposeSceneBeats: ReturnType<typeof vi.fn>
   writeBeats: ReturnType<typeof vi.fn>
   useCase: GenerateSceneBeatsUseCase
@@ -59,7 +61,8 @@ function createUseCase(sceneFile: unknown): {
         getTaskProvider: (task: string) => `provider:${task}`
       } as never,
       scenes: { readByUri: read, writeBeatsByUri: writeBeats } as never,
-      sceneContext: { build: buildSceneContextMock, buildNarrative: vi.fn() }
+      sceneContext: { build: buildSceneContextMock, buildNarrative: vi.fn() },
+      questions: { fixedTimes: vi.fn(async () => fixed) }
     })
   }
 }
@@ -148,6 +151,79 @@ describe("GenerateSceneBeatsUseCase", () => {
     const forced = await useCase.execute({ workspaceRoot, sceneUri, fileName: "01-intro.card", force: true })
     expect(forced.kind).toBe("proposed")
     expect(writeBeats).toHaveBeenCalledTimes(1)
+  })
+
+  it("tells the model the fixed times and starts the first beat when the author said", async () => {
+    const { useCase, proposeSceneBeats } = createUseCase(scene(), {
+      start: { kind: "start", day: 1, part: "evening", from: "author" },
+      lines: ["시작 저녁", "연대기의 약속 오후 4시 기차"]
+    })
+
+    const result = await useCase.execute({ workspaceRoot, sceneUri, fileName: "01-intro.card" })
+
+    expect(proposeSceneBeats.mock.calls[0]?.[0]).toMatchObject({ fixedTimes: ["시작 저녁", "연대기의 약속 오후 4시 기차"] })
+    expect(result).toMatchObject({
+      ok: true,
+      beats: [{ text: "첫 비트", time: { day: 1, part: "evening", from: "author" } }, "둘째 비트", "셋째 비트"]
+    })
+  })
+
+  it("sends no fixed times when nothing is fixed, so the prompt stays as before", async () => {
+    const { useCase, proposeSceneBeats } = createUseCase(scene())
+
+    await useCase.execute({ workspaceRoot, sceneUri, fileName: "01-intro.card" })
+
+    expect(proposeSceneBeats.mock.calls[0]?.[0]).not.toHaveProperty("fixedTimes")
+  })
+
+  it("keeps the author's beat times on --force, and writes nothing when one has no place", async () => {
+    const authored: SceneBeat[] = [
+      "기존 비트",
+      { text: "기차 비트", time: { day: 1, clock: "16:00", from: "author" } }
+    ]
+    const carried = createUseCase(scene({ card: { type: "scene", id: "01-intro", beats: authored } }))
+    carried.proposeSceneBeats.mockResolvedValueOnce([
+      { text: "새 첫 비트", cast: [], time: "오후 2시" },
+      { text: "새 기차 비트", cast: [], time: "오후 4시" }
+    ])
+
+    const kept = await carried.useCase.execute({ workspaceRoot, sceneUri, fileName: "01-intro.card", force: true })
+
+    expect(carried.proposeSceneBeats.mock.calls[0]?.[0]).toMatchObject({
+      fixedTimes: ["작가가 정한 시각 오후 4시 — 기차 비트"]
+    })
+    expect(kept).toMatchObject({
+      ok: true,
+      beats: [
+        { text: "새 첫 비트", time: { clock: "14:00", from: "agent" } },
+        { text: "새 기차 비트", time: { clock: "16:00", from: "author" } }
+      ]
+    })
+
+    const refused = createUseCase(scene({ card: { type: "scene", id: "01-intro", beats: authored } }))
+    const result = await refused.useCase.execute({ workspaceRoot, sceneUri, fileName: "01-intro.card", force: true })
+
+    expect(result).toMatchObject({
+      ok: false,
+      kind: "unplaced",
+      unplaced: [{ beat: 2, text: "기차 비트", time: "오후 4시", offscreen: [] }]
+    })
+    expect(refused.writeBeats).not.toHaveBeenCalled()
+  })
+
+  it("does not refuse --force over the start it wrote itself when the fresh first beat has no time", async () => {
+    const started: SceneBeat[] = [{ text: "기존 첫 비트", time: { day: 1, clock: "15:40", from: "author" } }, "기존 둘째 비트"]
+    const { useCase } = createUseCase(scene({ card: { type: "scene", id: "01-intro", beats: started } }), {
+      start: { kind: "start", day: 1, clock: "15:40", from: "author" },
+      lines: ["시작 오후 3시 40분"]
+    })
+
+    const result = await useCase.execute({ workspaceRoot, sceneUri, fileName: "01-intro.card", force: true })
+
+    expect(result).toMatchObject({
+      ok: true,
+      beats: [{ text: "첫 비트", time: { day: 1, clock: "15:40", from: "author" } }, "둘째 비트", "셋째 비트"]
+    })
   })
 
   it("returns the proposal without writing on a dry run", async () => {

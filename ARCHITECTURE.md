@@ -418,7 +418,16 @@ cast: [b3762d78-6f0b-476a-8419-9f14e1eca60b]
   `max(generation.beats.minimum, ceil(targetWordCount / generation.beats.charsPerBeat))`개를 뽑아 카드에 쓴다
   (`GenerateSceneBeatsUseCase`; summary가 있으면 그 범위 안에서만, `generation.beats.auto`로 끔).
   `scene plot` verb와 확장 명령은 같은 사용 사례를 미리 돌리는 입구이고, 이미 있는
-  비트는 `--force`로만 덮어쓴다. 프롬프트 본문(`renderSceneCardBody`)에서는 `beats`가 사건 재료이고
+  비트는 `--force`로만 덮어쓴다. `scene plot`은 뽑기 전에 씬이 시작하는 때와 시각이 정해진 약속을
+  묻는다(`format/sceneQuestions.ts`, `scenes/sceneQuestionDesk.ts`). 씬의 `time` 글이 때를 말하면 첫 질문을,
+  연대기에서 그 씬이 놓인 날 씬 인물의 시각이 있는 사건이 있으면 둘째 질문을 묻지 않는다. 답은 머리말의
+  `anchors`(`from: author`)에, «약속 없음»은 `.storyboard/cache/scenes/<uuid>/questions.json`에 남는다.
+  anchors, 연대기의 약속, `--force`일 때 옛 비트에 작가가 적은 시각이 `[정해진 시각]`으로 `sceneBeats`에 가고
+  (없으면 프롬프트는 그대로), 첫 비트에는 작가가 정한 시작이 적힌다(`placeSceneStart`). `--force`는 옛 비트에서
+  작가가 적은 시각과 화면 밖 항목을 같은 시각의 새 비트로, 없으면 겹치는 때의 가장 가까운 비트로 옮기고
+  (`carryAuthorBeatValues`), 하나라도 놓지 못하면 아무것도 쓰지 않고 `unplaced`로 돌려준다. `draft generate`의
+  자동 전개는 anchors만 넘기고 연대기는 읽지 않는다. `scene unset <씬> anchors`는 답과 «약속 없음»을 지우고,
+  첫 비트에 적었던 시작도 거둔다(`removeSceneStart`). 프롬프트 본문(`renderSceneCardBody`)에서는 `beats`가 사건 재료이고
   `summary`는 `[창작자 요약]` 설계 블록으로 함께 간다.
 - 비트는 `text`와 선택 좌표(`cast`·`place`·`time`)를 가진 항목이다. 좌표는 사건 줄 아래
   `(출연: … / 장소: … / 시각: …)` 한 줄로 프롬프트에 실리고(출연의 카드 id는 이름으로 바뀐다),

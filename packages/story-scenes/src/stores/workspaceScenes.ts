@@ -27,6 +27,7 @@ import {
   type BundleDirectoryNameParts,
   type SceneBeat,
   type SceneBeatDetail,
+  type SceneAnchor,
   SceneParseError,
   type SceneCard,
   type SceneFile,
@@ -169,6 +170,21 @@ export class WorkspaceScenes implements ISceneRepository {
     await (await this.openRepository(workspaceRoot)).writeBundle('scene', {
       directoryName: directoryNameOf(found.path),
       header: targetWordCount === undefined ? header : { ...header, targetWordCount },
+      statements: found.content.statements,
+    });
+  }
+
+  public async writeAnchors(workspaceRoot: StoryUri, stem: string, anchors: readonly SceneAnchor[]): Promise<void> {
+    const found: SceneRosterEntry | undefined = await this.find(workspaceRoot, stem);
+    if (found === undefined) {
+      throw new Error(`씬이 없습니다: ${stem}`);
+    }
+
+    const { anchors: _previousAnchors, ...header }: SceneHeader = found.content.header;
+    this.rosters.clear();
+    await (await this.openRepository(workspaceRoot)).writeBundle('scene', {
+      directoryName: directoryNameOf(found.path),
+      header: anchors.length === 0 ? header : { ...header, anchors: [...anchors] },
       statements: found.content.statements,
     });
   }

@@ -29,6 +29,12 @@ export type {
   SetSceneTargetLengthResult,
 } from '#app/scenes/setSceneTargetLengthUseCase';
 export type { SceneManager } from '#app/scenes/sceneManager';
+export type {
+  SceneAnchorRemoval,
+  SceneAnswerResult,
+  SceneQuestionLookup,
+  SceneQuestionView,
+} from '#app/scenes/sceneQuestionDesk';
 export type { InterviewManager } from '#app/interviews/interviewManager';
 export type {
   ApplyNoteAbsorbOutcome,

@@ -38,6 +38,8 @@ storyboard help            # 이 파일은 명령을 다 적지 않는다. 지�
 2. 카드: \`storyboard card create character "<설명>"\`·\`storyboard card create background "<설명>"\`
    (먼저 \`--dry-run\`), \`storyboard card build --propose\`, \`storyboard card recommend character\`
 3. 기획: \`storyboard outline generate\` → \`storyboard scene seed\` → \`storyboard scene plot --all\`.
+   씬 하나의 비트를 뽑을 때는 \`storyboard scene plot <씬> --step --json\`으로 씬이 시작하는 때와
+   시각이 정해진 약속을 하나씩 받아 작가에게 묻고 \`--question <id> --answer <n>\`·\`--write "<글>"\`로 답한다
    씬은 \`storyboard scene list\`로 보고 \`storyboard scene create "<설명>" --after <씬>\`·
    \`storyboard scene move <씬> --after <씬>\`로 순서를 바꾼다(번호는 엔진이 다시 매긴다).
    연대기를 쓰는 작품은 \`storyboard chronology show\`로 씬이 놓인 날과 씬 밖의 사건을 보고,

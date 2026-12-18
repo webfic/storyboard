@@ -172,6 +172,7 @@ storyboard init --title "시그널" --genre "하이틴 로맨스" --audience "10
 storyboard outline generate        # also writes the cards of the characters the plan names
 storyboard scene seed
 storyboard scene plot 001-scene-1-1 --dry-run
+storyboard scene plot 001-scene-1-1 --step --json   # an agent asks when the scene starts and its appointments
 storyboard draft generate 001-scene-1-1 --force
 storyboard draft generate --all
 storyboard draft generate --all --force   # every scene again, even the ones whose input did not change
@@ -397,6 +398,22 @@ scenes without beats, and existing beats are regenerated only with `--force`. Th
 coordinates — who is present (`cast`, written as card ids), `place` and `time` — so the skeleton
 keeps the right people in the right place and the pipeline can decide the scene breaks (`---`)
 from them; a name the model uses that matches no card stays as written and `doctor` reports it.
+
+Before it plots, `scene plot <stem>` asks two questions in a terminal: when the scene starts, and
+which appointments have a fixed time (a train, an interview, a deadline). An agent asks them one at a
+time with `scene plot <stem> --step --json` and answers with `--question <id>` plus `--answer <n>`,
+`--write <text>` or `--skip`; `--finish` plots with questions left open. The answers go into the scene
+card's `anchors` as values the author set, and «no appointments» is remembered in the cache so it is not
+asked again. Nothing is asked that is already known: a scene `time` that names a time of day answers the
+first question, and a timed event in `.storyboard/chronology.yaml` on the scene's day for someone in its
+cast answers the second. `--every-day <card>` also leaves an every-day appointment as a fact proposal on
+that card (`card apply` takes it), and `scene unset <stem> anchors` takes the answers back, with the
+start it put on the first beat. A
+non-interactive run and `--all` ask nothing and list the open questions at the end. The fixed times reach
+the model as `[정해진 시각]`, and the first beat gets the start the author chose; a scene with nothing
+fixed gets the same prompt as before. With `--force`, the times and off-screen entries the author wrote
+on the old beats move to the fresh beat at the same time (or the nearest overlapping one); if one has
+no place, nothing is written and the values are listed with their beat numbers.
 
 `draft generate` prints the draft's warnings (a short draft, for instance) on stderr and, under
 `--json`, in `data.warnings` as `{ message, stage?, kinds?, sectionNumber?, sectionUnit?, passageNumbers?, beatNumbers? }`

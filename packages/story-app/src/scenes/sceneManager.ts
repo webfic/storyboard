@@ -29,6 +29,7 @@ import {
   SetSceneTargetLengthUseCase,
 } from '#app/scenes/setSceneTargetLengthUseCase';
 import type { IChronologyRepository, ISceneRenameFollower } from '@storyboard/story-model';
+import type { SceneQuestionDesk } from '#app/scenes/sceneQuestionDesk';
 
 export interface SceneManagerDependencies {
   readonly stores: SceneStores;
@@ -36,6 +37,7 @@ export interface SceneManagerDependencies {
   readonly logger: IStoryboardLogger;
   readonly cards: WorkspaceCards;
   readonly chronology: IChronologyRepository;
+  readonly questions: SceneQuestionDesk;
   readonly renameFollowers: readonly ISceneRenameFollower[];
 }
 
@@ -46,11 +48,13 @@ export class SceneManager {
   private readonly removeSceneUseCase: RemoveSceneUseCase;
   private readonly setSceneTargetLengthUseCase: SetSceneTargetLengthUseCase;
   private readonly editSceneBeatUseCase: EditSceneBeatUseCase;
+  private readonly questionDesk: SceneQuestionDesk;
 
   public constructor(dependencies: SceneManagerDependencies) {
     const { stores, fileSystem, logger, cards, chronology, renameFollowers } = dependencies;
     const scenes: WorkspaceScenes = stores.bundles;
     const sceneRenumberer: ISceneRenumberer = stores.renumberer;
+    this.questionDesk = dependencies.questions;
 
     this.createSceneUseCase = new CreateSceneUseCase({ logger, scenes, sceneRenumberer });
     this.renameSceneUseCase = new RenameSceneUseCase({
@@ -71,6 +75,10 @@ export class SceneManager {
     });
     this.setSceneTargetLengthUseCase = new SetSceneTargetLengthUseCase({ logger, scenes });
     this.editSceneBeatUseCase = new EditSceneBeatUseCase({ logger, scenes });
+  }
+
+  public get questions(): SceneQuestionDesk {
+    return this.questionDesk;
   }
 
   public get creator(): CreateSceneUseCase {

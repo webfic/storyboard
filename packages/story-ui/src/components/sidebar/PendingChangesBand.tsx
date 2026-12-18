@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Button } from '#ui/components/ui/Button';
 import { callRpc } from '#ui/lib/rpcClient';
 import type { CardPendingChangeView, CardPendingOrigin } from '@storyboard/story-contracts';
-import type { VscodeApi } from '#ui/lib/vscodeApi';
+import type { IRpcTransport } from '#ui/lib/rpcTransport';
 
 const originLabels: Readonly<Record<CardPendingOrigin, string>> = {
   studio: '스튜디오',
@@ -26,7 +26,7 @@ interface PendingSettleResponse {
 export type PendingChangesBandProps = {
   readonly slug: string;
   readonly refreshKey: string;
-  readonly vscodeApi?: VscodeApi;
+  readonly transport?: IRpcTransport;
   readonly onSettled: () => void;
 };
 
@@ -58,7 +58,7 @@ function PendingChange({ change }: { readonly change: CardPendingChangeView }): 
 export function PendingChangesBand({
   slug,
   refreshKey,
-  vscodeApi,
+  transport,
   onSettled,
 }: PendingChangesBandProps): React.ReactElement | null {
   const [changes, setChanges] = useState<readonly CardPendingChangeView[]>([]);
@@ -66,14 +66,14 @@ export function PendingChangesBand({
   const [isBusy, setIsBusy] = useState<boolean>(false);
 
   const reload: () => void = useCallback((): void => {
-    if (vscodeApi === undefined) {
+    if (transport === undefined) {
       return;
     }
 
-    void callRpc<PendingListResponse>(vscodeApi, 'cards.pending.list', { slug })
+    void callRpc<PendingListResponse>(transport, 'cards.pending.list', { slug })
       .then((response) => setChanges(response.changes))
       .catch(() => setChanges([]));
-  }, [vscodeApi, slug]);
+  }, [transport, slug]);
 
   useEffect(() => {
     setNotice(undefined);
@@ -81,12 +81,12 @@ export function PendingChangesBand({
   }, [reload, refreshKey]);
 
   const settle = (method: 'cards.pending.apply' | 'cards.pending.discard'): void => {
-    if (vscodeApi === undefined) {
+    if (transport === undefined) {
       return;
     }
 
     setIsBusy(true);
-    void callRpc<PendingSettleResponse>(vscodeApi, method, { slug })
+    void callRpc<PendingSettleResponse>(transport, method, { slug })
       .then((response) => setNotice(response.message))
       .catch((error: unknown) =>
         setNotice(error instanceof Error ? error.message : '처리하지 못했어요.'),

@@ -1,11 +1,10 @@
 import { Pencil, Sparkles, Trash2 } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 
 import { CostBadge } from '#ui/components/ui/CostBadge';
 import { Button } from '#ui/components/ui/Button';
 import { EmptyState } from '#ui/components/ui/EmptyState';
 import {
-  createRequestId,
   parseSidebarCardsInitialData,
   parseUsageChangedPayload,
   sumUsageMap,
@@ -15,15 +14,16 @@ import {
   groupCharacterCardsByRole,
   type CharacterSidebarSection,
 } from '#ui/lib/characterSidebarGroups';
+import { callRpc } from '#ui/lib/rpcClient';
+import type { IRpcTransport } from '#ui/lib/rpcTransport';
+import { useHostMessages, useScreenTransport } from '#ui/lib/screenTransport';
 import type {
   SidebarCardSummary,
   SidebarCardsInitialData,
   StoryboardEventMessage,
-  SidebarRunnableCommand,
-  StoryboardRequestMethod,
   UsageAmount,
 } from '#ui/lib/types';
-import type { VscodeApi } from '#ui/lib/vscodeApi';
+import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
 
 function SidebarCardRow({
   card,
@@ -95,55 +95,53 @@ function SidebarCardRow({
 
 export function CardsSidebar({
   initialData,
+  onOpenCard,
 }: {
   readonly initialData: SidebarCardsInitialData;
+  readonly onOpenCard: (card: SidebarCardSummary) => void;
 }): React.ReactElement {
-  const vscodeApi: VscodeApi | undefined = useMemo(() => window.acquireVsCodeApi?.(), []);
+  const transport: IRpcTransport = useScreenTransport();
   const [sidebarState, setSidebarState] = useState(initialData);
 
-  useEffect(() => {
-    const receiveHostMessage = (event: MessageEvent<StoryboardEventMessage>): void => {
-      if (event.data.type !== 'event') {
-        return;
-      }
+  const receiveHostMessage: (message: unknown) => void = useCallback((message: unknown): void => {
+    const event: StoryboardEventMessage = message as StoryboardEventMessage;
+    if (event.type !== 'event') {
+      return;
+    }
 
-      if (event.data.method === 'cards.listChanged') {
-        setSidebarState(parseSidebarCardsInitialData(event.data.payload));
-        return;
-      }
+    if (event.method === 'cards.listChanged') {
+      setSidebarState(parseSidebarCardsInitialData(event.payload));
+      return;
+    }
 
-      if (event.data.method === 'usage.changed') {
-        setSidebarState((prev) => ({
-          ...prev,
-          usage: parseUsageChangedPayload(event.data.payload),
-        }));
-      }
-    };
-
-    window.addEventListener('message', receiveHostMessage);
-    return (): void => window.removeEventListener('message', receiveHostMessage);
+    if (event.method === 'usage.changed') {
+      setSidebarState((prev) => ({
+        ...prev,
+        usage: parseUsageChangedPayload(event.payload),
+      }));
+    }
   }, []);
+  useHostMessages(receiveHostMessage);
 
-  const postCardRequest = (
-    method: StoryboardRequestMethod,
-    payload: Record<string, unknown>,
-  ): void => {
-    vscodeApi?.postMessage({
-      protocolVersion: '1.0.0',
-      type: 'request',
-      id: createRequestId(),
-      method,
-      payload,
+  const refreshCards = async (): Promise<void> => {
+    const listed: StoryboardResponsePayload<'cards.list'> = await callRpc(transport, 'cards.list', {
+      type: sidebarState.type === 'character' ? 'character' : 'location',
     });
+    setSidebarState((prev) => ({ ...prev, cards: [...listed.cards] }));
   };
 
-  const runCommand = (command: SidebarRunnableCommand): void =>
-    postCardRequest('workspace.runCommand', { command });
+  const deleteCard = async (card: SidebarCardSummary): Promise<void> => {
+    if (!window.confirm(`${card.name} 카드를 지울까요?`)) {
+      return;
+    }
 
-  const openCard = (card: SidebarCardSummary): void =>
-    postCardRequest('cards.open', { uri: card.uri });
-  const deleteCard = (card: SidebarCardSummary): void =>
-    postCardRequest('cards.delete', { uri: card.uri });
+    try {
+      await callRpc(transport, 'cards.delete', { uri: card.uri });
+      await refreshCards();
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : String(error));
+    }
+  };
 
   const kindLabel: '캐릭터' | '배경' = sidebarState.type === 'character' ? '캐릭터' : '배경';
   const headerUsageTotal: UsageAmount =
@@ -181,12 +179,7 @@ export function CardsSidebar({
         <EmptyState
           icon={Sparkles}
           title="아직 Storyboard 작품이 아닙니다"
-          description="이 폴더에 작품 구조를 만들면 캐릭터와 배경 카드를 이 목록에서 관리할 수 있습니다."
-          action={
-            <Button type="button" onClick={() => runCommand('storyboard.init')}>
-              작품 초기화
-            </Button>
-          }
+          description="작품 폴더를 열면 캐릭터와 배경 카드를 이 목록에서 관리할 수 있습니다."
         />
       </main>
     );
@@ -208,21 +201,7 @@ export function CardsSidebar({
         <EmptyState
           icon={Sparkles}
           title={`${kindLabel} 카드가 없습니다`}
-          description={`빈 ${kindLabel} 카드를 만들어 채우거나, 씬을 먼저 쓰고 Studio의 /update 로 설명만 붙여 넣어도 카드가 생깁니다.`}
-          action={
-            <Button
-              type="button"
-              onClick={() =>
-                runCommand(
-                  sidebarState.type === 'character'
-                    ? 'storyboard.character.create'
-                    : 'storyboard.background.create',
-                )
-              }
-            >
-              새 {kindLabel} 카드
-            </Button>
-          }
+          description={`스튜디오에서 설명 한 줄로 ${kindLabel} 카드를 만들거나, 씬을 먼저 쓰고 Studio의 /update 로 설명만 붙여 넣어도 카드가 생깁니다.`}
         />
       ) : sidebarState.type === 'character' ? (
         <div className="flex flex-col gap-3" aria-label={`${sidebarState.title} card list`}>
@@ -252,8 +231,8 @@ export function CardsSidebar({
                     key={card.uri}
                     card={card}
                     cardUsage={cardUsage}
-                    onOpen={openCard}
-                    onDelete={deleteCard}
+                    onOpen={onOpenCard}
+                    onDelete={(card) => void deleteCard(card)}
                   />
                 ))}
               </ul>
@@ -270,8 +249,8 @@ export function CardsSidebar({
               key={card.uri}
               card={card}
               cardUsage={cardUsage}
-              onOpen={openCard}
-              onDelete={deleteCard}
+              onOpen={onOpenCard}
+              onDelete={(card) => void deleteCard(card)}
             />
           ))}
         </ul>

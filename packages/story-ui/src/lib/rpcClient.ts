@@ -1,5 +1,7 @@
+import type { DisposableHandle } from '@storyboard/story-contracts';
+
 import { createRequestId } from '#ui/lib/messaging';
-import type { VscodeApi } from '#ui/lib/vscodeApi';
+import type { IRpcTransport } from '#ui/lib/rpcTransport';
 
 interface RpcResponse<T> {
   readonly type: 'response';
@@ -14,9 +16,10 @@ export interface CallRpcOptions {
 }
 
 const defaultFallbackErrorMessage: string = '요청을 처리하지 못했습니다.';
+const requestProtocolVersion: string = '1.0.0';
 
 export function callRpc<T>(
-  vscodeApi: VscodeApi,
+  transport: IRpcTransport,
   method: string,
   payload: Record<string, unknown>,
   options: CallRpcOptions = {},
@@ -24,13 +27,13 @@ export function callRpc<T>(
   const id: string = createRequestId();
 
   return new Promise((resolve, reject) => {
-    const handler = (event: MessageEvent): void => {
-      const response: RpcResponse<T> | undefined = event.data as RpcResponse<T> | undefined;
+    const subscription: DisposableHandle = transport.onMessage((message: unknown): void => {
+      const response: RpcResponse<T> | undefined = message as RpcResponse<T> | undefined;
       if (!response || response.type !== 'response' || response.id !== id) {
         return;
       }
 
-      window.removeEventListener('message', handler);
+      subscription.dispose();
 
       if (response.ok && response.payload !== undefined) {
         resolve(response.payload);
@@ -42,9 +45,8 @@ export function callRpc<T>(
           response.error?.message ?? options.fallbackErrorMessage ?? defaultFallbackErrorMessage,
         ),
       );
-    };
+    });
 
-    window.addEventListener('message', handler);
-    vscodeApi.postMessage({ protocolVersion: '1.0.0', type: 'request', id, method, payload });
+    transport.send({ protocolVersion: requestProtocolVersion, type: 'request', id, method, payload });
   });
 }

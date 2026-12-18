@@ -13,6 +13,10 @@ Storyboard의 주요 변경 사항을 한국어로 기록합니다.
 
 - **비트에 없는 동안 자리를 옮긴 인물을 알려 줍니다 (#329).** 어떤 인물이 비트에서 빠졌다가 나중에 다른 장소로 돌아오면, 그 사이 언제 어떻게 옮겨 갔는지 비트에 적혀 있지 않아도 아무도 알려 주지 않았고, 모델이 지어낸 동선이 초고 안에서 서로 어긋났습니다. 이제 `scene plot`, `scene set --beat`, `scene show`가 그런 곳을 «동선 확인» 목록으로 보여 주고, `--json` 결과에는 `movesToCheck`로 담습니다. 비트의 시각으로 2시간 이상이거나 비트 5개 이상을 건너뛴 곳만 나오고, 문턱은 `generation.beatMove.minimumMinutes`와 `generation.beatMove.minimumSkippedBeats`로 바꿀 수 있습니다. 비트 글은 읽지 않으므로 경위를 글에 적은 뒤에도 목록에 남습니다. 살펴볼 곳의 목록일 뿐 생성을 막지 않고, 모델을 부르지 않습니다.
 
+### 변경
+
+- **Notion 내보내기 zip 을 가져오려면 Node 20.12 이상이 필요합니다.** 엔진이 폰 앱 안에서도 돌 수 있도록 Node 전용 기능을 걷어 내면서, zip 의 압축은 브라우저와 Node 에 함께 있는 표준 기능으로 풉니다. 이 기능은 Node 20.12 부터 있어서, 그보다 오래된 Node 에서 `notes absorb` 로 zip 을 가져오면 Node 를 올리라는 안내와 함께 멈춥니다. 다른 명령과 작품 파일은 달라지지 않습니다.
+
 ### 제거
 
 - **VS Code 확장 지원을 끝냅니다.** 확장은 더 이상 만들지도 배포하지도 않고, 릴리스에는 CLI(`install.sh`와 묶음)만 올라갑니다. 지난 릴리스의 VSIX는 그대로 남습니다. 확장의 기능 가운데 초안 검사는 `draft check`로, 카드 보기는 `card show`로, 스튜디오의 카드 수정은 `card create|set|unset|edit|apply`로 CLI에서 그대로 씁니다. 확장만 쓰던 인라인 완성 작업(`inlineCompletion`)과 실시간 검사 설정 `editor.grammar.realtime`, `editor.slop.realtime`도 없앴습니다. 설정 파일에 이 키들이 남아 있으면 실행은 그대로 되고, 키를 지울 때까지 쓰지 않는 키라는 경고가 나옵니다. 예전 씬 캐시에 남은 같은 이름도 그대로 읽힙니다.

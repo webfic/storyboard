@@ -14,6 +14,10 @@ after the first public release.
 
 - **The CLI lists characters who move while they are out of the beats (#329).** When a character dropped out of the beats and came back later in another place, nothing pointed out that the beats did not say when or how they had moved, and the moves the model made up contradicted each other in the draft. `scene plot`, `scene set --beat` and `scene show` now list those places, and `--json` carries them as `movesToCheck`. Only an absence of at least two hours by the beat times, or of at least five skipped beats, is listed; `generation.beatMove.minimumMinutes` and `generation.beatMove.minimumSkippedBeats` move the thresholds. The beat text is not read, so a move stays listed after the text explains it. It is only a list of places to look at: it never blocks generation, and it calls no model.
 
+### Changed
+
+- **Importing a Notion export zip needs Node 20.12 or newer.** To let the engine run inside the phone app as well, it no longer uses Node-only features, so a zip is now unpacked with a standard feature that browsers and Node share. Node has it from 20.12, so on an older Node `notes absorb` stops on a zip and asks you to update Node. Other commands and the files of a work do not change.
+
 ### Removed
 
 - **Support for the VS Code extension ends.** The extension is no longer built or shipped, and a release carries the CLI only (`install.sh` and its tarball). The VSIX files of earlier releases stay where they are. What the extension offered is still in the CLI: draft checks through `draft check`, the card view through `card show`, and the studio's card changes through `card create|set|unset|edit|apply`. The inline completion task (`inlineCompletion`) and the live check settings `editor.grammar.realtime` and `editor.slop.realtime`, which only the extension used, are gone too. A config file that still holds these keys runs as before and warns that nothing reads them until they are removed. The same name left in an old scene cache still reads.

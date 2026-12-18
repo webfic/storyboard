@@ -70,6 +70,7 @@ export interface StoryboardApplicationDependencies {
   readonly hostProcess: IHostProcess;
   readonly cliRunner?: ICliRunner;
   readonly loginCallbackServer?: ILoginCallbackServer;
+  readonly callsProvidersFromBrowser?: boolean;
   readonly usageObserver?: IUsageSink;
   readonly resourceRoots?: readonly StoryUri[];
   readonly runParameters?: RunParameters;
@@ -414,6 +415,7 @@ function buildEngineFoundation(
     configBridge,
     requireConfiguredProvider: true,
     onRiskWarning: (message) => logger.warn(message),
+    runsInBrowser: dependencies.callsProvidersFromBrowser === true,
     ...(cliRunner === undefined ? {} : { createCliRunner: (): ICliRunner => cliRunner }),
   });
   const usageLedger: UsageLedgerRecorder = new UsageLedgerRecorder({ caches });

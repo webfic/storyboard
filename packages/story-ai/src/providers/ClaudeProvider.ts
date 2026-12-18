@@ -52,6 +52,7 @@ export interface ClaudeProviderOptions {
   readonly apiKey: string | undefined;
   readonly model: string | undefined;
   readonly createClient?: (apiKey: string) => ClaudeClientLike;
+  readonly runsInBrowser?: boolean;
 }
 
 interface ClaudeMessageRequest {
@@ -104,7 +105,9 @@ export class ClaudeProvider implements AiProvider {
     }
 
     this.model = model;
-    this.client = options.createClient?.(apiKey) ?? createDefaultClaudeClient(apiKey);
+    this.client =
+      options.createClient?.(apiKey) ??
+      createDefaultClaudeClient(apiKey, { runsInBrowser: options.runsInBrowser === true });
   }
 
   public async checkConnection(): Promise<boolean> {
@@ -271,8 +274,11 @@ function extractClaudeText(response: ClaudeMessageResponse): string {
     .join('\n');
 }
 
-function createDefaultClaudeClient(apiKey: string): ClaudeClientLike {
-  const client: Anthropic = new Anthropic({ apiKey });
+function createDefaultClaudeClient(
+  apiKey: string,
+  { runsInBrowser }: { readonly runsInBrowser: boolean },
+): ClaudeClientLike {
+  const client: Anthropic = new Anthropic({ apiKey, dangerouslyAllowBrowser: runsInBrowser });
 
   return {
     messages: {
@@ -298,5 +304,6 @@ registerProviderFactory(
     new ClaudeProvider({
       ...(await resolveApiKeyProviderOptions('claude', context)),
       createClient: context.clients.createClaudeClient,
+      runsInBrowser: context.runsInBrowser,
     }),
 );

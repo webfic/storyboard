@@ -14,7 +14,8 @@ import {
   ConfigBridge,
   SecretStore,
 } from '@storyboard/story-settings';
-import { createFileConfiguration, createFileSecretStorage, type FileConfiguration, resolveStoryboardHomePaths, resolveWorkspaceConfigFile, type StoryboardHomePaths } from '@storyboard/story-host-node';
+import { createFileConfiguration, createFileSecretStorage, resolveStoryboardHomePaths, resolveWorkspaceConfigFile, type StoryboardHomePaths } from '@storyboard/story-host-node';
+import type { FileConfiguration } from '@storyboard/story-settings';
 
 export interface HarnessApplicationOptions {
   readonly workspacePath: string;

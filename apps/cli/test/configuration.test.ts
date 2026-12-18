@@ -10,7 +10,8 @@ import { ConfigBridge } from '@storyboard/story-settings';
 import {
   ConfigFileError,
 } from '@storyboard/story-settings';
-import { configurationTargets, createFileConfiguration } from '@storyboard/story-host-node';
+import { createFileConfiguration } from '@storyboard/story-host-node';
+import { configurationTargets } from '@storyboard/story-settings';
 
 let home: string;
 

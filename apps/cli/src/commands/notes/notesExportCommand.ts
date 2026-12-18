@@ -2,7 +2,7 @@ import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { resolve } from 'node:path';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import type { ExportNotesResult } from '@storyboard/story-app';
 import { failure, success } from '@/commands/outcomes';
 

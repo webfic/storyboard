@@ -7,11 +7,11 @@ import { WorkspaceCards } from '@storyboard/story-cards';
 import { WorkspaceCaches } from '@storyboard/story-cache';
 import {
   createWorkspaceRunLockRecord,
-  NodeUri,
   type ChapterSummary,
   type WorkspaceRunLockHolder,
   type WorkspaceRunLockRecord,
 } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import {
   mainThreadId,
   parseChapterPlan,

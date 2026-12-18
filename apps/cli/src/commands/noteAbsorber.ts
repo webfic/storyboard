@@ -2,8 +2,8 @@ import { resolve } from 'node:path';
 import {
   isNotionUrl,
   type NoteAbsorbPlan,
-  NodeUri,
 } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import {
   type NoteBundle,
   formatUsd,

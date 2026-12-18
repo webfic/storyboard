@@ -1,6 +1,7 @@
 import { SessionStore } from '@storyboard/story-cache';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import { NodeUri, readPendingStatements } from '@storyboard/story-model';
+import { readPendingStatements } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import type { Statement } from '@storyboard/story-format';
 
 import { createWorkspaceCaches, createWorkspaceCards } from './workspaceCacheFixture';

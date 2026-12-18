@@ -6,13 +6,13 @@ import { WorkspaceCaches } from '@storyboard/story-cache';
 import { WorkspaceCards } from '@storyboard/story-cards';
 import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 import {
-  NodeUri,
   planBackgroundBundle,
   planCharacterBundle,
   planNarratorBundle,
   type ElementBundleContent,
   type ElementSlugLookup,
 } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import {
   bundleFileNames,
   bundleRelativePath,

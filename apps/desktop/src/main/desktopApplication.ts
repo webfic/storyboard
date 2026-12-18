@@ -17,7 +17,8 @@ import {
   type StoryWorkspaceFolder,
 } from '@storyboard/story-format';
 import { NodeFileSystem, NodeSqlDatabaseHost, NodeWorkspaceLocator } from '@storyboard/story-host-node';
-import { getStoryboardProjectPaths, NodeUri } from '@storyboard/story-model';
+import { getStoryboardProjectPaths } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import type { SettingsConfigFiles } from '@storyboard/story-rpc';
 import { ScreenRpcHandlers, ScreenRpcServer } from '@storyboard/story-rpc-host';
 import {

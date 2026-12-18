@@ -4,7 +4,7 @@ import type { IFileSystem } from '@storyboard/story-host';
 import { DraftRepository } from '@storyboard/story-drafts';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { SceneCacheRepository } from '@storyboard/story-memory';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { createDraft, parseDraft } from '@storyboard/story-format';
 import { parseSceneCache } from '../../../../packages/story-model/src/domain/files/sceneCache';
 

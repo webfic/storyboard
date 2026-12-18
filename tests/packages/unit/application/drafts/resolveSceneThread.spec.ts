@@ -3,7 +3,8 @@ import { parseScene } from '../../../stubs/sceneFiles';
 import { stubCards } from '../../../stubs/cards';
 import { stubScenes } from '../../../stubs/scenes';
 
-import { getStoryboardProjectPaths, NodeUri } from '@storyboard/story-model';
+import { getStoryboardProjectPaths } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import {
   type SceneFile,
   type StoryboardProject,

@@ -5,7 +5,7 @@ import type { GenerateDraftRequest, GenerateDraftResult } from '@storyboard/stor
 import { GenerateDraftUseCase } from '../../../packages/story-app/src/drafts/generateDraftUseCase';
 import { ReviseAfterGenerateGate } from '../../../packages/story-app/src/drafts/reviseAfterGenerateGate';
 import { UsageMeter } from '@storyboard/story-ai';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import type { StoryUri } from '@storyboard/story-format';
 
 const sceneUri: StoryUri = NodeUri.file('/ws/scene/01-first.card');

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { countSummariesToRebuild } from '../../../packages/story-app/src/workspaceStatus';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import type { SceneListItem } from '@storyboard/story-contracts';
 
 import { describeMissingChapterSummaries } from '@/commands/workspaceInput';

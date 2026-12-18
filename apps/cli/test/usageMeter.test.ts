@@ -1,6 +1,6 @@
 import { isRunBudgetExceeded, summarizeUsageByStage, UsageMeter } from '@storyboard/story-ai';
 import type { UsageRecord } from '@storyboard/story-contracts';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { describe, expect, it, vi } from 'vitest';
 
 const workspaceRoot = NodeUri.file('/ws');

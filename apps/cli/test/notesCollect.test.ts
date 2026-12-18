@@ -14,8 +14,8 @@ import {
   isNotionUrl,
   listNotionLinkedPageIds,
   parseNotionPageId,
-  NodeUri,
 } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { extractNoteLinkTargets, stripNotionIdSuffix } from '../../../packages/story-notes/src/rules/noteMarkdown';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 

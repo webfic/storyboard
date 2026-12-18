@@ -12,8 +12,8 @@ import {
   buildNoteAbsorbPlan,
   type NoteAbsorbPlan,
   listKnownNoteEntities,
-  NodeUri,
 } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import {
   type NoteConsolidationTarget,
   describeNoteSource,

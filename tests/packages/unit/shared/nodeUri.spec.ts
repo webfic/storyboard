@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { NodeUri } from '../../../../packages/story-model/src/paths/nodeUri';
+import { NodeUri } from '../../../../packages/story-host-node/src/nodeUri';
 
 describe('NodeUri', () => {
   it('reads back the address it writes', () => {

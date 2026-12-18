@@ -10,9 +10,7 @@ import { RemoveSceneUseCase, type RemoveSceneUseCaseDependencies } from '../../.
 import { JournalStore } from '@storyboard/story-cache';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import { type WorkspaceCaches } from '@storyboard/story-cache';
-import {
-  NodeUri,
-} from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import {
   createDraft,
   parseChapterOutline,

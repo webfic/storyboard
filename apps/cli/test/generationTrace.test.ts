@@ -6,9 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { type AiCallObservation } from '../../../packages/story-ai/src/services/aiServiceTypes';
 import { GenerationTraceRecorder, type TraceRunSession } from '@storyboard/story-ai';
 import { type IStoryboardLogger } from '@storyboard/story-host';
-import {
-  NodeUri,
-} from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import {
   traceRunHeaderSchema,
   type TraceCallRecord,

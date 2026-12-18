@@ -19,7 +19,8 @@ import { ProjectRepository } from '@storyboard/story-planning';
 import { FindingStore } from '../../../packages/story-cards/src/stores/findingStore';
 import { promptResourceFingerprint } from '@storyboard/story-ai';
 import { computeBackgroundFactConflictKey } from '../../../packages/story-cards/src/rules/backgroundFactConflictRecords';
-import { NodeUri, getStoryboardProjectPaths } from '@storyboard/story-model';
+import { getStoryboardProjectPaths } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import type { BackgroundCard, SceneStoryState } from '@storyboard/story-format';
 
 import { createCliContainer } from '@/container';

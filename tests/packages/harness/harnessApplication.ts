@@ -7,7 +7,8 @@ import {
   NodeSqlDatabaseHost,
   NodeWorkspaceLocator,
 } from '@storyboard/story-host-node';
-import { getStoryboardProjectPaths, NodeUri } from '@storyboard/story-model';
+import { getStoryboardProjectPaths } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import {
   ConfigBridge,
   createFileConfiguration,

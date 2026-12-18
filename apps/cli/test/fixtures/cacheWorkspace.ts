@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { CacheDatabase } from '@storyboard/story-cache';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 
 export class TemporaryWorkspaces {

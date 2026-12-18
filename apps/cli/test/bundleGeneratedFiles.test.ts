@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { BundleFileAccess, ElementIndexStore } from '@storyboard/story-bundles';
 import { ElementMemoryRepository } from '../../../packages/story-cards/src/stores/elementMemoryRepository';
 import { SceneBundleFiles } from '../../../packages/story-scenes/src/stores/sceneBundleFiles';
-import { NodeUri } from '@storyboard/story-model';
+import { NodeUri } from '@storyboard/story-host-node';
 import { NodeFileSystem } from '@storyboard/story-host-node';
 
 import { TemporaryWorkspaces } from './fixtures/cacheWorkspace';

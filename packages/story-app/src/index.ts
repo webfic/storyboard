@@ -47,7 +47,7 @@ export type { ReviewManuscriptResult } from '#app/manuscript/reviewManuscriptUse
 export type { ResourceOverrideReport } from '#app/workspace/resourceOverrideLoader';
 export type { RunGate, WorkspaceHoldResult } from '#app/workspace/runGate';
 export type { WorkspaceBundleAudit } from '#app/workspace/workspaceBundleAuditor';
-export type { WorkspaceRepairResult } from '#app/workspace/workspaceManager';
+export type { WorkspaceManager, WorkspaceRepairResult } from '#app/workspace/workspaceManager';
 export type {
   CardPendingApplyReport,
   CardPendingResult,

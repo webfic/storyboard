@@ -38,6 +38,7 @@ const methodToVerb: Readonly<Record<string, string>> = {
   'scenes.chapters': 'outline show',
   'novel.status': 'novel generate',
   'novel.run': 'novel generate',
+  'workspace.create': 'init',
   'drafts.read': 'draft show',
   'drafts.save': 'draft edit',
   'drafts.check': 'draft check',

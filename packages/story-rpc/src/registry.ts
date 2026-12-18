@@ -103,6 +103,10 @@ import {
   novelStatusResponsePayloadSchema,
 } from '#rpc/novel';
 import {
+  workspaceCreateRequestPayloadSchema,
+  workspaceCreateResponsePayloadSchema,
+} from '#rpc/workspace';
+import {
   interviewsAnswerRequestPayloadSchema,
   interviewsAnswerResponsePayloadSchema,
   interviewsConfirmRequestPayloadSchema,
@@ -161,6 +165,7 @@ export const storyboardRequestPayloadSchemas = {
   'novel.run': novelRunRequestPayloadSchema,
   'novel.pause': novelPauseRequestPayloadSchema,
   'novel.approve': novelApproveRequestPayloadSchema,
+  'workspace.create': workspaceCreateRequestPayloadSchema,
   'interviews.start': interviewsStartRequestPayloadSchema,
   'interviews.next': interviewsSessionRequestPayloadSchema,
   'interviews.answer': interviewsAnswerRequestPayloadSchema,
@@ -215,6 +220,7 @@ export const storyboardResponsePayloadSchemas = {
   'novel.run': novelRunResponsePayloadSchema,
   'novel.pause': novelPauseResponsePayloadSchema,
   'novel.approve': novelApproveResponsePayloadSchema,
+  'workspace.create': workspaceCreateResponsePayloadSchema,
   'interviews.start': interviewsStartResponsePayloadSchema,
   'interviews.next': interviewsNextResponsePayloadSchema,
   'interviews.answer': interviewsAnswerResponsePayloadSchema,

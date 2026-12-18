@@ -9,6 +9,7 @@ import { ContractRpc } from '#rpc-host/contractRpcHandlers';
 import { SceneRpc } from '#rpc-host/sceneRpcHandlers';
 import { DraftRpc } from '#rpc-host/draftRpcHandlers';
 import { NovelRpc } from '#rpc-host/novelRpcHandlers';
+import { WorkspaceRpc } from '#rpc-host/workspaceRpcHandlers';
 import type { StoryboardRpcHandlers } from '#rpc-host/screenRpcServer';
 import { SettingsRpc } from '#rpc-host/settingsRpcHandlers';
 import { StudioChatRpc } from '#rpc-host/studioChatRpcHandlers';
@@ -26,6 +27,8 @@ export interface ScreenRpcHandlersDependencies {
   readonly parseUri: (text: string) => StoryUri;
   readonly configFiles: () => SettingsConfigFiles;
   readonly publish: (method: string, payload: unknown) => void;
+  readonly getNewWorkFolder: () => StoryUri | undefined;
+  readonly onWorkCreated: () => void;
 }
 
 const targetWithoutEditor: StudioTarget = { kind: 'none', hasSelection: false };
@@ -66,6 +69,11 @@ export class ScreenRpcHandlers {
         runGate: app.runGate,
         getProjectRoot,
         publish: this.deps.publish,
+      }).handlers(),
+      ...new WorkspaceRpc({
+        workspace: app.workspace,
+        getNewWorkFolder: this.deps.getNewWorkFolder,
+        onWorkCreated: this.deps.onWorkCreated,
       }).handlers(),
     };
   }

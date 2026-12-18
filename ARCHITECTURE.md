@@ -545,7 +545,8 @@ AI가 카드에 대해 낸 제안은 카드를 곧바로 바꾸지 않고 캐시
 ### 4.8b 노트 흡수 (`notes absorb`)
 
 `storyboard notes absorb`·`init --from-notes`가 Obsidian 볼트, Notion 페이지, Notion «Markdown & CSV» 내보내기
-zip(`notion-export`: 파일·폴더 이름 끝의 32자리 id 를 떼고, 행 페이지가 따로 있는 데이터베이스 CSV 는 건너뛴다)에서
+zip(`notion-export`: 파일·폴더 이름 끝의 32자리 id 를 떼고, 행 페이지가 따로 있는 데이터베이스 CSV 는 건너뛴다. 압축은
+표준 `DecompressionStream('deflate-raw')`로 풀므로 Node 20.12 이상이 필요하다)에서
 읽은 것을 둔다. 수집한 노트·정리 계획·모델 응답은 캐시 DB의 흡수 세션에 붙고, 워크스페이스에 들어가는 것은 카드·씬·시놉시스뿐이다.
 
 - 수집한 노트 원문과 출처(트리에서 읽었는지 링크로 따라왔는지), 읽지 못한 노트.
@@ -1048,7 +1049,7 @@ ReviewIssue {
 
 저장소 루트는 `apps/*`·`packages/*`를 워크스페이스로 두는 private npm workspaces 매니페스트(`storyboard-monorepo`)이고, 패키지 잠금 파일(`package-lock.json`)은 루트 하나만 둔다. **버전도 루트 하나**이며 `npm run version:sync`가 두 앱에 복제한다.
 
-앱은 둘이고 서로를 모른다. 모두 모듈 패키지(`packages/story-*`: 도메인마다 하나, 저장소·순수 규칙·부품을 둔다)와 그 아래 공용 어휘(`story-format`: 요소 어휘·파일 포맷, `story-contracts`: AI 계약·기록, `story-model`: 도메인 정책·경로 규칙·저장 계약)를 소비하며, 다른 것은 호스트 어댑터뿐이다 — 파일시스템, 워크스페이스 탐색, 로거, 비밀 저장소, 설정, 사용량 기록. Node 위에서 도는 앱이 똑같이 쓰는 파일시스템(`NodeFileSystem`)과 워크스페이스 탐색(`NodeWorkspaceLocator`)은 `packages/story-host-node`에 한 벌만 둔다. 어댑터를 받아 모듈마다 저장소 조립 함수(`buildXStores`, `packages/story-app/src/composition/`)를 한 번씩 부르고 도메인마다 창구를 만드는 컴포지션 루트는 `packages/story-app`의 `StoryboardApplication`이고(창구와 유즈케이스, 곧 도메인의 흐름은 `packages/story-app/src/<도메인>/`에 있고 창구가 생성자에서 자기 유즈케이스를 만든다), 각 앱의 컨테이너는 자기 어댑터만 만들어 넘긴다. 앱은 그 창구(매니저: `drafts`·`manuscript`·`cards`·`scenes`·`memory`·`novel`·`project`·`workspace`·`studio`·`notes`·`interviews`·`settings`·`ai`)의 동사만 부르고, 유즈케이스는 `IUseCase<Request, Result>` 한 형태(`execute(request)`)를 구현한다. 화면이 있는 앱(데스크톱 앱)은 화면 두 패키지를 더 쓴다 — `story-ui`가 화면을 그리고, `story-rpc-host`가 화면의 RPC 호출(계약은 `story-rpc`)을 받아 매니저 동사로 답한다.
+앱은 둘이고 서로를 모른다. 모두 모듈 패키지(`packages/story-*`: 도메인마다 하나, 저장소·순수 규칙·부품을 둔다)와 그 아래 공용 어휘(`story-format`: 요소 어휘·파일 포맷, `story-contracts`: AI 계약·기록, `story-model`: 도메인 정책·경로 규칙·저장 계약)를 소비하며, 다른 것은 호스트 어댑터뿐이다 — 파일시스템, 워크스페이스 탐색, 로거, 비밀 저장소, 설정, 캐시 DB 호스트, 호스트 프로세스(`IHostProcess`: 호스트 이름·pid·그 pid 가 살아 있는지·백그라운드 반복), 사용량 기록, 그리고 호스트에 있을 때만 넘기는, 일부 프로바이더가 쓰는 기능(`ICliRunner`·`ILoginCallbackServer`). 넘겨받지 못한 기능이 필요한 프로바이더는 켜지지 않은 것으로 거부된다. Node 위에서 도는 앱이 똑같이 쓰는 어댑터(`NodeFileSystem`·`NodeWorkspaceLocator`·`NodeSqlDatabaseHost`·`NodeHostProcess`·`NodeCliRunner`·`NodeLoginCallbackServer`·`NodeUri`와 설정·비밀 파일 저장소)는 `packages/story-host-node`에 한 벌만 둔다. Node 를 쓰는 패키지는 이것 하나이고 어느 패키지도 이것을 import 하지 않는다 — 나머지 패키지는 Node 모듈도 Node 전역도 쓰지 않아서, 엔진은 호스트가 넘겨준 것 말고는 Node 에 기대지 않는다. 어댑터를 받아 모듈마다 저장소 조립 함수(`buildXStores`, `packages/story-app/src/composition/`)를 한 번씩 부르고 도메인마다 창구를 만드는 컴포지션 루트는 `packages/story-app`의 `StoryboardApplication`이고(창구와 유즈케이스, 곧 도메인의 흐름은 `packages/story-app/src/<도메인>/`에 있고 창구가 생성자에서 자기 유즈케이스를 만든다), 각 앱의 컨테이너는 자기 어댑터만 만들어 넘긴다. 앱은 그 창구(매니저: `drafts`·`manuscript`·`cards`·`scenes`·`memory`·`novel`·`project`·`workspace`·`studio`·`notes`·`interviews`·`settings`·`ai`)의 동사만 부르고, 유즈케이스는 `IUseCase<Request, Result>` 한 형태(`execute(request)`)를 구현한다. 화면이 있는 앱(데스크톱 앱)은 화면 두 패키지를 더 쓴다 — `story-ui`가 화면을 그리고, `story-rpc-host`가 화면의 RPC 호출(계약은 `story-rpc`)을 받아 매니저 동사로 답한다.
 
 | 앱 | 워크스페이스 | 실행 이름 |
 |---|---|---|
@@ -1064,10 +1065,11 @@ CLI에 없는 기능이 화면에 생기지 않도록 `apps/cli/test/parity.test
 내부 계층은 공용 어휘 패키지와 모듈 패키지에 있고 모든 앱이 공유한다. 패키지는 세 층이다 —
 맨 위의 `story-app`은 어느 패키지든 쓴다. 모듈 패키지(`story-cards`·`story-scenes`·`story-planning`·
 `story-memory`·`story-drafts`·`story-notes`·`story-interviews`·`story-studio`·`story-workspace`·`story-novel`)는
-나란히 놓여 서로를 모르고 바탕 패키지만 쓴다. 바탕 패키지는 `story-ai` ← `story-settings` ← `story-bundles` ←
-`story-cache` ← `story-host-node` ← `story-host` ← `story-model` ← `story-rpc` ← `story-contracts` ←
-`story-format` 순서로 자기 뒤의 것만 쓴다. 마지막 넷이 공용 어휘이고 읽는 쪽에 따라 나뉜다: 화면은 Node 모듈을
-쓰지 않는 셋(`story-format`·`story-contracts`·`story-rpc`)만 읽고, `story-rpc`는 화면 두 패키지와 데스크톱 앱만 읽는다. 한 모듈이 다른
+나란히 놓여 서로를 모르고 바탕 패키지만 쓴다. 바탕 패키지는 `story-ai` ← `story-host-node` ← `story-settings` ←
+`story-bundles` ← `story-cache` ← `story-host` ← `story-model` ← `story-rpc` ← `story-contracts` ←
+`story-format` 순서로 자기 뒤의 것만 쓴다. `story-host-node`는 설정 파일 저장소를 구현하므로 `story-settings` 위에 있고,
+Node 를 쓰는 유일한 패키지라서 어느 패키지도 import 하지 않는다(그 어댑터는 앱과 테스트가 엔진에 넘겨준다). 마지막 넷이 공용 어휘이고 읽는 쪽에 따라 나뉜다: 화면은
+셋(`story-format`·`story-contracts`·`story-rpc`)만 읽고, `story-rpc`는 화면 두 패키지와 데스크톱 앱만 읽는다. 한 모듈이 다른
 모듈의 저장소를 읽어야 하면 `story-model`의 `ports/`에 있는 계약을 생성자로 받고 `story-app`의 조립이 그 구현을
 넣어 준다. 다른 모듈의 일은 창구(매니저)로만 부른다. 앱에 남은 것은 호스트 어댑터와 그 호스트의 입출력뿐이다.
 이 세 층 옆에 화면이 있는 앱을 위한 화면 층이 하나 더 있다: `story-ui`는 브라우저에서 도는 화면을 그리며 그 셋만 읽고,
@@ -1081,8 +1083,8 @@ packages/story-contracts/src/   # story-format 만 씀, 화면도 읽음
   contracts/      # AI 계약·카탈로그
   records/        # 엔진이 모듈 사이에 건네는 레코드
 packages/story-rpc/src/         # 화면↔엔진 RPC 계약(폴더 없음), 화면 두 패키지와 데스크톱 앱만 읽음
-packages/story-model/src/       # Node 모듈을 씀, 화면은 읽지 않음
-  domain/         # runtime-agnostic policies·file records
+packages/story-model/src/       # Node 모듈을 쓰지 않지만 화면은 읽지 않음
+  domain/         # runtime-agnostic policies·file records, 내용 해시(Sha256·sha256Hex: node:crypto 와 같은 값을 내는 순수 TypeScript SHA-256)
   paths/          # 프로젝트 경로 규칙
   ports/          # 한 모듈이 구현하고 다른 모듈이 읽는 저장 약속과 그 레코드
 
@@ -1093,12 +1095,13 @@ packages/story-<모듈>/src/    # cards·scenes·planning·memory·drafts·notes
   stages/         # 파이프라인 단계(drafts 의 씬 단계는 pipeline/, 그 실행기와 순서표는 story-app/src/drafts/; 장편 단계는 story-app/src/novel/)
   rules/          # 순수 계산
 
-packages/story-host/src/        # IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger, ISqlDatabaseHost, IUseCase
+packages/story-host/src/        # IFileSystem, IWorkspaceLocator, IUsageSink, IStoryboardLogger, ISqlDatabaseHost, IHostProcess, ICliRunner, ILoginCallbackServer, IUseCase
+packages/story-host-node/src/   # Node 를 쓰는 유일한 패키지: story-host 포트의 Node 구현, NodeUri, 설정·비밀 파일 저장소와 파일 감시
 packages/story-bundles/src/     # 네 종류 요소가 함께 쓰는 번들 폴더: 읽기·쓰기, 요소 색인, 내용 해시
 packages/story-cache/src/       # 캐시 DB(.storyboard/cache/storyboard.db)와 그 표, 작품마다 DB 를 여는 WorkspaceCaches
 
 packages/story-app/src/
-  storyboardApplication.ts   # 호스트 어댑터 6개 → 캐시·설정 창구·AI 게이트웨이와 저장소를 한 번 만들고 매니저를 만드는 컴포지션 루트
+  storyboardApplication.ts   # 호스트 어댑터(필수 7개와 선택 cliRunner·loginCallbackServer·usageObserver) → 캐시·설정 창구·AI 게이트웨이와 저장소를 한 번 만들고 매니저를 만드는 컴포지션 루트
   composition/               # 모듈마다의 저장소 조립(buildCardStores·buildSceneStores·buildPlanningStores·buildMemoryStores·buildDraftStores·buildNoteStores)
   cards/ scenes/ planning/ studio/ interviews/ notes/ manuscript/ workspace/ settings/   # 도메인마다의 흐름: 매니저(생성자에서 자기 유즈케이스를 만듦)와 유즈케이스
   memory/                    # 기억 흐름: 매니저와 유즈케이스, 여러 곳을 모아 읽는 씬 맥락 읽기와 입력 지문
@@ -1122,7 +1125,7 @@ apps/desktop/src/
 
 - 데스크톱 앱의 방향: `main`은 `main`과 `preload`(채널 이름)만, `preload`와 `renderer`는 자기만 import 한다. 엔진은 주 프로세스에만 있고, 창은 RPC로만 엔진과 말한다.
 - 상태·I/O·수명주기를 가진 협력자는 생성자 주입으로 연결한다.
-- 엔진은 `vscode`를 import하지 않는다(패키지 순수성 검사로 강제). 호스트 차이는 포트 구현으로만 표현한다.
+- 엔진은 `vscode`도 Node 모듈도 import하지 않는다(패키지 순수성 검사로 강제, Node 는 `story-host-node`만 쓴다). 호스트 차이는 포트 구현으로만 표현한다.
 
 **검사가 실제로 강제하는 것** — 초록불을 그 이상으로 읽지 않도록 적어 둔다.
 
@@ -1136,8 +1139,9 @@ apps/desktop/src/
   한다 — `story-app`은 무엇이든, 모듈 패키지(`MODULE_PACKAGES`)는 바탕 패키지만(다른 모듈 패키지는 안 됨),
   바탕 패키지는 `BASE_PACKAGE_ORDER`에서 자기 뒤의 바탕만, 화면 층(`SCREEN_PACKAGE_IMPORTS`)은 `story-ui`가 브라우저 안전한 셋만,
   `story-rpc-host`가 `story-app`과 바탕 패키지만. 어느 패키지도 화면 층을 import 하지 않는다. 패키지는 자기 이름으로 자기를 import 하지 않고,
-  화면 두 패키지 말고는 `story-rpc` 도 import 하지 않는다. 브라우저에서 도는 패키지(`BROWSER_SAFE_PACKAGES`: `story-format`·`story-contracts`·`story-rpc`, 그리고 `story-ui`)는
-  Node 모듈을 import 하지 않는다. 각 워크스페이스는
+  화면 두 패키지 말고는 `story-rpc` 도 import 하지 않는다. `story-host-node`(`NODE_HOST_PACKAGE`) 말고는 어느 패키지도(`BROWSER_PACKAGES`)
+  Node 모듈을 import 하지 않고, 어느 패키지도 `story-host-node`를 import 하지 않는다. Node 전역(`Buffer`·`process`)은 각 패키지의
+  타입 검사가 막는다(`"types": []`). 각 워크스페이스는
   import 하는 `@storyboard` 패키지를 `package.json` 에 정확히 선언한다(`checkDeclaredWorkspaceDependencies`).
 - 앱은 `story-app`·`story-format`·`story-contracts`·`story-model`·`story-host`·`story-host-node`·`story-settings` 만 import 하고, 화면이 있는 앱(데스크톱 앱)만 `story-rpc`와 화면 두 패키지(`story-ui`·`story-rpc-host`)도 import 한다(`refuseEnginePackages`의 `canImportRpcContract`·`canImportScreens`). 엔진의 기록이나 클래스가 필요하면 `story-app` 이 다시 내놓는다.
 - 패키지 entry 는 내놓는 이름을 나열하고(`export *` 금지) 다른 패키지나 앱 소스가 쓰는 이름만 내놓는다(`checkEntryExportsAreUsed`).

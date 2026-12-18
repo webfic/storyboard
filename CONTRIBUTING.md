@@ -40,8 +40,8 @@ green too.
 | `packages/story-bundles` | The element bundle folders every element kind shares |
 | `packages/story-cache`, `packages/story-host` | The cache database; the ports a host implements |
 | `packages/story-app` | `StoryboardApplication`: builds every module's desk once for every app; every domain's flow in `src/<domain>/` |
-| `packages/story-settings` | `~/.storyboard`: config layers, the 0600 secrets file, watchers |
-| `packages/story-host-node` | Node adapters the CLI and the desktop app run on |
+| `packages/story-settings` | `ConfigBridge` and `SecretStore` over `~/.storyboard`'s config layers and 0600 secrets file, and the config schema |
+| `packages/story-host-node` | Node adapters the CLI and the desktop app run on, the settings file stores and their watchers; the only package that uses Node, and no package imports it |
 | `apps/cli` | The reference implementation. Every verb calls the engine; it owns no orchestration |
 | `apps/desktop` | The desktop app (Electron): the main process builds the engine, a preload script exposes a narrow IPC bridge, the window draws `story-ui`'s screens; its tests in `apps/desktop/test` |
 | `tests/packages` | The shared packages' tests (`unit/`, `unit/story-ui` and `unit/story-rpc-host` included) and the generation harness |

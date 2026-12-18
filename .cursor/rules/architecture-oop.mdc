@@ -12,7 +12,7 @@ pure computation.
 
 - Keep each app's entry (the CLI's `index.ts`, the desktop app's `src/main/main.ts`) focused on lifecycle and high-level wiring.
 - Keep Electron APIs, file access, terminals, subprocesses, and integrations behind host services or adapters when it improves testability.
-- Shared code must not depend on a host API (`electron`, `vscode`) or browser-only APIs; the screens (`story-ui`) own rendering and transient UI state and are the one package that runs in a browser.
+- Shared code must not depend on a host API (`electron`, `vscode`), browser-only APIs, or a Node module or Node global; `story-host-node` is the one package that uses Node, no package imports it, and what the engine needs from the machine is a `story-host` port the app hands in. The screens (`story-ui`) own rendering and transient UI state and are the one package that draws in a browser.
 - Keep long-running work in the engine, run by the host process (the CLI, the desktop main process), and avoid blocking start-up or message handling.
 
 ## Objects and functions

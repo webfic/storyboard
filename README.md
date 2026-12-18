@@ -75,8 +75,8 @@ npm workspaces 모노레포입니다. 패키지는 빌드 없이 TypeScript 소�
 | [`packages/story-rpc-host`](packages/story-rpc-host/) | `@storyboard/story-rpc-host` | 화면의 RPC 호출을 엔진의 매니저 동사로 답함               |
 | [`packages/story-model`](packages/story-model/)   | `@storyboard/story-model`  | 도메인 정책·경로 규칙·모듈이 나누는 저장 계약                       |
 | [`packages/story-ai`](packages/story-ai/)         | `@storyboard/story-ai`     | AI 엔진: 프로바이더 레지스트리·프롬프트 카탈로그·포트                   |
-| [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | 공용 홈(`~/.storyboard`): 설정 계층·시크릿 파일·변경 감시         |
-| [`packages/story-host-node`](packages/story-host-node/)     | `@storyboard/story-host-node`   | Node 호스트 어댑터: 파일 시스템·워크스페이스 로케이터                  |
+| [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | 공용 홈(`~/.storyboard`)의 설정 계층·시크릿 파일을 읽는 창구와 설정 스키마 |
+| [`packages/story-host-node`](packages/story-host-node/)     | `@storyboard/story-host-node`   | Node 호스트 어댑터: 파일 시스템·워크스페이스 로케이터·캐시 DB·호스트 프로세스, 설정·시크릿 파일과 변경 감시. Node 를 쓰는 패키지는 이것 하나뿐 |
 
 
 ## 개발

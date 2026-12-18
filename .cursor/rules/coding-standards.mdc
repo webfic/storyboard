@@ -44,7 +44,8 @@ for schema-first types and the error-class template. Generic readability and ver
   the host that answers them, flat
   in `src/`; `story-model` holds `domain/` (pure policies), `paths/` (path rules) and `ports/` (the
   storage contracts one module implements and another reads, with the records they hand over).
-  The first three use no Node module, so the screens read them as they are.
+  None of the four uses Node (no shared package but `story-host-node` does); the screens read
+  the first three as they are.
 - Packages ship TypeScript source (no build); every app must resolve `@storyboard/*` identically in
   tsconfig `paths`, esbuild `alias`, and vitest `alias` — keep all three in sync when adding a
   package.
@@ -151,19 +152,24 @@ for schema-first types and the error-class template. Generic readability and ver
   and the program-run path on without the accepted risk notice is refused
   (`requiresSubscriptionRiskNotice`); the browser-login path has no notice, only a preview warning.
   The keys stay out of the setting catalog, help, completion, README and the changelogs. A
-  program-run provider goes through `ICliRunner`, hands the child no `ANTHROPIC_*` variable, starts
+  program-run provider goes through `ICliRunner` (a `story-host` port the app hands in as
+  `cliRunner`; `NodeCliRunner` in `story-host-node`), hands the child no `ANTHROPIC_*` variable, starts
   it in an empty directory (so it discovers no `CLAUDE.md` an API provider would not see), and
-  reads no credential itself. A browser-login provider keeps its session (`OAuthConnection`: host
+  reads no credential itself. A browser-login provider waits for the login callback through
+  `ILoginCallbackServer` (handed in as `loginCallbackServer`; `NodeLoginCallbackServer`, which only
+  the CLI hands in), keeps its session (`OAuthConnection`: host
   id, issued client id, tokens) in the same 0600 `secrets.json` through `SecretStore`, refreshes
   it itself, and turns the provider's usage limit into `AiProviderError('usage-limit')`, which the
   draft use case returns as `reason: 'usage-limit'` and the novel runner and the batch turn into a
-  scene-boundary pause.
+  scene-boundary pause. A host that did not hand in the capability a provider needs gets that
+  provider refused as not enabled (`AiProviderError('provider-not-enabled')`).
 - Process contract (cli): exit 0/non-0 is the API; stdout carries only the result, progress and
   warnings go to stderr.
 - State: story content lives in the git workspace only. Engine settings live in the shared
   `~/.storyboard/config.json` (overridden by `<workspace>/.storyboard/config.json`) and API keys in
-  `~/.storyboard/secrets.json` at 0600, both via `@storyboard/story-settings` and honoring
-  `STORYBOARD_HOME` (with tilde expansion). App-operational state that only one app needs
+  `~/.storyboard/secrets.json` at 0600, both read through `ConfigBridge`/`SecretStore`
+  (`@storyboard/story-settings`) over the file stores of `@storyboard/story-host-node`, which
+  honor `STORYBOARD_HOME` (with tilde expansion). App-operational state that only one app needs
   lives under `~/.storyboard/<app>.json` (`tui.json`, `desktop.json`).
 
 ## Parameters and Tables
@@ -196,12 +202,20 @@ exactly one file; everything else derives from it.
   `apps/cli/test/promptResources.test.ts` and `apps/cli/test/parity.test.ts`.
 - **`scripts/architecture/check-workspace.mjs` (root `npm run lint`) fails the build** when a literal
   appears outside the file that owns it. Add the pair to `OWNED_LITERALS` when you give a value a single home.
-- **Browser-safe packages**: the screens run in a browser, so `story-ui` imports only the three
-  packages that use no Node module — `story-format`, `story-contracts` and `story-rpc`
+- **Only the Node host uses Node**: every shared package but `story-host-node` also runs where
+  there is no Node, so it imports no `node:` or Node built-in module (`BROWSER_PACKAGES` and
+  `NODE_HOST_PACKAGE` in `scripts/architecture/check-workspace.mjs`) and uses no Node global: its
+  tsconfig carries no Node types (`"types": []`, `"lib"` ES2022 and DOM), so `Buffer`, `process`
+  or `NodeJS.*` fail its type-check. It uses the web-standard APIs Node also has instead
+  (`crypto.randomUUID()` for ids, `TextEncoder`, `DecompressionStream`), and `story-model`'s
+  `Sha256`/`sha256Hex` for content hashes. What it needs from the machine is a `story-host` port
+  the app hands in (`IHostProcess`, `ICliRunner`, `ILoginCallbackServer`, …); no package imports
+  `story-host-node`.
+- **Browser-safe packages**: the screens run in a browser and reach the engine only through the
+  RPC contract, so `story-ui` imports only three vocabulary packages — `story-format`, `story-contracts` and `story-rpc`
   (`BROWSER_SAFE_PACKAGES` and `SCREEN_PACKAGE_IMPORTS` in `scripts/architecture/check-workspace.mjs`,
-  which fails a `node:` or Node built-in import in them or in `story-ui`, and any other
-  `@storyboard/*` import from `story-ui`). Their
-  tsconfigs carry no Node types, and their `package.json` says `"sideEffects": false` so the bundle
+  which fails any other `@storyboard/*` import from `story-ui`). Their `package.json` says
+  `"sideEffects": false` so the bundle
   drops the modules the screens do not use; a module of theirs declares and never runs anything
   when it is loaded. A value the screens need from the engine moves into one of the three.
 
@@ -241,15 +255,15 @@ Adding a params file means: the `*.params.json` suffix, a sibling zod schema, a 
 ## Shared Package References
 
 - Direction: apps import `@storyboard/*` entry points only; packages import other packages (declared
-  ones only) and Node builtins — never `vscode` or app code, the engine packages no browser API,
-  and the three browser-safe packages and `story-ui` not even Node builtins. Four layers
+  ones only) — never `vscode` or app code, the engine packages no browser-only API, and no package
+  but `story-host-node` a Node builtin; no package imports `story-host-node`. Four layers
   (`scripts/architecture/check-workspace.mjs`): `story-app` on top imports any package; beside it
   the screen packages (`SCREEN_PACKAGE_IMPORTS`) import what that table lists — `story-ui` the
   browser-safe packages, `story-rpc-host` `story-app` and the base packages — and no package
   imports them; the module
   packages (`MODULE_PACKAGES`) sit side by side and import only base packages; the base packages
-  import only the ones after them in `BASE_PACKAGE_ORDER` (`ai ← settings ← bundles ← cache ←
-  host-node ← host ← model ← rpc ← contracts ← format`, read «imports»). No package but a screen
+  import only the ones after them in `BASE_PACKAGE_ORDER` (`ai ← host-node ← settings ← bundles ←
+  cache ← host ← model ← rpc ← contracts ← format`, read «imports»). No package but a screen
   package imports `story-rpc`: only the screens, the host that answers them and the desktop app
   speak it.
 - **The flow of a domain lives in story-app.** A domain package's entry exports the parts and

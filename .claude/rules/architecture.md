@@ -8,7 +8,7 @@ their dependencies. Functions are for pure computation.
 
 - Keep each app's entry focused on lifecycle concerns: the CLI's `index.ts`, the desktop app's `src/main/main.ts`.
 - Keep Electron APIs, file system access, terminals, subprocesses, and external integrations behind host services or adapters when that improves testability.
-- Keep shared domain code runtime-agnostic: no host API imports (`electron`, `vscode`) and no browser-only APIs. The screens (`story-ui`) are the one package that runs in a browser.
+- Keep shared domain code runtime-agnostic: no host API imports (`electron`, `vscode`), no browser-only APIs, and no Node module or Node global. `story-host-node` is the one package that uses Node, and no package imports it: what the engine needs from the machine (the host process, the capabilities some providers need) is a `story-host` port the app hands in. The screens (`story-ui`) are the one package that draws in a browser.
 - Keep screen rendering and transient UI state separate from the state the engine persists.
 - Long-running work belongs in the engine, run by the host process (the CLI, the desktop app's main process), and must report progress without blocking start-up or message handling.
 

@@ -11,8 +11,9 @@ menu's «작품 열기…» picks the work folder.
 - `src/main/` is Electron's main process. It owns the engine, the file system, dialogs and menus.
   `main.ts` only starts `DesktopApplication` when Electron is ready and disposes it before quitting.
   `DesktopApplication` builds `StoryboardApplication` from the Node host adapters
-  (`NodeFileSystem`, `NodeWorkspaceLocator`, `NodeSqlDatabaseHost` from `story-host-node`,
-  `SecretStore` and `ConfigBridge` from `story-settings`, `DesktopLogger`) with the run-lock owner
+  (`NodeFileSystem`, `NodeWorkspaceLocator`, `NodeSqlDatabaseHost`, `NodeHostProcess`,
+  `NodeCliRunner` and the settings file stores from `story-host-node`, `SecretStore` and
+  `ConfigBridge` from `story-settings` over those stores, `DesktopLogger`) with the run-lock owner
   `'desktop'`, builds the handlers (`ScreenRpcHandlers`) and attaches a `ScreenRpcServer` from
   `story-rpc-host` to the window through `IpcRpcChannel`.
 - `src/preload/` is the preload script, the only bridge between the two. `preload.ts` exposes
@@ -31,8 +32,9 @@ menu's «작품 열기…» picks the work folder.
 - The app owns no orchestration, exactly like the CLI: what the main process and the screen
   handlers do is call manager verbs on `StoryboardApplication`. It never constructs an engine
   class or strings together a flow here; a flow the CLI also needs becomes one manager verb.
-- Dispose what the engine holds: on quit, dispose the channel subscription, stop what the AI desk
-  still runs and `await` `StoryboardApplication.dispose()` (it closes the cache databases). Opening
+- Dispose what the engine holds: on quit, dispose the channel subscription, stop the programs
+  `NodeCliRunner` still runs (`killRunningCliChildren` from `story-host-node`) and `await`
+  `StoryboardApplication.dispose()` (it closes the cache databases). Opening
   another work disposes the running engine before building the next one.
 - A piece of main-process work is a class under `src/main/` with its dependencies through the
   constructor. Take Electron objects as narrow `Pick<…>` types (`IpcRpcChannel`, `WorkspacePicker`)
@@ -75,8 +77,8 @@ menu's «작품 열기…» picks the work folder.
 ## Settings and State
 
 - Settings live in the shared `~/.storyboard/config.json` and the work's
-  `.storyboard/config.json`, keys in `~/.storyboard/secrets.json`, through `story-settings`, as for
-  the CLI. The screens reach them only through the settings desk.
+  `.storyboard/config.json`, keys in `~/.storyboard/secrets.json`, through `story-settings` over
+  the file stores of `story-host-node`, as for the CLI. The screens reach them only through the settings desk.
 - App-only state lives in `~/.storyboard/desktop.json` (`WorkspacePicker`: the last opened work).
 
 ## Error Handling

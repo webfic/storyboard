@@ -1,29 +1,30 @@
 # CLI (`apps/cli`, product name `storyboard`)
 
 The CLI is the **headline product and the reference implementation**. It runs the same engine the
-extension runs, in a terminal, so another AI agent can write a novel without an editor.
+desktop app runs, in a terminal, so another AI agent can write a novel without a window.
 
 ## Non-negotiable invariants
 
 - **The CLI owns no orchestration.** Every verb calls a manager verb on the shared
   `StoryboardApplication` (`container.drafts.generate(…)`, `container.novel.run(…)`). Assembling pipeline
-  stages by hand here would be the third copy of the generation loop (after the extension and the
-  harness), so `apps/cli/scripts/check-architecture.mjs` fails the build if the CLI imports
+  stages by hand here would be a second copy of the generation loop, so
+  `apps/cli/scripts/check-architecture.mjs` fails the build if the CLI imports
   the engine's pipeline assembly symbols (`SceneGenerationPipeline`, `sceneStages`, `ReviseLoop`) or imports any package but `story-app`, the shared vocabulary
   (`story-format`, `story-contracts`, `story-model`), the host packages and `story-settings`
-  (`refuseEnginePackages`; the webview RPC contract `story-rpc` is the extension's alone).
-- **Parity is a test, not a promise.** `apps/cli/test/parity.test.ts` maps every
-  `contributes.commands` entry in `apps/vscode/package.json` to a CLI verb, an editor-only
-  exemption, or a tracked gap. Adding a command to the extension without a verb fails CI. The
-  pending list must only ever shrink.
+  (`refuseEnginePackages`; the screen RPC contract `story-rpc` and the screen packages `story-ui`
+  and `story-rpc-host` are for an app with screens).
+- **Parity is a test, not a promise.** `apps/cli/test/parity.test.ts` maps every method of the
+  screen RPC contract (`packages/story-rpc/src/registry.ts`) to a CLI verb, a screen-only
+  exemption (`screenOnlyMethods`), or a tracked gap (`pendingVerbs`). Adding a method to the
+  contract without a verb fails CI. The pending list must only ever shrink.
 - **stdout carries the result; everything else goes to stderr.** `--json` output must stay pipeable.
 - **Exit codes are the contract.** 0 on success, non-zero on failure — an agent branches on it.
 - **The CLI does not commit.** It writes files and leaves git to the user, exactly like the
-  extension. `init` (and `init --repair`) does run `git init` when the directory is not a
+  desktop app. `init` (and `init --repair`) does run `git init` when the directory is not a
   repository yet — the ignore block is written first, so a fresh workspace is born tracked with
   nothing generated in reach of the first commit — but that first commit is still the user's.
 - **One writer per workspace.** A verb whose catalog entry says `writesWorkspace: true` takes
-  the run lock (the `lock` table of `.storyboard/cache/storyboard.db`) for its duration and refuses (exit 1) while the extension or another
+  the run lock (the `lock` table of `.storyboard/cache/storyboard.db`) for its duration and refuses (exit 1) while the desktop app or another
   CLI holds it. Read-only verbs never wait on it. `apps/cli/test/runLock.test.ts`
   fails when a verb is added without saying which kind it is.
 
@@ -54,7 +55,7 @@ each), `drafts.readScene`, `drafts.resolveSceneNarration`/`resolveSceneThread`/`
 `cards.setStatement`/`unsetStatement`, `cards.remove`, `cards.applyPending`/`discardPending`,
 `studio.create`/`studio.edit`, `scenes.rename`/`move`/`remove`/`setTargetLength`/`editBeat`,
 `project.applyCardTargets`, `novel.applyCompletedScenes`, `drafts.saveEdit` and
-`manuscript.writeExport`; checks `drafts.check` (the extension's diagnostics call the same one).
+`manuscript.writeExport`; checks `drafts.check`.
 What stays in the CLI is the terminal's input form — flags turned into a request, `--lines`
 slicing, scene ranges — and the unattended policy of applying a whole proposal. `init` is no
 exception: it creates and repairs a work through `workspace.create`/`workspace.repair`, `doctor`
@@ -104,25 +105,26 @@ redrawn in place in the `LiveArea` at the bottom of stderr (the logger writes ab
 the same log lines as before. Ctrl+C reaches a run through `PauseRequests`: a verb that can stop at
 a scene boundary calls `watch()` and passes it as `shouldPause`; without a watcher Ctrl+C still ends
 the process. Questions go through `container.prompter` (`IPrompter`), present only when a person
-can answer (a TTY or the TUI) — one-shot verbs never add a new question (the one exception: `novel generate` asks whether to continue an interrupted run or start over, and continues without asking when no one can answer; a continued run auto-approves every gate whatever mode the extension saved it with, because nobody is there to answer), and `shouldConfirmPaidRuns`
+can answer (a TTY or the TUI) — one-shot verbs never add a new question (the one exception: `novel generate` asks whether to continue an interrupted run or start over, and continues without asking when no one can answer; a continued run auto-approves every gate whatever mode the run was saved with, because nobody is there to answer), and `shouldConfirmPaidRuns`
 is the TUI's alone. A catalog entry with `rewritesDraft: true` gets a sentence diff of its draft on
 stderr after a successful run. The TUI's color preset is app-only state in `~/.storyboard/tui.json`.
 
 ## Host adapters
 
-Only six files differ from what the extension supplies, which is the whole point of the engine
+Only six pieces are host-specific, which is the whole point of the engine
 boundary: `NodeFileSystem` (temp-file-then-rename writes), `NodeUri` (posix `path`, OS `fsPath`),
 `NodeWorkspaceLocator` (one workspace, containment test), `ConsoleLogger` (stderr), the
 file-backed `SecretStore`/`ConfigBridge`, and `gitRepository` (probe and `git init` through
 `execFileSync`, used by `init` and `doctor` only). `NodeFileSystem` and `NodeWorkspaceLocator` live
-in `@storyboard/story-host-node` because every Node host needs the same two.
+in `@storyboard/story-host-node` because every Node host needs the same two; the desktop app's
+main process takes them too, with its own logger (`DesktopLogger`).
 
 ## Config
 
-`~/.storyboard/config.json` (shared with the extension), overridden per workspace by
+`~/.storyboard/config.json` (shared with the desktop app), overridden per workspace by
 `.storyboard/config.json`, overridable wholesale
-with `STORYBOARD_HOME`. Keys are the `storyboard.*` setting names minus the prefix, so a config file
-reads like the extension's settings UI. Secrets live in `~/.storyboard/secrets.json` at 0600. Both
+with `STORYBOARD_HOME`. Keys are the keys of `storyboardSettingCatalog`, the same ones the settings
+screen writes. Secrets live in `~/.storyboard/secrets.json` at 0600. Both
 files come from `@storyboard/story-settings` and are validated against its config schema when read: a
 value the schema rejects fails the run with `ConfigFileError('invalid-value')`, a key nothing reads is
 logged as a warning and kept; the pre-0.8 `cli.json`/`cli-secrets.json` are no longer
@@ -254,13 +256,16 @@ meaning, keeping each group's first line in the notes' own wording and any candi
 ungrouped (a rewritten head or a list not answered as groups keeps the notes' lines, with a warning); the estimate counts
 up to three per extraction request.
 
-## Editor-only surface
+## Screen-only surface
 
-Inline completion, hover, the read-only card viewer (the custom editor on `*.card/card.yaml`) and
-the relation graph are editor chrome, not capabilities — they have no terminal form. What is
-portable is the *ability* behind a provider: the three diagnostics become `draft check <kind>`, the
-viewer becomes `card show`, and the studio's card changes become `card create|set|unset|edit|apply`. Do not add an
-entry to the parity test's editor-only list without that argument holding.
+The parity test's `screenOnlyMethods` are screen chrome, not capabilities — they have no terminal
+form: the screens' direct `ai.generate`/`ai.generateStream` calls, cancelling a chat in flight
+(`studio.chat.cancel`), the studio stage (`studio.stage`), the studio's follow-ups and saved
+sessions (`studio.followUp.*`, `studio.session.*`) and the usage figures the sidebars show
+(`usage.read`). What is portable is the *ability* behind a screen: the card shelf becomes
+`card list`, generating from the scene list becomes `draft generate`, and the studio's card
+changes become `card create|set|unset|edit|apply`. Do not add an entry to `screenOnlyMethods`
+without that argument holding.
 
 ## Interactive screen (`apps/cli/src/tui`)
 

@@ -1,6 +1,6 @@
 # Release (versioned cuts)
 
-When preparing a Storyboard release (version bump, changelog, the extension/CLI artifacts, tag):
+When preparing a Storyboard release (version bump, changelog, the CLI artifacts, tag):
 
 1. Follow the **`prepare-release`** skill (`.claude/skills/prepare-release/SKILL.md`).
 2. Match the repo-root **`RELEASE.md`** for the version commit contents, tag shape (`v` + semver), and GitHub Release workflow.
@@ -47,7 +47,7 @@ When preparing a Storyboard release (version bump, changelog, the extension/CLI 
 
 ## Version and changelogs
 
-The version lives in the **root `package.json`**; `npm run version:sync` mirrors it into `apps/vscode`, `apps/cli` and the version the CLI prints, and `node scripts/sync-version.mjs --check` is what the release workflow enforces. Run `npm install` afterwards so the root `package-lock.json` follows. One `v*` tag ships every app: the VSIX and the CLI tarball. **`CHANGELOG.md`** and **`CHANGELOG.en.md`** stay the source of the release notes — update both in the same change.
+The version lives in the **root `package.json`**; `npm run version:sync` mirrors it into `apps/desktop`, `apps/cli` and the version the CLI prints, and `node scripts/sync-version.mjs --check` is what the release workflow enforces. Run `npm install` afterwards so the root `package-lock.json` follows. One `v*` tag ships the CLI tarball and `install.sh`; the desktop app is not packaged or released. **`CHANGELOG.md`** and **`CHANGELOG.en.md`** stay the source of the release notes — update both in the same change.
 
 ## Build verification test (BVT)
 
@@ -89,12 +89,11 @@ in `bvt/`, and each step is also its own script:
   in both changelogs: 0.16.0 has no conversion (a 0.15 work is refused as «0.15 형식»), so
   `reopen-0.12.2` was retired and the frozen line starts again at `frozen/0.16.0-linear`.
 - `bvt:smoke` — **artifact smoke** (`scripts/bvt/smoke.sh`, local wrapper `smokeRelease.sh`): the
-  VSIX, the CLI tarball and `install.sh` are packaged by `scripts/package-release.sh` (the same
+  CLI tarball and `install.sh` are packaged by `scripts/package-release.sh` (the same
   script `publish` uses) and then *used*: `install.sh --from` installs the tarball into a scratch
   prefix, the installed `storyboard` prints the version and drives a mock work through
   `novel generate`, `draft show`, `scene create`, `status --json` (stdout must parse as a JSON
-  result) and `manuscript export`; the VSIX is unzipped and its manifest version, `main`, webview
-  page and changelog checked and the bundle parsed.
+  result) and `manuscript export`.
 
 `npm run bvt` runs the four in that order.
 

@@ -22,7 +22,7 @@ Readable, maintainable, extensible, robust (edge cases and failures handled), te
 
 - Colocate related state, derived values, and behavior.
 - Preserve clear **data flow**: create → transform → use.
-- Keep **extension host**, **shared**, and **webview** concerns separated.
+- Keep **host process** (CLI, desktop main), **shared**, and **screen** concerns separated.
 
 Before finishing, ask: traceability of values? obvious change location? testable unit visible?
 

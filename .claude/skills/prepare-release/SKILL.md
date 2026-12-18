@@ -135,8 +135,8 @@ gh release view vx.y.z --json isDraft,url,assets \
 gh release view vx.y.z --json body --jq .body | grep -ciE "$hidden|구독|subscription|/Users/"
 ```
 
-Expect `draft=false`, the four assets (`install.sh`, `SHA256SUMS`, `storyboard-cli-x.y.z.tar.gz`,
-`storyboard-vscode-x.y.z.vsix`) and a count of 0. Then download the CLI into an empty directory,
+Expect `draft=false`, the three assets (`install.sh`, `SHA256SUMS`, `storyboard-cli-x.y.z.tar.gz`)
+and a count of 0. Then download the CLI into an empty directory,
 `shasum -a 256 -c SHA256SUMS --ignore-missing`, and run `--version`, `init`, `setup --provider
 mock` and `novel generate` with it.
 

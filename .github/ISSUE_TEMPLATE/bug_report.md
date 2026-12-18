@@ -17,8 +17,8 @@ labels: bug
 
 ## Environment
 
-- App: CLI / VS Code extension
-- Version: `storyboard -v`, or the extension version
+- App: CLI / desktop app
+- Version: `storyboard -v`, or the desktop app version
 - OS:
 - Provider and model (if generation is involved):
 

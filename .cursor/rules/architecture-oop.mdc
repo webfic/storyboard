@@ -1,6 +1,6 @@
 ---
 description: Runtime boundaries and the objects-and-functions rule (a hidden this becomes a class, pure computation stays a function)
-globs: apps/*/src/**/*,apps/vscode/webview-ui/src/**/*,packages/*/src/**/*
+globs: apps/*/src/**/*,packages/*/src/**/*
 alwaysApply: false
 ---
 
@@ -10,10 +10,10 @@ The code is class-centred: one `StoryboardApplication` owns the object graph, a 
 domain, and the work under them is done by objects that hold their dependencies. Functions are for
 pure computation.
 
-- Keep extension activation focused on lifecycle and high-level wiring.
-- Keep VSCode APIs, file access, terminals, subprocesses, and integrations behind extension-host services or adapters when it improves testability.
-- Shared code must not depend on `vscode` or browser-only APIs; webview code owns rendering and transient UI state.
-- Keep long-running work in the extension host and avoid blocking activation or message handling.
+- Keep each app's entry (the CLI's `index.ts`, the desktop app's `src/main/main.ts`) focused on lifecycle and high-level wiring.
+- Keep Electron APIs, file access, terminals, subprocesses, and integrations behind host services or adapters when it improves testability.
+- Shared code must not depend on a host API (`electron`, `vscode`) or browser-only APIs; the screens (`story-ui`) own rendering and transient UI state and are the one package that runs in a browser.
+- Keep long-running work in the engine, run by the host process (the CLI, the desktop main process), and avoid blocking start-up or message handling.
 
 ## Objects and functions
 
@@ -26,10 +26,10 @@ pure computation.
 ## Patterns
 
 - Strategy and Factory only for implementations that already vary behind one `I`-port; a self-registering registry when adding a variant must not edit the factory (`registerProviderFactory`).
-- Command-style handlers for CLI verbs and contributed commands, each with its own validation, execution and tests: one class per command in its own file, `ICommandHandler` (CLI, carries its `spec`) or `IExtensionCommand` (extension, carries its `id`), registered by one registrar per app.
+- Command-style handlers for CLI verbs, each with its own validation, execution and tests: one class per command in its own file, `ICommandHandler` (carries its `spec`), listed once in `apps/cli/src/commands/index.ts`. The screens' requests the same way: one `XRpc` class per handler group in `story-rpc-host`, gathered by `ScreenRpcHandlers`.
 - `StoryboardApplication` is the one composition root and a manager fronts each domain; a further facade only when multi-service orchestration is no longer readable as a direct flow.
-- Apps speak to the engine only through manager verbs: never construct an engine class, never read a setting the engine decides with, never string together a flow another app also needs. An app imports only `story-app`, the shared vocabulary (`story-format`, `story-contracts`, `story-model`), the host packages and `story-settings`, and the extension also the webview RPC contract `story-rpc`; `refuseEnginePackages` (`scripts/architecture/runner.mjs`) fails any other `@storyboard/*` import, and a record or class an app needs from the engine is re-exported by `story-app`.
-- An app never calls the AI service itself: `AiGateway.createService` and `getTaskProvider` are for the flows in `story-app`, which does not hand the gateway to the apps, and an AI call an app needs is a verb of the desk that owns the work (`drafts.completeInline`, `drafts.check`, `studio.auditCard`), which also decides the task's provider. An app calls only the AI desk's own verbs (`AiManager`, `StoryboardApplication.ai`): the provider list, the connection check, the webview's direct generate calls and the login flow.
+- Apps speak to the engine only through manager verbs: never construct an engine class, never read a setting the engine decides with, never string together a flow another app also needs. An app imports only `story-app`, the shared vocabulary (`story-format`, `story-contracts`, `story-model`), the host packages and `story-settings`, and an app with screens (the desktop app) also the screen RPC contract `story-rpc` and the screen packages `story-ui` and `story-rpc-host`; `refuseEnginePackages` (`scripts/architecture/runner.mjs`) fails any other `@storyboard/*` import, and a record or class an app needs from the engine is re-exported by `story-app`.
+- An app never calls the AI service itself: `AiGateway.createService` and `getTaskProvider` are for the flows in `story-app`, which does not hand the gateway to the apps, and an AI call an app needs is a verb of the desk that owns the work (`drafts.check`, `studio.auditCard`), which also decides the task's provider. An app calls only the AI desk's own verbs (`AiManager`, `StoryboardApplication.ai`): the provider list, the connection check, the screens' direct generate calls and the login flow.
 - Adapters keep external APIs and runtime details out of domain code.
 - An `I`-port, Strategy or Factory needs at least two real implementations or a defined extension point; single-use behaviour is a plain class (holds deps or state) or a function (does not), never an interface with one implementation.
 - Existing code and tests define the actual directory layout; avoid speculative file trees in rules.

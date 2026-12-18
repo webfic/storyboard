@@ -16,7 +16,7 @@ credits their plan includes: [`API_KEY_GUIDE.md`](API_KEY_GUIDE.md) (Korean).
 | App | For | What it offers |
 |---|---|---|
 | **CLI** `storyboard` | Terminal users and AI agents                       | The reference implementation; every feature is one command away |
-| **VS Code extension** | Writers who want cards, scenes and drafts inside the editor | Card editor, draft diagnostics, the Studio panel |
+| **Desktop app** (in development) | Writers who want cards, scenes and the studio in a window | Studio chat, card and scene lists, draft generation, settings; not released yet |
 
 ## Install
 
@@ -26,11 +26,15 @@ credits their plan includes: [`API_KEY_GUIDE.md`](API_KEY_GUIDE.md) (Korean).
 curl -fsSL https://raw.githubusercontent.com/webfic/storyboard/main/scripts/install.sh | bash
 ```
 
-**VS Code extension** — download the `.vsix` from the [latest release](https://github.com/webfic/storyboard/releases/latest) and install it:
+**Desktop app** — a first skeleton for development, not shipped as an installer yet. From a checkout,
+run `npm ci`, then `npm run start --workspace storyboard-desktop` to open the window, and pick a work
+folder made by `storyboard init` through «파일 → 작품 열기…» (File → Open work). The last work opened is
+remembered in `~/.storyboard/desktop.json`. The four tabs on the left are 스튜디오 (the studio chat,
+with the open card's pending proposals and its interview), 카드 (the character and background cards),
+씬 (the scene list; generate a draft) and 설정 (providers, keys, task models and settings); settings
+are the same `~/.storyboard/config.json` and `secrets.json` the CLI uses.
 
-```bash
-code --install-extension storyboard-vscode-*.vsix
-```
+The VS Code extension is no longer built. Earlier releases still carry their `.vsix`.
 
 ## One cycle
 
@@ -65,13 +69,15 @@ An npm-workspaces monorepo. Packages expose TypeScript source with no build step
 
 | Workspace | Name | Role |
 | --- | --- | --- |
-| [`apps/vscode`](apps/vscode/) | `storyboard-vscode` | The VS Code extension: a fiction-writing IDE |
+| [`apps/desktop`](apps/desktop/) | `storyboard-desktop` | The desktop app (Electron): in development, not released yet |
 | [`apps/cli`](apps/cli/) | `@storyboard/cli` | The CLI (`storyboard`): the headline product and reference implementation |
 | [`packages/story-app`](packages/story-app/) | `@storyboard/story-app` | The composition root and manager facades every app shares, and every domain's flow: cards, scenes, planning, memory, drafts (with the scene runner), studio, interviews, notes, the manuscript, the workspace folder and the novel pipeline |
 | [`packages/story-*`](packages/) | `@storyboard/story-*` | Module packages: cards, scenes, planning, memory, drafts (the scene pipeline's stages), notes, interviews, studio, the workspace folder and the novel run record, plus the cache database and the host ports |
-| [`packages/story-format`](packages/story-format/) | `@storyboard/story-format` | Element vocabulary and file format (schemas, codecs, path conventions, shared fixtures); the webview reads it too |
-| [`packages/story-contracts`](packages/story-contracts/) | `@storyboard/story-contracts` | AI contracts and catalogs, the records modules hand between them; the webview reads it too |
-| [`packages/story-rpc`](packages/story-rpc/) | `@storyboard/story-rpc` | The contract between the extension and its webview |
+| [`packages/story-format`](packages/story-format/) | `@storyboard/story-format` | Element vocabulary and file format (schemas, codecs, path conventions, shared fixtures); the screens read it too |
+| [`packages/story-contracts`](packages/story-contracts/) | `@storyboard/story-contracts` | AI contracts and catalogs, the records modules hand between them; the screens read it too |
+| [`packages/story-rpc`](packages/story-rpc/) | `@storyboard/story-rpc` | The RPC contract between the screens and the engine |
+| [`packages/story-ui`](packages/story-ui/) | `@storyboard/story-ui` | The screens (React, browser-safe): they speak to the engine only through the RPC contract, over a transport the app hands in |
+| [`packages/story-rpc-host`](packages/story-rpc-host/) | `@storyboard/story-rpc-host` | Answers the screens' RPC calls with the engine's manager verbs |
 | [`packages/story-model`](packages/story-model/) | `@storyboard/story-model` | Pure policies, path rules, the storage contracts modules share |
 | [`packages/story-ai`](packages/story-ai/) | `@storyboard/story-ai` | AI engine: provider registry, prompt catalog, ports |
 | [`packages/story-settings`](packages/story-settings/) | `@storyboard/story-settings` | The shared home (`~/.storyboard`): config layers, the secrets file, watchers |
@@ -82,13 +88,13 @@ An npm-workspaces monorepo. Packages expose TypeScript source with no build step
 ```bash
 npm ci            # install every workspace from the root
 npm run lint      # architecture checks, eslint, tsc, prettier for every workspace
-npm test          # both apps' tests; they run on the mock provider, no API key needed
-npm run build     # bundle the extension and the CLI
-npm run package:vsix   # package the extension (written to apps/vscode/)
+npm test          # the package, desktop app and CLI tests; they run on the mock provider, no API key needed
+npm run build     # bundle the desktop app and the CLI
 npm run cli:build      # bundle the CLI (apps/cli/dist/)
+npm run start --workspace storyboard-desktop   # build the desktop app and open its window
 ```
 
-Usage lives in the [extension](apps/vscode/README.en.md) and [CLI](apps/cli/README.md) READMEs;
+Usage lives in the [CLI](apps/cli/README.md) README;
 the structure and file formats of a work in
 [`ARCHITECTURE.md`](ARCHITECTURE.md) (Korean); the release process in [`RELEASE.md`](RELEASE.md).
 

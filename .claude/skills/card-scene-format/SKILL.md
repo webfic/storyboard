@@ -2,7 +2,7 @@
 name: card-scene-format
 description: >-
   Storyboard workspace layout, element bundles (card.yaml header + statements.yaml),
-  scene/draft/cache file naming, and the read-only card viewer. Use when editing
+  and scene/draft/cache file naming. Use when editing
   character/background/narrator/scene bundles, project init, path helpers, or docs
   about file formats.
 ---
@@ -25,7 +25,6 @@ Primary references: [`ARCHITECTURE.md`](ARCHITECTURE.md). Vocabulary: [`packages
 - **Identity**: the folder name is the slug (`^[a-z0-9][a-z0-9-]*$`); the uuid in `card.yaml` never changes. References between elements (`cast`, `place`, `about`, `knownBy`, a narrator's focal, `structure.yaml`) are uuids, so renaming a slug rewrites nothing else. Two folders with one uuid fail `doctor`; `init --repair` gives the later one a new uuid.
 - **Statements** carry `facet`, `value`, optional `key`/`about`/`since`/`until`/`revealFrom`/`knownBy`/`keywords`, and `source.origin` (`author`, `agent`, `studio`, `interview`). An author line is never overwritten (`statementMerge.ts`). Generation writes memory and scene state only, never statements.
 - **Who writes**: the engine through manager verbs (`card create|set|unset|edit|apply|remove`, the studio, the interview, notes absorb). A file changed outside the engine is read with a warning; a schema mismatch fails. Proposals wait in the card's session in the cache DB until `card apply` / `card discard`.
-- **Viewer**: the extension opens `**/*.card/card.yaml` in a read-only viewer (header line + statements grouped by the facet's section); «텍스트로 열기» opens the YAML, «스튜디오에서 고치기» edits through the studio.
 
 ## Scenes (`scene/NNN-slug.card/`)
 

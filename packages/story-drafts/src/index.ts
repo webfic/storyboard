@@ -20,7 +20,7 @@ export {
 export { RevisionPlanRecorder } from '#drafts/stores/revisionPlanRecorder';
 export { DraftHistoryArchiver } from '#drafts/stores/draftHistoryArchiver';
 export { DraftRepository } from '#drafts/stores/draftRepository';
-export { wordBeatsForPrompt, type BeatWording } from '#drafts/pipeline/beatWording';
+export { wordBeatsForPrompt, type PromptBeatWording } from '#drafts/pipeline/beatWording';
 export { listSceneCoordinates, sceneCoordinatesFromBeats } from '#drafts/pipeline/sceneCoordinates';
 export { pipelineDefaults } from '#drafts/pipeline/pipelineDefaults';
 export {

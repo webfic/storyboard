@@ -295,6 +295,7 @@ const mockResponseBuilders: Readonly<Partial<Record<AiTaskName, MockResponseBuil
   noteSynthesis: (): string => JSON.stringify({ setting: {}, synopsis: {} }),
   noteCardConsolidation: (): string => JSON.stringify({ cards: [] }),
   sceneBeats: (): string => JSON.stringify(['모의 비트 하나', '모의 비트 둘', '모의 비트 셋']),
+  sceneOffscreen: createMockSceneOffscreen,
   outlineSynopsis: (): string =>
     JSON.stringify({
       logline: '모의 로그라인',
@@ -306,6 +307,14 @@ const mockResponseBuilders: Readonly<Partial<Record<AiTaskName, MockResponseBuil
   inlineCompletion: createMockInlineCompletion,
   draftExpansion: createMockDraftExpansion,
 };
+
+function createMockSceneOffscreen(prompt: string): string {
+  const gaps: readonly RegExpMatchArray[] = [...prompt.matchAll(/^- (.+?): 비트 (\d+)부터/gm)];
+
+  return JSON.stringify(
+    gaps.map((gap) => ({ who: gap[1] ?? '', beat: Number(gap[2]), doing: '모의 볼일을 본다', known: false })),
+  );
+}
 
 function createMockResponse(taskName: AiTaskName, userPrompt: string): string {
   const promptSummary: string = userPrompt.length > 0 ? userPrompt : '입력된 프롬프트가 없습니다.';

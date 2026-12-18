@@ -194,6 +194,7 @@ export function renderPlannedNarrative(
   plan: SceneBreakPlan,
   wording: BeatWording,
   onlyBeats?: readonly number[],
+  offscreenAt?: (index: number) => readonly string[],
 ): string {
   return plan.segments
     .flatMap((segment, index) => {
@@ -205,7 +206,10 @@ export function renderPlannedNarrative(
       }
 
       const rendered: string[] = chosen.map((beat) =>
-        renderSceneBeat(beats[beat] as SceneBeat, wording.castName, () => wording.beatTime(beat)),
+        [
+          renderSceneBeat(beats[beat] as SceneBeat, wording.castName, () => wording.beatTime(beat)),
+          ...(offscreenAt?.(beat) ?? []),
+        ].join('\n'),
       );
       const marker: string = chosen[0] === segment.beats[0] ? `⟪대목 ${index + 1}⟫\n` : '';
       return [`${marker}${rendered.join('\n\n')}`];

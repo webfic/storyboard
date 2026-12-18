@@ -225,6 +225,8 @@ function buildServices(
     memory: memoryDesk,
     workspaceStores: foundation.workspaceStores,
     sceneQuestions,
+    cards: foundation.cards,
+    chronology: foundation.planningStores.chronology,
   });
   const studioContext: StudioContextRepository = new StudioContextRepository(
     foundation.fileSystem,

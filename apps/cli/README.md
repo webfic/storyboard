@@ -330,13 +330,28 @@ never changes or removes an entry the author wrote.
 `--break true` starts a new passage at that beat; `--break false` keeps it in the passage before
 even when its place or time changes. `scene unset <scene> --beat <n> <cast|place|time|aside|offscreen|break>`
 removes one field (`offscreen --offscreen <character>` removes one entry). A cast or place that matches no card is refused.
+A run that cannot ask a person (an agent) cannot change or remove a beat time or an off-screen entry
+the author wrote; it may still change the beat's text and the rest.
 
 `scene show`, `scene plot` and `scene set --beat` also list the moves nobody saw: a character who is
 in a beat, missing from the next ones and back in another place (`movesToCheck` under `--json`, by
 scene for `scene plot --all`). An absence is listed when it lasts at least two hours by the beat
 times or skips at least five beats (`generation.beatMove.*`); beats without a cast or a place are
-left out. The check does not read the beat text, so a move the text already explains stays listed —
-it is a list of places to look at, never a failure.
+left out. A move an off-screen entry for that character already explains is not listed. The check does
+not read the beat text, so a move only the text explains stays listed — it is a list of places to look
+at, never a failure.
+
+After it writes the beats, `scene plot` fills those moves with off-screen entries (`from: agent`) on the
+beat where the absence starts: one more model call (`sceneOffscreen`) when such moves remain. A move that
+a timed event of that character in `.storyboard/chronology.yaml` already covers on the scene's day is
+left alone. The model may only write movement and everyday errands, with a place from the cards; an entry
+for a character or place the cards do not have is dropped, and an entry someone already wrote is never
+replaced. Only the day's events that may be told go into that prompt (secrets stay with the checks). If the
+call fails, the beats are still written and the gaps are listed as open. `scene plot <stem> --gaps` (or
+`--all --gaps`) fills the gaps of beats already written without plotting them again; `--dry-run` shows the
+entries without writing them. `draft generate` does not fill gaps, so a draft makes no extra call.
+Off-screen entries reach generation only as notes: under the beat in the skeleton and the actor stage
+(«(화면 밖: …)», with whether the point-of-view character knows), and as a fact for the continuity check.
 
 ```bash
 storyboard scene set 3 --target-words 20000

@@ -13,6 +13,7 @@ import {
   type NoteExtractionKnownCard,
   type NoteExtractionNote,
   type ExpandedSceneBeat,
+  type ProposedOffscreenEntry,
   type NoteConsolidationResult,
   type NoteConsolidationTarget,
   type NoteSynthesis,
@@ -167,6 +168,13 @@ export class StoryboardAiService {
     options: GenerateTextOptions = {},
   ): Promise<ExpandedSceneBeat[]> {
     return this.sceneAiService.proposeSceneBeats(input, options);
+  }
+
+  public async proposeSceneOffscreen(
+    input: Parameters<SceneAiService['proposeSceneOffscreen']>[0],
+    options: GenerateTextOptions = {},
+  ): Promise<ProposedOffscreenEntry[]> {
+    return this.sceneAiService.proposeSceneOffscreen(input, options);
   }
 
   public async createCharacterPersona(

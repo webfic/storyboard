@@ -199,7 +199,10 @@ export class SkeletonDrafter {
       beatNumbers: this.beats.map((_, beatIndex) => beatIndex + 1),
     });
     const base: SkeletonCallInput = {
-      narrativeSource: run.narrativeSource,
+      narrativeSource:
+        run.breakPlan === undefined || !run.wording.offscreen.hasOffscreen
+          ? run.narrativeSource
+          : renderPlannedNarrative(this.beats, run.breakPlan, run.wording, undefined, run.wording.offscreenAt),
       ...(run.design.length > 0 ? { design: run.design } : {}),
       personas: run.personasUsed,
       catchphrases: characterCatchphrases(run.context.characters),
@@ -213,6 +216,7 @@ export class SkeletonDrafter {
       ...(targetLength === undefined ? {} : { targetLength }),
       ...(run.breakPlan === undefined ? {} : { plannedBreaks: true }),
       ...(run.wording.asides.length === 0 ? {} : { asides: run.wording.asides }),
+      ...(run.wording.offscreen.hasOffscreen && run.breakPlan !== undefined ? { hasOffscreen: true } : {}),
     };
     const options: GenerateTextOptions = withAttribution(
       {
@@ -305,7 +309,7 @@ export class SkeletonDrafter {
       const skeletonDraft: SkeletonDraft = await this.draftWithRetries(
         {
           ...this.withCallLimits(base, call.beats),
-          narrativeSource: renderPlannedNarrative(beats, plan, run.wording, call.beats),
+          narrativeSource: renderPlannedNarrative(beats, plan, run.wording, call.beats, run.wording.offscreenAt),
           targetLength: Math.round((targetLength * call.beats.length) / totalBeats),
           ...(parts.length > 0 ? { priorSkeleton: parts.join('\n\n') } : {}),
           ...(nextBeat === undefined ? {} : { nextBeat }),

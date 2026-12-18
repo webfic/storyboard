@@ -39,6 +39,7 @@ export interface SceneSkeletonInput {
   readonly retryReasons?: readonly string[];
   readonly plannedBreaks?: boolean;
   readonly asides?: readonly BeatAside[];
+  readonly hasOffscreen?: boolean;
   readonly priorSkeleton?: string;
   readonly nextBeat?: string;
   readonly withheldAddressTerms?: readonly string[];
@@ -85,6 +86,7 @@ export const SceneSkeletonPrompt: PromptModule<
         plannedBreaks: input.plannedBreaks === true,
         hasPastBeats: input.asides?.includes('past') === true,
         hasMeanwhileBeats: input.asides?.includes('meanwhile') === true,
+        hasOffscreen: input.hasOffscreen === true,
         hasWithheldAddressTerms: (input.withheldAddressTerms ?? []).length > 0,
         withheldAddressTerms: input.withheldAddressTerms ?? [],
         hasCatchphraseLimits: (input.catchphraseBudgets ?? []).length > 0,

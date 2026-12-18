@@ -58,4 +58,11 @@ describe("SceneBeatArbiterPrompt golden", () => {
     })
     expect(splitBeatPassage("하나가 손을 내렸다.")).toEqual({ choice: "", passage: "하나가 손을 내렸다." })
   })
+
+  it("puts the off-screen lines under the beat's coordinates (#339)", () => {
+    const offscreen: string[] = ["(화면 밖: 소라 — 시장에서 장을 본다 · 시점 인물은 모름)"]
+    const text: string = JSON.stringify(SceneBeatArbiterPrompt.build({ ...full, beat: { ...full.beat, offscreen } }))
+
+    expect(text).toContain("(출연: 하나, 준 / 장소: 창고 / 시각: 밤)\\n(화면 밖: 소라 — 시장에서 장을 본다 · 시점 인물은 모름)")
+  })
 })

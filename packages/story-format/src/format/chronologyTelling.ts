@@ -44,14 +44,18 @@ export interface ChronologyTellingInput {
   readonly nameOf: (id: string) => string;
 }
 
-export interface CheckOnlyChronologyEvent {
+export interface ToldChronologyLine {
   readonly event: string;
+  readonly line: string;
+}
+
+export interface CheckOnlyChronologyEvent extends ToldChronologyLine {
   readonly why: ChronologyCheckReason;
 }
 
 export interface ToldChronology {
   readonly gap?: string;
-  readonly told: readonly string[];
+  readonly told: readonly ToldChronologyLine[];
   readonly checkOnly: readonly CheckOnlyChronologyEvent[];
   readonly overLimit?: readonly string[];
 }
@@ -345,8 +349,8 @@ export function describeToldChronology(telling: ChronologyTelling | undefined): 
 
   return {
     ...(telling.gap === undefined ? {} : { gap: telling.gap }),
-    told: telling.told.map(({ event }) => event.id),
-    checkOnly: telling.checkOnly.map(({ event, why }) => ({ event: event.id, why })),
+    told: telling.told.map(({ event, line }) => ({ event: event.id, line })),
+    checkOnly: telling.checkOnly.map(({ event, line, why }) => ({ event: event.id, line, why })),
     ...(telling.overLimit.length === 0 ? {} : { overLimit: telling.overLimit }),
   };
 }

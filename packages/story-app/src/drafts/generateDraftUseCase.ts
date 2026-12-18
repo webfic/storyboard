@@ -647,12 +647,14 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     const recorder: GenerationTraceRecorder = this.dependencies.traceRecorder;
 
     return {
-      onPlan: (stageIds, timetable): void => {
+      onPlan: (stageIds, timetable, castNames): void => {
+        const isTimed: boolean = timetable.some(({ time, relation }) => time !== undefined || relation.kind === 'aside');
+        const hasNames: boolean = Object.keys(castNames).length > 0;
         void recorder.recordPlan(workspaceRoot, {
           pipeline: scenePipelineTraceName,
           stageIds,
           catalog: sceneStageCatalog,
-          ...(timetable.some(({ time, relation }) => time !== undefined || relation.kind === 'aside') ? { timetable } : {}),
+          ...(isTimed ? { timetable, ...(hasNames ? { castNames } : {}) } : {}),
           ...(chronology === undefined ? {} : { chronology }),
         });
       },

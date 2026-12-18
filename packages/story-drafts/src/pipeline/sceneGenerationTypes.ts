@@ -128,7 +128,11 @@ export interface ScenePipelineEvent {
 }
 
 export interface IScenePipelineObserver {
-  onPlan(stageIds: readonly SceneStageId[], timetable: readonly ToldTimetableBeat[]): void;
+  onPlan(
+    stageIds: readonly SceneStageId[],
+    timetable: readonly ToldTimetableBeat[],
+    castNames: Readonly<Record<string, string>>,
+  ): void;
   onEvent(event: ScenePipelineEvent): void;
   onStageStart(stageId: SceneStageId): void;
   onStageEnd(stageId: SceneStageId, failure?: unknown): void;

@@ -127,7 +127,24 @@ describe('the chronology in generation (#339)', () => {
     expect(withTold).toContain('sceneSkeleton');
     expect(calls.find(({ taskName }) => taskName === 'sceneSkeleton')?.prompt).toContain('앞 씬과의 사이: 이틀 뒤');
     expect(JSON.parse(readFileSync(join(run, 'plan.json'), 'utf8'))).toMatchObject({
-      chronology: { gap: '앞 씬과의 사이: 이틀 뒤', told: ['boat'], checkOnly: [{ event: 'keys', why: 'secret' }] },
+      chronology: {
+        gap: '앞 씬과의 사이: 이틀 뒤',
+        told: [{ event: 'boat', line: expect.stringContaining(toldText) }],
+        checkOnly: [{ event: 'keys', line: expect.stringContaining(secretText), why: 'secret' }],
+      },
+    });
+  });
+
+  it('names the cast of the timetable in the plan, so a trace reader needs no card', async () => {
+    await writeScene('002-market', ['hana', 'jun'], "{text: 하나가 시장에서 준을 만난다, time: {day: 1, clock: '09:00', from: author}, cast: [hana, jun]}");
+
+    const generated: GeneratedSceneData = await generate('002-market', '--force', '--no-revise');
+    const run: string = traceRunDirectory(generated.traceRunId);
+    await vi.waitFor(() => expect(existsSync(join(run, 'plan.json'))).toBe(true));
+
+    expect(JSON.parse(readFileSync(join(run, 'plan.json'), 'utf8'))).toMatchObject({
+      timetable: [{ number: 1, presences: [{ who: 'hana' }, { who: 'jun' }] }],
+      castNames: { hana: '하나', jun: '준' },
     });
   });
 

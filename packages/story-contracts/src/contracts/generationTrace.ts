@@ -90,6 +90,7 @@ export interface TracePipelinePlan {
   readonly stageIds: readonly string[];
   readonly catalog: readonly PipelineStageDefinition[];
   readonly timetable?: readonly ToldTimetableBeat[];
+  readonly castNames?: Readonly<Record<string, string>>;
   readonly chronology?: ToldChronology;
 }
 

@@ -1,4 +1,4 @@
-import type { StoryboardRpcHandlers } from '#rpc-host/bridge';
+import type { StoryboardRpcHandlers } from '#rpc-host/screenRpcServer';
 import type { StoryboardResponsePayload, SettingsConfigFiles } from '@storyboard/story-rpc';
 import {
   type AiTaskName,

@@ -10,22 +10,20 @@ import {
   type ContinuityIssue,
   type GrammarIssue,
 } from '@storyboard/story-app';
-import type * as vscode from 'vscode';
 
 import type { StudioAgentInvokeRequest, StudioAgentToolSpan } from '@storyboard/story-contracts';
 import {
   type ProjectFormat,
   type StoryboardProject,
+  type StoryUri,
   extractDraftBody,
 } from '@storyboard/story-format';
 import { scenePath } from '@storyboard/story-model';
 
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
 
 export interface StudioInvokeResolverDependencies {
   readonly logger: IStoryboardLogger;
-  readonly diagnostics: StudioToolDiagnostics;
   readonly documents: StudioDocumentManagers;
 }
 
@@ -35,9 +33,8 @@ export interface StudioDocumentManagers {
 }
 
 export interface StudioInvokeResolverInput {
-  readonly workspaceRoot: vscode.Uri;
+  readonly workspaceRoot: StoryUri;
   readonly sceneStem: string;
-  readonly draftUri: vscode.Uri;
   readonly baseline: string;
 }
 
@@ -58,7 +55,7 @@ function describeToolFailure(tool: string): string {
 
 function overflowLine(total: number): string[] {
   return total > maxReportedIssues
-    ? [`- 외 ${total - maxReportedIssues}건은 에디터에서 확인.`]
+    ? [`- 외 ${total - maxReportedIssues}건.`]
     : [];
 }
 
@@ -105,14 +102,12 @@ export class StudioInvokeResolver {
       return '[도구 결과: continuityCheck] 대조할 설정 자료(canon)가 없어 검사할 수 없었다.';
     }
 
-    await this.deps.diagnostics.publishContinuity(this.input.draftUri, check.issues);
-
     if (check.issues.length === 0) {
       return '[도구 결과: continuityCheck] 설정과 어긋나는 구간이 없다.';
     }
 
     return [
-      `[도구 결과: continuityCheck] 불일치 ${check.issues.length}건 (에디터에도 표시됨)`,
+      `[도구 결과: continuityCheck] 불일치 ${check.issues.length}건`,
       ...check.issues.slice(0, maxReportedIssues).map(describeContinuityIssue),
       ...overflowLine(check.issues.length),
     ].join('\n');
@@ -130,14 +125,12 @@ export class StudioInvokeResolver {
       return describeToolFailure('grammarCheck');
     }
 
-    await this.deps.diagnostics.publishGrammar(this.input.draftUri, check.issues);
-
     if (check.issues.length === 0) {
       return '[도구 결과: grammarCheck] 문법·맞춤법 문제가 없다.';
     }
 
     return [
-      `[도구 결과: grammarCheck] 문제 ${check.issues.length}건 (에디터에도 표시됨)`,
+      `[도구 결과: grammarCheck] 문제 ${check.issues.length}건`,
       ...check.issues.slice(0, maxReportedIssues).map(describeGrammarIssue),
       ...overflowLine(check.issues.length),
     ].join('\n');

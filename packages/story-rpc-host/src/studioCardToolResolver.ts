@@ -1,5 +1,3 @@
-import * as vscode from 'vscode';
-
 import type {
   StudioAgentInvokeRequest,
   StudioValidationVerdict,
@@ -9,6 +7,7 @@ import type {
 import {
   type StoryboardCard,
   type SceneCard,
+  type StoryUri,
   parseCard,
   parseSceneCard,
   isBackgroundCard,
@@ -26,7 +25,7 @@ export interface StudioCardToolResolverDependencies {
 }
 
 export interface StudioCardToolResolverInput {
-  readonly workspaceRoot: vscode.Uri;
+  readonly workspaceRoot: StoryUri;
   readonly entity: StudioEntity;
   readonly entityLabel: string;
   readonly context: string;
@@ -119,7 +118,7 @@ async function checkCardRelations(
 
 async function hasCardOfKind(
   cards: CardReader,
-  workspaceRoot: vscode.Uri,
+  workspaceRoot: StoryUri,
   kind: 'character' | 'background',
   id: string,
 ): Promise<boolean> {

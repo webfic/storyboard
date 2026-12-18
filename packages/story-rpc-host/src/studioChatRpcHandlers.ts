@@ -1,17 +1,15 @@
 import type { StudioDocumentManagers } from '#rpc-host/studioToolResolver';
-import * as vscode from 'vscode';
 
 import type { StudioChatRequest, StudioChatStage } from '@storyboard/story-app';
 import type { CardManager } from '@storyboard/story-app';
 import type { StudioManager } from '@storyboard/story-app';
-import { extractDraftBody } from '@storyboard/story-format';
+import type { StoryUri } from '@storyboard/story-format';
 
 import type { StudioEntityContext, StudioSceneFocus } from '@storyboard/story-app';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import type { StoryboardRpcHandlers } from '#rpc-host/bridge';
+import type { StoryboardRpcHandlers } from '#rpc-host/screenRpcServer';
 import { StudioCardInvokeResolver } from '#rpc-host/studioCardToolResolver';
 import { StudioInvokeResolver } from '#rpc-host/studioToolResolver';
-import type { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
 import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
 import type { StudioChatTurn, StudioEntity, StudioTarget } from '@storyboard/story-contracts';
 
@@ -19,9 +17,8 @@ export interface StudioChatRpcHandlersDependencies {
   readonly studio: Pick<StudioManager, 'chat' | 'context' | 'auditCard'>;
   readonly cards: Pick<CardManager, 'collectProposals' | 'read'>;
   readonly logger: IStoryboardLogger;
-  readonly toolDiagnostics: StudioToolDiagnostics;
   readonly documents: StudioDocumentManagers;
-  readonly getProjectRoot: () => Promise<vscode.Uri | undefined>;
+  readonly getProjectRoot: () => Promise<StoryUri | undefined>;
   readonly getTarget: () => Promise<StudioTarget>;
   readonly postProgress: (stage: StudioChatStage | 'idle') => void;
 }
@@ -36,7 +33,7 @@ export class StudioChatRpc {
       'studio.chat.send': async (
         payload,
       ): Promise<StoryboardResponsePayload<'studio.chat.send'>> => {
-        const root: vscode.Uri | undefined = await this.deps.getProjectRoot();
+        const root: StoryUri | undefined = await this.deps.getProjectRoot();
 
         if (!root) {
           return { turns: [sayTurn('Storyboard 프로젝트를 먼저 열어 주세요.')] };
@@ -54,20 +51,15 @@ export class StudioChatRpc {
           return { turns: [sayTurn(missingEntityMessage(payload.entity))] };
         }
 
-        const selection: string | undefined = readSelectedDraftText(entityContext);
-        const contextWithSelection: string = selection
-          ? `${entityContext.context}\n\n[작가가 선택한 구간]\n${selection}`
-          : entityContext.context;
-
         const startedGeneration: number = generation;
 
         try {
           const turns: readonly StudioChatTurn[] = await this.deps.studio.chat({
             workspaceRoot: root,
-            entityContext: { ...entityContext, context: contextWithSelection },
+            entityContext,
             history: payload.history,
             instruction: payload.instruction,
-            hasSelection: selection !== undefined,
+            hasSelection: false,
             ...(payload.tool === undefined ? {} : { pinnedTool: payload.tool }),
             ...usageAttributionFor(payload.entity),
             resolveLookup: (requests) => this.deps.studio.context.resolveLookups(root, requests),
@@ -93,7 +85,7 @@ export class StudioChatRpc {
   }
 
   private toolResolverFor(
-    root: vscode.Uri,
+    root: StoryUri,
     entity: StudioEntity,
     entityContext: StudioEntityContext,
   ): Pick<StudioChatRequest, 'resolveInvoke'> {
@@ -106,13 +98,11 @@ export class StudioChatRpc {
         resolveInvoke: new StudioInvokeResolver(
           {
             logger: this.deps.logger,
-            diagnostics: this.deps.toolDiagnostics,
             documents: this.deps.documents,
           },
           {
             workspaceRoot: root,
             sceneStem: entity.key,
-            draftUri: entityContext.targetUri,
             baseline: entityContext.baseline,
           },
         ).resolve,
@@ -144,28 +134,6 @@ function usageAttributionFor(entity: StudioEntity): Pick<StudioChatRequest, 'att
   }
 
   return { attribution: { primary: { kind: entity.kind, id: entity.key } } };
-}
-
-function readSelectedDraftText(entityContext: StudioEntityContext): string | undefined {
-  if (entityContext.patchTarget !== 'draft' || entityContext.baseline === undefined) {
-    return undefined;
-  }
-
-  const editor: vscode.TextEditor | undefined = vscode.window.activeTextEditor;
-
-  if (!editor || editor.selection.isEmpty) {
-    return undefined;
-  }
-
-  const body: string = extractDraftBody(entityContext.baseline);
-  const selected: string = editor.document.getText(editor.selection);
-  const startOffset: number = body.indexOf(selected);
-
-  if (selected.trim().length === 0 || startOffset === -1) {
-    return undefined;
-  }
-
-  return `[${startOffset}-${startOffset + selected.length}]\n${selected}`;
 }
 
 function sceneFocusOf(target: StudioTarget): StudioSceneFocus {

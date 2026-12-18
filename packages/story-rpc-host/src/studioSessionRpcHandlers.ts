@@ -1,13 +1,12 @@
-import * as vscode from 'vscode';
-
-import type { StoryboardRpcHandlers } from '#rpc-host/bridge';
+import type { StoryboardRpcHandlers } from '#rpc-host/screenRpcServer';
+import type { StoryUri } from '@storyboard/story-format';
 import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
 import type { StudioSessionSnapshot, StudioSessionSummary } from '@storyboard/story-contracts';
 import { type IStudioSessionRepository } from '@storyboard/story-app';
 
 export interface StudioSessionRpcHandlersDependencies {
   readonly repository: IStudioSessionRepository;
-  readonly getProjectRoot: () => Promise<vscode.Uri | undefined>;
+  readonly getProjectRoot: () => Promise<StoryUri | undefined>;
 }
 
 export class StudioSessionRpc {
@@ -20,7 +19,7 @@ export class StudioSessionRpc {
       'studio.session.save': async (
         payload,
       ): Promise<StoryboardResponsePayload<'studio.session.save'>> => {
-        const root: vscode.Uri | undefined = await getProjectRoot();
+        const root: StoryUri | undefined = await getProjectRoot();
 
         if (root) {
           await repository.save(root, {
@@ -38,7 +37,7 @@ export class StudioSessionRpc {
       'studio.session.list': async (
         payload,
       ): Promise<StoryboardResponsePayload<'studio.session.list'>> => {
-        const root: vscode.Uri | undefined = await getProjectRoot();
+        const root: StoryUri | undefined = await getProjectRoot();
         const sessions: readonly StudioSessionSummary[] = root
           ? await repository.list(root, payload.entity)
           : [];
@@ -48,7 +47,7 @@ export class StudioSessionRpc {
       'studio.session.latest': async (
         payload,
       ): Promise<StoryboardResponsePayload<'studio.session.latest'>> => {
-        const root: vscode.Uri | undefined = await getProjectRoot();
+        const root: StoryUri | undefined = await getProjectRoot();
         const session: StudioSessionSnapshot | undefined = root
           ? await repository.loadLatest(root, payload.entity)
           : undefined;
@@ -58,7 +57,7 @@ export class StudioSessionRpc {
       'studio.session.load': async (
         payload,
       ): Promise<StoryboardResponsePayload<'studio.session.load'>> => {
-        const root: vscode.Uri | undefined = await getProjectRoot();
+        const root: StoryUri | undefined = await getProjectRoot();
         const session: StudioSessionSnapshot | undefined = root
           ? await repository.load(root, payload.entity, payload.id)
           : undefined;

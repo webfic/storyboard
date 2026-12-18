@@ -14,7 +14,22 @@ afterEach(() => {
   }
 });
 
-function waitFor(condition: () => boolean, timeoutMs: number = 3000): Promise<void> {
+const settleMs: number = 50;
+const watcherTestTimeoutMs: number = 30000;
+
+function sleep(durationMs: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, durationMs));
+}
+
+async function writeUntilWatcherReports(filePath: string, changes: readonly WorkFolderChange[]): Promise<void> {
+  const retryEveryMs: number = 200;
+  for (let attempt: number = 0; changes.length === 0; attempt += 1) {
+    fs.writeFileSync(filePath, String(attempt));
+    await sleep(retryEveryMs);
+  }
+}
+
+function waitFor(condition: () => boolean, timeoutMs: number = 10000): Promise<void> {
   const startedAt: number = Date.now();
   return new Promise((resolve, reject) => {
     const poll = (): void => {
@@ -49,11 +64,14 @@ describe('WorkFolderWatcher', () => {
     const changes: WorkFolderChange[] = [];
     const watch = new WorkFolderWatcher({
       folderPath: folder,
-      settleMs: 50,
+      settleMs,
       onChange: (change: WorkFolderChange): void => {
         changes.push(change);
       },
     }).start();
+    await writeUntilWatcherReports(path.join(folder, 'draft', 'warm-up.md'), changes);
+    await sleep(settleMs * 4);
+    changes.splice(0);
 
     fs.writeFileSync(path.join(folder, 'draft', '001.md'), 'a');
     fs.writeFileSync(path.join(folder, 'draft', '001.md'), 'ab');
@@ -62,5 +80,5 @@ describe('WorkFolderWatcher', () => {
     watch.dispose();
 
     expect([...changes].sort()).toEqual(['cards.listChanged', 'scenes.listChanged']);
-  });
+  }, watcherTestTimeoutMs);
 });

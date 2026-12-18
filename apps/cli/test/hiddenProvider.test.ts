@@ -18,7 +18,8 @@ import { ClaudeCodeProvider, splitCliPrompt } from '../../../packages/story-ai/s
 import { NodeCliRunner } from '../../../packages/story-host-node/src/nodeCliRunner';
 import { type CliRunRequest, type CliRunResult, type ICliRunner } from '../../../packages/story-host/src/ports/cliRunner';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
-import { ConfigFileError, createFileConfiguration } from '@storyboard/story-settings';
+import { ConfigFileError } from '@storyboard/story-settings';
+import { createFileConfiguration } from '@storyboard/story-host-node';
 
 import { availableProviderIds } from '@/adapters/availableProviders';
 import { commandCatalog } from '@/commands/index';

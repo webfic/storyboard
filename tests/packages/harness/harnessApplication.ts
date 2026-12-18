@@ -12,14 +12,9 @@ import { getStoryboardProjectPaths } from '@storyboard/story-model';
 import { NodeUri } from '@storyboard/story-host-node';
 import {
   ConfigBridge,
-  createFileConfiguration,
-  createFileSecretStorage,
-  type FileConfiguration,
-  resolveStoryboardHomePaths,
-  resolveWorkspaceConfigFile,
   SecretStore,
-  type StoryboardHomePaths,
 } from '@storyboard/story-settings';
+import { createFileConfiguration, createFileSecretStorage, type FileConfiguration, resolveStoryboardHomePaths, resolveWorkspaceConfigFile, type StoryboardHomePaths } from '@storyboard/story-host-node';
 
 export interface HarnessApplicationOptions {
   readonly workspacePath: string;

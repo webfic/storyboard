@@ -12,15 +12,15 @@ import { dirname } from 'node:path';
 import type {
   ConfigurationInspection,
   StoryboardConfigurationLike,
-} from '#settings/stores/ConfigBridge';
+} from '@storyboard/story-settings';
 import {
   hiddenProviderEnabledKey,
   hiddenProviderIds,
   type AiProviderId,
 } from '@storyboard/story-contracts';
 
-import { ConfigFileError } from '#settings/stores/configFileError';
-import { validateConfigSettings, type ConfigKeyWarning } from '#settings/rules/configSchema';
+import { ConfigFileError } from '@storyboard/story-settings';
+import { validateConfigSettings, type ConfigKeyWarning } from '@storyboard/story-settings';
 
 interface ConfigurationTargets {
   readonly user: 1;

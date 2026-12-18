@@ -11,7 +11,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { configurationTargets } from '@storyboard/story-settings';
+import { configurationTargets } from '@storyboard/story-host-node';
 import { ChapterMemoryAuditor } from '../../../packages/story-app/src/memory/chapterMemoryAuditor';
 import { DraftRepository } from '@storyboard/story-drafts';
 import { ChapterOutlineStore } from '@storyboard/story-scenes';

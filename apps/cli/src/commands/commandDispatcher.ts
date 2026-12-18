@@ -8,7 +8,7 @@ import {
 import {
   STORYBOARD_RELATIVE_PATHS,
 } from '@storyboard/story-format';
-import { configurationTargets, type ConfigurationTarget } from '@storyboard/story-settings';
+import { configurationTargets, type ConfigurationTarget } from '@storyboard/story-host-node';
 import {
   flagBoolean,
   flagString,

@@ -9,7 +9,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createFileSecretStorage, SecretStore } from '@storyboard/story-settings';
+import { SecretStore } from '@storyboard/story-settings';
+import { createFileSecretStorage } from '@storyboard/story-host-node';
 import type { ParsedArguments } from '@/cliArguments';
 import { commands, findCommand } from '@/commands';
 import { HiddenProviderSwitch } from '@/commands/hiddenProviderSwitch';

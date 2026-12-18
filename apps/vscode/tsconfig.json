@@ -51,6 +51,9 @@
       "@storyboard/story-cards": [
         "../../packages/story-cards/src/index.ts"
       ],
+      "@storyboard/story-chronology": [
+        "../../packages/story-chronology/src/index.ts"
+      ],
       "@storyboard/story-planning": [
         "../../packages/story-planning/src/index.ts"
       ],

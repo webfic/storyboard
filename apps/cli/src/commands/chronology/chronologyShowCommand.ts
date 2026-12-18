@@ -5,8 +5,8 @@ import { flagString } from '@/cliArguments';
 import { chronologyData, renderChronology, renderChronologyFindings } from '@/commands/chronology/chronologyViews';
 import { viewProposal } from '@/commands/chronology/chronologyProposalViews';
 import { failure, success } from '@/commands/outcomes';
-import type { ChronologyView, DescribedChronologyProposal } from '@storyboard/story-app';
-import { ChronologyParseError, type ChronologyRow } from '@storyboard/story-format';
+import { type ChronologyRow, type ChronologyView, type DescribedChronologyProposal } from '@storyboard/story-app';
+import { ChronologyParseError } from '@storyboard/story-format';
 
 const noChronologyMessage: string = [
   '이 작품에는 연대기가 없습니다. 연대기 없이도 지금처럼 생성합니다.',
@@ -43,7 +43,7 @@ export class ChronologyShowCommand implements ICommandHandler {
     const rows: readonly ChronologyRow[] =
       who === undefined ? view.table.rows : view.table.rows.filter((row) => row.who.includes(who));
     const unplaced: readonly string[] = view.table.unplaced.map(({ stem }) => stem);
-    const pending: readonly DescribedChronologyProposal[] = await container.chronologyProposals.pending(container.workspaceRoot);
+    const pending: readonly DescribedChronologyProposal[] = await container.chronology.proposals.pending(container.workspaceRoot);
     const text: string = [
       ...(!view.exists
         ? [noChronologyMessage]

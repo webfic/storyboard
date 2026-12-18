@@ -1,6 +1,4 @@
 export { ProjectRepository } from '#planning/stores/projectRepository';
-export { ChronologyRepository } from '#planning/stores/chronologyRepository';
-export { ChronologyCardReferences } from '#planning/stores/chronologyCardReferences';
 export { createDefaultProjectJson } from '#planning/rules/projectJson';
 export { OutlineRepository } from '#planning/stores/outlineRepository';
 export { SceneSeedRepository } from '#planning/stores/sceneSeedRepository';

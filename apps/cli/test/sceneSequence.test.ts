@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { SceneRenumberer, WorkspaceScenes } from '@storyboard/story-scenes';
-import { ChronologyRepository } from '@storyboard/story-planning';
+import { ChronologyRepository } from '@storyboard/story-chronology';
 import { type SceneRenumbererDependencies } from '../../../packages/story-scenes/src/stores/sceneRenumberer';
 import { CreateSceneUseCase } from '../../../packages/story-app/src/scenes/createSceneUseCase';
 import { MoveSceneUseCase } from '../../../packages/story-app/src/scenes/moveSceneUseCase';

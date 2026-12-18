@@ -33,6 +33,7 @@ const SHARED_PACKAGES = [
   'story-cards',
   'story-scenes',
   'story-planning',
+  'story-chronology',
   'story-memory',
   'story-drafts',
   'story-notes',
@@ -59,6 +60,7 @@ const PACKAGE_INTERNAL_PREFIXES = {
   'story-cards': '#cards/',
   'story-scenes': '#scenes/',
   'story-planning': '#planning/',
+  'story-chronology': '#chronology/',
   'story-memory': '#memory/',
   'story-drafts': '#drafts/',
   'story-notes': '#notes/',
@@ -82,6 +84,7 @@ const MODULE_PACKAGES = [
   'story-drafts',
   'story-memory',
   'story-planning',
+  'story-chronology',
   'story-scenes',
   'story-cards',
 ];

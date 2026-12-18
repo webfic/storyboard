@@ -8,7 +8,7 @@ import {
   type StoryUri,
 } from '@storyboard/story-format';
 import type { ISceneRepository, SceneRoster, SceneRosterEntry } from '@storyboard/story-model';
-import type { ChronologyEditResult, ChronologyManager, ChronologyView } from '#app/planning/chronologyManager';
+import type { ChronologyEditResult, ChronologyView, IChronologyRecords } from '#app/chronology/chronologyView';
 import type { StudioCreateResult } from '#app/studio/studioCreateUseCase';
 import type { StudioManager } from '#app/studio/studioManager';
 
@@ -42,7 +42,7 @@ export type EventSceneResult =
   | { readonly ok: false; readonly message: string; readonly createdStem?: string };
 
 export interface EventSceneMakerDependencies {
-  readonly chronology: Pick<ChronologyManager, 'view' | 'moveEventToScene'>;
+  readonly chronology: Pick<IChronologyRecords, 'view' | 'moveEventToScene'>;
   readonly scenes: Pick<ISceneRepository, 'loadRoster' | 'find' | 'rewriteContent'>;
   readonly studio: Pick<StudioManager, 'create'>;
 }

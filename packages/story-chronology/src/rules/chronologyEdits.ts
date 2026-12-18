@@ -1,5 +1,9 @@
-import type { RemovedSceneNeighbours } from '#format/element/statementSceneWindow';
-import type { ChronologyEvent, ChronologyLearning, StoryChronology } from '#format/format/chronology';
+import {
+  type ChronologyEvent,
+  type ChronologyLearning,
+  type RemovedSceneNeighbours,
+  type StoryChronology,
+} from '@storyboard/story-format';
 
 export interface ChronologyRemoval {
   readonly chronology: StoryChronology;

@@ -40,7 +40,7 @@ export class ChronologyTakeCommand implements ICommandHandler {
     }
 
     const before: StaleScenes = await readStaleScenes(container);
-    const decision: ChronologyProposalDecision = await container.chronologyProposals.take(
+    const decision: ChronologyProposalDecision = await container.chronology.proposals.take(
       container.workspaceRoot,
       selection,
       flagString(args.flags, 'write'),
@@ -72,7 +72,7 @@ export class ChronologyDropCommand implements ICommandHandler {
       return failure('버릴 제안의 id 를 적거나 --all 을 주세요 (둘을 함께 쓰지 않습니다): storyboard chronology drop <id>');
     }
 
-    const decision: ChronologyProposalDecision = await container.chronologyProposals.drop(container.workspaceRoot, selection);
+    const decision: ChronologyProposalDecision = await container.chronology.proposals.drop(container.workspaceRoot, selection);
     return decision.ok ? success(describeDecision(decision).join('\n'), decisionData(decision)) : failure(decision.message);
   }
 }

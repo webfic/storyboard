@@ -265,6 +265,18 @@
       ]
     },
     {
+      "id": "story-chronology",
+      "paths": [
+        "packages/story-chronology/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/story-chronology",
+        "npm run test --workspace storyboard-vscode -- test/unit/domain/files test/unit/application",
+        "npm run test --workspace @storyboard/cli -- test/chronologyCommands.test.ts test/chronologyGeneration.test.ts test/chronologyBoard.test.ts test/chronologyEventScenes.test.ts test/chronologyProposals.test.ts",
+        "npm run bvt:golden"
+      ]
+    },
+    {
       "id": "story-scenes",
       "paths": [
         "packages/story-scenes/**"

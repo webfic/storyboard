@@ -79,7 +79,7 @@ async function applyReply(container: CliContainer, id: string, reply: ProposalRe
     return { ok: true, lines: [] };
   }
 
-  const desk: CliContainer['chronologyProposals'] = container.chronologyProposals;
+  const desk: CliContainer['chronology']['proposals'] = container.chronology.proposals;
   const before: StaleScenes = await readStaleScenes(container);
   const decision: ChronologyProposalDecision =
     reply.kind === 'drop'
@@ -134,7 +134,7 @@ function describeQuestion(described: DescribedChronologyProposal, written: reado
 }
 
 async function runStep(container: CliContainer, input: ProposalStepInput): Promise<CommandOutcome> {
-  const before: readonly DescribedChronologyProposal[] = await container.chronologyProposals.pending(container.workspaceRoot);
+  const before: readonly DescribedChronologyProposal[] = await container.chronology.proposals.pending(container.workspaceRoot);
   const replied: ReplyResult =
     input.question === undefined || input.reply === undefined
       ? { ok: true, lines: [] }
@@ -143,7 +143,7 @@ async function runStep(container: CliContainer, input: ProposalStepInput): Promi
     return failure(replied.message);
   }
 
-  const pending: readonly DescribedChronologyProposal[] = await container.chronologyProposals.pending(container.workspaceRoot);
+  const pending: readonly DescribedChronologyProposal[] = await container.chronology.proposals.pending(container.workspaceRoot);
   const next: DescribedChronologyProposal | undefined = input.isFinish
     ? undefined
     : nextProposal(before, pending, input.question);
@@ -177,7 +177,7 @@ async function chooseInTerminal(prompter: IPrompter, described: DescribedChronol
 }
 
 async function runInTerminal(prompter: IPrompter, container: CliContainer): Promise<CommandOutcome> {
-  const pending: readonly DescribedChronologyProposal[] = await container.chronologyProposals.pending(container.workspaceRoot);
+  const pending: readonly DescribedChronologyProposal[] = await container.chronology.proposals.pending(container.workspaceRoot);
   for (const described of pending) {
     const reply: ProposalReply | undefined = await chooseInTerminal(prompter, described);
     if (reply === undefined) {
@@ -187,7 +187,7 @@ async function runInTerminal(prompter: IPrompter, container: CliContainer): Prom
     (result.ok ? result.lines : [result.message]).forEach((line) => prompter.announce(line));
   }
 
-  const left: number = (await container.chronologyProposals.pending(container.workspaceRoot)).length;
+  const left: number = (await container.chronology.proposals.pending(container.workspaceRoot)).length;
   return success(left === 0 ? '남은 제안이 없습니다.' : `답하지 않은 제안 ${left}개가 남았습니다.`, { remaining: left });
 }
 

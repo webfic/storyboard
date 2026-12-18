@@ -2,7 +2,7 @@ import type { DraftConfirmations } from '#app/drafts/draftConfirmations';
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IDraftRepository, SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
-import type { SceneChronologyTeller } from '#app/memory/sceneChronologyTeller';
+import type { SceneChronologyTeller } from '#app/chronology/sceneChronologyTeller';
 import type { SceneInputHasher } from '#app/memory/sceneInputHasher';
 import type { StoryLedger } from '@storyboard/story-memory';
 import type { GenerationTraceRecorder } from '@storyboard/story-ai';

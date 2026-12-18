@@ -1,6 +1,5 @@
+import { chronologyCheckLines, chronologyPromptLines } from '@storyboard/story-chronology';
 import {
-  chronologyCheckLines,
-  chronologyPromptLines,
   confirmationEntry,
   mergeStoryState,
   readConfirmationOrigin,

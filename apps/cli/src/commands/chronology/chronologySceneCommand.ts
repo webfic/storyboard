@@ -66,7 +66,7 @@ export class ChronologySceneCommand implements ICommandHandler {
     const isDryRun: boolean = flagBoolean(args.flags, 'dry-run');
     const before: StaleScenes = isDryRun ? new Map<string, number>() : await readStaleScenes(container);
 
-    const result: EventSceneResult = await container.eventScenes.make(container.workspaceRoot, {
+    const result: EventSceneResult = await container.chronology.eventScenes.make(container.workspaceRoot, {
       event,
       ...(after === undefined ? {} : { after }),
       ...(name === undefined ? {} : { slug: slugify(name) }),

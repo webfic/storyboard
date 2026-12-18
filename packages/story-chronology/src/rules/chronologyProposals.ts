@@ -1,20 +1,18 @@
 import { z } from 'zod';
 
 import {
-  chronologyEventSchema,
-  chronologySceneSchema,
-  type ChronologyEvent,
-  type ChronologyScene,
-  type StoryChronology,
-} from '#format/format/chronology';
-import {
   chronologyDayIndex,
+  type ChronologyEvent,
+  chronologyEventSchema,
   chronologyMinuteOfDay,
+  type ChronologyScene,
+  chronologySceneSchema,
+  type ChronologyWhenReading,
   describeChronologyDay,
   describeChronologyWhen,
   readChronologyWhen,
-  type ChronologyWhenReading,
-} from '#format/format/chronologyWhen';
+  type StoryChronology,
+} from '@storyboard/story-format';
 
 export interface DayOneProposal {
   readonly kind: 'day-one';

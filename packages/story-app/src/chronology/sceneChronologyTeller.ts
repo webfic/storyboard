@@ -1,14 +1,13 @@
+import { tellChronology, type ChronologyTelling } from '@storyboard/story-chronology';
 import {
   ChronologyParseError,
-  tellChronology,
-  type ChronologyTelling,
   type NarrationDirective,
   type StoryChronology,
   type StoryUri,
 } from '@storyboard/story-format';
 import type { ICardRepository, IChronologyRepository, ISceneRepository } from '@storyboard/story-model';
 
-import { loadChronologyLookup, type ChronologyLookup } from '#app/planning/chronologyLookup';
+import { loadChronologyLookup, type ChronologyLookup } from '#app/chronology/chronologyLookup';
 
 export type SceneChronologyReading =
   | { readonly kind: 'none' }

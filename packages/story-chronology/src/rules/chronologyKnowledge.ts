@@ -1,5 +1,6 @@
-import type { ChronologyEvent } from '#format/format/chronology';
-import type { ChronologySceneSketch } from '#format/format/chronologyTable';
+import { type ChronologyEvent } from '@storyboard/story-format';
+
+import type { ChronologySceneSketch } from '#chronology/rules/chronologyTable';
 
 export type SceneInReadingOrder = Pick<ChronologySceneSketch, 'id' | 'order'>;
 

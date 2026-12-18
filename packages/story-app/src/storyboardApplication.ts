@@ -8,7 +8,7 @@ import {
   UsageMeter,
 } from '@storyboard/story-ai';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
-import { ChronologyCardReferences } from '@storyboard/story-planning';
+import { ChronologyCardReferences, ChronologyProposalStore } from '@storyboard/story-chronology';
 import { buildSceneStores, type SceneStores } from '#app/composition/sceneStores';
 import { SceneManager } from '#app/scenes/sceneManager';
 import type { ChapterSummaryLedger } from '@storyboard/story-memory';
@@ -21,12 +21,9 @@ import { WorkspaceStores } from '@storyboard/story-cache';
 import { type NoteHttpFetch } from '@storyboard/story-notes';
 import { buildPlanningStores, type PlanningStores } from '#app/composition/planningStores';
 import { ProjectManager } from '#app/planning/projectManager';
-import { ChronologyManager } from '#app/planning/chronologyManager';
-import { ChronologyProposalDesk } from '#app/planning/chronologyProposalDesk';
+import { ChronologyManager } from '#app/chronology/chronologyManager';
 import { DraftConfirmationDesk } from '#app/drafts/draftConfirmationDesk';
 import { DraftConfirmations } from '#app/drafts/draftConfirmations';
-import { EventSceneMaker } from '#app/planning/eventSceneMaker';
-import { ChronologyBoardMaker } from '#app/planning/chronologyBoardMaker';
 import { StudioQuestionDesk } from '#app/studio/studioQuestionDesk';
 import { SceneQuestionDesk } from '#app/scenes/sceneQuestionDesk';
 import type { WorkspaceCards } from '@storyboard/story-cards';
@@ -87,10 +84,7 @@ export interface StoryboardApplicationOptions {
 interface EngineGraph {
   readonly projectDesk: ProjectManager;
   readonly chronologyDesk: ChronologyManager;
-  readonly chronologyProposalDesk: ChronologyProposalDesk;
   readonly draftConfirmationDesk: DraftConfirmationDesk;
-  readonly eventSceneMaker: EventSceneMaker;
-  readonly chronologyBoardMaker: ChronologyBoardMaker;
   readonly studioQuestionDesk: StudioQuestionDesk;
   readonly manuscriptDesk: ManuscriptManager;
   readonly noteDesk: NoteManager;
@@ -123,10 +117,7 @@ export class StoryboardApplication {
   public readonly interviews: InterviewManager;
   public readonly project: ProjectManager;
   public readonly chronology: ChronologyManager;
-  public readonly chronologyProposals: ChronologyProposalDesk;
   public readonly draftConfirmations: DraftConfirmationDesk;
-  public readonly eventScenes: EventSceneMaker;
-  public readonly chronologyBoard: ChronologyBoardMaker;
   public readonly studioQuestions: StudioQuestionDesk;
   public readonly workspace: WorkspaceManager;
   public readonly runGate: RunGate;
@@ -156,10 +147,7 @@ export class StoryboardApplication {
     this.interviews = services.interviewDesk;
     this.project = services.projectDesk;
     this.chronology = services.chronologyDesk;
-    this.chronologyProposals = services.chronologyProposalDesk;
     this.draftConfirmations = services.draftConfirmationDesk;
-    this.eventScenes = services.eventSceneMaker;
-    this.chronologyBoard = services.chronologyBoardMaker;
     this.studioQuestions = services.studioQuestionDesk;
     this.workspace = services.workspaceDesk;
     this.runGate = services.workspaceDesk.runGate;
@@ -297,26 +285,6 @@ function buildServices(
     questions: sceneQuestions,
     renameFollowers: [foundation.draftStores.revisionPlanRecorder],
   });
-  const chronologyDesk: ChronologyManager = new ChronologyManager({
-    chronology: foundation.planningStores.chronology,
-    scenes: foundation.scenes,
-    cards: foundation.cards,
-  });
-  const chronologyProposalDesk: ChronologyProposalDesk = new ChronologyProposalDesk({
-    chronology: foundation.planningStores.chronology,
-    scenes: foundation.scenes,
-    cards: foundation.cards,
-    outline: foundation.planningStores.outline,
-    fileSystem: foundation.fileSystem,
-    aiGateway: foundation.aiGateway,
-    manager: chronologyDesk,
-  });
-  const draftConfirmationDesk: DraftConfirmationDesk = new DraftConfirmationDesk({
-    confirmations,
-    storyLedger: foundation.memoryStores.storyLedger,
-    chronology: chronologyDesk,
-    scenes: foundation.scenes,
-  });
   const projectDesk: ProjectManager = new ProjectManager({
     stores: foundation.planningStores,
     fileSystem: foundation.fileSystem,
@@ -375,19 +343,24 @@ function buildServices(
     configBridge: foundation.configBridge,
     project: projectDesk,
   });
-  const eventSceneMaker: EventSceneMaker = new EventSceneMaker({
-    chronology: chronologyDesk,
-    scenes: foundation.scenes,
-    studio: studioDesk,
-  });
-  const chronologyBoardMaker: ChronologyBoardMaker = new ChronologyBoardMaker({
-    chronology: chronologyDesk,
+  const chronologyDesk: ChronologyManager = new ChronologyManager({
+    chronology: foundation.planningStores.chronology,
     scenes: foundation.scenes,
     cards: foundation.cards,
+    outline: foundation.planningStores.outline,
+    proposalStore: new ChronologyProposalStore(foundation.fileSystem),
+    aiGateway: foundation.aiGateway,
+    studio: studioDesk,
+  });
+  const draftConfirmationDesk: DraftConfirmationDesk = new DraftConfirmationDesk({
+    confirmations,
+    storyLedger: foundation.memoryStores.storyLedger,
+    chronology: chronologyDesk,
+    scenes: foundation.scenes,
   });
   const studioQuestionDesk: StudioQuestionDesk = new StudioQuestionDesk({
     sceneQuestions: sceneDesk.questions,
-    proposals: chronologyProposalDesk,
+    proposals: chronologyDesk.proposals,
     confirmations: draftConfirmationDesk,
     cards: cardDesk,
     drafts: draftDesk,
@@ -429,10 +402,7 @@ function buildServices(
   return {
     projectDesk,
     chronologyDesk,
-    chronologyProposalDesk,
     draftConfirmationDesk,
-    eventSceneMaker,
-    chronologyBoardMaker,
     studioQuestionDesk,
     manuscriptDesk,
     noteDesk,

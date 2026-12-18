@@ -17,7 +17,8 @@ import {
 import type { ISceneRepository, SceneRoster, SceneRosterEntry } from '@storyboard/story-model';
 import type { StoryLedger } from '@storyboard/story-memory';
 import { questionItems, type DraftConfirmations } from '#app/drafts/draftConfirmations';
-import type { ChronologyEditResult, ChronologyManager } from '#app/planning/chronologyManager';
+import type { ChronologyManager } from '#app/chronology/chronologyManager';
+import type { ChronologyEditResult } from '#app/chronology/chronologyView';
 
 export type ConfirmationReply =
   | { readonly kind: 'take'; readonly written?: string }

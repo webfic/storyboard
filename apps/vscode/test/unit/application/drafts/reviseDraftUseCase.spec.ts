@@ -53,7 +53,7 @@ import { DraftHistoryArchiver, RevisionPlanRecorder } from '@storyboard/story-dr
 import { describeReviseOutcome, ReviseDraftUseCase, type ReviseDraftRequest, type ReviseDraftUseCaseDependencies, type ReviseDraftWorkflowResult } from '../../../../../../packages/story-app/src/drafts/reviseDraftUseCase';
 import { StoryLedger } from '@storyboard/story-memory';
 import type { SceneContextReader } from '../../../../../../packages/story-app/src/memory/sceneContextReader';
-import type { SceneChronologyReading } from '../../../../../../packages/story-app/src/memory/sceneChronologyTeller';
+import type { SceneChronologyReading } from '../../../../../../packages/story-app/src/chronology/sceneChronologyTeller';
 import { ProjectRepository } from '@storyboard/story-planning';
 import { type IFileSystem } from '@storyboard/story-host';
 

@@ -1,4 +1,4 @@
-import type { ChronologyFinding, ChronologySpot } from '@storyboard/story-format';
+import { type ChronologyFinding, type ChronologySpot } from '@storyboard/story-chronology';
 
 function nameOf(names: ReadonlyMap<string, string>, id: string): string {
   return names.get(id) ?? id;

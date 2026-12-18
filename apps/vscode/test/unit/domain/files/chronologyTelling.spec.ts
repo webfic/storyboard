@@ -5,11 +5,10 @@ import {
   chronologyPromptLines,
   describeToldChronology,
   tellChronology,
-  type ChronologyEvent,
   type ChronologySceneSketch,
   type ChronologyTelling,
-  type StoryChronology
-} from "@storyboard/story-format"
+} from "@storyboard/story-chronology"
+import { type ChronologyEvent, type StoryChronology } from "@storyboard/story-format"
 
 const names: ReadonlyMap<string, string> = new Map([
   ["hana", "하나"],

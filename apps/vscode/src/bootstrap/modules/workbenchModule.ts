@@ -39,7 +39,7 @@ export class WorkbenchModule implements IApplicationModule {
       studio,
       studioLauncher,
       studioQuestions,
-      chronologyBoard,
+      chronology,
     } = this.platform;
     const configFiles = (): { readonly user: string; readonly workspace?: string } => ({
       user: homeStores.paths.configFile,
@@ -52,7 +52,7 @@ export class WorkbenchModule implements IApplicationModule {
       cards,
     });
     const chronologyPanel: ChronologyPanelProvider = new ChronologyPanelProvider({
-      board: chronologyBoard,
+      board: chronology.board,
       questions: studioQuestions,
     });
     const settingsPanel: SettingsPanelProvider = new SettingsPanelProvider({

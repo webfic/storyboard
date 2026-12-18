@@ -46,7 +46,7 @@ export class ChronologyProposeCommand implements ICommandHandler {
   };
 
   public async execute({ container, args }: CommandContext): Promise<CommandOutcome> {
-    const run: ChronologyProposalRun = await container.chronologyProposals.propose(
+    const run: ChronologyProposalRun = await container.chronology.proposals.propose(
       container.workspaceRoot,
       flagBoolean(args.flags, 'dry-run'),
     );

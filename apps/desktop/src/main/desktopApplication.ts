@@ -30,15 +30,9 @@ import type { SettingsConfigFiles } from '@storyboard/story-rpc';
 import { ScreenRpcHandlers, ScreenRpcServer } from '@storyboard/story-rpc-host';
 import {
   ConfigBridge,
-  createEnvironmentSecretStorage,
-  createFileConfiguration,
-  createFileSecretStorage,
-  type FileConfiguration,
-  resolveStoryboardHomePaths,
-  resolveWorkspaceConfigFile,
   SecretStore,
-  type StoryboardHomePaths,
 } from '@storyboard/story-settings';
+import { createEnvironmentSecretStorage, createFileConfiguration, createFileSecretStorage, type FileConfiguration, resolveStoryboardHomePaths, resolveWorkspaceConfigFile, type StoryboardHomePaths } from '@storyboard/story-host-node';
 import type { DisposableHandle } from '@storyboard/story-contracts';
 
 import { DesktopLogger } from '@/main/desktopLogger';

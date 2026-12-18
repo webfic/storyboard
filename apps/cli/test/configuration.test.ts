@@ -9,9 +9,8 @@ import { readFileSync } from 'node:fs';
 import { ConfigBridge } from '@storyboard/story-settings';
 import {
   ConfigFileError,
-  configurationTargets,
-  createFileConfiguration,
 } from '@storyboard/story-settings';
+import { configurationTargets, createFileConfiguration } from '@storyboard/story-host-node';
 
 let home: string;
 

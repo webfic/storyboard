@@ -3,7 +3,7 @@ import type { AiProviderId } from '@storyboard/story-contracts';
 import {
   createApiKeySecretKey,
   type StoryboardSecretStorageLike,
-} from '#settings/stores/SecretStore';
+} from '@storyboard/story-settings';
 
 interface ApiKeyEnvironmentVariable {
   readonly providerId: AiProviderId;

@@ -14,7 +14,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { buildNoteAbsorbPlan, type NoteAbsorbPlan } from '@storyboard/story-model';
 import { NodeUri } from '@storyboard/story-host-node';
-import { createFileSecretStorage, SecretStore } from '@storyboard/story-settings';
+import { SecretStore } from '@storyboard/story-settings';
+import { createFileSecretStorage } from '@storyboard/story-host-node';
 import { coerceNoteExtraction } from '../../../packages/story-contracts/src/contracts/noteExtraction';
 import type { PlanNoteAbsorbRequest } from '../../../packages/story-app/src/notes/planNoteAbsorbUseCase';
 

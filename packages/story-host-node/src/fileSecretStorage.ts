@@ -4,9 +4,9 @@ import { dirname } from 'node:path';
 import type {
   StoryboardSecretStorageChangeEvent,
   StoryboardSecretStorageLike,
-} from '#settings/stores/SecretStore';
+} from '@storyboard/story-settings';
 
-import { watchFiles } from '#settings/stores/fileWatch';
+import { watchFiles } from '#host-node/fileWatch';
 import type { DisposableHandle } from '@storyboard/story-contracts';
 
 type SecretChangeListener = (event: StoryboardSecretStorageChangeEvent) => void;

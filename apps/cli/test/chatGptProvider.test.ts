@@ -33,7 +33,7 @@ import {
 } from '../../../packages/story-ai/src/providers/chatGptOAuth';
 import { toResponsesInput } from '../../../packages/story-ai/src/providers/chatGptProvider';
 import { ConfigBridge, SecretStore, type OAuthConnection } from '@storyboard/story-settings';
-import { createFileConfiguration } from '@storyboard/story-settings';
+import { createFileConfiguration } from '@storyboard/story-host-node';
 import { NodeLoginCallbackServer } from '@storyboard/story-host-node';
 
 import { commandCatalog } from '@/commands/index';

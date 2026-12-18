@@ -22,3 +22,8 @@ export type {
 export type { NarratorSummary, GenerationContractSetting } from '#rpc/project';
 export type { StudioPendingFollowUp } from '#rpc/studio';
 export type { DraftFinding } from '#rpc/drafts';
+export type {
+  NovelApprovalEventPayload,
+  NovelProgressEventPayload,
+  NovelSpendingEventPayload,
+} from '#rpc/novel';

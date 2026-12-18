@@ -170,6 +170,10 @@ export class NovelManager {
     }
   }
 
+  public readRunBudgetUsd(): number {
+    return this.deps.configBridge.getRunBudgetUsd();
+  }
+
   public async findResumableRun(
     workspaceRoot: StoryUri,
     options: { readonly holdsRunLock: boolean },

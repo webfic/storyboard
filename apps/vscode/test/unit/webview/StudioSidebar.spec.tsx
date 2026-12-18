@@ -124,6 +124,35 @@ describe('StudioSidebar chat', () => {
     expect(screen.queryByText('어떤 배경을 만드시겠어요?')).toBeNull();
   });
 
+  it('opens the questions of the scene the host names, and goes back to the chat', async () => {
+    const postMessage = renderStudio(characterTarget);
+    expect(screen.queryByRole('button', { name: '질문' })).toBeNull();
+
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        data: { type: 'event', method: 'studio.openQuestions', payload: sceneCardTarget },
+      }),
+    );
+
+    expect(await screen.findByText('질문을 읽는 중입니다…')).toBeTruthy();
+    expect(messagesByMethod(postMessage, 'questions.list').at(-1)).toMatchObject({
+      payload: { scope: { kind: 'scene', stem: sceneCardTarget.entity?.key } },
+    });
+    fireEvent.click(screen.getByRole('button', { name: '대화로' }));
+    expect(screen.getByRole('button', { name: '질문' })).toBeTruthy();
+  });
+
+  it('opens the questions when the host asks before the studio is shown', async () => {
+    const postMessage = renderStudio(projectTarget);
+
+    respondTo(postMessage, 'studio.create.pending', { openQuestions: true });
+
+    expect(await screen.findByText('연대기 제안', { selector: 'h2, h3, p, span, div' })).toBeTruthy();
+    expect(messagesByMethod(postMessage, 'questions.list').at(-1)).toMatchObject({
+      payload: { scope: { kind: 'project' } },
+    });
+  });
+
   it('runs the card interview inside the studio and starts it on the card uri', () => {
     const postMessage = renderStudio(characterTarget);
 

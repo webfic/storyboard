@@ -9,6 +9,11 @@ import { showStoryboardFailure } from '@/presentation/notifications/showStoryboa
 import { storyboardMessages } from '@/presentation/notifications/storyboardMessages';
 import { runHoldingWorkspaceLock } from '@/presentation/commands/workspaceRunLock';
 import { resolveSceneUriFromInvocation } from '@/presentation/commands/sceneInvocation';
+import {
+  offerHeldQuestions,
+  openQuestionsAfterDraft,
+} from '@/presentation/commands/studioQuestionPrompts';
+import type { StudioLauncher } from '@/presentation/providers/studioLauncher';
 
 const CACHE_HIT_MESSAGE: string = '입력이 동일하여 캐시된 초안을 엽니다.';
 const REGENERATE_SUCCESS_MESSAGE: string = '초안을 다시 생성해 저장했습니다.';
@@ -16,7 +21,8 @@ const GENERATE_SUCCESS_MESSAGE: string = '초안을 생성해 저장했습니다
 
 export interface GenerateDraftCommandDependencies {
   readonly runGate: Pick<RunGate, 'hold'>;
-  readonly drafts: Pick<DraftManager, 'generateAndRevise'>;
+  readonly drafts: Pick<DraftManager, 'generateAndRevise' | 'confirmations'>;
+  readonly launcher: Pick<StudioLauncher, 'requestQuestions'>;
 }
 
 export interface GenerateDraftOptions {
@@ -91,7 +97,9 @@ export abstract class GenerateDraftCommandBase implements IExtensionCommand {
     );
 
     if (!generation.ok) {
-      if (generation.kind === 'failed') {
+      if (generation.kind === 'failed' && generation.reason === 'unconfirmed') {
+        void offerHeldQuestions(this.questionPrompts(), sceneUri);
+      } else if (generation.kind === 'failed') {
         void showStoryboardFailure(generation.message);
       }
       return;
@@ -109,6 +117,17 @@ export abstract class GenerateDraftCommandBase implements IExtensionCommand {
           ? REGENERATE_SUCCESS_MESSAGE
           : GENERATE_SUCCESS_MESSAGE,
     );
+    await openQuestionsAfterDraft(this.questionPrompts(), sceneUri);
+  }
+
+  private questionPrompts(): {
+    readonly confirmations: DraftManager['confirmations'];
+    readonly launcher: Pick<StudioLauncher, 'requestQuestions'>;
+  } {
+    return {
+      confirmations: this.dependencies.drafts.confirmations,
+      launcher: this.dependencies.launcher,
+    };
   }
 
   private async requestDraft(

@@ -2,6 +2,7 @@ import {
   FilePen,
   FileText,
   History,
+  ListChecks,
   Loader2,
   MapPin,
   MessageCircleQuestion,
@@ -52,6 +53,8 @@ import {
   type StudioToolEntry,
 } from '@webview/lib/studioTools';
 import { InterviewPanel } from '@webview/components/sidebar/InterviewPanel';
+import { QuestionBand } from '@webview/components/sidebar/QuestionBand';
+import { QuestionPanel } from '@webview/components/sidebar/QuestionPanel';
 import { PendingChangesBand } from '@webview/components/sidebar/PendingChangesBand';
 import { StudioSessionList } from '@webview/components/sidebar/StudioSessionList';
 import { StudioToolMenu } from '@webview/components/sidebar/StudioToolMenu';
@@ -61,10 +64,10 @@ import {
 } from '@webview/components/sidebar/StudioTurnView';
 import type { VscodeApi } from '@webview/lib/vscodeApi';
 import { readPayloadFields, type PayloadFields } from '@webview/lib/payloadFields';
-import type { StudioCreatableKind } from '@storyboard/story-contracts';
+import type { StudioCreatableKind, StudioQuestionScope } from '@storyboard/story-contracts';
 import type { BibleSubjectKind } from '@storyboard/story-format';
 
-type StudioView = 'chat' | 'history' | 'interview';
+type StudioView = 'chat' | 'history' | 'interview' | 'questions';
 
 interface StudioCreation {
   readonly kind: StudioCreatableKind;
@@ -101,6 +104,18 @@ function parseCreatePayload(payload: unknown): StudioCreateOutcome {
 interface InterviewCardTarget {
   readonly cardKey: string;
   readonly cardUri: string;
+}
+
+function readQuestionScope(target: StudioTarget): StudioQuestionScope | undefined {
+  if (target.entity?.kind === 'scene') {
+    return { kind: 'scene', stem: target.entity.key };
+  }
+
+  return target.kind === 'project' ? { kind: 'project' } : undefined;
+}
+
+function isQuestionRequested(payload: unknown): boolean {
+  return readPayloadFields(payload).openQuestions === true;
 }
 
 function readInterviewCard(target: StudioTarget): InterviewCardTarget | undefined {
@@ -170,6 +185,7 @@ export function StudioSidebar({
     string | undefined
   >(undefined);
   const opensInterviewRef: React.MutableRefObject<boolean> = useRef(false);
+  const opensQuestionsRef: React.MutableRefObject<boolean> = useRef(false);
   const followUpRequestIdRef: React.MutableRefObject<string | undefined> = useRef<
     string | undefined
   >(undefined);
@@ -252,6 +268,8 @@ export function StudioSidebar({
         );
         if (pendingKind !== undefined) {
           beginCreate(pendingKind);
+        } else if (isQuestionRequested(data.payload)) {
+          setView('questions');
         }
         return;
       }
@@ -265,6 +283,7 @@ export function StudioSidebar({
           setCreation(undefined);
         } else {
           opensInterviewRef.current = false;
+          opensQuestionsRef.current = false;
         }
         return;
       }
@@ -310,6 +329,15 @@ export function StudioSidebar({
         return;
       }
 
+      if (hostMessage.type === 'event' && hostMessage.method === 'studio.openQuestions') {
+        const requested: StudioTarget = parseStudioTarget(hostMessage.payload);
+        opensQuestionsRef.current = isEntityChanged(loadedEntityRef.current, requested.entity);
+        setTarget(requested);
+        setCreation(undefined);
+        setView('questions');
+        return;
+      }
+
       if (hostMessage.type === 'event' && hostMessage.method === 'studio.targetChanged') {
         setTarget(parseStudioTarget(hostMessage.payload));
         return;
@@ -351,8 +379,15 @@ export function StudioSidebar({
     setPinnedTool(undefined);
     setSessionId(createRequestId());
     setCreatedAt(new Date().toISOString());
-    setView(opensInterviewRef.current && readInterviewCard(target) ? 'interview' : 'chat');
+    setView(
+      opensQuestionsRef.current && readQuestionScope(target)
+        ? 'questions'
+        : opensInterviewRef.current && readInterviewCard(target)
+          ? 'interview'
+          : 'chat',
+    );
     opensInterviewRef.current = false;
+    opensQuestionsRef.current = false;
 
     if (target.entity && !startsFreshRef.current) {
       latestRequestIdRef.current = post('studio.session.latest', { entity: target.entity });
@@ -448,6 +483,7 @@ export function StudioSidebar({
     setPinnedTool(undefined);
     setCreateOutcome(undefined);
     opensInterviewRef.current = kind !== 'scene';
+    opensQuestionsRef.current = kind === 'scene';
     createRequestIdRef.current = post('studio.create', {
       ...(kind === undefined ? {} : { kind }),
       description,
@@ -520,6 +556,8 @@ export function StudioSidebar({
   const isHistoryView: boolean = view === 'history';
   const interviewCard: InterviewCardTarget | undefined = readInterviewCard(target);
   const isInterviewView: boolean = view === 'interview' && interviewCard !== undefined;
+  const questionScope: StudioQuestionScope | undefined = readQuestionScope(target);
+  const isQuestionView: boolean = view === 'questions' && questionScope !== undefined;
   const canChat: boolean = target.entity !== undefined && target.entity.kind !== 'project';
 
   return (
@@ -528,6 +566,14 @@ export function StudioSidebar({
         <SectionHeader eyebrow="Storyboard" title={initialData.title} />
         <div className="flex shrink-0 items-center gap-1">
           <HeaderButton label="새 대화" icon={SquarePen} onClick={startNewSession} />
+          {questionScope === undefined ? null : (
+            <HeaderButton
+              label={isQuestionView ? '대화로 돌아가기' : '질문'}
+              icon={ListChecks}
+              isActive={isQuestionView}
+              onClick={(): void => setView(isQuestionView ? 'chat' : 'questions')}
+            />
+          )}
           {interviewCard === undefined ? null : (
             <HeaderButton
               label={isInterviewView ? '대화로 돌아가기' : '인터뷰'}
@@ -555,6 +601,15 @@ export function StudioSidebar({
             isWaiting={chatStage !== 'idle'}
             onCancel={() => setCreation(undefined)}
           />
+        ) : isQuestionView && questionScope !== undefined ? (
+          <QuestionPanel
+            scope={questionScope}
+            vscodeApi={vscodeApi}
+            onBack={(): void => {
+              setView('chat');
+              setStageToken((token) => token + 1);
+            }}
+          />
         ) : isInterviewView && interviewCard !== undefined ? (
           <InterviewPanel
             cardKey={interviewCard.cardKey}
@@ -562,10 +617,28 @@ export function StudioSidebar({
             vscodeApi={vscodeApi}
           />
         ) : !canChat ? (
-          <StudioWelcome target={target} />
+          <>
+            {questionScope === undefined ? null : (
+              <QuestionBand
+                scope={questionScope}
+                refreshKey={`${view}:${stageToken}`}
+                vscodeApi={vscodeApi}
+                onOpen={(): void => setView('questions')}
+              />
+            )}
+            <StudioWelcome target={target} />
+          </>
         ) : (
           <>
             <StageCard target={target} stage={stage} />
+            {questionScope === undefined ? null : (
+              <QuestionBand
+                scope={questionScope}
+                refreshKey={`${view}:${stageToken}`}
+                vscodeApi={vscodeApi}
+                onOpen={(): void => setView('questions')}
+              />
+            )}
             {interviewCard === undefined ? null : (
               <PendingChangesBand
                 slug={interviewCard.cardKey}

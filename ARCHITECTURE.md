@@ -678,6 +678,7 @@ statements: []
 - 생성의 문(`GenerateDraftUseCase.holdForConfirmation`)은 입력을 읽기 전에 같은 줄기의 앞 씬에 `open`이 있는지 본다. 있으면 자동 비트 전개를 건너뛰고 입력만 읽어, 초고를 그대로 쓸 수 있으면 쓰고 아니면 `reason: 'unconfirmed'`로 멈춘다. `--all`과 장편 생성은 사용 한도와 같은 길로 멈춘다. `--unconfirmed`는 앞 씬의 질문 항목을 «(확인 전)»을 붙여 `[이야기 상태]`에 더한다(`NarrativeContextOptions.extraEntries`). 초안 입력 해시에는 원장이 들어가지 않으므로 «낡음»은 바뀌지 않는다.
 - 장 요약은 `open`이 있는 씬이 든 장을 자동으로 만들지 않고(`ChapterSummaryRefresher`), 버린 항목을 `[요약에 넣지 않을 것]`으로 넘긴다(`SummarizeChaptersUseCase`).
 - 질문은 캐시라 기기를 옮기면 없다. `state.yaml`의 `open`은 남으므로 문은 그대로 닫혀 있고, `state interview`와 `doctor`가 `state generate <번호> --force`로 다시 뽑으라고 알린다.
+- VSCode의 스튜디오는 같은 질문을 `studio/studioQuestionDesk.ts` 하나로 묻는다. 씬(씬 카드나 초안을 연 때)에는 초고 확인의 질문, 묻지 않고 받은 것의 목록, `scene plot`의 두 질문(시작하는 때, 약속)을, 작품에는 연대기 제안을 같은 모양(`StudioQuestionView`: 고르기, 직접 쓰기, 여럿 고르기)으로 내고 답을 각 창구(`DraftConfirmationDesk`·`SceneQuestionDesk`·`ChronologyProposalDesk`)에 넘긴다. 질문을 만드는 데 모델을 부르지 않고, 건너뛰기는 화면에만 남는다. 초고 생성 뒤 질문이 남으면 스튜디오가 그 씬의 질문을 열고, 생성이 막히면 «질문 열기»로 앞 씬을 연다. `Storyboard: Generate Beats`는 두 질문이 남아 있으면 먼저 물을지 고르게 한다.
 
 #### 무효화 (낡은 항목 판정)
 

@@ -12,7 +12,7 @@ import { cardEditorViewType } from '@/contributionIds';
 
 export interface StudioCreateRpcDependencies {
   readonly studio: Pick<StudioManager, 'create'>;
-  readonly launcher: Pick<StudioLauncher, 'takePendingKind'>;
+  readonly launcher: Pick<StudioLauncher, 'takePendingKind' | 'takePendingQuestions'>;
   readonly getProjectRoot: () => Promise<vscode.Uri | undefined>;
   readonly onWebviewMounted: () => void;
 }
@@ -56,7 +56,11 @@ export class StudioCreateRpc {
   > => {
     this.deps.onWebviewMounted();
     const kind: StudioCreatableKind | undefined = this.deps.launcher.takePendingKind();
-    return kind === undefined ? {} : { kind };
+    if (kind !== undefined) {
+      return { kind };
+    }
+
+    return this.deps.launcher.takePendingQuestions() ? { openQuestions: true } : {};
   };
 
   private readonly create = async (

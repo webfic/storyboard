@@ -5,7 +5,7 @@ import {
   chatGptIssuer,
   chatGptTokenUrl,
 } from '../../../../packages/story-ai/src/providers/chatGptOAuth';
-import type { StoryboardSecretStorageLike } from '@storyboard/story-settings';
+import { type StoryboardSecretStorageLike } from '../../../../packages/story-settings/src/stores/SecretStore';
 
 export const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 export const signingKeyId = 'test-key';

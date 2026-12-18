@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
+import { parseScene } from "../../../stubs/sceneFiles"
 
 import {
   findUnknownBeatCast,
   splitSceneNarrativeSource,
-  parseScene,
   parseSceneCard,
   parseSceneFileName,
   parseSceneStem,
@@ -112,14 +112,7 @@ describe("scene file codec", () => {
   })
 
   it("rejects invalid scene file names", () => {
-    expect(() => parseScene("본문", "prologue.card")).toThrow(SceneParseError)
-
-    try {
-      parseScene("본문", "prologue.card")
-    } catch (error) {
-      expect(error).toBeInstanceOf(SceneParseError)
-      expect((error as SceneParseError).code).toBe("invalid-scene-file-name")
-    }
+    expect(parseSceneFileName("prologue.card")).toBeUndefined()
   })
 
   it("parses scene file names and stems consistently", () => {

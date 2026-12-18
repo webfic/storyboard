@@ -32,7 +32,6 @@ import {
   getStoryboardProjectPaths,
   type ICardWriterRepository,
   type INarratorCardRepository,
-  type StoryFileSnapshot,
 } from '@storyboard/story-model';
 import type {
   StoryboardProject,
@@ -116,10 +115,6 @@ export class ProjectManager {
     targets: readonly StoryCardTarget[],
   ): Promise<ProposeStoryCardTargetsResult> {
     return this.deps.applyStoryProposals.proposeCardTargets(workspaceRoot, targets);
-  }
-
-  public hasCurrentCardSources(snapshots: readonly StoryFileSnapshot[]): Promise<boolean> {
-    return this.deps.buildStoryCardsUseCase.hasCurrentSources(snapshots);
   }
 
   private buildParts(dependencies: ProjectManagerDependencies): ProjectManagerParts {

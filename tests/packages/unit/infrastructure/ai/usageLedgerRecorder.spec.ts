@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
 import * as vscode from "vscode"
 
 import { UsageLedgerRecorder } from '@storyboard/story-ai';
@@ -13,12 +13,10 @@ function createCaches(): WorkspaceCaches {
 }
 
 describe("UsageLedgerRecorder", () => {
-  it("appends each record once to the cache db and emits onChange", async () => {
+  it("appends each record once to the cache db", async () => {
     const caches = createCaches()
     const recorder = new UsageLedgerRecorder({ caches })
     const root = vscode.Uri.file("/tmp/storyboard-ws")
-    const listener = vi.fn()
-    recorder.onChange(listener)
     const record = {
       recordId: "call-1",
       taskName: "sceneDraft" as const,
@@ -30,7 +28,6 @@ describe("UsageLedgerRecorder", () => {
     await recorder.record(root, record)
     await recorder.record(root, record)
 
-    expect(listener).toHaveBeenCalledTimes(1)
     const entries = new UsageStore(await caches.open(root)).list()
     expect(entries).toHaveLength(1)
     expect(entries[0]?.costUsd).toBe(0.5)
@@ -39,7 +36,6 @@ describe("UsageLedgerRecorder", () => {
     expect(summary.scenes["01-opening"]?.costUsd).toBe(0.5)
     expect(summary.total.costUsd).toBe(0.5)
 
-    recorder.dispose()
     await caches.closeAll()
   })
 })

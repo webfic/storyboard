@@ -1,11 +1,9 @@
 export type { ContinuityIssue, GrammarIssue } from '#ai/services/aiResponseCoercion';
 export type { GenerateTextOptions } from '#ai/services/aiServiceTypes';
-export type { DraftRevisionAnswer, InlineCompletionContext } from '#ai/services/DraftAiService';
+export type { DraftRevisionAnswer } from '#ai/services/DraftAiService';
 export { StoryboardAiService } from '#ai/services/AiService';
 export type { StudioAgentMessage } from '#ai/services/StudioAgentService';
 export { computeCostUsd } from '#ai/rules/cost';
-export type { HiddenProviderConsentQuestion } from '#ai/providers/hiddenProviderConsent';
-export { requestHiddenProviderConsent } from '#ai/providers/hiddenProviderConsent';
 export type { BackgroundFactExtraction } from '#ai/prompts/backgroundFactExtraction';
 export type { CardCandidateExtraction } from '#ai/prompts/cardCandidateExtraction';
 export type { RecommendedEntity } from '#ai/prompts/cardRecommendation';

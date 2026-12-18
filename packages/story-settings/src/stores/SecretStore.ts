@@ -115,20 +115,6 @@ export class SecretStore {
   public async getNotionToken(): Promise<string | undefined> {
     return this.secretStorage.get(notionTokenSecretKey);
   }
-
-  public onDidChangeApiKey(providerId: AiProviderId, listener: () => void): DisposableHandle {
-    if (!this.secretStorage.onDidChange) {
-      return { dispose: (): void => undefined };
-    }
-
-    const secretKey: string = createApiKeySecretKey(providerId);
-
-    return this.secretStorage.onDidChange((event) => {
-      if (event.key === secretKey) {
-        listener();
-      }
-    });
-  }
 }
 
 export const notionTokenSecretKey: string = 'storyboard.integration.notion';

@@ -38,9 +38,4 @@ export class DesktopWindow {
   public reload(): void {
     this.window?.webContents.reload();
   }
-
-  public close(): void {
-    this.window?.close();
-    this.window = undefined;
-  }
 }

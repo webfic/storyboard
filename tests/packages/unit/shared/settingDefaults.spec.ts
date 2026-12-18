@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { ConfigBridge, type StoryboardConfigurationLike } from '@storyboard/story-settings';
+import { ConfigBridge } from '@storyboard/story-settings';
+import { type StoryboardConfigurationLike } from '../../../../packages/story-settings/src/stores/ConfigBridge';
 import {
   storyboardSettingCatalog,
   type StoryboardSettingDefinition,
@@ -20,8 +21,6 @@ const readers: Readonly<Record<string, (bridge: ConfigBridge) => boolean | numbe
   "generation.sceneBreak.separator": (bridge) => bridge.getDraftSceneBreakSeparator(),
   "generation.context.condense": (bridge) => bridge.isAiContextCondenseEnabled(),
   "editor.studio.validation": (bridge) => bridge.isStudioValidationEnabled(),
-  "editor.grammar.realtime": (bridge) => bridge.isGrammarRealtimeEnabled(),
-  "editor.slop.realtime": (bridge) => bridge.isSlopRealtimeEnabled(),
   "trace.enabled": (bridge) => bridge.isTraceEnabled(),
   "trace.checkFinalBeats": (bridge) => bridge.isTraceFinalBeatCheckEnabled(),
   "trace.keepRuns": (bridge) => bridge.getTraceKeepRuns(),

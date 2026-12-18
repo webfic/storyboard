@@ -30,7 +30,16 @@ import {
   parseJsonObject,
   readNoteExtractionResponse,
 } from '@storyboard/story-contracts';
-import { parseScene, type SceneFile, type StoryboardCard } from '@storyboard/story-format';
+import {
+  parseSceneCard,
+  parseSceneFileName,
+  renderSceneCardBody,
+  toSceneFrontmatter,
+  type SceneCard,
+  type SceneFile,
+  type SceneFileNameParts,
+  type StoryboardCard,
+} from '@storyboard/story-format';
 import { listCharactersAtPlace } from '../../../packages/story-model/src/domain/placeCharacters';
 import { coerceNoteExtraction, type NoteExtractionEntity } from '../../../packages/story-contracts/src/contracts/noteExtraction';
 
@@ -48,7 +57,19 @@ function extraction(overrides: Partial<NoteExtraction>): NoteExtraction {
 }
 
 function existingScene(stem: string, title: string): SceneFile {
-  return parseScene(`type: scene\nid: ${stem}\ntitle: ${title}\nsummary: 요약\n`, `${stem}.card`);
+  const card: SceneCard = parseSceneCard(`type: scene\nid: ${stem}\ntitle: ${title}\nsummary: 요약\n`);
+  const fileNameParts: SceneFileNameParts | undefined = parseSceneFileName(`${stem}.card`);
+  if (!fileNameParts) {
+    throw new Error(`씬 이름이 아닙니다: ${stem}`);
+  }
+
+  return {
+    ...fileNameParts,
+    card,
+    frontmatter: toSceneFrontmatter(card),
+    body: renderSceneCardBody(card, card.summary),
+    summaryText: card.summary,
+  };
 }
 
 const hanaCard: StoryboardCard = {

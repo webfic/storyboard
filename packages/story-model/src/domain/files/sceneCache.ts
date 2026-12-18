@@ -98,7 +98,6 @@ interface SceneCacheProviders {
   grammarCheck?: AiProviderId;
   continuityCheck?: AiProviderId;
   draftConsistency?: AiProviderId;
-  inlineCompletion?: AiProviderId;
   draftExpansion?: AiProviderId;
   draftAugment?: AiProviderId;
   outlineSynopsis?: AiProviderId;

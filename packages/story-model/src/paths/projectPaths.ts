@@ -2,16 +2,11 @@ import {
   backgroundCardRelativePath,
   characterCardRelativePath,
   characterProfileRelativePath,
-  isDirectBackgroundCardRelativePath,
-  isDirectCharacterCardRelativePath,
   narratorCardRelativePath,
   parseElementSlugFromCardPath,
-  parseSceneBundleStemFromRelativePath,
-  sceneCardRelativePath,
   STORYBOARD_RELATIVE_PATHS,
   draftRelativePath,
   isDirectSceneCardRelativePath,
-  isDraftMarkdownRelativePath,
   parseCardIdFromFileName,
   sceneRelativePath,
   mainThreadId,
@@ -102,10 +97,6 @@ function workspaceRelativePath(uri: StoryUri, workspaceFolder: StoryWorkspaceFol
   return filePath.slice(rootPath.length + 1);
 }
 
-export function isDraftMarkdownFile(uri: StoryUri, workspaceFolder: StoryWorkspaceFolder): boolean {
-  return isDraftMarkdownRelativePath(workspaceRelativePath(uri, workspaceFolder));
-}
-
 export function isDirectSceneCardFile(
   uri: StoryUri,
   workspaceFolder: StoryWorkspaceFolder,
@@ -115,29 +106,8 @@ export function isDirectSceneCardFile(
 
 const safeEntityKeyPattern: RegExp = /^[A-Za-z0-9][A-Za-z0-9-]*$/;
 
-export function resolveSceneBundleStem(
-  uri: StoryUri,
-  workspaceFolder: StoryWorkspaceFolder,
-): string | undefined {
-  return parseSceneBundleStemFromRelativePath(workspaceRelativePath(uri, workspaceFolder));
-}
-
 export function isSafeStudioEntityKey(key: string): boolean {
   return safeEntityKeyPattern.test(key);
-}
-
-export function isDirectCharacterCardFile(
-  uri: StoryUri,
-  workspaceFolder: StoryWorkspaceFolder,
-): boolean {
-  return isDirectCharacterCardRelativePath(workspaceRelativePath(uri, workspaceFolder));
-}
-
-export function isDirectBackgroundCardFile(
-  uri: StoryUri,
-  workspaceFolder: StoryWorkspaceFolder,
-): boolean {
-  return isDirectBackgroundCardRelativePath(workspaceRelativePath(uri, workspaceFolder));
 }
 
 export function characterCardPath(workspaceRoot: StoryUri, id: string): StoryUri {
@@ -154,10 +124,6 @@ export function backgroundCardPath(workspaceRoot: StoryUri, id: string): StoryUr
 
 export function narratorCardPath(workspaceRoot: StoryUri, id: string): StoryUri {
   return resolveWorkspacePath(workspaceRoot, narratorCardRelativePath(id));
-}
-
-export function sceneCardPath(workspaceRoot: StoryUri, sceneStem: string): StoryUri {
-  return resolveWorkspacePath(workspaceRoot, sceneCardRelativePath(sceneStem));
 }
 
 export function scenePath(workspaceRoot: StoryUri, sceneStem: string): StoryUri {

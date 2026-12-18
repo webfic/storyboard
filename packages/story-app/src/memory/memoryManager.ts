@@ -10,12 +10,9 @@ import {
   type IProjectRepository,
   type ISceneBreakFormat,
   type ISceneRepository,
-  sceneContextPaths,
   type StoryboardProjectPaths,
 } from '@storyboard/story-model';
 import type {
-  SceneContext,
-  SceneFile,
   StoryboardProject,
   StoryUri,
 } from '@storyboard/story-format';
@@ -74,13 +71,6 @@ export class MemoryManager {
 
   public get summaryRefresher(): ChapterSummaryRefresher {
     return this.deps.chapterSummaryRefresher;
-  }
-
-  public readSceneContext(workspaceRoot: StoryUri, scene: SceneFile): Promise<SceneContext> {
-    return this.deps.sceneContext.build(
-      sceneContextPaths(getStoryboardProjectPaths(workspaceRoot)),
-      scene,
-    );
   }
 
   public async auditStoryState(workspaceRoot: StoryUri): Promise<StoryMemoryAudit> {

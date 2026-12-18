@@ -177,7 +177,6 @@ export class StoryboardApplication {
   }
 
   public async dispose(): Promise<void> {
-    this.usageLedger.dispose();
     await this.caches.closeAll();
   }
 }

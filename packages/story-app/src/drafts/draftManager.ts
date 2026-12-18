@@ -2,7 +2,7 @@ import type { ConfigBridge } from '@storyboard/story-settings';
 import { type BeatMove, type BeatRange, type DraftHistoryArchiver, findMovesToCheck, type GenerateDraftRequest, type GenerateDraftResult, planScenePassages, type ResolvedSceneGenerationTuning, resolveSceneGenerationTuning, type SceneNarrationResolver, type ScenePassage, type SceneThreadContext } from '@storyboard/story-drafts';
 import type { DraftStores } from '#app/composition/draftStores';
 import { type ApplyDraftFormatRequest, type ApplyDraftFormatResult, ApplyDraftFormatUseCase } from '#app/drafts/applyDraftFormatUseCase';
-import { type ApplyAugmentedDraftRequest, type AugmentDraftRequest, type AugmentDraftResult, AugmentDraftUseCase } from '#app/drafts/augmentDraftUseCase';
+import { type AugmentDraftRequest, type AugmentDraftResult, AugmentDraftUseCase } from '#app/drafts/augmentDraftUseCase';
 import { BeatLocator } from '#app/drafts/beatLocator';
 import { type CheckDraftRequest, type CheckDraftResult, CheckDraftUseCase } from '#app/drafts/checkDraftUseCase';
 import {
@@ -20,7 +20,6 @@ import { ReviseAfterGenerateGate, type ReviseGateHooks } from '#app/drafts/revis
 import { ReviseDraftUseCase, type ReviseDraftWorkflowResult } from '#app/drafts/reviseDraftUseCase';
 import { type SaveDraftEditRequest, type SaveDraftEditResult, SaveDraftEditUseCase } from '#app/drafts/saveDraftEditUseCase';
 import { type MeasuredSceneRun, SceneRunReporter } from '#app/drafts/sceneRunReport';
-import { InlineCompleter, type InlineCompletionRequest } from '#app/drafts/inlineCompleter';
 import type { WorkspaceScenes } from '@storyboard/story-scenes';
 import type { SceneStores } from '#app/composition/sceneStores';
 import type { AiGateway, StageUsage } from '@storyboard/story-ai';
@@ -102,7 +101,6 @@ type DraftEditingParts = Pick<
   | 'augmentDraftUseCase'
   | 'condenseDraftUseCase'
   | 'expandDraftUseCase'
-  | 'inlineCompleter'
   | 'saveDraftEditUseCase'
 >;
 
@@ -120,7 +118,6 @@ export interface DraftManagerParts {
   readonly augmentDraftUseCase: AugmentDraftUseCase;
   readonly condenseDraftUseCase: CondenseDraftUseCase;
   readonly expandDraftUseCase: ExpandDraftUseCase;
-  readonly inlineCompleter: InlineCompleter;
   readonly saveDraftEditUseCase: SaveDraftEditUseCase;
   readonly configBridge: ConfigBridge;
   readonly sceneSidebarRepository: ISceneSidebarRepository;
@@ -251,32 +248,12 @@ export class DraftManager {
     return this.deps.augmentDraftUseCase.prepareAugmentedDraft(request);
   }
 
-  public applyAugmentation(request: ApplyAugmentedDraftRequest): Promise<void> {
-    return this.deps.augmentDraftUseCase.applyAugmentedDraft(request);
-  }
-
-  public archiveDraft(
-    workspaceRoot: StoryUri,
-    sceneStem: string,
-    draftUri?: StoryUri,
-  ): Promise<string | undefined> {
-    return this.deps.draftHistoryArchiver.archive(
-      workspaceRoot,
-      sceneStem,
-      draftUri,
-    );
-  }
-
   public condense(request: CondenseDraftRequest): Promise<CondenseDraftResult> {
     return this.deps.condenseDraftUseCase.execute(request);
   }
 
   public expand(request: ExpandDraftRequest): Promise<ExpandDraftResult> {
     return this.deps.expandDraftUseCase.execute(request);
-  }
-
-  public completeInline(request: InlineCompletionRequest): Promise<string> {
-    return this.deps.inlineCompleter.complete(request);
   }
 
   public saveEdit(request: SaveDraftEditRequest): Promise<SaveDraftEditResult> {
@@ -526,7 +503,6 @@ export class DraftManager {
         aiGateway,
       }),
       expandDraftUseCase: new ExpandDraftUseCase({ logger, aiGateway }),
-      inlineCompleter: new InlineCompleter({ aiGateway }),
       saveDraftEditUseCase: new SaveDraftEditUseCase({ fileSystem, draftHistoryArchiver }),
     };
   }

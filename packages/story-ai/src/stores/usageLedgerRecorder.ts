@@ -4,7 +4,6 @@ import type {
   UsageLedgerEntry,
 } from '@storyboard/story-model';
 import type {
-  DisposableHandle,
   UsageRecord,
   UsageSummaryByEntity,
 } from '@storyboard/story-contracts';
@@ -21,14 +20,7 @@ export interface UsageLedgerRecorderDependencies {
 }
 
 export class UsageLedgerRecorder implements IUsageSink {
-  private readonly listeners: Set<() => void> = new Set<() => void>();
-
   public constructor(private readonly dependencies: UsageLedgerRecorderDependencies) {}
-
-  public onChange(listener: () => void): DisposableHandle {
-    this.listeners.add(listener);
-    return { dispose: (): void => void this.listeners.delete(listener) };
-  }
 
   public async record(workspaceRoot: StoryUri, record: UsageRecord): Promise<void> {
     const entry: UsageLedgerEntry = {
@@ -37,22 +29,11 @@ export class UsageLedgerRecorder implements IUsageSink {
       recordedAt: new Date().toISOString(),
     };
 
-    const isAppended: boolean = (await this.openStore(workspaceRoot)).append(entry);
-    if (!isAppended) {
-      return;
-    }
-
-    for (const listener of this.listeners) {
-      listener();
-    }
+    (await this.openStore(workspaceRoot)).append(entry);
   }
 
   public async getSummary(workspaceRoot: StoryUri): Promise<UsageSummaryByEntity> {
     return (await this.openStore(workspaceRoot)).summarize();
-  }
-
-  public dispose(): void {
-    this.listeners.clear();
   }
 
   private async openStore(workspaceRoot: StoryUri): Promise<UsageStore> {

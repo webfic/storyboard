@@ -82,6 +82,7 @@ export class DesktopApplication {
 
   public async dispose(): Promise<void> {
     this.channelSubscription?.dispose();
+    this.engine?.application.ai.killRunningCliChildren();
     await this.engine?.application.dispose();
     this.engine = undefined;
   }

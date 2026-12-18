@@ -17,20 +17,14 @@ export {
   type OAuthRegistration,
   type OAuthTokens,
   SecretStore,
-  type StoryboardSecretStorageLike,
-  createApiKeySecretKey,
 } from '#settings/stores/SecretStore';
 export {
   type CliProviderConfig,
   ConfigBridge,
   type ConfigBridgeDependencies,
-  type ConfigurationInspection,
   type ProviderModelConfig,
-  type StoryboardConfigurationChangeEventLike,
-  type StoryboardConfigurationLike,
   type TaskAiConfigOverride,
   type TaskAiConfigResolved,
 } from '#settings/stores/ConfigBridge';
 export { createEnvironmentSecretStorage } from '#settings/stores/environmentSecretStorage';
 export { createFileSecretStorage } from '#settings/stores/fileSecretStorage';
-export { watchFiles } from '#settings/stores/fileWatch';

@@ -19,7 +19,6 @@ import { DraftCondensePrompt, type DraftCondenseInput } from '#ai/prompts/draftC
 import { DraftExpansionPrompt } from '#ai/prompts/draftExpansion';
 import { DraftRevisionPrompt, type DraftRevisionInput } from '#ai/prompts/draftRevision';
 import { GrammarCheckPrompt } from '#ai/prompts/grammarCheck';
-import { InlineCompletionPrompt } from '#ai/prompts/inlineCompletion';
 import { SceneCoveragePrompt } from '#ai/prompts/sceneCoverage';
 import { BeatLocationPrompt } from '#ai/prompts/beatLocation';
 import { StoryStateUpdatePrompt, type StoryStateUpdateInput } from '#ai/prompts/storyStateUpdate';
@@ -39,12 +38,6 @@ import {
   parseJsonArray,
   truncatedReviewMessage,
 } from '@storyboard/story-contracts';
-
-export type InlineCompletionContext = {
-  readonly activeCharacter?: string;
-  readonly background?: string;
-  readonly sceneIntent?: string;
-};
 
 export type DraftExpansionContext = {
   readonly activeCharacter?: string;
@@ -182,23 +175,6 @@ export class DraftAiService {
     );
 
     return coerceStoryStateUpdate(response.text);
-  }
-
-  public async completeInline(
-    prefix: string,
-    context: InlineCompletionContext = {},
-    options: GenerateTextOptions = {},
-  ): Promise<string> {
-    const variant: PromptVariantId = this.gateway.resolvePromptVariant('inlineCompletion', options);
-    const prompt: PromptArtifact = InlineCompletionPrompt.build(prefix, context, variant);
-    const response: AiGenerateResponse = await this.generateWithDefaults(
-      'inlineCompletion',
-      prompt,
-      InlineCompletionPrompt.config,
-      options,
-    );
-
-    return response.text.trim();
   }
 
   public async expandDraft(

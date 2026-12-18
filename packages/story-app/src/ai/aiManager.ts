@@ -3,9 +3,7 @@ import {
   ChatGptLoginFlow,
   ChatGptProvider,
   type FetchLike,
-  type HiddenProviderConsentQuestion,
   killRunningCliChildren,
-  requestHiddenProviderConsent,
 } from '@storyboard/story-ai';
 import type {
   AiConnectionResult,
@@ -81,12 +79,6 @@ export class AiManager {
       saveConnection: (connection) => secretStore.setOAuthConnection(providerId, connection),
       ...(fetchImpl === undefined ? {} : { fetch: fetchImpl }),
     });
-  }
-
-  public requestHiddenProviderConsent(
-    ask: (question: HiddenProviderConsentQuestion) => Promise<boolean>,
-  ): Promise<void> {
-    return requestHiddenProviderConsent(this.dependencies.configBridge, ask);
   }
 
   public killRunningCliChildren(): void {

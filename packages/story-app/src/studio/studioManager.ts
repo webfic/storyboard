@@ -24,7 +24,6 @@ import {
 } from '#app/studio/studioEditUseCase';
 import type {
   StudioProposalApplier,
-  StudioProposalPreparation,
 } from '#app/studio/studioProposalApplier';
 import { StudioCardAuditor, type StudioCardAuditRequest } from '#app/studio/studioCardAuditor';
 import type { ConfigBridge } from '@storyboard/story-settings';
@@ -122,14 +121,6 @@ export class StudioManager {
       ...request,
       isValidationEnabled: this.deps.configBridge.isStudioValidationEnabled(),
     });
-  }
-
-  public prepareProposal(
-    workspaceRoot: StoryUri,
-    entity: StudioEntity,
-    turn: StudioChatTurn,
-  ): Promise<StudioProposalPreparation> {
-    return this.deps.proposalApplier.prepare(workspaceRoot, entity, turn);
   }
 
   public applyProposal(

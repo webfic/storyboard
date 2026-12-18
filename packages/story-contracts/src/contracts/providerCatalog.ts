@@ -856,15 +856,6 @@ export const subscriptionRiskNoticeItems: readonly SubscriptionRiskNoticeItem[] 
 
 export const subscriptionRiskNoticeQuestion: string = '이 위험을 이해했고 내 책임으로 켭니다.';
 
-export function formatSubscriptionRiskNotice(): string {
-  const items: string[] = subscriptionRiskNoticeItems.flatMap((item, index) => [
-    `${index + 1}. ${item.title}`,
-    `   ${item.detail}`,
-  ]);
-
-  return [subscriptionRiskNoticeTitle, '', ...items].join('\n');
-}
-
 export const subscriptionRiskWarning: string =
   '구독 로그인으로 생성합니다 — 구독 한도를 쓰고, 실행 예산이 적용되지 않으며, 예고 없이 멈출 수 있습니다.';
 

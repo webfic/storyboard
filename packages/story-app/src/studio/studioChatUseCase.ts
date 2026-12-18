@@ -1,7 +1,6 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { IStoryboardLogger } from '@storyboard/story-host';
-import { createHash } from 'node:crypto';
-import type { IUseCase } from '@storyboard/story-model';
+import { sha256Hex, type IUseCase } from '@storyboard/story-model';
 
 import type {
   StudioPatchTarget,
@@ -160,7 +159,7 @@ export class StudioChatUseCase implements IUseCase<StudioChatRequest, readonly S
 }
 
 export function hashBaseline(text: string): string {
-  return createHash('sha256').update(text, 'utf8').digest('hex');
+  return sha256Hex(text);
 }
 
 function remainingQuestions(history: readonly StudioChatTurn[]): number {

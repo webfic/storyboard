@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '@storyboard/story-model';
 
 import type { SceneStageId } from '@storyboard/story-contracts';
 import type { StoryUri } from '@storyboard/story-format';
@@ -49,7 +49,7 @@ function serializeMapsAsEntries(_key: string, value: unknown): unknown {
 function hashFingerprintPart(value: unknown): string {
   const text: string = JSON.stringify(value ?? null, serializeMapsAsEntries);
 
-  return createHash('sha256').update(text).digest('hex');
+  return sha256Hex(text);
 }
 
 export function computeDraftRunFingerprint(source: DraftRunFingerprintSource): DraftRunFingerprint {

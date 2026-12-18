@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
   type ICardRepository,
   type ISceneRepository,
@@ -114,7 +112,7 @@ export class ApplyStoryProposals {
     const proposedAt: string = new Date().toISOString();
     const sessions: ISessionStore = await workspaceStores.openSessions(workspaceRoot);
     sessions.save({
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       kind: 'studio',
       elementId: bundle.header.id,
       openedAt: proposedAt,

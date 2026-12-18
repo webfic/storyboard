@@ -19,7 +19,8 @@
     "@storyboard/story-cache": "*",
     "@storyboard/story-contracts": "*",
     "@storyboard/story-format": "*",
-    "@storyboard/story-host": "*"
+    "@storyboard/story-host": "*",
+    "@storyboard/story-model": "*"
   },
   "devDependencies": {
     "@types/node": "^20.12.12",

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type {
   UsageLedgerEntry,
 } from '@storyboard/story-model';
@@ -25,7 +23,7 @@ export class UsageLedgerRecorder implements IUsageSink {
   public async record(workspaceRoot: StoryUri, record: UsageRecord): Promise<void> {
     const entry: UsageLedgerEntry = {
       ...stripRecordId(record),
-      id: record.recordId ?? randomUUID(),
+      id: record.recordId ?? crypto.randomUUID(),
       recordedAt: new Date().toISOString(),
     };
 

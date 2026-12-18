@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '@storyboard/story-model';
 import { z } from 'zod';
 
 import { listBackgroundFactLines, type BackgroundFactConflict } from '@storyboard/story-contracts';
@@ -17,7 +17,7 @@ export function computeBackgroundFactConflictKey(
     promptFingerprint,
   });
 
-  return createHash('sha256').update(source).digest('hex');
+  return sha256Hex(source);
 }
 
 export function parseBackgroundFactConflictList(

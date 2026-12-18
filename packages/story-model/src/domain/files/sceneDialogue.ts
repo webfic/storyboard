@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '#model/domain/contentHash';
 import { z } from 'zod';
 
 export const unknownDialogueSpeaker: string = 'unknown';
@@ -36,7 +36,7 @@ export function parseSceneDialogue(rawDialogue: string): SceneDialogueRecord {
 }
 
 export function computeDraftBodyHash(body: string): string {
-  return `sha256:${createHash('sha256').update(body).digest('hex')}`;
+  return `sha256:${sha256Hex(body)}`;
 }
 
 export interface VoiceSeeds {

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
   type CardRoster,
   type ISceneRepository,
@@ -294,7 +292,7 @@ export class WorkspaceScenes implements ISceneRepository {
     const cards: CardRoster = await this.dependencies.cards.loadRoster(workspaceRoot);
     const planned: PlannedSceneBundle = planSceneBundle(card, {
       ...(existing === undefined ? {} : { current: existing.content }),
-      newId: randomUUID(),
+      newId: crypto.randomUUID(),
       slug,
       resolvers: this.resolversOf(cards),
       narratorIdOf: (narratorSlug) => cards.lookup.idOf('narrator', narratorSlug),

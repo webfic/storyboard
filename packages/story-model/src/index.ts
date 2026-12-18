@@ -198,6 +198,7 @@ export {
 } from '#model/paths/sceneCacheWorkspace';
 export type { SlopFinding } from '#model/domain/slop';
 export { analyzeSlop } from '#model/domain/slop';
+export { Sha256, sha256Hex } from '#model/domain/contentHash';
 export type { CompositionPreset } from '#model/domain/compositionPresets';
 export { buildCompositionPreset } from '#model/domain/compositionPresets';
 export type { TextSpan } from '#model/domain/beatLocations';

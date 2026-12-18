@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 
 import {
@@ -99,7 +98,7 @@ export class RunLockStore {
 
       const record: WorkspaceRunLockRecord = createWorkspaceRunLockRecord(
         holder,
-        randomUUID(),
+        crypto.randomUUID(),
         this.now(),
       );
       this.writeRecord(record);

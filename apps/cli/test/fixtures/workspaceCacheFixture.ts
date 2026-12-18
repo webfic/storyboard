@@ -16,7 +16,7 @@ import {
   mainThreadId,
   parseChapterPlan,
 } from '@storyboard/story-format';
-import { NodeFileSystem, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
+import { NodeFileSystem, NodeHostProcess, NodeSqlDatabaseHost } from '@storyboard/story-host-node';
 
 export function createWorkspaceCaches(): WorkspaceCaches {
   return new WorkspaceCaches({ host: new NodeSqlDatabaseHost(), fileSystem: new NodeFileSystem() });
@@ -26,7 +26,11 @@ export function createWorkspaceRunLocks(
   caches: WorkspaceCaches,
   now?: () => Date,
 ): WorkspaceRunLocks {
-  return new WorkspaceRunLocks({ caches, ...(now === undefined ? {} : { now }) });
+  return new WorkspaceRunLocks({
+    caches,
+    hostProcess: new NodeHostProcess(),
+    ...(now === undefined ? {} : { now }),
+  });
 }
 
 export async function plantRunLock(

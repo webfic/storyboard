@@ -26,7 +26,12 @@ import {
 
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
-import { NodeFileSystem, NodeSqlDatabaseHost, NodeWorkspaceLocator } from '@storyboard/story-host-node';
+import {
+  NodeFileSystem,
+  NodeHostProcess,
+  NodeSqlDatabaseHost,
+  NodeWorkspaceLocator,
+} from '@storyboard/story-host-node';
 import { PauseRequests } from '@/adapters/pauseRequests';
 import type { IPrompter } from '@/adapters/prompter';
 import { LineRunProgress, type IRunProgress } from '@/adapters/runProgress';
@@ -153,6 +158,7 @@ export function createCliContainer(options: CliContainerOptions): CliContainer {
       secretStore,
       configBridge,
       sqlDatabaseHost: new NodeSqlDatabaseHost(),
+      hostProcess: new NodeHostProcess(),
       ...(options.usageSink === undefined ? {} : { usageObserver: options.usageSink }),
       ...(options.runParameters === undefined ? {} : { runParameters: options.runParameters }),
       resourceRoots: [

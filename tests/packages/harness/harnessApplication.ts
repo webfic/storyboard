@@ -4,6 +4,7 @@ import type { StoryUri } from '@storyboard/story-format';
 import type { IStoryboardLogger, IUsageSink } from '@storyboard/story-host';
 import {
   NodeFileSystem,
+  NodeHostProcess,
   NodeSqlDatabaseHost,
   NodeWorkspaceLocator,
 } from '@storyboard/story-host-node';
@@ -75,6 +76,7 @@ export function createHarnessApplication(options: HarnessApplicationOptions): Ha
       secretStore: new SecretStore(createFileSecretStorage(homePaths.secretsFile)),
       configBridge: new ConfigBridge({ getConfiguration: () => configuration }),
       sqlDatabaseHost: new NodeSqlDatabaseHost(),
+      hostProcess: new NodeHostProcess(),
       usageObserver,
       resourceRoots: [
         NodeUri.file(homePaths.home),

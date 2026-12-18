@@ -16,7 +16,12 @@ import {
   type StoryUri,
   type StoryWorkspaceFolder,
 } from '@storyboard/story-format';
-import { NodeFileSystem, NodeSqlDatabaseHost, NodeWorkspaceLocator } from '@storyboard/story-host-node';
+import {
+  NodeFileSystem,
+  NodeHostProcess,
+  NodeSqlDatabaseHost,
+  NodeWorkspaceLocator,
+} from '@storyboard/story-host-node';
 import { getStoryboardProjectPaths } from '@storyboard/story-model';
 import { NodeUri } from '@storyboard/story-host-node';
 import type { SettingsConfigFiles } from '@storyboard/story-rpc';
@@ -138,6 +143,7 @@ export class DesktopApplication {
         ),
         configBridge: new ConfigBridge({ getConfiguration: () => configuration }),
         sqlDatabaseHost: new NodeSqlDatabaseHost(),
+        hostProcess: new NodeHostProcess(),
         resourceRoots: [
           NodeUri.file(this.homePaths.home),
           ...(this.work === undefined ? [] : [getStoryboardProjectPaths(root).metadataDirectory]),

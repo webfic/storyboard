@@ -23,6 +23,62 @@ export class WindowMessageTransport implements IRpcTransport {
   };
 }
 
+export type RpcAnswer = (payload: Record<string, unknown>) => unknown;
+
+export interface SentRequest {
+  readonly method: string;
+  readonly payload: Record<string, unknown>;
+}
+
+export class AnsweringTransport implements IRpcTransport {
+  public readonly requests: SentRequest[] = [];
+  private readonly listeners: Set<(message: unknown) => void> = new Set();
+
+  public constructor(private readonly answers: Readonly<Record<string, RpcAnswer>>) {}
+
+  public readonly send = (message: unknown): void => {
+    const request = message as { type?: string; id: string; method: string; payload: Record<string, unknown> };
+    if (request.type !== 'request') {
+      return;
+    }
+    this.requests.push({ method: request.method, payload: request.payload });
+    const answer: RpcAnswer | undefined = this.answers[request.method];
+    queueMicrotask(() => {
+      try {
+        const payload: unknown = answer === undefined ? {} : answer(request.payload);
+        this.deliver({ type: 'response', id: request.id, ok: true, payload });
+      } catch (error) {
+        this.deliver({ type: 'response', id: request.id, ok: false, error: { message: String(error) } });
+      }
+    });
+  };
+
+  public readonly onMessage = (listener: (message: unknown) => void): DisposableHandle => {
+    this.listeners.add(listener);
+    return { dispose: (): void => void this.listeners.delete(listener) };
+  };
+
+  public publish(method: string, payload: unknown): void {
+    this.deliver({ type: 'event', method, payload });
+  }
+
+  public countOf(method: string): number {
+    return this.requests.filter((request) => request.method === method).length;
+  }
+
+  private deliver(message: unknown): void {
+    for (const listener of [...this.listeners]) {
+      listener(message);
+    }
+  }
+}
+
+export function renderWithTransport(screenElement: React.ReactElement, transport: IRpcTransport): void {
+  render(
+    <ScreenTransportContext.Provider value={transport}>{screenElement}</ScreenTransportContext.Provider>,
+  );
+}
+
 export function renderOnTransport(
   screenElement: React.ReactElement,
   postMessage: ReturnType<typeof vi.fn> = vi.fn(),

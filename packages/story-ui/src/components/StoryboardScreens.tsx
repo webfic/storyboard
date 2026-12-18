@@ -1,9 +1,10 @@
-import { Clapperboard, MessagesSquare, Settings, UsersRound } from 'lucide-react';
+import clsx from 'clsx';
+import { FileText, MessagesSquare, Settings, UsersRound } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
+import { DeskScreen } from '#ui/components/desk/DeskScreen';
 import { SettingsView } from '#ui/components/settings/SettingsView';
 import { CardsSidebar } from '#ui/components/sidebar/CardsSidebar';
-import { ScenesSidebar } from '#ui/components/sidebar/ScenesSidebar';
 import { StudioSidebar } from '#ui/components/sidebar/StudioSidebar';
 import { parseUsageChangedPayload } from '#ui/lib/messaging';
 import { callRpc } from '#ui/lib/rpcClient';
@@ -13,7 +14,6 @@ import type {
   SceneListItem,
   SidebarCardSummary,
   SidebarCardsInitialData,
-  SidebarScenesInitialData,
   StudioTarget,
 } from '#ui/lib/types';
 import type { BibleSubjectKind } from '@storyboard/story-format';
@@ -23,7 +23,7 @@ export interface StoryboardWork {
   readonly title: string;
 }
 
-type ScreenTab = 'studio' | 'cards' | 'scenes' | 'settings';
+type ScreenTab = 'desk' | 'cards' | 'studio' | 'settings';
 
 interface ScreenTabEntry {
   readonly id: ScreenTab;
@@ -31,12 +31,13 @@ interface ScreenTabEntry {
   readonly Icon: typeof Settings;
 }
 
-const screenTabs: readonly ScreenTabEntry[] = [
-  { id: 'studio', label: '스튜디오', Icon: MessagesSquare },
+const workTabs: readonly ScreenTabEntry[] = [
+  { id: 'desk', label: '원고', Icon: FileText },
   { id: 'cards', label: '카드', Icon: UsersRound },
-  { id: 'scenes', label: '씬', Icon: Clapperboard },
-  { id: 'settings', label: '설정', Icon: Settings },
+  { id: 'studio', label: '스튜디오', Icon: MessagesSquare },
 ];
+
+const settingsTab: ScreenTabEntry = { id: 'settings', label: '설정', Icon: Settings };
 
 const noTarget: StudioTarget = { kind: 'none', hasSelection: false };
 const untitledWorkTitle: string = 'Storyboard';
@@ -55,8 +56,36 @@ export function StoryboardScreens({
   );
 }
 
+function TabButton({
+  entry,
+  isCurrent,
+  onSelect,
+}: {
+  readonly entry: ScreenTabEntry;
+  readonly isCurrent: boolean;
+  readonly onSelect: (tab: ScreenTab) => void;
+}): React.ReactElement {
+  const { id, label, Icon } = entry;
+  return (
+    <button
+      type="button"
+      aria-current={isCurrent ? 'page' : undefined}
+      className={clsx(
+        'flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm outline-none focus-visible:ring-1 focus-visible:ring-sb-border-focus',
+        isCurrent
+          ? 'border-sb-border-focus bg-sb-bg-list-hover text-sb-fg'
+          : 'border-transparent bg-transparent text-sb-fg-muted hover:text-sb-fg',
+      )}
+      onClick={() => onSelect(id)}
+    >
+      <Icon className="h-4 w-4" aria-hidden />
+      {label}
+    </button>
+  );
+}
+
 function ScreenFrame({ work }: { readonly work: StoryboardWork | null }): React.ReactElement {
-  const [tab, setTab] = useState<ScreenTab>('studio');
+  const [tab, setTab] = useState<ScreenTab>('desk');
   const [target, setTarget] = useState<StudioTarget>(noTarget);
   const title: string = work?.title ?? untitledWorkTitle;
 
@@ -66,26 +95,21 @@ function ScreenFrame({ work }: { readonly work: StoryboardWork | null }): React.
   };
 
   return (
-    <div className="flex min-h-screen bg-sb-bg-sidebar text-sb-fg">
-      <nav className="flex w-20 shrink-0 flex-col gap-1 border-r border-sb-border p-2" aria-label="화면">
-        {screenTabs.map(({ id, label, Icon }) => (
-          <button
-            key={id}
-            type="button"
-            aria-current={tab === id ? 'page' : undefined}
-            className={`flex cursor-pointer flex-col items-center gap-1 rounded-md border px-1 py-2 text-[11px] outline-none focus-visible:ring-1 focus-visible:ring-sb-border-focus ${
-              tab === id
-                ? 'border-sb-border-focus bg-sb-bg-list-hover text-sb-fg'
-                : 'border-transparent bg-transparent text-sb-fg-muted hover:text-sb-fg'
-            }`}
-            onClick={() => setTab(id)}
-          >
-            <Icon className="h-4 w-4" aria-hidden />
-            {label}
-          </button>
-        ))}
-      </nav>
+    <div className="flex min-h-screen flex-col bg-sb-bg-sidebar text-sb-fg">
+      <header className="flex flex-wrap items-center gap-2 border-b border-sb-border px-3 py-2">
+        <span className="font-display mr-2 truncate text-base text-sb-fg">{title}</span>
+        <nav className="flex flex-wrap gap-1" aria-label="화면">
+          {workTabs.map((entry: ScreenTabEntry) => (
+            <TabButton key={entry.id} entry={entry} isCurrent={tab === entry.id} onSelect={setTab} />
+          ))}
+        </nav>
+        <span className="flex-1" />
+        <TabButton entry={settingsTab} isCurrent={tab === 'settings'} onSelect={setTab} />
+      </header>
       <section className="min-w-0 flex-1">
+        {tab === 'desk' ? (
+          <DeskScreen hasWork={work !== null} onOpenInStudio={(scene) => openInStudio(targetOfScene(scene))} />
+        ) : null}
         {tab === 'studio' ? (
           <StudioSidebar
             key={`${target.entity?.kind ?? 'none'}:${target.entity?.key ?? ''}`}
@@ -94,13 +118,6 @@ function ScreenFrame({ work }: { readonly work: StoryboardWork | null }): React.
         ) : null}
         {tab === 'cards' ? (
           <CardsTab work={work} title={title} onOpenCard={(card) => openInStudio(targetOfCard(card))} />
-        ) : null}
-        {tab === 'scenes' ? (
-          <ScenesTab
-            work={work}
-            title={title}
-            onOpenScene={(scene) => openInStudio(targetOfScene(scene))}
-          />
         ) : null}
         {tab === 'settings' ? <SettingsView initialData={undefined} /> : null}
       </section>
@@ -172,43 +189,6 @@ function CardsTab({
       )}
     </div>
   );
-}
-
-function ScenesTab({
-  work,
-  title,
-  onOpenScene,
-}: {
-  readonly work: StoryboardWork | null;
-  readonly title: string;
-  readonly onOpenScene: (scene: SceneListItem) => void;
-}): React.ReactElement {
-  const transport: IRpcTransport = useScreenTransport();
-  const [data, setData] = useState<SidebarScenesInitialData | null>(null);
-
-  useEffect(() => {
-    let isStillShown: boolean = true;
-    const load = async (): Promise<void> => {
-      const [listed, usage]: [StoryboardResponsePayload<'scenes.list'>, unknown] = await Promise.all([
-        callRpc<StoryboardResponsePayload<'scenes.list'>>(transport, 'scenes.list', {}),
-        callRpc<unknown>(transport, 'usage.read', {}),
-      ]);
-      if (isStillShown) {
-        setData({
-          title,
-          scenes: listed.scenes,
-          isStoryboardProject: work !== null,
-          usage: parseUsageChangedPayload(usage),
-        });
-      }
-    };
-    void load();
-    return (): void => {
-      isStillShown = false;
-    };
-  }, [transport, title, work]);
-
-  return data === null ? <LoadingLine /> : <ScenesSidebar initialData={data} onOpenScene={onOpenScene} />;
 }
 
 function LoadingLine(): React.ReactElement {

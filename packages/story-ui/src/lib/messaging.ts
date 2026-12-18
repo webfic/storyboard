@@ -1,8 +1,5 @@
 import { readPayloadFields, type PayloadFields } from '#ui/lib/payloadFields';
 import type {
-  SceneListItem,
-  SidebarCardsInitialData,
-  SidebarScenesInitialData,
   StudioCardStage,
   RelationLink,
   StudioChatStage,
@@ -38,33 +35,6 @@ const emptyUsageSummary: UsageSummaryByEntity = {
   backgrounds: {},
   total: emptyUsageAmount(),
 };
-
-export function parseSidebarCardsInitialData(value: unknown): SidebarCardsInitialData {
-  if (isSidebarCardsInitialData(value)) {
-    return { ...value, usage: normalizeUsageSummary(value.usage) };
-  }
-
-  return {
-    type: 'character',
-    title: 'Cards',
-    cards: [],
-    isStoryboardProject: false,
-    usage: emptyUsageSummary,
-  };
-}
-
-export function parseSidebarScenesInitialData(value: unknown): SidebarScenesInitialData {
-  if (isSidebarScenesInitialData(value)) {
-    return { ...value, usage: normalizeUsageSummary(value.usage) };
-  }
-
-  return {
-    title: 'Scenes',
-    scenes: [],
-    isStoryboardProject: false,
-    usage: emptyUsageSummary,
-  };
-}
 
 function parseStudioEntity(value: unknown): StudioEntity | undefined {
   if (!value || typeof value !== 'object') {
@@ -378,52 +348,3 @@ function normalizeUsageSummary(value: unknown): UsageSummaryByEntity {
   };
 }
 
-function isSidebarCardsInitialData(value: unknown): value is SidebarCardsInitialData {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-
-  const candidate: Partial<SidebarCardsInitialData> = value as Partial<SidebarCardsInitialData>;
-  return (
-    isSidebarCardCategory(candidate.type) &&
-    typeof candidate.title === 'string' &&
-    Array.isArray(candidate.cards) &&
-    typeof candidate.isStoryboardProject === 'boolean'
-  );
-}
-
-function isSidebarScenesInitialData(value: unknown): value is SidebarScenesInitialData {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-
-  const candidate: Partial<SidebarScenesInitialData> = value as Partial<SidebarScenesInitialData>;
-  return (
-    typeof candidate.title === 'string' &&
-    Array.isArray(candidate.scenes) &&
-    typeof candidate.isStoryboardProject === 'boolean' &&
-    candidate.scenes.every(isSceneListItem)
-  );
-}
-
-function isSceneListItem(value: unknown): value is SceneListItem {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-
-  const sceneFields: Partial<SceneListItem> = value as Partial<SceneListItem>;
-  return (
-    typeof sceneFields.stem === 'string' &&
-    typeof sceneFields.order === 'number' &&
-    typeof sceneFields.slug === 'string' &&
-    typeof sceneFields.sceneUri === 'string' &&
-    (sceneFields.status === 'ready' ||
-      sceneFields.status === 'stale' ||
-      sceneFields.status === 'missing') &&
-    typeof sceneFields.sceneMtime === 'number'
-  );
-}
-
-function isSidebarCardCategory(value: unknown): value is BibleSubjectKind {
-  return value === 'character' || value === 'background';
-}

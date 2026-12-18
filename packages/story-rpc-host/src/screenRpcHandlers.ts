@@ -8,6 +8,7 @@ import { CardRpc } from '#rpc-host/cardRpcHandlers';
 import { ContractRpc } from '#rpc-host/contractRpcHandlers';
 import { SceneRpc } from '#rpc-host/sceneRpcHandlers';
 import { DraftRpc } from '#rpc-host/draftRpcHandlers';
+import { NovelRpc } from '#rpc-host/novelRpcHandlers';
 import type { StoryboardRpcHandlers } from '#rpc-host/screenRpcServer';
 import { SettingsRpc } from '#rpc-host/settingsRpcHandlers';
 import { StudioChatRpc } from '#rpc-host/studioChatRpcHandlers';
@@ -59,6 +60,13 @@ export class ScreenRpcHandlers {
         parseUri,
       }).handlers(),
       ...new DraftRpc({ drafts: app.drafts, novel: app.novel, getProjectRoot }).handlers(),
+      ...new NovelRpc({
+        novel: app.novel,
+        project: app.project,
+        runGate: app.runGate,
+        getProjectRoot,
+        publish: this.deps.publish,
+      }).handlers(),
     };
   }
 

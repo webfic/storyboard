@@ -271,11 +271,14 @@ up to three per extraction request.
 ## Screen-only surface
 
 The parity test's `screenOnlyMethods` are screen chrome, not capabilities — they have no terminal
-form: the screens' direct `ai.generate`/`ai.generateStream` calls, cancelling a chat in flight
-(`studio.chat.cancel`), the studio stage (`studio.stage`), the studio's follow-ups and saved
-sessions (`studio.followUp.*`, `studio.session.*`) and the usage figures the sidebars show
-(`usage.read`). What is portable is the *ability* behind a screen: the card shelf becomes
-`card list`, generating from the scene list becomes `draft generate`, and the studio's card
+form: the screens' direct `ai.generate`/`ai.generateStream` calls, the manuscript's inline
+suggestion (`drafts.complete`), cancelling a chat in flight (`studio.chat.cancel`), pausing a novel
+run in flight and answering its gates (`novel.pause`, `novel.approve`: the terminal pauses with
+Ctrl+C and an unattended run approves every gate), the studio stage (`studio.stage`), the studio's
+follow-ups and saved sessions (`studio.followUp.*`, `studio.session.*`) and the usage figures the
+sidebars show (`usage.read`). What is portable is the *ability* behind a screen: the card shelf
+becomes `card list`, generating from the scene list becomes `draft generate`, the drawer's novel
+run becomes `novel generate`, and the studio's card
 changes become `card create|set|unset|edit|apply`. Do not add an entry to `screenOnlyMethods`
 without that argument holding.
 

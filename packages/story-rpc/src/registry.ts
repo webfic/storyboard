@@ -85,6 +85,16 @@ import {
   scenesChaptersResponsePayloadSchema,
 } from '#rpc/drafts';
 import {
+  novelApproveRequestPayloadSchema,
+  novelApproveResponsePayloadSchema,
+  novelPauseRequestPayloadSchema,
+  novelPauseResponsePayloadSchema,
+  novelRunRequestPayloadSchema,
+  novelRunResponsePayloadSchema,
+  novelStatusRequestPayloadSchema,
+  novelStatusResponsePayloadSchema,
+} from '#rpc/novel';
+import {
   interviewsAnswerRequestPayloadSchema,
   interviewsAnswerResponsePayloadSchema,
   interviewsConfirmRequestPayloadSchema,
@@ -135,6 +145,10 @@ export const storyboardRequestPayloadSchemas = {
   'drafts.check': draftsCheckRequestPayloadSchema,
   'drafts.complete': draftsCompleteRequestPayloadSchema,
   'scenes.chapters': scenesChaptersRequestPayloadSchema,
+  'novel.status': novelStatusRequestPayloadSchema,
+  'novel.run': novelRunRequestPayloadSchema,
+  'novel.pause': novelPauseRequestPayloadSchema,
+  'novel.approve': novelApproveRequestPayloadSchema,
   'interviews.start': interviewsStartRequestPayloadSchema,
   'interviews.next': interviewsSessionRequestPayloadSchema,
   'interviews.answer': interviewsAnswerRequestPayloadSchema,
@@ -181,6 +195,10 @@ export const storyboardResponsePayloadSchemas = {
   'drafts.check': draftsCheckResponsePayloadSchema,
   'drafts.complete': draftsCompleteResponsePayloadSchema,
   'scenes.chapters': scenesChaptersResponsePayloadSchema,
+  'novel.status': novelStatusResponsePayloadSchema,
+  'novel.run': novelRunResponsePayloadSchema,
+  'novel.pause': novelPauseResponsePayloadSchema,
+  'novel.approve': novelApproveResponsePayloadSchema,
   'interviews.start': interviewsStartResponsePayloadSchema,
   'interviews.next': interviewsNextResponsePayloadSchema,
   'interviews.answer': interviewsAnswerResponsePayloadSchema,

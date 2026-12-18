@@ -1,6 +1,6 @@
 import { aiGenerateResponseWithUsage } from '#ai/rules/cost';
 import { registerProviderFactory } from '#ai/providers/providerFactory';
-import type { CliRunResult, ICliRunner } from '#ai/ports/cliRunner';
+import type { CliRunResult, ICliRunner } from '@storyboard/story-host';
 import {
   AiProviderError,
   type AiGenerateRequest,
@@ -15,12 +15,12 @@ import {
   generationFailedMessage,
   getProviderDisplayName,
   missingModelMessage,
+  unknownProviderMessage,
 } from '@storyboard/story-contracts';
 import {
   type JsonRecord,
   isJsonRecord,
 } from '@storyboard/story-format';
-import { NodeCliRunner } from '#ai/providers/nodeCliRunner';
 import type { CliProviderConfig, ProviderModelConfig } from '@storyboard/story-settings';
 
 const providerId: AiProviderId = 'claude-code';
@@ -56,7 +56,7 @@ export interface ClaudeCodeProviderOptions {
   readonly model: string | undefined;
   readonly command?: string;
   readonly timeoutMs?: number;
-  readonly runner?: ICliRunner;
+  readonly runner: ICliRunner;
 }
 
 interface CliResultEvent {
@@ -225,7 +225,7 @@ export class ClaudeCodeProvider implements AiProvider {
     this.model = model;
     this.command = options.command ?? defaultCommand;
     this.timeoutMs = options.timeoutMs ?? defaultTimeoutMs;
-    this.runner = options.runner ?? new NodeCliRunner();
+    this.runner = options.runner;
   }
 
   public async checkConnection(): Promise<boolean> {
@@ -426,10 +426,13 @@ registerProviderFactory(providerId, (context) => {
   const config: ProviderModelConfig = context.configBridge.getProviderConfig(providerId);
   const cli: CliProviderConfig = context.configBridge.getCliProviderConfig(providerId);
   const runner: ICliRunner | undefined = context.clients.createCliRunner?.();
+  if (runner === undefined) {
+    throw new AiProviderError('provider-not-enabled', providerId, unknownProviderMessage(providerId));
+  }
 
   return new ClaudeCodeProvider({
     model: context.modelOverride ?? config.model,
     ...cli,
-    ...(runner === undefined ? {} : { runner }),
+    runner,
   });
 });

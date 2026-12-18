@@ -1,3 +1,4 @@
+export { NodeCliRunner, killRunningCliChildren } from '#host-node/nodeCliRunner';
 export { NodeFileSystem } from '#host-node/nodeFileSystem';
 export { NodeHostProcess } from '#host-node/nodeHostProcess';
 export { NodeUri } from '#host-node/nodeUri';

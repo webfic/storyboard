@@ -15,8 +15,8 @@ import {
 } from '@storyboard/story-contracts';
 import { computeCostUsd, createAiProviderRegistry } from '@storyboard/story-ai';
 import { ClaudeCodeProvider, splitCliPrompt } from '../../../packages/story-ai/src/providers/claudeCodeProvider';
-import { NodeCliRunner } from '../../../packages/story-ai/src/providers/nodeCliRunner';
-import { type CliRunRequest, type CliRunResult, type ICliRunner } from '../../../packages/story-ai/src/ports/cliRunner';
+import { NodeCliRunner } from '../../../packages/story-host-node/src/nodeCliRunner';
+import { type CliRunRequest, type CliRunResult, type ICliRunner } from '../../../packages/story-host/src/ports/cliRunner';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { ConfigFileError, createFileConfiguration } from '@storyboard/story-settings';
 
@@ -716,7 +716,7 @@ describe('the Node CLI runner', () => {
       const runnerBundle = join(directory, 'runner.cjs');
       buildSync({
         entryPoints: [
-          join(__dirname, '../../../packages/story-ai/src/providers/nodeCliRunner.ts'),
+          join(__dirname, '../../../packages/story-host-node/src/nodeCliRunner.ts'),
         ],
         outfile: runnerBundle,
         bundle: true,
@@ -758,7 +758,7 @@ describe('the Node CLI runner', () => {
     const runnerBundle = join(directory, 'runner.cjs');
     buildSync({
       entryPoints: [
-        join(__dirname, '../../../packages/story-ai/src/providers/nodeCliRunner.ts'),
+        join(__dirname, '../../../packages/story-host-node/src/nodeCliRunner.ts'),
       ],
       outfile: runnerBundle,
       bundle: true,

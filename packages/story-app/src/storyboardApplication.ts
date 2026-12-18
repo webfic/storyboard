@@ -25,6 +25,7 @@ import { buildCardStores, type CardStores } from '#app/composition/cardStores';
 import { CardManager } from '#app/cards/cardManager';
 import { type IWorkspaceStores, WorkspaceCaches } from '@storyboard/story-cache';
 import {
+  type ICliRunner,
   type IFileSystem,
   type IHostProcess,
   type ISqlDatabaseHost,
@@ -66,6 +67,7 @@ export interface StoryboardApplicationDependencies {
   readonly configBridge: ConfigBridge;
   readonly sqlDatabaseHost: ISqlDatabaseHost;
   readonly hostProcess: IHostProcess;
+  readonly cliRunner?: ICliRunner;
   readonly usageObserver?: IUsageSink;
   readonly resourceRoots?: readonly StoryUri[];
   readonly runParameters?: RunParameters;
@@ -401,11 +403,13 @@ function buildEngineFoundation(
     voiceSamples: pipelineDefaults.voiceSamples,
   });
   const summaries: ChapterSummaryLedger = memoryStores.summaries;
+  const { cliRunner } = dependencies;
   const providerRegistry: AiProviderRegistry = createAiProviderRegistry({
     secretStore,
     configBridge,
     requireConfiguredProvider: true,
     onRiskWarning: (message) => logger.warn(message),
+    ...(cliRunner === undefined ? {} : { createCliRunner: (): ICliRunner => cliRunner }),
   });
   const usageLedger: UsageLedgerRecorder = new UsageLedgerRecorder({ caches });
   const usageMeter: UsageMeter = new UsageMeter();

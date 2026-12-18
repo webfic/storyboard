@@ -12,7 +12,7 @@ const packageRoot = path.dirname(fileURLToPath(import.meta.url))
 export default defineConfig({
   resolve: {
     alias: {
-      vscode: path.join(packageRoot, "test/stubs/vscode.ts"),
+      vscode: path.join(packageRoot, "../../tests/packages/stubs/vscode.ts"),
       ...aliasesFromTsconfig(path.join(packageRoot, "tsconfig.json"))
     }
   },

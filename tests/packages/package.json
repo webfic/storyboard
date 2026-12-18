@@ -1,0 +1,37 @@
+{
+  "name": "@storyboard/package-tests",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The tests of the shared packages: packages have no runner of their own, so their tests run here",
+  "license": "Apache-2.0",
+  "scripts": {
+    "lint": "eslint . --ext .ts",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@storyboard/story-ai": "*",
+    "@storyboard/story-cache": "*",
+    "@storyboard/story-cards": "*",
+    "@storyboard/story-contracts": "*",
+    "@storyboard/story-drafts": "*",
+    "@storyboard/story-format": "*",
+    "@storyboard/story-host": "*",
+    "@storyboard/story-host-node": "*",
+    "@storyboard/story-interviews": "*",
+    "@storyboard/story-memory": "*",
+    "@storyboard/story-model": "*",
+    "@storyboard/story-planning": "*",
+    "@storyboard/story-rpc": "*",
+    "@storyboard/story-scenes": "*",
+    "@storyboard/story-settings": "*",
+    "@storyboard/story-studio": "*",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.12.12",
+    "@typescript-eslint/eslint-plugin": "^8.59.1",
+    "@typescript-eslint/parser": "^8.59.1",
+    "eslint": "^8.57.1",
+    "js-yaml": "^4.1.1",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.9"
+  }
+}

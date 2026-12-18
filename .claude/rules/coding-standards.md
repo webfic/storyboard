@@ -19,7 +19,8 @@ for schema-first types and the error-class template. Generic readability and ver
   part of the contract. The entry names what it exports (no
   `export *`) and exports only what another package or an app source imports
   (`checkEntryExportsAreUsed` in `scripts/architecture/check-workspace.mjs`). Code only tests use
-  does not stay in a package or an app source either: a test helper lives under the app's `test/`
+  does not stay in a package or an app source either: a test helper lives in a test folder
+  (`tests/packages/stubs/`, or the app's `test/`)
   (`scripts/architecture/check-orphans.mjs` fails a file, a name or a class member that nothing
   uses or only tests use). Inside a package,
   organize by role. A domain's flow — its manager (`XManager`) and its
@@ -44,8 +45,10 @@ for schema-first types and the error-class template. Generic readability and ver
 - A use case is one file: its request and result types, the class, and the private methods that
   are its steps. Shared contracts of a workflow go in a module named for what they are
   (`draftGenerationContract.ts`, `novelPipelineContract.ts`), never in a `*Types.ts` grab bag.
-- Tests belong to the apps (packages have no runners). The CLI uses flat `test/*.test.ts`; vscode
-  uses `test/unit/**/*.spec.ts(x)` mirroring layers. A new app follows the CLI's shape. Git tests
+- Packages have no runner of their own, so the tests of the shared packages live in the test
+  workspace `tests/packages` (`@storyboard/package-tests`): `unit/**/*.spec.ts`, with their stubs
+  in `stubs/`. An app's own tests stay in the app: the CLI uses flat `test/*.test.ts`; vscode uses
+  `test/unit/**/*.spec.ts(x)` mirroring layers. A new app follows the CLI's shape. Git tests
   run against real repositories in a temp directory — never replace them with stubs.
 
 ## Naming

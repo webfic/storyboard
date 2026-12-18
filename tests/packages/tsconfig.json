@@ -1,0 +1,77 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@storyboard/story-ai": [
+        "../../packages/story-ai/src/index.ts"
+      ],
+      "@storyboard/story-app": [
+        "../../packages/story-app/src/index.ts"
+      ],
+      "@storyboard/story-bundles": [
+        "../../packages/story-bundles/src/index.ts"
+      ],
+      "@storyboard/story-cache": [
+        "../../packages/story-cache/src/index.ts"
+      ],
+      "@storyboard/story-cards": [
+        "../../packages/story-cards/src/index.ts"
+      ],
+      "@storyboard/story-contracts": [
+        "../../packages/story-contracts/src/index.ts"
+      ],
+      "@storyboard/story-drafts": [
+        "../../packages/story-drafts/src/index.ts"
+      ],
+      "@storyboard/story-format": [
+        "../../packages/story-format/src/index.ts"
+      ],
+      "@storyboard/story-host": [
+        "../../packages/story-host/src/index.ts"
+      ],
+      "@storyboard/story-host-node": [
+        "../../packages/story-host-node/src/index.ts"
+      ],
+      "@storyboard/story-interviews": [
+        "../../packages/story-interviews/src/index.ts"
+      ],
+      "@storyboard/story-memory": [
+        "../../packages/story-memory/src/index.ts"
+      ],
+      "@storyboard/story-model": [
+        "../../packages/story-model/src/index.ts"
+      ],
+      "@storyboard/story-notes": [
+        "../../packages/story-notes/src/index.ts"
+      ],
+      "@storyboard/story-novel": [
+        "../../packages/story-novel/src/index.ts"
+      ],
+      "@storyboard/story-planning": [
+        "../../packages/story-planning/src/index.ts"
+      ],
+      "@storyboard/story-rpc": [
+        "../../packages/story-rpc/src/index.ts"
+      ],
+      "@storyboard/story-scenes": [
+        "../../packages/story-scenes/src/index.ts"
+      ],
+      "@storyboard/story-settings": [
+        "../../packages/story-settings/src/index.ts"
+      ],
+      "@storyboard/story-studio": [
+        "../../packages/story-studio/src/index.ts"
+      ],
+      "@storyboard/story-workspace": [
+        "../../packages/story-workspace/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "unit/**/*.ts",
+    "stubs/**/*.ts"
+  ]
+}

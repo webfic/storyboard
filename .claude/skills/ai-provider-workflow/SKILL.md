@@ -32,4 +32,4 @@ npm run compile
 npm test
 ```
 
-Target tests under `apps/vscode/test/unit/infrastructure/ai/`, `apps/vscode/test/unit/infrastructure/secrets/`, and `apps/vscode/test/unit/infrastructure/settings/` when touching providers or config.
+Target tests under `tests/packages/unit/infrastructure/ai/`, `tests/packages/unit/infrastructure/secrets/`, and `tests/packages/unit/infrastructure/settings/` when touching providers or config.

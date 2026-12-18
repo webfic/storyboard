@@ -1,6 +1,6 @@
 ---
 description: Scripts-first verification and extension/webview testing expectations
-globs: apps/vscode/package.json,apps/vscode/src/**/*,apps/vscode/test/**/*,apps/vscode/webview-ui/**/*
+globs: apps/vscode/package.json,apps/vscode/src/**/*,apps/vscode/test/**/*,apps/vscode/webview-ui/**/*,tests/packages/**/*
 alwaysApply: false
 ---
 

@@ -61,7 +61,7 @@ export class NotionExportNoteSource implements INoteSource {
     }
 
     try {
-      return readZipEntries(await fileSystem.readFile(archive));
+      return await readZipEntries(await fileSystem.readFile(archive));
     } catch (error) {
       if (error instanceof ZipArchiveError) {
         throw new NoteSourceError('invalid-location', error.message, error);

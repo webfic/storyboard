@@ -1,5 +1,3 @@
-import { inflateRawSync } from 'node:zlib';
-
 export interface ZipEntry {
   readonly name: string;
   readonly data: Uint8Array;
@@ -21,12 +19,14 @@ const endOfCentralDirectorySignature: number = 0x06054b50;
 const centralDirectoryEntrySignature: number = 0x02014b50;
 const endRecordLength: number = 22;
 const maximumCommentLength: number = 0xffff;
+const storedMethod: number = 0;
+const deflatedMethod: number = 8;
 
-function findEndOfCentralDirectory(view: Buffer): number {
-  const lowest: number = Math.max(0, view.length - endRecordLength - maximumCommentLength);
+function findEndOfCentralDirectory(view: DataView): number {
+  const lowest: number = Math.max(0, view.byteLength - endRecordLength - maximumCommentLength);
 
-  for (let offset: number = view.length - endRecordLength; offset >= lowest; offset -= 1) {
-    if (view.readUInt32LE(offset) === endOfCentralDirectorySignature) {
+  for (let offset: number = view.byteLength - endRecordLength; offset >= lowest; offset -= 1) {
+    if (view.getUint32(offset, true) === endOfCentralDirectorySignature) {
       return offset;
     }
   }
@@ -34,34 +34,39 @@ function findEndOfCentralDirectory(view: Buffer): number {
   throw new ZipArchiveError('not-a-zip', 'zip 파일이 아닙니다 (중앙 디렉터리를 찾지 못했습니다).');
 }
 
-export function readZipEntries(bytes: Uint8Array): ZipEntry[] {
-  const view: Buffer<ArrayBufferLike> = Buffer.from(
-    bytes.buffer,
-    bytes.byteOffset,
-    bytes.byteLength,
-  );
+async function inflateRaw(compressed: Uint8Array): Promise<Uint8Array> {
+  const inflated: ReadableStream<Uint8Array> = new Blob([compressed])
+    .stream()
+    .pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(inflated).arrayBuffer());
+}
 
-  if (view.length < endRecordLength) {
+export async function readZipEntries(bytes: Uint8Array): Promise<ZipEntry[]> {
+  const view: DataView = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+  if (view.byteLength < endRecordLength) {
     throw new ZipArchiveError('not-a-zip', 'zip 파일이 아닙니다 (너무 짧습니다).');
   }
 
   const endRecord: number = findEndOfCentralDirectory(view);
-  const entryCount: number = view.readUInt16LE(endRecord + 10);
-  let cursor: number = view.readUInt32LE(endRecord + 16);
+  const entryCount: number = view.getUint16(endRecord + 10, true);
+  let cursor: number = view.getUint32(endRecord + 16, true);
   const entries: ZipEntry[] = [];
 
   for (let index: number = 0; index < entryCount; index += 1) {
-    if (cursor + 46 > view.length || view.readUInt32LE(cursor) !== centralDirectoryEntrySignature) {
+    const hasEntryHeader: boolean =
+      cursor + 46 <= view.byteLength && view.getUint32(cursor, true) === centralDirectoryEntrySignature;
+    if (!hasEntryHeader) {
       break;
     }
 
-    const method: number = view.readUInt16LE(cursor + 10);
-    const compressedSize: number = view.readUInt32LE(cursor + 20);
-    const nameLength: number = view.readUInt16LE(cursor + 28);
-    const extraLength: number = view.readUInt16LE(cursor + 30);
-    const commentLength: number = view.readUInt16LE(cursor + 32);
-    const localHeader: number = view.readUInt32LE(cursor + 42);
-    const name: string = view.subarray(cursor + 46, cursor + 46 + nameLength).toString('utf8');
+    const method: number = view.getUint16(cursor + 10, true);
+    const compressedSize: number = view.getUint32(cursor + 20, true);
+    const nameLength: number = view.getUint16(cursor + 28, true);
+    const extraLength: number = view.getUint16(cursor + 30, true);
+    const commentLength: number = view.getUint16(cursor + 32, true);
+    const localHeader: number = view.getUint32(cursor + 42, true);
+    const name: string = new TextDecoder().decode(bytes.subarray(cursor + 46, cursor + 46 + nameLength));
     cursor += 46 + nameLength + extraLength + commentLength;
 
     if (name.endsWith('/')) {
@@ -69,13 +74,13 @@ export function readZipEntries(bytes: Uint8Array): ZipEntry[] {
     }
 
     const dataStart: number =
-      localHeader + 30 + view.readUInt16LE(localHeader + 26) + view.readUInt16LE(localHeader + 28);
-    const raw: Buffer<ArrayBufferLike> = view.subarray(dataStart, dataStart + compressedSize);
+      localHeader + 30 + view.getUint16(localHeader + 26, true) + view.getUint16(localHeader + 28, true);
+    const raw: Uint8Array = bytes.subarray(dataStart, dataStart + compressedSize);
 
-    if (method === 0) {
+    if (method === storedMethod) {
       entries.push({ name, data: new Uint8Array(raw) });
-    } else if (method === 8) {
-      entries.push({ name, data: new Uint8Array(inflateRawSync(raw)) });
+    } else if (method === deflatedMethod) {
+      entries.push({ name, data: await inflateRaw(raw) });
     } else {
       throw new ZipArchiveError(
         'unsupported-compression',

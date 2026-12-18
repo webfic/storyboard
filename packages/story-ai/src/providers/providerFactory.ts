@@ -22,6 +22,7 @@ export interface ProviderFactoryContext {
   readonly configBridge: ConfigBridge;
   readonly secretStore: SecretStore;
   readonly clients: ProviderClientFactories;
+  readonly runsInBrowser: boolean;
   readonly modelOverride?: string;
 }
 

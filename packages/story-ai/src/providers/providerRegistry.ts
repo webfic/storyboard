@@ -38,6 +38,7 @@ export interface AiProviderRegistryOptions extends ProviderClientFactories {
   readonly configBridge: ConfigBridge;
   readonly requireConfiguredProvider?: boolean;
   readonly onRiskWarning?: (message: string) => void;
+  readonly runsInBrowser?: boolean;
 }
 
 function hasRequestDeadline(providerId: AiProviderId): boolean {
@@ -182,6 +183,7 @@ export class AiProviderRegistry {
       configBridge,
       requireConfiguredProvider: _guard,
       onRiskWarning: _warn,
+      runsInBrowser,
       ...clients
     } = this.options;
 
@@ -191,6 +193,7 @@ export class AiProviderRegistry {
       configBridge,
       secretStore,
       clients,
+      runsInBrowser: runsInBrowser === true,
       ...(modelOverride === undefined ? {} : { modelOverride }),
     });
   }

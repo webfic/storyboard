@@ -33,6 +33,7 @@ export interface GrokProviderOptions {
   readonly apiKey: string | undefined;
   readonly model: string | undefined;
   readonly createClient?: (apiKey: string) => OpenAiClientLike;
+  readonly runsInBrowser?: boolean;
 }
 
 export class GrokProvider implements AiProvider {
@@ -54,7 +55,9 @@ export class GrokProvider implements AiProvider {
     }
 
     this.model = model;
-    this.client = options.createClient?.(apiKey) ?? createDefaultGrokClient(apiKey);
+    this.client =
+      options.createClient?.(apiKey) ??
+      createDefaultGrokClient(apiKey, { runsInBrowser: options.runsInBrowser === true });
   }
 
   public async checkConnection(): Promise<boolean> {
@@ -107,8 +110,11 @@ export class GrokProvider implements AiProvider {
   }
 }
 
-function createDefaultGrokClient(apiKey: string): OpenAiClientLike {
-  const client: OpenAI = new OpenAI({ apiKey, baseURL: grokApiBaseUrl });
+function createDefaultGrokClient(
+  apiKey: string,
+  { runsInBrowser }: { readonly runsInBrowser: boolean },
+): OpenAiClientLike {
+  const client: OpenAI = new OpenAI({ apiKey, baseURL: grokApiBaseUrl, dangerouslyAllowBrowser: runsInBrowser });
 
   return {
     models: {
@@ -138,5 +144,6 @@ registerProviderFactory(
     new GrokProvider({
       ...(await resolveApiKeyProviderOptions('grok', context)),
       createClient: context.clients.createGrokClient,
+      runsInBrowser: context.runsInBrowser,
     }),
 );

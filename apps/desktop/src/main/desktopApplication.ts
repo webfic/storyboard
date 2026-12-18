@@ -21,9 +21,9 @@ import {
   NodeFileSystem,
   NodeHostProcess,
   NodeSqlDatabaseHost,
-  NodeWorkspaceLocator,
   killRunningCliChildren,
 } from '@storyboard/story-host-node';
+import { SingleWorkspaceLocator } from '@storyboard/story-host';
 import { getStoryboardProjectPaths } from '@storyboard/story-model';
 import { NodeUri } from '@storyboard/story-host-node';
 import type { SettingsConfigFiles } from '@storyboard/story-rpc';
@@ -188,7 +188,7 @@ export class DesktopApplication {
     const application: StoryboardApplication = new StoryboardApplication(
       {
         fileSystem: new NodeFileSystem(),
-        workspaceLocator: new NodeWorkspaceLocator(folder),
+        workspaceLocator: new SingleWorkspaceLocator(folder),
         logger: this.logger,
         secretStore: new SecretStore(
           createEnvironmentSecretStorage(createFileSecretStorage(this.homePaths.secretsFile)),

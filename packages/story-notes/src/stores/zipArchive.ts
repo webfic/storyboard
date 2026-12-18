@@ -34,10 +34,21 @@ function findEndOfCentralDirectory(view: DataView): number {
   throw new ZipArchiveError('not-a-zip', 'zip 파일이 아닙니다 (중앙 디렉터리를 찾지 못했습니다).');
 }
 
+function createRawInflater(): DecompressionStream {
+  try {
+    return new DecompressionStream('deflate-raw');
+  } catch (error: unknown) {
+    throw new ZipArchiveError(
+      'unsupported-compression',
+      `이 실행 환경은 zip 의 압축을 풀 수 없습니다. Node 20.12 이상에서 다시 실행하세요. (${String(error)})`,
+    );
+  }
+}
+
 async function inflateRaw(compressed: Uint8Array): Promise<Uint8Array> {
   const inflated: ReadableStream<Uint8Array> = new Blob([new Uint8Array(compressed)])
     .stream()
-    .pipeThrough(new DecompressionStream('deflate-raw'));
+    .pipeThrough(createRawInflater());
   return new Uint8Array(await new Response(inflated).arrayBuffer());
 }
 

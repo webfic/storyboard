@@ -1,0 +1,32 @@
+{
+  "name": "@storyboard/story-host-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Browser host adapters for the apps that run the engine in a web worker: the origin private file system, the settings and secret files kept in it, and the WebAssembly SQLite cache database",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "imports": {
+    "#host-web/*": "./src/*.ts"
+  },
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
+    "@storyboard/story-contracts": "*",
+    "@storyboard/story-format": "*",
+    "@storyboard/story-host": "*",
+    "@storyboard/story-settings": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint \"src/**/*.ts\" && npm run typecheck"
+  }
+}

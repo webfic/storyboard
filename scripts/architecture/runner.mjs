@@ -73,7 +73,7 @@ export function refusePipelineAssembly(appName) {
 
 // An app reaches the engine only through the managers StoryboardApplication builds, so the engine's
 // own packages are out of its reach: besides story-app it imports the vocabulary (story-format,
-// story-contracts, story-model), the host ports and their Node implementations, and the shared
+// story-contracts, story-model), the host ports and their Node and browser implementations, and the shared
 // settings files its composition root builds. A record or class an app needs from the engine is
 // re-exported by story-app.
 const APP_IMPORTABLE_PACKAGES = new Set([
@@ -83,6 +83,7 @@ const APP_IMPORTABLE_PACKAGES = new Set([
   '@storyboard/story-model',
   '@storyboard/story-host',
   '@storyboard/story-host-node',
+  '@storyboard/story-host-web',
   '@storyboard/story-settings',
 ]);
 // The RPC contract is what a screen and the engine say to each other; only an app with screens has

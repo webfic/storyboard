@@ -1,0 +1,44 @@
+{
+  "name": "storyboard-mobile",
+  "version": "0.19.7",
+  "private": true,
+  "description": "Storyboard as a phone app (PWA): the engine runs in a web worker over the origin private file system and the page draws the shared screens",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "start": "vite",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"test/**/*.ts\" && npm run typecheck && npm run check:architecture",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@storyboard/story-app": "*",
+    "@storyboard/story-contracts": "*",
+    "@storyboard/story-format": "*",
+    "@storyboard/story-host": "*",
+    "@storyboard/story-host-web": "*",
+    "@storyboard/story-rpc": "*",
+    "@storyboard/story-rpc-host": "*",
+    "@storyboard/story-settings": "*",
+    "@storyboard/story-ui": "*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.28",
+    "@types/react-dom": "^18.3.7",
+    "@typescript-eslint/eslint-plugin": "^8.59.1",
+    "@typescript-eslint/parser": "^8.59.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.5.0",
+    "eslint": "^8.57.1",
+    "postcss": "^8.5.13",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9"
+  }
+}

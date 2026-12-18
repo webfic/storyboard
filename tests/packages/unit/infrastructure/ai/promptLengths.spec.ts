@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { DraftExpansionPrompt } from '../../../../../packages/story-ai/src/prompts/draftExpansion';
 import { GenreFormattingPrompt } from '../../../../../packages/story-ai/src/prompts/genreFormatting';
 import { GrammarCheckPrompt } from '../../../../../packages/story-ai/src/prompts/grammarCheck';
+import { InlineCompletionPrompt } from '../../../../../packages/story-ai/src/prompts/inlineCompletion';
 import { PersonaGenerationPrompt } from '../../../../../packages/story-ai/src/prompts/personaGeneration';
 import { TraitsExtractionPrompt } from '../../../../../packages/story-ai/src/prompts/traitsExtraction';
 import { type PromptArtifact } from '../../../../../packages/story-ai/src/prompts/types';
@@ -48,6 +49,11 @@ describe("prompt length dump", () => {
     {
       name: "grammarCheck",
       build: (v): PromptArtifact => GrammarCheckPrompt.build("이건 정말루 중요해.", v)
+    },
+    {
+      name: "inlineCompletion",
+      build: (v): PromptArtifact =>
+        InlineCompletionPrompt.build("그는 창밖을 봤다.", { activeCharacter: "엘리아" }, v)
     },
     {
       name: "draftExpansion",

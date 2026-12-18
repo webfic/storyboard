@@ -205,6 +205,7 @@
 | `draftCondense` | 스튜디오 도구 | 줄이기. CLI의 `draft condense`는 `draftRevision`을 쓴다. | 0.4 / 4000 |
 | `genreFormatting` | `draft format` | 장르 관습(웹소설 줄바꿈 등)으로 재포맷 | 0.5 / 12000 |
 | `cardRecommendation` | `card recommend`, 확장의 카드 추천 | 원고에서 카드 만들 만한 인물·장소 추천 | 0.2 / 700 |
+| `inlineCompletion` | 에디터 인라인 완성 | 커서 뒤 짧은 이어쓰기 | 0.5 / 120 |
 
 ### 별도 경로 18개
 

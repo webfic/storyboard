@@ -7,6 +7,7 @@ import { commands } from '@/commands/index';
 const screenOnlyMethods: ReadonlySet<string> = new Set([
   'ai.generate',
   'ai.generateStream',
+  'drafts.complete',
   'studio.chat.cancel',
   'studio.stage',
   'studio.followUp.list',
@@ -28,6 +29,10 @@ const methodToVerb: Readonly<Record<string, string>> = {
   'cards.pending.discard': 'card discard',
   'scenes.list': 'scene list',
   'scenes.generateDraft': 'draft generate',
+  'scenes.chapters': 'outline show',
+  'drafts.read': 'draft show',
+  'drafts.save': 'draft edit',
+  'drafts.check': 'draft check',
   'ai.providers.list': 'apikey show',
   'ai.providers.checkConnection': 'apikey set',
   'settings.read': 'config show',

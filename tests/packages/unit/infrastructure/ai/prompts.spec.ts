@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { DraftExpansionPrompt } from '../../../../../packages/story-ai/src/prompts/draftExpansion';
 import { GenreFormattingPrompt } from '../../../../../packages/story-ai/src/prompts/genreFormatting';
 import { GrammarCheckPrompt } from '../../../../../packages/story-ai/src/prompts/grammarCheck';
+import { InlineCompletionPrompt } from '../../../../../packages/story-ai/src/prompts/inlineCompletion';
 import { PersonaGenerationPrompt } from '../../../../../packages/story-ai/src/prompts/personaGeneration';
 import { TraitsExtractionPrompt } from '../../../../../packages/story-ai/src/prompts/traitsExtraction';
 import type { Character, ProjectFormat } from '@storyboard/story-format';
@@ -31,6 +32,7 @@ describe("AI prompts", () => {
       GenreFormattingPrompt.build("엘리아: 안녕", format, "generic"),
       TraitsExtractionPrompt.build("엘리아가 웃는다.", "엘리아", undefined, "generic"),
       GrammarCheckPrompt.build("이건 정말루 중요해.", "generic"),
+      InlineCompletionPrompt.build("그는 창밖을 봤다.", { activeCharacter: "엘리아" }, "generic"),
       DraftExpansionPrompt.build("그는 문을 열었다.", { background: "교실" }, "generic")
     ]
 

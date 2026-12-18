@@ -35,7 +35,8 @@ export type { CollectNotesResult } from '#app/notes/collectNotesUseCase';
 export type { NoteAbsorbEstimate, PlanNoteAbsorbResult } from '#app/notes/planNoteAbsorbUseCase';
 export type { ExportNotesResult } from '#app/notes/exportNotesUseCase';
 export type { ApplySynopsisCandidateResult } from '#app/notes/synopsisCandidateDesk';
-export type { NovelRunResult } from '#app/novel/novelManager';
+export type { NovelManager, NovelRunResult } from '#app/novel/novelManager';
+export type { ChapterGroup } from '@storyboard/story-planning';
 export { novelStageLabel, resolveNovelPipelinePlan } from '#app/novel/novelStageCatalog';
 export type { AssembleManuscriptResult } from '#app/manuscript/assembleManuscriptUseCase';
 export type {

@@ -2,7 +2,7 @@
   "xs": {
     "providers": ["ollama"],
     "modelPattern": "qwen|phi|gemma|mistral|tiny|mini|small|1b|2b|3b|7b",
-    "tasks": ["grammarCheck"]
+    "tasks": ["inlineCompletion", "grammarCheck"]
   },
   "rich": {
     "minimumMaxTokens": 4000,

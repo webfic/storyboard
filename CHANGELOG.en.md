@@ -20,7 +20,7 @@ after the first public release.
 
 ### Removed
 
-- **Support for the VS Code extension ends.** The extension is no longer built or shipped, and a release carries the CLI only (`install.sh` and its tarball). The VSIX files of earlier releases stay where they are. What the extension offered is still in the CLI: draft checks through `draft check`, the card view through `card show`, and the studio's card changes through `card create|set|unset|edit|apply`. The inline completion task (`inlineCompletion`) and the live check settings `editor.grammar.realtime` and `editor.slop.realtime`, which only the extension used, are gone too. A config file that still holds these keys runs as before and warns that nothing reads them until they are removed. The same name left in an old scene cache still reads.
+- **Support for the VS Code extension ends.** The extension is no longer built or shipped, and a release carries the CLI only (`install.sh` and its tarball). The VSIX files of earlier releases stay where they are. What the extension offered is still in the CLI: draft checks through `draft check`, the card view through `card show`, and the studio's card changes through `card create|set|unset|edit|apply`. The live check settings `editor.grammar.realtime` and `editor.slop.realtime`, which only the extension used, are gone too. A config file that still holds these keys runs as before and warns that nothing reads them until they are removed.
 
 ### Fixed
 

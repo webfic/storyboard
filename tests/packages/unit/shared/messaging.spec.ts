@@ -22,6 +22,21 @@ describe("storyboard messaging protocol", () => {
     expect(request.payload).toEqual({ type: "character" })
   })
 
+  it("keeps a listed card's description and role in the response", () => {
+    const card = {
+      type: "character" as const,
+      id: "elia",
+      name: "엘리아",
+      uri: "file:///character/elia.card",
+      description: "낯선 자리에서 먼저 말을 건다",
+      role: "main" as const,
+    }
+
+    const response = createStoryboardSuccessResponse({ id: "r1", method: "cards.list" }, { cards: [card] })
+
+    expect(response.payload).toEqual({ cards: [card] })
+  })
+
   it("parses project.readContract and project.updateContract requests", () => {
     const readRequest = parseStoryboardRequestMessage({
       protocolVersion: storyboardMessageProtocolVersion,

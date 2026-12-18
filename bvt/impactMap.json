@@ -25,7 +25,8 @@
         "packages/story-format/test/fixtures/**"
       ],
       "checks": [
-        "npm run test --workspace storyboard-vscode -- test/unit/domain/files test/unit/shared",
+        "npm run test --workspace @storyboard/package-tests -- unit/domain/files unit/shared",
+        "npm run test --workspace storyboard-vscode -- test/unit/shared/workspacePaths.spec.ts",
         "npm run bvt:golden"
       ]
     },
@@ -35,7 +36,7 @@
         "packages/story-contracts/src/contracts/**"
       ],
       "checks": [
-        "npm run test --workspace storyboard-vscode -- test/unit/infrastructure/ai test/unit/shared/settingDefaults.spec.ts test/unit/shared/parameterMap.spec.ts test/unit/shared/models.spec.ts",
+        "npm run test --workspace @storyboard/package-tests -- unit/infrastructure/ai unit/shared/settingDefaults.spec.ts unit/shared/parameterMap.spec.ts unit/shared/models.spec.ts",
         "npm run test --workspace @storyboard/cli -- test/parameters.test.ts test/providerFactories.test.ts test/configuration.test.ts"
       ]
     },
@@ -46,7 +47,8 @@
         "packages/story-rpc/src/**"
       ],
       "checks": [
-        "npm run test --workspace storyboard-vscode -- test/unit/shared test/unit/presentation/messaging",
+        "npm run test --workspace @storyboard/package-tests -- unit/shared",
+        "npm run test --workspace storyboard-vscode -- test/unit/presentation/messaging",
         "npm run test --workspace @storyboard/cli -- test/parity.test.ts test/help.test.ts"
       ]
     },
@@ -57,7 +59,8 @@
         "packages/story-model/src/paths/**"
       ],
       "checks": [
-        "npm run test --workspace storyboard-vscode -- test/unit/domain test/unit/shared/workspacePaths.spec.ts",
+        "npm run test --workspace @storyboard/package-tests -- unit/domain",
+        "npm run test --workspace storyboard-vscode -- test/unit/shared/workspacePaths.spec.ts",
         "npm run bvt:golden"
       ]
     },
@@ -68,7 +71,8 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-model",
-        "npm run test --workspace storyboard-vscode -- test/unit/domain test/unit/shared",
+        "npm run test --workspace @storyboard/package-tests -- unit/domain unit/shared",
+        "npm run test --workspace storyboard-vscode -- test/unit/shared/workspacePaths.spec.ts",
         "npm run bvt:golden"
       ]
     },
@@ -79,7 +83,8 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-format",
-        "npm run test --workspace storyboard-vscode -- test/unit/domain test/unit/shared",
+        "npm run test --workspace @storyboard/package-tests -- unit/domain unit/shared",
+        "npm run test --workspace storyboard-vscode -- test/unit/shared/workspacePaths.spec.ts",
         "npm run bvt:golden"
       ]
     },
@@ -90,7 +95,7 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-contracts",
-        "npm run test --workspace storyboard-vscode -- test/unit/infrastructure/ai test/unit/shared",
+        "npm run test --workspace @storyboard/package-tests -- unit/infrastructure/ai unit/shared",
         "npm run test --workspace @storyboard/cli -- test/parameters.test.ts test/providerFactories.test.ts test/configuration.test.ts"
       ]
     },
@@ -101,7 +106,8 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-rpc",
-        "npm run test --workspace storyboard-vscode -- test/unit/shared test/unit/presentation/messaging",
+        "npm run test --workspace @storyboard/package-tests -- unit/shared",
+        "npm run test --workspace storyboard-vscode -- test/unit/presentation/messaging",
         "npm run test --workspace @storyboard/cli -- test/parity.test.ts test/help.test.ts"
       ]
     },
@@ -112,7 +118,7 @@
       ],
       "checks": [
         "npm run check:prompts --workspace @storyboard/story-ai",
-        "npm run test --workspace storyboard-vscode -- test/unit/infrastructure/ai",
+        "npm run test --workspace @storyboard/package-tests -- unit/infrastructure/ai",
         "npm run test --workspace @storyboard/cli -- test/promptResources.test.ts test/resourceOverrides.test.ts test/parameters.test.ts",
         "npm run bvt:golden"
       ]
@@ -125,7 +131,7 @@
         "packages/story-ai/src/rules/cost.ts"
       ],
       "checks": [
-        "npm run test --workspace storyboard-vscode -- test/unit/infrastructure/ai",
+        "npm run test --workspace @storyboard/package-tests -- unit/infrastructure/ai",
         "npm run test --workspace @storyboard/cli -- test/providerFactories.test.ts test/hiddenProvider.test.ts test/hiddenProviderConsent.test.ts test/apikey.test.ts test/usageMeter.test.ts",
         "npm run bvt:golden"
       ]
@@ -136,7 +142,8 @@
         "packages/story-ai/**"
       ],
       "checks": [
-        "npm run test --workspace storyboard-vscode -- test/unit/infrastructure/ai test/unit/infrastructure/settings test/unit/infrastructure/secrets",
+        "npm run test --workspace @storyboard/package-tests -- unit/infrastructure/ai unit/infrastructure/settings unit/infrastructure/secrets",
+        "npm run test --workspace storyboard-vscode -- test/unit/infrastructure/settings",
         "npm run test --workspace @storyboard/cli -- test/configuration.test.ts test/setupCommands.test.ts"
       ]
     },
@@ -147,7 +154,8 @@
       ],
       "checks": [
         "npm run test --workspace @storyboard/cli -- test/configuration.test.ts test/setupCommands.test.ts test/apikey.test.ts",
-        "npm run test --workspace storyboard-vscode -- test/unit/infrastructure/settings test/unit/infrastructure/secrets"
+        "npm run test --workspace @storyboard/package-tests -- unit/infrastructure/settings unit/infrastructure/secrets",
+        "npm run test --workspace storyboard-vscode -- test/unit/infrastructure/settings"
       ]
     },
     {
@@ -156,7 +164,7 @@
         "packages/story-drafts/src/pipeline/**"
       ],
       "checks": [
-        "npm run test --workspace storyboard-vscode -- test/unit/application/pipelines test/unit/application/drafts",
+        "npm run test --workspace @storyboard/package-tests -- unit/application/pipelines unit/application/drafts",
         "npm run bvt:golden"
       ]
     },
@@ -167,6 +175,7 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-app",
+        "npm run test --workspace @storyboard/package-tests",
         "npm run test --workspace storyboard-vscode",
         "npm run test --workspace @storyboard/cli",
         "npm run bvt:golden"
@@ -179,7 +188,7 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-novel",
-        "npm run test --workspace storyboard-vscode -- test/unit/core test/unit/application/novel test/unit/domain/novelRunPlan.spec.ts test/unit/domain/pipelineSpec.spec.ts",
+        "npm run test --workspace @storyboard/package-tests -- unit/core unit/application/novel unit/domain/novelRunPlan.spec.ts unit/domain/pipelineSpec.spec.ts",
         "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/pauseRequests.test.ts test/resourceOverrides.test.ts",
         "npm run bvt:golden"
       ]
@@ -203,7 +212,8 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-studio",
-        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/infrastructure test/unit/presentation/messaging",
+        "npm run test --workspace @storyboard/package-tests -- unit/application unit/infrastructure",
+        "npm run test --workspace storyboard-vscode -- test/unit/presentation/messaging",
         "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/cardStatements.test.ts"
       ]
     },
@@ -214,7 +224,7 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-interviews",
-        "npm run test --workspace storyboard-vscode -- test/unit/application/interviews",
+        "npm run test --workspace @storyboard/package-tests -- unit/application/interviews",
         "npm run test --workspace @storyboard/cli -- test/interviewCommand.test.ts test/interviewSession.test.ts test/interviewStep.test.ts test/narratorInterview.test.ts"
       ]
     },
@@ -235,7 +245,7 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-drafts",
-        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/infrastructure/persistence",
+        "npm run test --workspace @storyboard/package-tests -- unit/application unit/infrastructure/persistence",
         "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/draftResume.test.ts",
         "npm run bvt:golden"
       ]
@@ -247,7 +257,7 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-memory",
-        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/infrastructure/persistence",
+        "npm run test --workspace @storyboard/package-tests -- unit/application unit/infrastructure/persistence",
         "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts",
         "npm run bvt:golden"
       ]
@@ -259,7 +269,7 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-planning",
-        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/infrastructure/persistence",
+        "npm run test --workspace @storyboard/package-tests -- unit/application unit/infrastructure/persistence",
         "npm run test --workspace @storyboard/cli -- test/commands.test.ts test/storyboardApplication.test.ts",
         "npm run bvt:golden"
       ]
@@ -271,7 +281,7 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-scenes",
-        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/infrastructure/persistence",
+        "npm run test --workspace @storyboard/package-tests -- unit/application unit/infrastructure/persistence",
         "npm run test --workspace @storyboard/cli -- test/renameScene.test.ts test/sceneSequence.test.ts test/storyboardApplication.test.ts",
         "npm run bvt:golden"
       ]
@@ -283,7 +293,7 @@
       ],
       "checks": [
         "npm run lint --workspace @storyboard/story-cards",
-        "npm run test --workspace storyboard-vscode -- test/unit/application test/unit/infrastructure/persistence",
+        "npm run test --workspace @storyboard/package-tests -- unit/application unit/infrastructure/persistence",
         "npm run test --workspace @storyboard/cli -- test/card test/storyboardApplication.test.ts",
         "npm run bvt:golden"
       ]
@@ -329,6 +339,16 @@
       "checks": [
         "npm run test --workspace @storyboard/cli -- test/storyboardApplication.test.ts test/dispatch.test.ts test/cache test/bundle",
         "npm run bvt:golden"
+      ]
+    },
+    {
+      "id": "package-tests",
+      "paths": [
+        "tests/packages/**"
+      ],
+      "checks": [
+        "npm run lint --workspace @storyboard/package-tests",
+        "npm run test --workspace @storyboard/package-tests"
       ]
     },
     {

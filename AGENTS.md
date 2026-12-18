@@ -38,7 +38,7 @@ If documents conflict in a way that could change behavior, investigate and ask b
 ## Core Principles
 
 - This is a VSCode extension project.
-- Check `apps/vscode/package.json` scripts before running build, lint, test, or packaging commands; from the root, `build`, `lint` and `test` drive every app, `compile` and `package:vsix` are extension-only, and `check:architecture`, `cli:build` and `version:sync` are the remaining root scripts.
+- Check `apps/vscode/package.json` scripts before running build, lint, test, or packaging commands; from the root, `build`, `lint` and `test` drive every app (`lint` and `test` also the package tests in `tests/packages`), `compile` and `package:vsix` are extension-only, and `check:architecture`, `cli:build` and `version:sync` are the remaining root scripts.
 - When updating the project version or release notes, update both `CHANGELOG.md` and `CHANGELOG.en.md` in the same change. The version lives in the root `package.json`; `npm run version:sync` mirrors it into the apps. Never create a release tag without `npm run release:preflight` passing on that commit (see `.claude/rules/release.md`).
 - A routine release is cut on `main` by the session that finished the work, following `.claude/skills/prepare-release/SKILL.md` from its first step; a large change also gets its comparison against the last release. The changelogs never reveal a hidden provider (its id, keys, login path, model list, or a phrase that gives it away), the section date is the day the tag is pushed, and a release session writes a defect up for the work session instead of fixing code. Canonical text: `.claude/rules/release.md`.
 - Tracked docs at repo root: `ARCHITECTURE.md`, `RELEASE.md`. Extension-scoped docs live in `apps/vscode/`: `EXTENSION_QA.md`, `GUIDE.md`. The CLI's screen guide is `apps/cli/GUIDE.md` (screenshots in `apps/cli/docs/screenshots/`). Optional local-only `.doc/` (gitignored) for extended plans and ADRs.
@@ -247,7 +247,7 @@ file; everything else derives from it.
   (`checkDeclaredWorkspaceDependencies`).
 - `scripts/architecture/check-orphans.mjs` (the last step of the root `npm run lint`) fails a
   source file, an exported name or a public class member that nothing uses or only tests use; a
-  test helper lives under the app's `test/`. A member handed over through a structural type is
+  test helper lives in a test folder (`tests/packages/stubs/` or the app's `test/`). A member handed over through a structural type is
   listed with its reason in `scripts/architecture/orphanExceptions.json`.
 - An app imports only `story-app`, `story-format`, `story-contracts`, `story-model`, `story-host`,
   `story-host-node` and `story-settings`, and the extension also `story-rpc`

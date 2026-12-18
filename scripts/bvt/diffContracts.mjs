@@ -78,7 +78,7 @@ export const diffContractRules = [
       const tests = [
         'apps/cli/test/configuration.test.ts',
         'apps/cli/test/setupCommands.test.ts',
-        'apps/vscode/test/unit/infrastructure/settings/**',
+        'tests/packages/unit/infrastructure/settings/**',
       ];
       return filterByGlobs(tests, changed).length > 0
         ? { ok: true }

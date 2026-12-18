@@ -14,6 +14,7 @@ The apps share the module packages (`packages/story-*`, one per domain, each fro
 |---|---|---|
 | `apps/vscode` | `storyboard-vscode` | The VSCode extension. Ships in the VSIX; its version is mirrored from the root manifest. |
 | `apps/cli` | `@storyboard/cli` | Command line app (`storyboard`). The headline product and reference implementation; other AI agents drive Storyboard through it. |
+| `tests/packages` | `@storyboard/package-tests` | The tests of the shared packages, which have no runner of their own: `unit/**/*.spec.ts` (folders named after the layers they came from) and the stubs they share (`stubs/`). Root `npm test` and `npm run lint` run it. |
 | `packages/story-novel` | `@storyboard/story-novel` | The novel module's data: the novel run record and the review stores and their ports (`stores/`, `ports/`). Its flow — the novel pipeline and its run, the stages and the stage port `INovelStage`, the stage catalog and its plan override, the pipeline contract and the manager `NovelManager` (`StoryboardApplication.novel`, which builds the pipeline in its constructor) — lives in `story-app/src/novel/`. |
 | `packages/story-workspace` | `@storyboard/story-workspace` | The workspace module's data: the run lock (`stores/`) and the `AGENTS.md` guide text (`rules/`). Its flow — creating and repairing a work, the bundle audit, `RunGate`, the port `IResourceOverrideLoader` for the author resources a work loads before a verb runs, and the manager `WorkspaceManager` (`StoryboardApplication.workspace`) — lives in `story-app/src/workspace/`; `story-app` builds the run locks once and hands them to the novel desk and the gate. |
 | `packages/story-studio` | `@storyboard/story-studio` | The studio module's data: the studio session and follow-up stores (`stores/`). Its flow — the studio chat, edit and create (create reads the card kind from the description when none is given), proposal application, the card audit, the studio context reader and the manager `StudioManager` (`StoryboardApplication.studio`) — lives in `story-app/src/studio/`. |
@@ -37,7 +38,8 @@ The apps share the module packages (`packages/story-*`, one per domain, each fro
 | `packages/story-host-node` | `@storyboard/story-host-node` | Node implementations of the `story-host` ports, shared by every app that runs on Node: `NodeFileSystem` (temp-file-then-rename writes), `NodeWorkspaceLocator` (one workspace, containment test) and `NodeSqlDatabaseHost` (the cache database `.storyboard/cache/storyboard.db` through the WebAssembly SQLite `node-sqlite3-wasm`, loaded on first open so neither bundle needs a native module). |
 
 Packages expose TypeScript **source** (no build step); each app resolves them through its own
-tsconfig `paths`, esbuild `alias`, and vitest `alias` — three places, all of which must agree.
+tsconfig `paths`, esbuild `alias`, and vitest `alias` — three places, all of which must agree
+(`tests/packages` resolves them the same way, through its tsconfig `paths` and vitest `alias`).
 The root `scripts/architecture/check-workspace.mjs` (run first by the root `npm run lint`) enforces
 that no package imports `vscode` or an app module.
 
@@ -129,12 +131,13 @@ What each check actually enforces, so a green run is not read as more than it is
   an app source (the extension's harness counting as one) imports (`checkEntryExportsAreUsed`);
   and every workspace declares in its
   `package.json` exactly the `@storyboard/*` packages it imports, an app counting its tests and
-  scripts (`checkDeclaredWorkspaceDependencies`).
+  scripts and `tests/packages` its tests and stubs (`checkDeclaredWorkspaceDependencies`).
 - `scripts/architecture/check-orphans.mjs` (the last step of the root `npm run lint`, set up in
   `scripts/architecture/orphans.config.json`) — follows the imports, name by name through the
   package entries, from the apps' entry points and the harness (a user like an app) and from the
   tests, and fails on a source file, an exported name or a public class member that nothing uses
-  or that only the tests use. A test helper therefore lives under the app's `test/`. Kept by rule:
+  or that only the tests use. A test helper therefore lives in a test folder
+  (`tests/packages/stubs/` or the app's `test/`). Kept by rule:
   the extension's `activate`/`deactivate`, any `dispose`, the fields of an error class and a
   member that implements a library interface. A member TypeScript's reference search cannot see
   (handed over through a structural type, without `implements`) is listed with its reason in

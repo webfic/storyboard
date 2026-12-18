@@ -13,7 +13,7 @@ export default defineConfig({
   resolve: {
     alias: {
       // The extension host is never loaded in tests; the stub stands in for the editor API.
-      vscode: path.join(packageRoot, "test/stubs/vscode.ts"),
+      vscode: path.join(packageRoot, "../../tests/packages/stubs/vscode.ts"),
       ...aliasesFromTsconfig(path.join(packageRoot, "tsconfig.json"))
     }
   },

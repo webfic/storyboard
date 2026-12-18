@@ -453,10 +453,12 @@ function checkEntryExportsAreUsed(failures) {
 }
 
 // A workspace's package.json names the packages it stands on: every package it imports is declared
-// there and every package declared there is imported. An app counts its tests and scripts too.
+// there and every package declared there is imported. An app counts its tests and scripts too, and
+// the package tests' workspace counts its tests and stubs.
 const WORKSPACE_SOURCE_FOLDERS = {
   'apps/cli': ['src', 'test', 'scripts'],
   'apps/vscode': ['src', 'test', 'scripts', 'webview-ui/src'],
+  'tests/packages': ['unit', 'stubs'],
   ...Object.fromEntries(SHARED_PACKAGES.map((name) => [`packages/${name}`, ['src']])),
 };
 

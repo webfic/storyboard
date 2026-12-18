@@ -2,13 +2,14 @@
   "projects": [
     { "tsconfig": "apps/cli/tsconfig.json", "owns": "apps/cli/" },
     { "tsconfig": "apps/vscode/tsconfig.json", "owns": "apps/vscode/" },
-    { "tsconfig": "apps/vscode/webview-ui/tsconfig.json", "owns": "apps/vscode/webview-ui/" }
+    { "tsconfig": "apps/vscode/webview-ui/tsconfig.json", "owns": "apps/vscode/webview-ui/" },
+    { "tsconfig": "tests/packages/tsconfig.json", "owns": "tests/packages/" }
   ],
   "aliases": [
     {
-      "files": ["apps/vscode/test/**", "apps/vscode/scripts/**"],
+      "files": ["apps/vscode/test/**", "apps/vscode/scripts/**", "tests/packages/**"],
       "specifier": "vscode",
-      "target": "apps/vscode/test/stubs/vscode.ts"
+      "target": "tests/packages/stubs/vscode.ts"
     }
   ],
   "productRoots": [
@@ -21,10 +22,11 @@
     "apps/cli/test/**/*.test.ts",
     "apps/cli/test/**/*.test.tsx",
     "apps/vscode/test/unit/**/*.spec.ts",
-    "apps/vscode/test/unit/**/*.spec.tsx"
+    "apps/vscode/test/unit/**/*.spec.tsx",
+    "tests/packages/unit/**/*.spec.ts"
   ],
   "reportedSources": ["apps/*/src/**", "apps/vscode/webview-ui/src/**", "packages/*/src/**"],
-  "testSources": ["apps/*/test/**", "apps/vscode/scripts/harness/**"],
+  "testSources": ["apps/*/test/**", "apps/vscode/scripts/harness/**", "tests/packages/unit/**", "tests/packages/stubs/**"],
   "keep": {
     "exports": { "apps/vscode/src/extension.ts": ["activate", "deactivate"] },
     "memberNames": ["dispose"],

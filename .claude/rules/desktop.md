@@ -3,8 +3,9 @@
 Follow these rules when changing the desktop app (`apps/desktop`, `storyboard-desktop`, Electron).
 It is a window over the same engine the CLI runs: its main process builds `StoryboardApplication`
 and answers the screens, and its window draws the shared screens (`@storyboard/story-ui`, see
-`.claude/rules/screens.md`). The window shows four tabs — 스튜디오, 카드, 씬, 설정 — and the File
-menu's «작품 열기…» picks the work folder.
+`.claude/rules/screens.md`). The window shows the tabs 원고 (the writer's desk with the novel run
+drawer), 설정집 and 스튜디오, with 설정 at the right; the File menu's «새 작품…» picks an empty
+folder (the screens then ask for the new work's contract) and «작품 열기…» picks a work folder.
 
 ## Three Processes, Three Folders
 

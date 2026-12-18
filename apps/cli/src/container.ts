@@ -38,7 +38,8 @@ import { PauseRequests } from '@/adapters/pauseRequests';
 import type { IPrompter } from '@/adapters/prompter';
 import { LineRunProgress, type IRunProgress } from '@/adapters/runProgress';
 import { resolveCliPaths, type CliPaths } from '@/adapters/paths';
-import { configurationTargets, createEnvironmentSecretStorage, createFileConfiguration, createFileSecretStorage, resolveStoryboardHomePaths, resolveWorkspaceConfigFile, type ConfigurationTarget, type FileConfiguration, type StoryboardHomePaths } from '@storyboard/story-host-node';
+import { createEnvironmentSecretStorage, createFileConfiguration, createFileSecretStorage, resolveStoryboardHomePaths, resolveWorkspaceConfigFile, type StoryboardHomePaths } from '@storyboard/story-host-node';
+import { configurationTargets, type ConfigurationTarget, type FileConfiguration } from '@storyboard/story-settings';
 
 export interface CliContainer extends Pick<
   StoryboardApplication,

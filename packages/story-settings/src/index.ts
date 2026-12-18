@@ -11,11 +11,18 @@ export {
 } from '#settings/stores/SecretStore';
 export {
   type CliProviderConfig,
-  type ConfigurationInspection,
-  type StoryboardConfigurationLike,
   ConfigBridge,
   type ConfigBridgeDependencies,
   type ProviderModelConfig,
   type TaskAiConfigOverride,
   type TaskAiConfigResolved,
 } from '#settings/stores/ConfigBridge';
+export {
+  type ConfigurationTarget,
+  type FileConfiguration,
+  type FileConfigurationOptions,
+  type IConfigFileAccess,
+  configurationTargets,
+  LayeredConfiguration,
+  readEnabledHiddenProviderIds,
+} from '#settings/stores/layeredConfiguration';

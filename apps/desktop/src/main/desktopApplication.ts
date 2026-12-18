@@ -32,7 +32,8 @@ import {
   ConfigBridge,
   SecretStore,
 } from '@storyboard/story-settings';
-import { createEnvironmentSecretStorage, createFileConfiguration, createFileSecretStorage, type FileConfiguration, resolveStoryboardHomePaths, resolveWorkspaceConfigFile, type StoryboardHomePaths } from '@storyboard/story-host-node';
+import { createEnvironmentSecretStorage, createFileConfiguration, createFileSecretStorage, resolveStoryboardHomePaths, resolveWorkspaceConfigFile, type StoryboardHomePaths } from '@storyboard/story-host-node';
+import type { FileConfiguration } from '@storyboard/story-settings';
 import type { DisposableHandle } from '@storyboard/story-contracts';
 
 import { DesktopLogger } from '@/main/desktopLogger';

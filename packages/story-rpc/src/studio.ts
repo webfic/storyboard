@@ -126,41 +126,11 @@ export const studioCreateResponsePayloadSchema: z.ZodType<StudioCreateResponsePa
   ok: z.boolean(),
   message: z.string(),
 });
-export interface StudioCreatePendingRequestPayload {
-  [key: string]: never;
-}
-export const studioCreatePendingRequestPayloadSchema: z.ZodType<StudioCreatePendingRequestPayload> =
-  z.object({});
-export interface StudioCreatePendingResponsePayload {
-  kind?: StudioCreatableKind;
-}
-export const studioCreatePendingResponsePayloadSchema: z.ZodType<StudioCreatePendingResponsePayload> =
-  z.object({
-    kind: z.enum(studioCreatableKinds).optional(),
-  });
 export interface StudioChatCancelResponsePayload {
   [key: string]: never;
 }
 export const studioChatCancelResponsePayloadSchema: z.ZodType<StudioChatCancelResponsePayload> =
   z.object({});
-export interface StudioProposalPreviewRequestPayload {
-  entity: StudioEntity;
-  turn: StudioChatTurn;
-}
-export const studioProposalPreviewRequestPayloadSchema: z.ZodType<StudioProposalPreviewRequestPayload> =
-  z.object({
-    entity: studioEntitySchema,
-    turn: studioChatTurnSchema,
-  });
-export interface StudioProposalPreviewResponsePayload {
-  shown: boolean;
-  message?: string;
-}
-export const studioProposalPreviewResponsePayloadSchema: z.ZodType<StudioProposalPreviewResponsePayload> =
-  z.object({
-    shown: z.boolean(),
-    message: z.string().optional(),
-  });
 export interface StudioProposalApplyRequestPayload {
   entity: StudioEntity;
   turn: StudioChatTurn;
@@ -217,22 +187,6 @@ export interface StudioFollowUpDismissResponsePayload {
 }
 export const studioFollowUpDismissResponsePayloadSchema: z.ZodType<StudioFollowUpDismissResponsePayload> =
   z.object({});
-export interface StudioFollowUpOpenRequestPayload {
-  entity: StudioEntity;
-  targetFile: string;
-}
-export const studioFollowUpOpenRequestPayloadSchema: z.ZodType<StudioFollowUpOpenRequestPayload> =
-  z.object({
-    entity: studioEntitySchema,
-    targetFile: z.string().min(1),
-  });
-export interface StudioFollowUpOpenResponsePayload {
-  opened: boolean;
-}
-export const studioFollowUpOpenResponsePayloadSchema: z.ZodType<StudioFollowUpOpenResponsePayload> =
-  z.object({
-    opened: z.boolean(),
-  });
 const studioSessionSnapshotSchema: z.ZodType<StudioSessionSnapshot> = z.object({
   id: z.string().min(1),
   entity: studioEntitySchema,

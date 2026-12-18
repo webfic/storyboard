@@ -14,12 +14,6 @@ export interface CardsListRequestPayload {
 export const cardsListRequestPayloadSchema: z.ZodType<CardsListRequestPayload> = z.object({
   type: z.enum(cardTypes).optional(),
 });
-export interface CardsOpenRequestPayload {
-  uri: string;
-}
-export const cardsOpenRequestPayloadSchema: z.ZodType<CardsOpenRequestPayload> = z.object({
-  uri: uriStringSchema,
-});
 export interface CardsDeleteRequestPayload {
   uri: string;
 }
@@ -44,24 +38,10 @@ export interface CardsListResponsePayload {
 export const cardsListResponsePayloadSchema: z.ZodType<CardsListResponsePayload> = z.object({
   cards: z.array(cardSummarySchema),
 });
-export interface CardsOpenResponsePayload {
-  [key: string]: never;
-}
-export const cardsOpenResponsePayloadSchema: z.ZodType<CardsOpenResponsePayload> = z.object({});
 export interface CardsDeleteResponsePayload {
   [key: string]: never;
 }
 export const cardsDeleteResponsePayloadSchema: z.ZodType<CardsDeleteResponsePayload> = z.object({});
-export interface CardsViewerActionRequestPayload {
-  [key: string]: never;
-}
-export const cardsViewerActionRequestPayloadSchema: z.ZodType<CardsViewerActionRequestPayload> =
-  z.object({});
-export interface CardsViewerActionResponsePayload {
-  [key: string]: never;
-}
-export const cardsViewerActionResponsePayloadSchema: z.ZodType<CardsViewerActionResponsePayload> =
-  z.object({});
 export const cardPendingOrigins: readonly [CardPendingOrigin, ...CardPendingOrigin[]] = [
   'studio',
   'interview',

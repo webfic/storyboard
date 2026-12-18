@@ -26,20 +26,6 @@ export interface ScenesListResponsePayload {
 export const scenesListResponsePayloadSchema: z.ZodType<ScenesListResponsePayload> = z.object({
   scenes: z.array(sceneListItemSchema),
 });
-export interface ScenesOpenSceneRequestPayload {
-  uri: string;
-}
-export const scenesOpenSceneRequestPayloadSchema: z.ZodType<ScenesOpenSceneRequestPayload> =
-  z.object({
-    uri: uriStringSchema,
-  });
-export interface ScenesOpenDraftRequestPayload {
-  uri: string;
-}
-export const scenesOpenDraftRequestPayloadSchema: z.ZodType<ScenesOpenDraftRequestPayload> =
-  z.object({
-    uri: uriStringSchema,
-  });
 export interface ScenesGenerateDraftRequestPayload {
   uri: string;
 }
@@ -47,16 +33,6 @@ export const scenesGenerateDraftRequestPayloadSchema: z.ZodType<ScenesGenerateDr
   z.object({
     uri: uriStringSchema,
   });
-export interface ScenesOpenSceneResponsePayload {
-  [key: string]: never;
-}
-export const scenesOpenSceneResponsePayloadSchema: z.ZodType<ScenesOpenSceneResponsePayload> =
-  z.object({});
-export interface ScenesOpenDraftResponsePayload {
-  [key: string]: never;
-}
-export const scenesOpenDraftResponsePayloadSchema: z.ZodType<ScenesOpenDraftResponsePayload> =
-  z.object({});
 export interface ScenesGenerateDraftResponsePayload {
   [key: string]: never;
 }

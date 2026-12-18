@@ -1,5 +1,4 @@
 import type {
-  RelationListCharacter,
   SidebarCardSummary,
   UsageSummaryByEntity,
   SceneListItem,
@@ -8,11 +7,6 @@ import type {
 } from '@storyboard/story-contracts';
 import type { BibleSubjectKind } from '@storyboard/story-format';
 
-export interface RelationGraphInitialData {
-  readonly title: string;
-  readonly characters: readonly RelationListCharacter[];
-  readonly isStoryboardProject: boolean;
-}
 export interface SidebarCardsInitialData {
   readonly type: BibleSubjectKind;
   readonly title: string;

@@ -10,4 +10,5 @@ export type {
   LoginCallbackRequest,
 } from '#host/ports/loginCallbackServer';
 export type { ISqlDatabase, ISqlDatabaseHost, SqlRow, SqlValue } from '#host/ports/sqlDatabase';
+export { SingleWorkspaceLocator } from '#host/singleWorkspaceLocator';
 export { WorkspaceFiles } from '#host/workspaceFiles';

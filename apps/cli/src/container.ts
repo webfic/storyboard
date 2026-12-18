@@ -5,6 +5,7 @@ import {
   getStoryboardProjectPaths,
 } from '@storyboard/story-model';
 import { NodeUri } from '@storyboard/story-host-node';
+import { SingleWorkspaceLocator } from '@storyboard/story-host';
 import {
   STORYBOARD_RELATIVE_PATHS,
   type StoryUri,
@@ -32,7 +33,6 @@ import {
   NodeHostProcess,
   NodeLoginCallbackServer,
   NodeSqlDatabaseHost,
-  NodeWorkspaceLocator,
 } from '@storyboard/story-host-node';
 import { PauseRequests } from '@/adapters/pauseRequests';
 import type { IPrompter } from '@/adapters/prompter';
@@ -146,7 +146,7 @@ export function createCliContainer(options: CliContainerOptions): CliContainer {
   const application: StoryboardApplication = new StoryboardApplication(
     {
       fileSystem,
-      workspaceLocator: new NodeWorkspaceLocator(folder),
+      workspaceLocator: new SingleWorkspaceLocator(folder),
       logger: options.logger,
       secretStore,
       configBridge,

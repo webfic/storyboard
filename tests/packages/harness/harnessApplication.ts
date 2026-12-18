@@ -6,8 +6,8 @@ import {
   NodeFileSystem,
   NodeHostProcess,
   NodeSqlDatabaseHost,
-  NodeWorkspaceLocator,
 } from '@storyboard/story-host-node';
+import { SingleWorkspaceLocator } from '@storyboard/story-host';
 import { getStoryboardProjectPaths } from '@storyboard/story-model';
 import { NodeUri } from '@storyboard/story-host-node';
 import {
@@ -67,7 +67,7 @@ export function createHarnessApplication(options: HarnessApplicationOptions): Ha
   const application: StoryboardApplication = new StoryboardApplication(
     {
       fileSystem: new NodeFileSystem(),
-      workspaceLocator: new NodeWorkspaceLocator({ uri: workspaceRoot, name: 'harness' }),
+      workspaceLocator: new SingleWorkspaceLocator({ uri: workspaceRoot, name: 'harness' }),
       logger: harnessLogger,
       secretStore: new SecretStore(createFileSecretStorage(homePaths.secretsFile)),
       configBridge: new ConfigBridge({ getConfiguration: () => configuration }),

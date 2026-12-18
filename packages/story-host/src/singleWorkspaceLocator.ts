@@ -1,7 +1,7 @@
 import type { StoryUri, StoryWorkspaceFolder } from '@storyboard/story-format';
-import type { IWorkspaceLocator } from '@storyboard/story-host';
+import type { IWorkspaceLocator } from '#host/ports/workspaceLocator';
 
-export class NodeWorkspaceLocator implements IWorkspaceLocator {
+export class SingleWorkspaceLocator implements IWorkspaceLocator {
   public constructor(private readonly root: StoryWorkspaceFolder) {}
 
   public folders(): readonly StoryWorkspaceFolder[] {

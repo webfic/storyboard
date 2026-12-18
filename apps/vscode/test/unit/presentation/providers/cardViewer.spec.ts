@@ -6,7 +6,7 @@ import {
   locateBundle,
   type CardCustomEditorDependencies
 } from "@/presentation/providers/CardCustomEditorProvider"
-import { workspace, type WorkspaceFolder } from "../../../stubs/vscode"
+import { workspace, type WorkspaceFolder } from "../../../../../../tests/packages/stubs/vscode"
 
 const workspaceRoot = vscode.Uri.file("/ws")
 const cardUri = vscode.Uri.file("/ws/scene/003-rooftop.card/card.yaml")

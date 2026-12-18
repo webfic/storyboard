@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { stubScenes } from '../../../stubs/scenes';
+import { stubScenes } from '../../../../../../tests/packages/stubs/scenes';
 
 import { DraftHistoryArchiver } from '@storyboard/story-drafts';
 import { VscodeFileSystem } from '@/infrastructure/vscode/vscodeFileSystem';

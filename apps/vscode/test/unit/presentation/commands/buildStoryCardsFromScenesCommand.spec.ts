@@ -2,7 +2,7 @@ import * as vscode from "vscode"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { BuildStoryCardsFromScenesCommand } from "@/presentation/commands/buildStoryCardsFromScenesCommand"
-import { window, workspace } from "../../../stubs/vscode"
+import { window, workspace } from "../../../../../../tests/packages/stubs/vscode"
 
 const workspaceRoot = vscode.Uri.file("/ws")
 const traitProposal = { field: "traits", label: "특성", value: ["고집이 세다"], sourceScenes: ["001-rooftop"] }

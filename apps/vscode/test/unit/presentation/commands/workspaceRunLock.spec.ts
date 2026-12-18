@@ -5,7 +5,7 @@ import { WorkspaceCaches } from '@storyboard/story-cache';
 import { WorkspaceRunLocks } from '@storyboard/story-workspace';
 import { type IFileSystem } from '@storyboard/story-host';
 import { RunGate } from '../../../../../../packages/story-app/src/workspace/runGate';
-import { MemorySqlDatabaseHost } from "../../../stubs/memorySqlDatabase"
+import { MemorySqlDatabaseHost } from "../../../../../../tests/packages/stubs/memorySqlDatabase"
 import { runHoldingWorkspaceLock } from "@/presentation/commands/workspaceRunLock"
 
 const workspaceRoot = vscode.Uri.file("/ws")

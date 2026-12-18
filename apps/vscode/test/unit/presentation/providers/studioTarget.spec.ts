@@ -2,7 +2,7 @@ import * as vscode from "vscode"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { computeStudioTarget, resolveActiveStudioFocus } from "@/presentation/providers/studioTarget"
-import { TabInputCustom, TabInputText, Uri, type WorkspaceFolder } from "../../../stubs/vscode"
+import { TabInputCustom, TabInputText, Uri, type WorkspaceFolder } from "../../../../../../tests/packages/stubs/vscode"
 
 const workspaceFolder: WorkspaceFolder = {
   uri: Uri.file("/workspace/story") as never,

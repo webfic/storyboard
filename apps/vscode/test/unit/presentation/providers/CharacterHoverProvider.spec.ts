@@ -1,7 +1,7 @@
 import * as vscode from "vscode"
 import { describe, expect, it, vi } from "vitest"
 
-import { workspace, type WorkspaceFolder } from "../../../stubs/vscode"
+import { workspace, type WorkspaceFolder } from "../../../../../../tests/packages/stubs/vscode"
 import { buildCharacterHoverMarkdown, CharacterHoverProvider } from "@/presentation/providers/CharacterHoverProvider"
 import type { CharacterCard } from '@storyboard/story-format';
 

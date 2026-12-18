@@ -2,7 +2,7 @@ import * as vscode from "vscode"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { CardRemovalPrompt, describeRemovalPrompt } from "@/presentation/providers/cardRemovalPrompt"
-import { window } from "../../../stubs/vscode"
+import { window } from "../../../../../../tests/packages/stubs/vscode"
 
 const workspaceRoot = vscode.Uri.file("/ws")
 const cardUri = vscode.Uri.file("/ws/character/sera.card/card.yaml")

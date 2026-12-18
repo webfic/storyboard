@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest"
+
+import { critiqueCategories, critiqueCategoryLabels, critiqueScoring } from "../../../../packages/story-contracts/src/contracts/draftReview"
+import { resolveAgent, type ReviewCategory } from '../../../../packages/story-drafts/src/pipeline/reviewRouting';
+
+describe("review categories", () => {
+  it("labels and scores every critique category", () => {
+    for (const category of critiqueCategories) {
+      expect(critiqueCategoryLabels[category]?.length, `${category} label`).toBeGreaterThan(0)
+      expect(critiqueScoring.deduction[category].high, `${category} high`).toBeGreaterThan(
+        critiqueScoring.deduction[category].low
+      )
+    }
+  })
+
+  it("routes every review category or says out loud that it does not", () => {
+    const reviewCategories: readonly ReviewCategory[] = [...critiqueCategories, "continuity", "grammar"]
+
+    for (const category of reviewCategories) {
+      const expected = category === "grammar" ? undefined : expect.any(String)
+      expect(resolveAgent(category), `${category} routing`).toEqual(expected)
+    }
+  })
+})

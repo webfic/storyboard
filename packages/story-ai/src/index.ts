@@ -63,7 +63,6 @@ export { ChatGptLoginFlow } from '#ai/providers/chatGptLoginFlow';
 export { ChatGptOAuthError } from '#ai/providers/chatGptOAuth';
 export type { FetchLike } from '#ai/providers/chatGptOAuth';
 export { ChatGptProvider } from '#ai/providers/chatGptProvider';
-export { killRunningCliChildren } from '#ai/providers/nodeCliRunner';
 export { UsageMeter, type UsageMeterSession, isRunBudgetExceeded } from '#ai/rules/usageMeter';
 export {
   type StageUsage,

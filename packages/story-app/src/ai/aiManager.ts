@@ -3,7 +3,6 @@ import {
   ChatGptLoginFlow,
   ChatGptProvider,
   type FetchLike,
-  killRunningCliChildren,
 } from '@storyboard/story-ai';
 import type {
   AiConnectionResult,
@@ -79,9 +78,5 @@ export class AiManager {
       saveConnection: (connection) => secretStore.setOAuthConnection(providerId, connection),
       ...(fetchImpl === undefined ? {} : { fetch: fetchImpl }),
     });
-  }
-
-  public killRunningCliChildren(): void {
-    killRunningCliChildren();
   }
 }

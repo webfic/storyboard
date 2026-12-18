@@ -17,10 +17,12 @@ import {
   type StoryWorkspaceFolder,
 } from '@storyboard/story-format';
 import {
+  NodeCliRunner,
   NodeFileSystem,
   NodeHostProcess,
   NodeSqlDatabaseHost,
   NodeWorkspaceLocator,
+  killRunningCliChildren,
 } from '@storyboard/story-host-node';
 import { getStoryboardProjectPaths } from '@storyboard/story-model';
 import { NodeUri } from '@storyboard/story-host-node';
@@ -88,7 +90,7 @@ export class DesktopApplication {
 
   public async dispose(): Promise<void> {
     this.channelSubscription?.dispose();
-    this.engine?.application.ai.killRunningCliChildren();
+    killRunningCliChildren();
     await this.engine?.application.dispose();
     this.engine = undefined;
   }
@@ -144,6 +146,7 @@ export class DesktopApplication {
         configBridge: new ConfigBridge({ getConfiguration: () => configuration }),
         sqlDatabaseHost: new NodeSqlDatabaseHost(),
         hostProcess: new NodeHostProcess(),
+        cliRunner: new NodeCliRunner(),
         resourceRoots: [
           NodeUri.file(this.homePaths.home),
           ...(this.work === undefined ? [] : [getStoryboardProjectPaths(root).metadataDirectory]),

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { CliRunFailure, CliRunRequest, CliRunResult, ICliRunner } from '#ai/ports/cliRunner';
+import type { CliRunFailure, CliRunRequest, CliRunResult, ICliRunner } from '@storyboard/story-host';
 
 const stderrTailLimit: number = 4_000;
 

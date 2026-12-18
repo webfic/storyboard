@@ -27,6 +27,7 @@ import {
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
 import {
+  NodeCliRunner,
   NodeFileSystem,
   NodeHostProcess,
   NodeSqlDatabaseHost,
@@ -159,6 +160,7 @@ export function createCliContainer(options: CliContainerOptions): CliContainer {
       configBridge,
       sqlDatabaseHost: new NodeSqlDatabaseHost(),
       hostProcess: new NodeHostProcess(),
+      cliRunner: new NodeCliRunner(),
       ...(options.usageSink === undefined ? {} : { usageObserver: options.usageSink }),
       ...(options.runParameters === undefined ? {} : { runParameters: options.runParameters }),
       resourceRoots: [

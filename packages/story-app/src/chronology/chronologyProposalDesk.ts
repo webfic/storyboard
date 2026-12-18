@@ -7,38 +7,35 @@ import {
   type ProposedScenePlacement,
 } from '@storyboard/story-contracts';
 import {
-  ChronologyParseError,
-  STORYBOARD_RELATIVE_PATHS,
   chronologyProposalKey,
-  describeChronologyDay,
   describeChronologyProposal,
-  describeChronologyWhen,
-  emptyChronology,
-  emptyChronologyProposalBook,
-  isElementSlug,
-  joinStoryPath,
   orderChronologyProposals,
-  parseChronologyProposalBook,
-  readChronologyWhen,
-  describeBeatTime,
   reviseChronologyProposal,
   screenChronologyProposals,
-  serializeChronologyProposalBook,
-  type Beat,
-  type ChronologyEvent,
   type ChronologyProposal,
-  type ChronologyScene,
   type ChronologyProposalBook,
   type ChronologyProposalRevision,
   type ChronologyProposalScreening,
+  type ChronologyProposalStore,
+  type SkippedChronologyProposal,
+} from '@storyboard/story-chronology';
+import {
+  ChronologyParseError,
+  describeChronologyDay,
+  describeChronologyWhen,
+  emptyChronology,
+  isElementSlug,
+  readChronologyWhen,
+  describeBeatTime,
+  type Beat,
+  type ChronologyEvent,
+  type ChronologyScene,
   type ChronologyWhenReading,
   type OutlineSynopsis,
-  type SkippedChronologyProposal,
   type StoryChronology,
   type StoryUri,
   type StoryboardProject,
 } from '@storyboard/story-format';
-import type { IFileSystem } from '@storyboard/story-host';
 import type {
   CardRoster,
   ICardRepository,
@@ -48,8 +45,9 @@ import type {
   SceneRosterEntry,
 } from '@storyboard/story-model';
 
-import { loadChronologyLookup, type ChronologyLookup } from '#app/planning/chronologyLookup';
-import { buildAgentEvent, type ChronologyEditResult, type ChronologyManager } from '#app/planning/chronologyManager';
+import { loadChronologyLookup, type ChronologyLookup } from '#app/chronology/chronologyLookup';
+import { buildAgentEvent } from '#app/chronology/chronologyEventFields';
+import type { ChronologyEditResult, IChronologyRecords } from '#app/chronology/chronologyView';
 
 export interface ChronologyOutlineSource {
   loadSynopsis(workspaceRoot: StoryUri): Promise<OutlineSynopsis | undefined>;
@@ -61,9 +59,9 @@ export interface ChronologyProposalDeskDependencies {
   readonly scenes: ISceneRepository;
   readonly cards: ICardRepository;
   readonly outline: ChronologyOutlineSource;
-  readonly fileSystem: IFileSystem;
+  readonly store: ChronologyProposalStore;
   readonly aiGateway: AiGateway;
-  readonly manager: Pick<ChronologyManager, 'takeProposal'>;
+  readonly manager: Pick<IChronologyRecords, 'takeProposal'>;
 }
 
 export interface DescribedChronologyProposal {
@@ -295,10 +293,10 @@ export class ChronologyProposalDesk {
         attribution: projectUsageAttribution,
       });
     const built: BuiltProposals = buildProposals(proposed, context);
-    const book: ChronologyProposalBook = await this.readBook(workspaceRoot);
+    const book: ChronologyProposalBook = await this.dependencies.store.read(workspaceRoot);
     const screened: ChronologyProposalScreening = screenChronologyProposals(built.proposals, context.chronology, book.dropped);
     if (!isDryRun) {
-      await this.writeBook(workspaceRoot, { pending: screened.kept, dropped: book.dropped });
+      await this.dependencies.store.write(workspaceRoot, { pending: screened.kept, dropped: book.dropped });
     }
 
     return {
@@ -312,7 +310,7 @@ export class ChronologyProposalDesk {
   }
 
   public async pending(workspaceRoot: StoryUri): Promise<readonly DescribedChronologyProposal[]> {
-    const book: ChronologyProposalBook = await this.readBook(workspaceRoot);
+    const book: ChronologyProposalBook = await this.dependencies.store.read(workspaceRoot);
     if (book.pending.length === 0) {
       return [];
     }
@@ -328,7 +326,7 @@ export class ChronologyProposalDesk {
     selection: ChronologyProposalSelection,
     written?: string,
   ): Promise<ChronologyProposalDecision> {
-    const book: ChronologyProposalBook = await this.readBook(workspaceRoot);
+    const book: ChronologyProposalBook = await this.dependencies.store.read(workspaceRoot);
     const { found, missing } = selectProposals(book.pending, selection);
     if (missing.length > 0 || (written !== undefined && found.length !== 1)) {
       return {
@@ -351,12 +349,12 @@ export class ChronologyProposalDesk {
     }
 
     const pending: readonly ChronologyProposal[] = book.pending.filter((proposal) => !taken.includes(proposal));
-    await this.writeBook(workspaceRoot, { pending, dropped: book.dropped });
+    await this.dependencies.store.write(workspaceRoot, { pending, dropped: book.dropped });
     return { ok: true, taken: await this.describeLater(workspaceRoot, entered), dropped: [], failures, remaining: pending.length };
   }
 
   public async drop(workspaceRoot: StoryUri, selection: ChronologyProposalSelection): Promise<ChronologyProposalDecision> {
-    const book: ChronologyProposalBook = await this.readBook(workspaceRoot);
+    const book: ChronologyProposalBook = await this.dependencies.store.read(workspaceRoot);
     const { found, missing } = selectProposals(book.pending, selection);
     if (missing.length > 0) {
       return { ok: false, message: `받지 않은 제안 가운데 없습니다: ${missing.join(', ')}` };
@@ -365,7 +363,7 @@ export class ChronologyProposalDesk {
     const described: readonly DescribedChronologyProposal[] = await this.describeLater(workspaceRoot, found);
     const pending: readonly ChronologyProposal[] = book.pending.filter((proposal) => !found.includes(proposal));
     const dropped: readonly string[] = [...new Set([...book.dropped, ...found.map(chronologyProposalKey)])];
-    await this.writeBook(workspaceRoot, { pending, dropped });
+    await this.dependencies.store.write(workspaceRoot, { pending, dropped });
     return { ok: true, taken: [], dropped: described, failures: [], remaining: pending.length };
   }
 
@@ -431,22 +429,5 @@ export class ChronologyProposalDesk {
     return typeof context === 'string'
       ? proposals.map((proposal) => ({ proposal, line: proposal.id }))
       : this.describeAll(proposals, context);
-  }
-
-  private bookUri(workspaceRoot: StoryUri): StoryUri {
-    return joinStoryPath(workspaceRoot, ...STORYBOARD_RELATIVE_PATHS.chronologyProposals.split('/'));
-  }
-
-  private async readBook(workspaceRoot: StoryUri): Promise<ChronologyProposalBook> {
-    const uri: StoryUri = this.bookUri(workspaceRoot);
-    return (await this.dependencies.fileSystem.exists(uri))
-      ? parseChronologyProposalBook(new TextDecoder().decode(await this.dependencies.fileSystem.readFile(uri)))
-      : emptyChronologyProposalBook;
-  }
-
-  private async writeBook(workspaceRoot: StoryUri, book: ChronologyProposalBook): Promise<void> {
-    const { fileSystem } = this.dependencies;
-    await fileSystem.createDirectory(joinStoryPath(workspaceRoot, ...STORYBOARD_RELATIVE_PATHS.cacheDirectory.split('/')));
-    await fileSystem.writeFile(this.bookUri(workspaceRoot), new TextEncoder().encode(serializeChronologyProposalBook(book)));
   }
 }

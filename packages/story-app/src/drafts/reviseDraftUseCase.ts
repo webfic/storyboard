@@ -18,6 +18,7 @@ import {
   draftGenerationTraceKind,
   draftRevisionTraceKind,
 } from '@storyboard/story-contracts';
+import { chronologyCheckLines, chronologyPromptLines, type ChronologyTelling } from '@storyboard/story-chronology';
 import {
   type StoryUri,
   type NarrationDirective,
@@ -29,11 +30,8 @@ import {
   type Draft,
   type ProjectSetting,
   sceneBeatText,
-  chronologyCheckLines,
-  chronologyPromptLines,
   createDraft,
   formatBibleFactLines,
-  type ChronologyTelling,
   formatCharacterProfileLines,
   storyStateFactLines,
   parseDraft,
@@ -58,7 +56,7 @@ import {
 } from '#app/drafts/finalBeatCoverageTracer';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
-import { focalOf, tellingOf, type SceneChronologyTeller } from '#app/memory/sceneChronologyTeller';
+import { focalOf, tellingOf, type SceneChronologyTeller } from '#app/chronology/sceneChronologyTeller';
 import type { StoryLedger } from '@storyboard/story-memory';
 import { formatAugmentCards, type StoryboardAiService } from '@storyboard/story-ai';
 import type { AiProviderRegistry } from '@storyboard/story-ai';

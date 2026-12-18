@@ -2,15 +2,13 @@ import { describe, expect, it } from "vitest"
 import {
   chronologyProposalKey,
   describeChronologyProposal,
-  emptyChronologyProposalBook,
   orderChronologyProposals,
-  parseChronologyProposalBook,
   reviseChronologyProposal,
   screenChronologyProposals,
-  serializeChronologyProposalBook,
   type ChronologyProposal,
-  type StoryChronology
-} from "@storyboard/story-format"
+} from "@storyboard/story-chronology"
+import { emptyChronologyProposalBook, parseChronologyProposalBook, serializeChronologyProposalBook } from "../../../../../../packages/story-chronology/src/rules/chronologyProposals"
+import { type StoryChronology } from "@storyboard/story-format"
 import { coerceProposedChronology } from "@storyboard/story-contracts"
 
 const sceneA = "a0000000-0000-4000-8000-000000000001"

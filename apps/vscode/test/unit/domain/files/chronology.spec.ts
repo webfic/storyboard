@@ -3,17 +3,19 @@ import { describe, expect, it } from "vitest"
 import {
   arrangeChronology,
   describeChronologyRowTime,
-  describeChronologyWhen,
   findChronologyIssues,
-  parseStoryChronology,
-  readChronologyWhen,
-  removeCardFromChronology,
   removeSceneFromChronology,
-  serializeStoryChronology,
   type ChronologyFinding,
   type ChronologyRemoval,
   type ChronologySceneSketch,
   type ChronologyTable,
+} from "@storyboard/story-chronology"
+import { removeCardFromChronology } from "../../../../../../packages/story-chronology/src/rules/chronologyEdits"
+import {
+  describeChronologyWhen,
+  parseStoryChronology,
+  readChronologyWhen,
+  serializeStoryChronology,
   type ChronologyWhenReading,
   type StoryChronology,
 } from "@storyboard/story-format"

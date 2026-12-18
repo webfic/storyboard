@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest"
+import { findCoveringEvents, listToldDayEvents } from "@storyboard/story-chronology"
 import {
-  findCoveringEvents,
-  listToldDayEvents,
   tellOffscreen,
   type BeatTime,
   type SceneBeat,
-  type StoryChronology
+  type StoryChronology,
 } from "@storyboard/story-format"
 
 const at = (day: number, clock: string): BeatTime => ({ day, clock, from: "author" })

@@ -1,8 +1,8 @@
 import type { WorkspaceCards } from '@storyboard/story-cards';
 import type { IFileSystem } from '@storyboard/story-host';
 import type { SceneStores } from '#app/composition/sceneStores';
+import { ChronologyRepository } from '@storyboard/story-chronology';
 import {
-  ChronologyRepository,
   OutlineRepository,
   ProjectRepository,
   SceneSeedRepository,

@@ -1,8 +1,8 @@
 import type { DoctorCheck } from '@/commands/doctorCheck';
-import { describeChronologyFinding } from '@storyboard/story-app';
+import { type ChronologyFinding, describeChronologyFinding, isChronologyConflict } from '@storyboard/story-app';
 import type { CliContainer } from '@/container';
 import type { ChronologyView, ConfirmationOverview, OpenConfirmation } from '@storyboard/story-app';
-import { ChronologyParseError, isChronologyConflict, type ChronologyFinding } from '@storyboard/story-format';
+import { ChronologyParseError } from '@storyboard/story-format';
 
 const label: string = '연대기';
 const fix: string = 'storyboard chronology show';
@@ -22,8 +22,8 @@ function describeAll(findings: readonly ChronologyFinding[], view: ChronologyVie
   return findings.map((finding) => describeChronologyFinding(finding, view.names)).join(' / ');
 }
 
-async function checkProposals(container: Pick<CliContainer, 'chronologyProposals' | 'workspaceRoot'>): Promise<DoctorCheck[]> {
-  const pending: number = (await container.chronologyProposals.pending(container.workspaceRoot)).length;
+async function checkProposals(container: Pick<CliContainer, 'chronology' | 'workspaceRoot'>): Promise<DoctorCheck[]> {
+  const pending: number = (await container.chronology.proposals.pending(container.workspaceRoot)).length;
   return pending === 0
     ? []
     : [
@@ -73,7 +73,7 @@ async function checkConfirmations(container: Pick<CliContainer, 'drafts' | 'work
 }
 
 export async function checkChronology(
-  container: Pick<CliContainer, 'chronology' | 'chronologyProposals' | 'drafts' | 'workspaceRoot'>,
+  container: Pick<CliContainer, 'chronology' | 'drafts' | 'workspaceRoot'>,
 ): Promise<DoctorCheck[]> {
   const view: ChronologyView | DoctorCheck = await readView(container);
   if ('status' in view) {

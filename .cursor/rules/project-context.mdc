@@ -102,6 +102,7 @@ packages/story-ai/src/             # AiGateway (what the flows use), providers, 
 packages/story-cards/src/          # Card bundles and stores, card rules, ports the upper modules implement (flow in story-app/src/cards/)
 packages/story-scenes/src/         # Scene bundles, structure, chapter plan, scene numbering (flow in story-app/src/scenes/)
 packages/story-planning/src/       # Project contract, outline and scene seed stores, composition presets, story features (flow in story-app/src/planning/)
+packages/story-chronology/src/     # Chronology rules (table, checks, edits, knowledge, proposals, telling, off-screen coverage) and stores (flow and ChronologyManager in story-app/src/chronology/)
 packages/story-memory/src/         # Story-state ledger, chapter summaries, card and scene memory (flow in story-app/src/memory/)
 packages/story-drafts/src/         # The scene pipeline's stages (pipeline/), draft stores, revision plans, draft history (flow, runner and stage order in story-app/src/drafts/)
 packages/story-notes/src/          # Note sources, absorb store, note rules (flow in story-app/src/notes/)

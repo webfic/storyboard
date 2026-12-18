@@ -380,6 +380,7 @@
     "@storyboard/story-app": "*",
     "@storyboard/story-cache": "*",
     "@storyboard/story-cards": "*",
+    "@storyboard/story-chronology": "*",
     "@storyboard/story-contracts": "*",
     "@storyboard/story-drafts": "*",
     "@storyboard/story-format": "*",

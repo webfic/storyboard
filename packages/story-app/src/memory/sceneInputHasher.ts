@@ -1,6 +1,6 @@
 import { SceneContextReader } from '#app/memory/sceneContextReader';
-import { SceneChronologyTeller, tellingOf } from '#app/memory/sceneChronologyTeller';
-import { ChronologyRepository } from '@storyboard/story-planning';
+import { SceneChronologyTeller, tellingOf } from '#app/chronology/sceneChronologyTeller';
+import { ChronologyRepository } from '@storyboard/story-chronology';
 import {
   computeSceneInputHash,
   deriveSceneGrounding,
@@ -13,8 +13,8 @@ import {
 import type {
   StoryboardProjectPaths,
 } from '@storyboard/story-model';
+import { chronologyHashInput } from '@storyboard/story-chronology';
 import {
-  chronologyHashInput,
   type BibleFact,
   type ChronologyHashInput,
   type ProjectFormat,

@@ -15,12 +15,11 @@ import {
   computeSceneInputHash,
   sceneNarrationHashInput,
 } from '@storyboard/story-model';
+import { chronologyHashInput, type ChronologyTelling } from '@storyboard/story-chronology';
 import {
-  chronologyHashInput,
   formatBibleFactLines,
   parseSceneFileName,
   type ChronologyHashInput,
-  type ChronologyTelling,
   SceneParseError,
   type NarrationDirective,
   findUnknownBeatCast,
@@ -44,7 +43,7 @@ import {
   warningOf,
   type SceneChronologyReading,
   type SceneChronologyTeller,
-} from '#app/memory/sceneChronologyTeller';
+} from '#app/chronology/sceneChronologyTeller';
 import type { SceneInputHasher } from '#app/memory/sceneInputHasher';
 import type { StoryLedger } from '@storyboard/story-memory';
 import type { AiGateway } from '@storyboard/story-ai';

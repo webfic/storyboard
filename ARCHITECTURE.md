@@ -279,14 +279,14 @@ events:
 - 엔진은 카드와 씬을 uuid로 가리키므로 씬 이름을 바꿔도 이 파일은 그대로다. `scene remove`는 그 씬의 자리를 지우고, 그 씬을 가리키던 `reveal`·`learns`를 다음 씬(마지막 씬이면 앞 씬)으로 옮긴 뒤 알려 준다. `card remove`는 그 카드를 사건의 `who`·`knows`·`learns`·`place`에서 빼고, `--force` 전에 이 파일을 가리키는 곳으로 보여 준다.
 - 표의 순서는 날, 그 안에서 때(`clock`이나 `part`)의 시각, 때가 없는 줄은 그날 맨 뒤에 읽는 순서다(`arrangeChronology`). 때가 있는 줄과 같은 날에 놓인, 때가 없는 줄은 «때 모름»으로 보인다(`describeChronologyRowTime`). 생성은 순서가 아니라 시각을 견주므로, 때가 없는 씬에는 같은 날의 사건을 앞선 일로 전하지 않는다.
 - `chronology show`와 `doctor`는 모델 없이 어긋남을 찾는다. 한 인물이 같은 날 같은 시각에 두 곳에 있음(경고), 같은 때(`part`)에 두 곳에 있음(살펴볼 것), 회상 표시 없이 앞 씬보다 이른 씬, 알게 되는 씬에 나오지 않는 인물, 없는 씬·카드를 가리키는 항목이다. 읽지 못하는 파일은 `doctor`의 실패다.
-- 생성은 씬마다 연대기에서 알릴 것을 고른다(`format/chronologyTelling.ts`, 읽기는 `memory/sceneChronologyTeller.ts`). 씬이 날에 놓였으면 읽는 순서로 앞 씬(회상 씬은 건너뛴다)과의 간격과, 씬 인물이 마지막으로 나온 씬 뒤의 사건 가운데 알려도 되는 것(최근 8줄)을 `[씬 사이]`로 뼈대와 배우 뼈대의 중재에 넘긴다(`buildSkeletonContext`). 날짜와 «N일째»는 넘기지 않고, 사건마다 시점 인물이 아는지를 적는다. 퇴고에는 같은 줄이 «씬 사이 —»로 설정에 간다.
-- 알려도 되는지는 `format/chronologyKnowledge.ts`가 정한다. `reveal`이 지금 씬보다 뒤이거나 그 순서를 모르면 비밀이고, 비밀은 `tell: true`이며 아는 인물(`knows`, 비면 `who`, 앞 씬에서 `learns`한 인물)이 씬에 있을 때만 알린다. 밝히는 씬에서는 그 사건을 «이 씬에서 밝혀짐»과 함께 넘긴다. `scene plot`의 화면 밖 채우기(`listToldDayEvents`)도 같은 규칙을 쓴다.
+- 생성은 씬마다 연대기에서 알릴 것을 고른다(`story-chronology`의 `rules/chronologyTelling.ts`, 읽기는 `story-app`의 `chronology/sceneChronologyTeller.ts`). 씬이 날에 놓였으면 읽는 순서로 앞 씬(회상 씬은 건너뛴다)과의 간격과, 씬 인물이 마지막으로 나온 씬 뒤의 사건 가운데 알려도 되는 것(최근 8줄)을 `[씬 사이]`로 뼈대와 배우 뼈대의 중재에 넘긴다(`buildSkeletonContext`). 날짜와 «N일째»는 넘기지 않고, 사건마다 시점 인물이 아는지를 적는다. 퇴고에는 같은 줄이 «씬 사이 —»로 설정에 간다.
+- 알려도 되는지는 `story-chronology`의 `rules/chronologyKnowledge.ts`가 정한다. `reveal`이 지금 씬보다 뒤이거나 그 순서를 모르면 비밀이고, 비밀은 `tell: true`이며 아는 인물(`knows`, 비면 `who`, 앞 씬에서 `learns`한 인물)이 씬에 있을 때만 알린다. 밝히는 씬에서는 그 사건을 «이 씬에서 밝혀짐»과 함께 넘긴다. `scene plot`의 화면 밖 채우기(`listToldDayEvents`)도 같은 규칙을 쓴다.
 - 알리지 않는 비밀 가운데 씬 인물이 얽힌 것은 연속성 검사에만 `[밝히지 않은 일]`로 간다(초고 확인에서는 이야기 상태 추출에도 같은 줄이 가서 그 비밀에 닿는 항목이 원장에 들어가지 않게 한다, §4.10). 검사가 `secret`으로 표시한 지적과 이유가 비밀 줄과 겹치는 지적은 재작성에 이유 없이 «이 사실을 정하지 말 것»으로 간다(`rewriteReasonOf`). 일관성 검사, 비평, 재작성 프롬프트에는 비밀이 가지 않는다.
 - 씬에 알리는 내용(`chronologyHashInput`)은 씬 입력 해시(§4.10)에 들어가 «낡음»을 정한다. 연대기가 없거나 비었거나 그 씬에 알릴 것이 없으면 해시와 프롬프트는 그대로다. 읽지 못하는 연대기는 경고를 남기고 그 생성에 쓰지 않는다.
-- 에이전트는 이 파일을 스스로 쓰지 않는다. `chronology propose`는 작품 개요, 인물·배경 카드, 씬의 때·요약·비트, 지금의 연대기를 `chronologyProposal`에 넘겨 1일째, 씬이 놓일 날, 씬 밖의 사건을 근거(`source`·`why`)와 함께 받고(`planning/chronologyProposalDesk.ts`), 이미 적힌 것, 작가가 버린 것, 겹치는 것을 뺀 뒤(`format/chronologyProposals.ts`) `.storyboard/cache/chronology-proposals.json`에 남긴다. 다시 제안하면 남은 제안을 바꾸고, 버린 제안의 열쇠는 남겨 같은 제안을 다시 하지 않는다. 사건의 `tell`은 제안하지 않는다(작가가 정한다).
+- 에이전트는 이 파일을 스스로 쓰지 않는다. `chronology propose`는 작품 개요, 인물·배경 카드, 씬의 때·요약·비트, 지금의 연대기를 `chronologyProposal`에 넘겨 1일째, 씬이 놓일 날, 씬 밖의 사건을 근거(`source`·`why`)와 함께 받고(`chronology/chronologyProposalDesk.ts`, 받은 제안의 캐시는 `story-chronology`의 `ChronologyProposalStore`), 이미 적힌 것, 작가가 버린 것, 겹치는 것을 뺀 뒤(`format/chronologyProposals.ts`) `.storyboard/cache/chronology-proposals.json`에 남긴다. 다시 제안하면 남은 제안을 바꾸고, 버린 제안의 열쇠는 남겨 같은 제안을 다시 하지 않는다. 사건의 `tell`은 제안하지 않는다(작가가 정한다).
 - 제안은 작가가 `chronology interview`(터미널은 하나씩 고르고, 에이전트는 `--step --json`으로 하나씩 받아 작가에게 묻는다)나 `chronology take`·`drop`으로 정한다. 받은 것만 `from: agent`로 들어가고(`ChronologyManager.takeProposal`), 그 사이 작가가 같은 자리를 적었으면 받지 않는다. 고쳐서 받으면(`--write`) 씬은 날을, 사건은 `what`을 바꾼다. 받은 뒤 초고가 새로 «낡음»이 된 씬과 `state reseal` 명령을 알려 준다(봉인은 원장 항목과 그 초고의 «낡음» 표시를 함께 지운다). 제안 파일은 캐시라 다른 기기로 넘어가지 않고, 남은 제안은 `chronology show`와 `doctor`가 알려 준다.
-- `chronology scene <사건>`은 사건 하나를 씬으로 옮긴다(`planning/eventSceneMaker.ts`). 사건의 날보다 이르거나 같은 날에 놓인 마지막 씬 뒤(또는 `--after`)에 스튜디오의 씬 만들기로 씬을 끼우고(모델 호출 1회), 씬 머리말에 사건의 `who`·`place`·때를 적고, 비트가 비었으면 사건의 `what`을 첫 비트로 적는다. 그 뒤 `ChronologyManager.moveEventToScene`이 한 번의 쓰기로 사건을 지우고 새 씬을 사건의 날(이야기 앞이면 `aside: past`)에 놓아, 같은 일이 사건과 씬에 함께 남지 않는다. 사건의 `reveal` 씬보다 앞자리는 받지 않는다. 연대기를 고치지 못하면 만든 씬은 남기고 고치는 명령을 알려 준다.
-- VSCode의 연대기 화면은 `planning/chronologyBoardMaker.ts`가 만든 표 자료(`ChronologyBoard`: 날, 그날의 씬과 사건, 인물, 날에 놓이지 않은 씬, 어긋남)를 RPC `chronology.board`로 받아 그린다. 연대기 보기(`ChronologyManager.view`)를 그대로 쓰고, 씬·카드의 파일 경로(작품 기준)를 함께 실어 `chronology.open`으로 연다. 어긋남 문구(`planning/chronologyFindingText.ts`)는 CLI의 `chronology show`·`doctor`와 같은 것을 쓴다. 제안은 스튜디오의 질문 창구(`StudioQuestionDesk`, 작품 범위)로 받는다.
+- `chronology scene <사건>`은 사건 하나를 씬으로 옮긴다(`chronology/eventSceneMaker.ts`). 사건의 날보다 이르거나 같은 날에 놓인 마지막 씬 뒤(또는 `--after`)에 스튜디오의 씬 만들기로 씬을 끼우고(모델 호출 1회), 씬 머리말에 사건의 `who`·`place`·때를 적고, 비트가 비었으면 사건의 `what`을 첫 비트로 적는다. 그 뒤 `ChronologyManager.moveEventToScene`이 한 번의 쓰기로 사건을 지우고 새 씬을 사건의 날(이야기 앞이면 `aside: past`)에 놓아, 같은 일이 사건과 씬에 함께 남지 않는다. 사건의 `reveal` 씬보다 앞자리는 받지 않는다. 연대기를 고치지 못하면 만든 씬은 남기고 고치는 명령을 알려 준다.
+- VSCode의 연대기 화면은 `chronology/chronologyBoardMaker.ts`가 만든 표 자료(`ChronologyBoard`: 날, 그날의 씬과 사건, 인물, 날에 놓이지 않은 씬, 어긋남)를 RPC `chronology.board`로 받아 그린다. 연대기 보기(`ChronologyManager.view`)를 그대로 쓰고, 씬·카드의 파일 경로(작품 기준)를 함께 실어 `chronology.open`으로 연다. 어긋남 문구(`planning/chronologyFindingText.ts`)는 CLI의 `chronology show`·`doctor`와 같은 것을 쓴다. 제안은 스튜디오의 질문 창구(`StudioQuestionDesk`, 작품 범위)로 받는다.
 
 ### 4.2 카드 번들 (`character/`·`background/`)
 
@@ -1150,7 +1150,7 @@ CLI에 없는 기능이 확장에 생기지 않도록 `apps/cli/test/parity.test
 ### 12.1 계층 구조
 
 내부 계층은 공용 어휘 패키지와 모듈 패키지에 있고 모든 앱이 공유한다. 패키지는 세 층이다 —
-맨 위의 `story-app`은 어느 패키지든 쓴다. 모듈 패키지(`story-cards`·`story-scenes`·`story-planning`·
+맨 위의 `story-app`은 어느 패키지든 쓴다. 모듈 패키지(`story-cards`·`story-scenes`·`story-planning`·`story-chronology`·
 `story-memory`·`story-drafts`·`story-notes`·`story-interviews`·`story-studio`·`story-workspace`·`story-novel`)는
 나란히 놓여 서로를 모르고 바탕 패키지만 쓴다. 바탕 패키지는 `story-ai` ← `story-settings` ← `story-bundles` ←
 `story-cache` ← `story-host-node` ← `story-host` ← `story-model` ← `story-rpc` ← `story-contracts` ←

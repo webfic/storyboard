@@ -1,7 +1,12 @@
-import type { BeatTime } from '#format/element/beatTime';
-import { minuteRangeOf } from '#format/format/beatTimetable';
-import type { ChronologyEvent, ChronologyScene, StoryChronology } from '#format/format/chronology';
-import { isToldAt, type SceneInReadingOrder } from '#format/format/chronologyKnowledge';
+import {
+  type BeatTime,
+  type ChronologyEvent,
+  type ChronologyScene,
+  minuteRangeOf,
+  type StoryChronology,
+} from '@storyboard/story-format';
+
+import { isToldAt, type SceneInReadingOrder } from '#chronology/rules/chronologyKnowledge';
 
 export interface OffscreenSpan {
   readonly who: string;

@@ -6,13 +6,12 @@ import {
   type ISceneRepository,
   type SceneRosterEntry,
 } from '@storyboard/story-model';
+import { removeSceneFromChronology, type ChronologyRemoval } from '@storyboard/story-chronology';
 import {
   draftRevisionRelativeDirectory,
   joinStoryPath,
-  removeSceneFromChronology,
   retargetRemovedSceneWindows,
   sceneCacheRelativeDirectory,
-  type ChronologyRemoval,
   type StoryChronology,
   type RemovedSceneNeighbours,
   type Statement,

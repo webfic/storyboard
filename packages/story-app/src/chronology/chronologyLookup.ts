@@ -1,5 +1,6 @@
 import type { ElementBundle } from '@storyboard/story-contracts';
-import type { ChronologySceneSketch, StoryUri } from '@storyboard/story-format';
+import { type ChronologySceneSketch } from '@storyboard/story-chronology';
+import { type StoryUri } from '@storyboard/story-format';
 import type {
   CardRoster,
   ICardRepository,

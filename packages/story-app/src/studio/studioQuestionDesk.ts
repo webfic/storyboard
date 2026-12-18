@@ -30,7 +30,7 @@ import type {
   ChronologyProposalDecision,
   ChronologyProposalDesk,
   DescribedChronologyProposal,
-} from '#app/planning/chronologyProposalDesk';
+} from '#app/chronology/chronologyProposalDesk';
 import type { SceneAnswerResult, SceneQuestionDesk, SceneQuestionLookup } from '#app/scenes/sceneQuestionDesk';
 
 export interface StudioQuestionDeskDependencies {

@@ -106,20 +106,19 @@ export type {
 } from '#app/planning/completeStoryScenesUseCase';
 export type { SeedScenesResult } from '#app/planning/seedScenesUseCase';
 export type { ProjectManager } from '#app/planning/projectManager';
-export type {
-  ChronologyEditResult,
-  ChronologyEventFields,
-  ChronologyView,
-} from '#app/planning/chronologyManager';
+export type { ChronologyEditResult, ChronologyView } from '#app/chronology/chronologyView';
+export type { ChronologyEventFields } from '#app/chronology/chronologyEventFields';
+export type { ChronologyFinding, ChronologyRow } from '@storyboard/story-chronology';
+export { describeChronologyRowTime, isChronologyConflict } from '@storyboard/story-chronology';
 export type {
   ChronologyProposalDecision,
   ChronologyProposalRun,
   DescribedChronologyProposal,
-} from '#app/planning/chronologyProposalDesk';
+} from '#app/chronology/chronologyProposalDesk';
 export type { ConfirmationOverview, OpenConfirmation } from '#app/drafts/draftConfirmations';
-export type { EventScenePlan, EventSceneResult } from '#app/planning/eventSceneMaker';
-export type { ChronologyBoardMaker, ChronologyBoardResult } from '#app/planning/chronologyBoardMaker';
-export { describeChronologyFinding } from '#app/planning/chronologyFindingText';
+export type { EventScenePlan, EventSceneResult } from '#app/chronology/eventSceneMaker';
+export type { ChronologyBoardMaker, ChronologyBoardResult } from '#app/chronology/chronologyBoardMaker';
+export { describeChronologyFinding } from '#app/chronology/chronologyFindingText';
 export type { StudioQuestionDesk, StudioQuestionListing, StudioQuestionAnswerResult } from '#app/studio/studioQuestionDesk';
 export {
   passedQuestionId,

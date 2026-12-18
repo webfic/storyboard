@@ -32,6 +32,9 @@
       "@storyboard/story-cards": [
         "../story-cards/src/index.ts"
       ],
+      "@storyboard/story-chronology": [
+        "../story-chronology/src/index.ts"
+      ],
       "@storyboard/story-planning": [
         "../story-planning/src/index.ts"
       ],

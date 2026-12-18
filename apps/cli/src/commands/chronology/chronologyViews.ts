@@ -1,13 +1,12 @@
-import { describeChronologyFinding, type ChronologyView } from '@storyboard/story-app';
 import {
-  describeChronologyDay,
-  describeChronologyRowTime,
-  describeChronologyWhen,
-  isChronologyConflict,
   type ChronologyFinding,
   type ChronologyRow,
-  type StoryChronology,
-} from '@storyboard/story-format';
+  type ChronologyView,
+  describeChronologyFinding,
+  describeChronologyRowTime,
+  isChronologyConflict,
+} from '@storyboard/story-app';
+import { describeChronologyDay, describeChronologyWhen, type StoryChronology } from '@storyboard/story-format';
 
 function nameOf(names: ReadonlyMap<string, string>, id: string): string {
   return names.get(id) ?? id;

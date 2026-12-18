@@ -3,13 +3,9 @@ import type {
   IChronologyRepository,
   ICardReferenceHolder,
 } from '@storyboard/story-model';
-import {
-  STORYBOARD_RELATIVE_PATHS,
-  removeCardFromChronology,
-  type ChronologyRemoval,
-  type StoryChronology,
-  type StoryUri,
-} from '@storyboard/story-format';
+import { STORYBOARD_RELATIVE_PATHS, type StoryChronology, type StoryUri } from '@storyboard/story-format';
+
+import { removeCardFromChronology, type ChronologyRemoval } from '#chronology/rules/chronologyEdits';
 
 const untouched: CardReferenceRemoval = { referencingPaths: [], droppedLines: [], writes: [] };
 

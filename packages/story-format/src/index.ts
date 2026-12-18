@@ -12,7 +12,7 @@ export {
 } from '#format/element/character';
 export type { ElementHeader } from '#format/element/elementHeader';
 export { getElementDisplayName } from '#format/element/elementHeader';
-export { isElementSlug } from '#format/element/elementId';
+export { isElementId, isElementSlug } from '#format/element/elementId';
 export type { ElementKind } from '#format/element/elementKind';
 export { elementKinds, isElementKind } from '#format/element/elementKind';
 export type { StatementFacetId } from '#format/element/facetCatalog';
@@ -147,11 +147,15 @@ export { parseStoryStructure, serializeStoryStructure } from '#format/format/str
 export type {
   ChronologyEvent,
   ChronologyLearning,
+  ChronologyOrigin,
   ChronologyScene,
+  ChronologyWhen,
   StoryChronology,
 } from '#format/format/chronology';
 export {
   ChronologyParseError,
+  chronologyEventSchema,
+  chronologySceneSchema,
   emptyChronology,
   parseStoryChronology,
   serializeStoryChronology,
@@ -160,32 +164,13 @@ export type { ChronologyWhenReading } from '#format/format/chronologyWhen';
 export {
   describeChronologyDay,
   chronologyDayIndex,
+  chronologyMinuteOfDay,
   describeChronologyPoint,
   describeChronologyWhen,
+  describeStoryAgo,
   readChronologyWhen,
 } from '#format/format/chronologyWhen';
-export type { ChronologyRow, ChronologySceneSketch, ChronologyTable } from '#format/format/chronologyTable';
-export { arrangeChronology, describeChronologyRowTime } from '#format/format/chronologyTable';
-export type { ChronologyFinding, ChronologySpot } from '#format/format/chronologyChecks';
-export { findChronologyIssues, isChronologyConflict } from '#format/format/chronologyChecks';
-export type { ChronologyRemoval } from '#format/format/chronologyEdits';
-export type {
-  ChronologyProposal,
-  ChronologyProposalBook,
-  ChronologyProposalRevision,
-  ChronologyProposalScreening,
-  SkippedChronologyProposal,
-} from '#format/format/chronologyProposals';
-export {
-  chronologyProposalKey,
-  describeChronologyProposal,
-  emptyChronologyProposalBook,
-  orderChronologyProposals,
-  parseChronologyProposalBook,
-  reviseChronologyProposal,
-  screenChronologyProposals,
-  serializeChronologyProposalBook,
-} from '#format/format/chronologyProposals';
+export type { ChronologyCheckReason, ChronologyHashInput, ToldChronology } from '#format/format/toldChronology';
 export {
   confirmationEntry,
   describeConfirmationItem,
@@ -203,7 +188,6 @@ export type {
   DraftConfirmationItem,
   ReceivedConfirmation,
 } from '#format/format/draftConfirmation';
-export { removeCardFromChronology, removeSceneFromChronology } from '#format/format/chronologyEdits';
 export type {
   KnownAppointment,
   SceneAnswer,
@@ -221,15 +205,6 @@ export {
 } from '#format/format/sceneQuestions';
 export type { AuthorValueCarry, UnplacedAuthorValue } from '#format/format/sceneBeatCarry';
 export { carryAuthorBeatValues, hasAuthorBeatValues, placeSceneStart, removeSceneStart } from '#format/format/sceneBeatCarry';
-export { findCoveringEvents, listToldDayEvents } from '#format/format/offscreenCoverage';
-export type { ChronologyHashInput, ChronologyTelling, ToldChronology } from '#format/format/chronologyTelling';
-export {
-  chronologyCheckLines,
-  chronologyHashInput,
-  chronologyPromptLines,
-  describeToldChronology,
-  tellChronology,
-} from '#format/format/chronologyTelling';
 export type { OffscreenTelling } from '#format/format/offscreenTelling';
 export { tellOffscreen } from '#format/format/offscreenTelling';
 export {
@@ -369,7 +344,7 @@ export { BeatTelling, tellOpeningTime } from '#format/format/beatTelling';
 export type { ToldTimetableBeat } from '#format/format/beatTelling';
 export { upgradeBeatsFile } from '#format/format/beatUpgrade';
 export type { UpgradedBeatsFile, UpgradedBeatTime } from '#format/format/beatUpgrade';
-export { arrangeTimetable, findTimetableIssues, guessAsideFromNote, measureMinutesBetween } from '#format/format/beatTimetable';
+export { arrangeTimetable, findTimetableIssues, guessAsideFromNote, measureMinutesBetween, minuteRangeOf } from '#format/format/beatTimetable';
 export type { BeatPresence, BeatRelation, TimetableBeat, TimetableIssue } from '#format/format/beatTimetable';
 export { readMissingGitignoreEntries, mergeStoryboardGitignore } from '#format/format/gitignore';
 export type {

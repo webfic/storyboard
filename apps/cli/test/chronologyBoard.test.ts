@@ -64,7 +64,7 @@ async function writeScene(stem: string, cast: readonly string[], beat: string): 
 }
 
 async function board(): Promise<ChronologyBoard> {
-  const made: ChronologyBoardResult = await application.chronologyBoard.make(NodeUri.file(workspace));
+  const made: ChronologyBoardResult = await application.chronology.board.make(NodeUri.file(workspace));
   if (!made.ok) {
     throw new Error(made.message);
   }
@@ -167,7 +167,7 @@ describe('the chronology board for VS Code (#339 step 13)', () => {
     mkdirSync(join(workspace, '.storyboard'), { recursive: true });
     writeFileSync(join(workspace, '.storyboard', 'chronology.yaml'), 'scenes: [not, a, list, of, placements\n');
 
-    const made: ChronologyBoardResult = await application.chronologyBoard.make(NodeUri.file(workspace));
+    const made: ChronologyBoardResult = await application.chronology.board.make(NodeUri.file(workspace));
 
     expect(made.ok).toBe(false);
   });

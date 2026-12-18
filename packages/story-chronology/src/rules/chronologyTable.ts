@@ -1,13 +1,15 @@
-import type { SceneAnchor } from '#format/element/beatTime';
-import type { Beat } from '#format/element/scene';
-import type {
-  ChronologyEvent,
-  ChronologyOrigin,
-  ChronologyScene,
-  ChronologyWhen,
-  StoryChronology,
-} from '#format/format/chronology';
-import { chronologyDayIndex, chronologyMinuteOfDay, describeChronologyPoint } from '#format/format/chronologyWhen';
+import {
+  type Beat,
+  chronologyDayIndex,
+  type ChronologyEvent,
+  chronologyMinuteOfDay,
+  type ChronologyOrigin,
+  type ChronologyScene,
+  type ChronologyWhen,
+  describeChronologyPoint,
+  type SceneAnchor,
+  type StoryChronology,
+} from '@storyboard/story-format';
 
 export interface ChronologySceneSketch {
   readonly id: string;

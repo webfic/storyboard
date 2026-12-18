@@ -1,5 +1,16 @@
-import { describeTimePoint } from '#format/format/beatTimeText';
-import type { ChronologyEvent, ChronologyWhen, StoryChronology } from '#format/format/chronology';
+import {
+  type ChronologyCheckReason,
+  type ChronologyEvent,
+  type ChronologyHashInput,
+  type ChronologyWhen,
+  describeChronologyPoint,
+  describeChronologyWhen,
+  describeStoryAgo,
+  describeTimePoint,
+  type StoryChronology,
+  type ToldChronology,
+} from '@storyboard/story-format';
+
 import {
   isInvolved,
   isSecretAt,
@@ -7,16 +18,13 @@ import {
   knowersAt,
   learnersHere,
   learnersLater,
-} from '#format/format/chronologyKnowledge';
+} from '#chronology/rules/chronologyKnowledge';
 import {
   arrangeChronology,
   castOfScene,
   type ChronologyRow,
   type ChronologySceneSketch,
-} from '#format/format/chronologyTable';
-import { describeChronologyPoint, describeChronologyWhen, describeStoryAgo } from '#format/format/chronologyWhen';
-
-export type ChronologyCheckReason = 'secret' | 'no-knower';
+} from '#chronology/rules/chronologyTable';
 
 export interface ToldChronologyEvent {
   readonly event: ChronologyEvent;
@@ -42,28 +50,6 @@ export interface ChronologyTellingInput {
   readonly sceneId: string;
   readonly focal?: string;
   readonly nameOf: (id: string) => string;
-}
-
-export interface ToldChronologyLine {
-  readonly event: string;
-  readonly line: string;
-}
-
-export interface CheckOnlyChronologyEvent extends ToldChronologyLine {
-  readonly why: ChronologyCheckReason;
-}
-
-export interface ToldChronology {
-  readonly gap?: string;
-  readonly told: readonly ToldChronologyLine[];
-  readonly checkOnly: readonly CheckOnlyChronologyEvent[];
-  readonly overLimit?: readonly string[];
-}
-
-export interface ChronologyHashInput {
-  readonly gap?: string;
-  readonly told: readonly ChronologyEvent[];
-  readonly checkOnly: readonly ChronologyEvent[];
 }
 
 interface TellingFrame {

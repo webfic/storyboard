@@ -8,22 +8,24 @@ import type {
   ChronologyBoardScene,
 } from '@storyboard/story-contracts';
 import {
-  ChronologyParseError,
-  STORYBOARD_RELATIVE_PATHS,
-  bundleFileRelativePath,
-  describeChronologyDay,
   describeChronologyRowTime,
   isChronologyConflict,
   type ChronologyFinding,
   type ChronologyRow,
+} from '@storyboard/story-chronology';
+import {
+  ChronologyParseError,
+  STORYBOARD_RELATIVE_PATHS,
+  bundleFileRelativePath,
+  describeChronologyDay,
   type StoryUri,
 } from '@storyboard/story-format';
 import type { CardRoster, ICardRepository, ISceneRepository, SceneRoster } from '@storyboard/story-model';
-import type { ChronologyManager, ChronologyView } from '#app/planning/chronologyManager';
-import { describeChronologyFinding } from '#app/planning/chronologyFindingText';
+import type { ChronologyView, IChronologyRecords } from '#app/chronology/chronologyView';
+import { describeChronologyFinding } from '#app/chronology/chronologyFindingText';
 
 export interface ChronologyBoardMakerDependencies {
-  readonly chronology: Pick<ChronologyManager, 'view'>;
+  readonly chronology: Pick<IChronologyRecords, 'view'>;
   readonly scenes: Pick<ISceneRepository, 'loadRoster'>;
   readonly cards: Pick<ICardRepository, 'loadRoster'>;
 }

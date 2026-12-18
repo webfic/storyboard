@@ -1,11 +1,10 @@
 import type { AiGateway } from '@storyboard/story-ai';
 import type { ElementBundle, ProposedOffscreenEntry } from '@storyboard/story-contracts';
 import type { BeatMove } from '@storyboard/story-drafts';
+import { findCoveringEvents, listToldDayEvents } from '@storyboard/story-chronology';
 import {
   ChronologyParseError,
   describeChronologyPoint,
-  findCoveringEvents,
-  listToldDayEvents,
   renderSceneBeat,
   type BeatTime,
   type ChronologyEvent,

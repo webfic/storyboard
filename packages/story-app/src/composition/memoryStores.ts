@@ -12,8 +12,8 @@ import {
 } from '@storyboard/story-memory';
 import { SceneContextReader } from '#app/memory/sceneContextReader';
 import { SceneInputHasher } from '#app/memory/sceneInputHasher';
-import { SceneChronologyTeller } from '#app/memory/sceneChronologyTeller';
-import { ChronologyRepository } from '@storyboard/story-planning';
+import { SceneChronologyTeller } from '#app/chronology/sceneChronologyTeller';
+import { ChronologyRepository } from '@storyboard/story-chronology';
 import type { IProjectRepository, VoiceSampleSettings } from '@storyboard/story-model';
 
 export interface MemoryStoresDependencies {

@@ -7,9 +7,9 @@ import { PreloadRpcTransport } from '@/renderer/preloadRpcTransport';
 import './theme.css';
 
 function readWork(value: unknown): StoryboardWork | null {
-  const title: unknown =
-    typeof value === 'object' && value !== null ? (value as Record<string, unknown>).title : undefined;
-  return typeof title === 'string' ? { title } : null;
+  const fields: Record<string, unknown> =
+    typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+  return typeof fields.title === 'string' ? { title: fields.title, needsSetup: fields.needsSetup === true } : null;
 }
 
 async function mount(): Promise<void> {

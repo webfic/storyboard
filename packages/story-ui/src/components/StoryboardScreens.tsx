@@ -1,17 +1,24 @@
 import clsx from 'clsx';
 import { BookUser, FileText, MessagesSquare, Settings } from 'lucide-react';
-import React, { useState } from 'react';
+import type { AiProviderStatus } from '@storyboard/story-contracts';
+import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
+import React, { useEffect, useState } from 'react';
 
 import { CodexScreen } from '#ui/components/codex/CodexScreen';
 import { DeskScreen } from '#ui/components/desk/DeskScreen';
 import { SettingsView } from '#ui/components/settings/SettingsView';
+import { FirstRunScreen } from '#ui/components/setup/FirstRunScreen';
+import { NewWorkWizard } from '#ui/components/setup/NewWorkWizard';
 import { StudioSidebar } from '#ui/components/sidebar/StudioSidebar';
+import { hasSkippedKeyStepInThisWindow, rememberSkippedKeyStepWhereStorageIsAllowed } from '#ui/lib/keyStepMemory';
+import { callRpc } from '#ui/lib/rpcClient';
 import type { IRpcTransport } from '#ui/lib/rpcTransport';
-import { ScreenTransportContext } from '#ui/lib/screenTransport';
+import { ScreenTransportContext, useScreenTransport } from '#ui/lib/screenTransport';
 import type { SceneListItem, SidebarCardSummary, StudioTarget } from '#ui/lib/types';
 
 export interface StoryboardWork {
   readonly title: string;
+  readonly needsSetup?: boolean;
 }
 
 type ScreenTab = 'desk' | 'cards' | 'studio' | 'settings';
@@ -42,9 +49,61 @@ export function StoryboardScreens({
 }): React.ReactElement {
   return (
     <ScreenTransportContext.Provider value={transport}>
-      <ScreenFrame work={work} />
+      <SetupGate work={work} />
     </ScreenTransportContext.Provider>
   );
+}
+
+type SetupCheck =
+  | { readonly kind: 'checking' }
+  | { readonly kind: 'needs-key'; readonly providers: readonly AiProviderStatus[] }
+  | { readonly kind: 'ready' };
+
+const setupReady: SetupCheck = { kind: 'ready' };
+
+function SetupGate({ work }: { readonly work: StoryboardWork | null }): React.ReactElement {
+  const transport: IRpcTransport = useScreenTransport();
+  const [check, setCheck] = useState<SetupCheck>({ kind: 'checking' });
+
+  useEffect(() => {
+    let isStillShown: boolean = true;
+    const showScreensWhenSettingsCannotBeRead = (): void => {
+      if (isStillShown) {
+        setCheck(setupReady);
+      }
+    };
+    void callRpc<StoryboardResponsePayload<'settings.read'>>(transport, 'settings.read', {})
+      .then((settings: StoryboardResponsePayload<'settings.read'>) => {
+        if (isStillShown) {
+          const isKeyNeeded: boolean = !settings.isDefaultProviderConfigured && !hasSkippedKeyStepInThisWindow();
+          setCheck(isKeyNeeded ? { kind: 'needs-key', providers: settings.providers } : setupReady);
+        }
+      })
+      .catch(showScreensWhenSettingsCannotBeRead);
+    return (): void => {
+      isStillShown = false;
+    };
+  }, [transport]);
+
+  if (check.kind === 'checking') {
+    return <p className="m-0 p-4 text-xs text-sb-fg-muted">불러오는 중…</p>;
+  }
+  if (check.kind === 'needs-key') {
+    return (
+      <FirstRunScreen
+        providers={check.providers}
+        onReady={() => setCheck(setupReady)}
+        onSkip={() => {
+          rememberSkippedKeyStepWhereStorageIsAllowed();
+          setCheck(setupReady);
+        }}
+      />
+    );
+  }
+  if (work?.needsSetup === true) {
+    return <NewWorkWizard folderName={work.title} />;
+  }
+  return <ScreenFrame work={work} />;
 }
 
 function TabButton({

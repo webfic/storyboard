@@ -26,6 +26,7 @@ import { ChronologyProposalDesk } from '#app/planning/chronologyProposalDesk';
 import { DraftConfirmationDesk } from '#app/drafts/draftConfirmationDesk';
 import { DraftConfirmations } from '#app/drafts/draftConfirmations';
 import { EventSceneMaker } from '#app/planning/eventSceneMaker';
+import { ChronologyBoardMaker } from '#app/planning/chronologyBoardMaker';
 import { StudioQuestionDesk } from '#app/studio/studioQuestionDesk';
 import { SceneQuestionDesk } from '#app/scenes/sceneQuestionDesk';
 import type { WorkspaceCards } from '@storyboard/story-cards';
@@ -89,6 +90,7 @@ interface EngineGraph {
   readonly chronologyProposalDesk: ChronologyProposalDesk;
   readonly draftConfirmationDesk: DraftConfirmationDesk;
   readonly eventSceneMaker: EventSceneMaker;
+  readonly chronologyBoardMaker: ChronologyBoardMaker;
   readonly studioQuestionDesk: StudioQuestionDesk;
   readonly manuscriptDesk: ManuscriptManager;
   readonly noteDesk: NoteManager;
@@ -124,6 +126,7 @@ export class StoryboardApplication {
   public readonly chronologyProposals: ChronologyProposalDesk;
   public readonly draftConfirmations: DraftConfirmationDesk;
   public readonly eventScenes: EventSceneMaker;
+  public readonly chronologyBoard: ChronologyBoardMaker;
   public readonly studioQuestions: StudioQuestionDesk;
   public readonly workspace: WorkspaceManager;
   public readonly runGate: RunGate;
@@ -156,6 +159,7 @@ export class StoryboardApplication {
     this.chronologyProposals = services.chronologyProposalDesk;
     this.draftConfirmations = services.draftConfirmationDesk;
     this.eventScenes = services.eventSceneMaker;
+    this.chronologyBoard = services.chronologyBoardMaker;
     this.studioQuestions = services.studioQuestionDesk;
     this.workspace = services.workspaceDesk;
     this.runGate = services.workspaceDesk.runGate;
@@ -376,6 +380,11 @@ function buildServices(
     scenes: foundation.scenes,
     studio: studioDesk,
   });
+  const chronologyBoardMaker: ChronologyBoardMaker = new ChronologyBoardMaker({
+    chronology: chronologyDesk,
+    scenes: foundation.scenes,
+    cards: foundation.cards,
+  });
   const studioQuestionDesk: StudioQuestionDesk = new StudioQuestionDesk({
     sceneQuestions: sceneDesk.questions,
     proposals: chronologyProposalDesk,
@@ -423,6 +432,7 @@ function buildServices(
     chronologyProposalDesk,
     draftConfirmationDesk,
     eventSceneMaker,
+    chronologyBoardMaker,
     studioQuestionDesk,
     manuscriptDesk,
     noteDesk,

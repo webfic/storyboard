@@ -316,6 +316,15 @@ export type {
   StudioQuestionView,
 } from '#contracts/records/studioQuestions';
 export type {
+  ChronologyBoard,
+  ChronologyBoardDay,
+  ChronologyBoardFinding,
+  ChronologyBoardItem,
+  ChronologyBoardPerson,
+  ChronologyBoardPlace,
+  ChronologyBoardScene,
+} from '#contracts/records/chronologyBoard';
+export type {
   CharacterRosterEntry,
   RelationListCharacter,
 } from '#contracts/records/relationRoster';

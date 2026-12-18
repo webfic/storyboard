@@ -138,6 +138,11 @@
         "title": "%storyboard.relationGraph.open.title%"
       },
       {
+        "command": "storyboard.chronology.open",
+        "title": "%storyboard.chronology.open.title%",
+        "icon": "$(calendar)"
+      },
+      {
         "command": "storyboard.settings.open",
         "title": "%storyboard.settings.open.title%",
         "icon": "$(gear)"
@@ -306,6 +311,11 @@
           "command": "storyboard.scene.completeStory",
           "when": "view == storyboard.scenesView",
           "group": "navigation@1"
+        },
+        {
+          "command": "storyboard.chronology.open",
+          "when": "view == storyboard.scenesView",
+          "group": "navigation@2"
         },
         {
           "command": "storyboard.settings.open",

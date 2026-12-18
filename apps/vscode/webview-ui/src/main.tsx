@@ -4,6 +4,10 @@ import { createRoot } from 'react-dom/client';
 import '@webview/lib/types';
 import { CardViewer } from '@webview/components/card/CardViewer';
 import {
+  ChronologyView,
+  parseChronologyPanelInitialData,
+} from '@webview/components/chronology/ChronologyView';
+import {
   parseRelationGraphInitialData,
   RelationGraph,
 } from '@webview/components/relation/RelationGraphView';
@@ -51,6 +55,14 @@ function App(): React.ReactElement {
     return (
       <RelationGraph
         initialData={parseRelationGraphInitialData(window.__STORYBOARD_INITIAL_DATA__)}
+      />
+    );
+  }
+
+  if (window.__STORYBOARD_VIEW__ === 'chronology') {
+    return (
+      <ChronologyView
+        initialData={parseChronologyPanelInitialData(window.__STORYBOARD_INITIAL_DATA__)}
       />
     );
   }

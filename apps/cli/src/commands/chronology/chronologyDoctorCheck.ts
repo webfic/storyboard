@@ -1,5 +1,5 @@
 import type { DoctorCheck } from '@/commands/doctorCheck';
-import { describeChronologyFinding } from '@/commands/chronology/chronologyViews';
+import { describeChronologyFinding } from '@storyboard/story-app';
 import type { CliContainer } from '@/container';
 import type { ChronologyView, ConfirmationOverview, OpenConfirmation } from '@storyboard/story-app';
 import { ChronologyParseError, isChronologyConflict, type ChronologyFinding } from '@storyboard/story-format';

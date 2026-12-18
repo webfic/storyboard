@@ -15,6 +15,7 @@ export {
   parseStoryboardRequestMessage,
 } from '#rpc/envelope';
 export type {
+  ChronologyPanelInitialData,
   RelationGraphInitialData,
   SidebarCardsInitialData,
   SidebarScenesInitialData,

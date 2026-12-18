@@ -19,6 +19,8 @@ const expectedMethods = [
   'cards.pending.apply',
   'cards.pending.discard',
   'cards.pending.list',
+  'chronology.board',
+  'chronology.open',
   'interviews.answer',
   'interviews.confirm',
   'interviews.finish',

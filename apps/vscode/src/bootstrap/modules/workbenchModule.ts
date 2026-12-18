@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 
 import { OpenRelationGraphCommand } from '@/presentation/commands/openRelationGraphCommand';
+import { OpenChronologyCommand } from '@/presentation/commands/openChronologyCommand';
 import { OpenSettingsCommand } from '@/presentation/commands/openSettingsCommand';
 import {
   ChooseProviderCommand,
@@ -8,6 +9,7 @@ import {
 } from '@/presentation/commands/chooseProviderCommand';
 import { resolveStoryboardWorkspaceRoot } from '@/infrastructure/vscode/workspace';
 import { RelationGraphProvider } from '@/presentation/providers/RelationGraphProvider';
+import { ChronologyPanelProvider } from '@/presentation/providers/ChronologyPanelProvider';
 import { SettingsPanelProvider } from '@/presentation/providers/SettingsPanelProvider';
 import { SidebarStudioProvider } from '@/presentation/providers/SidebarStudioProvider';
 import { StudioToolDiagnostics } from '@/presentation/providers/studioToolDiagnostics';
@@ -37,6 +39,7 @@ export class WorkbenchModule implements IApplicationModule {
       studio,
       studioLauncher,
       studioQuestions,
+      chronologyBoard,
     } = this.platform;
     const configFiles = (): { readonly user: string; readonly workspace?: string } => ({
       user: homeStores.paths.configFile,
@@ -47,6 +50,10 @@ export class WorkbenchModule implements IApplicationModule {
     const relationGraphPanel: RelationGraphProvider = new RelationGraphProvider({
       ai,
       cards,
+    });
+    const chronologyPanel: ChronologyPanelProvider = new ChronologyPanelProvider({
+      board: chronologyBoard,
+      questions: studioQuestions,
     });
     const settingsPanel: SettingsPanelProvider = new SettingsPanelProvider({
       ai,
@@ -72,11 +79,13 @@ export class WorkbenchModule implements IApplicationModule {
       ).register(),
       new CommandRegistrar().register([
         new OpenRelationGraphCommand(context, relationGraphPanel),
+        new OpenChronologyCommand(context, chronologyPanel),
         new OpenSettingsCommand(context, settingsPanel),
         new ChooseProviderCommand({ settings, ai }),
       ]),
       new ProviderStatusBarItem({ settings, configFiles }).register(),
       relationGraphPanel,
+      chronologyPanel,
       settingsPanel,
     );
 

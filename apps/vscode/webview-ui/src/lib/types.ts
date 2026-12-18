@@ -173,6 +173,7 @@ export interface StoryboardEventMessage {
     | 'cards.listChanged'
     | 'scenes.listChanged'
     | 'relations.listChanged'
+    | 'chronology.changed'
     | 'studio.targetChanged'
     | 'studio.chat.progress'
     | 'studio.beginCreate'

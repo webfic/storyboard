@@ -1,23 +1,14 @@
 import clsx from 'clsx';
-import { FileText, MessagesSquare, Settings, UsersRound } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import { BookUser, FileText, MessagesSquare, Settings } from 'lucide-react';
+import React, { useState } from 'react';
 
+import { CodexScreen } from '#ui/components/codex/CodexScreen';
 import { DeskScreen } from '#ui/components/desk/DeskScreen';
 import { SettingsView } from '#ui/components/settings/SettingsView';
-import { CardsSidebar } from '#ui/components/sidebar/CardsSidebar';
 import { StudioSidebar } from '#ui/components/sidebar/StudioSidebar';
-import { parseUsageChangedPayload } from '#ui/lib/messaging';
-import { callRpc } from '#ui/lib/rpcClient';
 import type { IRpcTransport } from '#ui/lib/rpcTransport';
-import { ScreenTransportContext, useScreenTransport } from '#ui/lib/screenTransport';
-import type {
-  SceneListItem,
-  SidebarCardSummary,
-  SidebarCardsInitialData,
-  StudioTarget,
-} from '#ui/lib/types';
-import type { BibleSubjectKind } from '@storyboard/story-format';
-import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
+import { ScreenTransportContext } from '#ui/lib/screenTransport';
+import type { SceneListItem, SidebarCardSummary, StudioTarget } from '#ui/lib/types';
 
 export interface StoryboardWork {
   readonly title: string;
@@ -33,7 +24,7 @@ interface ScreenTabEntry {
 
 const workTabs: readonly ScreenTabEntry[] = [
   { id: 'desk', label: '원고', Icon: FileText },
-  { id: 'cards', label: '카드', Icon: UsersRound },
+  { id: 'cards', label: '설정집', Icon: BookUser },
   { id: 'studio', label: '스튜디오', Icon: MessagesSquare },
 ];
 
@@ -117,82 +108,12 @@ function ScreenFrame({ work }: { readonly work: StoryboardWork | null }): React.
           />
         ) : null}
         {tab === 'cards' ? (
-          <CardsTab work={work} title={title} onOpenCard={(card) => openInStudio(targetOfCard(card))} />
+          <CodexScreen hasWork={work !== null} onOpenInStudio={(card) => openInStudio(targetOfCard(card))} />
         ) : null}
         {tab === 'settings' ? <SettingsView initialData={undefined} /> : null}
       </section>
     </div>
   );
-}
-
-function CardsTab({
-  work,
-  title,
-  onOpenCard,
-}: {
-  readonly work: StoryboardWork | null;
-  readonly title: string;
-  readonly onOpenCard: (card: SidebarCardSummary) => void;
-}): React.ReactElement {
-  const transport: IRpcTransport = useScreenTransport();
-  const [shelf, setShelf] = useState<BibleSubjectKind>('character');
-  const [data, setData] = useState<SidebarCardsInitialData | null>(null);
-
-  useEffect(() => {
-    let isStillShown: boolean = true;
-    const load = async (): Promise<void> => {
-      const [listed, usage]: [StoryboardResponsePayload<'cards.list'>, unknown] = await Promise.all([
-        callRpc<StoryboardResponsePayload<'cards.list'>>(transport, 'cards.list', {
-          type: shelf === 'character' ? 'character' : 'location',
-        }),
-        callRpc<unknown>(transport, 'usage.read', {}),
-      ]);
-      if (isStillShown) {
-        setData({
-          type: shelf,
-          title: shelf === 'character' ? `${title} · 인물` : `${title} · 배경`,
-          cards: listed.cards,
-          isStoryboardProject: work !== null,
-          usage: parseUsageChangedPayload(usage),
-        });
-      }
-    };
-    setData(null);
-    void load();
-    return (): void => {
-      isStillShown = false;
-    };
-  }, [transport, shelf, title, work]);
-
-  return (
-    <div className="flex flex-col">
-      <div className="flex gap-1.5 border-b border-sb-border p-2" role="tablist" aria-label="카드 종류">
-        {(['character', 'background'] as const).map((kind) => (
-          <button
-            key={kind}
-            type="button"
-            role="tab"
-            aria-selected={shelf === kind}
-            className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs ${
-              shelf === kind ? 'border-sb-border-focus text-sb-fg' : 'border-sb-border text-sb-fg-muted'
-            }`}
-            onClick={() => setShelf(kind)}
-          >
-            {kind === 'character' ? '인물' : '배경'}
-          </button>
-        ))}
-      </div>
-      {data === null ? (
-        <LoadingLine />
-      ) : (
-        <CardsSidebar key={shelf} initialData={data} onOpenCard={onOpenCard} />
-      )}
-    </div>
-  );
-}
-
-function LoadingLine(): React.ReactElement {
-  return <p className="m-0 p-3 text-xs text-sb-fg-muted">불러오는 중…</p>;
 }
 
 function targetOfCard(card: SidebarCardSummary): StudioTarget {

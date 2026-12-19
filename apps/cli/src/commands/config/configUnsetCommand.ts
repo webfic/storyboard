@@ -14,7 +14,7 @@ export class ConfigUnsetCommand implements ICommandHandler {
     usage: 'config unset <key> [--global]',
     summary:
       '이 작품의 .storyboard/config.json 에서 값을 지웁니다 (--global 이면 ~/.storyboard/config.json)',
-    flags: ['global'],
+    flags: ['key', 'global'],
     examples: [
       'storyboard config unset tasks.noteExtraction.provider --global',
       'storyboard config unset revise.loop.maxIterations',

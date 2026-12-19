@@ -27,13 +27,14 @@ import {
 } from '@/terminal/profile';
 import {
   renderCommandHelp,
+  renderFlagNotTaken,
   renderFullUsage,
   renderHelpTopic,
   renderUnknownCommand,
   renderUnknownFlag,
   renderUsage,
 } from '@/help';
-import type { CommandSpec } from '@/commands/catalog';
+import { globalFlagNames, type CommandSpec } from '@/commands/catalog';
 import {
   completionShells,
   computeCompletions,
@@ -115,6 +116,11 @@ function validateProvider(
   }
 
   return undefined;
+}
+
+function findFlagNotTaken(spec: CommandSpec, flags: ParsedArguments['flags']): string | undefined {
+  const takenFlags: ReadonlySet<string> = new Set<string>([...globalFlagNames, ...(spec.flags ?? [])]);
+  return Object.keys(flags).find((name) => !takenFlags.has(name));
 }
 
 function removeVerbWords(argv: readonly string[], verbWords: readonly string[]): string[] {
@@ -299,6 +305,12 @@ export class CommandDispatcher {
           renderUsage(this.deps.version, terminal.stdout),
         stderr: '',
       };
+    }
+
+    const flagNotTaken: string | undefined = findFlagNotTaken(command.spec, args.flags);
+
+    if (flagNotTaken !== undefined) {
+      return failure(renderFlagNotTaken(verb, flagNotTaken), mode, terminal.stderr);
     }
 
     const providerRefusal: string | undefined = describeProviderRefusal(verb, args);

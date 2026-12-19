@@ -109,8 +109,8 @@ afterEach(() => {
 
 const workspaceVerbs: readonly (readonly string[])[] = [
   ['status'],
-  ['novel', 'generate', '--yes'],
-  ['outline', 'generate', '--yes'],
+  ['novel', 'generate'],
+  ['outline', 'generate'],
   ['project', 'set', '--genre', '판타지'],
   ['manuscript', 'assemble'],
   ['state', 'reseal'],

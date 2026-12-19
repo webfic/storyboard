@@ -466,4 +466,8 @@ export function renderUnknownFlag(name: string): string {
   );
 }
 
+export function renderFlagNotTaken(verb: string, name: string): string {
+  return renderSuggestions(`알 수 없는 옵션: --${name} (${verb} 에는 없는 옵션입니다)`, [], `storyboard ${verb} --help`);
+}
+
 export { flagCatalog };

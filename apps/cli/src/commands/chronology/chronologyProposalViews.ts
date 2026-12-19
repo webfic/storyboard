@@ -59,8 +59,8 @@ export function describeDecision(decision: Extract<ChronologyProposalDecision, {
   const isEmpty: boolean = decision.taken.length === 0 && decision.dropped.length === 0 && decision.failures.length === 0;
   return [
     ...(isEmpty ? ['받거나 버릴 제안이 없습니다. 제안을 받으려면: storyboard chronology propose'] : []),
-    ...decision.taken.map(({ line }) => `✓ 연대기에 받았습니다: ${line}`),
-    ...decision.dropped.map(({ line }) => `✓ 버렸습니다 (다시 제안하지 않습니다): ${line}`),
+    ...decision.taken.map(({ line }) => `연대기에 받았습니다: ${line}`),
+    ...decision.dropped.map(({ line }) => `버렸습니다 (다시 제안하지 않습니다): ${line}`),
     ...decision.failures.map((failure) => `받지 못했습니다: ${failure}`),
     ...(decision.remaining === 0 ? [] : [`남은 제안 ${decision.remaining}개 (storyboard chronology interview)`]),
   ];

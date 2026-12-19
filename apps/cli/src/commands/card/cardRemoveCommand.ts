@@ -40,7 +40,7 @@ export class CardRemoveCommand implements ICommandHandler {
 
     if (result.ok) {
       const cleaned: string[] = result.plan.referencingPaths.length === 0 ? [] : describePlan(result.plan);
-      return success([`✓ ${result.plan.path} 를 지웠습니다.`, ...cleaned].join('\n'), result);
+      return success([`${result.plan.path} 를 지웠습니다.`, ...cleaned].join('\n'), result);
     }
 
     return result.kind === 'referenced'

@@ -10,7 +10,7 @@ export function chronologyEditOutcome(result: ChronologyEditResult, done: string
 
   const findings: readonly string[] = renderChronologyFindings(result.view);
   return success(
-    [`✓ ${done}`, ...(findings.length === 0 ? [] : ['', ...findings])].join('\n'),
+    [done, ...(findings.length === 0 ? [] : ['', ...findings])].join('\n'),
     { chronology: result.view.chronology, findings: result.view.findings },
   );
 }

@@ -35,7 +35,7 @@ export class CardUnsetCommand implements ICommandHandler {
 
     return result.ok
       ? success(
-          [`✓ ${result.removed.length}줄을 지웠습니다.`, ...result.removed.map((line) => `  - ${line.facet}: ${line.value}`)].join('\n'),
+          [`${result.removed.length}줄을 지웠습니다.`, ...result.removed.map((line) => `  - ${line.facet}: ${line.value}`)].join('\n'),
           result,
         )
       : failure(result.message, result);

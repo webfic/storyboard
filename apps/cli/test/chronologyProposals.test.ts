@@ -167,14 +167,14 @@ describe('chronology interview --step (#339)', () => {
     expect(first).toMatchObject({ step: 'question', remaining: 4, question: { id: 'day-one', kind: 'day-one' } });
 
     const second: QuestionStep = await step('--question', 'day-one', '--answer', '1');
-    expect(second.written).toEqual(['✓ 연대기에 받았습니다: 1일째: 모의 첫날']);
+    expect(second.written).toEqual(['연대기에 받았습니다: 1일째: 모의 첫날']);
     expect(second.question?.id).toBe('scene-002-market');
 
     const third: QuestionStep = await step('--question', 'scene-002-market', '--skip');
     expect(third.question?.id).toBe('scene-003-lighthouse');
 
     const fourth: QuestionStep = await step('--question', 'scene-003-lighthouse', '--write', '5일째');
-    expect(fourth.written).toEqual(['✓ 연대기에 받았습니다: 씬 003-lighthouse → 5일째']);
+    expect(fourth.written).toEqual(['연대기에 받았습니다: 씬 003-lighthouse → 5일째']);
     expect(fourth.question?.id).toBe('mock-errand');
 
     const done: QuestionStep = await step('--question', 'mock-errand', '--answer', '2');
@@ -206,9 +206,9 @@ describe('chronology interview --step (#339)', () => {
 
     expect(outcome.ok).toBe(true);
     expect(announced).toEqual([
-      '✓ 연대기에 받았습니다: 1일째: 모의 첫날',
-      '✓ 연대기에 받았습니다: 씬 001-harbor → 4일째',
-      '✓ 버렸습니다 (다시 제안하지 않습니다): 씬 002-market → 2일째',
+      '연대기에 받았습니다: 1일째: 모의 첫날',
+      '연대기에 받았습니다: 씬 001-harbor → 4일째',
+      '버렸습니다 (다시 제안하지 않습니다): 씬 002-market → 2일째',
     ]);
     expect(outcome.message).toBe('답하지 않은 제안 2개가 남았습니다.');
   });

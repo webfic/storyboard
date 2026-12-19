@@ -110,7 +110,7 @@ export class CardCreateCommand implements ICommandHandler {
       .filter((facet) => !filled.has(facet));
 
     return [
-      `✓ ${(created.uri as StoryUri).fsPath} 를 만들었습니다 (${created.key}).`,
+      `${(created.uri as StoryUri).fsPath} 를 만들었습니다 (${created.key}).`,
       ...describeEditOutcome(created.key, created.edit),
       ...(empty.length === 0 ? [] : [`비어 있음: ${empty.join(', ')}`]),
       `다음: storyboard card interview ${created.key} 또는 storyboard card set ${created.key} <facet> "<값>"`,

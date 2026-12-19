@@ -66,7 +66,7 @@ export class SceneCreateCommand implements ICommandHandler {
     }
 
     return success(
-      [`✓ ${created.key}.card 를 만들었습니다.`, ...describeFill(created.edit)].join('\n'),
+      [`${created.key}.card 를 만들었습니다.`, ...describeFill(created.edit)].join('\n'),
       { stem: created.key, path: (created.uri as StoryUri).fsPath, edit: created.edit },
     );
   }

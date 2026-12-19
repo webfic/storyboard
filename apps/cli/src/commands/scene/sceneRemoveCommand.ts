@@ -37,7 +37,7 @@ export class SceneRemoveCommand implements ICommandHandler {
             `연대기에서 이 씬을 가리키던 사건 ${removed.chronologyEvents.join(', ')}의 밝히는 씬·알게 되는 씬을 다음 씬(마지막 씬이었으면 앞 씬)으로 옮겼습니다. 맞는지 보세요: storyboard chronology show`,
           ];
     return success(
-      [`✓ ${removed.stem} 를 지웠습니다.`, ...describeRenumbering(removed.renamed), ...chronologyLines].join('\n'),
+      [`${removed.stem} 를 지웠습니다.`, ...describeRenumbering(removed.renamed), ...chronologyLines].join('\n'),
       removed,
     );
   }

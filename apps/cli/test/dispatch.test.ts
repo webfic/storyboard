@@ -96,6 +96,25 @@ describe('dispatch', () => {
     expect(result.stderr).toContain('혹시 →  --title');
   });
 
+  it('refuses a flag the command does not take before it runs, even when another command takes it (#342)', async () => {
+    const result = await new CommandDispatcher(deps()).dispatch(['draft', 'generate', '--all', '--no-revise', '--dry-run']);
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain('알 수 없는 옵션: --dry-run (draft generate 에는 없는 옵션입니다)');
+    expect(result.stderr).toContain('목록 →  storyboard draft generate --help');
+    expect(result.stderr).not.toContain('워크스페이스');
+  });
+
+  it('still takes the common flags and the flags the command lists (#342)', async () => {
+    const help = await new CommandDispatcher(deps()).dispatch(['draft', 'generate', '--dry-run', '--help']);
+    const listed = await new CommandDispatcher(deps()).dispatch(['config', 'set', '--key', 'trace.keepRuns', '--value', '4', '--global', '--json']);
+
+    expect(help.exitCode).toBe(0);
+    expect(help.stdout).toContain('draft generate');
+    expect(listed.exitCode, listed.stdout).toBe(0);
+    expect(JSON.parse(readFileSync(join(home, 'config.json'), 'utf8'))).toMatchObject({ trace: { keepRuns: 4 } });
+  });
+
   it('accepts --no-color anywhere and keeps a run without real streams free of color codes', async () => {
     const result = await new CommandDispatcher(deps()).dispatch(['--no-color', '-v']);
 

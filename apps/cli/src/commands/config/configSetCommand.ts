@@ -31,7 +31,7 @@ export class ConfigSetCommand implements ICommandHandler {
     usage: 'config set <key> <value> [--model <name>] [--global]',
     summary:
       '이 작품의 .storyboard/config.json 값을 바꿉니다 (--global 이면 ~/.storyboard/config.json)',
-    flags: ['model', 'global'],
+    flags: ['key', 'value', 'model', 'global'],
     examples: [
       'storyboard config set ai.provider.default claude --model claude-sonnet-5',
       'storyboard config set tasks.noteExtraction.provider claude --model claude-opus-5-5',

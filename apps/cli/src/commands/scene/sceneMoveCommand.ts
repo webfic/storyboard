@@ -39,7 +39,7 @@ export class SceneMoveCommand implements ICommandHandler {
 
     return success(
       [
-        moved.renamed.length === 0 ? `${moved.stem} 은 이미 그 자리입니다.` : `✓ ${moved.stem} 로 옮겼습니다.`,
+        moved.renamed.length === 0 ? `${moved.stem} 은 이미 그 자리입니다.` : `${moved.stem} 로 옮겼습니다.`,
         ...describeRenumbering(moved.renamed),
       ].join('\n'),
       moved,

@@ -27,7 +27,7 @@ export function describeLineDiff(diff: StudioProposalDiff): string[] {
 function describeEdit(slug: string, result: Extract<StudioEditResult, { readonly ok: true }>): string {
   switch (result.kind) {
     case 'applied':
-      return `✓ ${result.summary}\n  ${result.message}`;
+      return `${result.summary}\n  ${result.message}`;
     case 'proposed':
       return [
         `제안: ${result.summary}`,

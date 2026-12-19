@@ -46,7 +46,7 @@ export class CardSetCommand implements ICommandHandler {
     });
 
     return result.ok
-      ? success(`✓ ${result.path}/statements.yaml 에 ${setOutcomeLabels[result.kind]} (출처 ${origin})`, result)
+      ? success(`${result.path}/statements.yaml 에 ${setOutcomeLabels[result.kind]} (출처 ${origin})`, result)
       : failure(result.message, result);
   }
 }

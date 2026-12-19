@@ -20,7 +20,7 @@ export class OutlineApplyCommand implements ICommandHandler {
     );
 
     return applied.ok
-      ? success(`✓ 시놉시스를 바꿨습니다 (${applied.location}). 남은 후보는 지웠습니다.`, applied)
+      ? success(`시놉시스를 바꿨습니다 (${applied.location}). 남은 후보는 지웠습니다.`, applied)
       : failure(applied.message, applied);
   }
 }

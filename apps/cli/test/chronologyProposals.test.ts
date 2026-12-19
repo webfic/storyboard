@@ -209,7 +209,7 @@ describe('chronology take (#339)', () => {
     expect(taken.exitCode, taken.text).toBe(0);
     expect(taken.text).toContain('초고가 «낡음»이 된 씬: 002-market');
     expect(taken.text).toContain('storyboard state reseal 2 로');
-    expect(taken.text).toContain('«낡음» 표시는 남고');
+    expect(taken.text).toContain('봉인하면 초고의 «낡음»도 지워지고');
     const listed: Outcome = await cli('scene', 'list');
     expect((listed.data.scenes as { stem: string; draft: string }[]).find(({ stem }) => stem === '002-market')?.draft).toBe('stale');
   });

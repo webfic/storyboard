@@ -2,7 +2,12 @@ import type { ICommandHandler } from '@/commands/commandHandler';
 import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { flagBoolean, flagString } from '@/cliArguments';
-import { describeNewlyStale, readStaleScenes, type StaleScenes } from '@/commands/chronology/chronologyProposalViews';
+import {
+  describeNewlyStale,
+  readStaleScenes,
+  type StaleScene,
+  type StaleScenes,
+} from '@/commands/chronology/chronologyProposalViews';
 import { describeFill } from '@/commands/scene/sceneCreateCommand';
 import { failure, success } from '@/commands/outcomes';
 import type { EventScenePlan, EventSceneResult } from '@storyboard/story-app';
@@ -64,7 +69,7 @@ export class ChronologySceneCommand implements ICommandHandler {
     const after: string | undefined = flagString(args.flags, 'after');
     const name: string | undefined = flagString(args.flags, 'name');
     const isDryRun: boolean = flagBoolean(args.flags, 'dry-run');
-    const before: StaleScenes = isDryRun ? new Map<string, number>() : await readStaleScenes(container);
+    const before: StaleScenes = isDryRun ? new Map<string, StaleScene>() : await readStaleScenes(container);
 
     const result: EventSceneResult = await container.chronology.eventScenes.make(container.workspaceRoot, {
       event,

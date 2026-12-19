@@ -10,6 +10,8 @@ after the first public release.
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-19
+
 ### Added
 
 - **The CLI lists characters who move while they are out of the beats (#329).** When a character dropped out of the beats and came back later in another place, nothing pointed out that the beats did not say when or how they had moved, and the moves the model made up contradicted each other in the draft. `scene plot`, `scene set --beat` and `scene show` now list those places, and `--json` carries them as `movesToCheck`. Only an absence of at least two hours by the beat times, or of at least five skipped beats, is listed; `generation.beatMove.minimumMinutes` and `generation.beatMove.minimumSkippedBeats` move the thresholds. The beat text is not read, so a move stays listed after the text explains it. It is only a list of places to look at: it never blocks generation, and it calls no model.

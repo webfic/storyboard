@@ -105,6 +105,21 @@ describe("chronology times", () => {
     ["7년 전", { before: { years: 7 } }],
     ["2년 3개월 전 저녁", { before: { years: 2, months: 3 }, part: "evening" }],
     ["2주 전", { before: { days: 14 } }],
+    ["반년 전", { before: { months: 6 } }],
+    ["1년 반 전", { before: { years: 1, months: 6 } }],
+    ["일 년 반 전 저녁", { before: { years: 1, months: 6 }, part: "evening" }],
+    ["한 달 반 전", { before: { months: 1, days: 15 } }],
+    ["십 년 전", { before: { years: 10 } }],
+    ["이십오 년 전", { before: { years: 25 } }],
+    ["한 달 전", { before: { months: 1 } }],
+    ["두 달 전", { before: { months: 2 } }],
+    ["석 달 전", { before: { months: 3 } }],
+    ["열두 달 전", { before: { months: 12 } }],
+    ["스무 해 전", { before: { years: 20 } }],
+    ["사흘 전", { before: { days: 3 } }],
+    ["보름 전", { before: { days: 15 } }],
+    ["일주일 전", { before: { days: 7 } }],
+    ["십일 전", { before: { days: 10 } }],
   ])("reads «%s»", (text: string, when: object) => {
     const reading: ChronologyWhenReading = readChronologyWhen(text)
 
@@ -115,6 +130,15 @@ describe("chronology times", () => {
     const reading: ChronologyWhenReading = readChronologyWhen("아침")
 
     expect(reading.ok).toBe(false)
+  })
+
+  it.each(["이야기 시작 전", "며칠 전", "어린 시절"])("names the forms it reads when «%s» gives no length", (text: string) => {
+    const reading: ChronologyWhenReading = readChronologyWhen(text)
+
+    expect(reading).toEqual({
+      ok: false,
+      problem: `몇째 날인지(«3일째») 또는 얼마나 전인지(«7년 전», «6달 전», «반년 전», «사흘 전») 적어 주세요: ${text}`,
+    })
   })
 
   it("does not keep words it cannot read as a time", () => {

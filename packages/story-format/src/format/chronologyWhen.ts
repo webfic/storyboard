@@ -1,4 +1,5 @@
 import type { BeatTime } from '#format/element/beatTime';
+import { spellAgoInDigits } from '#format/format/agoWords';
 import { describeTimePoint, readBeatTime } from '#format/format/beatTimeText';
 import { minuteRangeOf } from '#format/format/beatTimetable';
 import type { ChronologyWhen, StoryAgo } from '#format/format/chronology';
@@ -41,7 +42,8 @@ function addAgo(ago: StoryAgo, count: number, word: string): StoryAgo {
 }
 
 function readAgo(text: string): { readonly ago: StoryAgo; readonly rest: string } | undefined {
-  const match: RegExpExecArray | null = agoPattern.exec(text.trim());
+  const spelled: string = spellAgoInDigits(text.trim());
+  const match: RegExpExecArray | null = agoPattern.exec(spelled);
   if (match === null) {
     return undefined;
   }
@@ -50,7 +52,7 @@ function readAgo(text: string): { readonly ago: StoryAgo; readonly rest: string 
     (sum: StoryAgo, part: RegExpExecArray) => addAgo(sum, Number(part[1]), part[2] as string),
     {},
   );
-  return { ago, rest: text.trim().slice(match[0].length) };
+  return { ago, rest: spelled.slice(match[0].length) };
 }
 
 function readDay(text: string): { readonly day: number; readonly rest: string } | undefined {
@@ -89,7 +91,7 @@ export function readChronologyWhen(text: string): ChronologyWhenReading {
   const day: { readonly day: number; readonly rest: string } | undefined =
     ago === undefined ? readDay(text) : undefined;
   if (ago === undefined && day === undefined) {
-    return { ok: false, problem: `몇째 날인지(«3일째») 또는 얼마나 전인지(«7년 전») 적어 주세요: ${text}` };
+    return { ok: false, problem: `몇째 날인지(«3일째») 또는 얼마나 전인지(«7년 전», «6달 전», «반년 전», «사흘 전») 적어 주세요: ${text}` };
   }
 
   const reading: PointReading = readPoint(ago?.rest ?? day?.rest ?? '');

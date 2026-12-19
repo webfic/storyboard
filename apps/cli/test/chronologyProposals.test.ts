@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeSceneBundleFromYaml } from './fixtures/sceneBundles';
+import { MockAiProvider } from '../../../packages/story-ai/src/providers/MockAiProvider';
 
 import type { ChoiceRequest, IPrompter, TextRequest } from '@/adapters/prompter';
 import { CommandDispatcher, type DispatchDependencies } from '@/commands/commandDispatcher';
@@ -99,6 +100,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
   rmSync(home, { recursive: true, force: true });
   rmSync(workspace, { recursive: true, force: true });
 });
@@ -126,12 +128,33 @@ describe('chronology propose (#339)', () => {
     expect(JSON.stringify((await cli('doctor')).data)).toContain('연대기 제안이 4개');
   });
 
-  it('writes nothing on a dry run', async () => {
+  it('calls no model and writes nothing on a dry run, and says what it would read (#364)', async () => {
+    await cli('chronology', 'place', '001', '1');
+    const generate = vi.spyOn(MockAiProvider.prototype, 'generate');
+
     const proposed: Outcome = await cli('chronology', 'propose', '--dry-run');
 
-    expect((proposed.data.proposals as unknown[]).length).toBe(5);
+    expect(proposed.exitCode, proposed.text).toBe(0);
+    expect(generate).not.toHaveBeenCalled();
+    expect(proposed.data).toEqual({
+      isDryRun: true,
+      written: false,
+      modelCalls: 1,
+      reads: { scenes: 3, unplacedScenes: 2, characters: 1, places: 0, events: 0 },
+      pending: 0,
+    });
+    expect(proposed.text).toContain('--dry-run: 모델을 부르지 않았습니다.');
+    expect(proposed.text).toContain('읽을 것: 씬 3개(날에 놓이지 않은 씬 2개), 인물 카드 1개, 배경 카드 0개, 연대기의 사건 0개');
     expect(existsSync(join(workspace, proposalFile))).toBe(false);
-    expect(existsSync(join(workspace, chronologyFile))).toBe(false);
+  });
+
+  it('says on a dry run that the proposals left earlier will be replaced', async () => {
+    await cli('chronology', 'propose');
+
+    const proposed: Outcome = await cli('chronology', 'propose', '--dry-run');
+
+    expect(proposed.data).toMatchObject({ pending: 5 });
+    expect(proposed.text).toContain('앞서 남긴 제안 5개는 새 제안으로 바뀝니다.');
   });
 });
 

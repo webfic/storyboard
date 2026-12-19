@@ -10,6 +10,11 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The chronology reads times such as «반년 전», «1년 반 전» and «석 달 전» (#364).** Until now `chronology event add|set --when` and `chronology place` read only times written with digits, such as «7년 전» and «6달 전», and refused «반년 전» with «몇째 날인지 또는 얼마나 전인지 적어 주세요». They now read «반년» (half a year), «N년 반», «N달 반», native and Sino-Korean number words («한 달», «두 달», «석 달», «열두 달», «스무 해», «십 년», «이십오 년») and day words («하루», «이틀», «사흘», «열흘», «보름», «일주일») the same as the digit forms. The stored value is still digits, such as «6개월 전». Words that give no length, such as «며칠 전» or «어린 시절», are still refused, and the message now names forms it reads: «6달 전», «반년 전», «사흘 전». Chronology proposals written with these words are read too.
+- **`chronology propose --dry-run` calls no model (#364).** It used to call the model once, show the proposals and throw them away, so the preview cost a call and the next run gave different proposals. It now shows only how many scenes (and how many of them are not on a day yet), character cards, background cards and chronology events it would read, that taking proposals calls the model once, and that proposals left earlier will be replaced. `--json` gives `reads`, `pending` and `modelCalls`.
+
 ## [0.20.0] - 2026-12-19
 
 ### Added

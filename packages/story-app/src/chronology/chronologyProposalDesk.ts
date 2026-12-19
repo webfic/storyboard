@@ -81,7 +81,18 @@ export type ChronologyProposalRun =
       readonly skipped: readonly SkippedChronologyLine[];
       readonly unreadable: readonly string[];
       readonly replaced: number;
-      readonly isDryRun: boolean;
+    }
+  | { readonly ok: false; readonly message: string };
+
+export type ChronologyProposalPreview =
+  | {
+      readonly ok: true;
+      readonly scenes: number;
+      readonly unplacedScenes: number;
+      readonly characters: number;
+      readonly places: number;
+      readonly events: number;
+      readonly pending: number;
     }
   | { readonly ok: false; readonly message: string };
 
@@ -279,7 +290,26 @@ function selectProposals(
 export class ChronologyProposalDesk {
   public constructor(private readonly dependencies: ChronologyProposalDeskDependencies) {}
 
-  public async propose(workspaceRoot: StoryUri, isDryRun: boolean): Promise<ChronologyProposalRun> {
+  public async preview(workspaceRoot: StoryUri): Promise<ChronologyProposalPreview> {
+    const context: ProposalContext | string = await this.context(workspaceRoot);
+    if (typeof context === 'string') {
+      return { ok: false, message: context };
+    }
+
+    const placed: ReadonlySet<string> = new Set(context.chronology.scenes.map(({ scene }) => scene));
+    const book: ChronologyProposalBook = await this.dependencies.store.read(workspaceRoot);
+    return {
+      ok: true,
+      scenes: context.lookup.sketches.length,
+      unplacedScenes: context.lookup.sketches.filter(({ id }) => !placed.has(id)).length,
+      characters: context.lookup.characters.size,
+      places: context.lookup.backgrounds.size,
+      events: context.chronology.events.length,
+      pending: book.pending.length,
+    };
+  }
+
+  public async propose(workspaceRoot: StoryUri): Promise<ChronologyProposalRun> {
     const context: ProposalContext | string = await this.context(workspaceRoot);
     if (typeof context === 'string') {
       return { ok: false, message: context };
@@ -295,17 +325,14 @@ export class ChronologyProposalDesk {
     const built: BuiltProposals = buildProposals(proposed, context);
     const book: ChronologyProposalBook = await this.dependencies.store.read(workspaceRoot);
     const screened: ChronologyProposalScreening = screenChronologyProposals(built.proposals, context.chronology, book.dropped);
-    if (!isDryRun) {
-      await this.dependencies.store.write(workspaceRoot, { pending: screened.kept, dropped: book.dropped });
-    }
+    await this.dependencies.store.write(workspaceRoot, { pending: screened.kept, dropped: book.dropped });
 
     return {
       ok: true,
       proposals: this.describeAll(screened.kept, context),
       skipped: screened.skipped.map(({ proposal, reason }) => ({ line: this.describe(proposal, context), reason })),
       unreadable: built.unreadable,
-      replaced: isDryRun ? 0 : book.pending.length,
-      isDryRun,
+      replaced: book.pending.length,
     };
   }
 

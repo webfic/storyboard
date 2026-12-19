@@ -112,6 +112,7 @@ export type { ChronologyFinding, ChronologyRow } from '@storyboard/story-chronol
 export { describeChronologyRowTime, isChronologyConflict } from '@storyboard/story-chronology';
 export type {
   ChronologyProposalDecision,
+  ChronologyProposalPreview,
   ChronologyProposalRun,
   DescribedChronologyProposal,
 } from '#app/chronology/chronologyProposalDesk';

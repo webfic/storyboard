@@ -135,6 +135,25 @@ describe('scenes from chronology events (#339 step 11)', () => {
     expect((await cli('chronology', 'scene', 'post-office')).exitCode).not.toBe(0);
   });
 
+  it('names only the scenes it made stale and says a reseal keeps their drafts (#362)', async () => {
+    expect((await cli('draft', 'generate', '003-letter', '--no-revise')).exitCode).toBe(0);
+    expect((await cli('draft', 'generate', '002-station', '--no-revise')).exitCode).toBe(0);
+    expect((await cli('chronology', 'place', '003', '4')).exitCode).toBe(0);
+    const listed: Outcome = await cli('scene', 'list');
+    expect(listed.data).toMatchObject({
+      scenes: [{ stem: '001-harbor' }, { stem: '002-station', draft: 'ready' }, { stem: '003-letter', draft: 'stale' }],
+    });
+
+    const made: Outcome = await cli('chronology', 'scene', 'post-office', '--after', '001');
+
+    expect(made.exitCode, made.text).toBe(0);
+    expect(sceneBundles()).toEqual(['001-harbor.card', '002-post-office.card', '003-station.card', '004-letter.card']);
+    expect(made.text).toContain('초고가 «낡음»이 된 씬: 003-station\n');
+    expect(made.text).toContain('storyboard state reseal 3 로');
+    expect(made.text).toContain('봉인하면 초고의 «낡음»도 지워지고, draft generate --all 은 이 씬의 초고를 다시 만들지 않습니다.');
+    expect(made.text).not.toContain('004-letter');
+  });
+
   it('asks where a past event goes and refuses a place before its reveal', async () => {
     await cli(
       'chronology', 'event', 'add', 'letter',

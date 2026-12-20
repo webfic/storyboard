@@ -647,6 +647,7 @@ export class ReviseDraftUseCase {
       format: reviseContext.draft.format,
       body: revisedBody,
       warnings: reviseContext.draft.warnings,
+      inputHash: reviseContext.draft.inputHash,
       generator,
       providerId: revisionConfig.providerId,
       model: revisionConfig.model,

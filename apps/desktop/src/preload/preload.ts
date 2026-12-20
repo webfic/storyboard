@@ -1,6 +1,18 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 
-import { currentWorkChannel, screenMessageChannel } from '@/preload/hostChannels';
+import {
+  currentWorkChannel,
+  finishSavingChannel,
+  savingFinishedChannel,
+  screenMessageChannel,
+} from '@/preload/hostChannels';
+
+const nothingToSave = async (): Promise<boolean> => true;
+let finishSaving: () => Promise<boolean> = nothingToSave;
+
+ipcRenderer.on(finishSavingChannel, async (): Promise<void> => {
+  ipcRenderer.send(savingFinishedChannel, await finishSaving().catch((): boolean => false));
+});
 
 contextBridge.exposeInMainWorld('storyboardHost', {
   send: (message: unknown): void => {
@@ -11,6 +23,12 @@ contextBridge.exposeInMainWorld('storyboardHost', {
     ipcRenderer.on(screenMessageChannel, forward);
     return (): void => {
       ipcRenderer.removeListener(screenMessageChannel, forward);
+    };
+  },
+  onWindowLeaving: (save: () => Promise<boolean>): (() => void) => {
+    finishSaving = save;
+    return (): void => {
+      finishSaving = nothingToSave;
     };
   },
   readCurrentWork: (): Promise<unknown> => ipcRenderer.invoke(currentWorkChannel),

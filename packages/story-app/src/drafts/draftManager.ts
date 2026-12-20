@@ -481,8 +481,8 @@ export class DraftManager {
   private createEditingParts(dependencies: DraftManagerDependencies): DraftEditingParts {
     const { logger, fileSystem, configBridge, aiGateway, project } = dependencies;
     const scenes: WorkspaceScenes = dependencies.scenes.bundles;
-    const { sceneContext } = dependencies.memoryStores;
-    const { draftHistoryArchiver } = dependencies.stores;
+    const { sceneContext, sceneInputHasher } = dependencies.memoryStores;
+    const { draftHistoryArchiver, sceneBreakFormat } = dependencies.stores;
 
     return {
       applyDraftFormatUseCase: new ApplyDraftFormatUseCase({
@@ -511,7 +511,14 @@ export class DraftManager {
       }),
       expandDraftUseCase: new ExpandDraftUseCase({ logger, aiGateway }),
       inlineCompleter: new InlineCompleter({ aiGateway }),
-      saveDraftEditUseCase: new SaveDraftEditUseCase({ fileSystem, draftHistoryArchiver }),
+      saveDraftEditUseCase: new SaveDraftEditUseCase({
+        fileSystem,
+        draftHistoryArchiver,
+        scenes,
+        project,
+        sceneInputHasher,
+        sceneBreakFormat,
+      }),
     };
   }
 }

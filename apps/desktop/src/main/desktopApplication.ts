@@ -113,7 +113,7 @@ export class DesktopApplication {
 
   private async openWork(purpose: WorkFolderPurpose): Promise<void> {
     const workPath: string | undefined = await this.picker.choose(purpose);
-    if (workPath === undefined) {
+    if (workPath === undefined || !(await this.window.canLeaveWork())) {
       return;
     }
 

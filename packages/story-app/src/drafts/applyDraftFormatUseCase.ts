@@ -142,6 +142,7 @@ export class ApplyDraftFormatUseCase implements IUseCase<
       format: project.format,
       body: formattedBody,
       generatedAt: existing.generatedAt,
+      inputHash: existing.inputHash,
       generator: this.dependencies.generator,
       providerId: sceneDraftConfig.providerId,
       model: sceneDraftConfig.model,

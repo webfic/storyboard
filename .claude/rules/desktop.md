@@ -18,8 +18,8 @@ folder (the screens then ask for the new work's contract) and «작품 열기…
   `'desktop'`, builds the handlers (`ScreenRpcHandlers`) and attaches a `ScreenRpcServer` from
   `story-rpc-host` to the window through `IpcRpcChannel`.
 - `src/preload/` is the preload script, the only bridge between the two. `preload.ts` exposes
-  `window.storyboardHost` (`send`, `onMessage`, `readCurrentWork`) through `contextBridge`, and
-  `hostChannels.ts` names the IPC channels (`storyboard:<name>`).
+  `window.storyboardHost` (`send`, `onMessage`, `onWindowLeaving`, `readCurrentWork`) through
+  `contextBridge`, and `hostChannels.ts` names the IPC channels (`storyboard:<name>`).
 - `src/renderer/` is the window: a browser page (`index.html`) whose `renderer.tsx` draws
   `StoryboardScreens` over `PreloadRpcTransport`, with `theme.css` defining the theme variables the
   screens read.
@@ -37,6 +37,10 @@ folder (the screens then ask for the new work's contract) and «작품 열기…
   `NodeCliRunner` still runs (`killRunningCliChildren` from `story-host-node`) and `await`
   `StoryboardApplication.dispose()` (it closes the cache databases). Opening
   another work disposes the running engine before building the next one.
+- The page never goes away with text it has not saved: before the window closes, the app quits or
+  another work opens, `UnsavedTextGuard` (`DesktopWindow.canLeaveWork`) asks the page to finish
+  saving and waits for its answer, while the engine that saves it still runs. When something is
+  not saved, or the page does not answer, the writer decides in a dialog.
 - A piece of main-process work is a class under `src/main/` with its dependencies through the
   constructor. Take Electron objects as narrow `Pick<…>` types (`IpcRpcChannel`, `WorkspacePicker`)
   so a test hands in a fake.
@@ -49,7 +53,8 @@ folder (the screens then ask for the new work's contract) and «작품 열기…
   Node module or a generic invoke to the window.
 - The screens reach the engine through the one message channel (`storyboard:screen-message`),
   carrying the RPC envelopes of `story-rpc`. Only a fact the window needs before its first request
-  (`readCurrentWork`) gets a channel of its own.
+  (`readCurrentWork`) and the question it answers before it goes away (`onWindowLeaving`) get
+  channels of their own.
 - `IpcRpcChannel` answers only the window it was made for (`event.sender`) and drops a message to
   a window that is gone.
 

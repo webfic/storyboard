@@ -63,6 +63,20 @@ describe("draft file codec", () => {
     expect(parseDraft(serializedDraft)).toEqual(draft)
   })
 
+  it("round-trips the scene input a hand-written draft was written for", () => {
+    const draft = createDraft({
+      sceneStem: "01-prologue",
+      format: "novel",
+      inputHash: "sha256:ab12",
+      body: "손으로 쓴 글입니다.\n"
+    })
+
+    const serializedDraft = serializeDraft(draft)
+
+    expect(serializedDraft).toContain("inputHash: sha256:ab12\n")
+    expect(parseDraft(serializedDraft)).toEqual(draft)
+  })
+
   it("rejects drafts without frontmatter", () => {
     expect(() => parseDraft("샘플 원고입니다.")).toThrow(DraftParseError)
   })

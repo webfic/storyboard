@@ -55,7 +55,12 @@ describe("draft rpc", () => {
     const { handlers, drafts } = draftRpc({ saveEdit: vi.fn(async () => ({ ok: true, kind: "unchanged" })) })
 
     expect(await handlers["drafts.save"]({ sceneStem: "001-a", body: "고친 글" })).toEqual({ status: "unchanged" })
-    expect(drafts.saveEdit).toHaveBeenCalledWith({ workspaceRoot, sceneStem: "001-a", body: "고친 글" })
+    expect(drafts.saveEdit).toHaveBeenCalledWith({
+      workspaceRoot,
+      sceneStem: "001-a",
+      body: "고친 글",
+      shouldCreateMissing: true,
+    })
   })
 
   it("turns each kind of check into findings with a severity", async () => {

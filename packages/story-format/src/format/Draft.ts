@@ -7,6 +7,7 @@ export interface Draft {
   readonly generator?: string;
   readonly providerId?: string;
   readonly model?: string;
+  readonly inputHash?: string;
   readonly warnings?: readonly string[];
   readonly body: string;
 }

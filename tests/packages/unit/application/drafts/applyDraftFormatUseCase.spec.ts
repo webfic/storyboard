@@ -57,6 +57,7 @@ function stubParsedDraft(): void {
     body: '원문',
     sceneStem: '01-arrival',
     generatedAt: '2024-01-01T00:00:00.000Z',
+    inputHash: 'sha256:ab12',
   });
 }
 
@@ -138,6 +139,7 @@ describe('ApplyDraftFormatUseCase', () => {
       format: 'novel',
       body: '포맷됨',
       generatedAt: '2024-01-01T00:00:00.000Z',
+      inputHash: 'sha256:ab12',
       generator: 'storyboard@0.0.0-test',
       providerId: 'mock',
       model: 'mock-model',

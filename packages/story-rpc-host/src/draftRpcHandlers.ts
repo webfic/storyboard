@@ -64,6 +64,7 @@ export class DraftRpc {
       workspaceRoot: await this.requireRoot(),
       sceneStem: payload.sceneStem,
       body: payload.body,
+      shouldCreateMissing: true,
     });
     return { status: saved.kind };
   };

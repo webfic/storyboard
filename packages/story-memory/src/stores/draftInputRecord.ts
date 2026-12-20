@@ -1,8 +1,10 @@
+import { draftPath } from '@storyboard/story-model';
 import type {
   ISceneCacheRepository,
   ISceneRepository,
   SceneCacheRecord,
 } from '@storyboard/story-model';
+import { parseDraft, readDraftFile } from '@storyboard/story-format';
 import type {
   SceneStoryState,
   StoryUri,
@@ -25,11 +27,25 @@ export class DraftInputRecord {
   public constructor(private readonly dependencies: DraftInputRecordDependencies) {}
 
   public async readRecordedHash(location: DraftInputLocation): Promise<string | undefined> {
+    const handWrittenHash: string | undefined = await this.readHandWrittenHash(location);
+    if (handWrittenHash !== undefined) {
+      return handWrittenHash;
+    }
+
     const hasCacheRecord: boolean = await this.dependencies.fileSystem.exists(location.cacheUri);
 
     return hasCacheRecord
       ? await this.readCachedHash(location.cacheUri)
       : await this.readLedgerHash(location);
+  }
+
+  private async readHandWrittenHash(location: DraftInputLocation): Promise<string | undefined> {
+    try {
+      const draftUri: StoryUri = draftPath(location.workspaceRoot, location.stem);
+      return parseDraft(await readDraftFile(draftUri, this.dependencies.fileSystem)).inputHash;
+    } catch {
+      return undefined;
+    }
   }
 
   private async readCachedHash(cacheUri: StoryUri): Promise<string | undefined> {

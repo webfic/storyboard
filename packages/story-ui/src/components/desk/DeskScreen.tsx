@@ -7,6 +7,7 @@ import { ManuscriptPane } from '#ui/components/desk/ManuscriptPane';
 import { RunDrawer } from '#ui/components/desk/RunDrawer';
 import { ScenePicker, SceneOutline, type SceneOutlineProps } from '#ui/components/desk/SceneOutline';
 import { EmptyState } from '#ui/components/ui/EmptyState';
+import { FailureNotice } from '#ui/components/ui/failureNotice';
 import { parseUsageChangedPayload } from '#ui/lib/messaging';
 import { callRpc } from '#ui/lib/rpcClient';
 import type { IRpcTransport } from '#ui/lib/rpcTransport';
@@ -18,10 +19,12 @@ import type {
   StoryboardEventMessage,
   UsageSummaryByEntity,
 } from '#ui/lib/types';
+import type { UnsavedDrafts } from '#ui/lib/unsavedDrafts';
 import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
 
 export interface DeskScreenProps {
   readonly hasWork: boolean;
+  readonly unsavedDrafts: UnsavedDrafts;
   readonly onOpenInStudio: (scene: SceneListItem) => void;
 }
 
@@ -38,7 +41,7 @@ function personOf(card: SidebarCardSummary): ManuscriptPerson {
   return { name: card.name, summary: card.description ?? '' };
 }
 
-export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.ReactElement {
+export function DeskScreen({ hasWork, unsavedDrafts, onOpenInStudio }: DeskScreenProps): React.ReactElement {
   const transport: IRpcTransport = useScreenTransport();
   const [data, setData] = useState<DeskData | undefined>(undefined);
   const [usage, setUsage] = useState<UsageSummaryByEntity>(() => parseUsageChangedPayload(undefined));
@@ -46,6 +49,7 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
   const [generatingStem, setGeneratingStem] = useState<string | undefined>(undefined);
   const [draftVersion, setDraftVersion] = useState<number>(0);
   const [listVersion, setListVersion] = useState<number>(0);
+  const [loadFailure, setLoadFailure] = useState<string | undefined>(undefined);
   const [failure, setFailure] = useState<string | undefined>(undefined);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
 
@@ -55,6 +59,7 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
       return;
     }
     let isStillShown: boolean = true;
+    setLoadFailure(undefined);
     void Promise.all([
       callRpc<StoryboardResponsePayload<'scenes.list'>>(transport, 'scenes.list', {}),
       callRpc<StoryboardResponsePayload<'scenes.chapters'>>(transport, 'scenes.chapters', {}),
@@ -68,7 +73,11 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
         setData({ scenes: listed.scenes, chapters: chaptered.chapters, people: characters.cards.map(personOf) });
         setUsage(parseUsageChangedPayload(usageRead));
       })
-      .catch((error: unknown) => setFailure(error instanceof Error ? error.message : String(error)));
+      .catch((error: unknown) => {
+        if (isStillShown) {
+          setLoadFailure(error instanceof Error ? error.message : String(error));
+        }
+      });
     return (): void => {
       isStillShown = false;
     };
@@ -107,8 +116,21 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
     }
   };
 
+  const loadFailureNotice: React.ReactElement | null =
+    loadFailure === undefined ? null : (
+      <FailureNotice
+        message="작품을 읽지 못했습니다."
+        reason={loadFailure}
+        onRetry={(): void => setListVersion((version: number): number => version + 1)}
+      />
+    );
+
   if (data === undefined) {
-    return <p className="m-0 p-4 text-xs text-sb-fg-muted">불러오는 중…</p>;
+    return loadFailureNotice === null ? (
+      <p className="m-0 p-4 text-xs text-sb-fg-muted">불러오는 중…</p>
+    ) : (
+      <div className="p-4">{loadFailureNotice}</div>
+    );
   }
 
   const drawer: React.ReactElement = isDrawerOpen ? (
@@ -126,15 +148,18 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
   if (selected === undefined) {
     return (
       <div className={clsx('grid min-h-0 gap-4 p-4', hasWork && deskColumnClasses(isDrawerOpen, { hasOutline: false }))}>
-        <EmptyState
-          icon={Clapperboard}
-          title={hasWork ? '아직 씬이 없습니다' : '열린 작품이 없습니다'}
-          description={
-            hasWork
-              ? '스튜디오에서 설명 한 줄로 씬을 만들거나, 서랍의 장편 실행으로 장 계획과 씬을 만드세요.'
-              : '«파일 › 작품 열기…»로 작품 폴더를 고르세요.'
-          }
-        />
+        <div className="flex min-w-0 flex-col gap-3">
+          {loadFailureNotice}
+          <EmptyState
+            icon={Clapperboard}
+            title={hasWork ? '아직 씬이 없습니다' : '열린 작품이 없습니다'}
+            description={
+              hasWork
+                ? '스튜디오에서 설명 한 줄로 씬을 만들거나, 서랍의 장편 실행으로 장 계획과 씬을 만드세요.'
+                : '«파일 › 작품 열기…»로 작품 폴더를 고르세요.'
+            }
+          />
+        </div>
         {hasWork ? drawer : null}
       </div>
     );
@@ -156,6 +181,7 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
         <ScenePicker {...outlineProps} />
       </div>
       <div className="flex min-w-0 flex-col gap-3">
+        {loadFailureNotice}
         {failure === undefined ? null : (
           <p role="alert" className="m-0 rounded-md border border-sb-fg-error px-2.5 py-1.5 text-xs text-sb-fg-error">
             {failure}
@@ -167,6 +193,7 @@ export function DeskScreen({ hasWork, onOpenInStudio }: DeskScreenProps): React.
           people={data.people}
           draftVersion={draftVersion}
           isGenerating={generatingStem === selected.stem}
+          unsavedDrafts={unsavedDrafts}
           onGenerate={(scene: SceneListItem) => void generate(scene)}
           onOpenInStudio={onOpenInStudio}
         />

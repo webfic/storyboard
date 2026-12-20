@@ -3,6 +3,7 @@ import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
 import React, { useEffect, useState } from 'react';
 
 import { Button } from '#ui/components/ui/Button';
+import { FailureNotice } from '#ui/components/ui/failureNotice';
 import { callRpc } from '#ui/lib/rpcClient';
 import type { IRpcTransport } from '#ui/lib/rpcTransport';
 import { useScreenTransport } from '#ui/lib/screenTransport';
@@ -41,11 +42,14 @@ export function CardPage({
   const [pendingCount, setPendingCount] = useState<number>(0);
   const [edit, setEdit] = useState<CardEdit>('none');
   const [newSlug, setNewSlug] = useState<string>(slug);
+  const [loadFailure, setLoadFailure] = useState<string | undefined>(undefined);
+  const [loadAttempt, setLoadAttempt] = useState<number>(0);
   const [failure, setFailure] = useState<string | undefined>(undefined);
   const [notice, setNotice] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     let isStillShown: boolean = true;
+    setLoadFailure(undefined);
     void Promise.all([
       callRpc<StoryboardResponsePayload<'cards.view'>>(transport, 'cards.view', { slug }),
       callRpc<StoryboardResponsePayload<'cards.pending.list'>>(transport, 'cards.pending.list', {
@@ -58,13 +62,15 @@ export function CardPage({
           setPendingCount(pending.ok ? pending.changes.length : 0);
         }
       })
-      .catch((error: unknown) =>
-        setFailure(error instanceof Error ? error.message : String(error)),
-      );
+      .catch((error: unknown) => {
+        if (isStillShown) {
+          setLoadFailure(error instanceof Error ? error.message : String(error));
+        }
+      });
     return (): void => {
       isStillShown = false;
     };
-  }, [transport, slug, version]);
+  }, [transport, slug, version, loadAttempt]);
 
   const rename = async (): Promise<void> => {
     if (summary === undefined) {
@@ -105,15 +111,17 @@ export function CardPage({
     }
   };
 
-  if (view === undefined) {
-    return <p className="m-0 text-xs text-sb-fg-muted">불러오는 중…</p>;
-  }
-  if (view === null) {
-    return (
-      <p className="m-0 text-xs text-sb-fg-muted">
-        이 카드를 읽지 못했습니다. 목록을 다시 열어 보세요.
-      </p>
-    );
+  const isCardUnread: boolean = loadFailure !== undefined || view === null;
+  const loadFailureNotice: React.ReactElement | null = isCardUnread ? (
+    <FailureNotice
+      message="이 카드를 읽지 못했습니다."
+      {...(loadFailure === undefined ? {} : { reason: loadFailure })}
+      onRetry={() => setLoadAttempt((attempt: number): number => attempt + 1)}
+    />
+  ) : null;
+
+  if (view === undefined || view === null) {
+    return loadFailureNotice ?? <p className="m-0 text-xs text-sb-fg-muted">불러오는 중…</p>;
   }
 
   const isEditable: boolean = summary !== undefined;
@@ -211,6 +219,7 @@ export function CardPage({
         </div>
       ) : null}
 
+      {loadFailureNotice}
       {failure === undefined ? null : (
         <p
           role="alert"

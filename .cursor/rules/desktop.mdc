@@ -11,7 +11,7 @@ A window over the same engine the CLI runs: the main process builds `StoryboardA
 ## Three processes, three folders
 
 - **`src/main/`** owns the engine, the file system, dialogs and menus. `main.ts` only starts `DesktopApplication` and disposes it before quitting; `DesktopApplication` builds `StoryboardApplication` from the Node host adapters (`story-host-node`: file system, workspace locator, SQLite host, `NodeHostProcess`, `NodeCliRunner`, the settings file stores; `SecretStore`/`ConfigBridge` from `story-settings` over those stores; `DesktopLogger`) with the run-lock owner `'desktop'` and attaches a `ScreenRpcServer` (`story-rpc-host`) through `IpcRpcChannel`.
-- **`src/preload/`** is the only bridge: `preload.ts` exposes `window.storyboardHost` (`send`, `onMessage`, `readCurrentWork`) through `contextBridge`; `hostChannels.ts` names the IPC channels (`storyboard:<name>`).
+- **`src/preload/`** is the only bridge: `preload.ts` exposes `window.storyboardHost` (`send`, `onMessage`, `onWindowLeaving`, `readCurrentWork`) through `contextBridge`; `hostChannels.ts` names the IPC channels (`storyboard:<name>`).
 - **`src/renderer/`** is a browser page (`index.html`) drawing `StoryboardScreens` over `PreloadRpcTransport`; `theme.css` defines the theme variables.
 - `apps/desktop/scripts/check-architecture.mjs`: `main` imports `main` and `preload` only, `preload` and `renderer` only themselves, no cycles, every source import through `@/`; the app may import `story-rpc` and the screen packages (`refuseEnginePackages` with `canImportRpcContract`, `canImportScreens`).
 
@@ -19,6 +19,7 @@ A window over the same engine the CLI runs: the main process builds `StoryboardA
 
 - **No orchestration**, like the CLI: call manager verbs on `StoryboardApplication`; never construct an engine class or string a flow together here.
 - On quit: dispose the channel subscription, stop the programs `NodeCliRunner` still runs (`killRunningCliChildren` from `story-host-node`), then `await` `StoryboardApplication.dispose()`; opening another work disposes the running engine before building the next.
+- Before the window closes, the app quits or another work opens, `UnsavedTextGuard` (`DesktopWindow.canLeaveWork`) asks the page to finish saving and waits while the engine still runs; when something is not saved or the page does not answer, the writer decides in a dialog.
 - Main-process work is a class with deps through the constructor; take Electron objects as narrow `Pick<…>` types so tests hand in fakes. Avoid expensive work before the window opens.
 
 ## Preload and renderer

@@ -83,13 +83,13 @@ describe("UnsavedDrafts", () => {
     expect(changed).toHaveBeenCalled()
   })
 
-  it("treats a save that found no draft file as a failure", async () => {
+  it("treats a save that found no scene as a failure", async () => {
     const drafts = new UnsavedDrafts(draftsTransport(() => ({ status: "missing" })))
 
     drafts.keep(scene, "손으로 쓴 첫 글")
 
     expect(await drafts.save(scene.stem)).toBe(false)
-    expect(drafts.failedSaves()[0]?.reason).toBe("이 씬에는 아직 초안 파일이 없습니다.")
+    expect(drafts.failedSaves()[0]?.reason).toBe("이 씬을 작품에서 찾지 못했습니다.")
     expect(await drafts.read(scene.stem)).toEqual({ exists: true, body: "손으로 쓴 첫 글" })
   })
 

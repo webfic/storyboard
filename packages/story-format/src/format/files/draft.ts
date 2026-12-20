@@ -29,6 +29,7 @@ interface DraftFrontmatter {
   readonly generator?: string;
   readonly providerId?: string;
   readonly model?: string;
+  readonly inputHash?: string;
   readonly warnings?: readonly string[];
 }
 
@@ -39,6 +40,7 @@ const draftFrontmatterSchema: z.ZodType<DraftFrontmatter> = z.object({
   generator: z.string().min(1).optional(),
   providerId: z.string().min(1).optional(),
   model: z.string().min(1).optional(),
+  inputHash: z.string().min(1).optional(),
   warnings: z.array(z.string().min(1)).optional(),
 });
 
@@ -51,6 +53,7 @@ export function createDraft(input: {
   readonly generator?: string;
   readonly providerId?: string;
   readonly model?: string;
+  readonly inputHash?: string;
 }): Draft {
   return {
     sceneStem: input.sceneStem,
@@ -59,6 +62,7 @@ export function createDraft(input: {
     ...(input.generator !== undefined && { generator: input.generator }),
     ...(input.providerId !== undefined && { providerId: input.providerId }),
     ...(input.model !== undefined && { model: input.model }),
+    ...(input.inputHash !== undefined && { inputHash: input.inputHash }),
     ...(input.warnings !== undefined && input.warnings.length > 0 && { warnings: input.warnings }),
     body: input.body,
   };
@@ -72,6 +76,7 @@ export function serializeDraft(draft: Draft): string {
     ...(draft.generator !== undefined && { generator: draft.generator }),
     ...(draft.providerId !== undefined && { providerId: draft.providerId }),
     ...(draft.model !== undefined && { model: draft.model }),
+    ...(draft.inputHash !== undefined && { inputHash: draft.inputHash }),
     ...(draft.warnings !== undefined && draft.warnings.length > 0 && { warnings: draft.warnings }),
   };
   const serializedFrontmatter: string = yaml.dump(frontmatter, {

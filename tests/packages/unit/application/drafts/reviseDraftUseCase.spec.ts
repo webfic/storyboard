@@ -39,7 +39,7 @@ vi.mock("../../../../../packages/story-ai/src/services/AiService", async (import
 }))
 vi.mock("@storyboard/story-format", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@storyboard/story-format")>()),
-  parseDraft: (): unknown => ({ format: "novel", body: "원본 본문" }),
+  parseDraft: (): unknown => ({ format: "novel", body: "원본 본문", inputHash: "sha256:ab12" }),
   createDraft: (input: unknown): unknown => input,
   readDraftFile: async (): Promise<string> => "raw",
   writeDraftFile: (...args: unknown[]): unknown => writeDraftFileMock(...args),
@@ -346,6 +346,18 @@ describe("ReviseDraftUseCase", () => {
     const archivedPaths = archiveWrites.mock.calls.map((call) => String((call as unknown[])[0]))
     expect(archivedPaths.some((path) => path.includes("/.storyboard/cache/revisions/"))).toBe(true)
     expect(archiveWrites.mock.invocationCallOrder[0]).toBeLessThan(writeDraftFileMock.mock.invocationCallOrder.at(-1) ?? 0)
+  })
+
+  it("keeps the scene input a hand-written draft was written for", async () => {
+    checkContinuityMock.mockResolvedValueOnce([blockingContinuity]).mockResolvedValue([])
+
+    await runReviseDraftWorkflow(baseOptions({ maxIterations: 3 }))
+
+    expect(writeDraftFileMock).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.objectContaining({ inputHash: "sha256:ab12" })
+    )
   })
 
   it("curls straight dialogue quotes a revision wrote", async () => {

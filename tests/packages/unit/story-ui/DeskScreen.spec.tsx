@@ -64,6 +64,22 @@ describe("DeskScreen", () => {
     expect(screen.getByText("초안 생성")).toBeTruthy()
   })
 
+  it("saves the first text a writer types by hand", async () => {
+    const transport = deskTransport()
+    renderDesk(transport)
+    fireEvent.click(await screen.findByText("002 등대의 열쇠"))
+
+    fireEvent.click(await screen.findByText("직접 쓰기"))
+    fireEvent.change(await openedEditor(""), { target: { value: "손으로 쓴 첫 글" } })
+
+    await waitFor(() => expect(transport.countOf("drafts.save")).toBe(1), { timeout: 3000 })
+    expect(transport.requests.find((request) => request.method === "drafts.save")?.payload).toEqual({
+      sceneStem: "002-key",
+      body: "손으로 쓴 첫 글",
+    })
+    expect(await screen.findByText("저장했습니다")).toBeTruthy()
+  })
+
   it("saves a hand edit a moment after typing stops", async () => {
     const transport = deskTransport()
     renderDesk(transport)

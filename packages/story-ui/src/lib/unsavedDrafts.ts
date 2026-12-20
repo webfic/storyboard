@@ -25,7 +25,7 @@ interface UnsavedDraft {
 }
 
 export class UnsavedDrafts {
-  private static readonly MISSING_DRAFT_REASON: string = '이 씬에는 아직 초안 파일이 없습니다.';
+  private static readonly MISSING_SCENE_REASON: string = '이 씬을 작품에서 찾지 못했습니다.';
 
   private readonly drafts: Map<string, UnsavedDraft> = new Map<string, UnsavedDraft>();
   private readonly states: Map<string, DraftSaveState> = new Map<string, DraftSaveState>();
@@ -109,7 +109,7 @@ export class UnsavedDrafts {
         'drafts.save',
         { sceneStem, body },
       );
-      return saved.status === 'missing' ? UnsavedDrafts.MISSING_DRAFT_REASON : undefined;
+      return saved.status === 'missing' ? UnsavedDrafts.MISSING_SCENE_REASON : undefined;
     } catch (error: unknown) {
       return extractErrorMessage(error);
     }

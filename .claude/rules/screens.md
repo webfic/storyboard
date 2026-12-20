@@ -63,9 +63,12 @@ settings — and any app with screens draws them; today that is the desktop app
   names are `--sb-*`). Do not hard-code a theme color in a component.
 - Keep a screen responsive while the host works, and show loading, empty (`EmptyState`, no work
   open), cancellation and error states explicitly. A failed `callRpc` rejects with the host's
-  message, and the screen shows it.
+  message, and the screen shows it. A read that failed shows the reason with a retry
+  (`FailureNotice`), never the loading text or the empty state.
 - Screen state is transient: the engine's files are the source of truth, and a screen asks the
-  host again rather than keep its own copy of persisted state.
+  host again rather than keep its own copy of persisted state. The one thing the window keeps is
+  text the writer typed that is not saved yet (`UnsavedDrafts`, made once by `ScreenFrame`): a
+  screen saves it before it goes away, and a failed save keeps the text and says so on every tab.
 
 ## Tests
 

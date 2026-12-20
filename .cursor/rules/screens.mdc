@@ -30,7 +30,7 @@ alwaysApply: false
 ## UX
 
 - Style with the `sb-*` tailwind tokens, which read the theme variables the host page defines (`theme.css`; names are `--sb-*`); no hard-coded theme colors.
-- Stay responsive during long host work: loading, empty, cancel, and error states should be explicit. Screen state is transient; ask the host again rather than copy persisted state.
+- Stay responsive during long host work: loading, empty, cancel, and error states should be explicit. A failed read shows the reason with a retry (`FailureNotice`), never the loading text or the empty state. Screen state is transient; ask the host again rather than copy persisted state. The one thing the window keeps is typed text that is not saved yet (`UnsavedDrafts`, made once by `ScreenFrame`): save it before the screen goes away; a failed save keeps the text and says so on every tab.
 
 ## Tests
 

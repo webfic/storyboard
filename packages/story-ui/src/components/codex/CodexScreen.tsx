@@ -7,6 +7,7 @@ import { CardPage } from '#ui/components/codex/CardPage';
 import { RelationGraph } from '#ui/components/codex/RelationGraph';
 import { CostBadge } from '#ui/components/ui/CostBadge';
 import { EmptyState } from '#ui/components/ui/EmptyState';
+import { FailureNotice } from '#ui/components/ui/failureNotice';
 import {
   groupCharacterCardsByRole,
   type CharacterSidebarSection,
@@ -86,6 +87,7 @@ export function CodexScreen({ hasWork, onOpenInStudio }: CodexScreenProps): Reac
       return;
     }
     let isStillShown: boolean = true;
+    setFailure(undefined);
     void Promise.all([
       callRpc<StoryboardResponsePayload<'cards.list'>>(transport, 'cards.list', {
         type: 'character',
@@ -109,9 +111,11 @@ export function CodexScreen({ hasWork, onOpenInStudio }: CodexScreenProps): Reac
         });
         setUsage(parseUsageChangedPayload(usageRead));
       })
-      .catch((error: unknown) =>
-        setFailure(error instanceof Error ? error.message : String(error)),
-      );
+      .catch((error: unknown) => {
+        if (isStillShown) {
+          setFailure(error instanceof Error ? error.message : String(error));
+        }
+      });
     return (): void => {
       isStillShown = false;
     };
@@ -188,16 +192,17 @@ export function CodexScreen({ hasWork, onOpenInStudio }: CodexScreenProps): Reac
       </div>
 
       {failure === undefined ? null : (
-        <p
-          role="alert"
-          className="m-0 rounded-md border border-sb-fg-error px-2.5 py-1.5 text-xs text-sb-fg-error"
-        >
-          {failure}
-        </p>
+        <FailureNotice
+          message="설정집을 읽지 못했습니다."
+          reason={failure}
+          onRetry={() => setVersion((current: number): number => current + 1)}
+        />
       )}
 
       {data === undefined ? (
-        <p className="m-0 text-xs text-sb-fg-muted">불러오는 중…</p>
+        failure === undefined ? (
+          <p className="m-0 text-xs text-sb-fg-muted">불러오는 중…</p>
+        ) : null
       ) : shelf === 'relations' ? (
         <RelationGraph graph={data.graph} onOpenPerson={openPerson} />
       ) : items.length === 0 ? (

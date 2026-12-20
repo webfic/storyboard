@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { BookUser, FileText, MessagesSquare, Settings } from 'lucide-react';
 import type { AiProviderStatus } from '@storyboard/story-contracts';
 import type { StoryboardResponsePayload } from '@storyboard/story-rpc';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { CodexScreen } from '#ui/components/codex/CodexScreen';
 import { DeskScreen } from '#ui/components/desk/DeskScreen';
@@ -10,11 +10,13 @@ import { SettingsView } from '#ui/components/settings/SettingsView';
 import { FirstRunScreen } from '#ui/components/setup/FirstRunScreen';
 import { NewWorkWizard } from '#ui/components/setup/NewWorkWizard';
 import { StudioSidebar } from '#ui/components/sidebar/StudioSidebar';
+import { FailureNotice } from '#ui/components/ui/failureNotice';
 import { hasSkippedKeyStepInThisWindow, rememberSkippedKeyStepWhereStorageIsAllowed } from '#ui/lib/keyStepMemory';
 import { callRpc } from '#ui/lib/rpcClient';
 import type { IRpcTransport } from '#ui/lib/rpcTransport';
 import { ScreenTransportContext, useScreenTransport } from '#ui/lib/screenTransport';
 import type { SceneListItem, SidebarCardSummary, StudioTarget } from '#ui/lib/types';
+import { UnsavedDrafts, type FailedDraftSave } from '#ui/lib/unsavedDrafts';
 
 export interface StoryboardWork {
   readonly title: string;
@@ -135,6 +137,8 @@ function TabButton({
 }
 
 function ScreenFrame({ work }: { readonly work: StoryboardWork | null }): React.ReactElement {
+  const transport: IRpcTransport = useScreenTransport();
+  const [unsavedDrafts] = useState<UnsavedDrafts>(() => new UnsavedDrafts(transport));
   const [tab, setTab] = useState<ScreenTab>('desk');
   const [target, setTarget] = useState<StudioTarget>(noTarget);
   const title: string = work?.title ?? untitledWorkTitle;
@@ -156,9 +160,14 @@ function ScreenFrame({ work }: { readonly work: StoryboardWork | null }): React.
         <span className="flex-1" />
         <TabButton entry={settingsTab} isCurrent={tab === 'settings'} onSelect={setTab} />
       </header>
+      <FailedDraftSaves unsavedDrafts={unsavedDrafts} />
       <section className="min-w-0 flex-1">
         {tab === 'desk' ? (
-          <DeskScreen hasWork={work !== null} onOpenInStudio={(scene) => openInStudio(targetOfScene(scene))} />
+          <DeskScreen
+            hasWork={work !== null}
+            unsavedDrafts={unsavedDrafts}
+            onOpenInStudio={(scene) => openInStudio(targetOfScene(scene))}
+          />
         ) : null}
         {tab === 'studio' ? (
           <StudioSidebar
@@ -171,6 +180,33 @@ function ScreenFrame({ work }: { readonly work: StoryboardWork | null }): React.
         ) : null}
         {tab === 'settings' ? <SettingsView initialData={undefined} /> : null}
       </section>
+    </div>
+  );
+}
+
+function FailedDraftSaves({
+  unsavedDrafts,
+}: {
+  readonly unsavedDrafts: UnsavedDrafts;
+}): React.ReactElement | null {
+  const failures: readonly FailedDraftSave[] = useSyncExternalStore(
+    unsavedDrafts.subscribe,
+    unsavedDrafts.failedSaves,
+  );
+  if (failures.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5 px-4 pt-4">
+      {failures.map(({ stem, title, reason }: FailedDraftSave) => (
+        <FailureNotice
+          key={stem}
+          message={`«${title}»에 쓴 글을 저장하지 못했습니다. 글은 이 창에 남아 있습니다.`}
+          reason={reason}
+          onRetry={() => void unsavedDrafts.save(stem)}
+        />
+      ))}
     </div>
   );
 }

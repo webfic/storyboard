@@ -151,6 +151,50 @@ describe("CodexScreen", () => {
     await waitFor(() => expect(document.querySelector('[aria-label="AI 사용량 $0.05"]')).toBeTruthy())
   })
 
+  it("says why the codex could not be read and reads it again on request", async () => {
+    let isBroken = true
+    const transport = codexTransport({
+      "cards.relations": () => {
+        if (isBroken) {
+          throw new Error("관계를 읽지 못했습니다")
+        }
+        return { people: [], relations: [] }
+      },
+    })
+    renderWithTransport(<CodexScreen hasWork onOpenInStudio={vi.fn()} />, transport)
+
+    expect((await screen.findByRole("alert")).textContent).toContain("관계를 읽지 못했습니다")
+    expect(screen.queryByText("불러오는 중…")).toBeNull()
+
+    isBroken = false
+    fireEvent.click(screen.getByText("다시 하기"))
+
+    expect(await screen.findByRole("heading", { name: "서린" })).toBeTruthy()
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("says why one card could not be read and reads it again on request", async () => {
+    let isBroken = true
+    const transport = codexTransport({
+      "cards.view": (payload) => {
+        if (isBroken) {
+          throw new Error("statements.yaml 이 깨졌습니다")
+        }
+        return { view: views[String(payload.slug)] }
+      },
+    })
+    renderWithTransport(<CodexScreen hasWork onOpenInStudio={vi.fn()} />, transport)
+
+    expect((await screen.findByRole("alert")).textContent).toContain("statements.yaml 이 깨졌습니다")
+    expect(screen.queryByText("불러오는 중…")).toBeNull()
+
+    isBroken = false
+    fireEvent.click(screen.getByText("다시 하기"))
+
+    expect(await screen.findByRole("heading", { name: "서린" })).toBeTruthy()
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
   it("asks for a work when none is open", () => {
     renderWithTransport(<CodexScreen hasWork={false} onOpenInStudio={vi.fn()} />, codexTransport())
 

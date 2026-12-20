@@ -1,26 +1,27 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { ManuscriptEditor, type ManuscriptPerson } from '#ui/components/desk/ManuscriptEditor';
 import { Button } from '#ui/components/ui/Button';
 import { EmptyState } from '#ui/components/ui/EmptyState';
+import { FailureNotice } from '#ui/components/ui/failureNotice';
 import { completionPrefixOf } from '#ui/lib/manuscriptMarks';
 import { callRpc } from '#ui/lib/rpcClient';
 import type { IRpcTransport } from '#ui/lib/rpcTransport';
 import { useScreenTransport } from '#ui/lib/screenTransport';
 import type { SceneListItem } from '#ui/lib/types';
+import type { DraftSaveState, DraftText, UnsavedDrafts } from '#ui/lib/unsavedDrafts';
 import type { DraftFinding, StoryboardResponsePayload } from '@storyboard/story-rpc';
 import { FileText } from 'lucide-react';
 
-type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'failed';
 type ReviewKind = 'grammar' | 'continuity' | 'consistency';
 
 const autosaveDelayMs: number = 1500;
 const completionPrefixLength: number = 2000;
 const collapsedFindingCount: number = 5;
 
-const saveStateLabels: Readonly<Record<SaveState, string>> = {
+const saveStateLabels: Readonly<Record<DraftSaveState, string>> = {
   idle: '',
-  dirty: '고치는 중',
+  waiting: '고치는 중',
   saving: '저장하는 중…',
   saved: '저장했습니다',
   failed: '저장하지 못했습니다',
@@ -37,6 +38,7 @@ export interface ManuscriptPaneProps {
   readonly people: readonly ManuscriptPerson[];
   readonly draftVersion: number;
   readonly isGenerating: boolean;
+  readonly unsavedDrafts: UnsavedDrafts;
   readonly onGenerate: (scene: SceneListItem) => void;
   readonly onOpenInStudio: (scene: SceneListItem) => void;
 }
@@ -46,12 +48,17 @@ function errorMessageOf(error: unknown): string {
 }
 
 export function ManuscriptPane(props: ManuscriptPaneProps): React.ReactElement {
-  const { scene, people, draftVersion, isGenerating } = props;
+  const { scene, people, draftVersion, isGenerating, unsavedDrafts } = props;
   const transport: IRpcTransport = useScreenTransport();
+  const saveState: DraftSaveState = useSyncExternalStore(
+    unsavedDrafts.subscribe,
+    (): DraftSaveState => unsavedDrafts.stateOf(scene.stem),
+  );
   const [body, setBody] = useState<string>('');
   const [hasDraft, setHasDraft] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [saveState, setSaveState] = useState<SaveState>('idle');
+  const [loadFailure, setLoadFailure] = useState<string | undefined>(undefined);
+  const [loadAttempt, setLoadAttempt] = useState<number>(0);
   const [slopFindings, setSlopFindings] = useState<DraftFinding[]>([]);
   const [reviewFindings, setReviewFindings] = useState<DraftFinding[]>([]);
   const [reviewing, setReviewing] = useState<ReviewKind | undefined>(undefined);
@@ -65,12 +72,16 @@ export function ManuscriptPane(props: ManuscriptPaneProps): React.ReactElement {
 
   const checkSlop: (text: string) => Promise<void> = useCallback(
     async (text: string): Promise<void> => {
-      const checked: StoryboardResponsePayload<'drafts.check'> = await callRpc(transport, 'drafts.check', {
-        sceneStem: scene.stem,
-        kind: 'slop',
-        text,
-      });
-      setSlopFindings(checked.findings);
+      try {
+        const checked: StoryboardResponsePayload<'drafts.check'> = await callRpc(transport, 'drafts.check', {
+          sceneStem: scene.stem,
+          kind: 'slop',
+          text,
+        });
+        setSlopFindings(checked.findings);
+      } catch (error: unknown) {
+        setNotice(errorMessageOf(error));
+      }
     },
     [transport, scene.stem],
   );
@@ -78,22 +89,27 @@ export function ManuscriptPane(props: ManuscriptPaneProps): React.ReactElement {
   useEffect(() => {
     let isStillShown: boolean = true;
     setIsLoading(true);
+    setLoadFailure(undefined);
     setReviewFindings([]);
     setSuggestion(undefined);
-    void callRpc<StoryboardResponsePayload<'drafts.read'>>(transport, 'drafts.read', { sceneStem: scene.stem })
-      .then(async (read) => {
+    void unsavedDrafts
+      .read(scene.stem)
+      .then(async (read: DraftText) => {
         if (!isStillShown) {
           return;
         }
         latestBody.current = read.body;
         setBody(read.body);
         setHasDraft(read.exists);
-        setSaveState('idle');
         if (read.exists) {
           await checkSlop(read.body);
         }
       })
-      .catch((error: unknown) => setNotice(errorMessageOf(error)))
+      .catch((error: unknown) => {
+        if (isStillShown) {
+          setLoadFailure(errorMessageOf(error));
+        }
+      })
       .finally(() => {
         if (isStillShown) {
           setIsLoading(false);
@@ -102,38 +118,35 @@ export function ManuscriptPane(props: ManuscriptPaneProps): React.ReactElement {
     return (): void => {
       isStillShown = false;
     };
-  }, [transport, scene.stem, draftVersion, checkSlop]);
+  }, [unsavedDrafts, scene.stem, draftVersion, loadAttempt, checkSlop]);
 
-  const save: () => Promise<void> = useCallback(async (): Promise<void> => {
+  const saveWithoutWaiting: () => Promise<boolean> = useCallback((): Promise<boolean> => {
     if (saveTimer.current !== undefined) {
       clearTimeout(saveTimer.current);
       saveTimer.current = undefined;
     }
-    setSaveState('saving');
-    try {
-      const text: string = latestBody.current;
-      await callRpc(transport, 'drafts.save', { sceneStem: scene.stem, body: text });
-      setSaveState('saved');
-      await checkSlop(text);
-    } catch (error: unknown) {
-      setSaveState('failed');
-      setNotice(errorMessageOf(error));
-    }
-  }, [transport, scene.stem, checkSlop]);
+    return unsavedDrafts.save(scene.stem);
+  }, [unsavedDrafts, scene.stem]);
 
-  useEffect(
-    () => (): void => {
-      if (saveTimer.current !== undefined) {
-        clearTimeout(saveTimer.current);
-      }
-    },
-    [scene.stem],
-  );
+  useEffect(() => (): void => void saveWithoutWaiting(), [saveWithoutWaiting]);
+
+  const save = async (): Promise<void> => {
+    const text: string = latestBody.current;
+    if (await saveWithoutWaiting()) {
+      await checkSlop(text);
+    }
+  };
+
+  const saveThen = async (leave: (scene: SceneListItem) => void): Promise<void> => {
+    if (await saveWithoutWaiting()) {
+      leave(scene);
+    }
+  };
 
   const changeBody = (text: string): void => {
     latestBody.current = text;
     setBody(text);
-    setSaveState('dirty');
+    unsavedDrafts.keep(scene, text);
     setReviewFindings([]);
     if (saveTimer.current !== undefined) {
       clearTimeout(saveTimer.current);
@@ -187,7 +200,10 @@ export function ManuscriptPane(props: ManuscriptPaneProps): React.ReactElement {
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          <Button disabled={isGenerating} onClick={() => props.onGenerate(scene)}>
+          <Button
+            disabled={isGenerating || loadFailure !== undefined}
+            onClick={() => void saveThen(props.onGenerate)}
+          >
             {hasDraft ? '다시 생성' : '초안 생성'}
           </Button>
           {(Object.keys(reviewKindLabels) as ReviewKind[]).map((kind: ReviewKind) => (
@@ -200,7 +216,7 @@ export function ManuscriptPane(props: ManuscriptPaneProps): React.ReactElement {
               {reviewing === kind ? `${reviewKindLabels[kind]} 검수 중…` : `${reviewKindLabels[kind]} 검수`}
             </Button>
           ))}
-          <Button variant="ghost" onClick={() => props.onOpenInStudio(scene)}>
+          <Button variant="ghost" onClick={() => void saveThen(props.onOpenInStudio)}>
             스튜디오에서 고치기
           </Button>
         </div>
@@ -212,6 +228,12 @@ export function ManuscriptPane(props: ManuscriptPaneProps): React.ReactElement {
 
       {isLoading ? (
         <p className="m-0 text-xs text-sb-fg-muted">불러오는 중…</p>
+      ) : loadFailure !== undefined ? (
+        <FailureNotice
+          message="원고를 읽지 못했습니다."
+          reason={loadFailure}
+          onRetry={() => setLoadAttempt((attempt: number): number => attempt + 1)}
+        />
       ) : !hasDraft && body.length === 0 ? (
         <EmptyState
           icon={FileText}

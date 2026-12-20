@@ -116,6 +116,25 @@ describe("UnsavedDrafts", () => {
     expect(savedBodies(transport)).toEqual(["첫 문장", "첫 문장과 둘째 문장"])
   })
 
+  it("saves the text of every scene at once and says whether any is left", async () => {
+    const transport = draftsTransport((payload) => {
+      if (payload.sceneStem === "002-key") {
+        throw new Error("디스크가 가득 찼습니다")
+      }
+      return { status: "saved" }
+    })
+    const drafts = new UnsavedDrafts(transport)
+    expect(await drafts.saveAll()).toBe(true)
+
+    drafts.keep(scene, "고친 글")
+    expect(await drafts.saveAll()).toBe(true)
+
+    drafts.keep(scene, "또 고친 글")
+    drafts.keep({ stem: "002-key", slug: "key", title: "등대의 열쇠" }, "저장되지 않는 글")
+    expect(await drafts.saveAll()).toBe(false)
+    expect(savedBodies(transport)).toEqual(["고친 글", "또 고친 글", "저장되지 않는 글"])
+  })
+
   it("waits for a running save before it reads the same scene", async () => {
     let finishSave: () => void = () => undefined
     const transport = draftsTransport(

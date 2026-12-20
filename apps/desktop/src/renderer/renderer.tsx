@@ -22,7 +22,11 @@ async function mount(): Promise<void> {
   const root: Root = createRoot(rootElement);
   root.render(
     <React.StrictMode>
-      <StoryboardScreens transport={new PreloadRpcTransport(window.storyboardHost)} work={work} />
+      <StoryboardScreens
+        transport={new PreloadRpcTransport(window.storyboardHost)}
+        work={work}
+        onWindowLeaving={window.storyboardHost.onWindowLeaving}
+      />
     </React.StrictMode>,
   );
 }

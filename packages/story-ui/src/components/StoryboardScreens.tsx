@@ -42,16 +42,21 @@ const settingsTab: ScreenTabEntry = { id: 'settings', label: '설정', Icon: Set
 const noTarget: StudioTarget = { kind: 'none', hasSelection: false };
 const untitledWorkTitle: string = 'Storyboard';
 
-export function StoryboardScreens({
-  transport,
-  work,
-}: {
-  readonly transport: IRpcTransport;
+export type WindowLeavingSubscription = (finishSaving: () => Promise<boolean>) => () => void;
+
+interface WorkScreenProps {
   readonly work: StoryboardWork | null;
-}): React.ReactElement {
+  readonly onWindowLeaving?: WindowLeavingSubscription;
+}
+
+export interface StoryboardScreensProps extends WorkScreenProps {
+  readonly transport: IRpcTransport;
+}
+
+export function StoryboardScreens({ transport, ...workProps }: StoryboardScreensProps): React.ReactElement {
   return (
     <ScreenTransportContext.Provider value={transport}>
-      <SetupGate work={work} />
+      <SetupGate {...workProps} />
     </ScreenTransportContext.Provider>
   );
 }
@@ -63,7 +68,8 @@ type SetupCheck =
 
 const setupReady: SetupCheck = { kind: 'ready' };
 
-function SetupGate({ work }: { readonly work: StoryboardWork | null }): React.ReactElement {
+function SetupGate(workProps: WorkScreenProps): React.ReactElement {
+  const { work } = workProps;
   const transport: IRpcTransport = useScreenTransport();
   const [check, setCheck] = useState<SetupCheck>({ kind: 'checking' });
 
@@ -105,7 +111,7 @@ function SetupGate({ work }: { readonly work: StoryboardWork | null }): React.Re
   if (work?.needsSetup === true) {
     return <NewWorkWizard folderName={work.title} />;
   }
-  return <ScreenFrame work={work} />;
+  return <ScreenFrame {...workProps} />;
 }
 
 function TabButton({
@@ -136,12 +142,14 @@ function TabButton({
   );
 }
 
-function ScreenFrame({ work }: { readonly work: StoryboardWork | null }): React.ReactElement {
+function ScreenFrame({ work, onWindowLeaving }: WorkScreenProps): React.ReactElement {
   const transport: IRpcTransport = useScreenTransport();
   const [unsavedDrafts] = useState<UnsavedDrafts>(() => new UnsavedDrafts(transport));
   const [tab, setTab] = useState<ScreenTab>('desk');
   const [target, setTarget] = useState<StudioTarget>(noTarget);
   const title: string = work?.title ?? untitledWorkTitle;
+
+  useEffect(() => onWindowLeaving?.(unsavedDrafts.saveAll), [onWindowLeaving, unsavedDrafts]);
 
   const openInStudio = (next: StudioTarget): void => {
     setTarget(next);

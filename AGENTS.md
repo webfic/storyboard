@@ -126,7 +126,7 @@ The desktop app has this shape:
 apps/desktop/                 # `storyboard-desktop` workspace: the Electron app
   package.json                 # Scripts (build, start, typecheck, lint, test) and version
   src/
-    main/                      # Main process: main.ts, DesktopApplication, DesktopWindow, IpcRpcChannel, WorkspacePicker, DesktopLogger
+    main/                      # Main process: main.ts, DesktopApplication, DesktopWindow, UnsavedTextGuard, IpcRpcChannel, WorkspacePicker, DesktopLogger
     preload/                   # preload.ts (contextBridge) and hostChannels.ts (the IPC channel names)
     renderer/                  # index.html, renderer.tsx, PreloadRpcTransport, theme.css
   test/                        # Vitest suites for the main-process classes

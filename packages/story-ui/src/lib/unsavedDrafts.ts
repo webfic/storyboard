@@ -79,6 +79,12 @@ export class UnsavedDrafts {
     return !this.drafts.has(sceneStem);
   }
 
+  public readonly saveAll = async (): Promise<boolean> => {
+    const sceneStems: readonly string[] = [...this.drafts.keys()];
+    await Promise.all(sceneStems.map((sceneStem: string): Promise<boolean> => this.save(sceneStem)));
+    return this.drafts.size === 0;
+  };
+
   private async sendAfter(previousSave: Promise<void> | undefined, sceneStem: string): Promise<void> {
     await previousSave;
     const unsaved: UnsavedDraft | undefined = this.drafts.get(sceneStem);

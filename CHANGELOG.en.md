@@ -10,6 +10,11 @@ after the first public release.
 
 ## [Unreleased]
 
+### Changed
+
+- **Draft generation sends model calls that need not wait for each other together (#374).** Until now character personas, the per-character dialogue polish, the proofreading chunks and the review's section rewrites each waited for the call before them. Up to four now go out together. The dialogue polish and the rewrites finish their first call before sending the rest together, so the others can use the prompt cache of the shared opening. Rewrites of neighbouring sections still run in order, since each reads the rewritten end of the section before it; only sections apart from each other go together. The stages, prompts and models are the same, and the skeleton and the expansion, which carry on from the text before them, still run in order. When a call fails, no new call is sent, and the run stops once the calls already sent have finished.
+- **With some providers, calls sent together now save time (#374).** Until now even calls that already went out together, such as the review's three checks, took as long as sending them one by one.
+
 ### Fixed
 
 - **Proofreading no longer changes words that are on a card or in a beat (#385).** Until now it could take a word the work made up, or a spelling the author chose, for a mistake and turn it into a similar dictionary word. Words on the scene's character and background cards and in its beats are now left alone, also with a different particle. A misspelling on a card or in a beat is not corrected either, so fix it there to fix it in the draft.

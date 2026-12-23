@@ -5,6 +5,7 @@ import {
   type DialogueRewriteMerge,
   type NumberedSkeleton,
 } from '#drafts/pipeline/dialogueRewrites';
+import { runCallsTogetherAfterFirst } from '#drafts/pipeline/parallelCalls';
 import { characterSpeechToOthers } from '#drafts/pipeline/scene/characterVoices';
 import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
@@ -87,6 +88,11 @@ interface DialoguePolishContext {
   readonly catchphrases: ReadonlyMap<string, readonly string[]>;
   readonly coinedAddressTerms: readonly string[];
   readonly speechToOthers: ReadonlyMap<string, readonly string[]>;
+}
+
+interface SpeakerPolishAnswer {
+  readonly name: string;
+  readonly response: SceneDialoguePolishResult;
 }
 
 interface RewriteJudgement {
@@ -245,31 +251,38 @@ export class PolishDialogueStage implements ISceneStage {
     tally: DialoguePolishTally,
     pending: readonly string[],
   ): Promise<string[]> {
+    const answers: SpeakerPolishAnswer[] = await runCallsTogetherAfterFirst(
+      pending,
+      async (name, position): Promise<SpeakerPolishAnswer> => {
+        context.run.onProgress?.('polishDialogue', position + 1, pending.length);
+        const response: SceneDialoguePolishResult = await this.requestPolish(
+          context,
+          name,
+          tally.getRetryReasons(name),
+          tally.getPartial(name)?.heldBackLines,
+        );
+        return { name, response };
+      },
+    );
+
     const failing: string[] = [];
 
-    for (const [position, name] of pending.entries()) {
-      context.run.onProgress?.('polishDialogue', position + 1, pending.length);
-      const isAccepted: boolean = await this.polishSpeaker(context, tally, name);
+    for (const answer of answers) {
+      const isAccepted: boolean = this.judgePolish(context, tally, answer);
       if (!isAccepted) {
-        failing.push(name);
+        failing.push(answer.name);
       }
     }
 
     return failing;
   }
 
-  private async polishSpeaker(
+  private judgePolish(
     context: DialoguePolishContext,
     tally: DialoguePolishTally,
-    name: string,
-  ): Promise<boolean> {
+    { name, response }: SpeakerPolishAnswer,
+  ): boolean {
     const earlier: PartialRewrites | undefined = tally.getPartial(name);
-    const response: SceneDialoguePolishResult = await this.requestPolish(
-      context,
-      name,
-      tally.getRetryReasons(name),
-      earlier?.heldBackLines,
-    );
     tally.recordTruncation(name, response.isTruncated);
 
     const scoped: SceneDialoguePolishResult = keepRetriedLinesOnly(response, earlier);

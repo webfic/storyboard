@@ -26,6 +26,7 @@ import type {
   StoryboardAiService,
 } from '@storyboard/story-ai';
 
+import { runCallsTogether } from '#drafts/pipeline/parallelCalls';
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import { findNarratorPhraseOveruse, toNarratorPhraseIssue } from '#drafts/pipeline/narratorPhrases';
 import { findStatedCountMismatches, toStatedCountIssue } from '#drafts/pipeline/statedCounts';
@@ -214,6 +215,24 @@ function buildSectionInstructions(
 export interface SectionRevisionPlan {
   readonly section: number;
   readonly instructions: readonly string[];
+}
+
+function groupAdjacentPlans(
+  plans: readonly SectionRevisionPlan[],
+): (readonly SectionRevisionPlan[])[] {
+  const groups: SectionRevisionPlan[][] = [];
+
+  for (const plan of plans) {
+    const openGroup: SectionRevisionPlan[] | undefined = groups.at(-1);
+    const readsRewriteBeforeIt: boolean = openGroup?.at(-1)?.section === plan.section - 1;
+    if (openGroup !== undefined && readsRewriteBeforeIt) {
+      openGroup.push(plan);
+    } else {
+      groups.push([plan]);
+    }
+  }
+
+  return groups;
 }
 
 export function planSectionRevisions(
@@ -458,14 +477,18 @@ class SectionRevisionTally {
   }
 
   public recordFailure(failure: ReviseLoopFailure): void {
-    this.failure = failure;
+    this.failure ??= failure;
+  }
+
+  public hasFailure(): boolean {
+    return this.failure !== undefined;
   }
 
   public toOutcome(): SectionRevisionOutcome {
     return {
       body: joinDraftSections({ sections: this.sections, separators: this.split.separators }),
-      acceptedSections: this.acceptedSections,
-      rejectedSections: this.rejectedSections,
+      acceptedSections: [...this.acceptedSections].sort((left, right) => left - right),
+      rejectedSections: [...this.rejectedSections].sort((left, right) => left.section - right.section),
       ...(this.failure === undefined ? {} : { failure: this.failure }),
     };
   }
@@ -668,25 +691,28 @@ export class ReviseLoop {
       terms: this.options.loopContext.coinedAddressTerms ?? [],
     });
     const seamChars: number = this.measureOneBeatLength(currentBody);
+    let startedCount: number = 0;
 
-    for (const [done, plan] of plans.entries()) {
-      if (this.isCancelled()) {
-        break;
+    const reviseInOrder = async (adjacentPlans: readonly SectionRevisionPlan[]): Promise<void> => {
+      for (const plan of adjacentPlans) {
+        if (this.isCancelled() || tally.hasFailure()) {
+          return;
+        }
+
+        startedCount += 1;
+        onSection(startedCount, plans.length);
+
+        await this.reviseSection(
+          plan,
+          currentBody,
+          tally,
+          withheldBySection[plan.section] ?? [],
+          tally.getSeams(plan.section, seamChars),
+        );
       }
-
-      onSection(done + 1, plans.length);
-
-      const shouldContinue: boolean = await this.reviseSection(
-        plan,
-        currentBody,
-        tally,
-        withheldBySection[plan.section] ?? [],
-        tally.getSeams(plan.section, seamChars),
-      );
-      if (!shouldContinue) {
-        break;
-      }
-    }
+    };
+    await reviseInOrder(plans.slice(0, 1));
+    await runCallsTogether(groupAdjacentPlans(plans.slice(1)), reviseInOrder);
 
     return tally.toOutcome();
   }
@@ -702,7 +728,7 @@ export class ReviseLoop {
     tally: SectionRevisionTally,
     withheldTerms: readonly string[],
     seams: SectionSeams,
-  ): Promise<boolean> {
+  ): Promise<void> {
     const original: string = tally.getSection(plan.section);
     const originalText: string = original.trim();
     let answer: DraftRevisionAnswer;
@@ -716,11 +742,11 @@ export class ReviseLoop {
           originalLength: originalText.length,
           candidateLength: 0,
         });
-        return true;
+        return;
       }
 
       tally.recordFailure(toReviseLoopFailure('revise', error));
-      return false;
+      return;
     }
     const candidate: string = answer.text;
     const validation: DraftCandidateValidation = this.judgeSectionAnswer(
@@ -746,11 +772,10 @@ export class ReviseLoop {
         originalLength: originalText.length,
         candidateLength: validation.candidateLength,
       });
-      return true;
+      return;
     }
 
     tally.acceptSection(plan.section, replaceSectionText(original, candidate));
-    return true;
   }
 
   private async requestSectionRevision(

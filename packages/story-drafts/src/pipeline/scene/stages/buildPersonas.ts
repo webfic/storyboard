@@ -1,3 +1,4 @@
+import { runCallsTogether } from '#drafts/pipeline/parallelCalls';
 import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import {
@@ -17,27 +18,41 @@ export class BuildPersonasStage implements ISceneStage {
       ...buildGenerateOptions(run.providers, 'personaGeneration'),
       styleDirective: run.styleDirective,
     };
-    const personasUsed: Map<string, string> = new Map<string, string>();
     const characters: readonly CharacterCard[] = run.context.characters;
+    let finishedCount: number = 0;
 
-    for (const [index, character] of characters.entries()) {
-      const cached: string | undefined = await run.input.personaStore?.load(character);
-      let persona: string | undefined = cached;
-      if (persona === undefined) {
-        persona = await run.aiService.createCharacterPersona(
-          character,
-          withAttribution(personaOptions, {
-            primary: { kind: 'character', id: character.id },
-            participants: [run.sceneRef],
-          }),
-        );
-        await run.input.personaStore?.save(character, persona);
-      }
-      personasUsed.set(character.name, persona);
-      run.onProgress?.('buildPersonas', index + 1, characters.length);
-      assertNotCancelled(run.shouldCancel);
+    const personasInCastOrder: (readonly [string, string])[] = await runCallsTogether(
+      characters,
+      async (character): Promise<readonly [string, string]> => {
+        const persona: string = await this.loadOrCreatePersona(run, character, personaOptions);
+        finishedCount += 1;
+        run.onProgress?.('buildPersonas', finishedCount, characters.length);
+        assertNotCancelled(run.shouldCancel);
+        return [character.name, persona];
+      },
+    );
+
+    run.personasUsed = new Map<string, string>(personasInCastOrder);
+  }
+
+  private async loadOrCreatePersona(
+    run: SceneGenerationRun,
+    character: CharacterCard,
+    options: GenerateTextOptions,
+  ): Promise<string> {
+    const cached: string | undefined = await run.input.personaStore?.load(character);
+    if (cached !== undefined) {
+      return cached;
     }
 
-    run.personasUsed = personasUsed;
+    const persona: string = await run.aiService.createCharacterPersona(
+      character,
+      withAttribution(options, {
+        primary: { kind: 'character', id: character.id },
+        participants: [run.sceneRef],
+      }),
+    );
+    await run.input.personaStore?.save(character, persona);
+    return persona;
   }
 }

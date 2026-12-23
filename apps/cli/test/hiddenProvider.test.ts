@@ -408,14 +408,30 @@ describe('the hidden subscription provider: the call', () => {
     expect((await createProvider(runner).generate(userRequest)).isTruncated).toBe(true);
   });
 
-  it('runs one child at a time however many calls arrive together', async () => {
+  it('runs three children at a time however many calls arrive together (#374)', async () => {
     const runner = new FakeRunner([resultLine({ result: '글' })]);
     const provider = createProvider(runner);
 
-    await Promise.all([1, 2, 3].map(() => provider.generate(userRequest)));
+    await Promise.all([1, 2, 3, 4, 5, 6, 7].map(() => provider.generate(userRequest)));
 
-    expect(runner.requests).toHaveLength(3);
-    expect(runner.maxRunningCount).toBe(1);
+    expect(runner.requests).toHaveLength(7);
+    expect(runner.maxRunningCount).toBe(3);
+  });
+
+  it('gives the turn of a failed call to the next one (#374)', async () => {
+    const failingRunner = new FakeRunner([], { exitCode: 1, stderr: '실패' });
+    const failingProvider = createProvider(failingRunner);
+
+    const failures = await Promise.allSettled(
+      [1, 2, 3, 4, 5].map(() => failingProvider.generate(userRequest)),
+    );
+    const runner = new FakeRunner([resultLine({ result: '글' })]);
+    const provider = createProvider(runner);
+    await Promise.all([1, 2, 3, 4].map(() => provider.generate(userRequest)));
+
+    expect(failures.every((failure) => failure.status === 'rejected')).toBe(true);
+    expect(failingRunner.requests).toHaveLength(5);
+    expect(runner.maxRunningCount).toBe(3);
   });
 
   it('says the executable is missing', async () => {

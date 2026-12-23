@@ -46,6 +46,7 @@ import {
   resolveScenePipelinePlan,
   sceneDefaultStageIds,
 } from '../../../../../../packages/story-app/src/drafts/sceneStageCatalog';
+import { RunningCalls } from '../../../stubs/runningCalls';
 import { runSceneGenerationPipeline } from '../../../stubs/sceneGenerationPipeline';
 
 function longProse(prefix: string, length = 3000): string {
@@ -2888,6 +2889,109 @@ describe('대사 화자 귀속 단계', () => {
     expect(result.draftBody).toContain(
       '“또 등대력이냐.” 지훈은 물멍석에 앉아 반쯤 졸았다. 안개솥이 끓었다.',
     );
+  });
+
+  it('builds the personas together and keeps them in cast order (#374)', async () => {
+    const ai = createRecordingAiService();
+    const running = new RunningCalls();
+    ai.createCharacterPersona.mockImplementation(async (character) => {
+      const { name } = character as CharacterCard;
+      await running.waitFor(name === '엘리아' ? 10 : 1);
+      return `${name}의 페르소나`;
+    });
+    const progress: number[] = [];
+
+    const result = await runSceneGenerationPipeline({
+      sceneStem: '01-opening',
+      context: contextFor([eliaCard, jihoonCard], '본문'),
+      aiService: ai,
+      format: 'novel',
+      onProgress: (stage, done): void => {
+        if (stage === 'buildPersonas') {
+          progress.push(done);
+        }
+      },
+    });
+
+    expect(running.maximumCount).toBe(2);
+    expect([...result.personasUsed]).toEqual([
+      ['엘리아', '엘리아의 페르소나'],
+      ['지훈', '지훈의 페르소나'],
+    ]);
+    expect(progress).toEqual([1, 2]);
+  });
+
+  it('polishes the first character alone and the others together (#374)', async () => {
+    const ai = createRecordingAiService();
+    const running = new RunningCalls();
+    const steps: string[] = [];
+    const seoyeonCard: CharacterCard = { type: 'character', id: 'seoyeon', name: '서연', role: 'main' };
+    ai.draftSceneSkeleton.mockResolvedValueOnce(
+      '엘리아가 말했다. “가자, 지금.” 지훈이 답했다. “알았어.” 서연이 웃었다. “같이 가.”',
+    );
+    ai.polishSceneDialogue.mockImplementation(async (input) => {
+      const { name } = (input as { character: { name: string } }).character;
+      steps.push(`${name} 시작`);
+      await running.waitFor(name === '지훈' ? 10 : 2);
+      steps.push(`${name} 끝`);
+      return polishResponse(
+        name === '엘리아'
+          ? [{ index: 1, text: '가자, 당장.' }]
+          : name === '지훈'
+            ? [{ index: 2, text: '알았다니까.' }]
+            : [{ index: 3, text: '나도 같이 가.' }],
+      );
+    });
+
+    const result = await runSceneGenerationPipeline({
+      sceneStem: '01-opening',
+      context: contextFor([eliaCard, jihoonCard, seoyeonCard], '본문'),
+      aiService: ai,
+      format: 'novel',
+    });
+
+    expect(steps).toEqual([
+      '엘리아 시작',
+      '엘리아 끝',
+      '지훈 시작',
+      '서연 시작',
+      '서연 끝',
+      '지훈 끝',
+    ]);
+    expect(running.maximumCount).toBe(2);
+    expect(result.skeleton).toBe(
+      '엘리아가 말했다. “가자, 당장.” 지훈이 답했다. “알았다니까.” 서연이 웃었다. “나도 같이 가.”',
+    );
+  });
+
+  it('proofreads the chunks together and joins them in order (#374)', async () => {
+    const ai = createRecordingAiService();
+    const running = new RunningCalls();
+    const paragraphs: string[] = ['첫째', '둘째', '셋째'].map((name) => longProse(name, 1000));
+    ai.expandSceneSection.mockResolvedValue(paragraphs.join('\n\n'));
+    ai.proofreadSceneText.mockImplementation(async (input) => {
+      const { text } = input as { text: string };
+      const isFirst: boolean = text.includes('첫째');
+      await running.waitFor(isFirst ? 10 : 1);
+      throw new AiProviderError('generation-failed', 'mock', isFirst ? '앞 조각' : '뒤 조각');
+    });
+
+    const result = await runSceneGenerationPipeline({
+      sceneStem: '01-opening',
+      context: contextFor([eliaCard], '본문'),
+      aiService: ai,
+      format: 'novel',
+      tuning: { 'generation.proofread.chunkLength': 1500 },
+    });
+
+    const warnings: string[] = draftWarningMessages(result.warnings).filter((warning) =>
+      warning.includes('교정하지 못했습니다'),
+    );
+    expect(running.maximumCount).toBeGreaterThan(1);
+    expect(warnings).toHaveLength(ai.proofreadSceneText.mock.calls.length);
+    expect(warnings[0]).toContain('앞 조각');
+    expect(warnings.slice(1).every((warning) => warning.includes('뒤 조각'))).toBe(true);
+    expect(result.draftBody).toBe(paragraphs.join('\n\n'));
   });
 
   it('keeps the draft and warns when proofreading fails or leaves a broken syllable', async () => {

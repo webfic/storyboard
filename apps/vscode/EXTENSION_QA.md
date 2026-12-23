@@ -209,7 +209,7 @@ npm run build
 
 1. Activity Bar에서 **Storyboard · Scenes** 아이콘을 눌러 **Scenes** 뷰를 연다.
 2. 씬 목록과 상태 표시(준비 / 구버전 / 미생성 등)가 기대와 맞는지 본다.
-3. 행에 붙은 **Generate**, **Open Draft** 등 웹뷰 버튼이 동작하는지 확인한다.
+3. 행에 붙은 **초안 생성**, **초안 열기** 등 웹뷰 버튼이 동작하는지 확인한다.
 4. `.storyboard/outline/chapters.yaml`를 저장(수정)한 뒤 뷰를 새로고침하면, 해당 씬 행에 **"outline"** stale 배지가 보이는지 확인한다.
 
 > Activity Bar의 `WebviewView` 사이드바에는 탐색기처럼 **행마다 VS Code 기본 컨텍스트 메뉴**가 붙지 않는다. 씬별 액션은 **뷰 내부 버튼**과 **view/title**의 명령을 사용한다.
@@ -252,7 +252,7 @@ npm run build
 
 ### 10. 캐시 동작 (선택)
 
-동일 씬·동일 설정으로 **Generate**를 다시 실행했을 때, 캐시 hit 메시지 또는 기대한 재사용 동작이 있는지 확인한다. (프로젝트 옵션·입력이 동일해야 함)
+동일 씬·동일 설정으로 **초안 생성**을 다시 실행했을 때, 캐시 hit 메시지 또는 기대한 재사용 동작이 있는지 확인한다. (프로젝트 옵션·입력이 동일해야 함)
 
 ### 11. API 키·기본 provider (`ai.provider.default`)
 

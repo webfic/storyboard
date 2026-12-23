@@ -9,6 +9,7 @@ import { describeReviseRound, ReviseLoop, type ReviseLoopResult, type ReviseRoun
 import { copiesNeighbourSeam, extractSectionSeams, joinDraftSections, locateQuoteSection, locateQuoteSections, replaceSectionText, splitDraftSections } from '../../../../../packages/story-drafts/src/pipeline/revisionSections';
 import { planSectionRevisions } from '../../../../../packages/story-drafts/src/pipeline/reviseLoop';
 import { findNarratorPhraseOveruse, listNarratorVoicePhrases } from '../../../../../packages/story-drafts/src/pipeline/narratorPhrases';
+import { RunningCalls } from '../../stubs/runningCalls';
 
 const body = [
   "아침 식탁에서 만재는 백과사전을 펼쳤다. 엄마가 손뼉을 짝 쳤다.",
@@ -669,6 +670,56 @@ describe("ReviseLoop and the outcomes the beats fix (#266)", () => {
     }
     expect(service.critiqueDraft.mock.calls.map((call) => call[0].beats)).toEqual([beats, beats])
     expect(service.reviseDraft.mock.calls.map((call) => call[0].beats)).toEqual([beats, beats, beats])
+  })
+
+  it("rewrites the first section alone, then the runs of neighbouring sections together and each run in order (#374)", async () => {
+    const running = new RunningCalls()
+    const names: readonly string[] = ["하나", "둘", "셋", "넷", "다섯", "여섯", "일곱"]
+    const flagged: readonly string[] = ["하나", "셋", "넷", "여섯", "일곱"]
+    const sevenSections: string = names.map((name) => `${name} 구간의 글이 여기에 있다.`).join("\n---\n\n")
+    const steps: string[] = []
+    const reviseDraft = vi.fn(async (input: { body: string; precedingText?: string }) => {
+      const name: string = input.body.split(" ")[0] ?? ""
+      steps.push(`${name} 시작`)
+      await running.waitFor(name === "셋" ? 12 : 3)
+      steps.push(`${name} 끝`)
+      return { text: `${input.body} 고쳤다.`, isTruncated: false }
+    })
+    const aiService = {
+      checkContinuity: vi
+        .fn()
+        .mockResolvedValueOnce(
+          flagged.map((name) => ({ original: `${name} 구간의 글이 여기에`, reason: "모순", severity: "high" }))
+        )
+        .mockResolvedValue([]),
+      checkConsistency: vi.fn().mockResolvedValue([]),
+      critiqueDraft: vi.fn().mockResolvedValue([]),
+      reviseDraft
+    } as never
+
+    const result = await new ReviseLoop({
+      aiService,
+      registry,
+      attribution: { primary: { kind: "scene", id: "01" } },
+      loopContext,
+      body: sevenSections,
+      maxIterations: 1,
+      reviseScoreThreshold: 0,
+      maxCompressionPercent: 50
+    }).run()
+
+    const precedingTextOf = (name: string): string | undefined =>
+      reviseDraft.mock.calls.find(([input]) => input.body.startsWith(name))?.[0].precedingText
+
+    expect(steps.slice(0, 4)).toEqual(["하나 시작", "하나 끝", "셋 시작", "여섯 시작"])
+    expect(steps.indexOf("넷 시작")).toBeGreaterThan(steps.indexOf("셋 끝"))
+    expect(steps.indexOf("일곱 시작")).toBeGreaterThan(steps.indexOf("여섯 끝"))
+    expect(running.maximumCount).toBe(2)
+    expect(precedingTextOf("넷")).toContain("고쳤다.")
+    expect(precedingTextOf("일곱")).toContain("고쳤다.")
+    expect(precedingTextOf("셋")).not.toContain("고쳤다.")
+    expect(result.rounds[0]?.rewrite?.acceptedSections).toEqual([0, 2, 3, 5, 6])
+    expect(result.body.match(/고쳤다\./g)).toHaveLength(5)
   })
 
   it("shows each rewrite its neighbours' seams as they stand, a neighbour rewritten earlier included", async () => {

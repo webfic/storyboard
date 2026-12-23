@@ -190,15 +190,38 @@ export function splitCliPrompt(messages: readonly AiMessage[]): {
   return { systemPrompt: systemPrompt.length > 0 ? systemPrompt : fallbackSystemPrompt, prompt };
 }
 
-let queueTail: Promise<void> = Promise.resolve();
+const maximumRunningCalls: number = 3;
+const waitingTurns: (() => void)[] = [];
+let runningCallCount: number = 0;
 
-function runInTurn<T>(task: () => Promise<T>): Promise<T> {
-  const turn: Promise<T> = queueTail.then(task);
-  queueTail = turn.then(
-    () => undefined,
-    () => undefined,
-  );
-  return turn;
+async function takeTurn(): Promise<void> {
+  if (runningCallCount < maximumRunningCalls) {
+    runningCallCount += 1;
+    return;
+  }
+
+  await new Promise<void>((startCall) => {
+    waitingTurns.push(startCall);
+  });
+}
+
+function passTurnOn(): void {
+  const startNextCall: (() => void) | undefined = waitingTurns.shift();
+  if (startNextCall === undefined) {
+    runningCallCount -= 1;
+    return;
+  }
+
+  startNextCall();
+}
+
+async function runInTurn<T>(task: () => Promise<T>): Promise<T> {
+  await takeTurn();
+  try {
+    return await task();
+  } finally {
+    passTurnOn();
+  }
 }
 
 function formatResetTime(resetsAtSeconds: number | undefined): string {

@@ -9,6 +9,7 @@ import {
   applyProofreadEdits,
   splitIntoProofreadChunks,
   type ProofreadLimits,
+  type ProofreadResult,
 } from '#drafts/pipeline/proofreadEdits';
 import type { GenerateTextOptions } from '@storyboard/story-ai';
 import {
@@ -22,6 +23,13 @@ import {
   listCharacterCardTexts,
 } from '@storyboard/story-format';
 import { findBrokenGlyphSpans, type BrokenHangulSpan } from '#drafts/pipeline/brokenHangul';
+import { runCallsTogether } from '#drafts/pipeline/parallelCalls';
+import type { SceneWarning } from '@storyboard/story-model';
+
+interface ProofreadChunk {
+  readonly text: string;
+  readonly warnings: readonly SceneWarning[];
+}
 
 export class ProofreadDraftStage implements ISceneStage {
   public readonly id: SceneStageId = 'proofreadDraft';
@@ -36,15 +44,15 @@ export class ProofreadDraftStage implements ISceneStage {
       buildGenerateOptions(run.providers, 'sceneProofread'),
       { primary: run.sceneRef },
     );
-    const corrected: string[] = [];
 
-    for (const [index, chunk] of chunks.entries()) {
+    const proofread: ProofreadChunk[] = await runCallsTogether(chunks, async (chunk, index) => {
       assertNotCancelled(run.shouldCancel);
       run.onProgress?.('proofreadDraft', index + 1, chunks.length);
-      corrected.push(await this.proofreadChunk(run, chunk, { allowedText, options }));
-    }
+      return await this.proofreadChunk(run, chunk, { allowedText, options });
+    });
 
-    run.draftBody = corrected.join('');
+    run.warnings.push(...proofread.flatMap((chunk) => chunk.warnings));
+    run.draftBody = proofread.map((chunk) => chunk.text).join('');
     this.warnAboutRemainingGlyphs(run, allowedText);
   }
 
@@ -52,7 +60,7 @@ export class ProofreadDraftStage implements ISceneStage {
     run: SceneGenerationRun,
     chunk: string,
     context: { readonly allowedText: string; readonly options: GenerateTextOptions },
-  ): Promise<string> {
+  ): Promise<ProofreadChunk> {
     const suspects: BrokenHangulSpan[] = findBrokenGlyphSpans(chunk, context.allowedText);
     let edits: ProofreadEdit[];
 
@@ -66,19 +74,22 @@ export class ProofreadDraftStage implements ISceneStage {
         throw error;
       }
 
-      run.warnings.push({ message: `교정: 한 조각을 교정하지 못했습니다 (${error.message})` });
-      return chunk;
+      return {
+        text: chunk,
+        warnings: [{ message: `교정: 한 조각을 교정하지 못했습니다 (${error.message})` }],
+      };
     }
 
     const limits: ProofreadLimits = {
       maxEditLength: run.tuning.proofreadMaxEditLength,
       maxEditDistance: run.tuning.proofreadMaxEditDistance,
     };
-    return applyProofreadEdits(chunk, edits, {
+    const { text }: ProofreadResult = applyProofreadEdits(chunk, edits, {
       allowedText: context.allowedText,
       authorText: this.collectAuthorText(run),
       limits,
-    }).text;
+    });
+    return { text, warnings: [] };
   }
 
   private collectAuthorText(run: SceneGenerationRun): string {

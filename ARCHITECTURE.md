@@ -1122,13 +1122,13 @@ ReviewIssue {
 
 - VSCode `^1.90.0` 이상
 - Node.js 18+ (extension host)
-- Repository: `maroomir/storyboard` (신규)
+- Repository: `webfic/storyboard`
 - License: Apache-2.0
 
 ## 11. 참고
 
 - 상세 마이그레이션 계획은 로컬 `.doc/plan/storyboard-plan.md`(비추적)에 있다.
-- 기존 Picktion 저장소 (`maroomir/picktion`)는 그대로 유지(archive 예정)되며, 본 컨셉/계획 문서는 새 `maroomir/storyboard` 저장소의 출발점이 된다.
+- 기존 Picktion 저장소 (`maroomir/picktion`)는 그대로 유지(archive 예정)되며, 본 컨셉/계획 문서는 `webfic/storyboard` 저장소의 출발점이 된다.
 
 ## 12. Implementation Structure
 

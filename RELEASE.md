@@ -132,7 +132,7 @@ Pushing a `v*.*.*` tag starts `.github/workflows/release.yml`. The workflow:
 
 `webfic/storyboard` is public and is the whole product: the source under Apache-2.0, the
 changelogs, `scripts/install.sh`, and the releases every app installs and updates from. There is
-no mirror; the former `webfic/storyboard` is gone, and a release is published once, here.
+no mirror; a release is published once, here.
 
 - `scripts/install.sh` defaults to `STORYBOARD_REPO=webfic/storyboard`; set the variable to
   install from a fork's release instead.

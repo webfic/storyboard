@@ -15,7 +15,7 @@ export function EmptyState({
   action,
 }: EmptyStateProps): React.ReactElement {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-sb-border bg-sb-parchment/50 p-4">
+    <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-sb-border bg-sb-parchment p-4">
       <Icon className="h-8 w-8 shrink-0 text-sb-fg-muted" aria-hidden />
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="font-display m-0 text-lg text-sb-fg">{title}</h2>

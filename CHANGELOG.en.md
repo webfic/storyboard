@@ -13,6 +13,7 @@ after the first public release.
 ### Fixed
 
 - **The extension's scene list no longer shows a scene as a `.txt` file that does not exist, and its buttons are in Korean (#343).** The line under a scene's title reads `001-first-night`, the scene's own name, instead of `001-first-night.txt`, and the `Generate`, `Generating…` and `Open Draft` buttons read «초안 생성», «생성 중…» and «초안 열기». What the buttons do has not changed.
+- **The text on the extension's empty screens can be read in dark themes too (#344).** The box shown when the card list, the scene list or the studio's conversation list is empty was painted at 50% instead of the intended 8%, and in dark themes its description sank into the box. It is now painted as intended, only slightly lighter than the background.
 
 ## [0.20.1] - 2026-12-20
 

@@ -4,7 +4,7 @@ import type React from 'react';
 export function SidebarPlaceholder(): React.ReactElement {
   return (
     <main className="flex min-h-screen flex-col justify-center gap-4 p-5">
-      <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-sb-border bg-sb-parchment/50 p-5 shadow-cardRest">
+      <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-sb-border bg-sb-parchment p-5 shadow-cardRest">
         <Sparkles className="h-9 w-9 shrink-0 text-sb-accent-character" aria-hidden />
         <div className="flex min-w-0 flex-col gap-2">
           <p className="m-0 text-xs font-semibold uppercase tracking-wide text-sb-fg-muted">

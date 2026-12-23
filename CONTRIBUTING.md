@@ -33,7 +33,7 @@ green too.
 | `packages/story-contracts` | AI contracts and catalogs, and the records modules hand between them; browser-safe |
 | `packages/story-rpc` | The extension–webview RPC contract; browser-safe, the extension alone imports it |
 | `packages/story-model` | Pure policies, path rules and the storage contracts modules share |
-| `packages/story-ai` | Providers, prompts (`src/ai/prompts/resources/*.md`) |
+| `packages/story-ai` | Providers, prompts (`src/prompts/resources/*.md`) |
 | `packages/story-*` (cards, scenes, planning, memory, drafts, notes, interviews, studio, workspace, novel) | One module each: its stores, pure rules, parts and the ports it declares; its flow (the desk `XManager` and its use cases) lives in `story-app/src/<domain>/`; the scene pipeline's stages are in `story-drafts`, its runner and stage order in `story-app/src/drafts/`, the novel pipeline in `story-app/src/novel/` |
 | `packages/story-bundles` | The element bundle folders every element kind shares |
 | `packages/story-cache`, `packages/story-host` | The cache database; the ports a host implements |

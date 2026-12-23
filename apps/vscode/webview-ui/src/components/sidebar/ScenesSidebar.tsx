@@ -234,7 +234,7 @@ export function ScenesSidebar({
                           {scene.title ?? scene.slug}
                         </span>
                         <span className="mt-0.5 block truncate text-sm text-sb-fg-muted">
-                          {scene.stem}.txt
+                          {scene.stem}
                         </span>
                       </button>
                       {scene.outlineStale ? (
@@ -254,7 +254,7 @@ export function ScenesSidebar({
                           postSceneRequest('scenes.generateDraft', { uri: scene.sceneUri })
                         }
                       >
-                        {pendingGenerateUris.has(scene.sceneUri) ? 'Generating…' : 'Generate'}
+                        {pendingGenerateUris.has(scene.sceneUri) ? '생성 중…' : '초안 생성'}
                       </Button>
                       <Button
                         type="button"
@@ -266,7 +266,7 @@ export function ScenesSidebar({
                           }
                         }}
                       >
-                        Open Draft
+                        초안 열기
                       </Button>
                     </div>
                   </div>

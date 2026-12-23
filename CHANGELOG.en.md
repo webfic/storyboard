@@ -10,6 +10,8 @@ after the first public release.
 
 ## [Unreleased]
 
+## [0.20.2] - 2026-12-23
+
 ### Fixed
 
 - **The extension's scene list no longer shows a scene as a `.txt` file that does not exist, and its buttons are in Korean (#343).** The line under a scene's title reads `001-first-night`, the scene's own name, instead of `001-first-night.txt`, and the `Generate`, `Generating…` and `Open Draft` buttons read «초안 생성», «생성 중…» and «초안 열기». What the buttons do has not changed.

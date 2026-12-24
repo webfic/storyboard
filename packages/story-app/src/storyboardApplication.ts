@@ -464,6 +464,7 @@ function buildEngineFoundation(
     configBridge,
     requireConfiguredProvider: true,
     onRiskWarning: (message) => logger.warn(message),
+    onReplacedModel: (message) => logger.warn(message),
   });
   const usageLedger: UsageLedgerRecorder = new UsageLedgerRecorder({ caches });
   const usageMeter: UsageMeter = new UsageMeter();

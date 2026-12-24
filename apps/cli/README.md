@@ -565,6 +565,8 @@ A task can run on its own provider and model (`tasks.<task>.provider|model`, tas
 `config set`'s error message or shell completion). Give both at once with `--model`, which
 `ai.provider.default` takes too; a lone model takes the default provider with it, and a provider
 change drops a model the new provider does not have. `config show` lists only the routed tasks.
+A model that a later version took off the list is replaced by the provider's own model: generation
+says so at the first call, and `doctor` names the setting to change.
 `storyboard config unset <key>` removes a key from the file this run writes to — the whole route for
 `tasks.<task>.provider` — and says so when the other file still holds a value.
 

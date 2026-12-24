@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  acceptsTemperature,
   aiProviderIds,
   findModelProfile,
   isHiddenProvider,
@@ -19,6 +20,29 @@ describe("storyboardModelCatalog vs package.json defaults", () => {
     expect(claudeModelIds).toEqual(
       expect.arrayContaining(["claude-sonnet-5", "claude-opus-5-5", "claude-sonnet-4-6", "claude-haiku-4-5"])
     )
+  })
+
+  it.each([
+    ["claude", ["claude-opus-5-6", "claude-sonnet-5-6"]],
+    ["claude-code", ["claude-opus-5-6", "claude-sonnet-5-6"]],
+    ["openai", ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol"]],
+    ["chatgpt", ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol"]],
+    ["google", ["gemini-helium", "gemini-4-neon"]],
+  ] as const)("offers the 2026-12 models on %s without a temperature (#380)", (providerId, modelIds) => {
+    expect(storyboardModelCatalog[providerId].map((option) => option.id)).toEqual(
+      expect.arrayContaining([...modelIds])
+    )
+    for (const modelId of modelIds) {
+      expect(acceptsTemperature(providerId, modelId), modelId).toBe(false)
+    }
+  })
+
+  it("no longer offers the Gemini models Google shut down (#380)", () => {
+    const googleModelIds = storyboardModelCatalog.google.map((option) => option.id)
+
+    for (const shutDownId of ["gemini-4-argon", "gemini-2.5-pro", "gemini-2.5-flash"]) {
+      expect(googleModelIds).not.toContain(shutDownId)
+    }
   })
 
   it("includes every provider model default the ConfigBridge falls back to", () => {

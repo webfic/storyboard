@@ -10,10 +10,12 @@ import {
   type AiProviderId,
   type AiProviderStatus,
   type AiTaskName,
+  chooseModelCommand,
   getProviderTransport,
   hiddenProviderRunWarning,
   isHiddenProvider,
   missingProviderMessage,
+  replacedModelMessage,
   requiresApiKey,
   requiresSubscriptionRiskNotice,
   riskNotAcknowledgedMessage,
@@ -38,6 +40,7 @@ export interface AiProviderRegistryOptions extends ProviderClientFactories {
   readonly configBridge: ConfigBridge;
   readonly requireConfiguredProvider?: boolean;
   readonly onRiskWarning?: (message: string) => void;
+  readonly onReplacedModel?: (message: string) => void;
 }
 
 function hasRequestDeadline(providerId: AiProviderId): boolean {
@@ -65,6 +68,7 @@ export class AiProviderRegistry {
   public constructor(private readonly options: AiProviderRegistryOptions) {}
 
   private readonly warnedProviderIds: Set<AiProviderId> = new Set<AiProviderId>();
+  private readonly warnedModelSettingKeys: Set<string> = new Set<string>();
 
   public async listProviders(): Promise<AiProviderStatus[]> {
     return Promise.all(
@@ -121,6 +125,7 @@ export class AiProviderRegistry {
     const model: string | undefined =
       modelOverride ?? this.findTaskModelFor(request.taskName, providerId);
     const provider: AiProvider = await this.createProvider(providerId, model);
+    this.warnReplacedModels(request.taskName);
     const seededRequest: AiGenerateRequest = this.withSeed(providerId, request);
 
     if (!hasRequestDeadline(providerId)) {
@@ -140,6 +145,7 @@ export class AiProviderRegistry {
     const model: string | undefined =
       modelOverride ?? this.findTaskModelFor(request.taskName, providerId);
     const provider: AiProvider = await this.createProvider(providerId, model);
+    this.warnReplacedModels(request.taskName);
     const seededRequest: AiGenerateRequest = this.withSeed(providerId, request);
 
     if (!hasRequestDeadline(providerId)) {
@@ -157,6 +163,19 @@ export class AiProviderRegistry {
       throw deadline.explainFailure(error);
     } finally {
       deadline.clear();
+    }
+  }
+
+  private warnReplacedModels(taskName: AiTaskName): void {
+    const { configBridge, onReplacedModel } = this.options;
+
+    for (const { settingKey, model, usedModel } of configBridge.listReplacedModelsOf(taskName)) {
+      if (!this.warnedModelSettingKeys.has(settingKey)) {
+        this.warnedModelSettingKeys.add(settingKey);
+        onReplacedModel?.(
+          `${replacedModelMessage(settingKey, model, usedModel)} 다시 고르기: ${chooseModelCommand(settingKey)}`,
+        );
+      }
     }
   }
 
@@ -182,6 +201,7 @@ export class AiProviderRegistry {
       configBridge,
       requireConfiguredProvider: _guard,
       onRiskWarning: _warn,
+      onReplacedModel: _warnReplaced,
       ...clients
     } = this.options;
 

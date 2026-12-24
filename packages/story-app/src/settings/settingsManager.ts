@@ -11,6 +11,7 @@ import type {
   ConfigBridge,
   OAuthConnection,
   ProviderModelConfig,
+  ReplacedModelSetting,
   SecretStore,
   TaskAiConfigOverride,
 } from '@storyboard/story-settings';
@@ -94,6 +95,10 @@ export class SettingsManager {
 
   public getTaskAiConfigOverride(taskName: AiTaskName): TaskAiConfigOverride | null {
     return this.dependencies.configBridge.getTaskAiConfigOverride(taskName);
+  }
+
+  public listReplacedModels(): ReplacedModelSetting[] {
+    return this.dependencies.configBridge.listReplacedModels();
   }
 
   public setTaskAiConfig(taskName: AiTaskName, config: TaskAiConfigUpdate): Promise<void> {

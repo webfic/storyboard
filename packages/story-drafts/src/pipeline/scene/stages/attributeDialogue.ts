@@ -59,8 +59,6 @@ export class AttributeDialogueStage implements ISceneStage {
       return undefined;
     }
 
-    run.onProgress?.('attributeDialogue', 1, 1);
-
     let speakers: readonly { readonly index: number; readonly speaker: string }[] = [];
     if (candidates.length > 0) {
       try {

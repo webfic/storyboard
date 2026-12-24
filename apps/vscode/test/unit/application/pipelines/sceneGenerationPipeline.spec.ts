@@ -561,8 +561,7 @@ describe('runSceneGenerationPipeline — 되짚기 경고 (#120)', () => {
       format: 'novel',
       observer: {
         onPlan: () => {},
-        onStageStart: () => {},
-        onStageEnd: () => {},
+        runStage: (_stageId, work) => work(),
         onEvent: (event) => void events.push(event),
       },
     });
@@ -818,8 +817,7 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
       observer: {
         onPlan: (_stageIds, timetable) => plans.push(timetable),
         onEvent: () => undefined,
-        onStageStart: () => undefined,
-        onStageEnd: () => undefined,
+        runStage: (_stageId, work) => work(),
       },
     });
 
@@ -858,8 +856,7 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
       observer: {
         onPlan: (_stageIds, _timetable, castNames) => names.push(castNames),
         onEvent: () => undefined,
-        onStageStart: () => undefined,
-        onStageEnd: () => undefined,
+        runStage: (_stageId, work) => work(),
       },
     });
 
@@ -1147,8 +1144,7 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
       format: 'novel',
       observer: {
         onPlan: () => {},
-        onStageStart: () => {},
-        onStageEnd: () => {},
+        runStage: (_stageId, work) => work(),
         onEvent: (event) => void (event.kind === 'beats-checked' && checks.push(event)),
       },
     });
@@ -1191,8 +1187,7 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
       format: 'novel',
       observer: {
         onPlan: () => {},
-        onStageStart: () => {},
-        onStageEnd: () => {},
+        runStage: (_stageId, work) => work(),
         onEvent: (event) => void (event.kind === 'section-measured' && measured.push(event)),
       },
     });
@@ -1242,8 +1237,7 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
       sectionOutputLimit: 2000,
       observer: {
         onPlan: () => {},
-        onStageStart: () => {},
-        onStageEnd: () => {},
+        runStage: (_stageId, work) => work(),
         onEvent: (event) => {
           if (event.kind === 'section-measured') measured.push(event);
           if (event.kind === 'output-kept-despite-violations') kept.push(event);
@@ -1298,8 +1292,7 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
       format: 'novel',
       observer: {
         onPlan: () => {},
-        onStageStart: () => {},
-        onStageEnd: () => {},
+        runStage: (_stageId, work) => work(),
         onEvent: (event) => void (event.kind === 'warning' && warnings.push(event.message ?? '')),
       },
     });
@@ -1739,8 +1732,7 @@ describe('runSceneGenerationPipeline — 살붙임의 갈래 (#378)', () => {
       aiService: ai,
       observer: {
         onPlan: () => {},
-        onStageStart: () => {},
-        onStageEnd: () => {},
+        runStage: (_stageId, work) => work(),
         onEvent: (event) => {
           if (event.kind === 'section-measured') measured.push(event);
         },
@@ -2426,8 +2418,7 @@ describe('대사 다듬기 단계', () => {
       format: 'novel',
       observer: {
         onPlan: () => {},
-        onStageStart: () => {},
-        onStageEnd: () => {},
+        runStage: (_stageId, work) => work(),
         onEvent: (event) => void (event.kind === 'dialogue-polished' && polished.push(event)),
       },
     });
@@ -2468,8 +2459,7 @@ describe('대사 다듬기 단계', () => {
       format: 'novel',
       observer: {
         onPlan: () => {},
-        onStageStart: () => {},
-        onStageEnd: () => {},
+        runStage: (_stageId, work) => work(),
         onEvent: (event) => void (event.kind === 'dialogue-polished' && polished.push(event)),
       },
     });
@@ -2970,8 +2960,13 @@ describe('대사 화자 귀속 단계', () => {
       context: contextFor([eliaCard, jihoonCard], '본문'),
       aiService: ai,
       format: 'novel',
-      onProgress: (stage): void => {
-        stages.push(stage);
+      observer: {
+        onPlan: () => undefined,
+        onEvent: () => undefined,
+        runStage: (stageId, work) => {
+          stages.push(stageId);
+          return work();
+        },
       },
     });
 
@@ -3802,6 +3797,117 @@ describe('runSceneGenerationPipeline — 배우 뼈대 단계', () => {
     } finally {
       resetScenePipelinePlan();
     }
+  });
+});
+
+describe('runSceneGenerationPipeline — 함께 도는 단계', () => {
+  const talkingSkeleton = '엘리아가 걸음을 멈췄다. “여기는 참 조용하네요.”';
+  const lighthouse: BackgroundCard = {
+    type: 'location',
+    id: 'lighthouse',
+    name: '등대',
+    description: ['계단이 가파르다', '계단이 완만하다'],
+    characterIds: [],
+    tags: [],
+  };
+  const steepOrGentle: BackgroundFactConflict = { items: ['계단이 가파르다', '계단이 완만하다'] };
+
+  function createTalkingAi(): ReturnType<typeof createRecordingAiService> {
+    const ai = createRecordingAiService();
+    ai.draftSceneSkeleton.mockResolvedValue(talkingSkeleton);
+    return ai;
+  }
+
+  function answerLater<T>(answer: T): () => Promise<T> {
+    return async () => {
+      await new Promise<void>((resolve) => setTimeout(resolve, 10));
+      return answer;
+    };
+  }
+
+  const lighthouseScene = {
+    sceneStem: '01-opening',
+    context: contextFor([eliaCard], '본문', lighthouse),
+    format: 'novel' as const,
+  };
+
+  it('puts each warning under the stage that raised it, in the order of the plan', async () => {
+    const ai = createTalkingAi();
+    ai.findBackgroundFactConflicts.mockResolvedValue([steepOrGentle]);
+    ai.polishSceneDialogue.mockResolvedValue(polishResponse([], true));
+    ai.extractSkeletonFacts.mockImplementation(answerLater(['계단은 아흔아홉 개다']));
+
+    const result = await runSceneGenerationPipeline({ ...lighthouseScene, aiService: ai });
+
+    const stageOf = (part: string): string | undefined =>
+      result.warnings.find((warning) => warning.message.includes(part))?.stage;
+    expect(stageOf('함께 참일 수 없어')).toBe('checkBackgroundFacts');
+    expect(stageOf('출력 한도에서 잘려')).toBe('polishDialogue');
+    const warnedStages = result.warnings.map((warning) => sceneDefaultStageIds.indexOf(warning.stage));
+    expect(warnedStages).toEqual([...warnedStages].sort((left, right) => left - right));
+    expect(result.skeletonFacts).toEqual(['계단은 아흔아홉 개다']);
+  });
+
+  it('keeps the finished skeleton and its facts when the polish beside them fails', async () => {
+    const checkpoints: SceneRunCheckpoint[] = [];
+    const ai = createTalkingAi();
+    ai.polishSceneDialogue.mockRejectedValue(new Error('스트림이 끊겼습니다'));
+    ai.extractSkeletonFacts.mockImplementation(answerLater(['계단은 아흔아홉 개다']));
+
+    await expect(
+      runSceneGenerationPipeline({
+        ...lighthouseScene,
+        aiService: ai,
+        onCheckpoint: async (checkpoint) => void checkpoints.push(checkpoint),
+      }),
+    ).rejects.toThrow('스트림이 끊겼습니다');
+
+    const saved = checkpoints.at(-1) as SceneRunCheckpoint;
+    expect(saved.finishedStages).toContain('draftSkeleton');
+    expect(saved.finishedStages).not.toContain('polishDialogue');
+    expect(saved.run.skeletonFacts).toEqual(['계단은 아흔아홉 개다']);
+
+    const resumedAi = createTalkingAi();
+    const resumed = await runSceneGenerationPipeline({
+      ...lighthouseScene,
+      aiService: resumedAi,
+      resumeFrom: JSON.parse(JSON.stringify(saved)) as SceneRunCheckpoint,
+    });
+
+    expect(resumedAi.draftSceneSkeleton).not.toHaveBeenCalled();
+    expect(resumedAi.extractSkeletonFacts).not.toHaveBeenCalled();
+    expect(resumedAi.polishSceneDialogue).toHaveBeenCalled();
+    expect(resumed.skeletonFacts).toEqual(['계단은 아흔아홉 개다']);
+  });
+
+  it('waits for the calls already sent before it reports a failure', async () => {
+    const ai = createTalkingAi();
+    let isBackgroundAnswered = false;
+    ai.createCharacterPersona.mockRejectedValue(new Error('인물 호출 실패'));
+    ai.describeBackground.mockImplementation(async () => {
+      await answerLater('')();
+      isBackgroundAnswered = true;
+      return '';
+    });
+
+    await expect(runSceneGenerationPipeline({ ...lighthouseScene, aiService: ai })).rejects.toThrow(
+      '인물 호출 실패',
+    );
+
+    expect(isBackgroundAnswered).toBe(true);
+    expect(ai.draftSceneSkeleton).not.toHaveBeenCalled();
+  });
+
+  it('does not polish a skeleton that could not be written', async () => {
+    const ai = createTalkingAi();
+    ai.draftSceneSkeleton.mockRejectedValue(new Error('뼈대 호출 실패'));
+
+    await expect(runSceneGenerationPipeline({ ...lighthouseScene, aiService: ai })).rejects.toThrow(
+      '뼈대 호출 실패',
+    );
+
+    expect(ai.polishSceneDialogue).not.toHaveBeenCalled();
+    expect(ai.extractSkeletonFacts).not.toHaveBeenCalled();
   });
 });
 

@@ -20,7 +20,6 @@ import type {
   SceneGenerationPipelineTaskProviders,
 } from '#drafts/pipeline/sceneGenerationTypes';
 import type {
-  SceneWarning,
   SceneDialogueRecord,
 } from '@storyboard/story-model';
 import type {
@@ -68,7 +67,6 @@ export class SceneGenerationRun implements SceneRunState {
   public skeletonFacts: readonly string[];
   public skeletonBeatStarts: ReadonlyMap<number, number> | undefined;
   public dialoguePolish: DialoguePolishSummary | undefined;
-  public readonly warnings: SceneWarning[];
   public draftBody: string;
   public dialogueRecord: SceneDialogueRecord | undefined;
 
@@ -103,7 +101,6 @@ export class SceneGenerationRun implements SceneRunState {
     this.skeletonFacts = [];
     this.skeletonBeatStarts = undefined;
     this.dialoguePolish = undefined;
-    this.warnings = [];
     this.draftBody = '';
     this.dialogueRecord = undefined;
   }

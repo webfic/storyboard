@@ -337,7 +337,7 @@ function describeAttemptForTrace(
 export class ExpandSectionStage implements ISceneStage {
   public readonly id: SceneStageId = 'expandSection';
 
-  public async run(run: SceneGenerationRun): Promise<void> {
+  public async run(run: SceneGenerationRun, stageWarnings: SceneWarning[]): Promise<void> {
     const plan: SectionExpansionPlan = this.planSectionExpansion(run);
     const finished: FinishedSections = this.reuseFinishedSections(run, plan.sections.length);
     const work: SectionExpansionWork = {
@@ -353,7 +353,7 @@ export class ExpandSectionStage implements ISceneStage {
       this.reportMeasuredSections(work);
     }
 
-    run.warnings.push(...finished.list().flatMap((section) => section.warnings));
+    stageWarnings.push(...finished.list().flatMap((section) => section.warnings));
     run.draftBody = finished
       .list()
       .map((section) => section.text)
@@ -364,7 +364,7 @@ export class ExpandSectionStage implements ISceneStage {
       beatCount: run.context.scene.card?.beats?.length ?? 0,
       tuning: run.tuning,
     });
-    run.warnings.push(
+    stageWarnings.push(
       ...catchphraseOveruse.map((message): SceneWarning => ({ message, kinds: ['catchphrase'] })),
     );
   }

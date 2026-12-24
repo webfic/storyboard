@@ -16,6 +16,7 @@ export interface GenerateDraftRequest {
     total: number,
   ) => void;
   readonly onSaving?: () => void;
+  readonly onDraftSaved?: (draft: GeneratedDraft, onReviewChecksSent: () => void) => Promise<void>;
   readonly shouldCancel?: () => boolean;
   readonly skipSceneBeats?: boolean;
   readonly suppressLoggerPanel?: boolean;
@@ -42,17 +43,19 @@ export interface BeatLocationSource {
   readonly beats: readonly string[];
 }
 
+export interface GeneratedDraft {
+  readonly ok: true;
+  readonly kind: 'generated';
+  readonly draftUri: StoryUri;
+  readonly warnings: readonly DraftWarning[];
+  readonly traceRunId?: string;
+  readonly beatSegments?: readonly (readonly number[])[];
+  readonly beatsToLocate?: BeatLocationSource;
+  readonly reused?: DraftRunReuse;
+}
+
 export type GenerateDraftResult =
-  | {
-      readonly ok: true;
-      readonly kind: 'generated';
-      readonly draftUri: StoryUri;
-      readonly warnings: readonly DraftWarning[];
-      readonly traceRunId?: string;
-      readonly beatSegments?: readonly (readonly number[])[];
-      readonly beatsToLocate?: BeatLocationSource;
-      readonly reused?: DraftRunReuse;
-    }
+  | GeneratedDraft
   | { readonly ok: true; readonly kind: 'cache_hit'; readonly draftUri: StoryUri }
   | ({
       readonly ok: false;

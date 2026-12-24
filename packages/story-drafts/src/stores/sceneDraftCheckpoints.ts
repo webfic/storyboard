@@ -217,7 +217,6 @@ interface SceneDraftCheckpointRunState {
 
 export class SceneDraftCheckpointRun {
   private lastSaved: SceneRunCheckpoint | undefined;
-  private runningStage: SceneStageId | undefined;
   private failedStage: SceneStageId | undefined;
 
   public constructor(
@@ -248,14 +247,12 @@ export class SceneDraftCheckpointRun {
     this.lastSaved = checkpoint;
   };
 
-  public noteStageStart(stage: SceneStageId): void {
-    this.runningStage = stage;
-  }
-
-  public noteStageEnd(stage: SceneStageId, failure: unknown): void {
-    this.runningStage = undefined;
-    if (failure !== undefined) {
-      this.failedStage = stage;
+  public async watchStage(stage: SceneStageId, work: () => Promise<void>): Promise<void> {
+    try {
+      await work();
+    } catch (error) {
+      this.failedStage ??= stage;
+      throw error;
     }
   }
 
@@ -272,12 +269,11 @@ export class SceneDraftCheckpointRun {
   }
 
   public describeStop(): DraftRunStop {
-    const failedStage: SceneStageId | undefined = this.failedStage ?? this.runningStage;
     const failedSection: number | undefined =
-      failedStage === 'expandSection' ? findStoppedSection(this.lastSaved?.expansion) : undefined;
+      this.failedStage === 'expandSection' ? findStoppedSection(this.lastSaved?.expansion) : undefined;
 
     return {
-      ...(failedStage === undefined ? {} : { failedStage }),
+      ...(this.failedStage === undefined ? {} : { failedStage: this.failedStage }),
       ...(failedSection === undefined ? {} : { failedSection }),
       isResumable: this.lastSaved !== undefined,
     };

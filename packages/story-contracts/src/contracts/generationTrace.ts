@@ -7,7 +7,7 @@ import {
   type ToldTimetableBeat,
 } from '@storyboard/story-format';
 
-export const generationTraceFormatVersion: number = 1;
+export const generationTraceFormatVersion: number = 2;
 
 export type TraceRunStatus = 'running' | 'completed' | 'failed' | 'cancelled';
 
@@ -113,7 +113,6 @@ export interface TraceStageRecord {
   readonly status: TraceStageStatus;
   readonly startedAt: string;
   readonly durationMs: number;
-  readonly firstCallSequence: number;
   readonly callCount: number;
   readonly errorMessage?: string;
 }

@@ -16,12 +16,16 @@ function createManager(generation: GenerateDraftResult, events: string[]): Draft
   vi.spyOn(GenerateDraftUseCase.prototype, 'execute').mockImplementation(
     async (request: GenerateDraftRequest) => {
       events.push(`generate ${Object.keys(request).sort().join(',')}`);
+      if (generation.kind === 'generated') {
+        await request.onDraftSaved?.(generation, () => events.push('checks sent'));
+      }
       return generation;
     },
   );
   vi.spyOn(ReviseAfterGenerateGate.prototype, 'maybeRunAfterGenerate').mockImplementation(
-    async (uri: StoryUri, hooks: { shouldCancel?: () => boolean }) => {
+    async (uri: StoryUri, hooks: { shouldCancel?: () => boolean; onChecksSent?: () => void }) => {
       events.push(`revise ${uri.path} cancel=${String(hooks.shouldCancel?.())}`);
+      hooks.onChecksSent?.();
       return revision;
     },
   );
@@ -60,9 +64,10 @@ describe('DraftManager.generateAndRevise', () => {
     });
 
     expect(events).toEqual([
-      'generate force,reviseFollows,sceneUri,shouldCancel',
+      'generate force,onDraftSaved,reviseFollows,sceneUri,shouldCancel',
       'ready /ws/draft/01-first.md',
       'revise /ws/scene/01-first.card cancel=false',
+      'checks sent',
     ]);
     expect(result.revision).toBe(revision);
     expect(result.usage).toEqual([]);
@@ -77,7 +82,7 @@ describe('DraftManager.generateAndRevise', () => {
 
     const result = await manager.generateAndRevise({ sceneUri, isReviseAllowed: false });
 
-    expect(events).toEqual(['generate sceneUri']);
+    expect(events).toEqual(['generate onDraftSaved,sceneUri']);
     expect(result.revision).toBeUndefined();
   });
 
@@ -93,7 +98,7 @@ describe('DraftManager.generateAndRevise', () => {
       },
     });
 
-    expect(events).toEqual(['generate reviseFollows,sceneUri', 'ready']);
+    expect(events).toEqual(['generate onDraftSaved,reviseFollows,sceneUri', 'ready']);
     expect(result.revision).toBeUndefined();
   });
 
@@ -109,7 +114,7 @@ describe('DraftManager.generateAndRevise', () => {
       },
     });
 
-    expect(events).toEqual(['generate reviseFollows,sceneUri']);
+    expect(events).toEqual(['generate onDraftSaved,reviseFollows,sceneUri']);
     expect(result.generation.ok).toBe(false);
   });
 });

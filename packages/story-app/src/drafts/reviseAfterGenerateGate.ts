@@ -28,6 +28,7 @@ export type ReviseGateHooks = {
 
 export type ReviseAfterGenerateHooks = ReviseGateHooks & {
   readonly onWillRun?: () => void;
+  readonly onChecksSent?: () => void;
 };
 
 export interface ReviseAfterGenerateGateDependencies {
@@ -67,7 +68,7 @@ export class ReviseAfterGenerateGate {
   public async runForScene(
     workspaceUri: StoryUri,
     sceneStem: string,
-    hooks: ReviseGateHooks = {},
+    hooks: ReviseAfterGenerateHooks = {},
     options: { readonly followsGeneration: boolean } = { followsGeneration: false },
   ): Promise<ReviseDraftWorkflowResult | undefined> {
     const { logger, fileSystem, configBridge, revisionPlanRecorder, reviseDraftUseCase } =
@@ -88,6 +89,7 @@ export class ReviseAfterGenerateGate {
       maxCompressionPercent: configBridge.getMaxCompressionPercent(),
       reviseScoreThreshold: configBridge.getReviseScoreThreshold(),
       onProgress: hooks.onProgress,
+      onChecksSent: hooks.onChecksSent,
       shouldCancel: hooks.shouldCancel,
       followsGeneration: options.followsGeneration,
     });

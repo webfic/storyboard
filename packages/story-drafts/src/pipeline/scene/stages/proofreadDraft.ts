@@ -34,7 +34,7 @@ interface ProofreadChunk {
 export class ProofreadDraftStage implements ISceneStage {
   public readonly id: SceneStageId = 'proofreadDraft';
 
-  public async run(run: SceneGenerationRun): Promise<void> {
+  public async run(run: SceneGenerationRun, stageWarnings: SceneWarning[]): Promise<void> {
     const allowedText: string = this.collectAllowedText(run);
     const chunks: string[] = splitIntoProofreadChunks(
       run.draftBody,
@@ -51,9 +51,9 @@ export class ProofreadDraftStage implements ISceneStage {
       return await this.proofreadChunk(run, chunk, { allowedText, options });
     });
 
-    run.warnings.push(...proofread.flatMap((chunk) => chunk.warnings));
+    stageWarnings.push(...proofread.flatMap((chunk) => chunk.warnings));
     run.draftBody = proofread.map((chunk) => chunk.text).join('');
-    this.warnAboutRemainingGlyphs(run, allowedText);
+    stageWarnings.push(...this.describeRemainingGlyphs(run, allowedText));
   }
 
   private async proofreadChunk(
@@ -110,15 +110,17 @@ export class ProofreadDraftStage implements ISceneStage {
     return [run.skeleton, run.background.name, ...cardNames].join('\n');
   }
 
-  private warnAboutRemainingGlyphs(run: SceneGenerationRun, allowedText: string): void {
+  private describeRemainingGlyphs(run: SceneGenerationRun, allowedText: string): SceneWarning[] {
     const remaining: BrokenHangulSpan[] = findBrokenGlyphSpans(run.draftBody, allowedText);
     if (remaining.length === 0) {
-      return;
+      return [];
     }
 
-    run.warnings.push({
-      message: `교정 뒤에도 깨진 글자 ${remaining.length}곳이 남았습니다: ${remaining.map((span) => `"${span.excerpt}"`).join(', ')}`,
-      kinds: ['broken-hangul'],
-    });
+    return [
+      {
+        message: `교정 뒤에도 깨진 글자 ${remaining.length}곳이 남았습니다: ${remaining.map((span) => `"${span.excerpt}"`).join(', ')}`,
+        kinds: ['broken-hangul'],
+      },
+    ];
   }
 }

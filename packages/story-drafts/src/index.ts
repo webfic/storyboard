@@ -2,7 +2,9 @@ export type {
   DraftRunReuse,
   GenerateDraftRequest,
   GenerateDraftResult,
+  GeneratedDraft,
 } from '#drafts/ports/draftGenerationContract';
+export { runCallsTogether } from '#drafts/pipeline/parallelCalls';
 export { type BeatRange, locateBeatRanges } from '#drafts/pipeline/beatRanges';
 export {
   type ParagraphSpan,

@@ -181,7 +181,7 @@ class DialoguePolishTally {
 export class PolishDialogueStage implements ISceneStage {
   public readonly id: SceneStageId = 'polishDialogue';
 
-  public async run(run: SceneGenerationRun): Promise<void> {
+  public async run(run: SceneGenerationRun, stageWarnings: SceneWarning[]): Promise<void> {
     const polished: DialoguePolishOutcome = await this.polishDialogueOrKeepSkeleton(
       run,
       withAttribution(
@@ -195,7 +195,7 @@ export class PolishDialogueStage implements ISceneStage {
 
     run.polishedText = polished.text;
     run.dialoguePolish = polished.summary;
-    run.warnings.push(...polished.warnings);
+    stageWarnings.push(...polished.warnings);
     assertNotCancelled(run.shouldCancel);
   }
 

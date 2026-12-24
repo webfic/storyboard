@@ -1,6 +1,6 @@
 import { describeHeldScene, type DraftConfirmations, type OpenConfirmation } from '#app/drafts/draftConfirmations';
 import type { AiGateway } from '@storyboard/story-ai';
-import { type BeatLocationSource, computeDraftRunFingerprint, type DraftHistoryArchiver, type DraftRunFingerprint, type DraftRunReuse, type DraftRunStop, emptyDraftBodyMessage, type GenerateDraftRequest, type GenerateDraftResult, type IDraftRepository, type IScenePipelineObserver, type RunSceneGenerationPipelineResult, type SceneDraftCheckpointRun, SceneDraftCheckpoints, SceneGenerationPipelineCancelledError, type SceneGenerationPipelineTaskProviders, type SceneNarrationResolver } from '@storyboard/story-drafts';
+import { type BeatLocationSource, computeDraftRunFingerprint, type DraftHistoryArchiver, type DraftRunFingerprint, type DraftRunReuse, type DraftRunStop, emptyDraftBodyMessage, type GenerateDraftRequest, type GenerateDraftResult, type GeneratedDraft, type IDraftRepository, type IScenePipelineObserver, runCallsTogether, type RunSceneGenerationPipelineResult, type SceneDraftCheckpointRun, SceneDraftCheckpoints, SceneGenerationPipelineCancelledError, type SceneGenerationPipelineTaskProviders, type SceneNarrationResolver } from '@storyboard/story-drafts';
 import type { DraftInputRecord } from '@storyboard/story-memory';
 import type { SceneContextReader } from '#app/memory/sceneContextReader';
 import type { SceneChronologyTeller } from '#app/chronology/sceneChronologyTeller';
@@ -21,10 +21,10 @@ import {
   type ISceneMemoryStores,
   type ISceneRepository,
   sceneCacheDirectoryPath,
+  type SceneDialogueRecord,
   type SceneMemory,
 } from '@storyboard/story-model';
 import {
-  type AiProviderId,
   type AiTaskName,
   type StyleDirective,
   AiProviderError,
@@ -80,6 +80,12 @@ interface ScenePipelineSetup {
   readonly styleDirective: StyleDirective | undefined;
   readonly backgroundRecentExcerpt: string | undefined;
   readonly checkpoint: SceneDraftCheckpointRun;
+}
+
+interface WrittenDraft {
+  readonly pipeline: SceneGenerationPipeline;
+  readonly pipelineResult: RunSceneGenerationPipelineResult;
+  readonly saved: GeneratedDraft;
 }
 
 interface PromptFingerprint {
@@ -192,7 +198,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
 
   private buildSceneCacheRecord(
     inputs: SceneGenerationInputs,
-    pipelineResult: Awaited<ReturnType<SceneGenerationPipeline['run']>>,
+    pipelineResult: RunSceneGenerationPipelineResult,
     providers: SceneCacheRecord['providers'],
     bodyHash: string,
   ): SceneCacheRecord {
@@ -255,16 +261,11 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
   private async persistGeneratedDraft(
     inputs: SceneGenerationInputs,
     request: GenerateDraftRequest,
-    aiService: StoryboardAiService,
-    pipelineResult: Awaited<ReturnType<SceneGenerationPipeline['run']>>,
+    pipelineResult: RunSceneGenerationPipelineResult,
     cacheProviders: SceneCacheRecord['providers'],
-  ): Promise<GenerateDraftResult> {
-    const { paths, threadPaths, scene, draftUri, cacheUri } = inputs;
-    const { configBridge, traceRecorder, drafts, sceneCache } = this.dependencies;
-
-    if (pipelineResult.draftBody.trim().length === 0) {
-      return { ok: false, kind: 'failed', message: emptyDraftBodyMessage(scene.stem) };
-    }
+  ): Promise<GeneratedDraft> {
+    const { paths, scene, draftUri, cacheUri } = inputs;
+    const { drafts, sceneCache } = this.dependencies;
 
     this.logDialoguePolish(scene.stem, pipelineResult);
     const draft: Draft = this.createGeneratedDraft(inputs, pipelineResult);
@@ -285,32 +286,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
 
     await drafts.write(draftUri, draft);
 
-    await this.saveDialogueRecord(threadPaths, pipelineResult);
-
     await sceneCache.write(cacheUri, cacheRecord);
-
-    const stateStep: DraftGenerationStepId = 'updateStoryState';
-    await traceRecorder.runStage(inputs.paths.workspaceRoot, stateStep, () =>
-      this.storyStateRecorder.updateAfterGeneration(
-        inputs,
-        aiService,
-        pipelineResult.draftBody,
-        pipelineResult.skeletonFacts,
-        request.allowUnconfirmed === true,
-      ),
-    );
-    const isReviseAboutToFollow: boolean =
-      request.reviseFollows === 'always' ||
-      (request.reviseFollows === 'when-enabled' && configBridge.isReviseAfterGenerateEnabled());
-    if (!isReviseAboutToFollow) {
-      await new FinalBeatCoverageTracer(this.dependencies).trace({
-        workspaceRoot: inputs.paths.workspaceRoot,
-        sceneStem: inputs.scene.stem,
-        beats: (inputs.context.scene.card?.beats ?? []).map(sceneBeatText),
-        body: pipelineResult.draftBody,
-        aiService,
-      });
-    }
 
     return {
       ok: true,
@@ -374,43 +350,153 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
     await this.archiveExistingDraft(inputs);
   }
 
-  private async saveDialogueRecord(
-    threadPaths: SceneGenerationInputs['threadPaths'],
-    pipelineResult: RunSceneGenerationPipelineResult,
-  ): Promise<void> {
-    if (pipelineResult.dialogueRecord) {
-      await this.dependencies.sceneMemory
-        .open(threadPaths, pipelineResult.dialogueRecord.sceneStem)
-        .dialogueStore.save(pipelineResult.dialogueRecord);
-    }
-  }
-
   private async runAndPersistDraft(
     inputs: SceneGenerationInputs,
     request: GenerateDraftRequest,
   ): Promise<GenerateDraftResult> {
     const setup: ScenePipelineSetup = await this.prepareScenePipeline(inputs);
-    const cacheProviders: Partial<Record<AiTaskName, AiProviderId>> = setup.providers;
+    const written: WrittenDraft | GenerateDraftResult = await this.writeAndSaveDraft(
+      inputs,
+      request,
+      setup,
+    );
+
+    return 'saved' in written
+      ? await this.finishSavedDraft(inputs, request, setup, written)
+      : written;
+  }
+
+  private async writeAndSaveDraft(
+    inputs: SceneGenerationInputs,
+    request: GenerateDraftRequest,
+    setup: ScenePipelineSetup,
+  ): Promise<WrittenDraft | GenerateDraftResult> {
+    const { providers, checkpoint } = setup;
 
     try {
-      const pipelineResult: RunSceneGenerationPipelineResult = await this.createScenePipeline(
-        inputs,
-        request,
-        setup,
-      ).run();
+      const pipeline: SceneGenerationPipeline = this.createScenePipeline(inputs, request, setup);
+      const pipelineResult: RunSceneGenerationPipelineResult = await pipeline.writeDraft();
+      if (pipelineResult.draftBody.trim().length === 0) {
+        checkpoint.discard();
+        return { ok: false, kind: 'failed', message: emptyDraftBodyMessage(inputs.scene.stem) };
+      }
 
-      const persisted: GenerateDraftResult = await this.persistGeneratedDraft(
+      const saved: GeneratedDraft = await this.persistGeneratedDraft(
         inputs,
         request,
-        setup.aiService,
         pipelineResult,
-        cacheProviders,
+        providers,
       );
-      setup.checkpoint.discard();
-      return withDraftReuse(persisted, setup.checkpoint);
+      return { pipeline, pipelineResult, saved: withDraftReuse(saved, checkpoint) };
     } catch (error) {
-      return this.describeGenerationFailure(error, request, setup.checkpoint.describeStop());
+      return this.describeGenerationFailure(error, request, checkpoint.describeStop());
     }
+  }
+
+  private async finishSavedDraft(
+    inputs: SceneGenerationInputs,
+    request: GenerateDraftRequest,
+    setup: ScenePipelineSetup,
+    written: WrittenDraft,
+  ): Promise<GenerateDraftResult> {
+    let onReviewChecksSent: () => void = () => undefined;
+    const areReviewChecksSent: Promise<boolean> = new Promise<boolean>((resolve) => {
+      onReviewChecksSent = (): void => resolve(true);
+    });
+    const review: Promise<void> =
+      request.onDraftSaved?.(written.saved, onReviewChecksSent) ?? Promise.resolve();
+    const isReviewRunning: Promise<boolean> = Promise.race([
+      areReviewChecksSent,
+      review.then(() => false, () => false),
+    ]);
+    const [reviewed, recorded] = await Promise.allSettled([
+      review,
+      this.recordDraftMemory(inputs, request, setup, written, isReviewRunning),
+    ]);
+
+    if (recorded.status === 'fulfilled') {
+      setup.checkpoint.discard();
+    }
+    if (reviewed.status === 'rejected') {
+      throw reviewed.reason;
+    }
+    if (recorded.status === 'rejected') {
+      return this.describeGenerationFailure(recorded.reason, request, setup.checkpoint.describeStop());
+    }
+
+    await this.checkFinalBeatsUnlessRevised(inputs, request, setup, written);
+    return written.saved;
+  }
+
+  private async recordDraftMemory(
+    inputs: SceneGenerationInputs,
+    request: GenerateDraftRequest,
+    setup: ScenePipelineSetup,
+    written: WrittenDraft,
+    isReviewRunning: Promise<boolean>,
+  ): Promise<void> {
+    if (!(await isReviewRunning)) {
+      request.onPipelineProgress?.('attributeDialogue', 1, 1);
+    }
+
+    const recordings: readonly (() => Promise<void>)[] = [
+      (): Promise<void> => this.recordDialogue(inputs, written.pipeline),
+      (): Promise<void> => this.recordStoryState(inputs, request, setup, written.pipelineResult),
+    ];
+    await runCallsTogether(recordings, async (record) => await record());
+  }
+
+  private async recordDialogue(
+    inputs: SceneGenerationInputs,
+    pipeline: SceneGenerationPipeline,
+  ): Promise<void> {
+    const dialogueRecord: SceneDialogueRecord | undefined = await pipeline.attributeDialogue();
+    if (dialogueRecord !== undefined) {
+      await this.dependencies.sceneMemory
+        .open(inputs.threadPaths, dialogueRecord.sceneStem)
+        .dialogueStore.save(dialogueRecord);
+    }
+  }
+
+  private async recordStoryState(
+    inputs: SceneGenerationInputs,
+    request: GenerateDraftRequest,
+    setup: ScenePipelineSetup,
+    pipelineResult: RunSceneGenerationPipelineResult,
+  ): Promise<void> {
+    const stateStep: DraftGenerationStepId = 'updateStoryState';
+    await this.dependencies.traceRecorder.runStage(inputs.paths.workspaceRoot, stateStep, () =>
+      this.storyStateRecorder.updateAfterGeneration(
+        inputs,
+        setup.aiService,
+        pipelineResult.draftBody,
+        pipelineResult.skeletonFacts,
+        request.allowUnconfirmed === true,
+      ),
+    );
+  }
+
+  private async checkFinalBeatsUnlessRevised(
+    inputs: SceneGenerationInputs,
+    request: GenerateDraftRequest,
+    setup: ScenePipelineSetup,
+    written: WrittenDraft,
+  ): Promise<void> {
+    const isRevised: boolean =
+      request.reviseFollows === 'always' ||
+      (request.reviseFollows === 'when-enabled' &&
+        this.dependencies.configBridge.isReviseAfterGenerateEnabled());
+    if (isRevised) {
+      return;
+    }
+
+    await new FinalBeatCoverageTracer(this.dependencies).trace({
+      workspaceRoot: inputs.paths.workspaceRoot,
+      sceneStem: inputs.scene.stem,
+      beats: (inputs.context.scene.card?.beats ?? []).map(sceneBeatText),
+      body: written.pipelineResult.draftBody,
+      aiService: setup.aiService,
+    });
   }
 
   private async prepareScenePipeline(inputs: SceneGenerationInputs): Promise<ScenePipelineSetup> {
@@ -660,14 +746,8 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
       onEvent: (event): void => {
         void recorder.recordEvent(workspaceRoot, event);
       },
-      onStageStart: (stageId): void => {
-        checkpoint.noteStageStart(stageId);
-        recorder.enterStage(workspaceRoot, stageId);
-      },
-      onStageEnd: (stageId, failure): void => {
-        checkpoint.noteStageEnd(stageId, failure);
-        void recorder.leaveStage(workspaceRoot, failure);
-      },
+      runStage: (stageId, work): Promise<void> =>
+        recorder.runStage(workspaceRoot, stageId, () => checkpoint.watchStage(stageId, work)),
     };
   }
 
@@ -726,11 +806,7 @@ function withTraceRunId(result: GenerateDraftResult, traceRunId: string | undefi
   return { ...result, traceRunId };
 }
 
-function withDraftReuse(result: GenerateDraftResult, checkpoint: SceneDraftCheckpointRun): GenerateDraftResult {
+function withDraftReuse(draft: GeneratedDraft, checkpoint: SceneDraftCheckpointRun): GeneratedDraft {
   const reused: DraftRunReuse | undefined = checkpoint.describeReuse();
-  if (result.kind !== 'generated' || reused === undefined) {
-    return result;
-  }
-
-  return { ...result, reused };
+  return reused === undefined ? draft : { ...draft, reused };
 }

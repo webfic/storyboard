@@ -25,6 +25,7 @@ const buildNarrativeContextMock = vi.fn()
 const uriExistsMock = vi.fn()
 const archiveExistingDraftMock = vi.fn()
 const pipelineRunMock = vi.fn()
+const attributeDialogueMock = vi.fn()
 
 vi.mock("@storyboard/story-model", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@storyboard/story-model")>())
@@ -45,8 +46,11 @@ vi.mock('../../../../../../packages/story-app/src/drafts/sceneGenerationPipeline
     ...actual,
     SceneGenerationPipeline: class {
       public constructor(public readonly input: unknown) {}
-      public run(): unknown {
+      public writeDraft(): unknown {
         return pipelineRunMock(this.input)
+      }
+      public attributeDialogue(): unknown {
+        return attributeDialogueMock()
       }
     }
   }
@@ -334,6 +338,7 @@ describe("GenerateDraftUseCase", () => {
     uriExistsMock.mockReset().mockResolvedValue(true)
     archiveExistingDraftMock.mockReset().mockResolvedValue(undefined)
     pipelineRunMock.mockReset().mockResolvedValue(pipelineSuccessResult)
+    attributeDialogueMock.mockReset().mockResolvedValue(undefined)
     aiServiceStub.proposeSceneBeats.mockClear()
   })
 
@@ -520,6 +525,120 @@ describe("GenerateDraftUseCase", () => {
         message: "초안 생성에 실패했습니다: provider offline",
         isResumable: false
       })
+    })
+  })
+
+  describe("review beside the recordings", () => {
+    it("hands over the saved draft and starts the recordings once the first checks are sent", async () => {
+      const events: string[] = []
+      const draftRepository = createDraftRepository({
+        write: vi.fn(async () => void events.push("saved"))
+      })
+      attributeDialogueMock.mockImplementation(async () => void events.push("attributed"))
+      const dependencies = createDependencies({ draftRepository })
+
+      const result = await execute(
+        dependencies,
+        createRequest({
+          force: true,
+          onDraftSaved: async (draft, onReviewChecksSent) => {
+            events.push(`review of ${draft.kind}`)
+            await new Promise<void>((resolve) => setTimeout(resolve, 5))
+            events.push("checks sent")
+            onReviewChecksSent()
+            await new Promise<void>((resolve) => setTimeout(resolve, 5))
+            events.push("review ended")
+          }
+        })
+      )
+
+      expect(result.kind).toBe("generated")
+      expect(events).toEqual(["saved", "review of generated", "checks sent", "attributed", "review ended"])
+    })
+
+    it("starts the recordings when the review ends without sending a check", async () => {
+      const onPipelineProgress = vi.fn()
+
+      const result = await execute(
+        createDependencies(),
+        createRequest({ force: true, onPipelineProgress, onDraftSaved: async () => undefined })
+      )
+
+      expect(result.kind).toBe("generated")
+      expect(attributeDialogueMock).toHaveBeenCalledTimes(1)
+      expect(onPipelineProgress).toHaveBeenCalledWith("attributeDialogue", 1, 1)
+    })
+
+    it("does not let the recordings replace the progress of a running review", async () => {
+      const onPipelineProgress = vi.fn()
+
+      await execute(
+        createDependencies(),
+        createRequest({
+          force: true,
+          onPipelineProgress,
+          onDraftSaved: async (_draft, onReviewChecksSent) => onReviewChecksSent()
+        })
+      )
+
+      expect(attributeDialogueMock).toHaveBeenCalledTimes(1)
+      expect(onPipelineProgress).not.toHaveBeenCalledWith("attributeDialogue", 1, 1)
+    })
+
+    it("finishes the recordings before it passes on an error of the review", async () => {
+      let isAttributed = false
+      attributeDialogueMock.mockImplementation(async () => {
+        await new Promise<void>((resolve) => setTimeout(resolve, 5))
+        isAttributed = true
+      })
+
+      const generation = execute(
+        createDependencies(),
+        createRequest({
+          force: true,
+          onDraftSaved: async (_draft, onReviewChecksSent) => {
+            onReviewChecksSent()
+            throw new Error("검수가 멈췄습니다")
+          }
+        })
+      )
+
+      await expect(generation).rejects.toThrow("검수가 멈췄습니다")
+      expect(isAttributed).toBe(true)
+    })
+
+    it("keeps the saved draft and lets the review end when a recording fails", async () => {
+      attributeDialogueMock.mockRejectedValueOnce(new Error("대사 기록을 쓰지 못했습니다"))
+      const draftRepository = createDraftRepository()
+      let isReviewEnded = false
+
+      const result = await execute(
+        createDependencies({ draftRepository }),
+        createRequest({
+          force: true,
+          onDraftSaved: async (_draft, onReviewChecksSent) => {
+            onReviewChecksSent()
+            await new Promise<void>((resolve) => setTimeout(resolve, 5))
+            isReviewEnded = true
+          }
+        })
+      )
+
+      expect(result).toMatchObject({ ok: false, kind: "failed" })
+      expect((result as { message: string }).message).toContain("대사 기록을 쓰지 못했습니다")
+      expect(draftRepository.write).toHaveBeenCalledTimes(1)
+      expect(isReviewEnded).toBe(true)
+    })
+
+    it("does not hand over a draft whose generation failed", async () => {
+      pipelineRunMock.mockRejectedValueOnce(new Error("AI 응답 없음"))
+      const onDraftSaved = vi.fn(async () => undefined)
+
+      const result = await execute(createDependencies(), createRequest({ force: true, onDraftSaved }))
+
+      expect(result.ok).toBe(false)
+      expect(onDraftSaved).not.toHaveBeenCalled()
+      expect(attributeDialogueMock).not.toHaveBeenCalled()
     })
   })
 

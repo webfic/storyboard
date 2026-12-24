@@ -10,6 +10,8 @@ after the first public release.
 
 ## [Unreleased]
 
+## [0.20.3] - 2026-12-24
+
 ### Added
 
 - **Seven models released in December 2026 can be selected (#380).** Input and output prices per million tokens: Claude Opus 5.6 $4 / $20, Claude Sonnet 5.6 $2 / $10, GPT-6.3 Astra $8 / $40, GPT-6.2 Astra $8 / $40, GPT-6.2 Sol $2 / $10, Gemini Helium $1.50 / $7.50, Gemini Neon $3 / $15. GPT-6.2 and 6.3 are counted at the rate for up to 272,000 input tokens. The default model of each provider stays the same, and the new models run on the default tuning because their model profiles have not been measured yet.

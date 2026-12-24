@@ -13,6 +13,7 @@ after the first public release.
 ### Fixed
 
 - **Proofreading no longer changes words that are on a card or in a beat (#385).** Until now it could take a word the work made up, or a spelling the author chose, for a mistake and turn it into a similar dictionary word. Words on the scene's character and background cards and in its beats are now left alone, also with a different particle. A misspelling on a card or in a beat is not corrected either, so fix it there to fix it in the draft.
+- **The section checks no longer reject text that breaks no rule (#391).** The verb 차고 ("wearing", "kicking"), which is spelled like "garage", and a space used as a figure of speech ("the storeroom in my head") are not counted as a space the scene does not have. A letter that stands as a word of its own, as in "opened the dictionary at ㄹ" or "알았어 ㅋ", is not taken for a broken character. A letter stuck to a word, as in "느껴ㅆ다", still is. Such text no longer costs a rewrite of the whole section, which took about a minute.
 
 ## [0.20.3] - 2026-12-24
 

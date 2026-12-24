@@ -1974,13 +1974,23 @@ describe('validateExpandedSection', () => {
     const violations = validateExpandedSection({
       ...base,
       section: '엘리아가 걷는다.',
-      expanded: '엘리아가 ㅈ 권을 들고 걷는다. ' + '묘사'.repeat(30),
+      expanded: '엘리아가 숨을 골랐ㅆ다. ' + '묘사'.repeat(30),
     });
 
     expect(violations.map((violation) => violation.kind)).toContain('broken-hangul');
     expect(violations.find((violation) => violation.kind === 'broken-hangul')?.detail).toContain(
-      'ㅈ 권',
+      '골랐ㅆ다',
     );
+  });
+
+  it('keeps a jamo that stands as a word of its own (#391)', () => {
+    const violations = validateExpandedSection({
+      ...base,
+      section: '엘리아가 걷는다.',
+      expanded: '엘리아가 사전의 ㄹ 칸을 폈다. ' + '묘사'.repeat(30),
+    });
+
+    expect(violations.map((violation) => violation.kind)).not.toContain('broken-hangul');
   });
 
   it('keeps a run of jamo such as laughter in a text message', () => {

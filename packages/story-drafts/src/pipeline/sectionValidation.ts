@@ -119,14 +119,23 @@ export function findPlacesOffCoordinates(input: {
   ].join('\n');
 
   return spaceNouns.filter(
-    (noun) => startsAWordIn(input.expanded, noun) && !allowed.includes(noun),
+    (noun) => namesASpaceIn(input.expanded, noun) && !allowed.includes(noun),
   );
 }
 
-const hangulSyllableBefore: string = '(?<![가-힣])';
+const noHangulSyllableBefore: string = '(?<![가-힣])';
+const noWordForTheMindBefore: string =
+  '(?<!(?:머릿속|마음속|가슴속|기억|마음|생각)(?:의)?\\s+)';
+const nounParticleAfter: string = '(?=에|로|의|를|가|까지|문)';
+const spaceNounsSpelledLikeAVerb: ReadonlySet<string> = new Set<string>(['차고']);
 
-function startsAWordIn(text: string, noun: string): boolean {
-  return new RegExp(`${hangulSyllableBefore}${noun}`).test(text);
+function namesASpaceIn(text: string, noun: string): boolean {
+  const requiredAfter: string = spaceNounsSpelledLikeAVerb.has(noun) ? nounParticleAfter : '';
+  const spacePattern: RegExp = new RegExp(
+    `${noHangulSyllableBefore}${noWordForTheMindBefore}${noun}${requiredAfter}`,
+  );
+
+  return spacePattern.test(text);
 }
 
 const quotedDialoguePatterns: Map<number, RegExp> = new Map<number, RegExp>();

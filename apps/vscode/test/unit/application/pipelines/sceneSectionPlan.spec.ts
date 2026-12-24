@@ -170,6 +170,36 @@ describe("findPlacesOffCoordinates", () => {
     expect(findPlacesOffCoordinates({ expanded, section, sectionPlaces })).toEqual(["계단", "지하"])
   })
 
+  it.each([
+    "준은 시계를 차고 나갔다.",
+    "준은 공을 차고 있었다.",
+    "햇빛은 차고 넘쳤다.",
+    "준은 칼을 차고 안으로 들어섰다.",
+    "준은 돌을 차고 문을 열었다."
+  ])("does not take the verb for a garage: %s (#391)", (expanded) => {
+    expect(findPlacesOffCoordinates({ expanded, section, sectionPlaces })).toEqual([])
+  })
+
+  it.each(["준은 차고에서 나왔다.", "준은 차고로 갔다.", "준은 차고를 열었다.", "차고 문은 닫혀 있었고 차고의 불은 꺼져 있었다."])(
+    "still names a garage: %s (#391)",
+    (expanded) => {
+      expect(findPlacesOffCoordinates({ expanded, section, sectionPlaces })).toEqual(["차고"])
+    }
+  )
+
+  it.each(["머릿속 창고를 뒤졌다.", "기억 창고의 서랍이 열렸다.", "그의 마음속 정원에 비가 왔다.", "마음의 다락에 넣어 두었다."])(
+    "does not take a figure of speech for a space: %s (#391)",
+    (expanded) => {
+      expect(findPlacesOffCoordinates({ expanded, section, sectionPlaces })).toEqual([])
+    }
+  )
+
+  it("still names a space that is used both as a figure of speech and as a place (#391)", () => {
+    const expanded = "머릿속 창고를 뒤졌다. 그러고는 창고로 내려갔다."
+
+    expect(findPlacesOffCoordinates({ expanded, section, sectionPlaces })).toEqual(["창고"])
+  })
+
   it("judges nothing when the section has no place coordinates", () => {
     expect(findPlacesOffCoordinates({ expanded: "서재와 다락과 창고를 돌았다.", section, sectionPlaces: [] })).toEqual([])
   })

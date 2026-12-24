@@ -1,5 +1,6 @@
 import type { BatchSceneList, BeatRange, ISceneBatchRepository, SceneGenerationPipelineStage } from '@storyboard/story-drafts';
 import type {
+  GenerateDraftRequest,
   GenerateDraftResult,
   GenerateDraftUseCase,
 } from '#app/drafts/generateDraftUseCase';
@@ -271,18 +272,22 @@ export class GenerateAllDraftsUseCase implements IUseCase<
     position: BatchScenePosition,
     options: GenerateAllDraftsOptions,
   ): Promise<BatchSceneRun> {
-    const draft: GenerateDraftResult = await this.requestDraft(sceneUri, position, options);
-
-    if (!draft.ok || draft.kind === 'cache_hit') {
-      return { draft };
-    }
-
-    const reviseWarning: string | undefined = await this.reviseGeneratedDraft(
+    let reviseWarning: string | undefined;
+    const draft: GenerateDraftResult = await this.requestDraft(
       sceneUri,
-      draft.warnings,
       position,
       options,
+      async (saved, onReviewChecksSent): Promise<void> => {
+        reviseWarning = await this.reviseGeneratedDraft(
+          sceneUri,
+          saved.warnings,
+          position,
+          options,
+          onReviewChecksSent,
+        );
+      },
     );
+
     return { draft, ...(reviseWarning === undefined ? {} : { reviseWarning }) };
   }
 
@@ -312,6 +317,7 @@ export class GenerateAllDraftsUseCase implements IUseCase<
     sceneUri: StoryUri,
     position: BatchScenePosition,
     options: GenerateAllDraftsOptions,
+    onDraftSaved: GenerateDraftRequest['onDraftSaved'],
   ): Promise<GenerateDraftResult> {
     const { current, label, total } = position;
 
@@ -338,6 +344,7 @@ export class GenerateAllDraftsUseCase implements IUseCase<
         if (!options.shouldCancel?.())
           options.onProgress?.({ current, kind: 'saving', label, total });
       },
+      onDraftSaved,
       shouldCancel: options.shouldCancel,
     });
   }
@@ -347,6 +354,7 @@ export class GenerateAllDraftsUseCase implements IUseCase<
     warnings: readonly DraftWarning[],
     position: BatchScenePosition,
     options: GenerateAllDraftsOptions,
+    onReviewChecksSent: () => void,
   ): Promise<string | undefined> {
     const { current, label, total } = position;
     const { logger, reviseAfterGenerateGate } = this.dependencies;
@@ -357,6 +365,7 @@ export class GenerateAllDraftsUseCase implements IUseCase<
     const revised: ReviseDraftWorkflowResult | undefined =
       await reviseAfterGenerateGate.maybeRunAfterGenerate(sceneUri, {
         onWillRun: () => options.onProgress?.({ current, kind: 'revising', label, total }),
+        onChecksSent: onReviewChecksSent,
         shouldCancel: options.shouldCancel,
       });
     const reviseWarning: string | undefined = revised && describeReviseOutcome(revised).warning;

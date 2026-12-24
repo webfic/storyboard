@@ -142,13 +142,13 @@ describe('GenerationTraceRecorder', () => {
       stageIds: ['draftSkeleton', 'expandSection'],
       catalog: [{ id: 'draftSkeleton', label: '뼈대', required: true }],
     });
-    recorder.enterStage(root, 'draftSkeleton');
-    await recorder.recordCall(root, untagged);
-    await recorder.leaveStage(root);
-    recorder.enterStage(root, 'expandSection');
-    await recorder.recordCall(root, observeCall('구간 1', '첫 본문'));
-    await recorder.recordCall(root, observeCall('구간 2', '둘째 본문'));
-    await recorder.leaveStage(root, new Error('출력 한도'));
+    await recorder.runStage(root, 'draftSkeleton', () => recorder.recordCall(root, untagged));
+    const expansion: Promise<void> = recorder.runStage(root, 'expandSection', async () => {
+      await recorder.recordCall(root, observeCall('구간 1', '첫 본문'));
+      await recorder.recordCall(root, observeCall('구간 2', '둘째 본문'));
+      throw new Error('출력 한도');
+    });
+    await expect(expansion).rejects.toThrow('출력 한도');
 
     const runDirectory: string = join(traceRootOf(workspace), session.runId ?? '');
     const readStage = (name: string): TraceStageRecord =>
@@ -163,18 +163,73 @@ describe('GenerationTraceRecorder', () => {
     expect(readStage('00001.json')).toMatchObject({
       stageId: 'draftSkeleton',
       status: 'completed',
-      firstCallSequence: 1,
       callCount: 1,
     });
     expect(readStage('00002.json')).toMatchObject({
       stageId: 'expandSection',
       status: 'failed',
-      firstCallSequence: 2,
       callCount: 2,
       errorMessage: '출력 한도',
     });
     expect(readCall('00001.json').tag).toEqual({ stage: 'draftSkeleton' });
     expect(readCall('00003.json').tag).toMatchObject({ stage: 'expandSection', expansionSectionIndex: 3 });
+  });
+
+  it('keeps every call and event under the stage that sent it while two stages run together', async () => {
+    const workspace: string = workspaces.create('storyboard-trace-');
+    const root: StoryUri = NodeUri.file(workspace);
+    const recorder: GenerationTraceRecorder = createRecorder({ isEnabled: true });
+    const { traceTag: _traceTag, ...untagged } = observeCall('물음', '답');
+    const usageStages: (string | undefined)[] = [];
+    const alternate = async (): Promise<void> => {
+      for (let turn: number = 0; turn < 3; turn += 1) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 1));
+        await recorder.recordCall(root, untagged);
+        await recorder.recordEvent(root, { kind: 'warning', message: '경고' });
+        usageStages.push(recorder.currentStageOf(root));
+      }
+    };
+
+    const session: TraceRunSession = await recorder.startRun(root, { kind: 'draft-generate' });
+    await Promise.all([
+      recorder.runStage(root, 'buildPersonas', alternate),
+      recorder.runStage(root, 'describeBackground', alternate),
+    ]);
+    await session.finish('completed');
+
+    const runDirectory: string = join(traceRootOf(workspace), session.runId ?? '');
+    const readAll = <T>(folder: string): T[] =>
+      readdirSync(join(runDirectory, folder)).map((name) => readJson(join(runDirectory, folder, name)) as T);
+    const countByStage = (stages: readonly (string | undefined)[]): Record<string, number> =>
+      Object.fromEntries(
+        ['buildPersonas', 'describeBackground'].map((id) => [id, stages.filter((stage) => stage === id).length]),
+      );
+
+    const threeEach: Record<string, number> = { buildPersonas: 3, describeBackground: 3 };
+    expect(countByStage(readAll<TraceCallRecord>('calls').map((call) => call.tag?.stage))).toEqual(threeEach);
+    expect(countByStage(readAll<TraceEventRecord>('events').map((event) => event.stage))).toEqual(threeEach);
+    expect(countByStage(usageStages)).toEqual(threeEach);
+    expect(
+      readAll<TraceStageRecord>('stages').map(({ sequence, stageId, callCount }) => ({ sequence, stageId, callCount })),
+    ).toEqual([
+      { sequence: 1, stageId: 'buildPersonas', callCount: 3 },
+      { sequence: 2, stageId: 'describeBackground', callCount: 3 },
+    ]);
+    expect(recorder.currentStageOf(root)).toBeUndefined();
+  });
+
+  it('writes format 2, whose stages no longer claim a range of calls', async () => {
+    const workspace: string = workspaces.create('storyboard-trace-');
+    const root: StoryUri = NodeUri.file(workspace);
+    const recorder: GenerationTraceRecorder = createRecorder({ isEnabled: true });
+
+    const session: TraceRunSession = await recorder.startRun(root, { kind: 'draft-generate' });
+    await recorder.runStage(root, 'draftSkeleton', () => recorder.recordCall(root, observeCall('뼈대', '본문')));
+    await session.finish('completed');
+
+    const runDirectory: string = join(traceRootOf(workspace), session.runId ?? '');
+    expect(traceRunHeaderSchema.parse(readJson(join(runDirectory, 'run.json'))).version).toBe(2);
+    expect(readJson(join(runDirectory, 'stages', '00001.json'))).not.toHaveProperty('firstCallSequence');
   });
 
   it('keeps every call when many share one prompt at the same moment', async () => {
@@ -242,7 +297,42 @@ describe('GenerationTraceRecorder', () => {
     });
     expect(
       readJson(join(runDirectory, 'stages', '00001.json')) as TraceStageRecord,
-    ).toMatchObject({ stageId: 'reviseLoop', status: 'failed', callCount: 1, firstCallSequence: 2 });
+    ).toMatchObject({ stageId: 'reviseLoop', status: 'failed', callCount: 1 });
+  });
+
+  it('joins a review that starts before the generation of its scene ends, and ends the run as the review did', async () => {
+    const workspace: string = workspaces.create('storyboard-trace-');
+    const root: StoryUri = NodeUri.file(workspace);
+    const recorder: GenerationTraceRecorder = createRecorder({ isEnabled: true });
+    const subject: { readonly sceneStem: string } = { sceneStem: '001-opening' };
+    const { traceTag: _traceTag, ...untagged } = observeCall('물음', '답');
+
+    const generation: TraceRunSession = await recorder.startRun(root, { kind: 'draft-generate', subject });
+    const revision: TraceRunSession = await recorder.startRun(root, {
+      kind: 'draft-revise',
+      subject,
+      continuesRunOfKind: 'draft-generate',
+    });
+    const ofAnotherScene: TraceRunSession = await recorder.startRun(root, {
+      kind: 'draft-revise',
+      subject: { sceneStem: '002-other' },
+      continuesRunOfKind: 'draft-generate',
+    });
+    await recorder.runStage(root, 'reviseLoop', () => recorder.recordCall(root, untagged));
+    await revision.finish('cancelled');
+    const runDirectory: string = join(traceRootOf(workspace), generation.runId ?? '');
+    const readHeader = (): TraceRunHeader => traceRunHeaderSchema.parse(readJson(join(runDirectory, 'run.json')));
+    expect(readHeader().status).toBe('running');
+    await recorder.runStage(root, 'updateStoryState', () => recorder.recordCall(root, untagged));
+    await generation.finish('completed');
+
+    expect(revision.runId).toBe(generation.runId);
+    expect(ofAnotherScene.runId).toBeUndefined();
+    expect(readdirSync(traceRootOf(workspace))).toHaveLength(1);
+    expect(readHeader()).toMatchObject({ kind: 'draft-generate', status: 'cancelled' });
+    expect((readJson(join(runDirectory, 'calls', '00002.json')) as TraceCallRecord).tag).toEqual({
+      stage: 'updateStoryState',
+    });
   });
 
   it('starts a revision run of its own when no generation run precedes it', async () => {
@@ -268,21 +358,21 @@ describe('GenerationTraceRecorder', () => {
     const recorder: GenerationTraceRecorder = createRecorder({ isEnabled: true });
 
     const session: TraceRunSession = await recorder.startRun(root, { kind: 'draft-generate' });
-    recorder.enterStage(root, 'expandSection');
-    await recorder.recordCall(root, observeCall('구간 2', '본문과 앞당겨 쓴 대사'));
-    await recorder.recordEvent(root, {
-      kind: 'text-trimmed',
-      expansionSectionIndex: 2,
-      rule: 'runs-ahead',
-      beforeText: '본문과 앞당겨 쓴 대사',
-      afterText: '본문',
+    await recorder.runStage(root, 'expandSection', async () => {
+      await recorder.recordCall(root, observeCall('구간 2', '본문과 앞당겨 쓴 대사'));
+      await recorder.recordEvent(root, {
+        kind: 'text-trimmed',
+        expansionSectionIndex: 2,
+        rule: 'runs-ahead',
+        beforeText: '본문과 앞당겨 쓴 대사',
+        afterText: '본문',
+      });
+      await recorder.recordEvent(root, {
+        kind: 'section-measured',
+        expansionSectionIndex: 2,
+        lengths: { target: 6667, skeleton: 2310, expanded: 7396, final: 5590 },
+      });
     });
-    await recorder.recordEvent(root, {
-      kind: 'section-measured',
-      expansionSectionIndex: 2,
-      lengths: { target: 6667, skeleton: 2310, expanded: 7396, final: 5590 },
-    });
-    await recorder.leaveStage(root);
 
     const runDirectory: string = join(traceRootOf(workspace), session.runId ?? '');
     const readEvent = (name: string): TraceEventRecord =>

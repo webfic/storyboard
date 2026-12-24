@@ -41,6 +41,7 @@ import {
   type CoinedAddress,
   findBeatCoinedAddresses,
   listAddressTermsCoinedAfter,
+  type SceneWarning,
 } from '@storyboard/story-model';
 import type {
   SceneStageId,
@@ -92,6 +93,7 @@ class BeatActingSession {
     private readonly run: SceneGenerationRun,
     private readonly sourceBeats: readonly SceneBeat[],
     private readonly beats: readonly ActedBeat[],
+    private readonly stageWarnings: SceneWarning[],
   ) {
     this.catchphrases = characterCatchphrases(run.context.characters);
     this.speechToOthers = characterSpeechToOthers(run.context.characters);
@@ -104,7 +106,10 @@ class BeatActingSession {
       await this.actBeat(index, beat);
     }
 
-    new SkeletonDrafter(this.run).adopt(assembleActedSkeleton(this.beats, this.passages));
+    new SkeletonDrafter(this.run).adopt(
+      assembleActedSkeleton(this.beats, this.passages),
+      this.stageWarnings,
+    );
   }
 
   private async actBeat(index: number, beat: ActedBeat): Promise<void> {
@@ -288,7 +293,7 @@ class BeatActingSession {
 
   private recordReview(beat: ActedBeat, reviewed: BeatReview): void {
     if (reviewed.reasons.length > 0) {
-      this.run.warnings.push({ message: `배우 뼈대 ${beat.number}번 대목: ${reviewed.reasons.join(' / ')}` });
+      this.stageWarnings.push({ message: `배우 뼈대 ${beat.number}번 대목: ${reviewed.reasons.join(' / ')}` });
     }
     for (const score of reviewed.verdict?.scores ?? []) {
       if (shouldNoteScore(score.score) && beat.cast.includes(score.name)) {
@@ -304,16 +309,18 @@ class BeatActingSession {
 export class ActBeatsStage implements ISceneStage {
   public readonly id: SceneStageId = 'actBeats';
 
-  public async run(run: SceneGenerationRun): Promise<void> {
+  public async run(run: SceneGenerationRun, stageWarnings: SceneWarning[]): Promise<void> {
     const sourceBeats: SceneBeat[] = run.context.scene.card?.beats ?? [];
     const beats: ActedBeat[] = planActedBeats(sourceBeats, run.context.characters, run.wording);
 
     if (beats.length === 0) {
-      run.warnings.push({ message: '배우 뼈대: 씬 카드에 비트가 없어 뼈대 단계로 대신 썼습니다.' });
-      await new DraftSkeletonStage().run(run);
+      stageWarnings.push({ message: '배우 뼈대: 씬 카드에 비트가 없어 뼈대 단계로 대신 썼습니다.' });
+      const skeletonStage: DraftSkeletonStage = new DraftSkeletonStage();
+      await skeletonStage.run(run, stageWarnings);
+      await skeletonStage.runBesideNextStage(run);
       return;
     }
 
-    await new BeatActingSession(run, sourceBeats, beats).actAllBeats();
+    await new BeatActingSession(run, sourceBeats, beats, stageWarnings).actAllBeats();
   }
 }

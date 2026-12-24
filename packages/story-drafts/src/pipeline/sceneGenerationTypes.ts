@@ -134,8 +134,7 @@ export interface IScenePipelineObserver {
     castNames: Readonly<Record<string, string>>,
   ): void;
   onEvent(event: ScenePipelineEvent): void;
-  onStageStart(stageId: SceneStageId): void;
-  onStageEnd(stageId: SceneStageId, failure?: unknown): void;
+  runStage(stageId: SceneStageId, work: () => Promise<void>): Promise<void>;
 }
 
 export interface DialoguePolishSummary {
@@ -158,7 +157,6 @@ export interface RunSceneGenerationPipelineResult {
   readonly detectedCharacters: readonly string[];
   readonly personasUsed: ReadonlyMap<string, string>;
   readonly providers: Readonly<SceneGenerationPipelineTaskProviders>;
-  readonly dialogueRecord?: SceneDialogueRecord;
   readonly dialoguePolish?: DialoguePolishSummary;
 }
 

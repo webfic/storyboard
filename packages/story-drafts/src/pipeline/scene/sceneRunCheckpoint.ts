@@ -3,7 +3,6 @@ import type { DialoguePolishSummary, SaveSceneRunCheckpoint, SceneCoordinateSnap
 import type { SkeletonCallParagraphs } from '#drafts/pipeline/skeletonBeats';
 import type {
   SceneDialogueRecord,
-  SceneWarning,
 } from '@storyboard/story-model';
 import type {
   BackgroundFactConflict,
@@ -25,7 +24,6 @@ export interface SceneRunState {
   dialoguePolish: DialoguePolishSummary | undefined;
   draftBody: string;
   dialogueRecord: SceneDialogueRecord | undefined;
-  readonly warnings: SceneWarning[];
 }
 
 function captureSceneCoordinates(ledger: SceneCoordinateLedger): SceneCoordinateSnapshot {
@@ -79,12 +77,6 @@ function restoreSceneRun(run: SceneRunState, snapshot: SceneRunSnapshot): void {
   run.dialogueRecord = snapshot.dialogueRecord;
 }
 
-function withoutStage(warning: SceneStageWarning): SceneWarning {
-  const { stage: _stage, ...sceneWarning } = warning;
-
-  return sceneWarning;
-}
-
 export class SceneRunCheckpoints {
   private readonly finishedStages: SceneStageId[];
   private readonly finishedWarnings: SceneStageWarning[];
@@ -105,7 +97,6 @@ export class SceneRunCheckpoints {
     }
 
     restoreSceneRun(run, this.resumeFrom.run);
-    run.warnings.push(...this.finishedWarnings.map(withoutStage));
     return this.finishedWarnings;
   }
 

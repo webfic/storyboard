@@ -222,25 +222,25 @@ export class DraftManager {
     request: GenerateAndReviseDraftRequest,
   ): Promise<GeneratedThenRevisedDraft> {
     const { isReviseAllowed, onDraftReady, onReviseProgress, ...generateRequest } = request;
+    let revision: ReviseDraftWorkflowResult | undefined;
     const generation: GenerateDraftResult = await this.generate({
       ...generateRequest,
       ...(isReviseAllowed ? { reviseFollows: 'when-enabled' } : {}),
+      onDraftSaved: async (draft, onReviewChecksSent): Promise<void> => {
+        await onDraftReady?.(draft);
+        if (isReviseAllowed) {
+          revision = await this.deps.reviseAfterGenerateGate.maybeRunAfterGenerate(request.sceneUri, {
+            onProgress: onReviseProgress,
+            onChecksSent: onReviewChecksSent,
+            shouldCancel: request.shouldCancel,
+          });
+        }
+      },
     });
 
-    if (!generation.ok) {
-      return { generation, revision: undefined };
+    if (generation.kind === 'cache_hit') {
+      await onDraftReady?.(generation);
     }
-
-    await onDraftReady?.(generation);
-
-    const isFreshDraft: boolean = generation.kind === 'generated';
-    const revision: ReviseDraftWorkflowResult | undefined =
-      isFreshDraft && isReviseAllowed
-        ? await this.deps.reviseAfterGenerateGate.maybeRunAfterGenerate(request.sceneUri, {
-            onProgress: onReviseProgress,
-            shouldCancel: request.shouldCancel,
-          })
-        : undefined;
 
     return { generation, revision };
   }

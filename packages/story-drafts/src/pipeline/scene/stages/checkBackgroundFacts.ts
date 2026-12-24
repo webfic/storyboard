@@ -3,6 +3,7 @@ import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { assertNotCancelled } from '#drafts/pipeline/sceneGenerationStages';
 import type {
   IBackgroundFactConflictStore,
+  SceneWarning,
 } from '@storyboard/story-model';
 import {
   formatBackgroundFactConflict,
@@ -17,12 +18,12 @@ import type {
 export class CheckBackgroundFactsStage implements ISceneStage {
   public readonly id: SceneStageId = 'checkBackgroundFacts';
 
-  public async run(run: SceneGenerationRun): Promise<void> {
+  public async run(run: SceneGenerationRun, stageWarnings: SceneWarning[]): Promise<void> {
     const card: BackgroundCard | undefined = run.context.background;
 
     if (card) {
       run.backgroundFactConflicts = await this.findConflicts(run, card);
-      run.warnings.push(
+      stageWarnings.push(
         ...run.backgroundFactConflicts.map((conflict) => ({
           message: `배경 «${card.name}»: ${formatBackgroundFactConflict(conflict)}는 함께 참일 수 없어 사건에 맞는 쪽만 씁니다.`,
         })),

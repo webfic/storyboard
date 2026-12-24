@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, randomUUID } from 'node:crypto';
 
 import type { AiCallObservation } from '#ai/services/aiServiceTypes';
@@ -54,6 +55,11 @@ export interface TraceRunSession {
 
 type StageFailureReader<T> = (result: T) => string | undefined;
 
+interface TraceRunOutcome {
+  readonly status: TraceRunStatus;
+  readonly failureMessage?: string;
+}
+
 interface OpenTraceRun {
   readonly header: TraceRunHeader;
   readonly isAmbient: boolean;
@@ -62,7 +68,7 @@ interface OpenTraceRun {
   callCount: number;
   eventCount: number;
   stageCount: number;
-  openStage: OpenTraceStage | undefined;
+  joinedOutcome: TraceRunOutcome | undefined;
 }
 
 export interface TraceEventObservation {
@@ -84,11 +90,12 @@ export interface TraceEventObservation {
   readonly lines?: readonly TraceDialogueLineChange[];
 }
 
-interface OpenTraceStage {
-  readonly sequence: number;
+interface RunningStage {
+  readonly workspaceKey: string;
   readonly stageId: string;
   readonly startedAt: Date;
-  readonly callCountAtStart: number;
+  readonly traced: { readonly run: OpenTraceRun; readonly sequence: number } | undefined;
+  callCount: number;
 }
 
 const ambientRunKind: string = 'ambient';
@@ -114,7 +121,7 @@ function errorMessageOf(error: unknown): string {
 export class GenerationTraceRecorder {
   private readonly openRuns: Map<string, OpenTraceRun> = new Map<string, OpenTraceRun>();
   private readonly lastClosedRuns: Map<string, OpenTraceRun> = new Map<string, OpenTraceRun>();
-  private readonly openStageIds: Map<string, string> = new Map<string, string>();
+  private readonly runningStages: AsyncLocalStorage<RunningStage> = new AsyncLocalStorage<RunningStage>();
 
   public constructor(private readonly dependencies: GenerationTraceRecorderDependencies) {}
 
@@ -125,9 +132,8 @@ export class GenerationTraceRecorder {
 
     const workspaceKey: string = workspaceRoot.toString();
     const current: OpenTraceRun | undefined = this.openRuns.get(workspaceKey);
-    const isInsideAnotherRun: boolean = current !== undefined && !current.isAmbient;
-    if (isInsideAnotherRun) {
-      return untracedSession;
+    if (current !== undefined && !current.isAmbient) {
+      return this.isRunToContinue(current, opening) ? this.joinRun(current) : untracedSession;
     }
 
     return await this.withoutFailingGeneration(untracedSession, async () => {
@@ -155,12 +161,17 @@ export class GenerationTraceRecorder {
     }
 
     await this.withoutFailingGeneration(undefined, async () => {
+      const stage: RunningStage | undefined = this.findRunningStage(workspaceRoot);
       const run: OpenTraceRun =
+        stage?.traced?.run ??
         this.openRuns.get(workspaceRoot.toString()) ??
         (await this.openRun(workspaceRoot, { kind: ambientRunKind }, { isAmbient: true }));
       run.callCount += 1;
+      if (stage !== undefined) {
+        stage.callCount += 1;
+      }
       const sequence: number = run.callCount;
-      const stageId: string | undefined = run.openStage?.stageId;
+      const stageId: string | undefined = stage?.traced === undefined ? undefined : stage.stageId;
       await run.foldersCreated;
 
       const record: TraceCallRecord = await this.buildCallRecord(workspaceRoot, run, sequence, {
@@ -191,14 +202,15 @@ export class GenerationTraceRecorder {
   }
 
   public async recordEvent(workspaceRoot: StoryUri, observation: TraceEventObservation): Promise<void> {
-    const run: OpenTraceRun | undefined = this.findTracedRun(workspaceRoot);
+    const stage: RunningStage | undefined = this.findRunningStage(workspaceRoot);
+    const run: OpenTraceRun | undefined = stage?.traced?.run ?? this.findTracedRun(workspaceRoot);
     if (run === undefined) {
       return;
     }
 
     run.eventCount += 1;
     const sequence: number = run.eventCount;
-    const stageId: string | undefined = run.openStage?.stageId;
+    const stageId: string | undefined = stage?.traced === undefined ? undefined : stage.stageId;
     const recordedAt: string = new Date().toISOString();
 
     await this.withoutFailingGeneration(undefined, async () => {
@@ -225,63 +237,67 @@ export class GenerationTraceRecorder {
     work: () => Promise<T>,
     readFailure: StageFailureReader<T> = (): undefined => undefined,
   ): Promise<T> {
-    this.enterStage(workspaceRoot, stageId);
+    const stage: RunningStage = this.openStage(workspaceRoot, stageId);
 
     try {
-      const result: T = await work();
+      const result: T = await this.runningStages.run(stage, work);
       const failureMessage: string | undefined = readFailure(result);
-      await this.leaveStage(workspaceRoot, failureMessage === undefined ? undefined : new Error(failureMessage));
+      await this.recordStage(workspaceRoot, stage, failureMessage);
       return result;
     } catch (error) {
-      await this.leaveStage(workspaceRoot, error);
+      await this.recordStage(workspaceRoot, stage, errorMessageOf(error));
       throw error;
     }
   }
 
   public currentStageOf(workspaceRoot: StoryUri): string | undefined {
-    return this.openStageIds.get(workspaceRoot.toString());
+    return this.findRunningStage(workspaceRoot)?.stageId;
   }
 
-  public enterStage(workspaceRoot: StoryUri, stageId: string): void {
-    this.openStageIds.set(workspaceRoot.toString(), stageId);
+  private openStage(workspaceRoot: StoryUri, stageId: string): RunningStage {
     const run: OpenTraceRun | undefined = this.findTracedRun(workspaceRoot);
-    if (run === undefined) {
-      return;
+    if (run !== undefined) {
+      run.stageCount += 1;
     }
 
-    run.stageCount += 1;
-    run.openStage = {
-      sequence: run.stageCount,
+    return {
+      workspaceKey: workspaceRoot.toString(),
       stageId,
       startedAt: new Date(),
-      callCountAtStart: run.callCount,
+      traced: run === undefined ? undefined : { run, sequence: run.stageCount },
+      callCount: 0,
     };
   }
 
-  public async leaveStage(workspaceRoot: StoryUri, failure?: unknown): Promise<void> {
-    this.openStageIds.delete(workspaceRoot.toString());
-    const run: OpenTraceRun | undefined = this.findTracedRun(workspaceRoot);
-    const stage: OpenTraceStage | undefined = run?.openStage;
-    if (run === undefined || stage === undefined) {
+  private findRunningStage(workspaceRoot: StoryUri): RunningStage | undefined {
+    const stage: RunningStage | undefined = this.runningStages.getStore();
+    return stage?.workspaceKey === workspaceRoot.toString() ? stage : undefined;
+  }
+
+  private async recordStage(
+    workspaceRoot: StoryUri,
+    stage: RunningStage,
+    failureMessage: string | undefined,
+  ): Promise<void> {
+    if (stage.traced === undefined) {
       return;
     }
 
-    run.openStage = undefined;
+    const { run, sequence } = stage.traced;
     const record: TraceStageRecord = {
-      sequence: stage.sequence,
+      sequence,
       stageId: stage.stageId,
-      status: failure === undefined ? 'completed' : 'failed',
+      status: failureMessage === undefined ? 'completed' : 'failed',
       startedAt: stage.startedAt.toISOString(),
       durationMs: Date.now() - stage.startedAt.getTime(),
-      firstCallSequence: stage.callCountAtStart + 1,
-      callCount: run.callCount - stage.callCountAtStart,
-      ...(failure === undefined ? {} : { errorMessage: errorMessageOf(failure) }),
+      callCount: stage.callCount,
+      ...(failureMessage === undefined ? {} : { errorMessage: failureMessage }),
     };
 
     await this.withoutFailingGeneration(undefined, async () => {
       await run.foldersCreated;
       await this.writeJson(
-        workspacePathOf(workspaceRoot, traceStageRelativePath(run.header.runId, stage.sequence)),
+        workspacePathOf(workspaceRoot, traceStageRelativePath(run.header.runId, sequence)),
         record,
       );
     });
@@ -292,17 +308,29 @@ export class GenerationTraceRecorder {
     return run === undefined || run.isAmbient ? undefined : run;
   }
 
+  private isRunToContinue(run: OpenTraceRun, opening: TraceRunOpening): boolean {
+    return (
+      opening.continuesRunOfKind === run.header.kind &&
+      opening.subject?.sceneStem !== undefined &&
+      opening.subject.sceneStem === run.header.subject.sceneStem
+    );
+  }
+
+  private joinRun(run: OpenTraceRun): TraceRunSession {
+    return {
+      runId: run.header.runId,
+      finish: async (status: TraceRunStatus, failureMessage?: string): Promise<void> => {
+        run.joinedOutcome = { status, ...(failureMessage === undefined ? {} : { failureMessage }) };
+      },
+    };
+  }
+
   private async reopenRunToContinue(
     workspaceRoot: StoryUri,
     opening: TraceRunOpening,
   ): Promise<OpenTraceRun | undefined> {
     const closed: OpenTraceRun | undefined = this.lastClosedRuns.get(workspaceRoot.toString());
-    const isRunToContinue: boolean =
-      closed !== undefined &&
-      opening.continuesRunOfKind === closed.header.kind &&
-      opening.subject?.sceneStem !== undefined &&
-      opening.subject.sceneStem === closed.header.subject.sceneStem;
-    if (closed === undefined || !isRunToContinue) {
+    if (closed === undefined || !this.isRunToContinue(closed, opening)) {
       return undefined;
     }
 
@@ -334,7 +362,7 @@ export class GenerationTraceRecorder {
       callCount: 0,
       eventCount: 0,
       stageCount: 0,
-      openStage: undefined,
+      joinedOutcome: undefined,
     };
     this.openRuns.set(workspaceRoot.toString(), run);
 
@@ -376,11 +404,17 @@ export class GenerationTraceRecorder {
       this.lastClosedRuns.set(workspaceKey, run);
     }
 
+    const ownOutcome: TraceRunOutcome = {
+      status,
+      ...(failureMessage === undefined ? {} : { failureMessage }),
+    };
+    const outcome: TraceRunOutcome =
+      status === 'completed' ? (run.joinedOutcome ?? ownOutcome) : ownOutcome;
+    run.joinedOutcome = undefined;
     await this.writeHeader(workspaceRoot, {
       ...run.header,
-      status,
+      ...outcome,
       endedAt: new Date().toISOString(),
-      ...(failureMessage === undefined ? {} : { failureMessage }),
     });
   }
 

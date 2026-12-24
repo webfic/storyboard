@@ -1,7 +1,7 @@
 import * as vscode from "vscode"
 import { describe, expect, it, vi } from "vitest"
 
-import type { ISceneBatchRepository } from '@storyboard/story-drafts';
+import type { GenerateDraftRequest, GeneratedDraft, ISceneBatchRepository } from '@storyboard/story-drafts';
 import { GenerateAllDraftsUseCase, type GenerateAllDraftsUseCaseDependencies } from '../../../../../../packages/story-app/src/drafts/generateAllDraftsUseCase';
 import { SceneRunReporter } from '../../../../../../packages/story-app/src/drafts/sceneRunReport';
 import { UsageMeter } from '@storyboard/story-ai';
@@ -37,6 +37,11 @@ function repository(projectCount: number, scenes: readonly vscode.Uri[]): IScene
   return { listStoryboardScenes: vi.fn(async () => ({ projectCount, scenes })) }
 }
 
+async function saveDraft(request: GenerateDraftRequest, draft: GeneratedDraft): Promise<GeneratedDraft> {
+  await request.onDraftSaved?.(draft, () => undefined)
+  return draft
+}
+
 describe("GenerateAllDraftsUseCase", () => {
   it("reports when no Storyboard project is available", async () => {
     const generateDraftUseCase = { execute: vi.fn() }
@@ -51,7 +56,9 @@ describe("GenerateAllDraftsUseCase", () => {
     const generateDraftUseCase = {
       execute: vi
         .fn()
-        .mockResolvedValueOnce({ kind: "generated", ok: true, draftUri: firstScene, warnings: [{ message: "1구간: 목표 3,000자에 크게 못 미칩니다" }] })
+        .mockImplementationOnce((request: GenerateDraftRequest) =>
+          saveDraft(request, { kind: "generated", ok: true, draftUri: firstScene, warnings: [{ message: "1구간: 목표 3,000자에 크게 못 미칩니다" }] })
+        )
         .mockResolvedValueOnce({ kind: "cache_hit", ok: true, draftUri: secondScene })
         .mockResolvedValueOnce({ kind: "failed", ok: false, message: "AI unavailable" })
     }
@@ -82,6 +89,7 @@ describe("GenerateAllDraftsUseCase", () => {
     })
     expect(reviseAfterGenerateGate.maybeRunAfterGenerate).toHaveBeenCalledWith(firstScene, {
       onWillRun: expect.any(Function),
+      onChecksSent: expect.any(Function),
       shouldCancel: undefined
     })
     expect(currentLogger.error).toHaveBeenCalledOnce()
@@ -186,13 +194,13 @@ describe("GenerateAllDraftsUseCase", () => {
     const generateDraftUseCase = {
       execute: vi
         .fn()
-        .mockImplementationOnce(async () => {
+        .mockImplementationOnce(async (request: GenerateDraftRequest) => {
           await recordCall("expandSection", 0.5)
-          return { kind: "generated", ok: true, draftUri: firstScene, warnings: [], traceRunId: "run-1" }
+          return await saveDraft(request, { kind: "generated", ok: true, draftUri: firstScene, warnings: [], traceRunId: "run-1" })
         })
-        .mockImplementationOnce(async () => {
+        .mockImplementationOnce(async (request: GenerateDraftRequest) => {
           await recordCall("expandSection", 0.25)
-          return { kind: "generated", ok: true, draftUri: secondScene, warnings: [] }
+          return await saveDraft(request, { kind: "generated", ok: true, draftUri: secondScene, warnings: [] })
         })
     }
     const reviseAfterGenerateGate = {

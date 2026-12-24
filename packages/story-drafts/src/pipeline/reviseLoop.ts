@@ -103,6 +103,7 @@ export interface ReviseLoopOptions {
   readonly sectionMaxChars?: number;
   readonly narratorPhraseSceneLimit?: number;
   readonly onProgress?: (message: string) => void;
+  readonly onChecksSent?: () => void;
   readonly shouldCancel?: () => boolean;
   readonly seedIssues?: ReviseSeedIssues;
   readonly onRound?: (round: ReviseRound) => void;
@@ -508,7 +509,9 @@ export class ReviseLoop {
 
     let checked: ReviewCheckResults;
     try {
-      checked = await this.runReviewChecks(state.getBody());
+      const checks: Promise<ReviewCheckResults> = this.runReviewChecks(state.getBody());
+      this.options.onChecksSent?.();
+      checked = await checks;
     } catch (error) {
       state.recordCheckFailure(round, toReviseLoopFailure('check', error));
       return false;

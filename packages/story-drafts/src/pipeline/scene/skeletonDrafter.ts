@@ -187,17 +187,12 @@ export class SkeletonDrafter {
     this.coinedAddresses = findBeatCoinedAddresses(this.beats, run.context.characters);
   }
 
-  public async draft(): Promise<void> {
+  public async draft(stageWarnings: SceneWarning[]): Promise<void> {
     const { run } = this;
     const targetLength: number | undefined = skeletonTargetLength(
       run.styleDirective,
       run.tuning.skeletonRatio,
     );
-    const castFacts: string[] = selectSectionCastFacts({
-      characters: run.context.characters,
-      beats: this.beats,
-      beatNumbers: this.beats.map((_, beatIndex) => beatIndex + 1),
-    });
     const base: SkeletonCallInput = {
       narrativeSource:
         run.breakPlan === undefined || !run.wording.offscreen.hasOffscreen
@@ -208,7 +203,7 @@ export class SkeletonDrafter {
       catchphrases: characterCatchphrases(run.context.characters),
       characterKnowledge: run.input.characterKnowledge,
       speechToOthers: characterSpeechToOthers(run.context.characters),
-      castFacts,
+      castFacts: this.selectCastFacts(),
       background: run.background,
       backgroundConflicts: run.backgroundFactConflicts.map(formatBackgroundFactConflict),
       previousContext: buildSkeletonContext(run.condensedPreviousContext, run.input),
@@ -240,19 +235,30 @@ export class SkeletonDrafter {
             plan: run.breakPlan as SceneBreakPlan,
             targetLength,
           });
-    run.warnings.push(...skeleton.warnings);
-    this.adopt(skeleton.text);
-    run.skeletonFacts = await this.extractSkeletonFacts(castFacts);
+    stageWarnings.push(...skeleton.warnings);
+    this.adopt(skeleton.text, stageWarnings);
   }
 
-  private async extractSkeletonFacts(castFacts: readonly string[]): Promise<string[]> {
+  public async recordSkeletonFacts(): Promise<void> {
+    this.run.skeletonFacts = await this.extractSkeletonFacts();
+  }
+
+  private selectCastFacts(): string[] {
+    return selectSectionCastFacts({
+      characters: this.run.context.characters,
+      beats: this.beats,
+      beatNumbers: this.beats.map((_, beatIndex) => beatIndex + 1),
+    });
+  }
+
+  private async extractSkeletonFacts(): Promise<string[]> {
     const { run } = this;
     if (run.skeleton.trim().length === 0) {
       return [];
     }
 
     return await run.aiService.extractSkeletonFacts(
-      { skeleton: run.skeleton, narrativeSource: run.narrativeSource, castFacts },
+      { skeleton: run.skeleton, narrativeSource: run.narrativeSource, castFacts: this.selectCastFacts() },
       withAttribution(buildGenerateOptions(run.providers, 'skeletonFacts'), {
         primary: run.sceneRef,
       }),
@@ -581,7 +587,7 @@ export class SkeletonDrafter {
     return { missingBeats: beatsWithStatus('missing'), reversedBeats: beatsWithStatus('reversed') };
   }
 
-  public adopt(skeletonText: string): void {
+  public adopt(skeletonText: string, stageWarnings: SceneWarning[]): void {
     const { run } = this;
     const applied: PlannedBreakResult | undefined =
       run.breakPlan === undefined
@@ -606,7 +612,7 @@ export class SkeletonDrafter {
     } else {
       run.sceneCoordinates = sceneCoordinatesFromBeats(run.context.scene.card?.beats, run.wording);
       if (hasSceneCoordinates(extracted.ledger)) {
-        run.warnings.push({
+        stageWarnings.push({
           message: `뼈대: 장면 표식이 ${missingCoordinates}곳 빠져 비트의 좌표를 대신 씁니다.`,
         });
       }

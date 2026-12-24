@@ -126,6 +126,7 @@ export interface ReviseDraftRequest {
   readonly maxCompressionPercent: number;
   readonly reviseScoreThreshold: number;
   readonly onProgress?: (message: string) => void;
+  readonly onChecksSent?: () => void;
   readonly shouldCancel?: () => boolean;
   readonly seedIssues?: ReviseSeedIssues;
   readonly followsGeneration?: boolean;
@@ -574,6 +575,7 @@ export class ReviseDraftUseCase {
       sectionMaxChars: tuning.reviseSectionMaxChars,
       narratorPhraseSceneLimit: tuning.narratorPhraseSceneLimit,
       onProgress: request.onProgress,
+      onChecksSent: request.onChecksSent,
       shouldCancel: request.shouldCancel,
       ...(request.seedIssues === undefined ? {} : { seedIssues: request.seedIssues }),
       onRound: (round): void => {

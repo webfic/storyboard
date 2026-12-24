@@ -76,7 +76,7 @@ export const SceneSectionExpansionPrompt: PromptModule<
   },
 };
 
-function stripLength(style: StyleDirective | undefined): StyleDirective | undefined {
+export function stripLength(style: StyleDirective | undefined): StyleDirective | undefined {
   if (!style || style.targetWordCount === undefined) {
     return style;
   }

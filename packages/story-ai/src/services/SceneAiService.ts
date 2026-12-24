@@ -7,9 +7,11 @@ import {
   listBackgroundFactLines,
   parseJsonArray,
   coerceExpandedSceneBeats,
+  coerceParagraphRewrites,
   coerceProposedChronology,
   coerceProposedOffscreenEntries,
   type ExpandedSceneBeat,
+  type ParagraphRewrite,
   type ProposedChronology,
   type ProposedOffscreenEntry,
   parseJsonObject,
@@ -70,6 +72,10 @@ import {
   SceneSectionExpansionPrompt,
   type SceneSectionExpansionInput,
 } from '#ai/prompts/sceneSectionExpansion';
+import {
+  SceneSectionParagraphFixPrompt,
+  type SceneSectionParagraphFixInput,
+} from '#ai/prompts/sceneSectionParagraphFix';
 import type { PromptArtifact } from '#ai/prompts/types';
 
 export class SceneAiService {
@@ -356,6 +362,30 @@ export class SceneAiService {
     );
 
     return response.text.trim();
+  }
+
+  public async fixSceneSectionParagraphs(
+    input: SceneSectionParagraphFixInput,
+    options: GenerateTextOptions = {},
+  ): Promise<ParagraphRewrite[] | undefined> {
+    const variant: PromptVariantId = this.gateway.resolvePromptVariant('sceneSectionExpansion', options);
+    const prompt: PromptArtifact = SceneSectionParagraphFixPrompt.build(
+      { ...input, style: options.styleDirective },
+      variant,
+    );
+    const response: AiGenerateResponse = await this.gateway.generate(
+      'sceneSectionExpansion',
+      toPromptMessages(prompt),
+      {
+        ...options,
+        temperature: options.temperature ?? SceneSectionParagraphFixPrompt.config.temperature,
+        maxTokens: options.maxTokens ?? SceneSectionParagraphFixPrompt.config.maxTokens,
+      },
+    );
+
+    return response.isTruncated === true
+      ? undefined
+      : coerceParagraphRewrites(response.text, input.paragraphCount);
   }
 
   public async applyGenreFormat(

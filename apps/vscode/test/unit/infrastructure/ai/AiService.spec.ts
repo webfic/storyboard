@@ -236,6 +236,23 @@ describe("StoryboardAiService", () => {
     await expect(service.reviseDraftParagraphs(paragraphRevisionInput)).resolves.toBeUndefined()
   })
 
+  it("reads the paragraphs a section fix rewrote, and no list cut at the output limit", async () => {
+    const completionText: string = '[{"n":2,"text":"고친 문단."}]'
+    const input = {
+      section: "엘리아가 문을 연다.",
+      numberedParagraphs: "[1] 첫 문단.\n\n[2] 둘째 문단.",
+      paragraphCount: 2,
+      reasons: ["외국 문자가 섞였습니다"]
+    } as const
+
+    await expect(createAiService({ completionText }).fixSceneSectionParagraphs(input)).resolves.toEqual([
+      { paragraph: 2, text: "고친 문단." }
+    ])
+    await expect(
+      createAiService({ completionText, finishReason: "length" }).fixSceneSectionParagraphs(input)
+    ).resolves.toBeUndefined()
+  })
+
   it("skips the model call and returns nothing when no facts are provided", async () => {
     const capture: MessageCapture = {}
     const service = createAiService({ completionText: "[]", capture })

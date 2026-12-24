@@ -103,6 +103,7 @@ function createRecordingAiService(): SceneGenerationPipelineAiService & {
   readonly attributeSceneDialogue: ReturnType<typeof vi.fn>;
   readonly proofreadSceneText: ReturnType<typeof vi.fn>;
   readonly expandSceneSection: ReturnType<typeof vi.fn>;
+  readonly fixSceneSectionParagraphs: ReturnType<typeof vi.fn>;
   readonly locateBeatParagraphs: ReturnType<typeof vi.fn>;
 } {
   return {
@@ -133,6 +134,7 @@ function createRecordingAiService(): SceneGenerationPipelineAiService & {
     ),
     proofreadSceneText: vi.fn(async () => []),
     expandSceneSection: vi.fn(async () => longProse('살붙인 본문')),
+    fixSceneSectionParagraphs: vi.fn(async () => undefined),
     locateBeatParagraphs: vi.fn(async () => new Map<number, number>()),
   };
 }
@@ -1964,6 +1966,153 @@ describe('runSceneGenerationPipeline — 기계 검증', () => {
     expect(
       draftWarningMessages(result.warnings).find((warning) => warning.startsWith('살붙임 1구간')),
     ).toContain('크게 못 미칩니다');
+  });
+});
+
+describe('runSceneGenerationPipeline — 어긴 문단만 고침', () => {
+  const opening: string = longProse('엘리아가 문을 열었다.', 1500);
+  const broken: string = '엘리아는 ضرب 창가에 섰다.';
+  const stillBroken: string = '엘리아는 창가에 ضرب 섰다.';
+  const fixed: string = '엘리아는 천천히 창가에 섰다.';
+  const ending: string = longProse('엘리아가 불을 껐다.', 1500);
+  const sectionWith = (middle: string): string => [opening, middle, ending].join('\n\n');
+
+  interface FixInput {
+    readonly numberedParagraphs: string;
+    readonly paragraphCount: number;
+    readonly section: string;
+    readonly reasons: readonly string[];
+  }
+
+  function createAiWithBrokenSection(): ReturnType<typeof createRecordingAiService> {
+    const ai = createRecordingAiService();
+    ai.draftSceneSkeleton.mockResolvedValueOnce('엘리아가 문을 연다.');
+    ai.expandSceneSection.mockResolvedValueOnce(sectionWith(broken));
+    return ai;
+  }
+
+  async function generateDraft(
+    ai: ReturnType<typeof createRecordingAiService>,
+  ): Promise<Awaited<ReturnType<typeof runSceneGenerationPipeline>>> {
+    return await runSceneGenerationPipeline({
+      sceneStem: '01-opening',
+      context: contextFor([eliaCard, jihoonCard], '본문'),
+      aiService: ai,
+      format: 'novel',
+    });
+  }
+
+  it('asks only for the paragraph that breaks a rule and leaves the others letter for letter', async () => {
+    const ai = createAiWithBrokenSection();
+    ai.fixSceneSectionParagraphs.mockResolvedValueOnce([{ paragraph: 2, text: fixed }]);
+
+    const result = await generateDraft(ai);
+
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(1);
+    expect(ai.fixSceneSectionParagraphs).toHaveBeenCalledTimes(1);
+    const input = ai.fixSceneSectionParagraphs.mock.calls[0]?.[0] as FixInput;
+    expect(input.numberedParagraphs).toContain(`[2] ${broken}`);
+    expect(input.paragraphCount).toBe(3);
+    expect(input.section).toBe('엘리아가 문을 연다.');
+    expect(input.reasons.join(' ')).toContain('외국 문자가 섞였습니다');
+    expect(result.draftBody).toBe(sectionWith(fixed));
+    expect(draftWarningMessages(result.warnings)).toEqual([]);
+  });
+
+  it('records the fix as the next attempt of the section', async () => {
+    const ai = createAiWithBrokenSection();
+    ai.fixSceneSectionParagraphs.mockResolvedValueOnce([{ paragraph: 2, text: fixed }]);
+
+    await generateDraft(ai);
+
+    const options = ai.fixSceneSectionParagraphs.mock.calls[0]?.[1] as {
+      traceTag: { attempt: number; expansionSectionIndex: number; retryReason: string };
+    };
+    expect(options.traceTag).toMatchObject({ attempt: 2, expansionSectionIndex: 1 });
+    expect(options.traceTag.retryReason).toContain('외국 문자');
+  });
+
+  it('fixes the fixed text again when it still breaks a rule', async () => {
+    const ai = createAiWithBrokenSection();
+    ai.fixSceneSectionParagraphs
+      .mockResolvedValueOnce([{ paragraph: 2, text: stillBroken }])
+      .mockResolvedValueOnce([{ paragraph: 2, text: fixed }]);
+
+    const result = await generateDraft(ai);
+
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(1);
+    const secondInput = ai.fixSceneSectionParagraphs.mock.calls[1]?.[0] as FixInput;
+    expect(secondInput.numberedParagraphs).toContain(`[2] ${stillBroken}`);
+    expect(result.draftBody).toBe(sectionWith(fixed));
+  });
+
+  it.each([
+    ['cannot be read', async (): Promise<undefined> => undefined],
+    ['changes nothing', async (): Promise<readonly []> => []],
+    [
+      'is lost at the output limit',
+      async (): Promise<never> => {
+        throw new AiProviderError('output-limit', 'openai', '출력 한도');
+      },
+    ],
+  ])('writes the whole section again when the answer %s', async (_, answer) => {
+    const ai = createAiWithBrokenSection();
+    ai.fixSceneSectionParagraphs.mockImplementationOnce(answer);
+    ai.expandSceneSection.mockResolvedValueOnce(sectionWith(fixed));
+
+    const result = await generateDraft(ai);
+
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(2);
+    const retryInput = ai.expandSceneSection.mock.calls[1]?.[0] as {
+      retryReasons: readonly string[];
+    };
+    expect(retryInput.retryReasons.join(' ')).toContain('외국 문자');
+    expect(result.draftBody).toBe(sectionWith(fixed));
+  });
+
+  it('writes the whole section again when a violation is not in a few paragraphs', async () => {
+    const ai = createRecordingAiService();
+    ai.draftSceneSkeleton.mockResolvedValueOnce('엘리아가 문을 연다.');
+    ai.expandSceneSection
+      .mockResolvedValueOnce(sectionWith(`${broken} 지훈이 따라왔다.`))
+      .mockResolvedValueOnce(sectionWith(fixed));
+
+    const result = await generateDraft(ai);
+
+    expect(ai.fixSceneSectionParagraphs).not.toHaveBeenCalled();
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(2);
+    expect(result.draftBody).toBe(sectionWith(fixed));
+  });
+
+  it('writes the whole section again when a fix leaves the section too short', async () => {
+    const ai = createAiWithBrokenSection();
+    ai.fixSceneSectionParagraphs.mockResolvedValueOnce([
+      { paragraph: 1, text: '' },
+      { paragraph: 2, text: fixed },
+      { paragraph: 3, text: '엘리아가 불을 껐다.' },
+    ]);
+    ai.expandSceneSection.mockResolvedValueOnce(sectionWith(fixed));
+
+    const result = await runSceneGenerationPipeline({
+      sceneStem: '01-opening',
+      context: contextFor([eliaCard], '본문'),
+      aiService: ai,
+      format: 'novel',
+      styleDirective: { targetWordCount: 3000 },
+    });
+
+    expect(ai.fixSceneSectionParagraphs).toHaveBeenCalledTimes(1);
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(2);
+    expect(result.draftBody).toBe(sectionWith(fixed));
+  });
+
+  it('stops the run when the provider fails while fixing', async () => {
+    const ai = createAiWithBrokenSection();
+    ai.fixSceneSectionParagraphs.mockRejectedValueOnce(
+      new AiProviderError('generation-failed', 'openai', '실패'),
+    );
+
+    await expect(generateDraft(ai)).rejects.toMatchObject({ code: 'generation-failed' });
   });
 });
 

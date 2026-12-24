@@ -2,7 +2,9 @@ import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationR
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
 import { FinishedSections } from '#drafts/pipeline/finishedSections';
+import { rewriteParagraphs } from '#drafts/pipeline/paragraphRewrites';
 import { runCallsTogether } from '#drafts/pipeline/parallelCalls';
+import { extractSectionSeams } from '#drafts/pipeline/revisionSections';
 import { listBeatTimes, weighViolations } from '#drafts/pipeline/scene/skeletonChecks';
 import {
   countSceneBreakLines,
@@ -35,6 +37,7 @@ import {
 } from '#drafts/pipeline/sectionPlanning';
 import { planSectionThreads } from '#drafts/pipeline/sectionThreads';
 import {
+  canFixByParagraph,
   countRecapPhrases,
   describeThinExpansionSpots,
   findCatchphraseOveruse,
@@ -227,9 +230,21 @@ function findSectionOwnBeats(run: SceneGenerationRun, sections: readonly string[
   return sectionOwnBeatNumbers(sections, beatsByParagraph) ?? sections.map(() => []);
 }
 
+interface SectionRules {
+  readonly section: string;
+  readonly backgroundFacts: readonly string[];
+  readonly castFacts: readonly string[];
+  readonly skeletonFacts: readonly string[];
+  readonly sceneCoordinates: readonly string[];
+  readonly catchphraseLimits: readonly string[];
+  readonly sentenceFrameLimit?: string;
+  readonly withheldAddressTerms: readonly string[];
+}
+
 interface SectionRetryHint {
   readonly retryReasons: string[];
   readonly isUnderLengthRetry: boolean;
+  readonly textToFix: string | undefined;
 }
 
 interface RejectedSectionAttempt {
@@ -262,6 +277,7 @@ function isRankedBefore(candidate: RankedSectionText, best: RankedSectionText): 
 class SectionExpansionAttempts {
   private reasons: string[] = [];
   private isUnderLengthRetry: boolean = false;
+  private textToFix: string | undefined;
   private best: RankedSectionText;
 
   public constructor(
@@ -279,7 +295,11 @@ class SectionExpansionAttempts {
   }
 
   public describeRetry(): SectionRetryHint {
-    return { retryReasons: this.reasons, isUnderLengthRetry: this.isUnderLengthRetry };
+    return {
+      retryReasons: this.reasons,
+      isUnderLengthRetry: this.isUnderLengthRetry,
+      textToFix: this.textToFix,
+    };
   }
 
   public recordRejected(attempt: RejectedSectionAttempt): void {
@@ -301,6 +321,7 @@ class SectionExpansionAttempts {
     }
 
     this.isUnderLengthRetry = attempt.isUnderLength;
+    this.textToFix = canFixByParagraph(attempt.violations) ? attempt.text : undefined;
     this.reasons = [
       ...attempt.violations.map((violation) => violation.detail),
       ...(attempt.thinSpots === undefined ? [] : [attempt.thinSpots]),
@@ -671,12 +692,13 @@ export class ExpandSectionStage implements ISceneStage {
 
     for (let attempt: number = 0; attempt <= run.tuning.sectionRetryLimit; attempt += 1) {
       const retry: SectionRetryHint = attempts.describeRetry();
-      const expanded: string = await this.requestSectionExpansion(
-        run,
-        request,
-        { ...options, traceTag: describeAttemptForTrace(request, attempt + 1, retry) },
-        retry,
-      );
+      const attemptOptions: GenerateTextOptions = {
+        ...options,
+        traceTag: describeAttemptForTrace(request, attempt + 1, retry),
+      };
+      const expanded: string =
+        (await this.requestParagraphFixes(run, request, attemptOptions, retry)) ??
+        (await this.requestSectionExpansion(run, request, attemptOptions, retry));
       const violations: SectionViolation[] = this.validateSection(run, request, expanded);
 
       if (violations.length === 0) {
@@ -709,6 +731,58 @@ export class ExpandSectionStage implements ISceneStage {
     return attempts.toBestOutcome();
   }
 
+  private async requestParagraphFixes(
+    run: SceneGenerationRun,
+    request: SectionExpansionRequest,
+    options: GenerateTextOptions,
+    { textToFix, retryReasons }: SectionRetryHint,
+  ): Promise<string | undefined> {
+    if (textToFix === undefined) {
+      return undefined;
+    }
+
+    const fixed: string | undefined = await rewriteParagraphs(
+      textToFix,
+      async (numbered) =>
+        await run.aiService.fixSceneSectionParagraphs(
+          {
+            ...numbered,
+            ...this.describeSectionRules(run, request),
+            reasons: retryReasons,
+            ...extractSectionSeams(
+              [request.previousSection ?? '', textToFix, request.nextSection ?? ''],
+              1,
+              run.tuning.seamWindowChars,
+            ),
+          },
+          options,
+        ),
+    );
+    if (fixed === undefined || fixed === textToFix) {
+      return undefined;
+    }
+
+    return this.closeWithSceneBreak(run, request, curlDialogueQuotes(fixed));
+  }
+
+  private describeSectionRules(
+    run: SceneGenerationRun,
+    request: SectionExpansionRequest,
+  ): SectionRules {
+    return {
+      section: request.section,
+      backgroundFacts: request.backgroundFacts,
+      castFacts: request.castFacts,
+      skeletonFacts: run.skeletonFacts,
+      sceneCoordinates: request.sceneCoordinates,
+      catchphraseLimits: request.catchphraseBudgets.map(describeCatchphraseBudget),
+      ...(request.sentenceFrameBudget === undefined
+        ? {}
+        : { sentenceFrameLimit: describeSentenceFrameBudget(request.sentenceFrameBudget) }),
+      withheldAddressTerms: request.withheldAddressTerms,
+    };
+  }
+
   private async requestSectionExpansion(
     run: SceneGenerationRun,
     request: SectionExpansionRequest,
@@ -717,24 +791,15 @@ export class ExpandSectionStage implements ISceneStage {
   ): Promise<string> {
     const expanded: string = await run.aiService.expandSceneSection(
       {
+        ...this.describeSectionRules(run, request),
         skeleton: run.polishedText,
-        section: request.section,
         previousSection: request.previousSection,
         isPreviousSectionUnseen: request.isPreviousSectionUnseen,
         upcomingOpening: request.upcomingOpening,
         finishedNextOpening: extractSectionOpening(request.nextSection),
         targetLength: request.targetLength,
-        backgroundFacts: request.backgroundFacts,
         backgroundConflicts: run.backgroundFactConflicts.map(formatBackgroundFactConflict),
-        castFacts: request.castFacts,
-        skeletonFacts: run.skeletonFacts,
-        sceneCoordinates: request.sceneCoordinates,
         ...(run.wording.asides.length === 0 ? {} : { asides: run.wording.asides }),
-        catchphraseLimits: request.catchphraseBudgets.map(describeCatchphraseBudget),
-        ...(request.sentenceFrameBudget === undefined
-          ? {}
-          : { sentenceFrameLimit: describeSentenceFrameBudget(request.sentenceFrameBudget) }),
-        withheldAddressTerms: request.withheldAddressTerms,
         retryReasons: retry.retryReasons,
         isUnderLengthRetry: retry.isUnderLengthRetry,
       },

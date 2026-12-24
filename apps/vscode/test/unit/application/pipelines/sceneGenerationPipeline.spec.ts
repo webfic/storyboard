@@ -970,6 +970,163 @@ describe('runSceneGenerationPipeline — 장면 전환 계획 (#115, #112)', () 
     ).toHaveLength(1);
   });
 
+  describe('sending the next skeleton call while the coverage check runs (#387)', () => {
+    const firstPiece: string = `⟪대목 1⟫\n${longProse('엘리아가 밥을 먹었다.', 1000)}`;
+    const rewrittenFirstPiece: string = `⟪대목 1⟫\n${longProse('엘리아가 설거지를 했다.', 1000)}`;
+    const secondPiece: string = longProse('엘리아가 교문을 나섰다.', 500);
+    const missingSecondBeat = [{ index: 2, status: 'missing', note: '' }];
+
+    interface SkeletonCallSeen {
+      readonly priorSkeleton: string | undefined;
+      readonly retryReasons: readonly string[] | undefined;
+      readonly signal: AbortSignal | undefined;
+    }
+
+    const draftTwoPieces = async (
+      ai: ReturnType<typeof createRecordingAiService>,
+      retryLimit: number,
+    ): ReturnType<typeof runSceneGenerationPipeline> =>
+      await runSceneGenerationPipeline({
+        sceneStem: '01-opening',
+        context: plannedScene(contextFor([eliaCard], '본문')),
+        aiService: ai,
+        format: 'novel',
+        styleDirective: { targetWordCount: 9000 },
+        tuning: {
+          'generation.skeleton.charsPerCall': 2000,
+          'generation.skeleton.retryLimit': retryLimit,
+        },
+      });
+
+    const listSkeletonCalls = (
+      ai: ReturnType<typeof createRecordingAiService>,
+    ): SkeletonCallSeen[] =>
+      ai.draftSceneSkeleton.mock.calls.map(([input, options]) => ({
+        priorSkeleton: (input as { priorSkeleton?: string }).priorSkeleton,
+        retryReasons: (input as { retryReasons?: readonly string[] }).retryReasons,
+        signal: (options as { signal?: AbortSignal }).signal,
+      }));
+
+    it('writes the next piece beside the check of the piece before it', async () => {
+      const ai = createRecordingAiService();
+      const steps: string[] = [];
+      ai.draftSceneSkeleton.mockImplementation(async (input) => {
+        const isSecond: boolean = (input as { priorSkeleton?: string }).priorSkeleton !== undefined;
+        steps.push(isSecond ? '둘째 조각' : '첫째 조각');
+        return isSecond ? secondPiece : firstPiece;
+      });
+      ai.checkSceneCoverage.mockImplementation(async () => {
+        steps.push('검사 시작');
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        steps.push('검사 끝');
+        return [];
+      });
+
+      const result = await draftTwoPieces(ai, 1);
+
+      expect(steps).toEqual([
+        '첫째 조각',
+        '둘째 조각',
+        '검사 시작',
+        '검사 끝',
+        '검사 시작',
+        '검사 끝',
+      ]);
+      expect(listSkeletonCalls(ai)[1]?.priorSkeleton).toBe(firstPiece);
+      expect(listSkeletonCalls(ai)[1]?.signal?.aborted).toBe(false);
+      expect(result.skeleton).toContain('엘리아가 교문을 나섰다.');
+    });
+
+    it('drops the call sent ahead when the check rejects the piece', async () => {
+      const ai = createRecordingAiService();
+      ai.draftSceneSkeleton
+        .mockResolvedValueOnce(firstPiece)
+        .mockResolvedValueOnce('버려질 조각')
+        .mockResolvedValueOnce(rewrittenFirstPiece)
+        .mockResolvedValueOnce(secondPiece);
+      ai.checkSceneCoverage.mockResolvedValueOnce(missingSecondBeat).mockResolvedValue([]);
+
+      const result = await draftTwoPieces(ai, 1);
+
+      const [, dropped, rewritten, next] = listSkeletonCalls(ai);
+      expect(ai.draftSceneSkeleton).toHaveBeenCalledTimes(4);
+      expect(dropped?.signal?.aborted).toBe(true);
+      expect((dropped?.signal?.reason as Error).message).toContain('사건 «설거지를 한다»');
+      expect(rewritten?.priorSkeleton).toBeUndefined();
+      expect(rewritten?.retryReasons?.join(' ')).toContain('사건 «설거지를 한다»');
+      expect(next?.priorSkeleton).toBe(rewrittenFirstPiece);
+      expect(next?.signal?.aborted).toBe(false);
+      expect(result.skeleton).not.toContain('버려질 조각');
+    });
+
+    it('sends nothing ahead of a piece that a check without a model rejects', async () => {
+      const ai = createRecordingAiService();
+      ai.draftSceneSkeleton
+        .mockResolvedValueOnce('⟪대목 1⟫\n너무 짧다.')
+        .mockResolvedValueOnce(firstPiece)
+        .mockResolvedValueOnce(secondPiece);
+
+      await draftTwoPieces(ai, 1);
+
+      const calls: SkeletonCallSeen[] = listSkeletonCalls(ai);
+      expect(calls.map((call) => call.priorSkeleton)).toEqual([undefined, undefined, firstPiece]);
+      expect(calls.some((call) => call.signal?.aborted === true)).toBe(false);
+    });
+
+    it('keeps the call sent ahead when the rejected piece is used after all', async () => {
+      const ai = createRecordingAiService();
+      ai.draftSceneSkeleton.mockResolvedValueOnce(firstPiece).mockResolvedValueOnce(secondPiece);
+      ai.checkSceneCoverage.mockResolvedValueOnce(missingSecondBeat).mockResolvedValue([]);
+
+      await draftTwoPieces(ai, 0);
+
+      expect(ai.draftSceneSkeleton).toHaveBeenCalledTimes(2);
+      expect(listSkeletonCalls(ai)[1]?.signal?.aborted).toBe(false);
+    });
+
+    it('writes the next piece again when an earlier version of the piece is used', async () => {
+      const ai = createRecordingAiService();
+      ai.draftSceneSkeleton
+        .mockResolvedValueOnce(firstPiece)
+        .mockResolvedValueOnce('버려질 조각')
+        .mockResolvedValueOnce(rewrittenFirstPiece)
+        .mockResolvedValueOnce('이것도 버려질 조각')
+        .mockResolvedValueOnce(secondPiece);
+      ai.checkSceneCoverage
+        .mockResolvedValueOnce(missingSecondBeat)
+        .mockResolvedValueOnce([
+          { index: 1, status: 'missing', note: '' },
+          { index: 2, status: 'reversed', note: '' },
+        ])
+        .mockResolvedValue([]);
+
+      const result = await draftTwoPieces(ai, 1);
+
+      const calls: SkeletonCallSeen[] = listSkeletonCalls(ai);
+      expect(calls.map((call) => call.signal?.aborted ?? false)).toEqual([
+        false,
+        true,
+        false,
+        true,
+        false,
+      ]);
+      expect(calls[4]?.priorSkeleton).toBe(firstPiece);
+      expect(result.skeleton).not.toContain('버려질 조각');
+    });
+
+    it('drops the call sent ahead when the check itself fails', async () => {
+      const ai = createRecordingAiService();
+      ai.draftSceneSkeleton
+        .mockResolvedValueOnce(firstPiece)
+        .mockRejectedValueOnce(new Error('끊김'));
+      ai.checkSceneCoverage.mockRejectedValue(new AiProviderError('generation-failed', 'mock', '검사 실패'));
+
+      await expect(draftTwoPieces(ai, 1)).rejects.toThrow('검사 실패');
+
+      expect(listSkeletonCalls(ai)[1]?.signal?.aborted).toBe(true);
+    });
+  });
+
   it("keeps a nickname a later call's beat coins out of the earlier call and redrafts when it slips in (#214)", async () => {
     const ai = createRecordingAiService();
     ai.draftSceneSkeleton

@@ -18,6 +18,7 @@ export interface GenerateTextOptions {
   readonly attribution?: UsageAttribution;
   readonly styleDirective?: StyleDirective;
   readonly traceTag?: TraceCallTag;
+  readonly signal?: AbortSignal;
 }
 
 export type OnUsageRecordCallback = (record: UsageRecord) => void;

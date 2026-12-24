@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { AiProviderRegistry, createAiProviderRegistry, StoryboardAiService } from '@storyboard/story-ai';
+import { DraftParagraphRevisionPrompt } from '../../../../../../packages/story-ai/src/prompts/draftParagraphRevision';
 import { DraftRevisionPrompt } from '../../../../../../packages/story-ai/src/prompts/draftRevision';
 import { GrammarCheckPrompt } from '../../../../../../packages/story-ai/src/prompts/grammarCheck';
 import { InlineCompletionPrompt } from '../../../../../../packages/story-ai/src/prompts/inlineCompletion';
@@ -172,6 +173,16 @@ describe("StoryboardAiService temperature/maxTokens contract", () => {
       expect(request.taskName).toBe("draftRevision")
       expect(request.temperature).toBe(0.4)
       expect(request.maxTokens).toBe(77)
+    })
+
+    it("reviseDraftParagraphs runs under the draftRevision task with its own prompt's config", async () => {
+      const { body, ...context } = draftRevisionInput
+      await harness.service.reviseDraftParagraphs({ ...context, numberedParagraphs: `[1] ${body}`, paragraphCount: 1 })
+
+      const request = lastRequest(harness.generateSpy)
+      expect(request.taskName).toBe("draftRevision")
+      expect(request.temperature).toBe(DraftParagraphRevisionPrompt.config.temperature)
+      expect(request.maxTokens).toBe(DraftParagraphRevisionPrompt.config.maxTokens)
     })
 
     it("completeInline defaults to InlineCompletionPrompt.config for inlineCompletion", async () => {

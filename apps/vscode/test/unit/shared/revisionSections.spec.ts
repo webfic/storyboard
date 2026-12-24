@@ -1,14 +1,16 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi, type Mock } from "vitest"
 
 import {
   AiProviderError,
   type ContinuityIssueLike,
   type DraftCritiqueIssue,
+  type ParagraphRewrite,
 } from '@storyboard/story-contracts';
 import { describeReviseRound, ReviseLoop, type ReviseLoopResult, type ReviseRound } from '@storyboard/story-drafts';
 import { copiesNeighbourSeam, extractSectionSeams, joinDraftSections, locateQuoteSection, locateQuoteSections, replaceSectionText, splitDraftSections } from '../../../../../packages/story-drafts/src/pipeline/revisionSections';
 import { planSectionRevisions } from '../../../../../packages/story-drafts/src/pipeline/reviseLoop';
 import { findNarratorPhraseOveruse, listNarratorVoicePhrases } from '../../../../../packages/story-drafts/src/pipeline/narratorPhrases';
+import { answerNoReadableParagraphs } from '../../stubs/paragraphRevision';
 import { RunningCalls } from '../../stubs/runningCalls';
 
 const body = [
@@ -226,6 +228,7 @@ describe("scene-wide repetition (#319)", () => {
       checkContinuity: vi.fn().mockResolvedValue([]),
       checkConsistency: vi.fn().mockResolvedValue([]),
       critiqueDraft: vi.fn().mockResolvedValue([]),
+      reviseDraftParagraphs: answerNoReadableParagraphs,
       reviseDraft
     } as never
     const rounds: ReviseRound[] = []
@@ -291,6 +294,7 @@ describe("ReviseLoop by section", () => {
       checkContinuity,
       checkConsistency: vi.fn().mockResolvedValue([]),
       critiqueDraft: vi.fn().mockResolvedValue([]),
+      reviseDraftParagraphs: answerNoReadableParagraphs,
       reviseDraft: vi.fn(async (input: { body: string }) => ({ text: await reviseDraft(input), isTruncated: false }))
     } as never
   }
@@ -421,6 +425,7 @@ describe("ReviseLoop by section", () => {
         .mockResolvedValue([]),
       checkConsistency: vi.fn().mockResolvedValue([]),
       critiqueDraft: vi.fn().mockResolvedValue([]),
+      reviseDraftParagraphs: answerNoReadableParagraphs,
       reviseDraft
     } as never
 
@@ -506,6 +511,7 @@ describe("ReviseLoop and address terms not yet given (#253)", () => {
         .mockResolvedValue([]),
       checkConsistency: vi.fn().mockResolvedValue([]),
       critiqueDraft: vi.fn().mockResolvedValue([]),
+      reviseDraftParagraphs: answerNoReadableParagraphs,
       reviseDraft: vi.fn(async (input: { body: string }) => ({ text: rewrite(input.body), isTruncated: false }))
     } as never
   }
@@ -590,6 +596,7 @@ describe("ReviseLoop and contradictions inside the draft (#260)", () => {
         ])
         .mockResolvedValue([]),
       critiqueDraft: vi.fn().mockResolvedValue([]),
+      reviseDraftParagraphs: answerNoReadableParagraphs,
       reviseDraft: vi.fn(async (input: { body: string }) => ({ text: `${input.body} 고쳤다.`, isTruncated: false }))
     } as never
     const rounds: ReviseRound[] = []
@@ -646,6 +653,7 @@ describe("ReviseLoop and the outcomes the beats fix (#266)", () => {
         .mockResolvedValue([]),
       checkConsistency: vi.fn().mockResolvedValue([]),
       critiqueDraft: vi.fn().mockResolvedValue([]),
+      reviseDraftParagraphs: answerNoReadableParagraphs,
       reviseDraft: vi.fn(async (input: { body: string }) => ({ text: `${input.body} 고쳤다.`, isTruncated: false }))
     } as never
   }
@@ -672,7 +680,7 @@ describe("ReviseLoop and the outcomes the beats fix (#266)", () => {
     expect(service.reviseDraft.mock.calls.map((call) => call[0].beats)).toEqual([beats, beats, beats])
   })
 
-  it("rewrites the first section alone, then the runs of neighbouring sections together and each run in order (#374)", async () => {
+  it("rewrites the first section alone, then the rest together, neighbours included (#374)", async () => {
     const running = new RunningCalls()
     const names: readonly string[] = ["하나", "둘", "셋", "넷", "다섯", "여섯", "일곱"]
     const flagged: readonly string[] = ["하나", "셋", "넷", "여섯", "일곱"]
@@ -694,6 +702,7 @@ describe("ReviseLoop and the outcomes the beats fix (#266)", () => {
         .mockResolvedValue([]),
       checkConsistency: vi.fn().mockResolvedValue([]),
       critiqueDraft: vi.fn().mockResolvedValue([]),
+      reviseDraftParagraphs: answerNoReadableParagraphs,
       reviseDraft
     } as never
 
@@ -708,21 +717,13 @@ describe("ReviseLoop and the outcomes the beats fix (#266)", () => {
       maxCompressionPercent: 50
     }).run()
 
-    const precedingTextOf = (name: string): string | undefined =>
-      reviseDraft.mock.calls.find(([input]) => input.body.startsWith(name))?.[0].precedingText
-
-    expect(steps.slice(0, 4)).toEqual(["하나 시작", "하나 끝", "셋 시작", "여섯 시작"])
-    expect(steps.indexOf("넷 시작")).toBeGreaterThan(steps.indexOf("셋 끝"))
-    expect(steps.indexOf("일곱 시작")).toBeGreaterThan(steps.indexOf("여섯 끝"))
-    expect(running.maximumCount).toBe(2)
-    expect(precedingTextOf("넷")).toContain("고쳤다.")
-    expect(precedingTextOf("일곱")).toContain("고쳤다.")
-    expect(precedingTextOf("셋")).not.toContain("고쳤다.")
+    expect(steps.slice(0, 6)).toEqual(["하나 시작", "하나 끝", "셋 시작", "넷 시작", "여섯 시작", "일곱 시작"])
+    expect(running.maximumCount).toBe(4)
     expect(result.rounds[0]?.rewrite?.acceptedSections).toEqual([0, 2, 3, 5, 6])
     expect(result.body.match(/고쳤다\./g)).toHaveLength(5)
   })
 
-  it("shows each rewrite its neighbours' seams as they stand, a neighbour rewritten earlier included", async () => {
+  it("shows each rewrite its neighbours as they stood before the round", async () => {
     const aiService = serviceFlaggingEverySection()
     const [first, second, third] = splitDraftSections(body).sections.map((section) => section.trim())
 
@@ -742,8 +743,8 @@ describe("ReviseLoop and the outcomes the beats fix (#266)", () => {
     }).reviseDraft
     expect(reviseDraft.mock.calls.map((call) => [call[0].precedingText, call[0].followingText])).toEqual([
       [undefined, second],
-      [`${first} 고쳤다.`, third],
-      [`${second} 고쳤다.`, undefined]
+      [first, third],
+      [second, undefined]
     ])
   })
 
@@ -817,5 +818,137 @@ describe("ReviseLoop and the outcomes the beats fix (#266)", () => {
 
     expect(splitDraftSections(result.body).sections[1]).toContain(`${third} 고쳤다.`)
     expect(result.rounds[0]?.rewrite?.rejectedSections).toEqual([])
+  })
+})
+
+describe("ReviseLoop by paragraph", () => {
+  const registry = { getTaskProvider: () => "mock" } as never
+  const loopContext = {
+    format: "novel",
+    intent: "",
+    beats: [],
+    factLines: [],
+    castProfileLines: [],
+    characterNames: [],
+    characterCards: [],
+    styleConstraints: [],
+    qualityCriteria: [],
+    styleDirective: undefined,
+    characters: []
+  } as never
+  const lighthouse: string = [
+    "엘리아가 등대 문을 열었다.",
+    "“누구 계세요?”\n“없어요.”",
+    "준이 종을 한 번 울렸다."
+  ].join("\n\n")
+  const harbour: string = "항구에는 안개가 자욱했다.\n\n준이 등불을 들어 올렸다."
+  const twoSections: string = `${lighthouse}\n---\n\n${harbour}`
+
+  interface RevisionService {
+    readonly checkContinuity: Mock
+    readonly checkConsistency: Mock
+    readonly critiqueDraft: Mock
+    readonly reviseDraftParagraphs: Mock
+    readonly reviseDraft: Mock
+  }
+
+  function createService(answerParagraphs: () => Promise<ParagraphRewrite[] | undefined>): RevisionService {
+    return {
+      checkContinuity: vi
+        .fn()
+        .mockResolvedValueOnce([{ original: "등대 문을 열었다", reason: "모순 하나", severity: "high" }])
+        .mockResolvedValue([]),
+      checkConsistency: vi.fn().mockResolvedValue([]),
+      critiqueDraft: vi.fn().mockResolvedValue([]),
+      reviseDraftParagraphs: vi.fn(answerParagraphs),
+      reviseDraft: vi.fn(async (input: { body: string }) => ({ text: `${input.body} 통째로 고쳤다.`, isTruncated: false }))
+    }
+  }
+
+  function runLoop(aiService: RevisionService): Promise<ReviseLoopResult> {
+    return new ReviseLoop({
+      aiService: aiService as never,
+      registry,
+      attribution: { primary: { kind: "scene", id: "01" } },
+      loopContext,
+      body: twoSections,
+      maxIterations: 1,
+      reviseScoreThreshold: 0,
+      maxCompressionPercent: 50
+    }).run()
+  }
+
+  it("changes only the paragraphs the answer names and does not ask for the whole section", async () => {
+    const aiService = createService(async () => [{ paragraph: 3, text: "준이 종을 세 번 울렸다." }])
+
+    const result = await runLoop(aiService)
+
+    expect(result.body).toBe(twoSections.replace("준이 종을 한 번 울렸다.", "준이 종을 세 번 울렸다."))
+    expect(result.rounds[0]?.rewrite?.acceptedSections).toEqual([0])
+    expect(aiService.reviseDraft).not.toHaveBeenCalled()
+    expect(aiService.reviseDraftParagraphs).toHaveBeenCalledTimes(1)
+    expect(aiService.reviseDraftParagraphs.mock.calls[0]?.[0]).toMatchObject({
+      numberedParagraphs: "[1] 엘리아가 등대 문을 열었다.\n\n[2] “누구 계세요?”\n“없어요.”\n\n[3] 준이 종을 한 번 울렸다.",
+      paragraphCount: 3
+    })
+  })
+
+  it("asks for the whole section when the paragraph answer cannot be read", async () => {
+    const aiService = createService(async () => undefined)
+
+    const result = await runLoop(aiService)
+
+    expect(aiService.reviseDraft).toHaveBeenCalledTimes(1)
+    expect(aiService.reviseDraft.mock.calls[0]?.[0].body).toBe(lighthouse)
+    expect(result.body).toBe(`${lighthouse} 통째로 고쳤다.\n---\n\n${harbour}`)
+  })
+
+  it("asks for the whole section when the paragraph answer is lost at the output limit", async () => {
+    const aiService = createService(async () => {
+      throw new AiProviderError("output-limit", "claude", "출력 한도")
+    })
+
+    const result = await runLoop(aiService)
+
+    expect(aiService.reviseDraft).toHaveBeenCalledTimes(1)
+    expect(result.failure).toBeUndefined()
+    expect(result.body).toContain("통째로 고쳤다.")
+  })
+
+  it("stops on any other failure of the paragraph answer without asking for the whole section", async () => {
+    const aiService = createService(async () => {
+      throw new AiProviderError("cli-timeout", "claude", "시간 초과")
+    })
+
+    const result = await runLoop(aiService)
+
+    expect(aiService.reviseDraft).not.toHaveBeenCalled()
+    expect(result.failure).toMatchObject({ stage: "revise", kind: "timeout" })
+    expect(result.body).toBe(twoSections)
+  })
+
+  it("does not check the draft again when the answer changes no paragraph", async () => {
+    const aiService = createService(async () => [])
+
+    const result = await runLoop(aiService)
+
+    expect(aiService.reviseDraft).not.toHaveBeenCalled()
+    expect(aiService.checkContinuity).toHaveBeenCalledTimes(1)
+    expect(result.body).toBe(twoSections)
+    expect(result.passed).toBe(false)
+    expect(result.revisionCount).toBe(0)
+    expect(result.preservedOriginal).toBe(false)
+    expect(result.rounds[0]?.rewrite).toEqual({ plannedSections: [0], acceptedSections: [], rejectedSections: [] })
+  })
+
+  it("keeps the section when a rewritten paragraph brings in broken Hangul", async () => {
+    const aiService = createService(async () => [{ paragraph: 3, text: "준이 종을 한 번 울렸ㅆ다." }])
+
+    const result = await runLoop(aiService)
+
+    expect(result.body).toBe(twoSections)
+    expect(result.rounds[0]?.rewrite?.rejectedSections).toEqual([
+      expect.objectContaining({ section: 0, reason: "broken-hangul" })
+    ])
   })
 })

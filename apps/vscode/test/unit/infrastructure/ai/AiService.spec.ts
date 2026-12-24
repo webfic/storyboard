@@ -9,6 +9,15 @@ import type {
   StoryboardSecretStorageLike,
 } from '@storyboard/story-settings';
 describe("StoryboardAiService", () => {
+  const paragraphRevisionInput = {
+    numberedParagraphs: "[1] 첫 문단.\n\n[2] 둘째 문단.",
+    paragraphCount: 2,
+    format: "novel",
+    instructions: ["고칠 것"],
+    intent: "목적",
+    facts: []
+  } as const
+
   it("builds persona and genre-format requests through the registry", async () => {
     const service = createAiService({ completionText: "나는 엘리아다." })
 
@@ -211,6 +220,20 @@ describe("StoryboardAiService", () => {
     await expect(
       service.reviseDraft({ body: "본문", format: "novel", instructions: ["고칠 것"], intent: "목적", facts: [] })
     ).resolves.toEqual({ text: "고친 본문의 앞부분", isTruncated: true })
+  })
+
+  it("reads the paragraphs a revision rewrote", async () => {
+    const service = createAiService({ completionText: '[{"n":2,"text":"고친 문단."}]' })
+
+    await expect(service.reviseDraftParagraphs(paragraphRevisionInput)).resolves.toEqual([
+      { paragraph: 2, text: "고친 문단." }
+    ])
+  })
+
+  it("does not use a list of paragraphs cut at the output limit, even when it can be read", async () => {
+    const service = createAiService({ completionText: '[{"n":1,"text":"고친 문단."}]', finishReason: "length" })
+
+    await expect(service.reviseDraftParagraphs(paragraphRevisionInput)).resolves.toBeUndefined()
   })
 
   it("skips the model call and returns nothing when no facts are provided", async () => {

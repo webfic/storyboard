@@ -19,6 +19,10 @@ import { DraftAugmentPrompt, type DraftAugmentInput } from '#ai/prompts/draftAug
 import { DraftCritiquePrompt, type DraftCritiqueInput } from '#ai/prompts/draftCritique';
 import { DraftCondensePrompt, type DraftCondenseInput } from '#ai/prompts/draftCondense';
 import { DraftExpansionPrompt } from '#ai/prompts/draftExpansion';
+import {
+  DraftParagraphRevisionPrompt,
+  type DraftParagraphRevisionInput,
+} from '#ai/prompts/draftParagraphRevision';
 import { DraftRevisionPrompt, type DraftRevisionInput } from '#ai/prompts/draftRevision';
 import { GrammarCheckPrompt } from '#ai/prompts/grammarCheck';
 import { InlineCompletionPrompt } from '#ai/prompts/inlineCompletion';
@@ -35,6 +39,8 @@ import {
   type DraftCritiqueIssue,
   coerceSceneCoverage,
   coerceBeatParagraphs,
+  coerceParagraphRewrites,
+  type ParagraphRewrite,
   type SceneCoverageIssue,
   coerceStoryStateUpdate,
   type StoryStateUpdateItem,
@@ -254,6 +260,24 @@ export class DraftAiService {
     );
 
     return { text: response.text.trim(), isTruncated: response.isTruncated === true };
+  }
+
+  public async reviseDraftParagraphs(
+    input: DraftParagraphRevisionInput,
+    options: GenerateTextOptions = {},
+  ): Promise<ParagraphRewrite[] | undefined> {
+    const variant: PromptVariantId = this.gateway.resolvePromptVariant('draftRevision', options);
+    const prompt: PromptArtifact = DraftParagraphRevisionPrompt.build(input, variant);
+    const response: AiGenerateResponse = await this.generateWithDefaults(
+      'draftRevision',
+      prompt,
+      DraftParagraphRevisionPrompt.config,
+      options,
+    );
+
+    return response.isTruncated === true
+      ? undefined
+      : coerceParagraphRewrites(response.text, input.paragraphCount);
   }
 
   public async condenseDraft(

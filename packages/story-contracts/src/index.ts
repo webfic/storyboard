@@ -184,6 +184,8 @@ export type { BeatLocation } from '#contracts/contracts/beatLocation';
 export { coerceBeatParagraphs } from '#contracts/contracts/beatLocation';
 export type { DialogueAttribution } from '#contracts/contracts/sceneDialogueAttribution';
 export { coerceDialogueAttribution } from '#contracts/contracts/sceneDialogueAttribution';
+export type { ParagraphRewrite } from '#contracts/contracts/paragraphRewrite';
+export { coerceParagraphRewrites } from '#contracts/contracts/paragraphRewrite';
 export type { ProofreadEdit } from '#contracts/contracts/sceneProofread';
 export { coerceProofreadEdits } from '#contracts/contracts/sceneProofread';
 export type {

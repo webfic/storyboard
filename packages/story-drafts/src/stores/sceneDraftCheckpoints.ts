@@ -5,7 +5,10 @@ import type { StoryUri } from '@storyboard/story-format';
 import { z } from 'zod';
 
 import type { IRunStore, IWorkspaceStores } from '@storyboard/story-cache';
-import type { SceneRunCheckpoint } from '#drafts/pipeline/sceneGenerationTypes';
+import type {
+  SceneExpansionProgress,
+  SceneRunCheckpoint,
+} from '#drafts/pipeline/sceneGenerationTypes';
 import type { DraftRunReuse, DraftRunStop } from '#drafts/ports/draftGenerationContract';
 import type { IStoryboardLogger } from '@storyboard/story-host';
 
@@ -67,7 +70,7 @@ export function listDraftRunFingerprintChanges(
     .map((part) => draftRunFingerprintLabels[part]);
 }
 
-const sceneDraftCheckpointFormatVersion: number = 1;
+const sceneDraftCheckpointFormatVersion: number = 2;
 const programChangeLabel: string = draftRunFingerprintLabels.program;
 
 interface StoredSceneDraftCheckpoint {
@@ -183,8 +186,21 @@ export class SceneDraftCheckpoints {
   }
 }
 
+function countFinishedSections(checkpoint: SceneRunCheckpoint): number {
+  return (checkpoint.expansion?.sections ?? []).filter((section) => section !== null).length;
+}
+
+function findStoppedSection(expansion: SceneExpansionProgress | undefined): number | undefined {
+  if (expansion?.stoppedSection !== undefined) {
+    return expansion.stoppedSection;
+  }
+
+  const firstMissingIndex: number = expansion?.sections.indexOf(null) ?? 0;
+  return firstMissingIndex === -1 ? undefined : firstMissingIndex + 1;
+}
+
 function describeResumePoint(checkpoint: SceneRunCheckpoint): string {
-  const sectionCount: number = checkpoint.expansion?.sections.length ?? 0;
+  const sectionCount: number = countFinishedSections(checkpoint);
   const stageCount: number = checkpoint.finishedStages.length;
 
   return sectionCount > 0
@@ -252,17 +268,17 @@ export class SceneDraftCheckpointRun {
 
     return resumed === undefined
       ? undefined
-      : { stages: resumed.finishedStages, expansionSections: resumed.expansion?.sections.length ?? 0 };
+      : { stages: resumed.finishedStages, expansionSections: countFinishedSections(resumed) };
   }
 
   public describeStop(): DraftRunStop {
     const failedStage: SceneStageId | undefined = this.failedStage ?? this.runningStage;
-    const acceptedSections: number = this.lastSaved?.expansion?.sections.length ?? 0;
-    const isExpansionStop: boolean = failedStage === 'expandSection';
+    const failedSection: number | undefined =
+      failedStage === 'expandSection' ? findStoppedSection(this.lastSaved?.expansion) : undefined;
 
     return {
       ...(failedStage === undefined ? {} : { failedStage }),
-      ...(isExpansionStop ? { failedSection: acceptedSections + 1 } : {}),
+      ...(failedSection === undefined ? {} : { failedSection }),
       isResumable: this.lastSaved !== undefined,
     };
   }

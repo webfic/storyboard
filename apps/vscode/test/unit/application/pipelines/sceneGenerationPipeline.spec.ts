@@ -1492,7 +1492,11 @@ describe('runSceneGenerationPipeline — 살붙임 단계', () => {
       }),
     ).rejects.toBeInstanceOf(SceneGenerationPipelineCancelledError);
     const saved = checkpoints.at(-1) as SceneRunCheckpoint;
-    expect(saved.expansion?.sections).toHaveLength(1);
+    expect(saved.expansion?.sections.map((section) => section !== null)).toEqual([
+      true,
+      false,
+      false,
+    ]);
     expect(saved.finishedStages).toContain('draftSkeleton');
     expect(saved.finishedStages).not.toContain('expandSection');
 
@@ -1513,7 +1517,7 @@ describe('runSceneGenerationPipeline — 살붙임 단계', () => {
     expect(
       (resumedAi.expandSceneSection.mock.calls[0]?.[0] as { previousSection?: string })
         .previousSection,
-    ).toBe(saved.expansion?.sections[0]);
+    ).toBe(saved.expansion?.sections[0]?.text);
     expect(resumed.draftBody).toBe(uninterrupted.draftBody);
     expect(resumed.warnings).toEqual(uninterrupted.warnings);
   });
@@ -1593,6 +1597,212 @@ describe('runSceneGenerationPipeline — 살붙임 단계', () => {
     });
 
     expect(ai.expandSceneSection).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('runSceneGenerationPipeline — 살붙임의 갈래 (#378)', () => {
+  interface ExpansionInput {
+    readonly section: string;
+    readonly previousSection?: string;
+    readonly isPreviousSectionUnseen?: boolean;
+    readonly upcomingOpening?: string;
+    readonly finishedNextOpening?: string;
+  }
+
+  const nineSectionSkeleton: string = Array.from({ length: 9 }, (_, index) => {
+    const passage: string = longProse(`대목${index + 1}`, 150);
+    return index === 2 || index === 5 ? `---\n\n${passage}` : passage;
+  }).join('\n\n');
+  const nineSectionInput = {
+    sceneStem: '01-opening',
+    context: contextFor([eliaCard], '본문'),
+    format: 'novel' as const,
+    styleDirective: { targetWordCount: 9000 },
+    sectionOutputLimit: 1000,
+  };
+
+  function sectionNumberOf(text: string | undefined): number {
+    return Number(/대목(\d)/.exec(text ?? '')?.[1]);
+  }
+
+  function createThreadedAi(
+    waitBeforeAnswer: (sectionNumber: number) => Promise<void> = async () => {},
+  ): ReturnType<typeof createRecordingAiService> {
+    const ai = createRecordingAiService();
+    ai.draftSceneSkeleton.mockResolvedValue(nineSectionSkeleton);
+    ai.expandSceneSection.mockImplementation(async (input) => {
+      const { section } = input as ExpansionInput;
+      const sectionNumber: number = sectionNumberOf(section);
+      await waitBeforeAnswer(sectionNumber);
+      return `${section}\n\n${longProse(`확장${sectionNumber}`, 400)}`;
+    });
+    return ai;
+  }
+
+  function inputsBySection(
+    ai: ReturnType<typeof createRecordingAiService>,
+  ): Map<number, ExpansionInput> {
+    return new Map(
+      ai.expandSceneSection.mock.calls.map((call) => {
+        const input = call[0] as ExpansionInput;
+        return [sectionNumberOf(input.section), input] as const;
+      }),
+    );
+  }
+
+  it('starts three threads together where new scenes open and runs no more than three calls', async () => {
+    const running = new RunningCalls();
+    const ai = createThreadedAi(async () => await running.waitFor(2));
+
+    await runSceneGenerationPipeline({ ...nineSectionInput, aiService: ai });
+
+    const order: number[] = ai.expandSceneSection.mock.calls.map((call) =>
+      sectionNumberOf((call[0] as ExpansionInput).section),
+    );
+    expect(order.slice(0, 3)).toEqual([1, 3, 6]);
+    expect([...order].sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(running.maximumCount).toBe(3);
+  });
+
+  it('shows every section a finished neighbour except the ones that start a thread', async () => {
+    const ai = createThreadedAi();
+
+    await runSceneGenerationPipeline({ ...nineSectionInput, aiService: ai });
+
+    const inputs: Map<number, ExpansionInput> = inputsBySection(ai);
+    for (const sectionNumber of [2, 4, 5, 7, 8, 9]) {
+      const input: ExpansionInput | undefined = inputs.get(sectionNumber);
+      expect(sectionNumberOf(input?.previousSection)).toBe(sectionNumber - 1);
+      expect(input?.previousSection).toContain(`확장${sectionNumber - 1}`);
+      expect(input?.isPreviousSectionUnseen).toBe(false);
+    }
+    for (const sectionNumber of [3, 6]) {
+      expect(inputs.get(sectionNumber)?.previousSection).toBeUndefined();
+      expect(inputs.get(sectionNumber)?.isPreviousSectionUnseen).toBe(true);
+    }
+    expect(inputs.get(1)?.isPreviousSectionUnseen).toBe(false);
+  });
+
+  it('gives the last section of a thread the finished opening of the next one', async () => {
+    const ai = createThreadedAi(async (sectionNumber) => {
+      const isNextThreadStart: boolean = sectionNumber === 3 || sectionNumber === 6;
+      await new Promise((resolve) => setTimeout(resolve, isNextThreadStart ? 15 : 1));
+    });
+
+    await runSceneGenerationPipeline({ ...nineSectionInput, aiService: ai });
+
+    const inputs: Map<number, ExpansionInput> = inputsBySection(ai);
+    for (const sectionNumber of [2, 5]) {
+      expect(inputs.get(sectionNumber)?.finishedNextOpening).toContain(`확장${sectionNumber + 1}`);
+      expect(inputs.get(sectionNumber)?.upcomingOpening).toBeUndefined();
+    }
+    for (const sectionNumber of [1, 3, 4, 6, 7, 8]) {
+      expect(inputs.get(sectionNumber)?.finishedNextOpening).toBeUndefined();
+      expect(sectionNumberOf(inputs.get(sectionNumber)?.upcomingOpening)).toBe(sectionNumber + 1);
+    }
+  });
+
+  it('keeps the draft, the warnings and the measured offsets in section order', async () => {
+    const ai = createThreadedAi();
+    ai.expandSceneSection.mockImplementation(async (input) => {
+      const { section } = input as ExpansionInput;
+      const sectionNumber: number = sectionNumberOf(section);
+      await new Promise((resolve) => setTimeout(resolve, 10 - sectionNumber));
+      return `${section}\n\n짧은 확장${sectionNumber}`;
+    });
+    const measured: { expansionSectionIndex?: number; startOffset?: number }[] = [];
+
+    const result = await runSceneGenerationPipeline({
+      ...nineSectionInput,
+      aiService: ai,
+      observer: {
+        onPlan: () => {},
+        onStageStart: () => {},
+        onStageEnd: () => {},
+        onEvent: (event) => {
+          if (event.kind === 'section-measured') measured.push(event);
+        },
+      },
+    });
+
+    const everySection: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    expect([...result.draftBody.matchAll(/확장(\d)/g)].map((match) => Number(match[1]))).toEqual(
+      everySection,
+    );
+    expect([...new Set(result.warnings.map((warning) => warning.sectionNumber))]).toEqual(
+      everySection,
+    );
+    expect(measured.map((event) => event.expansionSectionIndex)).toEqual(everySection);
+    for (const { expansionSectionIndex, startOffset } of measured) {
+      expect(sectionNumberOf(result.draftBody.slice(startOffset))).toBe(expansionSectionIndex);
+    }
+  });
+
+  async function stopAtFailure(
+    ai: ReturnType<typeof createRecordingAiService>,
+  ): Promise<SceneRunCheckpoint> {
+    const checkpoints: SceneRunCheckpoint[] = [];
+    await expect(
+      runSceneGenerationPipeline({
+        ...nineSectionInput,
+        aiService: ai,
+        onCheckpoint: async (checkpoint) => {
+          checkpoints.push(checkpoint);
+        },
+      }),
+    ).rejects.toThrow('연결이 끊겼습니다');
+
+    return JSON.parse(JSON.stringify(checkpoints.at(-1))) as SceneRunCheckpoint;
+  }
+
+  function listSavedSections(saved: SceneRunCheckpoint): number[] {
+    return (saved.expansion?.sections ?? []).flatMap((section, index) =>
+      section === null ? [] : [index + 1],
+    );
+  }
+
+  it('keeps every finished section when one fails, and writes only the missing ones on resume', async () => {
+    const failingAi = createThreadedAi(async (sectionNumber) => {
+      if (sectionNumber === 4) {
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        throw new AiProviderError('generation-failed', 'mock', '연결이 끊겼습니다');
+      }
+    });
+
+    const saved: SceneRunCheckpoint = await stopAtFailure(failingAi);
+
+    expect(listSavedSections(saved)).toEqual([1, 2, 3, 6, 7, 8, 9]);
+    expect(saved.expansion?.stoppedSection).toBe(4);
+
+    const resumedAi = createThreadedAi();
+    const resumed = await runSceneGenerationPipeline({
+      ...nineSectionInput,
+      aiService: resumedAi,
+      resumeFrom: saved,
+    });
+    const uninterrupted = await runSceneGenerationPipeline({
+      ...nineSectionInput,
+      aiService: createThreadedAi(),
+    });
+
+    expect([...inputsBySection(resumedAi).keys()]).toEqual([4, 5]);
+    expect(resumed.draftBody).toBe(uninterrupted.draftBody);
+    expect(resumed.warnings).toEqual(uninterrupted.warnings);
+  });
+
+  it('sends no new call after a failure but keeps the sections already on their way', async () => {
+    const ai = createThreadedAi(async (sectionNumber) => {
+      if (sectionNumber === 3) {
+        throw new AiProviderError('generation-failed', 'mock', '연결이 끊겼습니다');
+      }
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    });
+
+    const saved: SceneRunCheckpoint = await stopAtFailure(ai);
+
+    expect([...inputsBySection(ai).keys()]).toEqual([1, 3, 6]);
+    expect(listSavedSections(saved)).toEqual([1, 6]);
+    expect(saved.expansion?.stoppedSection).toBe(3);
   });
 });
 

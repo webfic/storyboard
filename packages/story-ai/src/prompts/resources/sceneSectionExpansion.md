@@ -100,6 +100,11 @@ prefixCacheTtl: 1h
 {{previousSection}}
 
 {{/previousSection}}
+{{#isPreviousSectionUnseen}}
+[직전 구간 — 지금 따로 쓰고 있어 보여 줄 수 없다]
+이번 구간은 장면의 처음이 아니다. [장면 전체 뼈대]에서 이번 구간보다 앞에 있는 일은 이미 본문에 쓰였다. 앞에 나온 인물·공간·소품을 처음 나온 것처럼 다시 소개하지 말고, 앞에서 벌어진 일을 요약하거나 되짚으며 열지 마라.
+
+{{/isPreviousSectionUnseen}}
 [이번 구간 — 이 부분만 확장하라]
 {{section}}
 {{#upcomingOpening}}
@@ -107,6 +112,12 @@ prefixCacheTtl: 1h
 [다음 구간 첫머리 — 아직 일어나지 않은 일]
 {{upcomingOpening}}
 {{/upcomingOpening}}
+{{#finishedNextOpening}}
+
+[다음 구간 첫머리 — 이미 완성된 본문]
+{{finishedNextOpening}}
+이 글은 바꿀 수 없다. 이번 구간의 마지막 문단이 이 글로 자연스럽게 이어지게 하고, 여기 쓰인 문장·비유·몸짓을 먼저 쓰지 마라.
+{{/finishedNextOpening}}
 
 이번 구간의 목표 분량: 약 {{targetLength}}자 (공백 포함).{{^isUnderLengthRetry}} 채울 재료가 없으면 목표에 못 미친 채 끝내는 쪽이 낫다.{{/isUnderLengthRetry}}{{#hasRetryReasons}}
 앞서 쓴 결과가 다음 이유로 반려됐다. 이번에는 어기지 마라: {{retryReasons}}{{/hasRetryReasons}}{{#isUnderLengthRetry}}

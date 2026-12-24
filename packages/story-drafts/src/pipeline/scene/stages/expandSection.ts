@@ -1,6 +1,8 @@
 import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
+import { FinishedSections } from '#drafts/pipeline/finishedSections';
+import { runCallsTogether } from '#drafts/pipeline/parallelCalls';
 import { listBeatTimes, weighViolations } from '#drafts/pipeline/scene/skeletonChecks';
 import { countSceneBreakLines, restoreSceneBreaks } from '#drafts/pipeline/sceneBreakPlan';
 import {
@@ -27,6 +29,7 @@ import {
   SECTION_OUTPUT_LIMIT,
   splitSkeletonIntoSections,
 } from '#drafts/pipeline/sectionPlanning';
+import { planSectionThreads } from '#drafts/pipeline/sectionThreads';
 import {
   countRecapPhrases,
   describeThinExpansionSpots,
@@ -149,11 +152,16 @@ export function trimRunAhead(
   };
 }
 
-interface SectionExpansionRequest {
+interface SectionNeighbours {
+  readonly previousSection: string | undefined;
+  readonly isPreviousSectionUnseen: boolean;
+  readonly nextSection: string | undefined;
+}
+
+interface SectionExpansionRequest extends SectionNeighbours {
   readonly sectionNumber: number;
   readonly beatNumbers: readonly number[];
   readonly section: string;
-  readonly previousSection: string | undefined;
   readonly upcomingOpening: string | undefined;
   readonly targetLength: number;
   readonly backgroundFacts: readonly string[];
@@ -167,6 +175,7 @@ interface SectionExpansionRequest {
 
 interface SectionExpansionPlan {
   readonly sections: string[];
+  readonly threads: readonly (readonly number[])[];
   readonly targetLengths: number[];
   readonly coordinatesBySection: string[][];
   readonly placesBySection: string[][];
@@ -180,10 +189,11 @@ interface SectionExpansionPlan {
   readonly withheldAddressTermsBySection: string[][];
 }
 
-interface SectionLocation {
-  readonly index: number;
-  readonly beatNumbers: readonly number[];
-  readonly passageNumbers: readonly number[];
+interface SectionExpansionWork {
+  readonly run: SceneGenerationRun;
+  readonly plan: SectionExpansionPlan;
+  readonly finished: FinishedSections;
+  readonly expandedLengths: Map<number, number>;
 }
 
 function describeBeatRange(beatNumbers: readonly number[]): string {
@@ -325,32 +335,25 @@ export class ExpandSectionStage implements ISceneStage {
 
   public async run(run: SceneGenerationRun): Promise<void> {
     const plan: SectionExpansionPlan = this.planSectionExpansion(run);
-    const expandedSections: string[] = this.reuseAcceptedSections(run);
+    const finished: FinishedSections = this.reuseFinishedSections(run, plan.sections.length);
+    const work: SectionExpansionWork = {
+      run,
+      plan,
+      finished,
+      expandedLengths: new Map<number, number>(),
+    };
 
-    for (let index: number = expandedSections.length; index < plan.sections.length; index += 1) {
-      run.onProgress?.('expandSection', index + 1, plan.sections.length);
-
-      const repaired: CheckedSectionText = await this.expandAndRepairSection(
-        run,
-        plan,
-        index,
-        expandedSections,
-      );
-      expandedSections.push(repaired.text);
-      this.addSectionWarnings(
-        run,
-        {
-          index,
-          beatNumbers: plan.beatNumbersBySection[index] ?? [],
-          passageNumbers: plan.passageNumbersBySection[index] ?? [],
-        },
-        repaired,
-      );
-      await run.checkpoints.recordExpansion(run, expandedSections);
-      assertNotCancelled(run.shouldCancel);
+    try {
+      await runCallsTogether(plan.threads, async (thread) => await this.expandThread(work, thread));
+    } finally {
+      this.reportMeasuredSections(work);
     }
 
-    run.draftBody = expandedSections.join(sectionSeparator);
+    run.warnings.push(...finished.list().flatMap((section) => section.warnings));
+    run.draftBody = finished
+      .list()
+      .map((section) => section.text)
+      .join(sectionSeparator);
     const catchphraseOveruse: readonly string[] = findCatchphraseOveruse({
       text: run.draftBody,
       characters: run.context.characters,
@@ -362,17 +365,104 @@ export class ExpandSectionStage implements ISceneStage {
     );
   }
 
-  private reuseAcceptedSections(run: SceneGenerationRun): string[] {
+  private reuseFinishedSections(run: SceneGenerationRun, sectionCount: number): FinishedSections {
     const resumed: SceneExpansionProgress | undefined = run.checkpoints.takeResumedExpansion();
-    if (resumed === undefined) {
-      return [];
-    }
-
-    run.warnings.push(...resumed.warnings);
-    resumed.sections.forEach((_section, index) => {
-      run.report({ kind: 'section-reused', expansionSectionIndex: index + 1 });
+    resumed?.sections.forEach((section, index) => {
+      if (section !== null) {
+        run.report({ kind: 'section-reused', expansionSectionIndex: index + 1 });
+      }
     });
-    return [...resumed.sections];
+
+    return new FinishedSections(sectionCount, resumed);
+  }
+
+  private async expandThread(
+    work: SectionExpansionWork,
+    thread: readonly number[],
+  ): Promise<void> {
+    const { run, plan, finished }: SectionExpansionWork = work;
+
+    for (const index of thread) {
+      if (finished.has(index)) {
+        continue;
+      }
+
+      const neighbours: SectionNeighbours = await this.waitForNeighbours(work, thread, index);
+      if (finished.hasStopped()) {
+        return;
+      }
+
+      run.onProgress?.('expandSection', finished.countNextStarted(), plan.sections.length);
+      try {
+        await this.finishSection(work, index, neighbours);
+      } catch (error) {
+        finished.stopAt(index);
+        await run.checkpoints.recordExpansion(run, finished.toProgress());
+        throw error;
+      }
+    }
+  }
+
+  private async waitForNeighbours(
+    { plan, finished }: SectionExpansionWork,
+    thread: readonly number[],
+    index: number,
+  ): Promise<SectionNeighbours> {
+    const isThreadStart: boolean = index === thread[0];
+    const isBeforeNextThread: boolean =
+      index === thread.at(-1) && index + 1 < plan.sections.length;
+
+    return {
+      previousSection: isThreadStart ? undefined : finished.getText(index - 1),
+      isPreviousSectionUnseen: isThreadStart && index > 0,
+      nextSection: isBeforeNextThread ? await finished.waitForText(index + 1) : undefined,
+    };
+  }
+
+  private async finishSection(
+    work: SectionExpansionWork,
+    index: number,
+    neighbours: SectionNeighbours,
+  ): Promise<void> {
+    const { run, plan, finished }: SectionExpansionWork = work;
+    const repaired: CheckedSectionText = await this.expandAndRepairSection(work, index, neighbours);
+
+    finished.record(index, {
+      text: repaired.text,
+      warnings: this.listSectionWarnings(run, plan, index, repaired),
+    });
+    await run.checkpoints.recordExpansion(run, finished.toProgress());
+    assertNotCancelled(run.shouldCancel);
+  }
+
+  private reportMeasuredSections(work: SectionExpansionWork): void {
+    const { run, plan, finished, expandedLengths }: SectionExpansionWork = work;
+    let startOffset: number | undefined = 0;
+
+    for (const [index, section] of plan.sections.entries()) {
+      const text: string | undefined = finished.getText(index);
+      const expandedLength: number | undefined = expandedLengths.get(index);
+      const beatNumbers: readonly number[] = plan.beatNumbersBySection[index] ?? [];
+
+      if (text !== undefined && expandedLength !== undefined) {
+        run.report({
+          kind: 'section-measured',
+          expansionSectionIndex: index + 1,
+          ...(beatNumbers.length === 0 ? {} : { beatNumbers }),
+          ...(startOffset === undefined ? {} : { startOffset }),
+          lengths: {
+            target: plan.targetLengths[index] as number,
+            skeleton: section.length,
+            expanded: expandedLength,
+            final: text.length,
+          },
+        });
+      }
+      startOffset =
+        text === undefined || startOffset === undefined
+          ? undefined
+          : startOffset + text.length + sectionSeparator.length;
+    }
   }
 
   private planSectionExpansion(run: SceneGenerationRun): SectionExpansionPlan {
@@ -419,6 +509,7 @@ export class ExpandSectionStage implements ISceneStage {
 
     return {
       sections,
+      threads: planSectionThreads(sections),
       targetLengths,
       coordinatesBySection,
       placesBySection,
@@ -434,20 +525,14 @@ export class ExpandSectionStage implements ISceneStage {
   }
 
   private async expandAndRepairSection(
-    run: SceneGenerationRun,
-    plan: SectionExpansionPlan,
+    { run, plan, expandedLengths }: SectionExpansionWork,
     index: number,
-    finishedSections: readonly string[],
+    neighbours: SectionNeighbours,
   ): Promise<CheckedSectionText> {
     const section: string = plan.sections[index] as string;
-    const previousSection: string | undefined = finishedSections.at(-1);
-    const startOffset: number = finishedSections.reduce(
-      (offset, finished) => offset + finished.length + sectionSeparator.length,
-      0,
-    );
     const outcome: CheckedSectionText = await this.expandSectionWithRetries(
       run,
-      this.buildSectionRequest(plan, index, previousSection),
+      this.buildSectionRequest(plan, index, neighbours),
       withAttribution(
         {
           ...buildGenerateOptions(run.providers, 'sceneSectionExpansion'),
@@ -460,19 +545,7 @@ export class ExpandSectionStage implements ISceneStage {
     const trimmed: CheckedSectionText = trimRunAhead(run.polishedText, section, outcome, run.tuning);
     const restored: CheckedSectionText = restoreSectionBreaks(section, trimmed);
     this.reportSectionRepair(run, index + 1, { outcome, trimmed, restored });
-    const beatNumbers: readonly number[] = plan.beatNumbersBySection[index] ?? [];
-    run.report({
-      kind: 'section-measured',
-      expansionSectionIndex: index + 1,
-      ...(beatNumbers.length === 0 ? {} : { beatNumbers }),
-      startOffset,
-      lengths: {
-        target: plan.targetLengths[index] as number,
-        skeleton: section.length,
-        expanded: outcome.text.length,
-        final: restored.text.length,
-      },
-    });
+    expandedLengths.set(index, outcome.text.length);
 
     return restored;
   }
@@ -520,14 +593,17 @@ export class ExpandSectionStage implements ISceneStage {
   private buildSectionRequest(
     plan: SectionExpansionPlan,
     index: number,
-    previousSection: string | undefined,
+    neighbours: SectionNeighbours,
   ): SectionExpansionRequest {
     return {
+      ...neighbours,
       sectionNumber: index + 1,
       beatNumbers: plan.beatNumbersBySection[index] ?? [],
       section: plan.sections[index] as string,
-      previousSection,
-      upcomingOpening: extractSectionOpening(plan.sections[index + 1]),
+      upcomingOpening:
+        neighbours.nextSection === undefined
+          ? extractSectionOpening(plan.sections[index + 1])
+          : undefined,
       targetLength: plan.targetLengths[index] as number,
       backgroundFacts: scopeBackgroundFacts(
         plan.backgroundFacts,
@@ -543,33 +619,39 @@ export class ExpandSectionStage implements ISceneStage {
     };
   }
 
-  private addSectionWarnings(
+  private listSectionWarnings(
     run: SceneGenerationRun,
-    section: SectionLocation,
+    plan: SectionExpansionPlan,
+    index: number,
     repaired: CheckedSectionText,
-  ): void {
-    const sectionNumber: number = section.index + 1;
-    const label: string = describeExpansionSection(sectionNumber, section.beatNumbers);
+  ): SceneWarning[] {
+    const sectionNumber: number = index + 1;
+    const beatNumbers: readonly number[] = plan.beatNumbersBySection[index] ?? [];
+    const passageNumbers: readonly number[] = plan.passageNumbersBySection[index] ?? [];
+    const label: string = describeExpansionSection(sectionNumber, beatNumbers);
     const location: Pick<SceneWarning, 'sectionNumber' | 'sectionUnit' | 'passageNumbers' | 'beatNumbers'> = {
       sectionNumber,
       sectionUnit: 'expansion',
-      ...(section.passageNumbers.length === 0 ? {} : { passageNumbers: section.passageNumbers }),
-      ...(section.beatNumbers.length === 0 ? {} : { beatNumbers: section.beatNumbers }),
+      ...(passageNumbers.length === 0 ? {} : { passageNumbers }),
+      ...(beatNumbers.length === 0 ? {} : { beatNumbers }),
     };
-    run.warnings.push(
-      ...repaired.violations.map((violation) => ({
-        message: `${label}: ${violation.detail}`,
-        kinds: [violation.kind],
-        ...location,
-      })),
-    );
+    const violationWarnings: SceneWarning[] = repaired.violations.map((violation) => ({
+      message: `${label}: ${violation.detail}`,
+      kinds: [violation.kind],
+      ...location,
+    }));
     const recaps: number = countRecapPhrases(repaired.text);
-    if (recaps > run.tuning.sectionRecapPhraseLimit) {
-      run.warnings.push({
+    if (recaps <= run.tuning.sectionRecapPhraseLimit) {
+      return violationWarnings;
+    }
+
+    return [
+      ...violationWarnings,
+      {
         message: `${label}: 앞 장면을 «아까 …»로 되짚는 표현이 ${recaps}회입니다 (허용 ${run.tuning.sectionRecapPhraseLimit}회). 새 반응·논평·대사로 채우는 쪽이 낫습니다`,
         ...location,
-      });
-    }
+      },
+    ];
   }
 
   private async expandSectionWithRetries(
@@ -634,7 +716,9 @@ export class ExpandSectionStage implements ISceneStage {
         skeleton: run.polishedText,
         section: request.section,
         previousSection: request.previousSection,
+        isPreviousSectionUnseen: request.isPreviousSectionUnseen,
         upcomingOpening: request.upcomingOpening,
+        finishedNextOpening: extractSectionOpening(request.nextSection),
         targetLength: request.targetLength,
         backgroundFacts: request.backgroundFacts,
         backgroundConflicts: run.backgroundFactConflicts.map(formatBackgroundFactConflict),
@@ -670,6 +754,7 @@ export class ExpandSectionStage implements ISceneStage {
       ...(request.previousSection === undefined
         ? {}
         : { previousSection: request.previousSection }),
+      ...(request.nextSection === undefined ? {} : { nextSection: request.nextSection }),
       sectionPlaces: request.sectionPlaces,
       backgroundFacts: request.backgroundFacts,
       catchphraseBudgets: request.catchphraseBudgets,

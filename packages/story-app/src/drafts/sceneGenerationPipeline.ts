@@ -69,7 +69,6 @@ export class SceneGenerationPipeline {
   ): Promise<readonly SceneWarning[]> {
     this.input.observer?.onStageStart(id);
     const warningCountBeforeStage: number = run.warnings.length;
-    run.checkpoints.beginStage(warningCountBeforeStage);
     const lengthBeforeStage: number = workingTextLength(run);
 
     try {

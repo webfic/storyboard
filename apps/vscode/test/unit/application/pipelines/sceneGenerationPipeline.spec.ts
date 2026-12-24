@@ -2845,6 +2845,41 @@ describe('대사 화자 귀속 단계', () => {
     );
   });
 
+  it('keeps the words of the cards and the beats when proofreading changes them (#385)', async () => {
+    const ai = createRecordingAiService();
+    ai.expandSceneSection.mockResolvedValue(
+      `${longProse('살붙인 본문')}\n\n“또 등대력이냐.” 지훈은 물멍석에 앉아 반쯜 졸았다. 안개솥이 끓었다.`,
+    );
+    ai.proofreadSceneText.mockResolvedValue([
+      { before: '등대력이냐', after: '등댓불이냐' },
+      { before: '물멍석에', after: '돗자리에' },
+      { before: '안개솥이', after: '안개속이' },
+      { before: '반쯜', after: '반쯤' },
+    ]);
+
+    const result = await runSceneGenerationPipeline({
+      sceneStem: '01-opening',
+      context: contextFor(
+        [{ ...eliaCard, voice: ['지훈을 놀릴 때 "등대력"이라고 한다'] }],
+        '지훈이 물멍석을 편다.',
+        {
+          type: 'location',
+          id: 'yard',
+          name: '등대 마당',
+          description: ['안개솥이 놓여 있다'],
+          characterIds: [],
+          tags: [],
+        },
+      ),
+      aiService: ai,
+      format: 'novel',
+    });
+
+    expect(result.draftBody).toContain(
+      '“또 등대력이냐.” 지훈은 물멍석에 앉아 반쯤 졸았다. 안개솥이 끓었다.',
+    );
+  });
+
   it('keeps the draft and warns when proofreading fails or leaves a broken syllable', async () => {
     const ai = createRecordingAiService();
     ai.expandSceneSection.mockResolvedValue(`${longProse('살붙인 본문')}\n\n길이 길게 느껴졠다.`);
@@ -2980,7 +3015,8 @@ describe('배경 묘사 갱신', () => {
     name: '회색시장',
     characterIds: [],
     description: ['안개가 낀 무허가 시장'],
-  } as BackgroundCard;
+    tags: [],
+  };
 
   function createBackgroundStore(cached: string | undefined): {
     readonly load: ReturnType<typeof vi.fn>;

@@ -121,6 +121,8 @@ export {
   isBackgroundCard,
   joinCardText,
   characterMatchTokens,
+  listCharacterCardTexts,
+  listBackgroundCardTexts,
   formatCardAttributes,
   formatCharacterProfileLines,
   backgroundPlaceFacts,

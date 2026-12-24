@@ -282,7 +282,7 @@ export class ClaudeCodeProvider implements AiProvider {
   }
 
   public async generate(request: AiGenerateRequest): Promise<AiGenerateResponse> {
-    return runInTurn(() => this.runGeneration(request));
+    return runInTurn(() => this.runGeneration(request, undefined, request.signal));
   }
 
   public async *generateStream(request: AiGenerateRequest): AsyncIterable<AiStreamChunk> {

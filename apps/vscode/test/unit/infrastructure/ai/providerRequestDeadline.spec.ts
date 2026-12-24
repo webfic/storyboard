@@ -113,6 +113,33 @@ describe('the request deadline of an API provider', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('ends a call that the caller drops, without calling it a timeout (#387)', async () => {
+    const dropping: AbortController = new AbortController();
+    const calls: ClaudeCall[] = [];
+    const registry: AiProviderRegistry = createRegistry(new Map(), {
+      messages: {
+        create: async (_request, options) => {
+          calls.push({ signal: options?.signal });
+          return answerWhenAborted(options?.signal);
+        },
+      },
+    });
+
+    const outcome: Promise<unknown> = registry
+      .generateWithProvider('claude', {
+        taskName: 'sceneSkeleton',
+        messages: [{ role: 'user', content: '테스트' }],
+        signal: dropping.signal,
+      })
+      .catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(0);
+    dropping.abort(new Error('버린 호출'));
+
+    expect(await outcome).toMatchObject({ code: 'generation-failed' });
+    expect(calls[0]?.signal?.aborted).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('keeps the provider error of a call that fails before the deadline', async () => {
     const registry: AiProviderRegistry = createRegistry(new Map(), {
       messages: {

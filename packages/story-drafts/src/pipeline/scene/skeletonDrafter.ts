@@ -3,6 +3,7 @@ import { splitDraftParagraphs } from '#drafts/pipeline/beatLocations';
 import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
 import { characterSpeechToOthers } from '#drafts/pipeline/scene/characterVoices';
 import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
+import { SkeletonCallAhead } from '#drafts/pipeline/scene/skeletonCallAhead';
 import {
   beatText,
   buildSkeletonContext,
@@ -89,6 +90,19 @@ export interface SkeletonCallBatch {
   readonly calls: readonly SkeletonCall[];
   readonly plan: SceneBreakPlan;
   readonly targetLength: number;
+}
+
+interface SkeletonCallRequest {
+  readonly input: SkeletonCallInput;
+  readonly options: GenerateTextOptions;
+  readonly coverageBeats: readonly string[];
+  readonly segmentNumbers?: readonly number[];
+  readonly partTag?: TraceCallTag;
+}
+
+interface NextSkeletonCall {
+  readonly ahead: SkeletonCallAhead;
+  readonly requestAfter: (text: string) => SkeletonCallRequest | undefined;
 }
 
 interface BestSkeletonAttempt {
@@ -274,14 +288,14 @@ export class SkeletonDrafter {
     const everyBeat: number[] = beats.map((_, beatIndex) => beatIndex);
 
     run.onProgress?.('draftSkeleton', 1, 1);
-    const whole: SkeletonDraft = await this.draftWithRetries(
-      {
+    const whole: SkeletonDraft = await this.draftWithRetries({
+      input: {
         ...this.withCallLimits(base, everyBeat),
         ...(endState === undefined ? {} : { endState }),
       },
       options,
-      beats.map((beat) => beatText(beat) ?? ''),
-    );
+      coverageBeats: beats.map((beat) => beatText(beat) ?? ''),
+    });
     run.skeletonCallParagraphs = [
       {
         beatNumbers: everyBeat.map((beatIndex) => beatIndex + 1),
@@ -300,37 +314,9 @@ export class SkeletonDrafter {
 
   private async draftInCalls(batch: SkeletonCallBatch): Promise<CombinedSkeletonDraft> {
     const { run, beats } = this;
-    const { base, options, calls, plan, targetLength } = batch;
-    const totalBeats: number = calls.reduce((sum, call) => sum + call.beats.length, 0);
-    const endState: string | undefined = run.context.scene.card?.endState;
-    const parts: string[] = [];
-    const drafts: SkeletonDraft[] = [];
-
-    for (const [index, call] of calls.entries()) {
-      run.onProgress?.('draftSkeleton', index + 1, calls.length);
-      const next: SkeletonCall | undefined = calls[index + 1];
-      const nextBeat: string | undefined =
-        next === undefined ? undefined : beatText(beats[next.beats[0] ?? -1]);
-
-      const skeletonDraft: SkeletonDraft = await this.draftWithRetries(
-        {
-          ...this.withCallLimits(base, call.beats),
-          narrativeSource: renderPlannedNarrative(beats, plan, run.wording, call.beats, run.wording.offscreenAt),
-          targetLength: Math.round((targetLength * call.beats.length) / totalBeats),
-          ...(parts.length > 0 ? { priorSkeleton: parts.join('\n\n') } : {}),
-          ...(nextBeat === undefined ? {} : { nextBeat }),
-          ...(next === undefined && endState !== undefined ? { endState } : {}),
-        },
-        options,
-        call.beats.map((beat) => beatText(beats[beat]) ?? ''),
-        call.markers,
-        { skeletonCallIndex: index + 1, beatIds: call.beats.map((beat) => String(beat + 1)) },
-      );
-      parts.push(skeletonDraft.text);
-      drafts.push(skeletonDraft);
-      assertNotCancelled(run.shouldCancel);
-    }
-
+    const { options, calls } = batch;
+    const drafts: SkeletonDraft[] = await this.draftEachCall(batch);
+    const parts: string[] = drafts.map((draft) => draft.text);
     const text: string = parts.join('\n\n');
     const reported: string[] = drafts.flatMap((draft) => draft.missingBeats);
     const stillMissing: Set<string> = new Set(
@@ -351,6 +337,69 @@ export class SkeletonDrafter {
       paragraphCount: splitDraftParagraphs(parts[index] ?? '').length,
     }));
     return { text, warnings: this.describeCallWarnings(drafts, stillMissing) };
+  }
+
+  private async draftEachCall(batch: SkeletonCallBatch): Promise<SkeletonDraft[]> {
+    const { run } = this;
+    const ahead: SkeletonCallAhead = new SkeletonCallAhead();
+    const parts: string[] = [];
+    const drafts: SkeletonDraft[] = [];
+
+    try {
+      for (const [index, call] of batch.calls.entries()) {
+        run.onProgress?.('draftSkeleton', index + 1, batch.calls.length);
+        const next: SkeletonCall | undefined = batch.calls[index + 1];
+
+        const skeletonDraft: SkeletonDraft = await this.draftWithRetries(
+          this.buildCallRequest(batch, call, parts),
+          {
+            ahead,
+            requestAfter: (text) =>
+              next === undefined ? undefined : this.buildCallRequest(batch, next, [...parts, text]),
+          },
+        );
+        parts.push(skeletonDraft.text);
+        drafts.push(skeletonDraft);
+        assertNotCancelled(run.shouldCancel);
+      }
+    } finally {
+      ahead.drop('뼈대 쓰기가 멈춰 미리 보낸 호출을 버렸습니다');
+    }
+
+    return drafts;
+  }
+
+  private buildCallRequest(
+    batch: SkeletonCallBatch,
+    call: SkeletonCall,
+    priorParts: readonly string[],
+  ): SkeletonCallRequest {
+    const { run, beats } = this;
+    const { base, options, calls, plan, targetLength } = batch;
+    const totalBeats: number = calls.reduce((sum, { beats: callBeats }) => sum + callBeats.length, 0);
+    const endState: string | undefined = run.context.scene.card?.endState;
+    const callIndex: number = calls.indexOf(call);
+    const next: SkeletonCall | undefined = calls[callIndex + 1];
+    const nextBeat: string | undefined =
+      next === undefined ? undefined : beatText(beats[next.beats[0] ?? -1]);
+
+    return {
+      input: {
+        ...this.withCallLimits(base, call.beats),
+        narrativeSource: renderPlannedNarrative(beats, plan, run.wording, call.beats, run.wording.offscreenAt),
+        targetLength: Math.round((targetLength * call.beats.length) / totalBeats),
+        ...(priorParts.length > 0 ? { priorSkeleton: priorParts.join('\n\n') } : {}),
+        ...(nextBeat === undefined ? {} : { nextBeat }),
+        ...(next === undefined && endState !== undefined ? { endState } : {}),
+      },
+      options,
+      coverageBeats: call.beats.map((beat) => beatText(beats[beat]) ?? ''),
+      segmentNumbers: call.markers,
+      partTag: {
+        skeletonCallIndex: callIndex + 1,
+        beatIds: call.beats.map((beat) => String(beat + 1)),
+      },
+    };
   }
 
   private describeCallWarnings(
@@ -377,72 +426,130 @@ export class SkeletonDrafter {
   }
 
   private async draftWithRetries(
-    input: SkeletonCallInput,
-    options: GenerateTextOptions,
-    coverageBeats: readonly string[],
-    segmentNumbers?: readonly number[],
-    partTag: TraceCallTag = {},
+    request: SkeletonCallRequest,
+    nextCall?: NextSkeletonCall,
   ): Promise<SkeletonDraft> {
     const tally: SkeletonRetryTally = new SkeletonRetryTally();
+    const { skeletonRetryLimit } = this.run.tuning;
 
-    for (let attempt: number = 0; attempt <= this.run.tuning.skeletonRetryLimit; attempt += 1) {
+    for (let attempt: number = 0; attempt <= skeletonRetryLimit; attempt += 1) {
       tally.startAttempt(attempt);
-      const attemptInput: SkeletonCallInput = tally.addRetryReasons(input);
-      const retryReasons: readonly string[] = attemptInput.retryReasons ?? [];
-      const checked: CheckedSkeleton = await this.draftCheckedSkeleton(
-        attemptInput,
-        {
-          ...options,
-          traceTag: {
-            ...partTag,
-            attempt: attempt + 1,
-            ...(retryReasons.length === 0 ? {} : { retryReason: retryReasons.join(' / ') }),
-          },
-        },
-        coverageBeats,
-        segmentNumbers,
+      const attemptRequest: SkeletonCallRequest = this.tagAttempt(
+        { ...request, input: tally.addRetryReasons(request.input) },
+        attempt + 1,
+      );
+      const answerSentAhead: Promise<string> | undefined =
+        attempt === 0 ? nextCall?.ahead.takeAnswerTo(request.input.priorSkeleton) : undefined;
+      const checked: CheckedSkeleton = await this.checkSkeleton(
+        await (answerSentAhead ?? this.sendCall(attemptRequest)),
+        attemptRequest,
+        nextCall,
       );
 
       if (checked.violations.length === 0) {
         return tally.toAcceptedDraft(checked.text);
       }
 
-      tally.recordRejected(
-        this.rankSkeleton(checked, input.targetLength),
-        this.buildRetryReasons(checked),
-      );
+      const reasons: string[] = this.buildRetryReasons(checked);
+      tally.recordRejected(this.rankSkeleton(checked, request.input.targetLength), reasons);
+      if (attempt < skeletonRetryLimit) {
+        nextCall?.ahead.drop(`앞 조각을 다시 쓰게 되어 미리 보낸 호출을 버렸습니다: ${reasons.join(' / ')}`);
+      }
     }
 
     return tally.toBestDraft();
   }
 
-  private async draftCheckedSkeleton(
-    input: SkeletonCallInput,
-    options: GenerateTextOptions,
-    coverageBeats: readonly string[],
-    segmentNumbers: readonly number[] | undefined,
+  private tagAttempt(request: SkeletonCallRequest, attempt: number): SkeletonCallRequest {
+    const retryReasons: readonly string[] = request.input.retryReasons ?? [];
+
+    return {
+      ...request,
+      options: {
+        ...request.options,
+        traceTag: {
+          ...request.partTag,
+          attempt,
+          ...(retryReasons.length === 0 ? {} : { retryReason: retryReasons.join(' / ') }),
+        },
+      },
+    };
+  }
+
+  private async sendCall(request: SkeletonCallRequest, signal?: AbortSignal): Promise<string> {
+    return await this.run.aiService.draftSceneSkeleton(request.input, {
+      ...request.options,
+      ...(signal === undefined ? {} : { signal }),
+    });
+  }
+
+  private sendNextCallAhead(text: string, nextCall: NextSkeletonCall | undefined): void {
+    const nextRequest: SkeletonCallRequest | undefined = nextCall?.requestAfter(text);
+    const priorSkeleton: string | undefined = nextRequest?.input.priorSkeleton;
+    if (nextRequest === undefined || priorSkeleton === undefined) {
+      return;
+    }
+
+    assertNotCancelled(this.run.shouldCancel);
+    nextCall?.ahead.send(priorSkeleton, (signal) =>
+      this.sendCall(this.tagAttempt(nextRequest, 1), signal),
+    );
+  }
+
+  private async checkSkeleton(
+    rawResponse: string,
+    request: SkeletonCallRequest,
+    nextCall: NextSkeletonCall | undefined,
   ): Promise<CheckedSkeleton> {
-    const { tuning, breakPlan } = this.run;
-    const rawResponse: string = await this.run.aiService.draftSceneSkeleton(input, options);
+    const { options, coverageBeats, segmentNumbers } = request;
     const skeleton: string = keepSegmentMarkers(curlDialogueQuotes(rawResponse), segmentNumbers);
-    const coverage: SkeletonCoverageGaps = await this.findCoverageGaps(
+    const structureViolations: SectionViolation[] = this.findStructureViolations(skeleton, request);
+    const wordingViolations: SectionViolation[] = this.findWordingViolations(skeleton, request.input);
+    const passesChecksWithoutModel: boolean =
+      structureViolations.length === 0 && wordingViolations.length === 0;
+    if (passesChecksWithoutModel) {
+      this.sendNextCallAhead(skeleton, nextCall);
+    }
+
+    const { missingBeats, reversedBeats }: SkeletonCoverageGaps = await this.findCoverageGaps(
       coverageBeats,
       skeleton,
       options,
     );
-    const missingBeats: readonly string[] = coverage.missingBeats;
-    this.reportCheckedBeats(coverageBeats, coverage, options.traceTag ?? {});
-    const violations: SectionViolation[] = [
+    this.reportCheckedBeats(coverageBeats, { missingBeats, reversedBeats }, options.traceTag ?? {});
+
+    return {
+      text: skeleton,
+      violations: [
+        ...structureViolations,
+        ...missingBeatsViolation(missingBeats),
+        ...reversedBeatsViolation(reversedBeats),
+        ...wordingViolations,
+      ],
+      missingBeats,
+    };
+  }
+
+  private findStructureViolations(
+    skeleton: string,
+    { input, segmentNumbers }: SkeletonCallRequest,
+  ): SectionViolation[] {
+    const { tuning, breakPlan, context } = this.run;
+
+    return [
       ...validateSceneSkeleton(skeleton, input.targetLength, tuning),
       ...findSeamRepeatViolations({
         previousText: input.priorSkeleton,
         text: skeleton,
-        characters: this.run.context.characters,
+        characters: context.characters,
         tuning,
       }),
       ...validatePlannedSceneBreaks(skeleton, breakPlan, segmentNumbers),
-      ...missingBeatsViolation(missingBeats),
-      ...reversedBeatsViolation(coverage.reversedBeats),
+    ];
+  }
+
+  private findWordingViolations(skeleton: string, input: SkeletonCallInput): SectionViolation[] {
+    return [
       ...earlyAddressViolation(
         findWithheldAddressTermsUsed(skeleton, input.withheldAddressTerms ?? []),
       ),
@@ -450,11 +557,9 @@ export class SkeletonDrafter {
       ...findClockSentenceViolations({
         text: skeleton,
         beatTimes: listBeatTimes(this.beats),
-        tuning,
+        tuning: this.run.tuning,
       }),
     ];
-
-    return { text: skeleton, violations, missingBeats };
   }
 
   private withCallLimits(input: SkeletonCallInput, callBeats: readonly number[]): SkeletonCallInput {

@@ -132,8 +132,11 @@ export class AiProviderRegistry {
       return await provider.generate(seededRequest);
     }
 
-    return await runWithinDeadline(providerId, this.options.configBridge.getRequestTimeoutMs(), (signal) =>
-      provider.generate({ ...seededRequest, signal }),
+    return await runWithinDeadline(
+      providerId,
+      this.options.configBridge.getRequestTimeoutMs(),
+      (signal) => provider.generate({ ...seededRequest, signal }),
+      request.signal,
     );
   }
 

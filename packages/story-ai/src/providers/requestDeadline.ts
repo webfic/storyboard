@@ -16,8 +16,14 @@ export class RequestDeadline {
   public constructor(
     private readonly providerId: AiProviderId,
     private readonly timeoutMs: number,
+    private readonly callerSignal?: AbortSignal,
   ) {
     this.timer = setTimeout(this.expire, timeoutMs);
+    if (callerSignal?.aborted === true) {
+      this.drop();
+    } else {
+      callerSignal?.addEventListener('abort', this.drop);
+    }
   }
 
   public get signal(): AbortSignal {
@@ -32,7 +38,10 @@ export class RequestDeadline {
 
   public clear(): void {
     clearTimeout(this.timer);
+    this.callerSignal?.removeEventListener('abort', this.drop);
   }
+
+  private readonly drop = (): void => this.controller.abort(this.callerSignal?.reason);
 
   private readonly expire = (): void => {
     this.hasExpired = true;
@@ -44,8 +53,9 @@ export async function runWithinDeadline<T>(
   providerId: AiProviderId,
   timeoutMs: number,
   runRequest: (signal: AbortSignal) => Promise<T>,
+  callerSignal?: AbortSignal,
 ): Promise<T> {
-  const deadline: RequestDeadline = new RequestDeadline(providerId, timeoutMs);
+  const deadline: RequestDeadline = new RequestDeadline(providerId, timeoutMs, callerSignal);
 
   try {
     return await runRequest(deadline.signal);

@@ -129,4 +129,48 @@ describe('AiTextGateway', () => {
     await expect(createGateway(generate).generate('sceneBeats', [], {})).rejects.toBe(aborted);
     expect(generate).toHaveBeenCalledTimes(1);
   });
+
+  it('hands the signal to the provider and records why the caller dropped the call (#387)', async () => {
+    const dropping: AbortController = new AbortController();
+    const signals: (AbortSignal | undefined)[] = [];
+    const calls: AiCallObservation[] = [];
+    const registry: AiProviderRegistry = {
+      generate: vi.fn(async (request: { readonly signal?: AbortSignal }) => {
+        signals.push(request.signal);
+        dropping.abort(new Error('앞 조각을 다시 써서 버린 호출'));
+        throw timeout();
+      }),
+    } as unknown as AiProviderRegistry;
+    const gateway: AiTextGateway = new AiTextGateway(registry, {
+      onCall: (call: AiCallObservation): void => void calls.push(call),
+    });
+
+    await expect(
+      gateway.generate('sceneSkeleton', [], { signal: dropping.signal }),
+    ).rejects.toMatchObject({ code: 'cli-timeout' });
+    expect(signals).toEqual([dropping.signal]);
+    expect(calls.map((call) => (call.error as Error).message)).toEqual([
+      '앞 조각을 다시 써서 버린 호출',
+    ]);
+  });
+
+  it('counts the usage of a dropped call that was answered anyway (#387)', async () => {
+    const dropping: AbortController = new AbortController();
+    const usage: UsageRecord[] = [];
+    const calls: AiCallObservation[] = [];
+    const gateway: AiTextGateway = createGateway(
+      async () => {
+        dropping.abort(new Error('버린 호출'));
+        return response;
+      },
+      usage,
+      calls,
+    );
+
+    await gateway.generate('sceneSkeleton', [], { signal: dropping.signal });
+
+    expect(usage).toHaveLength(1);
+    expect(calls[0]?.response).toBe(response);
+    expect((calls[0]?.error as Error).message).toBe('버린 호출');
+  });
 });

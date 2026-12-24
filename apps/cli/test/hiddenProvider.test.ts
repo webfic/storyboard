@@ -434,6 +434,15 @@ describe('the hidden subscription provider: the call', () => {
     expect(runner.maxRunningCount).toBe(3);
   });
 
+  it('hands the signal that drops a call to the child (#387)', async () => {
+    const dropping = new AbortController();
+    const runner = new FakeRunner([resultLine({ result: '글' })]);
+
+    await createProvider(runner).generate({ ...userRequest, signal: dropping.signal });
+
+    expect(runner.requests[0]?.signal).toBe(dropping.signal);
+  });
+
   it('says the executable is missing', async () => {
     const runner = new FakeRunner([], {
       exitCode: null,

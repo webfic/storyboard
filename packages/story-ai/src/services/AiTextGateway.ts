@@ -45,6 +45,7 @@ export class AiTextGateway {
     const response: AiGenerateResponse = await this.sendWithRetry(
       () => this.observeCall(taskName, messages, options, () => this.requestGeneration(taskName, messages, options)),
       retryableCallAttemptLimit,
+      options.signal,
     );
 
     this.emitUsageIfNeeded(taskName, response, options.attribution);
@@ -82,6 +83,7 @@ export class AiTextGateway {
           temperature: options.temperature,
           maxTokens: options.maxTokens,
           reasoningEffort: options.reasoningEffort,
+          ...(options.signal === undefined ? {} : { signal: options.signal }),
         })
       : this.registry.generate({
           taskName,
@@ -89,6 +91,7 @@ export class AiTextGateway {
           temperature: options.temperature,
           maxTokens: options.maxTokens,
           reasoningEffort: options.reasoningEffort,
+          ...(options.signal === undefined ? {} : { signal: options.signal }),
         });
   }
 
@@ -126,6 +129,7 @@ export class AiTextGateway {
       startedAt,
       durationMs: Date.now() - startedAt.getTime(),
       ...outcome,
+      ...(options.signal?.aborted === true ? { error: options.signal.reason } : {}),
       ...(options.traceTag === undefined ? {} : { traceTag: options.traceTag }),
     });
   }
@@ -133,16 +137,18 @@ export class AiTextGateway {
   private async sendWithRetry(
     send: () => Promise<AiGenerateResponse>,
     attemptsLeft: number,
+    signal: AbortSignal | undefined,
   ): Promise<AiGenerateResponse> {
     try {
       return await send();
     } catch (error) {
-      const canRetry: boolean = attemptsLeft > 1 && isRetryableCall(error);
+      const isDropped: boolean = signal?.aborted === true;
+      const canRetry: boolean = attemptsLeft > 1 && isRetryableCall(error) && !isDropped;
       if (!canRetry) {
         throw error;
       }
 
-      return await this.sendWithRetry(send, attemptsLeft - 1);
+      return await this.sendWithRetry(send, attemptsLeft - 1, signal);
     }
   }
 

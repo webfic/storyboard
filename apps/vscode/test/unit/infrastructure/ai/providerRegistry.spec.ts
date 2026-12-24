@@ -187,11 +187,34 @@ describe("AiProviderRegistry", () => {
     expect(registry.getTaskProvider("sceneDraft")).toBe("mock")
   })
 
+  it("says once that a dropped model was replaced, and calls the default one (#380)", async () => {
+    const warnings: string[] = []
+    const registry = createRegistry(
+      new Map<string, unknown>([
+        ["ai.provider.default", "google"],
+        ["providers.google.model", "gemini-4-argon"]
+      ]),
+      createDefaultSecretValues(),
+      (message) => warnings.push(message)
+    )
+    const messages = [{ role: "user", content: "테스트" }] as const
+
+    const first = await registry.generate({ taskName: "sceneDraft", messages })
+    await registry.generateWithProvider("google", { taskName: "grammarCheck", messages })
+
+    expect(first.model).toBe("gemini-3.8-flash")
+    expect(warnings).toEqual([
+      "목록에 없는 모델입니다: gemini-4-argon (providers.google.model). gemini-3.8-flash 로 생성합니다. " +
+        "다시 고르기: storyboard config set providers.google.model <모델>"
+    ])
+  })
+
 })
 
 function createRegistry(
   configuration = new Map<string, unknown>(),
-  secretValues = createDefaultSecretValues()
+  secretValues = createDefaultSecretValues(),
+  onReplacedModel?: (message: string) => void
 ): AiProviderRegistry {
   const secretStore = new SecretStore(new FakeSecretStorage(secretValues))
   const configBridge = new ConfigBridge({
@@ -201,6 +224,7 @@ function createRegistry(
   return createAiProviderRegistry({
     secretStore,
     configBridge,
+    ...(onReplacedModel === undefined ? {} : { onReplacedModel }),
     createClaudeClient: (): ClaudeClientLike => createFakeClaudeClient(),
     createGoogleClient: (): GoogleClientLike => createFakeGoogleClient(),
     createOllamaClient: (): OllamaClientLike => createFakeOllamaClient(),

@@ -29,6 +29,8 @@ export {
   acceptsMaxTokens,
   getProviderTransport,
   requiresSubscriptionRiskNotice,
+  replacedModelMessage,
+  chooseModelCommand,
   emptyTruncatedResponseMessage,
   truncatedReviewMessage,
   subscriptionRiskNoticeTitle,

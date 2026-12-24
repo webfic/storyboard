@@ -54,6 +54,13 @@ interface RawTaskRoute {
 export interface TaskAiStoredEntry {
   readonly provider: AiProviderId;
   readonly model?: string;
+  readonly unlistedModel?: string;
+}
+
+export interface ReplacedModelSetting {
+  readonly settingKey: string;
+  readonly model: string;
+  readonly usedModel: string;
 }
 
 export interface TaskAiConfigOverride {
@@ -287,6 +294,36 @@ export class ConfigBridge {
       taskModel ?? resolveEffectiveModelForTask(runtime.model, fallbackModelId, providerId);
 
     return { providerId, model };
+  }
+
+  public listReplacedModels(): ReplacedModelSetting[] {
+    const settingByKey: Map<string, ReplacedModelSetting> = new Map(
+      aiTaskNames
+        .flatMap((taskName) => this.listReplacedModelsOf(taskName))
+        .map((setting) => [setting.settingKey, setting]),
+    );
+
+    return [...settingByKey.values()];
+  }
+
+  public listReplacedModelsOf(taskName: AiTaskName): ReplacedModelSetting[] {
+    const stored: TaskAiStoredEntry | undefined = this.readTaskStoredEntry(
+      this.dependencies.getConfiguration(),
+      taskName,
+    );
+    const { providerId, model: usedModel } = this.getTaskAiConfig(taskName);
+    const providerModel: string = this.getProviderConfig(providerId).model?.trim() ?? '';
+    const isProviderModelReplaced: boolean =
+      stored?.model === undefined && providerModel.length > 0 && providerModel !== usedModel;
+
+    return [
+      ...(stored?.unlistedModel === undefined
+        ? []
+        : [{ settingKey: `tasks.${taskName}.model`, model: stored.unlistedModel, usedModel }]),
+      ...(isProviderModelReplaced
+        ? [{ settingKey: `providers.${providerId}.model`, model: providerModel, usedModel }]
+        : []),
+    ];
   }
 
   public async setDefaultProvider(providerId: AiProviderId): Promise<void> {
@@ -576,11 +613,13 @@ export class ConfigBridge {
 
     const trimmedModel: string = typeof rawModel === 'string' ? rawModel.trim() : '';
 
-    if (trimmedModel.length > 0 && isModelInCatalogForProvider(provider, trimmedModel)) {
-      return { provider, model: trimmedModel };
+    if (trimmedModel.length === 0) {
+      return { provider };
     }
 
-    return { provider };
+    return isModelInCatalogForProvider(provider, trimmedModel)
+      ? { provider, model: trimmedModel }
+      : { provider, unlistedModel: trimmedModel };
   }
 
   private assertConfigurationUpdate(

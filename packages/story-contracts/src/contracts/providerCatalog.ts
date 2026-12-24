@@ -54,6 +54,30 @@ export const providerCatalog = {
         acceptsReasoningEffort: true,
       },
       {
+        id: 'gpt-6.3-astra',
+        displayName: 'GPT-6.3 Astra',
+        inputPricePerMillion: 8.0,
+        outputPricePerMillion: 40.0,
+        acceptsTemperature: false,
+        acceptsReasoningEffort: true,
+      },
+      {
+        id: 'gpt-6.2-astra',
+        displayName: 'GPT-6.2 Astra',
+        inputPricePerMillion: 8.0,
+        outputPricePerMillion: 40.0,
+        acceptsTemperature: false,
+        acceptsReasoningEffort: true,
+      },
+      {
+        id: 'gpt-6.2-sol',
+        displayName: 'GPT-6.2 Sol',
+        inputPricePerMillion: 2.0,
+        outputPricePerMillion: 10.0,
+        acceptsTemperature: false,
+        acceptsReasoningEffort: true,
+      },
+      {
         id: 'gpt-6.1-terra',
         displayName: 'GPT-6.1 Terra',
         inputPricePerMillion: 1.0,
@@ -227,6 +251,24 @@ export const providerCatalog = {
         acceptsReasoningEffort: true,
       },
       {
+        id: 'claude-sonnet-5-6',
+        displayName: 'Claude Sonnet 5.6',
+        inputPricePerMillion: 2.0,
+        outputPricePerMillion: 10.0,
+        ...claudeCachePrices(2.0, 0.05),
+        acceptsTemperature: false,
+        acceptsReasoningEffort: true,
+      },
+      {
+        id: 'claude-opus-5-6',
+        displayName: 'Claude Opus 5.6',
+        inputPricePerMillion: 4.0,
+        outputPricePerMillion: 20.0,
+        ...claudeCachePrices(4.0, 0.05),
+        acceptsTemperature: false,
+        acceptsReasoningEffort: true,
+      },
+      {
         id: 'claude-sonnet-5-5',
         displayName: 'Claude Sonnet 5.5',
         inputPricePerMillion: 2.0,
@@ -345,15 +387,22 @@ export const providerCatalog = {
         acceptsTemperature: false,
       },
       {
-        id: 'gemini-4-carbon',
-        displayName: 'Gemini 4 Carbon',
-        inputPricePerMillion: 4.0,
-        outputPricePerMillion: 20.0,
+        id: 'gemini-helium',
+        displayName: 'Gemini Helium',
+        inputPricePerMillion: 1.5,
+        outputPricePerMillion: 7.5,
         acceptsTemperature: false,
       },
       {
-        id: 'gemini-4-argon',
-        displayName: 'Gemini 4 Argon',
+        id: 'gemini-4-neon',
+        displayName: 'Gemini Neon',
+        inputPricePerMillion: 3.0,
+        outputPricePerMillion: 15.0,
+        acceptsTemperature: false,
+      },
+      {
+        id: 'gemini-4-carbon',
+        displayName: 'Gemini 4 Carbon',
         inputPricePerMillion: 4.0,
         outputPricePerMillion: 20.0,
         acceptsTemperature: false,
@@ -371,12 +420,6 @@ export const providerCatalog = {
         inputPricePerMillion: 2.0,
         outputPricePerMillion: 12.0,
         acceptsTemperature: false,
-      },
-      {
-        id: 'gemini-2.5-pro',
-        displayName: 'Gemini 2.5 Pro',
-        inputPricePerMillion: 1.25,
-        outputPricePerMillion: 10.0,
       },
       {
         id: 'gemini-3.5-flash-lite',
@@ -405,12 +448,6 @@ export const providerCatalog = {
         inputPricePerMillion: 0.5,
         outputPricePerMillion: 3.0,
         acceptsTemperature: false,
-      },
-      {
-        id: 'gemini-2.5-flash',
-        displayName: 'Gemini 2.5 Flash',
-        inputPricePerMillion: 0.3,
-        outputPricePerMillion: 2.5,
       },
       {
         id: 'gemini-2.5-flash-lite',
@@ -527,6 +564,18 @@ export const providerCatalog = {
         acceptsReasoningEffort: true,
       },
       {
+        id: 'claude-sonnet-5-6',
+        displayName: 'Claude Sonnet 5.6',
+        acceptsTemperature: false,
+        acceptsReasoningEffort: true,
+      },
+      {
+        id: 'claude-opus-5-6',
+        displayName: 'Claude Opus 5.6',
+        acceptsTemperature: false,
+        acceptsReasoningEffort: true,
+      },
+      {
         id: 'claude-sonnet-5-5',
         displayName: 'Claude Sonnet 5.5',
         acceptsTemperature: false,
@@ -564,6 +613,27 @@ export const providerCatalog = {
       {
         id: 'gpt-6.1-sol',
         displayName: 'GPT-6.1 Sol',
+        acceptsTemperature: false,
+        acceptsReasoningEffort: true,
+        acceptsMaxTokens: false,
+      },
+      {
+        id: 'gpt-6.3-astra',
+        displayName: 'GPT-6.3 Astra',
+        acceptsTemperature: false,
+        acceptsReasoningEffort: true,
+        acceptsMaxTokens: false,
+      },
+      {
+        id: 'gpt-6.2-astra',
+        displayName: 'GPT-6.2 Astra',
+        acceptsTemperature: false,
+        acceptsReasoningEffort: true,
+        acceptsMaxTokens: false,
+      },
+      {
+        id: 'gpt-6.2-sol',
+        displayName: 'GPT-6.2 Sol',
         acceptsTemperature: false,
         acceptsReasoningEffort: true,
         acceptsMaxTokens: false,
@@ -789,6 +859,18 @@ export function missingApiKeyMessage(providerId: AiProviderId): string {
 
 export function missingModelMessage(providerId: AiProviderId): string {
   return `${getProviderDisplayName(providerId)} 모델이 설정되어 있지 않습니다.`;
+}
+
+export function replacedModelMessage(
+  settingKey: string,
+  model: string,
+  usedModel: string,
+): string {
+  return `목록에 없는 모델입니다: ${model} (${settingKey}). ${usedModel} 로 생성합니다.`;
+}
+
+export function chooseModelCommand(settingKey: string): string {
+  return `storyboard config set ${settingKey} <모델>`;
 }
 
 function withProviderErrorDetail(message: string, cause: unknown): string {

@@ -51,10 +51,33 @@ describe("computeCostUsd", () => {
     expect(
       computeCostUsd({
         providerId: "google",
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         usage
       })
     ).toBeCloseTo(4 * 0.3 + 2 * 2.5, 10)
+  })
+
+  it.each([
+    ["claude", "claude-opus-5-6", 4, 20],
+    ["claude", "claude-sonnet-5-6", 2, 10],
+    ["openai", "gpt-6.3-astra", 8, 40],
+    ["openai", "gpt-6.2-astra", 8, 40],
+    ["openai", "gpt-6.2-sol", 2, 10],
+    ["google", "gemini-helium", 1.5, 7.5],
+    ["google", "gemini-4-neon", 3, 15]
+  ] as const)("bills %s %s at $%d in and $%d out (#380)", (providerId, model, inputPrice, outputPrice) => {
+    expect(
+      computeCostUsd({ providerId, model, usage: { inputTokens: 1_000_000, outputTokens: 1_000_000 } })
+    ).toBeCloseTo(inputPrice + outputPrice, 10)
+  })
+
+  it.each([
+    ["claude-opus-5-6", 5, 0.2],
+    ["claude-sonnet-5-6", 2.5, 0.1]
+  ] as const)("bills %s cache writes at $%d and reads at $%d (#380)", (model, writePrice, readPrice) => {
+    const cacheUsage = { inputTokens: 0, outputTokens: 0, cacheCreationInputTokens: 1_000_000, cacheReadInputTokens: 1_000_000 }
+
+    expect(computeCostUsd({ providerId: "claude", model, usage: cacheUsage })).toBeCloseTo(writePrice + readPrice, 12)
   })
 
   it("treats local Ollama usage as zero dollars", () => {

@@ -108,6 +108,43 @@ describe("ConfigBridge", () => {
     })
   })
 
+  it("names the settings whose model the catalog dropped, once per setting (#380)", () => {
+    const configBridge = createConfigBridge(
+      new Map<string, unknown>([
+        ["ai.provider.default", "google"],
+        ["providers.google.model", "gemini-4-argon"],
+        ["tasks.sceneSkeleton.provider", "google"],
+        ["tasks.sceneSkeleton.model", "gemini-2.5-pro"],
+        ["tasks.draftCritique.provider", "google"],
+        ["tasks.draftCritique.model", "gemini-4-carbon"]
+      ])
+    )
+    const usedModel = "gemini-3.8-flash"
+
+    expect(configBridge.getTaskAiConfig("sceneSkeleton").model).toBe(usedModel)
+    expect(configBridge.listReplacedModelsOf("draftCritique")).toEqual([])
+    expect(configBridge.listReplacedModels()).toHaveLength(2)
+    expect(configBridge.listReplacedModels()).toEqual(
+      expect.arrayContaining([
+        { settingKey: "providers.google.model", model: "gemini-4-argon", usedModel },
+        { settingKey: "tasks.sceneSkeleton.model", model: "gemini-2.5-pro", usedModel }
+      ])
+    )
+  })
+
+  it("replaces no model on defaults, and none of the tags pulled into ollama (#380)", () => {
+    const onDefaults = createConfigBridge(new Map([["ai.provider.default", "claude"]]))
+    const onOllama = createConfigBridge(
+      new Map([
+        ["ai.provider.default", "ollama"],
+        ["providers.ollama.model", "my-own-tag:7b"]
+      ])
+    )
+
+    expect(onDefaults.listReplacedModels()).toEqual([])
+    expect(onOllama.listReplacedModels()).toEqual([])
+  })
+
   it("reads the ollama think flag and the prompt variant override", () => {
     const configBridge = createConfigBridge(
       new Map<string, unknown>([
@@ -184,9 +221,9 @@ describe("ConfigBridge", () => {
     await configBridge.setDefaultProvider("openai")
     expect(values.get("ai.provider.default")).toBe("openai")
 
-    await configBridge.setTaskAiConfig("grammarCheck", { providerId: "google", model: "gemini-2.5-flash" })
+    await configBridge.setTaskAiConfig("grammarCheck", { providerId: "google", model: "gemini-3.6-flash" })
     expect(values.get("tasks.grammarCheck.provider")).toBe("google")
-    expect(values.get("tasks.grammarCheck.model")).toBe("gemini-2.5-flash")
+    expect(values.get("tasks.grammarCheck.model")).toBe("gemini-3.6-flash")
     expect(values.has("tasks")).toBe(false)
 
     await configBridge.clearTaskAiConfig("sceneDraft")

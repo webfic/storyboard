@@ -10,6 +10,15 @@ after the first public release.
 
 ## [Unreleased]
 
+### Added
+
+- **Seven models released in December 2026 can be selected (#380).** Input and output prices per million tokens: Claude Opus 5.6 $4 / $20, Claude Sonnet 5.6 $2 / $10, GPT-6.3 Astra $8 / $40, GPT-6.2 Astra $8 / $40, GPT-6.2 Sol $2 / $10, Gemini Helium $1.50 / $7.50, Gemini Neon $3 / $15. GPT-6.2 and 6.3 are counted at the rate for up to 272,000 input tokens. The default model of each provider stays the same, and the new models run on the default tuning because their model profiles have not been measured yet.
+- **You are told when a model in your settings is not in the list (#380).** Until now generation quietly used the provider's default model, and `doctor` showed the name in the settings with a ✅. Generation now says so in one line at the first call, and `doctor` shows the model that is really used and the command to choose another. Generation still goes on with the default model.
+
+### Removed
+
+- **Gemini 4 Argon, Gemini 2.5 Pro and Gemini 2.5 Flash, which Google has shut down, are no longer in the model list (#380).**
+
 ## [0.20.2] - 2026-12-23
 
 ### Fixed

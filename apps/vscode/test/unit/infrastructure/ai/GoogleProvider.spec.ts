@@ -6,14 +6,14 @@ import { GoogleProvider } from '../../../../../../packages/story-ai/src/provider
 import { type GoogleClientLike } from '../../../../../../packages/story-ai/src/providers/GoogleProvider';
 describe("GoogleProvider", () => {
   it("requires an API key", () => {
-    expect(() => new GoogleProvider({ apiKey: undefined, model: "gemini-2.5-flash" })).toThrow(
+    expect(() => new GoogleProvider({ apiKey: undefined, model: "gemini-2.5-flash-lite" })).toThrow(
       AiProviderError
     )
   })
 
   it.each([
     ["gemini-3.8-flash", undefined],
-    ["gemini-2.5-flash", 0.7]
+    ["gemini-2.5-flash-lite", 0.7]
   ] as const)("sends temperature to %s only when the model accepts it", async (model, expectedTemperature) => {
     let capturedTemperature: number | undefined
     const provider = new GoogleProvider({
@@ -42,7 +42,7 @@ describe("GoogleProvider", () => {
     let capturedSystemInstruction: string | undefined
     const provider = new GoogleProvider({
       apiKey: "google-test",
-      model: "gemini-2.5-flash",
+      model: "gemini-2.5-flash-lite",
       createClient: (): GoogleClientLike => createFakeGoogleClient({
         completionText: "ok",
         onGetGenerativeModel: (options): void => {
@@ -65,7 +65,7 @@ describe("GoogleProvider", () => {
     const usage = { inputTokens: 120, outputTokens: 60 }
     const provider = new GoogleProvider({
       apiKey: "google-test",
-      model: "gemini-2.5-flash",
+      model: "gemini-2.5-flash-lite",
       createClient: (): GoogleClientLike =>
         createFakeGoogleClient({
           completionText: "구글 응답",
@@ -94,10 +94,10 @@ describe("GoogleProvider", () => {
     expect(capturedPrompt).toBe("장면을 써줘.")
     expect(response).toEqual({
       providerId: "google",
-      model: "gemini-2.5-flash",
+      model: "gemini-2.5-flash-lite",
       text: "구글 응답",
       usage,
-      costUsd: computeCostUsd({ providerId: "google", model: "gemini-2.5-flash", usage })
+      costUsd: computeCostUsd({ providerId: "google", model: "gemini-2.5-flash-lite", usage })
     })
   })
 
@@ -112,7 +112,7 @@ describe("GoogleProvider", () => {
         })
       })
     }
-    const provider = new GoogleProvider({ apiKey: "google-test", model: "gemini-2.5-flash", createClient: (): GoogleClientLike => client })
+    const provider = new GoogleProvider({ apiKey: "google-test", model: "gemini-2.5-flash-lite", createClient: (): GoogleClientLike => client })
 
     const response = await provider.generate({ taskName: "noteExtraction", messages: [{ role: "user", content: "노트" }] })
 

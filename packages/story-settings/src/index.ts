@@ -26,6 +26,7 @@ export {
   type ConfigBridgeDependencies,
   type ConfigurationInspection,
   type ProviderModelConfig,
+  type ReplacedModelSetting,
   type StoryboardConfigurationChangeEventLike,
   type StoryboardConfigurationLike,
   type TaskAiConfigOverride,

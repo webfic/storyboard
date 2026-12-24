@@ -225,18 +225,18 @@ describe("createSettingsRpcHandlers", () => {
     await handlers["settings.updateDefaultProvider"]!({ providerId: "openai" }, {} as never)
     expect(configuration.get("ai.provider.default")).toBe("openai")
 
-    await handlers["settings.updateProviderModel"]!({ providerId: "google", model: "gemini-2.5-pro" }, {} as never)
-    expect(configuration.get("providers.google.model")).toBe("gemini-2.5-pro")
+    await handlers["settings.updateProviderModel"]!({ providerId: "google", model: "gemini-4-carbon" }, {} as never)
+    expect(configuration.get("providers.google.model")).toBe("gemini-4-carbon")
 
     await handlers["settings.updateProviderBaseUrl"]!({ providerId: "ollama", baseUrl: "http://ollama.local:11434" }, {} as never)
     expect(configuration.get("providers.ollama.baseUrl")).toBe("http://ollama.local:11434")
 
     await handlers["settings.updateTaskAiConfig"]!(
-      { taskName: "grammarCheck", providerId: "google", model: "gemini-2.5-flash" },
+      { taskName: "grammarCheck", providerId: "google", model: "gemini-3.6-flash" },
       {} as never
     )
     expect(configuration.get("tasks.grammarCheck.provider")).toBe("google")
-    expect(configuration.get("tasks.grammarCheck.model")).toBe("gemini-2.5-flash")
+    expect(configuration.get("tasks.grammarCheck.model")).toBe("gemini-3.6-flash")
 
     await handlers["settings.updateTaskAiConfig"]!(
       { taskName: "grammarCheck", providerId: null, model: null },

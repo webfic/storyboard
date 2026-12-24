@@ -731,6 +731,25 @@ describe('pre-0.8 workspace repair', () => {
     expect(outcome.message).toContain('manuscript/');
   });
 
+  it('warns in doctor about a model the catalog dropped and shows the one it runs on (#380)', async () => {
+    writeFileSync(
+      join(home, 'config.json'),
+      JSON.stringify({
+        'ai.provider.default': 'google',
+        'providers.google.model': 'gemini-4-argon',
+        'tasks.sceneSkeleton.provider': 'google',
+        'tasks.sceneSkeleton.model': 'gemini-2.5-pro',
+      }),
+    );
+
+    const { message } = await run('doctor', args(['doctor']));
+
+    expect(message).toContain('google · gemini-3.8-flash');
+    expect(message).toContain('목록에 없는 모델입니다: gemini-4-argon (providers.google.model)');
+    expect(message).toContain('storyboard config set providers.google.model <모델>');
+    expect(message).toContain('목록에 없는 모델입니다: gemini-2.5-pro (tasks.sceneSkeleton.model)');
+  });
+
   it('names a card it cannot parse in doctor', async () => {
     mkdirSync(join(workspace, 'scene', '002-broken.card'), { recursive: true });
     writeFileSync(join(workspace, 'scene', '002-broken.card', 'card.yaml'), 'kind: scene\nid: [\n');

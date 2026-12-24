@@ -4,7 +4,7 @@ import { WorkspaceInput } from '@/commands/workspaceInput';
 import { checkChronology } from '@/commands/chronology/chronologyDoctorCheck';
 import { isGitRepository } from '@/adapters/gitRepository';
 import type { CliContainer } from '@/container';
-import type { ProviderModelConfig } from '@storyboard/story-settings';
+import type { ProviderModelConfig, ReplacedModelSetting } from '@storyboard/story-settings';
 import type { BackgroundFactConflictReport, CardReading } from '@storyboard/story-app';
 import type { ResourceOverrideReport } from '@storyboard/story-app';
 import { type WorkspaceBundleAudit, type WorkspaceFormatCheck, type SceneRenameJournal } from '@storyboard/story-app';
@@ -15,8 +15,10 @@ import {
 } from '@storyboard/story-model';
 import {
   type BundleWarning,
+  chooseModelCommand,
   formatBackgroundFactConflict,
   isHiddenProvider,
+  replacedModelMessage,
   requiresApiKey,
   type AiProviderId,
   type ModelMeasurement,
@@ -375,12 +377,24 @@ export class DoctorChecks {
     const runtime: ProviderModelConfig = settings.getProviderConfig(providerId);
     const origin: '이 작품' | '공통' =
       settings.getValueOrigin('ai.provider.default') === 'workspace' ? '이 작품' : '공통';
+    const replacedModels: readonly ReplacedModelSetting[] = settings.listReplacedModels();
+    const usedModel: string | undefined =
+      replacedModels.find(({ settingKey }) => settingKey === `providers.${providerId}.model`)
+        ?.usedModel ?? runtime.model;
     const checks: DoctorCheck[] = [
       {
         status: 'ok',
         label: '기본 프로바이더',
-        detail: `${providerId}${runtime.model ? ` · ${runtime.model}` : ''} (출처: ${origin})`,
+        detail: `${providerId}${usedModel ? ` · ${usedModel}` : ''} (출처: ${origin})`,
       },
+      ...replacedModels.map(
+        (setting): DoctorCheck => ({
+          status: 'warn',
+          label: '모델 설정',
+          detail: replacedModelMessage(setting.settingKey, setting.model, setting.usedModel),
+          fix: chooseModelCommand(setting.settingKey),
+        }),
+      ),
     ];
 
     if (requiresApiKey(providerId)) {

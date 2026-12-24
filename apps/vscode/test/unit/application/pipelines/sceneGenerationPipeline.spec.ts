@@ -1664,6 +1664,28 @@ describe('runSceneGenerationPipeline — 살붙임의 갈래 (#378)', () => {
     expect(running.maximumCount).toBe(3);
   });
 
+  it('puts back the break that closes a thread without writing the section again', async () => {
+    const skeletonWithClosingBreaks: string = Array.from({ length: 9 }, (_, index) => {
+      const paragraphs: string[] = ['아침', '한낮', '저녁'].map((time) =>
+        longProse(`대목${index + 1} ${time}`, 50),
+      );
+      return [...(index === 2 || index === 5 ? ['---'] : []), ...paragraphs].join('\n\n');
+    }).join('\n\n');
+    const ai = createThreadedAi();
+    ai.draftSceneSkeleton.mockResolvedValue(skeletonWithClosingBreaks);
+    ai.expandSceneSection.mockImplementation(async (input) => {
+      const section: string = (input as ExpansionInput).section.replaceAll('---', '').trim();
+      return `${section}\n\n${longProse(`확장${sectionNumberOf(section)}`, 400)}`;
+    });
+
+    const result = await runSceneGenerationPipeline({ ...nineSectionInput, aiService: ai });
+
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(9);
+    expect(draftWarningMessages(result.warnings).join('\n')).not.toContain('---');
+    const passages: string[] = result.draftBody.split('\n---\n');
+    expect(passages.map(sectionNumberOf)).toEqual([1, 3, 6]);
+  });
+
   it('shows every section a finished neighbour except the ones that start a thread', async () => {
     const ai = createThreadedAi();
 

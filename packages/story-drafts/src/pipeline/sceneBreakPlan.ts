@@ -407,6 +407,17 @@ export function countSceneBreakLines(text: string): number {
   return text.split('\n').filter((line) => line.trim() === SCENE_BREAK_LINE).length;
 }
 
+export function endsWithSceneBreak(text: string): boolean {
+  return text.trimEnd().split('\n').at(-1)?.trim() === SCENE_BREAK_LINE;
+}
+
+export function restoreClosingSceneBreak(sectionSkeleton: string, expanded: string): string {
+  const isClosingBreakMissing: boolean =
+    endsWithSceneBreak(sectionSkeleton) && !endsWithSceneBreak(expanded);
+
+  return isClosingBreakMissing ? `${expanded.trimEnd()}\n\n${SCENE_BREAK_LINE}` : expanded;
+}
+
 function paragraphsOf(text: string): string[] {
   return text
     .split(/\n\s*\n+/)

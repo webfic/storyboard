@@ -4,7 +4,11 @@ import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
 import { FinishedSections } from '#drafts/pipeline/finishedSections';
 import { runCallsTogether } from '#drafts/pipeline/parallelCalls';
 import { listBeatTimes, weighViolations } from '#drafts/pipeline/scene/skeletonChecks';
-import { countSceneBreakLines, restoreSceneBreaks } from '#drafts/pipeline/sceneBreakPlan';
+import {
+  countSceneBreakLines,
+  restoreClosingSceneBreak,
+  restoreSceneBreaks,
+} from '#drafts/pipeline/sceneBreakPlan';
 import {
   sectionPassageNumbers,
   sectionPlaces,
@@ -737,7 +741,26 @@ export class ExpandSectionStage implements ISceneStage {
       options,
     );
 
-    return curlDialogueQuotes(expanded);
+    return this.closeWithSceneBreak(run, request, curlDialogueQuotes(expanded));
+  }
+
+  private closeWithSceneBreak(
+    run: SceneGenerationRun,
+    request: SectionExpansionRequest,
+    expanded: string,
+  ): string {
+    const closed: string = restoreClosingSceneBreak(request.section, expanded);
+    if (closed !== expanded) {
+      run.report({
+        kind: 'scene-breaks-restored',
+        expansionSectionIndex: request.sectionNumber,
+        rule: 'scene-breaks',
+        beforeText: expanded,
+        afterText: closed,
+      });
+    }
+
+    return closed;
   }
 
   private validateSection(

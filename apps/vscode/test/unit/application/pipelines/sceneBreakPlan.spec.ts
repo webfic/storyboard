@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import type { SceneBeat } from '@storyboard/story-format';
 import { at, timedBeats } from '../../support/timedBeats';
 import { wordBeatsForPrompt } from '../../../../../../packages/story-drafts/src/pipeline/beatWording';
-import { applyPlannedSceneBreaks, countMissingSegmentMarkers, countSceneBreakLines, ensureLeadingMarker, findThinDialogueBeats, keepOnlyMarkers, planSceneBreaks, type SceneBreakPlan, planSkeletonCalls, renderPlannedNarrative, restoreSceneBreaks } from '../../../../../../packages/story-drafts/src/pipeline/sceneBreakPlan';
+import { applyPlannedSceneBreaks, countMissingSegmentMarkers, countSceneBreakLines, ensureLeadingMarker, findThinDialogueBeats, keepOnlyMarkers, planSceneBreaks, type SceneBreakPlan, planSkeletonCalls, renderPlannedNarrative, restoreClosingSceneBreak, restoreSceneBreaks } from '../../../../../../packages/story-drafts/src/pipeline/sceneBreakPlan';
 import { findThinExpansionSpots } from '../../../../../../packages/story-drafts/src/pipeline/sectionValidation';
 
 const name = (ref: string): string => ref
@@ -261,6 +261,20 @@ describe("applyPlannedSceneBreaks", () => {
 
   it("reports a skeleton that copied no marker at all", () => {
     expect(applyPlannedSceneBreaks("밥.\n\n---\n\n공원.", plan).hasNoMarkers).toBe(true)
+  })
+})
+
+describe("restoreClosingSceneBreak", () => {
+  it("closes the section with the break its skeleton ends with", () => {
+    expect(restoreClosingSceneBreak("밥을 먹었다.\n\n---", "밥을 맛있게 먹었다.\n")).toBe("밥을 맛있게 먹었다.\n\n---")
+  })
+
+  it("leaves a section alone when it kept the closing break", () => {
+    expect(restoreClosingSceneBreak("밥을 먹었다.\n\n---", "밥을 맛있게 먹었다.\n\n---\n")).toBe("밥을 맛있게 먹었다.\n\n---\n")
+  })
+
+  it("leaves a break inside the section to the retry", () => {
+    expect(restoreClosingSceneBreak("밥을 먹었다.\n\n---\n\n교문을 나섰다.", "밥을 먹고 교문을 나섰다.")).toBe("밥을 먹고 교문을 나섰다.")
   })
 })
 

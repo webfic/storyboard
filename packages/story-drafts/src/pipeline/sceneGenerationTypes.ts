@@ -184,9 +184,14 @@ export interface SceneRunSnapshot {
   readonly dialogueRecord?: SceneDialogueRecord;
 }
 
-export interface SceneExpansionProgress {
-  readonly sections: readonly string[];
+export interface FinishedSection {
+  readonly text: string;
   readonly warnings: readonly SceneWarning[];
+}
+
+export interface SceneExpansionProgress {
+  readonly sections: readonly (FinishedSection | null)[];
+  readonly stoppedSection?: number;
 }
 
 export interface SceneRunCheckpoint {

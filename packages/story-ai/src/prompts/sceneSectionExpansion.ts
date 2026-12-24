@@ -14,7 +14,9 @@ export interface SceneSectionExpansionInput {
   readonly skeleton: string;
   readonly section: string;
   readonly previousSection?: string;
+  readonly isPreviousSectionUnseen?: boolean;
   readonly upcomingOpening?: string;
+  readonly finishedNextOpening?: string;
   readonly targetLength: number;
   readonly backgroundFacts?: readonly string[];
   readonly backgroundConflicts?: readonly string[];
@@ -60,7 +62,9 @@ export const SceneSectionExpansionPrompt: PromptModule<
         withheldAddressTerms: input.withheldAddressTerms ?? [],
         skeleton: input.skeleton,
         previousSection: input.previousSection,
+        isPreviousSectionUnseen: input.isPreviousSectionUnseen === true,
         upcomingOpening: input.upcomingOpening,
+        finishedNextOpening: input.finishedNextOpening,
         section: input.section,
       },
       partials: {

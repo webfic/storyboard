@@ -206,21 +206,13 @@ function withoutWhitespace(text: string): string {
   return text.replace(/\s/g, '');
 }
 
-function repeatedFromPrevious(
-  previousSection: string | undefined,
-  expanded: string,
-  window: number,
-): number {
-  if (previousSection === undefined) {
-    return 0;
-  }
-
-  const previous: string = withoutWhitespace(previousSection);
+function countCharsRepeatedFrom(neighbour: string, expanded: string, window: number): number {
+  const finished: string = withoutWhitespace(neighbour);
   const written: string = withoutWhitespace(expanded);
   let repeated: number = 0;
 
-  for (let start: number = 0; start + window <= previous.length; start += window) {
-    if (written.includes(previous.slice(start, start + window))) {
+  for (let start: number = 0; start + window <= finished.length; start += window) {
+    if (written.includes(finished.slice(start, start + window))) {
       repeated += window;
     }
   }
@@ -322,6 +314,7 @@ interface ExpandedSectionInput {
   readonly characters: readonly CharacterCard[];
   readonly targetLength: number;
   readonly previousSection?: string;
+  readonly nextSection?: string;
   readonly sectionPlaces?: readonly string[];
   readonly backgroundFacts?: readonly string[];
   readonly catchphraseBudgets?: readonly CatchphraseBudget[];
@@ -566,15 +559,17 @@ function collectSeamIgnoredPhrases(characters: readonly CharacterCard[]): string
   ]);
 }
 
-export function findSeamRepeatViolations(input: {
+interface SeamTexts {
   readonly previousText: string | undefined;
-  readonly text: string;
+  readonly text: string | undefined;
   readonly characters: readonly CharacterCard[];
   readonly carriedText?: string;
   readonly tuning: ResolvedSceneGenerationTuning;
-}): SectionViolation[] {
-  if (input.previousText === undefined) {
-    return [];
+}
+
+function findUncarriedSeamRepeat(input: SeamTexts): string | undefined {
+  if (input.previousText === undefined || input.text === undefined) {
+    return undefined;
   }
 
   const repeated: string | undefined = findSeamRepeat(input.previousText, input.text, {
@@ -586,7 +581,13 @@ export function findSeamRepeatViolations(input: {
     repeated !== undefined &&
     input.carriedText !== undefined &&
     input.carriedText.includes(repeated);
-  if (repeated === undefined || isCarriedOver) {
+
+  return isCarriedOver ? undefined : repeated;
+}
+
+export function findSeamRepeatViolations(input: SeamTexts): SectionViolation[] {
+  const repeated: string | undefined = findUncarriedSeamRepeat(input);
+  if (repeated === undefined) {
     return [];
   }
 
@@ -609,6 +610,29 @@ function checkSeamRepeat(
     carriedText: input.section,
     tuning: context.tuning,
   });
+}
+
+function checkNextSeamRepeat(
+  input: ExpandedSectionInput,
+  context: SectionCheckContext,
+): SectionViolation[] {
+  const repeated: string | undefined = findUncarriedSeamRepeat({
+    previousText: input.expanded,
+    text: input.nextSection,
+    characters: input.characters,
+    carriedText: input.section,
+    tuning: context.tuning,
+  });
+  if (repeated === undefined) {
+    return [];
+  }
+
+  return [
+    {
+      kind: 'repeats-previous',
+      detail: `다음 구간의 첫머리에 있는 말을 이번 구간의 끝에서 먼저 썼습니다 («${repeated}»). 다음 구간은 이미 완성됐으니 그 앞에서 끝내고 같은 말을 쓰지 마세요`,
+    },
+  ];
 }
 
 function checkLostDialogue(
@@ -695,48 +719,66 @@ function checkRunAheadDialogue(
   ];
 }
 
-function checkRepeatedPreviousText(
-  input: ExpandedSectionInput,
-  context: SectionCheckContext,
-): SectionViolation[] {
-  const repeated: number = repeatedFromPrevious(
-    input.previousSection,
-    input.expanded,
-    context.tuning.sectionRepeatedRunWindow,
-  );
-  const isRepeated: boolean = repeated >= context.tuning.sectionRepeatedRunLimit;
-  if (!isRepeated) {
-    return [];
-  }
+interface FinishedNeighbour {
+  readonly name: string;
+  readonly text: string;
+}
 
+function listFinishedNeighbours(input: ExpandedSectionInput): FinishedNeighbour[] {
   return [
-    {
-      kind: 'repeats-previous',
-      detail: `직전 구간을 약 ${repeated.toLocaleString()}자 다시 썼습니다. 이번 구간의 사건만 쓰세요`,
-    },
+    ...(input.previousSection === undefined
+      ? []
+      : [{ name: '직전 구간', text: input.previousSection }]),
+    ...(input.nextSection === undefined ? [] : [{ name: '다음 구간', text: input.nextSection }]),
   ];
 }
 
-function checkRepeatedPreviousDialogue(
+function checkRepeatedNeighbourText(
   input: ExpandedSectionInput,
   context: SectionCheckContext,
 ): SectionViolation[] {
-  const repeatedDialogue: number =
-    input.previousSection === undefined
-      ? 0
-      : findRepeatedDialogueRunBetween(input.previousSection, input.expanded, input.tuning);
+  return listFinishedNeighbours(input).flatMap((neighbour): SectionViolation[] => {
+    const repeated: number = countCharsRepeatedFrom(
+      neighbour.text,
+      input.expanded,
+      context.tuning.sectionRepeatedRunWindow,
+    );
+    const isRepeated: boolean = repeated >= context.tuning.sectionRepeatedRunLimit;
+    if (!isRepeated) {
+      return [];
+    }
 
-  const isRepeated: boolean = repeatedDialogue >= context.tuning.dialogueRepeatedRunLimit;
-  if (!isRepeated) {
-    return [];
-  }
+    return [
+      {
+        kind: 'repeats-previous',
+        detail: `${neighbour.name}을 약 ${repeated.toLocaleString()}자 다시 썼습니다. 이번 구간의 사건만 쓰세요`,
+      },
+    ];
+  });
+}
 
-  return [
-    {
-      kind: 'repeats-previous',
-      detail: `직전 구간의 대사 ${repeatedDialogue}개를 순서까지 같게 다시 썼습니다. 이번 구간의 사건만 쓰세요`,
-    },
-  ];
+function checkRepeatedNeighbourDialogue(
+  input: ExpandedSectionInput,
+  context: SectionCheckContext,
+): SectionViolation[] {
+  return listFinishedNeighbours(input).flatMap((neighbour): SectionViolation[] => {
+    const repeatedDialogue: number = findRepeatedDialogueRunBetween(
+      neighbour.text,
+      input.expanded,
+      input.tuning,
+    );
+    const isRepeated: boolean = repeatedDialogue >= context.tuning.dialogueRepeatedRunLimit;
+    if (!isRepeated) {
+      return [];
+    }
+
+    return [
+      {
+        kind: 'repeats-previous',
+        detail: `${neighbour.name}의 대사 ${repeatedDialogue}개를 순서까지 같게 다시 썼습니다. 이번 구간의 사건만 쓰세요`,
+      },
+    ];
+  });
 }
 
 function checkPaddingRepetition(
@@ -746,7 +788,7 @@ function checkPaddingRepetition(
   const padding: string | undefined = findPaddingRepetition(
     input.section,
     input.expanded,
-    input.previousSection,
+    listFinishedNeighbours(input).map((neighbour) => neighbour.text),
     context.paddingRatio,
     context.tuning,
   );
@@ -767,9 +809,10 @@ const sectionChecks: readonly SectionCheck[] = [
   checkSceneBreakCount,
   checkSectionLength,
   checkRunAheadDialogue,
-  checkRepeatedPreviousText,
-  checkRepeatedPreviousDialogue,
+  checkRepeatedNeighbourText,
+  checkRepeatedNeighbourDialogue,
   checkSeamRepeat,
+  checkNextSeamRepeat,
   checkPaddingRepetition,
 ];
 
@@ -782,14 +825,14 @@ export function validateExpandedSection(input: ExpandedSectionInput): SectionVio
 function findPaddingRepetition(
   section: string,
   expanded: string,
-  previousSection: string | undefined,
+  neighbours: readonly string[],
   paddingRatio: number,
   tuning: ResolvedSceneGenerationTuning,
 ): string | undefined {
   const repeatedLine: string | undefined = findRepeatedDialogueLine(
     section,
     expanded,
-    previousSection,
+    neighbours,
     tuning,
   );
   if (repeatedLine !== undefined) {
@@ -798,7 +841,7 @@ function findPaddingRepetition(
 
   const repeatedParagraph: string | undefined = findNearDuplicateParagraph(
     expanded,
-    previousSection,
+    neighbours,
     paddingRatio,
     tuning,
   );
@@ -822,21 +865,21 @@ function countOccurrences(lines: readonly string[]): Map<string, number> {
 function findRepeatedDialogueLine(
   section: string,
   expanded: string,
-  previousSection: string | undefined,
+  neighbours: readonly string[],
   tuning: ResolvedSceneGenerationTuning,
 ): string | undefined {
   const allowed: Map<string, number> = countOccurrences(dialogueLinesOf(section, tuning));
   const written: string[] = dialogueLinesOf(expanded, tuning);
   const writtenCounts: Map<string, number> = countOccurrences(written);
-  const previous: Set<string> = new Set(
-    previousSection === undefined ? [] : dialogueLinesOf(previousSection, tuning),
+  const finished: Set<string> = new Set(
+    neighbours.flatMap((neighbour) => dialogueLinesOf(neighbour, tuning)),
   );
 
   for (const line of written) {
     const count: number = writtenCounts.get(line) ?? 0;
     const permitted: number = allowed.get(line) ?? 0;
 
-    if (count > Math.max(1, permitted) || (permitted === 0 && previous.has(line))) {
+    if (count > Math.max(1, permitted) || (permitted === 0 && finished.has(line))) {
       return line;
     }
   }
@@ -855,17 +898,18 @@ function narrationParagraphsOf(text: string, tuning: ResolvedSceneGenerationTuni
 
 function findNearDuplicateParagraph(
   expanded: string,
-  previousSection: string | undefined,
+  neighbours: readonly string[],
   paddingRatio: number,
   tuning: ResolvedSceneGenerationTuning,
 ): string | undefined {
   const paragraphs: string[] = narrationParagraphsOf(expanded, tuning);
-  const earlier: string[] =
-    previousSection === undefined ? [] : narrationParagraphsOf(previousSection, tuning);
+  const finished: string[] = neighbours.flatMap((neighbour) =>
+    narrationParagraphsOf(neighbour, tuning),
+  );
 
   for (let index: number = 0; index < paragraphs.length; index += 1) {
     const paragraph: string = paragraphs[index] as string;
-    const candidates: string[] = [...earlier, ...paragraphs.slice(0, index)];
+    const candidates: string[] = [...finished, ...paragraphs.slice(0, index)];
 
     if (candidates.some((other) => similarityRatio(paragraph, other) >= paddingRatio)) {
       return paragraph;

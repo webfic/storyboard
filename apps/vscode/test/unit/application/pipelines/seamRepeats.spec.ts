@@ -44,6 +44,20 @@ describe("findSeamRepeatViolations", () => {
     expect(violation?.detail).toContain("«콜라 반 병»")
   })
 
+  it("reports an ending that takes the words of the finished next section (#378)", () => {
+    const [violation] = validateExpandedSection({
+      skeleton: "엘리아가 등대로 간다.\n\n준이 등불을 켠다.",
+      section: "엘리아가 등대로 간다.",
+      expanded: "엘리아는 등대로 걸었다. 파도가 방파제를 세 번 넘어왔다.",
+      nextSection: "파도가 방파제를 세 번 때렸다. 준은 등불을 켰다.",
+      characters: [],
+      targetLength: 10
+    }).filter((found) => found.kind === "repeats-previous")
+
+    expect(violation?.detail).toContain("«파도가 방파제를 세 번»")
+    expect(violation?.detail).toContain("다음 구간은 이미 완성됐으니")
+  })
+
   it("lets an expansion keep a repeat its skeleton piece already had", () => {
     expect(
       validateExpandedSection({

@@ -89,7 +89,6 @@ export class SceneRunCheckpoints {
   private readonly finishedStages: SceneStageId[];
   private readonly finishedWarnings: SceneStageWarning[];
   private resumedExpansion: SceneExpansionProgress | undefined;
-  private warningCountAtStageStart: number = 0;
 
   public constructor(
     private readonly resumeFrom: SceneRunCheckpoint | undefined,
@@ -114,10 +113,6 @@ export class SceneRunCheckpoints {
     return this.finishedStages.includes(stage);
   }
 
-  public beginStage(warningCount: number): void {
-    this.warningCountAtStageStart = warningCount;
-  }
-
   public async finishStage(
     run: SceneRunState,
     stage: SceneStageId,
@@ -139,12 +134,15 @@ export class SceneRunCheckpoints {
     return resumed;
   }
 
-  public async recordExpansion(run: SceneRunState, sections: readonly string[]): Promise<void> {
+  public async recordExpansion(
+    run: SceneRunState,
+    expansion: SceneExpansionProgress,
+  ): Promise<void> {
     await this.save?.({
       finishedStages: [...this.finishedStages],
       warnings: [...this.finishedWarnings],
       run: captureSceneRun(run),
-      expansion: { sections: [...sections], warnings: run.warnings.slice(this.warningCountAtStageStart) },
+      expansion,
     });
   }
 }

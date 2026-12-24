@@ -40,6 +40,15 @@ describe("SceneSectionExpansionPrompt golden", () => {
     expect(rendered(["meanwhile"])).toContain("앞 대목과 같은 때 다른 곳")
   })
 
+  it("tells a section whose neighbours are written separately what it cannot see and what is fixed (#378)", () => {
+    expect(
+      SceneSectionExpansionPrompt.build(
+        { ...bare, isPreviousSectionUnseen: true, finishedNextOpening: "준은 창가에 섰다." },
+        "generic"
+      )
+    ).toMatchSnapshot()
+  })
+
   it.each(["generic", "xs"] as const)("leaves optional blocks out for the %s variant", (variant) => {
     expect(SceneSectionExpansionPrompt.build(bare, variant)).toMatchSnapshot()
     expect(

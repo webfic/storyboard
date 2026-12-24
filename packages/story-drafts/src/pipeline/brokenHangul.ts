@@ -9,6 +9,7 @@ export interface BrokenHangulSpan {
 const excerptRadius: number = 15;
 const compatibilityJamoRunPattern: RegExp = /[ㄱ-ㆎ]+/g;
 const shortestExpressiveJamoRunLength: number = 2;
+const wordCharacterPattern: RegExp = /[\p{L}\p{N}]/u;
 
 function extractExcerpt(text: string, index: number, length: number): string {
   return text
@@ -21,12 +22,15 @@ export function findBrokenHangulSpans(text: string): BrokenHangulSpan[] {
   const spans: BrokenHangulSpan[] = [];
 
   for (const match of text.matchAll(compatibilityJamoRunPattern)) {
+    const index: number = match.index ?? 0;
     const isExpressiveRun: boolean = match[0].length >= shortestExpressiveJamoRunLength;
-    if (isExpressiveRun) {
+    const isStuckToAWord: boolean =
+      wordCharacterPattern.test(text.charAt(index - 1)) ||
+      wordCharacterPattern.test(text.charAt(index + match[0].length));
+    if (isExpressiveRun || !isStuckToAWord) {
       continue;
     }
 
-    const index: number = match.index ?? 0;
     spans.push({
       index,
       text: match[0],

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   findBrokenGlyphSpans,
+  findBrokenHangulSpans,
   findRareHangulSyllableSpans,
   type BrokenHangulSpan,
 } from "../../../../../packages/story-drafts/src/pipeline/brokenHangul";
@@ -35,8 +36,26 @@ describe("findRareHangulSyllableSpans", () => {
   })
 })
 
+describe("findBrokenHangulSpans", () => {
+  it.each([
+    ["느껴ㅆ다", "ㅆ"],
+    ["숨을 골랐ㅆ다", "ㅆ"],
+    ["ㅈ금 갈게", "ㅈ"],
+    ["알았ㅇ", "ㅇ"]
+  ])("finds a letter stuck to a syllable: %s", (text, letter) => {
+    expect(textsOf(findBrokenHangulSpans(text))).toEqual([letter])
+  })
+
+  it.each(["사전의 ㄹ 칸을 폈다.", "알았어 ㅋ", "“알았어 ㅠ”", "‘ㄹ’의 끝이 길었다.", "ㅊ, 그다음은 ㅋ.", "ㅋㅋㅋ"])(
+    "leaves a letter that stands as a word of its own: %s (#391)",
+    (text) => {
+      expect(findBrokenHangulSpans(text)).toEqual([])
+    }
+  )
+})
+
 describe("findBrokenGlyphSpans", () => {
   it("joins lone jamo and rare syllables in text order", () => {
-    expect(textsOf(findBrokenGlyphSpans("반쯜 열고 ㅈ 권을 집었다"))).toEqual(["쯜", "ㅈ"])
+    expect(textsOf(findBrokenGlyphSpans("반쯜 열고 권을 집었ㅆ다"))).toEqual(["쯜", "ㅆ"])
   })
 })

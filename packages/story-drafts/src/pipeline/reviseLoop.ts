@@ -1,4 +1,10 @@
+import {
+  numberParagraphsForPrompt,
+  splitDraftParagraphs,
+  type ParagraphSpan,
+} from '#drafts/pipeline/beatLocations';
 import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
+import { applyParagraphRewrites } from '#drafts/pipeline/paragraphRewrites';
 import {
   findWithheldAddressTermsUsed,
   formatWithheldAddressFact,
@@ -15,6 +21,7 @@ import {
   type ContinuityIssueLike,
   type CritiqueScore,
   type DraftCritiqueIssue,
+  type ParagraphRewrite,
   type StyleDirective,
   type UsageAttribution,
 } from '@storyboard/story-contracts';
@@ -23,10 +30,11 @@ import type {
   AiProviderRegistry,
   DraftRevisionAnswer,
   DraftRevisionInput,
+  GenerateTextOptions,
   StoryboardAiService,
 } from '@storyboard/story-ai';
 
-import { runCallsTogether } from '#drafts/pipeline/parallelCalls';
+import { runCallsTogetherAfterFirst } from '#drafts/pipeline/parallelCalls';
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import { findNarratorPhraseOveruse, toNarratorPhraseIssue } from '#drafts/pipeline/narratorPhrases';
 import { findStatedCountMismatches, toStatedCountIssue } from '#drafts/pipeline/statedCounts';
@@ -215,24 +223,6 @@ function buildSectionInstructions(
 export interface SectionRevisionPlan {
   readonly section: number;
   readonly instructions: readonly string[];
-}
-
-function groupAdjacentPlans(
-  plans: readonly SectionRevisionPlan[],
-): (readonly SectionRevisionPlan[])[] {
-  const groups: SectionRevisionPlan[][] = [];
-
-  for (const plan of plans) {
-    const openGroup: SectionRevisionPlan[] | undefined = groups.at(-1);
-    const readsRewriteBeforeIt: boolean = openGroup?.at(-1)?.section === plan.section - 1;
-    if (openGroup !== undefined && readsRewriteBeforeIt) {
-      openGroup.push(plan);
-    } else {
-      groups.push([plan]);
-    }
-  }
-
-  return groups;
 }
 
 export function planSectionRevisions(
@@ -463,10 +453,6 @@ class SectionRevisionTally {
     return this.sections[section] ?? '';
   }
 
-  public getSeams(section: number, seamChars: number): SectionSeams {
-    return extractSectionSeams(this.sections, section, seamChars);
-  }
-
   public acceptSection(section: number, text: string): void {
     this.sections[section] = text;
     this.acceptedSections.push(section);
@@ -693,26 +679,22 @@ export class ReviseLoop {
     const seamChars: number = this.measureOneBeatLength(currentBody);
     let startedCount: number = 0;
 
-    const reviseInOrder = async (adjacentPlans: readonly SectionRevisionPlan[]): Promise<void> => {
-      for (const plan of adjacentPlans) {
-        if (this.isCancelled() || tally.hasFailure()) {
-          return;
-        }
-
-        startedCount += 1;
-        onSection(startedCount, plans.length);
-
-        await this.reviseSection(
-          plan,
-          currentBody,
-          tally,
-          withheldBySection[plan.section] ?? [],
-          tally.getSeams(plan.section, seamChars),
-        );
+    await runCallsTogetherAfterFirst(plans, async (plan): Promise<void> => {
+      if (this.isCancelled() || tally.hasFailure()) {
+        return;
       }
-    };
-    await reviseInOrder(plans.slice(0, 1));
-    await runCallsTogether(groupAdjacentPlans(plans.slice(1)), reviseInOrder);
+
+      startedCount += 1;
+      onSection(startedCount, plans.length);
+
+      await this.reviseSection(
+        plan,
+        currentBody,
+        tally,
+        withheldBySection[plan.section] ?? [],
+        extractSectionSeams(split.sections, plan.section, seamChars),
+      );
+    });
 
     return tally.toOutcome();
   }
@@ -775,7 +757,10 @@ export class ReviseLoop {
       return;
     }
 
-    tally.acceptSection(plan.section, replaceSectionText(original, candidate));
+    const isUnchanged: boolean = candidate === originalText;
+    if (!isUnchanged) {
+      tally.acceptSection(plan.section, replaceSectionText(original, candidate));
+    }
   }
 
   private async requestSectionRevision(
@@ -786,29 +771,63 @@ export class ReviseLoop {
   ): Promise<DraftRevisionAnswer> {
     const { aiService, registry, attribution, loopContext } = this.options;
     const addressInstruction: string | undefined = formatWithheldAddressInstruction(withheldTerms);
+    const input: DraftRevisionInput = {
+      body: originalText,
+      format: loopContext.format,
+      instructions: [
+        ...plan.instructions,
+        ...(addressInstruction === undefined ? [] : [addressInstruction]),
+      ],
+      intent: loopContext.intent,
+      beats: loopContext.beats,
+      facts: loopContext.factLines,
+      characterCards: loopContext.characterCards,
+      ...seams,
+    };
+    const options: GenerateTextOptions = {
+      providerId: registry.getTaskProvider('draftRevision'),
+      attribution,
+      traceTag: { revisionSectionIndex: plan.section + 1, attempt: this.roundInProgress },
+    };
 
-    const revised: DraftRevisionAnswer = await aiService.reviseDraft(
-      {
-        body: originalText,
-        format: loopContext.format,
-        instructions: [
-          ...plan.instructions,
-          ...(addressInstruction === undefined ? [] : [addressInstruction]),
-        ],
-        intent: loopContext.intent,
-        beats: loopContext.beats,
-        facts: loopContext.factLines,
-        characterCards: loopContext.characterCards,
-        ...seams,
-      },
-      {
-        providerId: registry.getTaskProvider('draftRevision'),
-        attribution,
-        traceTag: { revisionSectionIndex: plan.section + 1, attempt: this.roundInProgress },
-      },
+    const rewrittenByParagraph: string | undefined = await this.requestParagraphRewrites(
+      input,
+      options,
     );
+    const revised: DraftRevisionAnswer =
+      rewrittenByParagraph === undefined
+        ? await aiService.reviseDraft(input, options)
+        : { text: rewrittenByParagraph, isTruncated: false };
 
     return { ...revised, text: curlDialogueQuotes(revised.text) };
+  }
+
+  private async requestParagraphRewrites(
+    input: DraftRevisionInput,
+    options: GenerateTextOptions,
+  ): Promise<string | undefined> {
+    const { body, ...context } = input;
+    const paragraphs: readonly ParagraphSpan[] = splitDraftParagraphs(body);
+
+    try {
+      const rewrites: readonly ParagraphRewrite[] | undefined =
+        await this.options.aiService.reviseDraftParagraphs(
+          {
+            ...context,
+            numberedParagraphs: numberParagraphsForPrompt(body, paragraphs),
+            paragraphCount: paragraphs.length,
+          },
+          options,
+        );
+      return rewrites === undefined
+        ? undefined
+        : applyParagraphRewrites(body, paragraphs, rewrites);
+    } catch (error) {
+      if (isAnswerLostAtOutputLimit(error)) {
+        return undefined;
+      }
+      throw error;
+    }
   }
 
   private judgeSectionAnswer(

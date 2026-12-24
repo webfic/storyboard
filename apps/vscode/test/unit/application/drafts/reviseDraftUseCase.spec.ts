@@ -34,6 +34,7 @@ vi.mock("../../../../../../packages/story-ai/src/services/AiService", async (imp
       checkContinuityMock(body, facts, options)
     checkConsistency = async (): Promise<ContinuityIssueLike[]> => []
     critiqueDraft = (input: unknown): Promise<DraftCritiqueIssue[]> => critiqueDraftMock(input)
+    reviseDraftParagraphs = async (): Promise<undefined> => undefined
     reviseDraft = async (input: unknown): Promise<DraftRevisionAnswer> => {
       const answer: string | DraftRevisionAnswer = await reviseDraftMock(input)
       return typeof answer === "string" ? { text: answer, isTruncated: false } : answer
@@ -431,6 +432,9 @@ describe("ReviseDraftUseCase", () => {
   it("Q6: stops at maxIterations and reports remaining blocking when issues persist", async () => {
     checkContinuityMock.mockResolvedValue([blockingContinuity])
     critiqueDraftMock.mockResolvedValue([highCritique])
+    reviseDraftMock
+      .mockResolvedValueOnce("인물은 창가에서 잠시 숨을 골랐다.")
+      .mockResolvedValueOnce("인물은 문가에서 다시 숨을 골랐다.")
 
     const result = await runReviseDraftWorkflow(baseOptions({ maxIterations: 2 }))
 
@@ -569,6 +573,9 @@ describe("ReviseDraftUseCase", () => {
     const lowCritique: DraftCritiqueIssue = { category: "repetition", severity: "low", comment: "사소함" }
     checkContinuityMock.mockResolvedValue([blockingContinuity])
     critiqueDraftMock.mockResolvedValue([lowCritique])
+    reviseDraftMock
+      .mockResolvedValueOnce("인물은 창가에서 잠시 숨을 골랐다.")
+      .mockResolvedValueOnce("인물은 문가에서 다시 숨을 골랐다.")
 
     const result = await runReviseDraftWorkflow(baseOptions({ maxIterations: 2, reviseScoreThreshold: 0 }))
 

@@ -42,6 +42,7 @@ vi.mock('../../../../../../packages/story-ai/src/services/AiService', async (imp
     ): Promise<ContinuityIssueLike[]> => checkContinuityMock(body, factLines);
     checkConsistency = async (): Promise<ContinuityIssueLike[]> => [];
     critiqueDraft = (input: unknown): Promise<DraftCritiqueIssue[]> => critiqueDraftMock(input);
+    reviseDraftParagraphs = async (): Promise<undefined> => undefined;
     reviseDraft = async (): Promise<{ text: string; isTruncated: boolean }> => ({
       text: '',
       isTruncated: false,

@@ -18,6 +18,7 @@ import {
   type NoteConsolidationResult,
   type NoteConsolidationTarget,
   type NoteSynthesis,
+  type ParagraphRewrite,
   type PromptVariantId,
 } from '@storyboard/story-contracts';
 import {
@@ -80,6 +81,7 @@ import { OutlineCharactersPrompt } from '#ai/prompts/outlineCharacters';
 import { ChapterSummaryPrompt, type ChapterSummaryInput } from '#ai/prompts/chapterSummary';
 import type { DraftAugmentInput } from '#ai/prompts/draftAugment';
 import type { DraftCritiqueInput } from '#ai/prompts/draftCritique';
+import type { DraftParagraphRevisionInput } from '#ai/prompts/draftParagraphRevision';
 import type { DraftRevisionInput } from '#ai/prompts/draftRevision';
 import type { DraftCondenseInput } from '#ai/prompts/draftCondense';
 import { OutlineSynopsisPrompt } from '#ai/prompts/outlineSynopsis';
@@ -483,6 +485,13 @@ export class StoryboardAiService {
     options: GenerateTextOptions = {},
   ): Promise<DraftRevisionAnswer> {
     return this.draftAiService.reviseDraft(input, options);
+  }
+
+  public async reviseDraftParagraphs(
+    input: DraftParagraphRevisionInput,
+    options: GenerateTextOptions = {},
+  ): Promise<ParagraphRewrite[] | undefined> {
+    return this.draftAiService.reviseDraftParagraphs(input, options);
   }
 
   public async condenseDraft(

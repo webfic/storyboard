@@ -6,6 +6,7 @@ import {
   findStatedCountMismatches,
   toStatedCountIssue
 } from '../../../../../packages/story-drafts/src/pipeline/statedCounts';
+import { answerNoReadableParagraphs } from '../../stubs/paragraphRevision';
 
 describe("findStatedCountMismatches (#323)", () => {
   it("finds a reply that miscounts the characters of the line before it", () => {
@@ -98,6 +99,7 @@ describe("ReviseLoop and stated counts (#323)", () => {
       checkContinuity: vi.fn().mockResolvedValue([]),
       checkConsistency: vi.fn().mockResolvedValue([]),
       critiqueDraft: vi.fn().mockResolvedValue([]),
+      reviseDraftParagraphs: answerNoReadableParagraphs,
       reviseDraft: vi.fn(async (input: { body: string }) => ({
         text: input.body.replace("다섯 자네", "세 자네"),
         isTruncated: false

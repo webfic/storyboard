@@ -272,6 +272,13 @@ export class StoryboardAiService {
     return this.sceneAiService.expandSceneSection(input, options);
   }
 
+  public async fixSceneSectionParagraphs(
+    input: Parameters<SceneAiService['fixSceneSectionParagraphs']>[0],
+    options: GenerateTextOptions = {},
+  ): ReturnType<SceneAiService['fixSceneSectionParagraphs']> {
+    return this.sceneAiService.fixSceneSectionParagraphs(input, options);
+  }
+
   public async applyGenreFormat(
     dialogue: string,
     format: ProjectFormat,

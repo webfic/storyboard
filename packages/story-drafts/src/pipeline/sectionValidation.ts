@@ -56,6 +56,26 @@ function detectCanonicalCast(text: string, characters: readonly CharacterCard[])
 export interface SectionViolation {
   readonly kind: SectionViolationKind;
   readonly detail: string;
+  readonly isAtSeam?: boolean;
+}
+
+const kindsFixedByParagraph: ReadonlySet<SectionViolationKind> = new Set<SectionViolationKind>([
+  'place',
+  'foreign-script',
+  'broken-hangul',
+  'catchphrase',
+  'sentence-frame',
+  'clock-sentence',
+  'address',
+]);
+
+export function canFixByParagraph(violations: readonly SectionViolation[]): boolean {
+  return (
+    violations.length > 0 &&
+    violations.every(
+      (violation) => violation.isAtSeam === true || kindsFixedByParagraph.has(violation.kind),
+    )
+  );
 }
 
 export function violationKindsOf(
@@ -595,6 +615,7 @@ export function findSeamRepeatViolations(input: SeamTexts): SectionViolation[] {
     {
       kind: 'repeats-previous',
       detail: `앞에서 끝난 대목을 이음매에서 다시 썼습니다 («${repeated}»). 앞 대목이 끝난 다음 순간부터 이어 쓰고, 이미 한 이동이나 준비는 되풀이하지 마세요`,
+      isAtSeam: true,
     },
   ];
 }
@@ -631,6 +652,7 @@ function checkNextSeamRepeat(
     {
       kind: 'repeats-previous',
       detail: `다음 구간의 첫머리에 있는 말을 이번 구간의 끝에서 먼저 썼습니다 («${repeated}»). 다음 구간은 이미 완성됐으니 그 앞에서 끝내고 같은 말을 쓰지 마세요`,
+      isAtSeam: true,
     },
   ];
 }

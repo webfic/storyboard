@@ -1,10 +1,5 @@
-import {
-  numberParagraphsForPrompt,
-  splitDraftParagraphs,
-  type ParagraphSpan,
-} from '#drafts/pipeline/beatLocations';
 import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
-import { applyParagraphRewrites } from '#drafts/pipeline/paragraphRewrites';
+import { isAnswerLostAtOutputLimit, rewriteParagraphs } from '#drafts/pipeline/paragraphRewrites';
 import {
   findWithheldAddressTermsUsed,
   formatWithheldAddressFact,
@@ -21,7 +16,6 @@ import {
   type ContinuityIssueLike,
   type CritiqueScore,
   type DraftCritiqueIssue,
-  type ParagraphRewrite,
   type StyleDirective,
   type UsageAttribution,
 } from '@storyboard/story-contracts';
@@ -177,10 +171,6 @@ function addsNeighbourSeamCopy(
   seams: SectionSeams,
 ): boolean {
   return copiesNeighbourSeam(candidateText, seams) && !copiesNeighbourSeam(originalText, seams);
-}
-
-function isAnswerLostAtOutputLimit(error: unknown): boolean {
-  return error instanceof AiProviderError && error.code === 'output-limit';
 }
 
 function toReviseLoopFailure(stage: ReviseLoopFailure['stage'], error: unknown): ReviseLoopFailure {
@@ -810,27 +800,12 @@ export class ReviseLoop {
     options: GenerateTextOptions,
   ): Promise<string | undefined> {
     const { body, ...context } = input;
-    const paragraphs: readonly ParagraphSpan[] = splitDraftParagraphs(body);
 
-    try {
-      const rewrites: readonly ParagraphRewrite[] | undefined =
-        await this.options.aiService.reviseDraftParagraphs(
-          {
-            ...context,
-            numberedParagraphs: numberParagraphsForPrompt(body, paragraphs),
-            paragraphCount: paragraphs.length,
-          },
-          options,
-        );
-      return rewrites === undefined
-        ? undefined
-        : applyParagraphRewrites(body, paragraphs, rewrites);
-    } catch (error) {
-      if (isAnswerLostAtOutputLimit(error)) {
-        return undefined;
-      }
-      throw error;
-    }
+    return await rewriteParagraphs(
+      body,
+      async (numbered) =>
+        await this.options.aiService.reviseDraftParagraphs({ ...context, ...numbered }, options),
+    );
   }
 
   private judgeSectionAnswer(

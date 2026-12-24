@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { coerceParagraphRewrites, type ParagraphRewrite } from "@storyboard/story-contracts"
+import { AiProviderError, coerceParagraphRewrites, type ParagraphRewrite } from "@storyboard/story-contracts"
 import { splitDraftParagraphs } from "../../../../../../packages/story-drafts/src/pipeline/beatLocations"
-import { applyParagraphRewrites } from "../../../../../../packages/story-drafts/src/pipeline/paragraphRewrites"
+import {
+  applyParagraphRewrites,
+  type NumberedParagraphs,
+  rewriteParagraphs
+} from "../../../../../../packages/story-drafts/src/pipeline/paragraphRewrites"
 
 describe("coerceParagraphRewrites", () => {
   it("reads the numbers and texts of a list wrapped in other words", () => {
@@ -63,5 +67,37 @@ describe("applyParagraphRewrites", () => {
   it("takes a paragraph out with the gap after it", () => {
     expect(apply([{ paragraph: 2, text: "" }])).toBe("첫 문단.\n\n셋째 문단.")
     expect(apply([{ paragraph: 3, text: "" }]).trim()).toBe("첫 문단.\n\n“둘째.”\n“대답.”")
+  })
+})
+
+describe("rewriteParagraphs", () => {
+  const text: string = "첫 문단.\n\n---\n\n둘째 문단."
+
+  it("numbers the paragraphs, leaves scene breaks out of the numbers and applies the answer", async () => {
+    const asked: NumberedParagraphs[] = []
+    const rewritten: string | undefined = await rewriteParagraphs(text, async (numbered) => {
+      asked.push(numbered)
+      return [{ paragraph: 2, text: "둘째를 고침." }]
+    })
+
+    expect(asked).toEqual([{ numberedParagraphs: "[1] 첫 문단.\n\n[2] 둘째 문단.", paragraphCount: 2 }])
+    expect(rewritten).toBe("첫 문단.\n\n---\n\n둘째를 고침.")
+  })
+
+  it("gives no text when the answer cannot be read or is lost at the output limit", async () => {
+    await expect(rewriteParagraphs(text, async () => undefined)).resolves.toBeUndefined()
+    await expect(
+      rewriteParagraphs(text, async () => {
+        throw new AiProviderError("output-limit", "openai", "출력 한도")
+      })
+    ).resolves.toBeUndefined()
+  })
+
+  it("passes other failures on", async () => {
+    await expect(
+      rewriteParagraphs(text, async () => {
+        throw new AiProviderError("request-timeout", "openai", "시간 초과")
+      })
+    ).rejects.toMatchObject({ code: "request-timeout" })
   })
 })

@@ -265,7 +265,8 @@ describe("the whole pipeline is unchanged by an explicit default", () => {
         const { targetLength } = input as { targetLength: number }
         log.push(`expand:${expandCalls}:${targetLength}`)
         return `살붙인 본문 ${expandCalls}`
-      })
+      }),
+      fixSceneSectionParagraphs: vi.fn(async () => undefined)
     }
   }
 

@@ -1,5 +1,14 @@
-import type { ParagraphRewrite } from '@storyboard/story-contracts';
-import type { ParagraphSpan } from '#drafts/pipeline/beatLocations';
+import { AiProviderError, type ParagraphRewrite } from '@storyboard/story-contracts';
+import {
+  numberParagraphsForPrompt,
+  splitDraftParagraphs,
+  type ParagraphSpan,
+} from '#drafts/pipeline/beatLocations';
+
+export interface NumberedParagraphs {
+  readonly numberedParagraphs: string;
+  readonly paragraphCount: number;
+}
 
 export function applyParagraphRewrites(
   text: string,
@@ -25,4 +34,30 @@ export function applyParagraphRewrites(
   });
 
   return rewritten + text.slice(copiedUntil);
+}
+
+export function isAnswerLostAtOutputLimit(error: unknown): boolean {
+  return error instanceof AiProviderError && error.code === 'output-limit';
+}
+
+export async function rewriteParagraphs(
+  text: string,
+  requestRewrites: (
+    numbered: NumberedParagraphs,
+  ) => Promise<readonly ParagraphRewrite[] | undefined>,
+): Promise<string | undefined> {
+  const paragraphs: readonly ParagraphSpan[] = splitDraftParagraphs(text);
+
+  try {
+    const rewrites: readonly ParagraphRewrite[] | undefined = await requestRewrites({
+      numberedParagraphs: numberParagraphsForPrompt(text, paragraphs),
+      paragraphCount: paragraphs.length,
+    });
+    return rewrites === undefined ? undefined : applyParagraphRewrites(text, paragraphs, rewrites);
+  } catch (error) {
+    if (isAnswerLostAtOutputLimit(error)) {
+      return undefined;
+    }
+    throw error;
+  }
 }

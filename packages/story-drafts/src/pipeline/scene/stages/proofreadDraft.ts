@@ -16,7 +16,11 @@ import {
   type ProofreadEdit,
   type SceneStageId,
 } from '@storyboard/story-contracts';
-import { characterMatchTokens } from '@storyboard/story-format';
+import {
+  characterMatchTokens,
+  listBackgroundCardTexts,
+  listCharacterCardTexts,
+} from '@storyboard/story-format';
 import { findBrokenGlyphSpans, type BrokenHangulSpan } from '#drafts/pipeline/brokenHangul';
 
 export class ProofreadDraftStage implements ISceneStage {
@@ -70,7 +74,21 @@ export class ProofreadDraftStage implements ISceneStage {
       maxEditLength: run.tuning.proofreadMaxEditLength,
       maxEditDistance: run.tuning.proofreadMaxEditDistance,
     };
-    return applyProofreadEdits(chunk, edits, { allowedText: context.allowedText, limits }).text;
+    return applyProofreadEdits(chunk, edits, {
+      allowedText: context.allowedText,
+      authorText: this.collectAuthorText(run),
+      limits,
+    }).text;
+  }
+
+  private collectAuthorText(run: SceneGenerationRun): string {
+    const { scene, characters, background } = run.context;
+
+    return [
+      scene.body,
+      ...characters.flatMap(listCharacterCardTexts),
+      ...(background === undefined ? [] : listBackgroundCardTexts(background)),
+    ].join('\n');
   }
 
   private collectAllowedText(run: SceneGenerationRun): string {

@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Proofreading no longer changes words that are on a card or in a beat (#385).** Until now it could take a word the work made up, or a spelling the author chose, for a mistake and turn it into a similar dictionary word. Words on the scene's character and background cards and in its beats are now left alone, also with a different particle. A misspelling on a card or in a beat is not corrected either, so fix it there to fix it in the draft.
+
 ## [0.20.3] - 2026-12-24
 
 ### Added

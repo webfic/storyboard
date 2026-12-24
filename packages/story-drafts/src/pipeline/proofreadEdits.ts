@@ -11,17 +11,28 @@ export interface ProofreadResult {
   readonly appliedEdits: readonly ProofreadEdit[];
 }
 
+export interface ProofreadOptions {
+  readonly allowedText: string;
+  readonly authorText: string;
+  readonly limits: ProofreadLimits;
+}
+
 export function applyProofreadEdits(
   text: string,
   edits: readonly ProofreadEdit[],
-  options: { readonly allowedText: string; readonly limits: ProofreadLimits },
+  options: ProofreadOptions,
 ): ProofreadResult {
   const limits: ProofreadLimits = options.limits;
+  const authorWords: string[] = listWords(options.authorText);
   const appliedEdits: ProofreadEdit[] = [];
   let corrected: string = text;
 
   for (const edit of edits) {
     if (!isAcceptableEdit(corrected, edit, options.allowedText, limits)) {
+      continue;
+    }
+
+    if (replacesAuthorWord(edit, authorWords)) {
       continue;
     }
 
@@ -47,6 +58,37 @@ function isAcceptableEdit(
   const isCleanResult: boolean = findBrokenGlyphSpans(edit.after, allowedText).length === 0;
 
   return isChange && isInText && isShortSpan && keepsLineBreaks && isSmallChange && isCleanResult;
+}
+
+const wordPattern: RegExp = /[\p{L}\p{N}]+/gu;
+const shortestWholeWordLength: number = 2;
+const shortestSharedOpeningLength: number = 3;
+
+function listWords(text: string): string[] {
+  return text.match(wordPattern) ?? [];
+}
+
+function replacesAuthorWord(edit: ProofreadEdit, authorWords: readonly string[]): boolean {
+  return listWords(edit.before).some((word) =>
+    authorWords.some((authorWord) => {
+      const opening: string = findSharedOpening(word, authorWord);
+      const isWholeAuthorWord: boolean =
+        opening === authorWord && opening.length >= shortestWholeWordLength;
+      const isSameWord: boolean =
+        isWholeAuthorWord || opening.length >= shortestSharedOpeningLength;
+
+      return isSameWord && !edit.after.includes(opening);
+    }),
+  );
+}
+
+function findSharedOpening(left: string, right: string): string {
+  let length: number = 0;
+  while (length < left.length && left[length] === right[length]) {
+    length += 1;
+  }
+
+  return left.slice(0, length);
 }
 
 function countEditDistance(left: string, right: string): number {

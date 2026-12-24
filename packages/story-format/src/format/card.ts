@@ -183,6 +183,39 @@ export function characterMatchTokens(card: CharacterCard): string[] {
   return [...new Set(tokens.filter((token) => token.length > 0))];
 }
 
+export function listCharacterCardTexts(card: CharacterCard): string[] {
+  const relationTexts: string[] = (card.relations ?? []).flatMap((relation) => [
+    relation.type,
+    relation.speech ?? '',
+  ]);
+
+  return [
+    ...characterMatchTokens(card),
+    ...(card.traits ?? []),
+    ...(card.description ?? []),
+    ...(card.voice ?? []),
+    ...(card.catchphrases ?? []),
+    ...(card.desire ?? []),
+    ...relationTexts,
+    card.arc ?? '',
+    formatCardAttributes(card.attributes),
+  ].filter((text) => text.length > 0);
+}
+
+export function listBackgroundCardTexts(card: BackgroundCard): string[] {
+  return [
+    card.name,
+    ...(card.aliases ?? []),
+    ...card.description,
+    ...card.tags,
+    card.time ?? '',
+    card.weather ?? '',
+    ...(card.senses ?? []),
+    ...(card.layout ?? []),
+    ...(card.rules ?? []),
+  ].filter((text) => text.length > 0);
+}
+
 export function formatCardAttributes(attributes: CharacterCard['attributes']): string {
   if (!attributes) {
     return '';

@@ -15,7 +15,7 @@ describe("applyProofreadEdits", () => {
         { before: "반쯜", after: "반쯤" },
         { before: "뉘엿뉘엇", after: "뉘엿뉘엿" }
       ],
-      { allowedText: "", limits }
+      { allowedText: "", authorText: "", limits }
     )
 
     expect(result.text).toBe("반쯤 열린 문. 해가 뉘엿뉘엿 졌다. 다시 반쯤 열었다.")
@@ -33,7 +33,7 @@ describe("applyProofreadEdits", () => {
         { before: "그는", after: "그는" },
         { before: "웃었다.", after: "웃었다.\n\n" }
       ],
-      { allowedText: "", limits }
+      { allowedText: "", authorText: "", limits }
     )
 
     expect(result.text).toBe(text)
@@ -41,7 +41,7 @@ describe("applyProofreadEdits", () => {
   })
 
   it("refuses an edit whose replacement is itself broken", () => {
-    const result = applyProofreadEdits("반쯜 열린 문", [{ before: "반쯜", after: "반쯘" }], { allowedText: "", limits })
+    const result = applyProofreadEdits("반쯜 열린 문", [{ before: "반쯜", after: "반쯘" }], { allowedText: "", authorText: "", limits })
 
     expect(result.text).toBe("반쯜 열린 문")
   })
@@ -49,9 +49,38 @@ describe("applyProofreadEdits", () => {
   it("refuses a span longer than the edit limit", () => {
     const longSpan: string = "가나다라마바사아자차카타파하가나다라마바사"
 
-    const result = applyProofreadEdits(longSpan, [{ before: longSpan, after: `${longSpan.slice(1)}` }], { allowedText: "", limits })
+    const result = applyProofreadEdits(longSpan, [{ before: longSpan, after: `${longSpan.slice(1)}` }], { allowedText: "", authorText: "", limits })
 
     expect(result.appliedEdits).toEqual([])
+  })
+
+  it.each([
+    ["the same word", "준의 별명은 등대력", "등대력.", "등댓불."],
+    ["the word with another particle", "만나면 등대력이라고 부른다", "등대력을", "등댓불을"],
+    ["a short word the author wrote on its own", "입버릇: 흑염", "흑염이 끓는다", "흑연이 끓는다"],
+    ["one of several words", "등대력", "준의 등대력은", "준의 등댓불은"]
+  ])("keeps a word the author wrote: %s (#385)", (_, authorText, before, after) => {
+    const text: string = `그날도 ${before} 준이 웃었다.`
+
+    const result = applyProofreadEdits(text, [{ before, after }], { allowedText: "", authorText, limits })
+
+    expect(result.text).toBe(text)
+    expect(result.appliedEdits).toEqual([])
+  })
+
+  it.each([
+    ["the edit keeps the shared part", "해가 뉘엿뉘엿 진다", "뉘엿뉘엇", "뉘엿뉘엿"],
+    ["only the first letters are shared", "지훈에게 가르치는 말투", "가르켰다", "가리켰다"],
+    ["the word only begins a longer one", "아이들이 안되는 날", "안되", "안돼"],
+    ["the author wrote no such word", "", "반쯜", "반쯤"]
+  ])("still fixes a misspelling when %s", (_, authorText, before, after) => {
+    const result = applyProofreadEdits(`그날도 ${before} 했다.`, [{ before, after }], {
+      allowedText: "",
+      authorText,
+      limits
+    })
+
+    expect(result.text).toBe(`그날도 ${after} 했다.`)
   })
 })
 

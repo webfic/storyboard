@@ -19,6 +19,7 @@ import {
   type ContinuityIssueLike,
   type CritiqueScore,
   type DraftCritiqueIssue,
+  type ParagraphRewrite,
   type StyleDirective,
   type UsageAttribution,
 } from '@storyboard/story-contracts';
@@ -32,7 +33,19 @@ import {
   type StoryboardAiService,
 } from '@storyboard/story-ai';
 
-import { runCallsTogetherAfterFirst } from '#drafts/pipeline/parallelCalls';
+import {
+  restoreNewContradictions,
+  type ContradictionRestoration,
+  type SectionRewrite,
+} from '#drafts/pipeline/newContradictions';
+import { runCallsTogether, runCallsTogetherAfterFirst } from '#drafts/pipeline/parallelCalls';
+import {
+  applyGatheredRewrites,
+  numberGatheredParagraphs,
+  separateSharedRepetitions,
+  type SeparatedRepetitions,
+  type SharedRepetitions,
+} from '#drafts/pipeline/sharedRepetitions';
 import {
   sendAgainWhenSlow,
   type ReviewCheckCallOptions,
@@ -119,7 +132,7 @@ export interface SectionRevisionJudgement {
   readonly section: number;
   readonly originalText: string;
   readonly candidateText: string;
-  readonly rejectionReason?: DraftCandidateRejectionReason;
+  readonly rejectionReason?: DraftCandidateRejectionReason | 'new-contradiction';
 }
 
 export interface ReviseLoopFailure {
@@ -141,6 +154,7 @@ export interface ReviseRound {
     readonly acceptedSections: readonly number[];
     readonly rejectedSections: readonly SectionRejection[];
   };
+  readonly restoredSections?: readonly number[];
   readonly failure?: ReviseLoopFailure;
 }
 
@@ -224,6 +238,7 @@ function buildSectionInstructions(
 export interface SectionRevisionPlan {
   readonly section: number;
   readonly instructions: readonly string[];
+  readonly hasBlockingIssue: boolean;
 }
 
 export function planSectionRevisions(
@@ -276,6 +291,7 @@ export function planSectionRevisions(
       {
         section,
         instructions: buildSectionInstructions(sectionContinuity, sectionCritique, characters),
+        hasBlockingIssue: countBlockingIssues(sectionContinuity, sectionCritique) > 0,
       },
     ];
   });
@@ -329,10 +345,21 @@ export interface SectionRejection {
 }
 
 interface SectionRevisionOutcome {
-  readonly body: string;
+  readonly rewrite: SectionRewrite;
+  readonly plannedSections: readonly number[];
   readonly acceptedSections: readonly number[];
   readonly rejectedSections: readonly SectionRejection[];
   readonly failure?: ReviseLoopFailure;
+}
+
+interface SectionSurroundings {
+  readonly body: string;
+  readonly withheldTerms: readonly (readonly string[])[];
+  readonly seams: readonly SectionSeams[];
+}
+
+function inOrder(sections: Iterable<number>): number[] {
+  return [...new Set(sections)].sort((left, right) => left - right);
 }
 
 function summarizeRejection(
@@ -353,6 +380,7 @@ class ReviseLoopState {
   private lastInstructions: string[] = [];
   private rejection: ReviseLoopResult['rejection'];
   private failure: ReviseLoopFailure | undefined;
+  private lastRewrite: SectionRewrite | undefined;
   private readonly rounds: ReviseRound[] = [];
 
   public constructor(private readonly options: ReviseLoopOptions) {
@@ -361,6 +389,10 @@ class ReviseLoopState {
 
   public getBody(): string {
     return this.body;
+  }
+
+  public getLastRewrite(): SectionRewrite | undefined {
+    return this.lastRewrite;
   }
 
   public getRevisionCount(): number {
@@ -402,16 +434,12 @@ class ReviseLoopState {
     this.passed = true;
   }
 
-  public recordRewrite(
-    checkedRound: ReviseRound,
-    plans: readonly SectionRevisionPlan[],
-    applied: SectionRevisionOutcome,
-  ): void {
+  public recordRewrite(checkedRound: ReviseRound, applied: SectionRevisionOutcome): void {
     this.failure = applied.failure;
     this.endRound({
       ...checkedRound,
       rewrite: {
-        plannedSections: plans.map((plan) => plan.section),
+        plannedSections: applied.plannedSections,
         acceptedSections: applied.acceptedSections,
         rejectedSections: applied.rejectedSections,
       },
@@ -425,9 +453,14 @@ class ReviseLoopState {
     }
   }
 
-  public acceptRevision(body: string): void {
-    this.body = body;
+  public acceptRevision(rewrite: SectionRewrite): void {
+    this.body = joinDraftSections(rewrite.after);
+    this.lastRewrite = rewrite;
     this.revisionCount += 1;
+  }
+
+  public acceptRestoration(body: string): void {
+    this.body = body;
   }
 
   public toResult(isCancelled: boolean): ReviseLoopResult {
@@ -448,6 +481,8 @@ class ReviseLoopState {
 
 class SectionRevisionTally {
   private readonly sections: string[];
+  private readonly plannedSections: number[] = [];
+  private readonly blockingSections: Set<number> = new Set<number>();
   private readonly acceptedSections: number[] = [];
   private readonly rejectedSections: SectionRejection[] = [];
   private failure: ReviseLoopFailure | undefined;
@@ -458,6 +493,28 @@ class SectionRevisionTally {
 
   public getSection(section: number): string {
     return this.sections[section] ?? '';
+  }
+
+  public getDraft(): DraftSections {
+    return { sections: [...this.sections], separators: this.split.separators };
+  }
+
+  public planSharedRepetitions(shared: SharedRepetitions): void {
+    this.plannedSections.push(...shared.paragraphs.map((paragraph) => paragraph.section));
+    shared.blockingSections.forEach((section) => this.blockingSections.add(section));
+  }
+
+  public planSections(plans: readonly SectionRevisionPlan[]): void {
+    for (const plan of plans) {
+      this.plannedSections.push(plan.section);
+      if (plan.hasBlockingIssue) {
+        this.blockingSections.add(plan.section);
+      }
+    }
+  }
+
+  public hasPlan(): boolean {
+    return this.plannedSections.length > 0;
   }
 
   public acceptSection(section: number, text: string): void {
@@ -479,8 +536,13 @@ class SectionRevisionTally {
 
   public toOutcome(): SectionRevisionOutcome {
     return {
-      body: joinDraftSections({ sections: this.sections, separators: this.split.separators }),
-      acceptedSections: [...this.acceptedSections].sort((left, right) => left - right),
+      rewrite: {
+        before: this.split.sections,
+        after: this.getDraft(),
+        blockingSections: this.blockingSections,
+      },
+      plannedSections: inOrder(this.plannedSections),
+      acceptedSections: inOrder(this.acceptedSections),
       rejectedSections: [...this.rejectedSections].sort((left, right) => left.section - right.section),
       ...(this.failure === undefined ? {} : { failure: this.failure }),
     };
@@ -532,11 +594,52 @@ export class ReviseLoop {
     }
 
     if (state.getRevisionCount() >= this.options.maxIterations || this.isCancelled()) {
-      state.endRound(checkedRound);
+      state.endRound(this.restoreLastRewrite(state, checkedRound));
       return false;
     }
 
     return this.reviseCheckedDraft(state, checkedRound);
+  }
+
+  private restoreLastRewrite(state: ReviseLoopState, checkedRound: ReviseRound): ReviseRound {
+    const lastRewrite: SectionRewrite | undefined = state.getLastRewrite();
+    if (lastRewrite === undefined) {
+      return checkedRound;
+    }
+
+    const { body, restored, remainingIssues }: ContradictionRestoration = restoreNewContradictions(
+      lastRewrite,
+      checkedRound.continuityIssues,
+    );
+    if (restored.length === 0) {
+      return checkedRound;
+    }
+
+    const review: ReviewEvaluation = evaluateReviewResult(
+      remainingIssues,
+      checkedRound.critiqueIssues,
+      this.options.reviseScoreThreshold,
+    );
+    state.acceptRestoration(body);
+    state.recordReview(review);
+    if (review.passed) {
+      state.markPassed();
+    }
+    for (const change of restored) {
+      this.options.onSectionJudged?.({
+        round: checkedRound.round,
+        section: change.section,
+        originalText: change.before,
+        candidateText: change.after,
+        rejectionReason: 'new-contradiction',
+      });
+    }
+
+    return {
+      ...checkedRound,
+      passed: review.passed,
+      restoredSections: inOrder(restored.map((change) => change.section)),
+    };
   }
 
   private reviewCheckedDraft(
@@ -597,32 +700,42 @@ export class ReviseLoop {
     this.roundInProgress = round;
     this.options.onProgress?.(`재작성 중 (${round}/${maxIterations})…`);
 
+    const tally: SectionRevisionTally = new SectionRevisionTally(
+      splitDraftSections(state.getBody(), this.sectionSplitOptions()),
+    );
+    const { shared, otherIssues }: SeparatedRepetitions = separateSharedRepetitions(
+      tally.getDraft().sections,
+      checkedRound.critiqueIssues,
+    );
+    const isSharedAnswered: boolean =
+      shared !== undefined && (await this.reviseSharedRepetitions(shared, tally));
     const plans: SectionRevisionPlan[] = planSectionRevisions(
       state.getBody(),
       checkedRound.continuityIssues,
-      checkedRound.critiqueIssues,
+      isSharedAnswered ? otherIssues : checkedRound.critiqueIssues,
       this.options.loopContext.characters,
       this.sectionSplitOptions(),
     );
-    if (plans.length === 0) {
+    tally.planSections(plans);
+    if (!tally.hasPlan()) {
       state.endRound(checkedRound);
       return false;
     }
 
-    const applied: SectionRevisionOutcome = await this.applySectionRevisions(
-      plans,
-      state.getBody(),
-      (done, total) =>
-        this.options.onProgress?.(`재작성 중 (${round}/${maxIterations}) · 구간 ${done}/${total}…`),
+    const runSections: typeof runCallsTogether =
+      shared === undefined ? runCallsTogetherAfterFirst : runCallsTogether;
+    await this.applySectionRevisions(plans, tally, runSections, (done, total) =>
+      this.options.onProgress?.(`재작성 중 (${round}/${maxIterations}) · 구간 ${done}/${total}…`),
     );
-    state.recordRewrite(checkedRound, plans, applied);
+    const applied: SectionRevisionOutcome = tally.toOutcome();
+    state.recordRewrite(checkedRound, applied);
 
     if (applied.acceptedSections.length === 0) {
       state.recordRejectedRewrite(applied.rejectedSections);
       return false;
     }
 
-    state.acceptRevision(applied.body);
+    state.acceptRevision(applied.rewrite);
     return !state.hasFailure();
   }
 
@@ -717,23 +830,71 @@ export class ReviseLoop {
     return this.options.callLimits ?? defaultCallLimits;
   }
 
+  private async reviseSharedRepetitions(
+    shared: SharedRepetitions,
+    tally: SectionRevisionTally,
+  ): Promise<boolean> {
+    const surroundings: SectionSurroundings = this.describeSurroundings(tally.getDraft());
+    tally.planSharedRepetitions(shared);
+
+    let rewrites: readonly ParagraphRewrite[] | undefined;
+    try {
+      rewrites = await this.requestSharedRewrites(shared);
+    } catch (error) {
+      if (!isAnswerLostAtOutputLimit(error)) {
+        tally.recordFailure(toReviseLoopFailure('revise', error));
+      }
+    }
+    if (rewrites === undefined) {
+      return false;
+    }
+
+    const rewrittenSections: ReadonlyMap<number, string> = applyGatheredRewrites(
+      tally.getDraft().sections,
+      shared.paragraphs,
+      rewrites,
+    );
+    for (const [section, text] of rewrittenSections) {
+      const answer: DraftRevisionAnswer = {
+        text: curlDialogueQuotes(text.trim()),
+        isTruncated: false,
+      };
+      this.landSectionAnswer(section, answer, tally, surroundings);
+    }
+    return true;
+  }
+
+  private async requestSharedRewrites(
+    shared: SharedRepetitions,
+  ): Promise<readonly ParagraphRewrite[] | undefined> {
+    const { aiService, registry, attribution } = this.options;
+
+    return await aiService.reviseDraftParagraphs(
+      {
+        ...this.describeRevisionContext(),
+        ...numberGatheredParagraphs(shared.paragraphs),
+        instructions: buildRevisionInstructions([], shared.issues),
+        isGathered: true,
+      },
+      {
+        providerId: registry.getTaskProvider('draftRevision'),
+        attribution,
+        traceTag: { attempt: this.roundInProgress },
+      },
+    );
+  }
+
   private async applySectionRevisions(
     plans: readonly SectionRevisionPlan[],
-    currentBody: string,
+    tally: SectionRevisionTally,
+    runSections: typeof runCallsTogether,
     onSection: (done: number, total: number) => void,
-  ): Promise<SectionRevisionOutcome> {
-    const split: DraftSections = splitDraftSections(currentBody, this.sectionSplitOptions());
-    const tally: SectionRevisionTally = new SectionRevisionTally(split);
-    const withheldBySection: string[][] = planRevisionWithheldAddressTerms({
-      body: currentBody,
-      sections: split.sections,
-      terms: this.options.loopContext.coinedAddressTerms ?? [],
-    });
-    const seamChars: number = this.measureOneBeatLength(currentBody);
+  ): Promise<void> {
+    const surroundings: SectionSurroundings = this.describeSurroundings(tally.getDraft());
     let startedCount: number = 0;
 
     const { stage: callsTogether }: CallLimits = this.callLimits();
-    await runCallsTogetherAfterFirst(plans, callsTogether, async (plan): Promise<void> => {
+    await runSections(plans, callsTogether, async (plan): Promise<void> => {
       if (this.isCancelled() || tally.hasFailure()) {
         return;
       }
@@ -741,16 +902,25 @@ export class ReviseLoop {
       startedCount += 1;
       onSection(startedCount, plans.length);
 
-      await this.reviseSection(
-        plan,
-        currentBody,
-        tally,
-        withheldBySection[plan.section] ?? [],
-        extractSectionSeams(split.sections, plan.section, seamChars),
-      );
+      await this.reviseSection(plan, tally, surroundings);
     });
+  }
 
-    return tally.toOutcome();
+  private describeSurroundings(draft: DraftSections): SectionSurroundings {
+    const body: string = joinDraftSections(draft);
+    const seamChars: number = this.measureOneBeatLength(body);
+
+    return {
+      body,
+      withheldTerms: planRevisionWithheldAddressTerms({
+        body,
+        sections: draft.sections,
+        terms: this.options.loopContext.coinedAddressTerms ?? [],
+      }),
+      seams: draft.sections.map((_, section) =>
+        extractSectionSeams(draft.sections, section, seamChars),
+      ),
+    };
   }
 
   private measureOneBeatLength(currentBody: string): number {
@@ -760,16 +930,13 @@ export class ReviseLoop {
 
   private async reviseSection(
     plan: SectionRevisionPlan,
-    currentBody: string,
     tally: SectionRevisionTally,
-    withheldTerms: readonly string[],
-    seams: SectionSeams,
+    surroundings: SectionSurroundings,
   ): Promise<void> {
-    const original: string = tally.getSection(plan.section);
-    const originalText: string = original.trim();
+    const originalText: string = tally.getSection(plan.section).trim();
     let answer: DraftRevisionAnswer;
     try {
-      answer = await this.requestSectionRevision(plan, originalText, withheldTerms, seams);
+      answer = await this.requestSectionRevision(plan, originalText, surroundings);
     } catch (error) {
       if (isAnswerLostAtOutputLimit(error)) {
         tally.addRejection({
@@ -784,18 +951,30 @@ export class ReviseLoop {
       tally.recordFailure(toReviseLoopFailure('revise', error));
       return;
     }
+
+    this.landSectionAnswer(plan.section, answer, tally, surroundings);
+  }
+
+  private landSectionAnswer(
+    section: number,
+    answer: DraftRevisionAnswer,
+    tally: SectionRevisionTally,
+    surroundings: SectionSurroundings,
+  ): void {
+    const original: string = tally.getSection(section);
+    const originalText: string = original.trim();
     const candidate: string = answer.text;
     const validation: DraftCandidateValidation = this.judgeSectionAnswer(
       originalText,
       answer,
-      currentBody,
-      withheldTerms,
-      seams,
+      surroundings.body,
+      surroundings.withheldTerms[section] ?? [],
+      surroundings.seams[section] ?? {},
     );
 
     this.options.onSectionJudged?.({
       round: this.roundInProgress,
-      section: plan.section,
+      section,
       originalText,
       candidateText: candidate,
       ...(validation.accepted ? {} : { rejectionReason: validation.reason ?? 'empty' }),
@@ -803,7 +982,7 @@ export class ReviseLoop {
 
     if (!validation.accepted) {
       tally.addRejection({
-        section: plan.section,
+        section,
         reason: validation.reason ?? 'empty',
         originalLength: originalText.length,
         candidateLength: validation.candidateLength,
@@ -813,30 +992,34 @@ export class ReviseLoop {
 
     const isUnchanged: boolean = candidate === originalText;
     if (!isUnchanged) {
-      tally.acceptSection(plan.section, replaceSectionText(original, candidate));
+      tally.acceptSection(section, replaceSectionText(original, candidate));
     }
+  }
+
+  private describeRevisionContext(): Omit<DraftRevisionInput, 'body' | 'instructions'> {
+    const { format, intent, beats, factLines, characterCards }: ReviseLoopContext =
+      this.options.loopContext;
+
+    return { format, intent, beats, facts: factLines, characterCards };
   }
 
   private async requestSectionRevision(
     plan: SectionRevisionPlan,
     originalText: string,
-    withheldTerms: readonly string[],
-    seams: SectionSeams,
+    surroundings: SectionSurroundings,
   ): Promise<DraftRevisionAnswer> {
-    const { aiService, registry, attribution, loopContext } = this.options;
-    const addressInstruction: string | undefined = formatWithheldAddressInstruction(withheldTerms);
+    const { aiService, registry, attribution } = this.options;
+    const addressInstruction: string | undefined = formatWithheldAddressInstruction(
+      surroundings.withheldTerms[plan.section] ?? [],
+    );
     const input: DraftRevisionInput = {
+      ...this.describeRevisionContext(),
       body: originalText,
-      format: loopContext.format,
       instructions: [
         ...plan.instructions,
         ...(addressInstruction === undefined ? [] : [addressInstruction]),
       ],
-      intent: loopContext.intent,
-      beats: loopContext.beats,
-      facts: loopContext.factLines,
-      characterCards: loopContext.characterCards,
-      ...seams,
+      ...surroundings.seams[plan.section],
     };
     const options: GenerateTextOptions = {
       providerId: registry.getTaskProvider('draftRevision'),
@@ -939,6 +1122,13 @@ export function describeReviseRound(round: ReviseRound): string {
   const parts: string[] = [
     `검사 ${round.round}: 연속성 ${continuityOnly}건(높음 ${highContinuity - highConsistency}) · 내부 모순 ${consistency.length}건(높음 ${highConsistency}) · 비평 ${round.critiqueIssues.length}건 · 차단 ${round.blocking}`,
   ];
+
+  if (round.restoredSections !== undefined) {
+    const sections: string = round.restoredSections
+      .map((section) => `${section + 1}구간`)
+      .join(', ');
+    parts.push(`새 모순이 생긴 문단을 고치기 전으로 되돌림: ${sections}`);
+  }
 
   if (round.passed) {
     parts.push('통과');

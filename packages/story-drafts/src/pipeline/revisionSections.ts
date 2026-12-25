@@ -191,7 +191,7 @@ export function copiesNeighbourSeam(text: string, seams: SectionSeams): boolean 
   return copiesPreceding || copiesFollowing;
 }
 
-function longestFragment(quote: string): string {
+export function longestFragment(quote: string): string {
   const fragments: string[] = quote
     .split(/…|\.\.\./)
     .map((fragment) => fragment.trim())

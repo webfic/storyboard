@@ -36,6 +36,17 @@ describe("DraftParagraphRevisionPrompt golden", () => {
     expect(DraftParagraphRevisionPrompt.build(bare, variant)).toMatchSnapshot()
   })
 
+  it("tells a call on gathered paragraphs what they are, and keeps the opening the section calls share (#384)", () => {
+    const section = DraftParagraphRevisionPrompt.build(full)
+    const { precedingText, followingText, ...withoutSeams } = full
+    const gathered = DraftParagraphRevisionPrompt.build({ ...withoutSeams, isGathered: true })
+
+    expect(gathered.system).toBe(section.system)
+    expect(gathered.userPrefix).toBe(section.userPrefix)
+    expect(gathered.user).toMatchSnapshot()
+    expect(section.user).not.toContain("(중략)")
+  })
+
   it("shares its length limit and its context with the rewrite of a whole section", () => {
     const whole = DraftRevisionPrompt.build({ ...full, body: "엘리아가 교실로 들어왔다.\n\n준이 따라왔다." })
 

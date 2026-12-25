@@ -29,6 +29,7 @@ import type {
 } from '@storyboard/story-ai';
 
 import { runCallsTogetherAfterFirst } from '#drafts/pipeline/parallelCalls';
+import { sendAgainWhenSlow, type ReviewCheckCallOptions } from '#drafts/pipeline/slowReviewCheck';
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import { findNarratorPhraseOveruse, toNarratorPhraseIssue } from '#drafts/pipeline/narratorPhrases';
 import { findStatedCountMismatches, toStatedCountIssue } from '#drafts/pipeline/statedCounts';
@@ -276,6 +277,12 @@ interface ReviewCheckResults {
   consistencyIssues: Awaited<ReturnType<StoryboardAiService['checkConsistency']>>;
   critiqueIssues: Awaited<ReturnType<StoryboardAiService['critiqueDraft']>>;
 }
+
+type ReviewCheckSenders = {
+  readonly [Check in keyof ReviewCheckResults]: (
+    callOptions: ReviewCheckCallOptions,
+  ) => Promise<ReviewCheckResults[Check]>;
+};
 
 interface ReviewEvaluation {
   blocking: number;
@@ -628,33 +635,53 @@ export class ReviseLoop {
       ...(addressFact === undefined ? [] : [addressFact]),
     ];
 
-    const [continuityIssues, consistencyIssues, critiqueIssues] = await Promise.all([
-      aiService.checkContinuity(body, continuityFacts, {
-        providerId: registry.getTaskProvider('continuityCheck'),
-        attribution,
-        ...(loopContext.secretLines === undefined ? {} : { secrets: loopContext.secretLines }),
-      }),
-      aiService.checkConsistency(body, continuityFacts, {
-        providerId: registry.getTaskProvider('draftConsistency'),
-        attribution,
-      }),
-      aiService.critiqueDraft(
-        {
-          body,
-          intent: loopContext.intent,
-          beats: loopContext.beats,
-          characters: loopContext.characterNames,
-          characterCards: loopContext.characterCards,
-          facts: loopContext.factLines,
-          styleConstraints: loopContext.styleConstraints,
-          qualityCriteria: loopContext.qualityCriteria,
-          styleDirective: loopContext.styleDirective,
-        },
-        { providerId: registry.getTaskProvider('draftCritique'), attribution },
-      ),
-    ]);
+    return await this.runChecksTogether({
+      continuityIssues: (callOptions) =>
+        aiService.checkContinuity(body, continuityFacts, {
+          providerId: registry.getTaskProvider('continuityCheck'),
+          attribution,
+          ...(loopContext.secretLines === undefined ? {} : { secrets: loopContext.secretLines }),
+          ...callOptions,
+        }),
+      consistencyIssues: (callOptions) =>
+        aiService.checkConsistency(body, continuityFacts, {
+          providerId: registry.getTaskProvider('draftConsistency'),
+          attribution,
+          ...callOptions,
+        }),
+      critiqueIssues: (callOptions) =>
+        aiService.critiqueDraft(
+          {
+            body,
+            intent: loopContext.intent,
+            beats: loopContext.beats,
+            characters: loopContext.characterNames,
+            characterCards: loopContext.characterCards,
+            facts: loopContext.factLines,
+            styleConstraints: loopContext.styleConstraints,
+            qualityCriteria: loopContext.qualityCriteria,
+            styleDirective: loopContext.styleDirective,
+          },
+          { providerId: registry.getTaskProvider('draftCritique'), attribution, ...callOptions },
+        ),
+    });
+  }
 
-    return { continuityIssues, consistencyIssues, critiqueIssues };
+  private async runChecksTogether(checks: ReviewCheckSenders): Promise<ReviewCheckResults> {
+    let isRoundOver: boolean = false;
+    const isAnswerStillWanted = (): boolean => !isRoundOver && !this.isCancelled();
+
+    try {
+      const [continuityIssues, consistencyIssues, critiqueIssues] = await Promise.all([
+        sendAgainWhenSlow(checks.continuityIssues, isAnswerStillWanted),
+        sendAgainWhenSlow(checks.consistencyIssues, isAnswerStillWanted),
+        sendAgainWhenSlow(checks.critiqueIssues, isAnswerStillWanted),
+      ]);
+
+      return { continuityIssues, consistencyIssues, critiqueIssues };
+    } finally {
+      isRoundOver = true;
+    }
   }
 
   private async applySectionRevisions(

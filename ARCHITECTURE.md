@@ -360,8 +360,9 @@ focal: <캐릭터 uuid>    # 선택: 초점 인물
 - `tense`는 `proseConventionLines`가 고정하는 시제를 정한다. 지정하지 않으면 과거형이다.
 - `voice`는 서술 문장의 목소리이며, 검수의 «서술자 목소리 이탈» 항목이 이 값을 기준으로 삼는다.
   `voice` 줄이 따옴표로 묶은 문구는 서술자의 고정 문구로 보고, 검수가 라운드마다 씬 본문에서 세어 씬당
-  상한(`generation.catchphrase.narratorSceneLimit`)을 넘으면 막힘 반복 지적으로 더한다. 반복 지적은 발췌가
-  든 구간마다 재작성되고(다른 지적은 발췌가 처음 나오는 구간 하나), 검수가 끝나도 넘으면 경고가 난다.
+  상한(`generation.catchphrase.narratorSceneLimit`)을 넘으면 막힘 반복 지적으로 더한다. 발췌가 여러 구간에
+  든 반복 지적은 그 문단을 모아 한 호출로 고치고(§8.0 «재작성의 답»), 다른 지적은 발췌가 처음 나오는 구간
+  하나에서 고친다. 검수가 끝나도 넘으면 경고가 난다.
 
 **해석 순서는 씬(`structure.yaml`의 `narrator`) > 장(`chapters.yaml`) > 프로젝트 기본**이다. 초점 인물은 서술자 카드의
 `focal`이다. 참조한 서술자 카드가 없으면 조용히 기본값으로
@@ -742,8 +743,8 @@ statements: []
 | `run.json` | 형식 `version`(지금은 2), `kind`(`draft-generate`, 생성에 이어지지 않은 검수의 `draft-revise`, run 밖의 호출을 모으는 `ambient`), `status`(`running`·`completed`·`failed`·`cancelled`), 시작·종료 시각, 대상 씬, 실패 메시지, 함께 보낼 수 있던 호출 수 `callLimits`(한 단계 `stage`, 제한이 있는 프로바이더마다 `providers.<id>`; 0.20.3 까지의 기록에는 없다) |
 | `plan.json` | 씬 파이프라인이 돌았을 때: 적용된 스테이지 순서(`stageIds`)와 그 시점의 스테이지 카탈로그(이름·필수·선택·대체·선행 조건). 순서에 없는 카탈로그 행이 실행되지 않은 스테이지다. 연대기를 쓴 씬은 `chronology`도 남는다: 앞 씬과의 간격 `gap`, 생성에 알린 사건과 그 줄 `told[{event, line}]`, 검사에만 준 사건과 줄과 까닭 `checkOnly[{event, line, why}]`(`secret`·`no-knower`), 8줄을 넘어 뺀 사건 `overLimit`. 시각표(`timetable`)가 남은 씬은 그 인물 id의 이름 `castNames`도 남아, 추적만 읽는 도구가 카드를 읽지 않고 이름을 보인다 |
 | `stages/NNNNN.json` | 스테이지 또는 파이프라인 앞뒤 단계(`resolveSceneBeats`·`refreshChapterSummaries`·`updateStoryState`·`reviseLoop`) 한 번의 실행: 순번, 스테이지 id, `completed`·`failed`, 시작 시각·소요, 그 안에서 나간 호출 수, 실패 메시지. 함께 돈 단계는 시각이 겹치므로 어느 호출이 어느 단계의 것인지는 호출의 `tag.stage` 로 본다. 형식 1(0.20.2 까지)은 단계가 하나씩만 돌아, 첫 호출 번호 `firstCallSequence` 와 호출 수로 그 단계의 호출을 셌다 |
-| `calls/NNNNN.json` | 호출 한 건: 작업 이름, 프로바이더·모델, 요청 파라미터, 메시지별 본문 해시와 글자 수, 응답 해시·글자 수·끊김 여부와 프로바이더가 준 종료 사유 원문 `stopReason`(또는 오류 메시지), 토큰·비용, 시작 시각·소요, 태그(스테이지 안에서 나간 호출은 `tag.stage` 에 스테이지 id; 뼈대는 호출 번호 `skeletonCallIndex`·비트 번호 `beatIds`·`attempt`, 대사 다듬기는 인물 이름 `subject`·`attempt`, 살붙임은 구간 번호 `expansionSectionIndex`·그 구간이 쓴 비트 `beatIds`·`attempt`, 검수 재작성은 `revisionSectionIndex`·`attempt`; 재시도면 `retryReason`. 0.17.2 까지의 기록은 단계와 상관없이 `sectionIndex` 하나를 썼다) |
-| `events/NNNNN.json` | 호출 사이에 본문에 일어난 일 한 건: `output-rejected`(반려된 시도와 그 까닭, 반려된 본문), `output-kept-despite-violations`(재시도가 다해 위반이 남은 채 채택한 판, `attempt` 가 그 판의 시도 번호), `text-trimmed`(잘라내기 전후 본문과 규칙), `scene-breaks-restored`(장면 구분을 되살린 전후), `section-measured`(구간의 목표·뼈대·살붙임·최종 글자 수와, 그 구간이 쓴 비트 번호 `beatNumbers`. 비트는 `locateSkeletonBeats` 가 찾은 뼈대 문단에서 셈하고, 찾지 못하면 뼈대 호출마다 쓴 문단으로 대신 센다(호출 하나의 비트가 두 구간에 모두 적힐 수 있다). `startOffset` 은 살붙임이 끝난 원고에서 그 구간이 시작하는 글자 위치), `text-measured`(스테이지가 작업 중인 원고의 길이를 바꿨을 때 그 전후 글자 수 `lengths.before`·`after`. 검수 루프도 시작과 끝의 길이를 한 건 남긴다), `beats-checked`(뼈대가 비트를 담았는지 본 판정: 비트 번호·글·`present`/`missing`/`reversed`. 뼈대 기준이다. `trace.checkFinalBeats` 를 켜면 끝난 원고 기준의 판정이 `rule: final-draft` 로 한 건 더 남는다. 검수 루프가 이어지는 생성에서는 그 루프가 끝난 원고가 대상이고, 루프가 중단되거나 실패하면 판정하지 않는다), `dialogue-polished`(인물 한 명의 대사 다듬기 응답 하나: `subject` 가 인물, `lines` 에 번호별 뼈대 대사·다듬은 대사·반영 여부와 줄 단위 반려 까닭, `reasons` 에 장면 단위 반려 까닭), `revision-checked`(검수 회차의 검사 결과 한 줄과 재작성 지시, `attempt` 가 회차), `revision-accepted`·`revision-rejected`(검수가 다시 쓴 구간의 전후 본문과, 기각이면 `rule` 에 까닭; `revisionSectionIndex` 는 장면 구분으로 나눈 검수 구간 번호), `stage-reused`(멈춘 실행을 이어 할 때 건너뛴 스테이지 하나, `subject` 가 스테이지 id), `section-reused`(이어 한 살붙임이 그대로 쓴 구간 하나, `expansionSectionIndex`), `warning`(스테이지가 낸 경고 한 줄). 스테이지 id·그 단계의 구간 번호(`skeletonCallIndex`·`expansionSectionIndex`·`revisionSectionIndex`)·시도 번호가 붙는다 |
+| `calls/NNNNN.json` | 호출 한 건: 작업 이름, 프로바이더·모델, 요청 파라미터, 메시지별 본문 해시와 글자 수, 응답 해시·글자 수·끊김 여부와 프로바이더가 준 종료 사유 원문 `stopReason`(또는 오류 메시지), 토큰·비용, 시작 시각·소요, 태그(스테이지 안에서 나간 호출은 `tag.stage` 에 스테이지 id; 뼈대는 호출 번호 `skeletonCallIndex`·비트 번호 `beatIds`·`attempt`, 대사 다듬기는 인물 이름 `subject`·`attempt`, 살붙임은 구간 번호 `expansionSectionIndex`·그 구간이 쓴 비트 `beatIds`·`attempt`, 검수 재작성은 `revisionSectionIndex`·`attempt`(여러 구간의 문단을 모아 고친 호출은 구간 번호 없이 `attempt` 만); 재시도면 `retryReason`. 0.17.2 까지의 기록은 단계와 상관없이 `sectionIndex` 하나를 썼다) |
+| `events/NNNNN.json` | 호출 사이에 본문에 일어난 일 한 건: `output-rejected`(반려된 시도와 그 까닭, 반려된 본문), `output-kept-despite-violations`(재시도가 다해 위반이 남은 채 채택한 판, `attempt` 가 그 판의 시도 번호), `text-trimmed`(잘라내기 전후 본문과 규칙), `scene-breaks-restored`(장면 구분을 되살린 전후), `section-measured`(구간의 목표·뼈대·살붙임·최종 글자 수와, 그 구간이 쓴 비트 번호 `beatNumbers`. 비트는 `locateSkeletonBeats` 가 찾은 뼈대 문단에서 셈하고, 찾지 못하면 뼈대 호출마다 쓴 문단으로 대신 센다(호출 하나의 비트가 두 구간에 모두 적힐 수 있다). `startOffset` 은 살붙임이 끝난 원고에서 그 구간이 시작하는 글자 위치), `text-measured`(스테이지가 작업 중인 원고의 길이를 바꿨을 때 그 전후 글자 수 `lengths.before`·`after`. 검수 루프도 시작과 끝의 길이를 한 건 남긴다), `beats-checked`(뼈대가 비트를 담았는지 본 판정: 비트 번호·글·`present`/`missing`/`reversed`. 뼈대 기준이다. `trace.checkFinalBeats` 를 켜면 끝난 원고 기준의 판정이 `rule: final-draft` 로 한 건 더 남는다. 검수 루프가 이어지는 생성에서는 그 루프가 끝난 원고가 대상이고, 루프가 중단되거나 실패하면 판정하지 않는다), `dialogue-polished`(인물 한 명의 대사 다듬기 응답 하나: `subject` 가 인물, `lines` 에 번호별 뼈대 대사·다듬은 대사·반영 여부와 줄 단위 반려 까닭, `reasons` 에 장면 단위 반려 까닭), `revision-checked`(검수 회차의 검사 결과 한 줄과 재작성 지시, `attempt` 가 회차), `revision-accepted`·`revision-rejected`(검수가 다시 쓴 구간의 전후 본문과, 기각이면 `rule` 에 까닭; `revisionSectionIndex` 는 장면 구분으로 나눈 검수 구간 번호. `rule` 이 `new-contradiction` 이면 마지막 검사 뒤에 되돌린 것이고, 전후 본문은 구간이 아니라 그 문단이다), `stage-reused`(멈춘 실행을 이어 할 때 건너뛴 스테이지 하나, `subject` 가 스테이지 id), `section-reused`(이어 한 살붙임이 그대로 쓴 구간 하나, `expansionSectionIndex`), `warning`(스테이지가 낸 경고 한 줄). 스테이지 id·그 단계의 구간 번호(`skeletonCallIndex`·`expansionSectionIndex`·`revisionSectionIndex`)·시도 번호가 붙는다 |
 | `blobs/<sha256>.txt` | 프롬프트·응답 본문. 같은 본문은 한 번만 저장한다 |
 
 생성에 이어 도는 검수 루프는 같은 run 에 적는다. 검수가 생성의 마지막 기록과 함께 돌면 run 은 둘 다 끝났을 때 닫히고, 생성이 성공했으면 `status` 는 검수의 결과를 따른다. 모델 호출이 한 번도 없던 run(캐시 적중 등)은 끝날 때 지운다. 호출이 끝날 때마다 파일 하나를 쓰므로 실패하거나 중단된 run 도 그때까지의 기록이 남는다. 본문에 원고가 들어가므로 캐시에만 두며, 같은 종류·같은 씬의 run 은 최근 `trace.keepRuns`(기본 3)회만 남긴다. 기록은 생성에 영향을 주지 않고, 쓰지 못하면 경고만 남기고 생성은 계속된다. 형식의 스키마는 `packages/story-contracts/src/contracts/generationTrace.ts` 에 있다.
@@ -902,8 +903,8 @@ buildPersonas
 
 **함께 보내는 호출** — 앞 호출의 결과를 프롬프트에 싣지 않는 호출은 한 단계 안에서 `generation.calls.together`(기본 4)건까지 함께 보낸다(`pipeline/parallelCalls.ts`):
 인물 페르소나, 배우 뼈대의 행동 제안, 인물별 대사 다듬기, 교정 조각, 검수의 구간 재작성. 다듬기와 재작성은 공통 앞부분의 프롬프트
-캐시를 쓰도록 첫 호출을 먼저 끝낸다. 재작성이 읽는 이웃 구간은 그 회차에 고치기 전의 글이라, 이웃한 구간도
-함께 보낸다. 결과와 경고는 끝난 순서가 아니라 인물·조각·구간의 순서로 모은다. 한 호출이 실패하면 새 호출을
+캐시를 쓰도록 첫 호출을 먼저 끝낸다(재작성에서 모은 문단의 호출이 앞서 나갔으면 그것이 첫 호출이다). 재작성이 읽는
+이웃 구간은 구간들을 고치기 전의 글이라, 이웃한 구간도 함께 보낸다. 결과와 경고는 끝난 순서가 아니라 인물·조각·구간의 순서로 모은다. 한 호출이 실패하면 새 호출을
 보내지 않고, 이미 보낸 호출이 끝난 뒤에 실패를 알린다. 뼈대는 앞글을 이어 쓰므로 차례로 쓴다. 단계가 함께 보내도
 프로바이더의 제한(`providers.<id>.callsTogether`)을 넘는 호출은 프로바이더 앞에서 차례를 기다리므로, 실제로 함께 도는 수는
 둘 가운데 작은 쪽이다. 여러 단계가 겹쳐 돌 때도 프로바이더의 제한은 모두를 합쳐 센다.
@@ -950,6 +951,16 @@ buildPersonas
 넣는다(`draftParagraphRevision`, `pipeline/paragraphRewrites.ts`). 적히지 않은 문단은 글자 그대로 남는다.
 목록을 읽을 수 없거나 출력 한도에서 잘린 구간만 통째로 다시 쓰게 한다(`draftRevision`). 두 호출의 작업 이름은
 같은 `draftRevision`이고, 답을 받아들일지는 문단을 합친 구간 전체를 보고 판정한다.
+
+발췌가 두 구간 이상에 든 반복 지적은 구간마다 보내지 않는다. 되풀이된 말이 든 문단과 그 앞뒤 문단을 장면 곳곳에서
+모아 한 호출로 먼저 고치고(`pipeline/sharedRepetitions.ts`), 구간의 호출은 고친 글에 나머지 지적만 받는다. 구간마다
+보내면 서로의 답을 보지 못해 «한 곳만 남겨라»에 모두가 지우거나 모두가 같은 새 말을 골랐다(기록 5번 가운데 4번).
+모은 답을 읽을 수 없거나 출력 한도에서 잘리면 그 지적도 구간마다 보낸다.
+
+**재작성이 새로 쓴 모순** — 마지막 검사가 찾은 높음 연속성·내부 모순 지적은 고칠 회차가 남아 있지 않다. 그 문장(지적의
+원문, 또는 이유가 «»로 옮긴 글)이 본문에 한 번만 있고 바로 앞 재작성이 새로 쓴 문단에 있으면, 그 문단만 고치기 전의
+글로 되돌린다(`pipeline/newContradictions.ts`, 모델 호출 없음). 높음 지적 때문에 고친 구간의 문단은 되돌리지 않는다.
+되돌린 지적을 뺀 나머지로 통과를 다시 판정하며, 되돌린 글을 또 검사하지는 않는다.
 
 **1. 뼈대(`sceneSkeleton`)** — 사건 순서·등장·종료 지점이 한 문맥에서 확정되므로, 뒤 단계가 상태를
 실어 나를 필요 자체가 없다. 목표 분량의 **1/3**을 뼈대에 배분한다. 뼈대가 얇으면 살붙임이 15배 확장을

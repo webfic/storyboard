@@ -26,6 +26,8 @@ import { computeCompletions } from '@/commands/completion';
 
 const enabledKey = 'providers.claude-code.enabled';
 const acknowledgedKey = 'providers.claude-code.riskAcknowledged';
+const callsKey = 'providers.claude-code.callsTogether';
+const callsAcceptedKey = 'providers.claude-code.callsTogetherAcknowledged';
 
 function writeJson(file: string, value: unknown): void {
   writeFileSync(file, JSON.stringify(value));
@@ -327,6 +329,37 @@ describe('the hidden subscription provider: the registry gate', () => {
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('구독 한도');
   });
+
+  it.each([
+    ['three when nothing is set', {}, 3],
+    ['fewer when the home file says so', { [callsKey]: 2 }, 2],
+    ['three when a raised number was not accepted', { [callsKey]: 6 }, 3],
+    ['three when another number was accepted', { [callsKey]: 6, [callsAcceptedKey]: 5 }, 3],
+    ['the raised number once it was accepted', { [callsKey]: 6, [callsAcceptedKey]: 6 }, 6],
+  ])('runs %s, however many calls arrive together (#374, #389)', async (_name, home, limit) => {
+    const runner = new FakeRunner([resultLine({ result: '글' })]);
+    const registry = createRegistry({ [enabledKey]: true, [acknowledgedKey]: true, ...home }, runner);
+
+    await Promise.all(
+      Array.from({ length: 8 }, () => registry.generateWithProvider('claude-code', userRequest)),
+    );
+
+    expect(runner.requests).toHaveLength(8);
+    expect(runner.maxRunningCount).toBe(limit);
+  });
+
+  it('gives the turn of a failed call to the next one (#374)', async () => {
+    const runner = new FakeRunner([], { exitCode: 1, stderr: '실패' });
+    const registry = createRegistry({ [enabledKey]: true, [acknowledgedKey]: true }, runner);
+
+    const outcomes = await Promise.allSettled(
+      Array.from({ length: 5 }, () => registry.generateWithProvider('claude-code', userRequest)),
+    );
+
+    expect(outcomes.every((outcome) => outcome.status === 'rejected')).toBe(true);
+    expect(runner.requests).toHaveLength(5);
+    expect(runner.maxRunningCount).toBe(3);
+  });
 });
 
 describe('the hidden subscription provider: the call', () => {
@@ -406,32 +439,6 @@ describe('the hidden subscription provider: the call', () => {
     const runner = new FakeRunner([resultLine({ result: '끊긴 글', stop_reason: 'max_tokens' })]);
 
     expect((await createProvider(runner).generate(userRequest)).isTruncated).toBe(true);
-  });
-
-  it('runs three children at a time however many calls arrive together (#374)', async () => {
-    const runner = new FakeRunner([resultLine({ result: '글' })]);
-    const provider = createProvider(runner);
-
-    await Promise.all([1, 2, 3, 4, 5, 6, 7].map(() => provider.generate(userRequest)));
-
-    expect(runner.requests).toHaveLength(7);
-    expect(runner.maxRunningCount).toBe(3);
-  });
-
-  it('gives the turn of a failed call to the next one (#374)', async () => {
-    const failingRunner = new FakeRunner([], { exitCode: 1, stderr: '실패' });
-    const failingProvider = createProvider(failingRunner);
-
-    const failures = await Promise.allSettled(
-      [1, 2, 3, 4, 5].map(() => failingProvider.generate(userRequest)),
-    );
-    const runner = new FakeRunner([resultLine({ result: '글' })]);
-    const provider = createProvider(runner);
-    await Promise.all([1, 2, 3, 4].map(() => provider.generate(userRequest)));
-
-    expect(failures.every((failure) => failure.status === 'rejected')).toBe(true);
-    expect(failingRunner.requests).toHaveLength(5);
-    expect(runner.maxRunningCount).toBe(3);
   });
 
   it('hands the signal that drops a call to the child (#387)', async () => {

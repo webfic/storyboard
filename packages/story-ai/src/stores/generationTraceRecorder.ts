@@ -12,6 +12,7 @@ import {
   traceRunHeaderRelativePath,
   traceRunHeaderSchema,
   traceRunRelativeDirectory,
+  type CallLimits,
   type TraceBeatVerdict,
   type TraceDialogueLineChange,
   type TraceCallRecord,
@@ -40,6 +41,7 @@ export interface GenerationTraceRecorderDependencies {
   readonly isEnabled: () => boolean;
   readonly keepRunCount: () => number;
   readonly isFinalBeatCheckEnabled: () => boolean;
+  readonly getCallLimits: () => CallLimits;
 }
 
 export interface TraceRunOpening {
@@ -353,6 +355,7 @@ export class GenerationTraceRecorder {
       status: 'running',
       startedAt: startedAt.toISOString(),
       subject: opening.subject ?? {},
+      callLimits: this.dependencies.getCallLimits(),
     };
     const run: OpenTraceRun = {
       header,

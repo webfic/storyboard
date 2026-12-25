@@ -45,11 +45,15 @@ export class ProofreadDraftStage implements ISceneStage {
       { primary: run.sceneRef },
     );
 
-    const proofread: ProofreadChunk[] = await runCallsTogether(chunks, async (chunk, index) => {
-      assertNotCancelled(run.shouldCancel);
-      run.onProgress?.('proofreadDraft', index + 1, chunks.length);
-      return await this.proofreadChunk(run, chunk, { allowedText, options });
-    });
+    const proofread: ProofreadChunk[] = await runCallsTogether(
+      chunks,
+      run.callLimits.stage,
+      async (chunk, index) => {
+        assertNotCancelled(run.shouldCancel);
+        run.onProgress?.('proofreadDraft', index + 1, chunks.length);
+        return await this.proofreadChunk(run, chunk, { allowedText, options });
+      },
+    );
 
     stageWarnings.push(...proofread.flatMap((chunk) => chunk.warnings));
     run.draftBody = proofread.map((chunk) => chunk.text).join('');

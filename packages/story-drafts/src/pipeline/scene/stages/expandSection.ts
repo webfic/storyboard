@@ -65,6 +65,7 @@ import {
   type SceneWarning,
 } from '@storyboard/story-model';
 import {
+  findSmallerCallLimit,
   formatBackgroundFactConflict,
   type SceneStageId,
   type StyleDirective,
@@ -369,7 +370,11 @@ export class ExpandSectionStage implements ISceneStage {
     };
 
     try {
-      await runCallsTogether(plan.threads, async (thread) => await this.expandThread(work, thread));
+      await runCallsTogether(
+        plan.threads,
+        run.callLimits.stage,
+        async (thread) => await this.expandThread(work, thread),
+      );
     } finally {
       this.reportMeasuredSections(work);
     }
@@ -534,7 +539,10 @@ export class ExpandSectionStage implements ISceneStage {
 
     return {
       sections,
-      threads: planSectionThreads(sections),
+      threads: planSectionThreads(
+        sections,
+        findSmallerCallLimit(run.callLimits, [run.providers.sceneSectionExpansion]),
+      ),
       targetLengths,
       coordinatesBySection,
       placesBySection,

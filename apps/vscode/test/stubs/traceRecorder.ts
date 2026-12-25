@@ -1,4 +1,5 @@
 import { GenerationTraceRecorder } from '@storyboard/story-ai';
+import { defaultCallLimits } from '@storyboard/story-contracts';
 
 export function createSwitchedOffTraceRecorder(): GenerationTraceRecorder {
   return new GenerationTraceRecorder({
@@ -6,6 +7,7 @@ export function createSwitchedOffTraceRecorder(): GenerationTraceRecorder {
     logger: {} as never,
     isEnabled: () => false,
     keepRunCount: () => 0,
-    isFinalBeatCheckEnabled: () => false
+    isFinalBeatCheckEnabled: () => false,
+    getCallLimits: () => defaultCallLimits
   })
 }

@@ -4,10 +4,11 @@ import { stubSummaries } from '../../../stubs/summaries';
 import { createSwitchedOffTraceRecorder } from '../../../stubs/traceRecorder';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type {
-  ContinuityIssueLike,
-  DraftCritiqueIssue,
-  StyleDirective,
+import {
+  defaultCallLimits,
+  type ContinuityIssueLike,
+  type DraftCritiqueIssue,
+  type StyleDirective,
 } from '@storyboard/story-contracts';
 import {
   NodeUri,
@@ -209,7 +210,10 @@ async function reviseAlleyScene(fs: InMemoryFileSystem): Promise<void> {
   const useCase = new ReviseDraftUseCase({
     logger: { info: () => undefined, warn: () => undefined, error: () => undefined } as never,
     fileSystem: fs,
-    configBridge: { getSceneGenerationTuning: () => ({}) } as never,
+    configBridge: {
+      getSceneGenerationTuning: () => ({}),
+      getCallLimits: () => defaultCallLimits,
+    } as never,
     generator: 'storyboard@0.0.0-test',
     project: new ProjectRepository(fs),
     scenes,

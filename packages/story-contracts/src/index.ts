@@ -28,6 +28,7 @@ export {
   acceptsReasoningEffort,
   acceptsMaxTokens,
   getProviderTransport,
+  getDefaultCallsTogether,
   requiresSubscriptionRiskNotice,
   replacedModelMessage,
   chooseModelCommand,
@@ -43,6 +44,16 @@ export {
   unknownProviderMessage,
   riskNotAcknowledgedMessage,
 } from '#contracts/contracts/providerCatalog';
+export type { CallLimits } from '#contracts/contracts/callLimits';
+export {
+  defaultCallLimits,
+  fewestCallsTogether,
+  findSmallerCallLimit,
+  isCallsTogetherInRange,
+  mostCallsTogether,
+  providerCallsAcknowledgedKey,
+  providerCallsTogetherKey,
+} from '#contracts/contracts/callLimits';
 export type {
   AiTaskName,
   UsageCacheAmount,

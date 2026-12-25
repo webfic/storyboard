@@ -16,6 +16,7 @@ import {
   type ActedBeat,
   type BeatNote,
 } from '#drafts/pipeline/beatActors';
+import { runCallsTogether } from '#drafts/pipeline/parallelCalls';
 import { characterSpeechToOthers } from '#drafts/pipeline/scene/characterVoices';
 import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
@@ -116,13 +117,13 @@ class BeatActingSession {
     this.run.onProgress?.('actBeats', index + 1, this.beats.length);
     const turn: BeatTurn = this.createTurn(index, beat);
 
-    const proposals: CastProposal[] = await Promise.all(
-      beat.cast.map(
-        async (name): Promise<CastProposal> => ({
-          name,
-          proposal: await this.propose(name, turn),
-        }),
-      ),
+    const proposals: CastProposal[] = await runCallsTogether(
+      beat.cast,
+      this.run.callLimits.stage,
+      async (name): Promise<CastProposal> => ({
+        name,
+        proposal: await this.propose(name, turn),
+      }),
     );
     const { merged, reviewed }: ReviewedBeatPassage = await this.arbitrateUntilAccepted(
       turn,

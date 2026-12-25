@@ -7,6 +7,7 @@ import { createSwitchedOffTraceRecorder } from "../../../stubs/traceRecorder"
 import * as vscode from "vscode"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { defaultCallLimits, type CallLimits } from "@storyboard/story-contracts"
 import {
   draftPath,
   computeSceneInputHash,
@@ -150,6 +151,8 @@ interface ConfigBridgeStub {
   readonly isAiContextCondenseEnabled: () => boolean
   readonly getSectionOutputLimit: () => number
   readonly getSceneGenerationTuning: () => Record<string, number>
+  readonly getCallLimits: () => CallLimits
+  readonly getStageCallsTogether: () => number
   readonly isBeatLocationEnabled: () => boolean
   readonly getSeed: () => number | undefined
 }
@@ -163,6 +166,8 @@ function createConfigBridge(overrides: Partial<ConfigBridgeStub> = {}): ConfigBr
     isAiContextCondenseEnabled: () => false,
     getSectionOutputLimit: () => 7000,
     getSceneGenerationTuning: () => ({}),
+    getCallLimits: () => defaultCallLimits,
+    getStageCallsTogether: () => defaultCallLimits.stage,
     isBeatLocationEnabled: () => false,
     getSeed: () => undefined,
     ...overrides

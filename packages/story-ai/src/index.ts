@@ -60,6 +60,7 @@ export {
   resetPromptVariantRules,
 } from '#ai/prompts/promptVariants';
 export { AiProviderRegistry, createAiProviderRegistry } from '#ai/providers/providerRegistry';
+export { CallTurns } from '#ai/providers/callTurns';
 export type { ChatGptLogoutResult } from '#ai/providers/chatGptLoginFlow';
 export { ChatGptLoginFlow } from '#ai/providers/chatGptLoginFlow';
 export { ChatGptOAuthError } from '#ai/providers/chatGptOAuth';

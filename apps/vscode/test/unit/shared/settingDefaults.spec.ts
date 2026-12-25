@@ -27,7 +27,8 @@ const readers: Readonly<Record<string, (bridge: ConfigBridge) => boolean | numbe
   "trace.keepRuns": (bridge) => bridge.getTraceKeepRuns(),
   "ai.seed": (bridge) => bridge.getSeed() ?? 0,
   "ai.request.timeoutMinutes": (bridge) => bridge.getRequestTimeoutMs() / (60 * 1000),
-  "generation.beats.locate": (bridge) => bridge.isBeatLocationEnabled()
+  "generation.beats.locate": (bridge) => bridge.isBeatLocationEnabled(),
+  "generation.calls.together": (bridge) => bridge.getStageCallsTogether()
 }
 
 function bridgeReading(values: Readonly<Record<string, unknown>>): ConfigBridge {

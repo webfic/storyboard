@@ -23,6 +23,7 @@ export class BuildPersonasStage implements ISceneStage {
 
     const personasInCastOrder: (readonly [string, string])[] = await runCallsTogether(
       characters,
+      run.callLimits.stage,
       async (character): Promise<readonly [string, string]> => {
         const persona: string = await this.loadOrCreatePersona(run, character, personaOptions);
         finishedCount += 1;

@@ -1816,6 +1816,26 @@ describe('runSceneGenerationPipeline — 살붙임의 갈래 (#378)', () => {
     expect(running.maximumCount).toBe(3);
   });
 
+  it.each([
+    ['one stage sends two', { stage: 2, providers: {} }, 2],
+    ['the provider takes one', { stage: 4, providers: { claude: 1 } }, 1],
+    ['both are raised', { stage: 8, providers: { claude: 8 } }, 3],
+    ['another provider takes one', { stage: 4, providers: { openai: 1 } }, 3],
+  ])('writes as many threads as the calls allow when %s (#389)', async (_name, callLimits, count) => {
+    const running = new RunningCalls();
+    const ai = createThreadedAi(async () => await running.waitFor(2));
+
+    await runSceneGenerationPipeline({
+      ...nineSectionInput,
+      aiService: ai,
+      callLimits,
+      providers: { sceneSectionExpansion: 'claude' },
+    });
+
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(9);
+    expect(running.maximumCount).toBe(count);
+  });
+
   it('puts back the break that closes a thread without writing the section again', async () => {
     const skeletonWithClosingBreaks: string = Array.from({ length: 9 }, (_, index) => {
       const paragraphs: string[] = ['아침', '한낮', '저녁'].map((time) =>

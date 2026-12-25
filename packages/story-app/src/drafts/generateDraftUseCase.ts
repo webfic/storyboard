@@ -443,7 +443,11 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
       (): Promise<void> => this.recordDialogue(inputs, written.pipeline),
       (): Promise<void> => this.recordStoryState(inputs, request, setup, written.pipelineResult),
     ];
-    await runCallsTogether(recordings, async (record) => await record());
+    await runCallsTogether(
+      recordings,
+      this.dependencies.configBridge.getStageCallsTogether(),
+      async (record) => await record(),
+    );
   }
 
   private async recordDialogue(
@@ -617,6 +621,7 @@ export class GenerateDraftUseCase implements IUseCase<GenerateDraftRequest, Gene
       useContextCondense: configBridge.isAiContextCondenseEnabled(),
       sectionOutputLimit: configBridge.getSectionOutputLimit(),
       tuning: configBridge.getSceneGenerationTuning(),
+      callLimits: configBridge.getCallLimits(),
       personaStore: memory.personaStore,
       backgroundStore: memory.backgroundStore,
       backgroundFactConflictStore: memory.backgroundFactConflictStore,

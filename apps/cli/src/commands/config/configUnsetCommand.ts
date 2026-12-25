@@ -3,9 +3,13 @@ import type { CommandContext, CommandOutcome } from '@/commands/outcome';
 import type { CommandSpec } from '@/commands/catalog';
 import { ConfigEditor } from '@/commands/config/configEditor';
 import { findUnsettableKeyProblem, isTaskName, taskKeyPattern } from '@/commands/config/configKeys';
+import {
+  ProviderCallsSetting,
+  providerCallsKeyPattern,
+} from '@/commands/config/providerCallsSetting';
 import { flagString } from '@/cliArguments';
 import { failure, success } from '@/commands/outcomes';
-import type { ConfigValueOrigin } from '@storyboard/story-contracts';
+import type { AiProviderId, ConfigValueOrigin } from '@storyboard/story-contracts';
 
 export class ConfigUnsetCommand implements ICommandHandler {
   public readonly spec: CommandSpec = {
@@ -35,6 +39,12 @@ export class ConfigUnsetCommand implements ICommandHandler {
 
     if (keyProblem !== undefined) {
       return failure(keyProblem);
+    }
+
+    const providerCallsMatch: RegExpExecArray | null = providerCallsKeyPattern.exec(key);
+
+    if (providerCallsMatch !== null) {
+      return new ProviderCallsSetting(container, providerCallsMatch[1] as AiProviderId).unset();
     }
 
     const taskMatch: RegExpExecArray | null = taskKeyPattern.exec(key);

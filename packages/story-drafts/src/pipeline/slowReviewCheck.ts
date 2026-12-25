@@ -7,7 +7,7 @@ export interface ReviewCheckCallOptions {
   readonly traceTag?: TraceCallTag;
 }
 
-type SendReviewCheck<Answer> = (options: ReviewCheckCallOptions) => Promise<Answer>;
+export type SendReviewCheck<Answer> = (options: ReviewCheckCallOptions) => Promise<Answer>;
 
 interface SentReviewCheck<Answer> {
   readonly answer: Promise<Answer>;

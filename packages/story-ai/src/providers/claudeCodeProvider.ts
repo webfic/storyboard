@@ -190,40 +190,6 @@ export function splitCliPrompt(messages: readonly AiMessage[]): {
   return { systemPrompt: systemPrompt.length > 0 ? systemPrompt : fallbackSystemPrompt, prompt };
 }
 
-const maximumRunningCalls: number = 3;
-const waitingTurns: (() => void)[] = [];
-let runningCallCount: number = 0;
-
-async function takeTurn(): Promise<void> {
-  if (runningCallCount < maximumRunningCalls) {
-    runningCallCount += 1;
-    return;
-  }
-
-  await new Promise<void>((startCall) => {
-    waitingTurns.push(startCall);
-  });
-}
-
-function passTurnOn(): void {
-  const startNextCall: (() => void) | undefined = waitingTurns.shift();
-  if (startNextCall === undefined) {
-    runningCallCount -= 1;
-    return;
-  }
-
-  startNextCall();
-}
-
-async function runInTurn<T>(task: () => Promise<T>): Promise<T> {
-  await takeTurn();
-  try {
-    return await task();
-  } finally {
-    passTurnOn();
-  }
-}
-
 function formatResetTime(resetsAtSeconds: number | undefined): string {
   return resetsAtSeconds === undefined
     ? ''
@@ -282,7 +248,7 @@ export class ClaudeCodeProvider implements AiProvider {
   }
 
   public async generate(request: AiGenerateRequest): Promise<AiGenerateResponse> {
-    return runInTurn(() => this.runGeneration(request, undefined, request.signal));
+    return this.runGeneration(request, undefined, request.signal);
   }
 
   public async *generateStream(request: AiGenerateRequest): AsyncIterable<AiStreamChunk> {
@@ -291,15 +257,13 @@ export class ClaudeCodeProvider implements AiProvider {
     let isFinished: boolean = false;
     const abort: AbortController = new AbortController();
 
-    const generation: Promise<AiGenerateResponse> = runInTurn(() =>
-      this.runGeneration(
-        request,
-        (delta) => {
-          deltas.push(delta);
-          wake?.();
-        },
-        abort.signal,
-      ),
+    const generation: Promise<AiGenerateResponse> = this.runGeneration(
+      request,
+      (delta) => {
+        deltas.push(delta);
+        wake?.();
+      },
+      abort.signal,
     ).finally(() => {
       isFinished = true;
       wake?.();

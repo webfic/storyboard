@@ -9,6 +9,7 @@ import type {
 import type {
   BackgroundFactConflict,
   AiProviderId,
+  CallLimits,
   SceneStageId,
   StyleDirective,
   TraceBeatVerdict,
@@ -98,6 +99,7 @@ export interface RunSceneGenerationPipelineInput {
   readonly useContextCondense?: boolean;
   readonly sectionOutputLimit?: number;
   readonly tuning?: SceneGenerationTuning;
+  readonly callLimits?: CallLimits;
   readonly personaStore?: IPersonaMemoryStore;
   readonly backgroundStore?: IBackgroundMemoryStore;
   readonly backgroundFactConflictStore?: IBackgroundFactConflictStore;

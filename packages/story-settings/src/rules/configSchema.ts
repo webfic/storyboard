@@ -4,6 +4,7 @@ import {
   aiProviderIds,
   aiTaskNames,
   decimalSettingStep,
+  fewestCallsTogether,
   getProviderTransport,
   hiddenProviderEnabledKey,
   hiddenProviderIds,
@@ -11,6 +12,9 @@ import {
   isHiddenProvider,
   isOnDecimalStep,
   listAvailableProviderIds,
+  mostCallsTogether,
+  providerCallsAcknowledgedKey,
+  providerCallsTogetherKey,
   requiresSubscriptionRiskNotice,
   unknownProviderMessage,
   type AiProviderId,
@@ -58,6 +62,11 @@ function boundedNumberSchema(
 
 const providerIdSchema: z.ZodType<AiProviderId> = z.enum(aiProviderIds);
 const nonEmptyString: z.ZodString = z.string().trim().min(1);
+const callsTogetherSchema: z.ZodNumber = z
+  .number()
+  .int()
+  .min(fewestCallsTogether)
+  .max(mostCallsTogether);
 
 function buildKnownKeySchemas(): ReadonlyMap<string, z.ZodType> {
   const schemas: Map<
@@ -77,6 +86,7 @@ function buildKnownKeySchemas(): ReadonlyMap<string, z.ZodType> {
 
   for (const providerId of aiProviderIds) {
     schemas.set(`providers.${providerId}.model`, nonEmptyString);
+    schemas.set(providerCallsTogetherKey(providerId), callsTogetherSchema);
   }
 
   for (const providerId of hiddenProviderIds) {
@@ -84,6 +94,7 @@ function buildKnownKeySchemas(): ReadonlyMap<string, z.ZodType> {
 
     if (requiresSubscriptionRiskNotice(providerId)) {
       schemas.set(hiddenProviderRiskAcknowledgedKey(providerId), z.boolean());
+      schemas.set(providerCallsAcknowledgedKey(providerId), callsTogetherSchema);
     }
 
     if (getProviderTransport(providerId) === 'cli') {

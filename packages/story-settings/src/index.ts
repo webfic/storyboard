@@ -25,6 +25,7 @@ export {
   ConfigBridge,
   type ConfigBridgeDependencies,
   type ConfigurationInspection,
+  type ProviderCallLimit,
   type ProviderModelConfig,
   type ReplacedModelSetting,
   type StoryboardConfigurationChangeEventLike,

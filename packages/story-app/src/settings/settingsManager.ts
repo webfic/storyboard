@@ -10,6 +10,7 @@ import type {
   CliProviderConfig,
   ConfigBridge,
   OAuthConnection,
+  ProviderCallLimit,
   ProviderModelConfig,
   ReplacedModelSetting,
   SecretStore,
@@ -163,6 +164,32 @@ export class SettingsManager {
 
   public setCliProviderConfig(providerId: AiProviderId, config: CliProviderConfig): Promise<void> {
     return this.dependencies.configBridge.setCliProviderConfig(providerId, config);
+  }
+
+  public getProviderCallLimit(providerId: AiProviderId): ProviderCallLimit {
+    return this.dependencies.configBridge.getProviderCallLimit(providerId);
+  }
+
+  public needsCallsAcknowledgement(providerId: AiProviderId, callsTogether: number): boolean {
+    return this.dependencies.configBridge.needsCallsAcknowledgement(providerId, callsTogether);
+  }
+
+  public setProviderCallsTogether(providerId: AiProviderId, callsTogether: number): Promise<void> {
+    return this.dependencies.configBridge.setProviderCallsTogether(providerId, callsTogether);
+  }
+
+  public acknowledgeProviderCallsTogether(
+    providerId: AiProviderId,
+    callsTogether: number,
+  ): Promise<void> {
+    return this.dependencies.configBridge.acknowledgeProviderCallsTogether(
+      providerId,
+      callsTogether,
+    );
+  }
+
+  public clearProviderCallsTogether(providerId: AiProviderId): Promise<void> {
+    return this.dependencies.configBridge.clearProviderCallsTogether(providerId);
   }
 
   public onDidChange(listener: () => void): DisposableHandle {

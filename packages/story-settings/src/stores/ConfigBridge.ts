@@ -5,14 +5,20 @@ import {
   aiTaskNames,
   type AiProviderId,
   type AiTaskName,
+  type CallLimits,
+  getDefaultCallsTogether,
   getDefaultModelId,
   hiddenProviderEnabledKey,
   hiddenProviderIds,
   hiddenProviderRiskAcknowledgedKey,
+  isCallsTogetherInRange,
   isHiddenProvider,
   isModelInCatalogForProvider,
   listAvailableProviderIds,
+  providerCallsAcknowledgedKey,
+  providerCallsTogetherKey,
   providerCatalog,
+  requiresSubscriptionRiskNotice,
   storyboardModelCatalog,
   findModelProfile,
   type ModelProfile,
@@ -44,6 +50,12 @@ export interface ProviderModelConfig {
 export interface CliProviderConfig {
   readonly command?: string;
   readonly timeoutMs?: number;
+}
+
+export interface ProviderCallLimit {
+  readonly callsTogether: number | undefined;
+  readonly origin: 'user' | 'default';
+  readonly unacknowledged?: number;
 }
 
 interface RawTaskRoute {
@@ -203,6 +215,66 @@ export class ConfigBridge {
     if (config.timeoutMs !== undefined) {
       await this.updateHomeValue(`providers.${providerId}.timeoutMs`, config.timeoutMs);
     }
+  }
+
+  public getStageCallsTogether(): number {
+    return this.readIntegerSetting('generation.calls.together');
+  }
+
+  public getProviderCallLimit(providerId: AiProviderId): ProviderCallLimit {
+    const defaultCount: number | undefined = getDefaultCallsTogether(providerId);
+    const configured: unknown = this.readHomeValue(providerCallsTogetherKey(providerId));
+    if (!isCallsTogetherInRange(configured)) {
+      return { callsTogether: defaultCount, origin: 'default' };
+    }
+
+    return this.isCallsTogetherAllowed(providerId, configured)
+      ? { callsTogether: configured, origin: 'user' }
+      : { callsTogether: defaultCount, origin: 'default', unacknowledged: configured };
+  }
+
+  public needsCallsAcknowledgement(providerId: AiProviderId, callsTogether: number): boolean {
+    const defaultCount: number | undefined = getDefaultCallsTogether(providerId);
+    const isRaised: boolean = defaultCount !== undefined && callsTogether > defaultCount;
+
+    return isRaised && requiresSubscriptionRiskNotice(providerId);
+  }
+
+  public getCallLimits(): CallLimits {
+    const limited: (readonly [AiProviderId, number])[] = this.getAvailableProviderIds().flatMap(
+      (providerId) => {
+        const { callsTogether }: ProviderCallLimit = this.getProviderCallLimit(providerId);
+        return callsTogether === undefined ? [] : [[providerId, callsTogether] as const];
+      },
+    );
+
+    return { stage: this.getStageCallsTogether(), providers: Object.fromEntries(limited) };
+  }
+
+  public async setProviderCallsTogether(
+    providerId: AiProviderId,
+    callsTogether: number,
+  ): Promise<void> {
+    await this.updateHomeValue(providerCallsTogetherKey(providerId), callsTogether);
+  }
+
+  public async acknowledgeProviderCallsTogether(
+    providerId: AiProviderId,
+    callsTogether: number,
+  ): Promise<void> {
+    await this.updateHomeValue(providerCallsAcknowledgedKey(providerId), callsTogether);
+  }
+
+  public async clearProviderCallsTogether(providerId: AiProviderId): Promise<void> {
+    await this.updateHomeValue(providerCallsTogetherKey(providerId), undefined);
+    await this.updateHomeValue(providerCallsAcknowledgedKey(providerId), undefined);
+  }
+
+  private isCallsTogetherAllowed(providerId: AiProviderId, callsTogether: number): boolean {
+    return (
+      !this.needsCallsAcknowledgement(providerId, callsTogether) ||
+      this.readHomeValue(providerCallsAcknowledgedKey(providerId)) === callsTogether
+    );
   }
 
   private readHomeValue(section: string): unknown {

@@ -575,6 +575,14 @@ storyboard config set tasks.noteExtraction.provider claude --model claude-opus-5
 storyboard config unset tasks.noteExtraction.provider --global
 ```
 
+Two values, each from 1 to 8, limit how many model calls run together. `generation.calls.together`
+(4 by default) is how many calls one stage of a generation sends at once.
+`providers.<provider>.callsTogether` is how many calls a provider takes at once across all stages;
+it is kept in the home file only, and most providers have no limit until you set one. The smaller of
+the two wins, so lower the provider's value when its rate limit is what fails. With fewer than three,
+the sections of a long scene are written in that many threads. `config show` and `doctor` print both
+values with their origin.
+
 Two tasks decide most of what a draft reads like: `sceneSkeleton` lays out the scene and writes
 every line of dialogue, and `sceneSectionExpansion` writes the prose around them. Both keep
 length and voice better on a top-tier model, so when the default provider runs a mid-size model,

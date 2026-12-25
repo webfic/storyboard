@@ -10,7 +10,9 @@ import {
   NodeUri,
 } from '@storyboard/story-model';
 import {
+  defaultCallLimits,
   traceRunHeaderSchema,
+  type CallLimits,
   type TraceCallRecord,
   type TraceEventRecord,
   type TracePipelinePlan,
@@ -34,6 +36,7 @@ interface RecorderSettings {
   readonly isEnabled: boolean;
   readonly keepRunCount?: number;
   readonly isFinalBeatCheckEnabled?: boolean;
+  readonly callLimits?: CallLimits;
 }
 
 function createRecorder(settings: RecorderSettings): GenerationTraceRecorder {
@@ -43,6 +46,7 @@ function createRecorder(settings: RecorderSettings): GenerationTraceRecorder {
     isEnabled: () => settings.isEnabled,
     keepRunCount: () => settings.keepRunCount ?? 3,
     isFinalBeatCheckEnabled: () => settings.isFinalBeatCheckEnabled ?? false,
+    getCallLimits: () => settings.callLimits ?? defaultCallLimits,
   });
 }
 
@@ -230,6 +234,20 @@ describe('GenerationTraceRecorder', () => {
     const runDirectory: string = join(traceRootOf(workspace), session.runId ?? '');
     expect(traceRunHeaderSchema.parse(readJson(join(runDirectory, 'run.json'))).version).toBe(2);
     expect(readJson(join(runDirectory, 'stages', '00001.json'))).not.toHaveProperty('firstCallSequence');
+  });
+
+  it('records how many calls the run could send together (#389)', async () => {
+    const workspace: string = workspaces.create('storyboard-trace-');
+    const root: StoryUri = NodeUri.file(workspace);
+    const callLimits: CallLimits = { stage: 6, providers: { claude: 5 } };
+    const recorder: GenerationTraceRecorder = createRecorder({ isEnabled: true, callLimits });
+
+    const session: TraceRunSession = await recorder.startRun(root, { kind: 'draft-generate' });
+    await recorder.recordCall(root, observeCall('뼈대', '본문'));
+    await session.finish('completed');
+
+    const headerFile: string = join(traceRootOf(workspace), session.runId ?? '', 'run.json');
+    expect(traceRunHeaderSchema.parse(readJson(headerFile)).callLimits).toEqual(callLimits);
   });
 
   it('keeps every call when many share one prompt at the same moment', async () => {

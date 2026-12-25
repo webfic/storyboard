@@ -2,6 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
   type AiProviderId,
+  providerCallsTogetherKey,
   storyboardModelCatalog,
   type ProviderModelOptions,
   storyboardSettingCatalog,
@@ -175,6 +176,7 @@ function configKeyCompletions(): Completion[] {
           { text: 'providers.ollama.contextTokens', description: 'Ollama 문맥 창 (토큰)' },
         ]
       : []),
+    { text: providerCallsTogetherKey(id), description: `${id} 가 한 번에 받는 호출 수` },
   ]);
 
   return [

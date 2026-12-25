@@ -31,6 +31,7 @@ export interface ProviderCatalogEntry {
   readonly requiresApiKey: boolean;
   readonly isHidden?: boolean;
   readonly acceptsSeed?: boolean;
+  readonly defaultCallsTogether?: number;
   readonly defaultModel: string | undefined;
   readonly defaultBaseUrl: string | undefined;
   readonly models: readonly ProviderModelEntry[];
@@ -554,6 +555,7 @@ export const providerCatalog = {
     transport: 'cli',
     requiresApiKey: false,
     isHidden: true,
+    defaultCallsTogether: 3,
     defaultModel: 'claude-sonnet-5',
     defaultBaseUrl: undefined,
     models: [
@@ -845,6 +847,10 @@ export function acceptsMaxTokens(providerId: AiProviderId, modelId: string): boo
 
 export function getProviderTransport(providerId: AiProviderId): ProviderTransport {
   return catalogRows[providerId].transport;
+}
+
+export function getDefaultCallsTogether(providerId: AiProviderId): number | undefined {
+  return catalogRows[providerId].defaultCallsTogether;
 }
 
 export function requiresSubscriptionRiskNotice(providerId: AiProviderId): boolean {

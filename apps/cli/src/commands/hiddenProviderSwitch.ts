@@ -24,7 +24,7 @@ import type { DoctorCheck } from '@/commands/doctorCheck';
 
 const booleanWords: Readonly<Record<string, boolean>> = { true: true, false: false };
 
-function riskNoticeLines(): string[] {
+export function riskNoticeLines(): string[] {
   return subscriptionRiskNoticeItems.flatMap((item, index) => [
     `${index + 1}. ${item.title}`,
     `   ${item.detail}`,

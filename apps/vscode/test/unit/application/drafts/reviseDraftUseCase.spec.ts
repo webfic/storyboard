@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   AiProviderError,
+  defaultCallLimits,
   type ContinuityIssueLike,
   type DraftCritiqueIssue,
 } from "@storyboard/story-contracts";
@@ -115,7 +116,10 @@ function reviseDependencies(
   return {
     logger: { error: () => undefined, info: loggerInfoMock, warn: () => undefined } as never,
     fileSystem,
-    configBridge: { getSceneGenerationTuning: () => ({}) } as never,
+    configBridge: {
+      getSceneGenerationTuning: () => ({}),
+      getCallLimits: () => defaultCallLimits
+    } as never,
     generator: "storyboard@0.0.0-test",
     project: new ProjectRepository(fileSystem),
     scenes,

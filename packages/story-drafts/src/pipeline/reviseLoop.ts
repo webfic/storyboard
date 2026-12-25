@@ -11,8 +11,11 @@ import {
   isTimeoutErrorCode,
   buildRevisionInstructions,
   countBlockingIssues,
+  defaultCallLimits,
+  findSmallerCallLimit,
   scoreCritique,
   shouldPassRevise,
+  type CallLimits,
   type ContinuityIssueLike,
   type CritiqueScore,
   type DraftCritiqueIssue,
@@ -20,16 +23,21 @@ import {
   type UsageAttribution,
 } from '@storyboard/story-contracts';
 import { findBrokenHangulSpans, findRareHangulSyllableSpans } from '#drafts/pipeline/brokenHangul';
-import type {
-  AiProviderRegistry,
-  DraftRevisionAnswer,
-  DraftRevisionInput,
-  GenerateTextOptions,
-  StoryboardAiService,
+import {
+  CallTurns,
+  type AiProviderRegistry,
+  type DraftRevisionAnswer,
+  type DraftRevisionInput,
+  type GenerateTextOptions,
+  type StoryboardAiService,
 } from '@storyboard/story-ai';
 
 import { runCallsTogetherAfterFirst } from '#drafts/pipeline/parallelCalls';
-import { sendAgainWhenSlow, type ReviewCheckCallOptions } from '#drafts/pipeline/slowReviewCheck';
+import {
+  sendAgainWhenSlow,
+  type ReviewCheckCallOptions,
+  type SendReviewCheck,
+} from '#drafts/pipeline/slowReviewCheck';
 import { resolveSceneGenerationTuning } from '#drafts/pipeline/sceneGenerationTuning';
 import { findNarratorPhraseOveruse, toNarratorPhraseIssue } from '#drafts/pipeline/narratorPhrases';
 import { findStatedCountMismatches, toStatedCountIssue } from '#drafts/pipeline/statedCounts';
@@ -97,6 +105,7 @@ export interface ReviseLoopOptions {
   readonly maxCompressionPercent: number;
   readonly sectionMaxChars?: number;
   readonly narratorPhraseSceneLimit?: number;
+  readonly callLimits?: CallLimits;
   readonly onProgress?: (message: string) => void;
   readonly onChecksSent?: () => void;
   readonly shouldCancel?: () => boolean;
@@ -668,20 +677,44 @@ export class ReviseLoop {
   }
 
   private async runChecksTogether(checks: ReviewCheckSenders): Promise<ReviewCheckResults> {
-    let isRoundOver: boolean = false;
-    const isAnswerStillWanted = (): boolean => !isRoundOver && !this.isCancelled();
+    const turns: CallTurns = new CallTurns(() => this.countChecksTogether());
+    const failures: unknown[] = [];
+    const isAnswerStillWanted = (): boolean => failures.length === 0 && !this.isCancelled();
+    const sendInTurn = async <Answer>(send: SendReviewCheck<Answer>): Promise<Answer> =>
+      await turns.run(async () => {
+        if (failures.length > 0) {
+          throw failures[0];
+        }
 
-    try {
-      const [continuityIssues, consistencyIssues, critiqueIssues] = await Promise.all([
-        sendAgainWhenSlow(checks.continuityIssues, isAnswerStillWanted),
-        sendAgainWhenSlow(checks.consistencyIssues, isAnswerStillWanted),
-        sendAgainWhenSlow(checks.critiqueIssues, isAnswerStillWanted),
-      ]);
+        try {
+          return await sendAgainWhenSlow(send, isAnswerStillWanted);
+        } catch (error) {
+          failures.push(error);
+          throw error;
+        }
+      });
 
-      return { continuityIssues, consistencyIssues, critiqueIssues };
-    } finally {
-      isRoundOver = true;
-    }
+    const [continuityIssues, consistencyIssues, critiqueIssues] = await Promise.all([
+      sendInTurn(checks.continuityIssues),
+      sendInTurn(checks.consistencyIssues),
+      sendInTurn(checks.critiqueIssues),
+    ]);
+
+    return { continuityIssues, consistencyIssues, critiqueIssues };
+  }
+
+  private countChecksTogether(): number {
+    const { registry } = this.options;
+
+    return findSmallerCallLimit(this.callLimits(), [
+      registry.getTaskProvider('continuityCheck'),
+      registry.getTaskProvider('draftConsistency'),
+      registry.getTaskProvider('draftCritique'),
+    ]);
+  }
+
+  private callLimits(): CallLimits {
+    return this.options.callLimits ?? defaultCallLimits;
   }
 
   private async applySectionRevisions(
@@ -699,7 +732,8 @@ export class ReviseLoop {
     const seamChars: number = this.measureOneBeatLength(currentBody);
     let startedCount: number = 0;
 
-    await runCallsTogetherAfterFirst(plans, async (plan): Promise<void> => {
+    const { stage: callsTogether }: CallLimits = this.callLimits();
+    await runCallsTogetherAfterFirst(plans, callsTogether, async (plan): Promise<void> => {
       if (this.isCancelled() || tally.hasFailure()) {
         return;
       }

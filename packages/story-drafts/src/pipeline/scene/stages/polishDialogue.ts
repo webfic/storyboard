@@ -253,6 +253,7 @@ export class PolishDialogueStage implements ISceneStage {
   ): Promise<string[]> {
     const answers: SpeakerPolishAnswer[] = await runCallsTogetherAfterFirst(
       pending,
+      context.run.callLimits.stage,
       async (name, position): Promise<SpeakerPolishAnswer> => {
         context.run.onProgress?.('polishDialogue', position + 1, pending.length);
         const response: SceneDialoguePolishResult = await this.requestPolish(

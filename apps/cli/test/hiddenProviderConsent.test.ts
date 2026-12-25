@@ -1,4 +1,6 @@
 import { ConfigSetCommand } from '@/commands/config/configSetCommand';
+import { ConfigShowCommand } from '@/commands/config/configShowCommand';
+import { DoctorChecks } from '@/commands/doctorChecks';
 import { SetupCommand } from '@/commands/setupCommand';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -270,5 +272,114 @@ describe('switching the hidden subscription provider on', () => {
     });
 
     expect(outcome).toEqual({ ok: false, message: '알 수 없는 프로바이더: claude-code' });
+  });
+});
+
+describe('raising how many calls the hidden subscription provider takes at once (#389)', () => {
+  const callsKey = 'providers.claude-code.callsTogether';
+  const switchedOn = { enabled: true, riskAcknowledged: true };
+
+  beforeEach(() => {
+    writeFileSync(
+      join(home, 'config.json'),
+      JSON.stringify({ providers: { 'claude-code': switchedOn } }),
+    );
+  });
+
+  it('asks again with the same risks and names the number', async () => {
+    const outcome = await new ConfigSetCommand().execute({
+      container: container(prompterAnswering(true)),
+      args: args([callsKey, '6']),
+    });
+
+    const [question] = questions;
+    expect(outcome.ok).toBe(true);
+    expect(question?.title).toBe('한 번에 받는 호출 수를 6건으로 올리기 전에 확인해 주세요.');
+    expect(question?.details.join('\n')).toContain('계정이 제한될 수 있습니다.');
+    expect(question?.options[0]?.value).toBe(false);
+    expect(container().settings.getProviderCallLimit('claude-code')).toEqual({
+      callsTogether: 6,
+      origin: 'user',
+    });
+  });
+
+  it.each([
+    ['the answer is no', false],
+    ['the person backs out', undefined],
+  ])('saves nothing when %s', async (_name, answer) => {
+    const before = homeConfig();
+
+    const outcome = await new ConfigSetCommand().execute({
+      container: container(prompterAnswering(answer)),
+      args: args([callsKey, '4']),
+    });
+
+    expect(outcome.ok).toBe(false);
+    expect(homeConfig()).toEqual(before);
+  });
+
+  it('saves nothing without a person to ask', async () => {
+    const before = homeConfig();
+
+    const outcome = await new ConfigSetCommand().execute({
+      container: container(),
+      args: { path: [], flags: { yes: true }, positionals: [callsKey, '4'] },
+    });
+
+    expect(outcome.message).toContain('직접 동의');
+    expect(homeConfig()).toEqual(before);
+  });
+
+  it.each(['1', '2', '3'])('sets %s without a question, at or below the default', async (count) => {
+    const outcome = await new ConfigSetCommand().execute({
+      container: container(),
+      args: args([callsKey, count]),
+    });
+
+    expect(outcome.ok).toBe(true);
+    expect(container().settings.getProviderCallLimit('claude-code').callsTogether).toBe(Number(count));
+  });
+
+  it('asks again for a higher number than the one accepted', async () => {
+    await new ConfigSetCommand().execute({
+      container: container(prompterAnswering(true)),
+      args: args([callsKey, '5']),
+    });
+    questions = [];
+
+    await new ConfigSetCommand().execute({
+      container: container(prompterAnswering(false)),
+      args: args([callsKey, '6']),
+    });
+
+    expect(questions).toHaveLength(1);
+    expect(container().settings.getProviderCallLimit('claude-code').callsTogether).toBe(5);
+  });
+
+  it('keeps the default when the number was written into the file by hand, and says so', async () => {
+    writeFileSync(
+      join(home, 'config.json'),
+      JSON.stringify({
+        ai: { provider: { default: 'claude' } },
+        providers: { 'claude-code': { ...switchedOn, callsTogether: 6 } },
+      }),
+    );
+
+    const shown = await new ConfigShowCommand().execute({ container: container(), args: args([]) });
+    const checks = await new DoctorChecks(container()).provider();
+
+    expect(container().settings.getProviderCallLimit('claude-code')).toEqual({
+      callsTogether: 3,
+      origin: 'default',
+      unacknowledged: 6,
+    });
+    expect(shown.message).toContain('기본값 (적힌 6건은 위험 고지에 동의하지 않아 쓰지 않습니다)');
+    expect(checks.find((check) => check.label === '한 번에 받는 호출 수')).toEqual({
+      status: 'warn',
+      label: '한 번에 받는 호출 수',
+      detail:
+        'claude-code: 적힌 6건은 위험 고지에 동의하지 않아 쓰지 않습니다. 기본값 3건으로 돕니다. 올리려면 config set 으로 다시 적고 고지에 동의하고, 아니면 지우세요.',
+      fix: 'storyboard config unset providers.claude-code.callsTogether',
+    });
   });
 });

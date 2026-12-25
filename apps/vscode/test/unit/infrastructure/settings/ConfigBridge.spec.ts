@@ -394,6 +394,48 @@ describe("ConfigBridge", () => {
   })
 })
 
+describe("ConfigBridge and the calls that run together (#389)", () => {
+  function createLayeredBridge(
+    home: Readonly<Record<string, unknown>>,
+    work: Readonly<Record<string, unknown>> = {}
+  ): ConfigBridge {
+    const merged: Readonly<Record<string, unknown>> = { ...home, ...work }
+    return new ConfigBridge({
+      getConfiguration: (): StoryboardConfigurationLike => ({
+        get: <T>(section: string, defaultValue: T): T => (section in merged ? merged[section] : defaultValue) as T,
+        inspect: <T>(section: string): { globalValue?: T; workspaceValue?: T } => ({
+          globalValue: home[section] as T | undefined,
+          workspaceValue: work[section] as T | undefined
+        })
+      })
+    })
+  }
+
+  it("keeps today's numbers when nothing is set", () => {
+    const configBridge = createLayeredBridge({})
+
+    expect(configBridge.getStageCallsTogether()).toBe(4)
+    expect(configBridge.getProviderCallLimit("claude")).toEqual({ callsTogether: undefined, origin: "default" })
+  })
+
+  it("lets a work set the stage's number but not a provider's", () => {
+    const configBridge = createLayeredBridge(
+      { "generation.calls.together": 6, "providers.claude.callsTogether": 5 },
+      { "generation.calls.together": 2, "providers.claude.callsTogether": 8 }
+    )
+
+    expect(configBridge.getStageCallsTogether()).toBe(2)
+    expect(configBridge.getProviderCallLimit("claude")).toEqual({ callsTogether: 5, origin: "user" })
+    expect(configBridge.getCallLimits()).toMatchObject({ stage: 2, providers: { claude: 5 } })
+  })
+
+  it.each([0, 9, 2.5, "3"])("falls back to the default for a provider's number of %s written by hand", (written) => {
+    const configBridge = createLayeredBridge({ "providers.claude.callsTogether": written })
+
+    expect(configBridge.getProviderCallLimit("claude")).toEqual({ callsTogether: undefined, origin: "default" })
+  })
+})
+
 function createConfigBridge(values: ReadonlyMap<string, unknown>): ConfigBridge {
   return new ConfigBridge({
     getConfiguration: (): StoryboardConfigurationLike => new FakeConfiguration(values)

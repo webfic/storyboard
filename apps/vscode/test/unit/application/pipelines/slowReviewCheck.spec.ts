@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AiProviderError } from '@storyboard/story-contracts';
+import { AiProviderError, type CallLimits } from '@storyboard/story-contracts';
 import { ReviseLoop, type ReviseLoopResult } from '@storyboard/story-drafts';
 import {
   sendAgainWhenSlow,
@@ -161,6 +161,7 @@ describe('ReviseLoop with a stalled check (#388)', () => {
   function runLoop(
     checks: ReturnType<typeof createChecks>,
     shouldCancel: () => boolean = () => false,
+    callLimits?: CallLimits,
   ): Promise<ReviseLoopResult> {
     return new ReviseLoop({
       aiService: { ...checks, reviseDraftParagraphs: answerNoReadableParagraphs } as never,
@@ -172,6 +173,7 @@ describe('ReviseLoop with a stalled check (#388)', () => {
       reviseScoreThreshold: 0,
       maxCompressionPercent: 50,
       shouldCancel,
+      ...(callLimits === undefined ? {} : { callLimits }),
     }).run();
   }
 
@@ -219,5 +221,40 @@ describe('ReviseLoop with a stalled check (#388)', () => {
     await outcome;
 
     expect(checks.checkContinuity).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['one stage sends one', { stage: 1, providers: {} }],
+    ['the provider takes one', { stage: 4, providers: { mock: 1 } }],
+  ])('does not count the wait for a turn as a slow answer when %s (#389)', async (_name, callLimits) => {
+    const checks = createChecks();
+    const answerJustInTime = (): Promise<never[]> =>
+      new Promise((resolve) => setTimeout(() => resolve([]), slowReviewCheckMs - 1));
+    checks.checkContinuity.mockImplementation(answerJustInTime);
+    checks.checkConsistency.mockImplementation(answerJustInTime);
+
+    const outcome: Promise<ReviseLoopResult> = runLoop(checks, () => false, callLimits);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(checks.checkContinuity).toHaveBeenCalledTimes(1);
+    expect(checks.checkConsistency).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(slowReviewCheckMs * 2);
+    expect((await outcome).passed).toBe(true);
+    expect(checks.checkContinuity).toHaveBeenCalledTimes(1);
+    expect(checks.checkConsistency).toHaveBeenCalledTimes(1);
+    expect(checks.critiqueDraft).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends no waiting check after another one has failed the round (#389)', async () => {
+    const checks = createChecks();
+    checks.checkContinuity.mockRejectedValue(
+      new AiProviderError('generation-failed', 'mock', '검사 실패'),
+    );
+
+    const result: ReviseLoopResult = await runLoop(checks, () => false, { stage: 1, providers: {} });
+
+    expect(result.passed).toBe(false);
+    expect(checks.checkConsistency).not.toHaveBeenCalled();
+    expect(checks.critiqueDraft).not.toHaveBeenCalled();
   });
 });

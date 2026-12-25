@@ -3,6 +3,7 @@ import {
   findProviderModelProblem,
   isTaskName,
 } from '@/commands/config/configKeys';
+import { ProviderCallsSetting } from '@/commands/config/providerCallsSetting';
 import { availableProviderIds, isAvailableProviderId } from '@/adapters/availableProviders';
 import type { ProviderKey } from '@/commands/catalog';
 import type { CommandOutcome } from '@/commands/outcome';
@@ -56,6 +57,10 @@ export class ConfigEditor {
     raw: string,
   ): Promise<CommandOutcome> {
     const { settings } = this.container;
+
+    if (field === 'callsTogether') {
+      return new ProviderCallsSetting(this.container, providerId).set(raw);
+    }
 
     if (field === 'model') {
       const modelProblem: string | undefined = findProviderModelProblem(providerId, raw);

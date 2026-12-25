@@ -71,9 +71,14 @@ export const sceneUnsetFields: readonly SceneUnsetField[] = ['target-words', 'an
 
 export const defaultNoteSource: NoteSource = 'notion';
 
-export type ProviderKey = 'model' | 'baseUrl' | 'contextTokens';
+export type ProviderKey = 'model' | 'baseUrl' | 'contextTokens' | 'callsTogether';
 
-export const providerKeys: readonly ProviderKey[] = ['model', 'baseUrl', 'contextTokens'];
+export const providerKeys: readonly ProviderKey[] = [
+  'model',
+  'baseUrl',
+  'contextTokens',
+  'callsTogether',
+];
 
 export const commandGroups: readonly CommandGroup[] = [
   '시작하기',

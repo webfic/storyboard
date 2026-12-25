@@ -22,10 +22,12 @@ import type {
 import type {
   SceneDialogueRecord,
 } from '@storyboard/story-model';
-import type {
-  BackgroundFactConflict,
-  EntityRef,
-  StyleDirective,
+import {
+  defaultCallLimits,
+  type BackgroundFactConflict,
+  type CallLimits,
+  type EntityRef,
+  type StyleDirective,
 } from '@storyboard/story-contracts';
 import {
   createEmptyBackground,
@@ -52,6 +54,7 @@ export class SceneGenerationRun implements SceneRunState {
   public readonly design: string;
   public readonly breakPlan: SceneBreakPlan | undefined;
   public readonly tuning: ResolvedSceneGenerationTuning;
+  public readonly callLimits: CallLimits;
   public readonly condensedPreviousContext: string | undefined;
   public readonly sceneRef: EntityRef;
   public readonly detectedCharacters: string[];
@@ -86,6 +89,7 @@ export class SceneGenerationRun implements SceneRunState {
     this.design = resolved.design;
     this.breakPlan = resolved.breakPlan;
     this.tuning = resolved.tuning;
+    this.callLimits = input.callLimits ?? defaultCallLimits;
     this.condensedPreviousContext = resolved.condensedPreviousContext;
     this.sceneRef = resolved.sceneRef;
     this.detectedCharacters = resolved.detectedCharacters;

@@ -92,6 +92,7 @@ describe('computeCompletions', () => {
       'providers.ollama.model',
       'providers.ollama.baseUrl',
       'providers.ollama.contextTokens',
+      'providers.ollama.callsTogether',
     ]);
     expect(
       texts(['config', 'set', 'tasks.noteExtraction.provider', 'claude', '--model', 'claude-o']),

@@ -1,3 +1,6 @@
+import { availableProviderIds } from '@/adapters/availableProviders';
+import { ConfigEditor } from '@/commands/config/configEditor';
+import { ProviderCallsSetting } from '@/commands/config/providerCallsSetting';
 import type { DoctorCheck } from '@/commands/doctorCheck';
 import { HiddenProviderSwitch } from '@/commands/hiddenProviderSwitch';
 import { WorkspaceInput } from '@/commands/workspaceInput';
@@ -414,7 +417,26 @@ export class DoctorChecks {
       checks.push(...(await new HiddenProviderSwitch(this.container).checks(providerId)));
     }
 
-    return checks;
+    return [...checks, ...this.callsTogether(providerId)];
+  }
+
+  private callsTogether(providerId: AiProviderId): DoctorCheck[] {
+    const { container } = this;
+    const stageKey: string = 'generation.calls.together';
+    const stageCount: unknown = container.settings.getSettingValue(stageKey);
+    const stageOrigin: string = new ConfigEditor(container).describeOrigin(stageKey);
+    const provider: ProviderCallsSetting = new ProviderCallsSetting(container, providerId);
+
+    return [
+      {
+        status: 'ok',
+        label: '함께 보내는 호출',
+        detail: `한 단계 ${String(stageCount)}건 (출처: ${stageOrigin}) · ${providerId} ${provider.describeLimit()} (출처: ${provider.describeOrigin()})`,
+      },
+      ...availableProviderIds().flatMap((id) =>
+        new ProviderCallsSetting(container, id).checkAcknowledgement(),
+      ),
+    ];
   }
 
   private sceneLengthReach(largestSceneTarget: number): DoctorCheck[] {

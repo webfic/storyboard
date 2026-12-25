@@ -30,10 +30,17 @@ function planThreadStarts(sections: readonly string[], threadCount: number): num
   return starts;
 }
 
-export function planSectionThreads(sections: readonly string[]): readonly (readonly number[])[] {
+export function planSectionThreads(
+  sections: readonly string[],
+  callsTogether: number,
+): readonly (readonly number[])[] {
   const threadCount: number = Math.max(
     1,
-    Math.min(maximumThreadCount, Math.floor(sections.length / minimumSectionsPerThread)),
+    Math.min(
+      maximumThreadCount,
+      callsTogether,
+      Math.floor(sections.length / minimumSectionsPerThread),
+    ),
   );
   const starts: number[] = planThreadStarts(sections, threadCount);
 

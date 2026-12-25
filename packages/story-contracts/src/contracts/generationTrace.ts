@@ -7,6 +7,8 @@ import {
   type ToldTimetableBeat,
 } from '@storyboard/story-format';
 
+import type { CallLimits } from '#contracts/contracts/callLimits';
+
 export const generationTraceFormatVersion: number = 2;
 
 export type TraceRunStatus = 'running' | 'completed' | 'failed' | 'cancelled';
@@ -24,6 +26,7 @@ export interface TraceRunHeader {
   readonly startedAt: string;
   readonly endedAt?: string;
   readonly subject: TraceRunSubject;
+  readonly callLimits?: CallLimits;
   readonly failureMessage?: string;
 }
 
@@ -178,6 +181,9 @@ export const traceRunHeaderSchema: z.ZodType<TraceRunHeader> = z.object({
   startedAt: z.string(),
   endedAt: z.string().optional(),
   subject: z.object({ sceneStem: z.string().optional(), sceneId: z.string().optional() }),
+  callLimits: z
+    .object({ stage: z.number().int(), providers: z.record(z.string(), z.number().int()) })
+    .optional(),
   failureMessage: z.string().optional(),
 });
 

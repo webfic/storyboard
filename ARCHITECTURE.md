@@ -739,7 +739,7 @@ statements: []
 
 | 파일 | 내용 |
 | --- | --- |
-| `run.json` | 형식 `version`(지금은 2), `kind`(`draft-generate`, 생성에 이어지지 않은 검수의 `draft-revise`, run 밖의 호출을 모으는 `ambient`), `status`(`running`·`completed`·`failed`·`cancelled`), 시작·종료 시각, 대상 씬, 실패 메시지 |
+| `run.json` | 형식 `version`(지금은 2), `kind`(`draft-generate`, 생성에 이어지지 않은 검수의 `draft-revise`, run 밖의 호출을 모으는 `ambient`), `status`(`running`·`completed`·`failed`·`cancelled`), 시작·종료 시각, 대상 씬, 실패 메시지, 함께 보낼 수 있던 호출 수 `callLimits`(한 단계 `stage`, 제한이 있는 프로바이더마다 `providers.<id>`; 0.20.3 까지의 기록에는 없다) |
 | `plan.json` | 씬 파이프라인이 돌았을 때: 적용된 스테이지 순서(`stageIds`)와 그 시점의 스테이지 카탈로그(이름·필수·선택·대체·선행 조건). 순서에 없는 카탈로그 행이 실행되지 않은 스테이지다. 연대기를 쓴 씬은 `chronology`도 남는다: 앞 씬과의 간격 `gap`, 생성에 알린 사건과 그 줄 `told[{event, line}]`, 검사에만 준 사건과 줄과 까닭 `checkOnly[{event, line, why}]`(`secret`·`no-knower`), 8줄을 넘어 뺀 사건 `overLimit`. 시각표(`timetable`)가 남은 씬은 그 인물 id의 이름 `castNames`도 남아, 추적만 읽는 도구가 카드를 읽지 않고 이름을 보인다 |
 | `stages/NNNNN.json` | 스테이지 또는 파이프라인 앞뒤 단계(`resolveSceneBeats`·`refreshChapterSummaries`·`updateStoryState`·`reviseLoop`) 한 번의 실행: 순번, 스테이지 id, `completed`·`failed`, 시작 시각·소요, 그 안에서 나간 호출 수, 실패 메시지. 함께 돈 단계는 시각이 겹치므로 어느 호출이 어느 단계의 것인지는 호출의 `tag.stage` 로 본다. 형식 1(0.20.2 까지)은 단계가 하나씩만 돌아, 첫 호출 번호 `firstCallSequence` 와 호출 수로 그 단계의 호출을 셌다 |
 | `calls/NNNNN.json` | 호출 한 건: 작업 이름, 프로바이더·모델, 요청 파라미터, 메시지별 본문 해시와 글자 수, 응답 해시·글자 수·끊김 여부와 프로바이더가 준 종료 사유 원문 `stopReason`(또는 오류 메시지), 토큰·비용, 시작 시각·소요, 태그(스테이지 안에서 나간 호출은 `tag.stage` 에 스테이지 id; 뼈대는 호출 번호 `skeletonCallIndex`·비트 번호 `beatIds`·`attempt`, 대사 다듬기는 인물 이름 `subject`·`attempt`, 살붙임은 구간 번호 `expansionSectionIndex`·그 구간이 쓴 비트 `beatIds`·`attempt`, 검수 재작성은 `revisionSectionIndex`·`attempt`; 재시도면 `retryReason`. 0.17.2 까지의 기록은 단계와 상관없이 `sectionIndex` 하나를 썼다) |
@@ -815,6 +815,8 @@ OpenAI 프로바이더는 노력을 보내는 호출에는 온도를 싣지 않�
 - `tasks.<taskName>.provider`·`tasks.<taskName>.model`: 작업별 provider·모델 오버라이드. 모델만 있고 provider가 없는 항목은 무시된다. CLI는 `config set|unset`으로 다룬다.
 - `generation.beats.locate`: 생성(과 이어지는 검수)이 끝나 저장한 원고의 문단에 번호를 붙여 비트 목록과 함께 보내고(`beatLocation` 작업, 단계 `locateBeats`), 비트마다 시작 문단을 받아 `draft generate --json` 의 `beatLocations` 에 글자 범위로 낸다. 범위는 그 문단부터 다음 비트가 시작하는 문단 앞까지이고, 답이 없거나 어떤 가장 긴 순서에도 빠지지 않고 들지 못하는 비트는 `isLocated: false` 로 둔다(어림하지 않는다). 원고·프롬프트는 바뀌지 않고 호출이 씬마다 하나 는다. 기본 `false`.
 - `ai.request.timeoutMinutes`: API 프로바이더(`transport: 'http'`·`'oauth'`)의 모델 호출 하나가 SDK 재시도를 포함해 이 시간 안에 끝나지 않으면 `AbortSignal` 로 끊고 `AiProviderError('request-timeout')` 로 실패한다(`AiProviderRegistry` 가 기한을 걸고 프로바이더는 그 신호를 SDK 요청에 넘긴다). 시간 초과는 프로그램 실행 경로의 `cli-timeout` 과 같이 한 번 다시 부른다. 기본 `10`, 1~120. 프로그램 실행 경로는 자기 `providers.<id>.timeoutMs` 를 쓴다.
+- `generation.calls.together`: 생성과 검수의 한 단계가 함께 보내는 호출 수(§8.0 «함께 보내는 호출»). 기본 `4`, 1~8. 공통 설정과 작품 설정 어디에나 둘 수 있다. 바꿔도 초안의 캐시와 저장 지점은 그대로 쓴다.
+- `providers.<id>.callsTogether`: 한 프로바이더가 한 번에 받는 호출 수. 1~8 이고 공통 설정에서만 읽는다(작품 설정에 적어도 쓰지 않는다). 기본값은 `providerCatalog.ts` 의 `defaultCallsTogether` 이고, 적지 않은 프로바이더는 제한이 없다. 넘는 호출은 `AiProviderRegistry` 가 프로바이더마다 하나씩 둔 `CallTurns` 에서 차례를 기다리며, 기다리는 동안은 요청 기한을 세지 않는다. 사용 전 위험 고지가 있는 프로바이더를 기본값보다 올리려면 그 수에 다시 동의해야 하고(`callsTogetherAcknowledged` 에 그 수를 적는다), 동의한 수와 적힌 수가 다르면 기본값으로 돌면서 `config show` 와 `doctor` 가 알린다.
 - `trace.enabled`: 모델 호출마다 프롬프트·응답을 `.storyboard/cache/traces/` 에 남긴다(§4.12). 기본 `false`.
 - `trace.keepRuns`: 같은 종류·같은 씬의 추적을 최근 몇 회 남길지. 기본 `3`, 1~50.
 - `trace.checkFinalBeats`: 추적을 켠 생성·검수에서, 끝난 원고가 씬 카드의 비트를 담았는지 확인해 추적에 남긴다(단계 `checkFinalBeats`). 검수 루프가 이어지면 그 루프가 끝난 원고를, 이어지지 않으면 저장한 초안을 본다. 씬마다 모델 호출이 하나 늘어난다. 기본 `false`.
@@ -898,11 +900,13 @@ buildPersonas
        -> validate     # 4. AI 없는 기계 검증 → 사유를 붙여 재시도, 남으면 warnings
 ```
 
-**함께 보내는 호출** — 앞 호출의 결과를 프롬프트에 싣지 않는 호출은 한 단계 안에서 4건까지 함께 보낸다(`pipeline/parallelCalls.ts`):
-인물 페르소나, 인물별 대사 다듬기, 교정 조각, 검수의 구간 재작성. 다듬기와 재작성은 공통 앞부분의 프롬프트
+**함께 보내는 호출** — 앞 호출의 결과를 프롬프트에 싣지 않는 호출은 한 단계 안에서 `generation.calls.together`(기본 4)건까지 함께 보낸다(`pipeline/parallelCalls.ts`):
+인물 페르소나, 배우 뼈대의 행동 제안, 인물별 대사 다듬기, 교정 조각, 검수의 구간 재작성. 다듬기와 재작성은 공통 앞부분의 프롬프트
 캐시를 쓰도록 첫 호출을 먼저 끝낸다. 재작성이 읽는 이웃 구간은 그 회차에 고치기 전의 글이라, 이웃한 구간도
 함께 보낸다. 결과와 경고는 끝난 순서가 아니라 인물·조각·구간의 순서로 모은다. 한 호출이 실패하면 새 호출을
-보내지 않고, 이미 보낸 호출이 끝난 뒤에 실패를 알린다. 뼈대는 앞글을 이어 쓰므로 차례로 쓴다.
+보내지 않고, 이미 보낸 호출이 끝난 뒤에 실패를 알린다. 뼈대는 앞글을 이어 쓰므로 차례로 쓴다. 단계가 함께 보내도
+프로바이더의 제한(`providers.<id>.callsTogether`)을 넘는 호출은 프로바이더 앞에서 차례를 기다리므로, 실제로 함께 도는 수는
+둘 가운데 작은 쪽이다. 여러 단계가 겹쳐 돌 때도 프로바이더의 제한은 모두를 합쳐 센다.
 
 **미리 보내는 뼈대 호출** — 뼈대 한 조각이 모델 없이 아는 검사(분량, 되풀이, 장면 표식, 호칭, 입버릇, 시계 문장)를
 통과하면 다음 조각을 바로 보내고, 그 조각의 커버리지 검사(`sceneCoverage`)는 옆에서 돌린다(`scene/skeletonCallAhead.ts`).
@@ -917,7 +921,8 @@ buildPersonas
 다른 호출은 뼈대 호출과 같은 길로 끊는다(`pipeline/slowReviewCheck.ts`). 둘 중 하나가 실패하면 다른 하나를 기다린다.
 작가가 멈췄거나 다른 검사가 실패해 회차가 끝났으면 더 보내지 않는다. 둘째 호출의 추적에는 `attempt` 2와 보낸 까닭
 `retryReason` 이, 끊은 호출에는 까닭이 `errorMessage` 로 남는다. 180초는 기록에 남은 검사 75건에서 정했다: 448초 걸린
-1건을 뺀 나머지는 모두 173초 이하였다. 글을 쓰는 호출은 두 번 보내지 않는다.
+1건을 뺀 나머지는 모두 173초 이하였다. 글을 쓰는 호출은 두 번 보내지 않는다. 함께 보내는 호출 수를 3보다 낮추면 검사도
+그 수만큼만 보내며, 차례를 기다린 시간은 180초에 넣지 않는다.
 
 **함께 도는 단계** — 서로의 결과를 읽지 않는 단계는 겹쳐 돈다. 세 곳뿐이다.
 
@@ -933,7 +938,8 @@ buildPersonas
 멈추고, 실패한 단계보다 앞선 단계는 저장 지점에 남는다. 검수가 이어지지 않으면 저장 직후에 두 기록을 함께 한다.
 
 **살붙임의 갈래** — 구간이 6개 이상이면 세 갈래, 4~5개면 두 갈래로 나눠 함께 쓴다(`pipeline/sectionThreads.ts`).
-3개 이하는 한 갈래로 차례로 쓴다. 갈래는 고르게 나누되, 시작 자리에서 한 구간 안에 `---`로 새 대목이 열리는
+3개 이하는 한 갈래로 차례로 쓴다. 갈래는 함께 보낼 수 있는 호출 수(단계의 값과 살붙임 프로바이더의 값 가운데 작은 쪽)를
+넘지 않으므로 그 수를 2로 낮추면 두 갈래로 준다. 올려도 세 갈래까지다. 갈래는 고르게 나누되, 시작 자리에서 한 구간 안에 `---`로 새 대목이 열리는
 구간이 있으면 거기서 시작한다. 갈래 안에서는 구간마다 직전 구간의 완성문을 받는다. 둘째·셋째 갈래의 첫 구간은
 직전 완성문 없이 쓰고, 프롬프트가 장면의 처음이 아니라는 것을 알린다. 갈래의 마지막 구간은 다음 갈래의 첫
 구간이 끝나기를 기다려(`pipeline/finishedSections.ts`) 그 완성문의 첫머리를 받고, 되풀이 검사도 다음 구간과

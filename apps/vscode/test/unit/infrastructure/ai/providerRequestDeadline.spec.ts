@@ -25,6 +25,7 @@ function createRegistry(
 ): AiProviderRegistry {
   const configuration: StoryboardConfigurationLike = {
     get: <T>(key: string, fallback?: T): T => (settings.has(key) ? settings.get(key) : fallback) as T,
+    inspect: <T>(key: string) => ({ globalValue: settings.get(key) as T | undefined }),
     update: async (): Promise<void> => undefined,
   };
 
@@ -111,6 +112,60 @@ describe('the request deadline of an API provider', () => {
 
     expect(response.text).toBe('ok');
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('starts the limit of a waiting call when its turn comes (#389)', async () => {
+    const answers: (() => void)[] = [];
+    const settings: ReadonlyMap<string, unknown> = new Map([['providers.claude.callsTogether', 1]]);
+    const registry: AiProviderRegistry = createRegistry(settings, {
+      messages: {
+        create: async () => {
+          await new Promise<void>((answer) => answers.push(answer));
+          return { content: [{ type: 'text', text: 'ok' }] };
+        },
+      },
+    });
+
+    const calls: Promise<AiGenerateResponse>[] = [generateWithClaude(registry), generateWithClaude(registry)];
+    await vi.advanceTimersByTimeAsync(9 * millisecondsPerMinute);
+    expect(answers).toHaveLength(1);
+
+    answers[0]?.();
+    await vi.advanceTimersByTimeAsync(9 * millisecondsPerMinute);
+    expect(answers).toHaveLength(2);
+
+    answers[1]?.();
+    expect((await Promise.all(calls)).map((response) => response.text)).toEqual(['ok', 'ok']);
+  });
+
+  it('never sends a call that was dropped while it waited for its turn (#389)', async () => {
+    const answers: (() => void)[] = [];
+    const settings: ReadonlyMap<string, unknown> = new Map([['providers.claude.callsTogether', 1]]);
+    const registry: AiProviderRegistry = createRegistry(settings, {
+      messages: {
+        create: async () => {
+          await new Promise<void>((answer) => answers.push(answer));
+          return { content: [{ type: 'text', text: 'ok' }] };
+        },
+      },
+    });
+    const dropping: AbortController = new AbortController();
+
+    const running: Promise<AiGenerateResponse> = generateWithClaude(registry);
+    const waiting: Promise<unknown> = registry
+      .generateWithProvider('claude', {
+        taskName: 'sceneDraft',
+        messages: [{ role: 'user', content: '테스트' }],
+        signal: dropping.signal,
+      })
+      .catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(0);
+    dropping.abort(new Error('기다리다 버림'));
+    answers[0]?.();
+
+    expect((await running).text).toBe('ok');
+    expect(await waiting).toMatchObject({ message: '기다리다 버림' });
+    expect(answers).toHaveLength(1);
   });
 
   it('ends a call that the caller drops, without calling it a timeout (#387)', async () => {

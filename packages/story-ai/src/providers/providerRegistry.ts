@@ -23,6 +23,7 @@ import {
   type PromptVariantId,
 } from '@storyboard/story-contracts';
 import '#ai/providers/index';
+import { CallTurns } from '#ai/providers/callTurns';
 import {
   createRegisteredProvider,
   type ProviderClientFactories,
@@ -69,6 +70,10 @@ export class AiProviderRegistry {
 
   private readonly warnedProviderIds: Set<AiProviderId> = new Set<AiProviderId>();
   private readonly warnedModelSettingKeys: Set<string> = new Set<string>();
+  private readonly turnsByProvider: Map<AiProviderId, CallTurns> = new Map<
+    AiProviderId,
+    CallTurns
+  >();
 
   public async listProviders(): Promise<AiProviderStatus[]> {
     return Promise.all(
@@ -128,16 +133,20 @@ export class AiProviderRegistry {
     this.warnReplacedModels(request.taskName);
     const seededRequest: AiGenerateRequest = this.withSeed(providerId, request);
 
-    if (!hasRequestDeadline(providerId)) {
-      return await provider.generate(seededRequest);
-    }
+    return await this.turnsOf(providerId).run(async () => {
+      request.signal?.throwIfAborted();
 
-    return await runWithinDeadline(
-      providerId,
-      this.options.configBridge.getRequestTimeoutMs(),
-      (signal) => provider.generate({ ...seededRequest, signal }),
-      request.signal,
-    );
+      if (!hasRequestDeadline(providerId)) {
+        return await provider.generate(seededRequest);
+      }
+
+      return await runWithinDeadline(
+        providerId,
+        this.options.configBridge.getRequestTimeoutMs(),
+        (signal) => provider.generate({ ...seededRequest, signal }),
+        request.signal,
+      );
+    });
   }
 
   public async *generateStreamWithProvider(
@@ -151,22 +160,42 @@ export class AiProviderRegistry {
     this.warnReplacedModels(request.taskName);
     const seededRequest: AiGenerateRequest = this.withSeed(providerId, request);
 
-    if (!hasRequestDeadline(providerId)) {
-      yield* streamFromProvider(provider, seededRequest);
-      return;
-    }
+    yield* this.turnsOf(providerId).runStream(() =>
+      hasRequestDeadline(providerId)
+        ? this.streamWithinDeadline(providerId, provider, seededRequest)
+        : streamFromProvider(provider, seededRequest),
+    );
+  }
 
+  private async *streamWithinDeadline(
+    providerId: AiProviderId,
+    provider: AiProvider,
+    request: AiGenerateRequest,
+  ): AsyncIterable<AiStreamChunk> {
     const deadline: RequestDeadline = new RequestDeadline(
       providerId,
       this.options.configBridge.getRequestTimeoutMs(),
     );
     try {
-      yield* streamFromProvider(provider, { ...seededRequest, signal: deadline.signal });
+      yield* streamFromProvider(provider, { ...request, signal: deadline.signal });
     } catch (error) {
       throw deadline.explainFailure(error);
     } finally {
       deadline.clear();
     }
+  }
+
+  private turnsOf(providerId: AiProviderId): CallTurns {
+    const known: CallTurns | undefined = this.turnsByProvider.get(providerId);
+    if (known !== undefined) {
+      return known;
+    }
+
+    const turns: CallTurns = new CallTurns(
+      () => this.options.configBridge.getProviderCallLimit(providerId).callsTogether ?? Infinity,
+    );
+    this.turnsByProvider.set(providerId, turns);
+    return turns;
   }
 
   private warnReplacedModels(taskName: AiTaskName): void {

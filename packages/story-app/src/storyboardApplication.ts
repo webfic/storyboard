@@ -477,6 +477,7 @@ function buildEngineFoundation(
     isEnabled: () => configBridge.isTraceEnabled(),
     keepRunCount: () => configBridge.getTraceKeepRuns(),
     isFinalBeatCheckEnabled: () => configBridge.isTraceFinalBeatCheckEnabled(),
+    getCallLimits: () => configBridge.getCallLimits(),
   });
   const aiGateway: AiGateway = new AiGateway({
     providerRegistry,

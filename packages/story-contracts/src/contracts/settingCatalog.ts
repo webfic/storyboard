@@ -1,3 +1,9 @@
+import {
+  defaultCallsTogether,
+  fewestCallsTogether,
+  mostCallsTogether,
+} from '#contracts/contracts/callLimits';
+
 export type StoryboardSettingKind = 'boolean' | 'integer' | 'decimal' | 'string';
 
 export const decimalSettingStep: number = 0.01;
@@ -185,6 +191,17 @@ export const storyboardSettingCatalog: readonly StoryboardSettingDefinition[] = 
       '생성(과 이어지는 검수)이 끝난 원고에서 비트마다 시작 문단을 찾아 draft generate --json 의 beatLocations 에 글자 범위로 냅니다. 씬마다 모델 호출이 하나 늘고, 원고는 바뀌지 않습니다.',
     kind: 'boolean',
     defaultValue: false,
+    group: '생성',
+  },
+  {
+    key: 'generation.calls.together',
+    label: '함께 보내는 호출 수',
+    description:
+      '초안 생성과 검수의 한 단계가 모델 호출을 몇 건까지 함께 보낼지 정합니다. 프로바이더가 한 번에 받는 수가 이보다 적으면 나머지는 차례를 기다립니다.',
+    kind: 'integer',
+    defaultValue: defaultCallsTogether,
+    minimum: fewestCallsTogether,
+    maximum: mostCallsTogether,
     group: '생성',
   },
   {

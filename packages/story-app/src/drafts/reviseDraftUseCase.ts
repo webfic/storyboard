@@ -574,6 +574,7 @@ export class ReviseDraftUseCase {
       maxCompressionPercent,
       sectionMaxChars: tuning.reviseSectionMaxChars,
       narratorPhraseSceneLimit: tuning.narratorPhraseSceneLimit,
+      callLimits: this.dependencies.configBridge.getCallLimits(),
       onProgress: request.onProgress,
       onChecksSent: request.onChecksSent,
       shouldCancel: request.shouldCancel,

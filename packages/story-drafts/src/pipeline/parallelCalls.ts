@@ -1,7 +1,6 @@
-const maximumCallsTogether: number = 4;
-
 export async function runCallsTogether<Item, Answer>(
   items: readonly Item[],
+  callsTogether: number,
   call: (item: Item, index: number) => Promise<Answer>,
 ): Promise<Answer[]> {
   const answers: Answer[] = new Array<Answer>(items.length);
@@ -20,7 +19,7 @@ export async function runCallsTogether<Item, Answer>(
       }
     }
   };
-  const callerCount: number = Math.min(maximumCallsTogether, items.length);
+  const callerCount: number = Math.min(callsTogether, items.length);
   await Promise.all(Array.from({ length: callerCount }, callUntilNoneWaits));
 
   if (failures.length > 0) {
@@ -32,11 +31,14 @@ export async function runCallsTogether<Item, Answer>(
 
 export async function runCallsTogetherAfterFirst<Item, Answer>(
   items: readonly Item[],
+  callsTogether: number,
   call: (item: Item, index: number) => Promise<Answer>,
 ): Promise<Answer[]> {
-  const firstAnswers: Answer[] = await runCallsTogether(items.slice(0, 1), call);
-  const laterAnswers: Answer[] = await runCallsTogether(items.slice(1), (item, index) =>
-    call(item, index + 1),
+  const firstAnswers: Answer[] = await runCallsTogether(items.slice(0, 1), callsTogether, call);
+  const laterAnswers: Answer[] = await runCallsTogether(
+    items.slice(1),
+    callsTogether,
+    (item, index) => call(item, index + 1),
   );
 
   return [...firstAnswers, ...laterAnswers];

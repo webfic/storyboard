@@ -15,7 +15,7 @@ import {
 import { runTui } from '@/tui/index';
 import { extractErrorMessage } from '@storyboard/story-format';
 
-const version: string = '0.21.1';
+const version: string = '0.21.2';
 
 declare const storyboardBuildIdentity: BuildIdentity | undefined;
 const buildIdentity: BuildIdentity =

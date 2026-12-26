@@ -143,6 +143,7 @@ export {
   traceBlobRelativePath,
 } from '#contracts/contracts/generationTrace';
 export type {
+  TraceRunOutcome,
   TraceRunStatus,
   TraceRunSubject,
   TraceRunHeader,

@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The trace of a command that generates no draft is closed when the command ends (#402).** A command that only calls a model, such as `chronology propose`, left its trace as «running» after it ended, so it could not be told apart from one still going. It is now closed with its end time as «completed», or as «failed» with the reason when the command failed. The trace of a command that was killed midway still stays «running».
+
 ## [0.21.1] - 2026-12-27
 
 ### Fixed

@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -78,6 +78,13 @@ function read(path: string): string {
   return readFileSync(join(workspace, path), 'utf8');
 }
 
+function readOnlyTraceRun(): Record<string, unknown> {
+  const traces: string = join(workspace, '.storyboard/cache/traces');
+  const runIds: readonly string[] = readdirSync(traces);
+  expect(runIds).toHaveLength(1);
+  return JSON.parse(readFileSync(join(traces, runIds[0] ?? '', 'run.json'), 'utf8')) as Record<string, unknown>;
+}
+
 async function writeScene(stem: string, beat: string): Promise<void> {
   await writeSceneBundleFromYaml(
     workspace,
@@ -146,6 +153,28 @@ describe('chronology propose (#339)', () => {
     expect(proposed.text).toContain('--dry-run: 모델을 부르지 않았습니다.');
     expect(proposed.text).toContain('읽을 것: 씬 3개(날에 놓이지 않은 씬 2개), 인물 카드 1개, 배경 카드 0개, 연대기의 사건 0개');
     expect(existsSync(join(workspace, proposalFile))).toBe(false);
+  });
+
+  it('closes the trace of its call when the command ends (#402)', async () => {
+    writeFileSync(join(home, 'config.json'), JSON.stringify({ 'ai.provider.default': 'mock', 'trace.enabled': true }));
+
+    await cli('chronology', 'propose');
+
+    expect(readOnlyTraceRun()).toMatchObject({ kind: 'ambient', status: 'completed', endedAt: expect.any(String) });
+  });
+
+  it('closes the trace as failed, with the reason, when the command fails (#402)', async () => {
+    writeFileSync(join(home, 'config.json'), JSON.stringify({ 'ai.provider.default': 'mock', 'trace.enabled': true }));
+    vi.spyOn(MockAiProvider.prototype, 'generate').mockRejectedValue(new Error('연결이 끊겼습니다'));
+
+    await expect(cli('chronology', 'propose')).rejects.toThrow('연결이 끊겼습니다');
+
+    expect(readOnlyTraceRun()).toMatchObject({
+      kind: 'ambient',
+      status: 'failed',
+      failureMessage: expect.stringContaining('연결이 끊겼습니다'),
+      endedAt: expect.any(String),
+    });
   });
 
   it('says on a dry run that the proposals left earlier will be replaced', async () => {

@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
-import { usageCacheHitRate } from '@storyboard/story-contracts';
+import { usageCacheHitRate, type TraceRunOutcome } from '@storyboard/story-contracts';
+import { extractErrorMessage } from '@storyboard/story-format';
 import type { ConfigurationTarget } from '@storyboard/story-settings';
 import { type IStoryboardLogger } from '@storyboard/story-host';
 import type { ResourceOverrideReport, WorkspaceHoldResult } from '@storyboard/story-app';
@@ -69,6 +70,12 @@ class RunUsageRelay {
     this.meter === undefined ? undefined : usageCacheHitRate(this.meter.reading());
 }
 
+function describeTraceOutcome(outcome: CommandOutcome | undefined): TraceRunOutcome {
+  return outcome?.ok === false
+    ? { status: 'failed', failureMessage: outcome.message }
+    : { status: 'completed' };
+}
+
 export interface CommandRunDependencies {
   readonly command: ICommandHandler;
   readonly invocation: Invocation;
@@ -94,7 +101,16 @@ export class CommandRun {
 
   public async execute(): Promise<DispatchResult> {
     try {
-      return await this.executeInWorkspace();
+      const result: DispatchResult = await this.executeInWorkspace();
+      await this.container.closeAmbientTraceRun(describeTraceOutcome(result.outcome));
+
+      return result;
+    } catch (error) {
+      await this.container.closeAmbientTraceRun({
+        status: 'failed',
+        failureMessage: extractErrorMessage(error),
+      });
+      throw error;
     } finally {
       await this.container.dispose();
     }

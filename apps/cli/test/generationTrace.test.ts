@@ -436,6 +436,35 @@ describe('GenerationTraceRecorder', () => {
     expect(readdirSync(join(runDirectory, 'calls'))).toHaveLength(2);
   });
 
+  it('closes an ambient run with every call it was still writing (#402)', async () => {
+    const workspace: string = workspaces.create('storyboard-trace-');
+    const root: StoryUri = NodeUri.file(workspace);
+    const recorder: GenerationTraceRecorder = createRecorder({ isEnabled: true });
+
+    void recorder.recordCall(root, observeCall('질문 1', '답 1'));
+    void recorder.recordCall(root, observeCall('질문 2', '답 2'));
+    await recorder.closeAmbientRun(root, { status: 'failed', failureMessage: '연결이 끊겼습니다' });
+
+    const runDirectory: string = join(traceRootOf(workspace), readdirSync(traceRootOf(workspace))[0] ?? '');
+    const header: TraceRunHeader = traceRunHeaderSchema.parse(readJson(join(runDirectory, 'run.json')));
+    expect(header).toMatchObject({ kind: 'ambient', status: 'failed', failureMessage: '연결이 끊겼습니다' });
+    expect(header.endedAt).toBeDefined();
+    expect(readdirSync(join(runDirectory, 'calls'))).toHaveLength(2);
+  });
+
+  it('leaves a generation run open when asked to close an ambient one', async () => {
+    const workspace: string = workspaces.create('storyboard-trace-');
+    const root: StoryUri = NodeUri.file(workspace);
+    const recorder: GenerationTraceRecorder = createRecorder({ isEnabled: true });
+
+    const session: TraceRunSession = await recorder.startRun(root, { kind: 'draft-generate' });
+    await recorder.recordCall(root, observeCall('구간 1', '본문'));
+    await recorder.closeAmbientRun(root, { status: 'completed' });
+
+    const runDirectory: string = join(traceRootOf(workspace), session.runId ?? '');
+    expect(traceRunHeaderSchema.parse(readJson(join(runDirectory, 'run.json'))).status).toBe('running');
+  });
+
   it('keeps only the newest runs of one scene', async () => {
     const workspace: string = workspaces.create('storyboard-trace-');
     const root: StoryUri = NodeUri.file(workspace);

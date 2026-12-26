@@ -6,6 +6,7 @@ import { DraftRevisionPrompt } from '../../../../../../packages/story-ai/src/pro
 import { GrammarCheckPrompt } from '../../../../../../packages/story-ai/src/prompts/grammarCheck';
 import { InlineCompletionPrompt } from '../../../../../../packages/story-ai/src/prompts/inlineCompletion';
 import { OutlineSynopsisPrompt } from '../../../../../../packages/story-ai/src/prompts/outlineSynopsis';
+import { SceneSectionFillPrompt } from '../../../../../../packages/story-ai/src/prompts/sceneSectionFill';
 import { SceneSectionParagraphFixPrompt } from '../../../../../../packages/story-ai/src/prompts/sceneSectionParagraphFix';
 import { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import type { AiGenerateRequest, AiGenerateResponse } from '@storyboard/story-contracts';
@@ -198,6 +199,21 @@ describe("StoryboardAiService temperature/maxTokens contract", () => {
       expect(request.taskName).toBe("sceneSectionExpansion")
       expect(request.temperature).toBe(SceneSectionParagraphFixPrompt.config.temperature)
       expect(request.maxTokens).toBe(SceneSectionParagraphFixPrompt.config.maxTokens)
+    })
+
+    it("fillSceneSection runs under the sceneSectionExpansion task with its own prompt's config", async () => {
+      await harness.service.fillSceneSection({
+        section: "엘리아가 문을 연다.",
+        numberedParagraphs: "[1] 엘리아가 문을 열었다.",
+        paragraphCount: 1,
+        missingLength: 300,
+        reasons: ["목표 800자에 크게 못 미칩니다 (500자)"]
+      })
+
+      const request = lastRequest(harness.generateSpy)
+      expect(request.taskName).toBe("sceneSectionExpansion")
+      expect(request.temperature).toBe(SceneSectionFillPrompt.config.temperature)
+      expect(request.maxTokens).toBe(SceneSectionFillPrompt.config.maxTokens)
     })
 
     it("completeInline defaults to InlineCompletionPrompt.config for inlineCompletion", async () => {

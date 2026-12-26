@@ -78,6 +78,15 @@ export function canFixByParagraph(violations: readonly SectionViolation[]): bool
   );
 }
 
+export function canFillByParagraph(violations: readonly SectionViolation[]): boolean {
+  const otherViolations: readonly SectionViolation[] = violations.filter(
+    (violation) => violation.kind !== 'too-short',
+  );
+  const isTooShort: boolean = otherViolations.length < violations.length;
+
+  return isTooShort && (otherViolations.length === 0 || canFixByParagraph(otherViolations));
+}
+
 export function violationKindsOf(
   violations: readonly SectionViolation[],
 ): readonly SectionViolationKind[] {

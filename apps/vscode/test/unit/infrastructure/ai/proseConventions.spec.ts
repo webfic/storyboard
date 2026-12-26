@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { SceneDialoguePolishPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneDialoguePolish"
 import { SceneSectionExpansionPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneSectionExpansion"
+import { SceneSectionFillPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneSectionFill"
 import { SceneSectionParagraphFixPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneSectionParagraphFix"
 import { SceneSkeletonPrompt } from "../../../../../../packages/story-ai/src/prompts/sceneSkeleton"
 import { createEmptyBackground } from "@storyboard/story-format";
@@ -31,6 +32,13 @@ describe("산문 규약 주입", () => {
       numberedParagraphs: "[1] 이준이 걸었다.",
       paragraphCount: 1,
       reasons: ["외국 문자가 섞였습니다"]
+    }).system,
+    살붙임채움: SceneSectionFillPrompt.build({
+      section: "이준이 걷는다.",
+      numberedParagraphs: "[1] 이준이 걸었다.",
+      paragraphCount: 1,
+      missingLength: 300,
+      reasons: ["목표 800자에 크게 못 미칩니다 (500자)"]
     }).system
   }
 

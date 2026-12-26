@@ -72,6 +72,7 @@ import {
   SceneSectionExpansionPrompt,
   type SceneSectionExpansionInput,
 } from '#ai/prompts/sceneSectionExpansion';
+import { SceneSectionFillPrompt, type SceneSectionFillInput } from '#ai/prompts/sceneSectionFill';
 import {
   SceneSectionParagraphFixPrompt,
   type SceneSectionParagraphFixInput,
@@ -380,6 +381,30 @@ export class SceneAiService {
         ...options,
         temperature: options.temperature ?? SceneSectionParagraphFixPrompt.config.temperature,
         maxTokens: options.maxTokens ?? SceneSectionParagraphFixPrompt.config.maxTokens,
+      },
+    );
+
+    return response.isTruncated === true
+      ? undefined
+      : coerceParagraphRewrites(response.text, input.paragraphCount);
+  }
+
+  public async fillSceneSection(
+    input: SceneSectionFillInput,
+    options: GenerateTextOptions = {},
+  ): Promise<ParagraphRewrite[] | undefined> {
+    const variant: PromptVariantId = this.gateway.resolvePromptVariant('sceneSectionExpansion', options);
+    const prompt: PromptArtifact = SceneSectionFillPrompt.build(
+      { ...input, style: options.styleDirective },
+      variant,
+    );
+    const response: AiGenerateResponse = await this.gateway.generate(
+      'sceneSectionExpansion',
+      toPromptMessages(prompt),
+      {
+        ...options,
+        temperature: options.temperature ?? SceneSectionFillPrompt.config.temperature,
+        maxTokens: options.maxTokens ?? SceneSectionFillPrompt.config.maxTokens,
       },
     );
 

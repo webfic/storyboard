@@ -253,6 +253,24 @@ describe("StoryboardAiService", () => {
     ).resolves.toBeUndefined()
   })
 
+  it("reads the paragraphs that fill a short section, and no list cut at the output limit", async () => {
+    const completionText: string = '[{"n":1,"text":"새 문단."}]'
+    const input = {
+      section: "엘리아가 문을 연다.",
+      numberedParagraphs: "[1] 첫 문단.\n\n[2] 둘째 문단.",
+      paragraphCount: 2,
+      missingLength: 300,
+      reasons: ["목표 800자에 크게 못 미칩니다 (500자)"]
+    } as const
+
+    await expect(createAiService({ completionText }).fillSceneSection(input)).resolves.toEqual([
+      { paragraph: 1, text: "새 문단." }
+    ])
+    await expect(
+      createAiService({ completionText, finishReason: "length" }).fillSceneSection(input)
+    ).resolves.toBeUndefined()
+  })
+
   it("skips the model call and returns nothing when no facts are provided", async () => {
     const capture: MessageCapture = {}
     const service = createAiService({ completionText: "[]", capture })

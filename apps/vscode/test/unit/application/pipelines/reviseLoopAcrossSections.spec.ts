@@ -133,6 +133,7 @@ describe('ReviseLoop and a repetition in several sections (#384)', () => {
     const sectionRequest = run.reviseDraftParagraphs.mock.calls[1]?.[0] as RevisionRequest;
     expect(sectionRequest.numberedParagraphs).toBe('[1] 항구에는 안개가 찼다.\n\n[2] 배가 낮게 울었다.');
     expect(sectionRequest.instructions.join('\n')).not.toContain('한 곳만 남기고');
+    expect(sectionRequest.instructions).toContain('"항구에는 안개가" — 말투가 어긋난다');
     expect(run.result.body).toBe([stairs, lamp, '항구에는 짙은 안개가 찼다.\n\n배가 낮게 울었다.'].join('\n---\n\n'));
     expect(run.result.rounds[0]?.rewrite?.acceptedSections).toEqual([2]);
   });

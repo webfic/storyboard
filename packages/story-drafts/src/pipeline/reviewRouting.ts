@@ -81,15 +81,16 @@ export function adaptCritiqueIssues(
 ): ReviewIssue[] {
   return issues.flatMap((issue) => {
     const agent: ReviewAgent | undefined = resolveAgent(issue.category);
+    const note: string = issue.excerpt ? `"${issue.excerpt}" — ${issue.comment}` : issue.comment;
     if (!agent) {
-      return [{ severity: issue.severity, category: issue.category, note: issue.comment }];
+      return [{ severity: issue.severity, category: issue.category, note }];
     }
 
     const cardId: string | undefined =
       agent === 'persona' ? resolveCardIdFromExcerpt(issue.excerpt, characters) : undefined;
     const target: IssueTarget = cardId ? { agent, cardId } : { agent };
 
-    return [{ severity: issue.severity, category: issue.category, target, note: issue.comment }];
+    return [{ severity: issue.severity, category: issue.category, target, note }];
   });
 }
 

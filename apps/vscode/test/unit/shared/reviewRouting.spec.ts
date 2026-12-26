@@ -39,7 +39,28 @@ describe("adaptCritiqueIssues", () => {
 
     expect(issue?.target).toEqual({ agent: "persona", cardId: "elia" })
     expect(issue?.category).toBe("voice")
-    expect(issue?.note).toBe("보이스 흔들림")
+    expect(issue?.note).toBe('"엘리아는 차분하게 말했다" — 보이스 흔들림')
+  })
+
+  it.each(["voice", "purpose", "repetition", "physical"] as const)(
+    "tells the rewrite which words a %s finding points at (#400)",
+    (category) => {
+      const [issue] = adaptCritiqueIssues(
+        [{ category, severity: "low", excerpt: "등대가 낮게 울었다", comment: "고칠 점" }],
+        characters
+      )
+
+      expect(issue?.note).toBe('"등대가 낮게 울었다" — 고칠 점')
+    }
+  )
+
+  it.each([undefined, ""])("sends the comment alone when a finding quotes nothing: %j (#400)", (excerpt) => {
+    const [issue] = adaptCritiqueIssues(
+      [{ category: "purpose", severity: "high", ...(excerpt === undefined ? {} : { excerpt }), comment: "장면 목적 미달" }],
+      characters
+    )
+
+    expect(issue?.note).toBe("장면 목적 미달")
   })
 
   it("resolves cardId from an alias in the excerpt", () => {

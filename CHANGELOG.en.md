@@ -10,6 +10,8 @@ after the first public release.
 
 ## [Unreleased]
 
+## [0.21.1] - 2026-12-27
+
 ### Fixed
 
 - **The review's rewrites now get the sentence a critique points at (#400).** Until now they were told what to fix but not which sentence, so a finding about one sentence sometimes had other paragraphs of the section changed as well. The sentence is now part of the instruction, as it already was for contradictions. The number of calls and the settings are the same.

@@ -10,6 +10,8 @@ after the first public release.
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-26
+
 ### Changed
 
 - **Draft generation sends model calls that need not wait for each other together (#374).** Until now character personas, the per-character dialogue polish, the proofreading chunks and the review's section rewrites each waited for the call before them. Up to four now go out together. The dialogue polish and the rewrites finish their first call before sending the rest together, so the others can use the prompt cache of the shared opening. The stages and models are the same, and the skeleton, which carries on from the text before it, still runs in order. When a call fails, no new call is sent, and the run stops once the calls already sent have finished.

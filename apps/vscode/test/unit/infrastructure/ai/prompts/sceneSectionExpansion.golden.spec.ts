@@ -40,6 +40,27 @@ describe("SceneSectionExpansionPrompt golden", () => {
     expect(rendered(["meanwhile"])).toContain("앞 대목과 같은 때 다른 곳")
   })
 
+  it.each(["generic", "xs"] as const)("asks the %s variant for little narration only when the scene does (#403)", (variant) => {
+    const lean = SceneSectionExpansionPrompt.build(
+      { ...bare, purpose: "전화 한 통, 지문은 최소", isLeanNarration: true },
+      variant
+    )
+
+    expect(lean).toMatchSnapshot()
+    expect(JSON.stringify(lean)).toContain("전화 한 통, 지문은 최소")
+    expect(JSON.stringify(lean)).not.toMatch(/내면으로 채워|묘사만 추가|약 800자/)
+  })
+
+  it("hands over the purpose without changing how an ordinary scene is filled (#403)", () => {
+    const rendered = JSON.stringify(
+      SceneSectionExpansionPrompt.build({ ...bare, purpose: "엘리아가 등대에 오른다" }, "generic")
+    )
+
+    expect(rendered).toContain("엘리아가 등대에 오른다")
+    expect(rendered).toContain("그 사이를 감각 묘사·행동·내면으로 채워 장면을 완성하라")
+    expect(rendered).toContain("약 800자")
+  })
+
   it("tells a section whose neighbours are written separately what it cannot see and what is fixed (#378)", () => {
     expect(
       SceneSectionExpansionPrompt.build(

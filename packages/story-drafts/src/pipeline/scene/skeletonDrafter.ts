@@ -1,6 +1,7 @@
 import { selectSectionCastFacts } from '#drafts/pipeline/sectionCastFacts';
 import { splitDraftParagraphs } from '#drafts/pipeline/beatLocations';
 import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
+import { leanNarrationSkeletonRatio } from '#drafts/pipeline/leanNarration';
 import { characterSpeechToOthers } from '#drafts/pipeline/scene/characterVoices';
 import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationRun';
 import { SkeletonCallAhead } from '#drafts/pipeline/scene/skeletonCallAhead';
@@ -205,7 +206,9 @@ export class SkeletonDrafter {
     const { run } = this;
     const targetLength: number | undefined = skeletonTargetLength(
       run.styleDirective,
-      run.tuning.skeletonRatio,
+      run.isLeanNarration
+        ? Math.max(run.tuning.skeletonRatio, leanNarrationSkeletonRatio)
+        : run.tuning.skeletonRatio,
     );
     const base: SkeletonCallInput = {
       narrativeSource:

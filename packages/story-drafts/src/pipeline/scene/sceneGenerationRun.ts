@@ -1,4 +1,5 @@
 import { wordBeatsForPrompt, type PromptBeatWording } from '#drafts/pipeline/beatWording';
+import { asksForLittleNarration } from '#drafts/pipeline/leanNarration';
 import type { SkeletonCallParagraphs } from '#drafts/pipeline/skeletonBeats';
 import { SceneRunCheckpoints, type SceneRunState } from '#drafts/pipeline/scene/sceneRunCheckpoint';
 import {
@@ -52,6 +53,7 @@ export class SceneGenerationRun implements SceneRunState {
   public readonly narrativeSource: string;
   public readonly wording: PromptBeatWording;
   public readonly design: string;
+  public readonly isLeanNarration: boolean;
   public readonly breakPlan: SceneBreakPlan | undefined;
   public readonly tuning: ResolvedSceneGenerationTuning;
   public readonly callLimits: CallLimits;
@@ -87,6 +89,7 @@ export class SceneGenerationRun implements SceneRunState {
     this.narrativeSource = resolved.narrativeSource;
     this.wording = resolved.wording;
     this.design = resolved.design;
+    this.isLeanNarration = asksForLittleNarration(resolved.context.scene.card);
     this.breakPlan = resolved.breakPlan;
     this.tuning = resolved.tuning;
     this.callLimits = input.callLimits ?? defaultCallLimits;

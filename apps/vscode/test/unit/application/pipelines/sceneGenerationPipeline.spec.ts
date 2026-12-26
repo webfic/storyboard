@@ -182,6 +182,54 @@ function createRecordingCorpus(corpus: SceneDialogueRecord[] = []): SceneDialogu
   return { loadCorpus: async (): Promise<readonly SceneDialogueRecord[]> => corpus };
 }
 
+async function generateWithPurpose(
+  purpose: string,
+  ai: SceneGenerationPipelineAiService,
+): Promise<void> {
+  const context: SceneContext = contextFor([eliaCard, jihoonCard], '엘리아와 지훈이 통화한다.');
+
+  await runSceneGenerationPipeline({
+    sceneStem: '01-opening',
+    context: {
+      ...context,
+      scene: { ...context.scene, card: { type: 'scene', id: '01-opening', purpose } },
+    },
+    aiService: ai,
+    format: 'novel',
+    styleDirective: { targetWordCount: 3000 },
+  });
+}
+
+describe('runSceneGenerationPipeline — 지문을 줄이라는 씬 (#403)', () => {
+  it('asks for a longer skeleton and keeps a short expansion as it is', async () => {
+    const ai = createRecordingAiService();
+    ai.expandSceneSection.mockResolvedValue('짧은 본문');
+
+    await generateWithPurpose('전화 한 통, 지문은 최소', ai);
+
+    expect(ai.draftSceneSkeleton.mock.calls[0]?.[0]).toMatchObject({ targetLength: 3000 });
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(1);
+    expect(ai.expandSceneSection.mock.calls[0]?.[0]).toMatchObject({
+      purpose: '전화 한 통, 지문은 최소',
+      isLeanNarration: true,
+    });
+  });
+
+  it('expands any other scene as before, and tells it the purpose', async () => {
+    const ai = createRecordingAiService();
+    ai.expandSceneSection.mockResolvedValue('짧은 본문');
+
+    await generateWithPurpose('엘리아가 등대에 오른다', ai);
+
+    expect(ai.draftSceneSkeleton.mock.calls[0]?.[0]).toMatchObject({ targetLength: 1000 });
+    expect(ai.expandSceneSection.mock.calls.length).toBeGreaterThan(1);
+    expect(ai.expandSceneSection.mock.calls[0]?.[0]).toMatchObject({
+      purpose: '엘리아가 등대에 오른다',
+      isLeanNarration: false,
+    });
+  });
+});
+
 describe('runSceneGenerationPipeline — 입력 검증', () => {
   it('rejects an empty scene body', async () => {
     const ai = createRecordingAiService();

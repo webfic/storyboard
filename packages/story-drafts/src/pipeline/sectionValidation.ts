@@ -333,6 +333,7 @@ interface ExpandedSectionInput {
   readonly expanded: string;
   readonly characters: readonly CharacterCard[];
   readonly targetLength: number;
+  readonly canStayShort?: boolean;
   readonly previousSection?: string;
   readonly nextSection?: string;
   readonly sectionPlaces?: readonly string[];
@@ -706,6 +707,7 @@ function checkSectionLength(
   context: SectionCheckContext,
 ): SectionViolation[] {
   const isTooShort: boolean =
+    input.canStayShort !== true &&
     input.expanded.length < input.targetLength * context.tuning.sectionMinimumLengthRatio;
   if (!isTooShort) {
     return [];

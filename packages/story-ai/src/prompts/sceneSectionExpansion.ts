@@ -18,6 +18,8 @@ export interface SceneSectionExpansionInput {
   readonly upcomingOpening?: string;
   readonly finishedNextOpening?: string;
   readonly targetLength: number;
+  readonly purpose?: string;
+  readonly isLeanNarration?: boolean;
   readonly backgroundFacts?: readonly string[];
   readonly backgroundConflicts?: readonly string[];
   readonly castFacts?: readonly string[];
@@ -40,6 +42,8 @@ export const SceneSectionExpansionPrompt: PromptModule<
     return renderPrompt('sceneSectionExpansion', variant, {
       view: {
         targetLength: input.targetLength.toLocaleString(),
+        purpose: input.purpose,
+        isLeanNarration: input.isLeanNarration === true,
         hasRetryReasons: input.retryReasons !== undefined && input.retryReasons.length > 0,
         retryReasons: input.retryReasons?.join(' / '),
         isUnderLengthRetry: input.isUnderLengthRetry === true,

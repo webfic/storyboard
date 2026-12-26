@@ -242,6 +242,11 @@ interface SectionRules {
   readonly withheldAddressTerms: readonly string[];
 }
 
+interface SectionNarrationShare {
+  readonly purpose?: string;
+  readonly isLeanNarration: boolean;
+}
+
 interface SectionRetryHint {
   readonly retryReasons: string[];
   readonly isUnderLengthRetry: boolean;
@@ -806,6 +811,7 @@ export class ExpandSectionStage implements ISceneStage {
         upcomingOpening: request.upcomingOpening,
         finishedNextOpening: extractSectionOpening(request.nextSection),
         targetLength: request.targetLength,
+        ...this.describeNarrationShare(run),
         backgroundConflicts: run.backgroundFactConflicts.map(formatBackgroundFactConflict),
         ...(run.wording.asides.length === 0 ? {} : { asides: run.wording.asides }),
         retryReasons: retry.retryReasons,
@@ -815,6 +821,15 @@ export class ExpandSectionStage implements ISceneStage {
     );
 
     return this.closeWithSceneBreak(run, request, curlDialogueQuotes(expanded));
+  }
+
+  private describeNarrationShare(run: SceneGenerationRun): SectionNarrationShare {
+    const purpose: string | undefined = run.context.scene.card?.purpose;
+
+    return {
+      ...(purpose === undefined ? {} : { purpose }),
+      isLeanNarration: run.isLeanNarration,
+    };
   }
 
   private closeWithSceneBreak(
@@ -847,6 +862,7 @@ export class ExpandSectionStage implements ISceneStage {
       expanded,
       characters: run.context.characters,
       targetLength: request.targetLength,
+      canStayShort: run.isLeanNarration,
       ...(request.previousSection === undefined
         ? {}
         : { previousSection: request.previousSection }),

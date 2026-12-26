@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Section expansion no longer adds long narration to a scene that asks for little (#403).** A purpose such as «지문은 최소» (as little narration as possible) or «대사 위주» (mostly dialogue) never reached section expansion, which filled the space between the lines with description and recollection. The scene's purpose is now handed to it as well. For a scene that asks for little narration, the skeleton itself is written to the target length so that the exchange itself fills the length, expansion adds only short action, and a short section is not written again. Such a scene can come out under its target.
+
 ## [0.21.2] - 2026-12-27
 
 ### Fixed

@@ -36,6 +36,30 @@ export function applyParagraphRewrites(
   return rewritten + text.slice(copiedUntil);
 }
 
+export function insertParagraphs(
+  text: string,
+  paragraphs: readonly ParagraphSpan[],
+  additions: readonly ParagraphRewrite[],
+): string {
+  const additionByParagraph: ReadonlyMap<number, string> = new Map(
+    additions.map((addition) => [addition.paragraph, addition.text] as const),
+  );
+  let filled: string = '';
+  let copiedUntil: number = 0;
+
+  paragraphs.forEach((paragraph, index) => {
+    const addition: string = additionByParagraph.get(index + 1) ?? '';
+    if (addition.length === 0) {
+      return;
+    }
+
+    filled += `${text.slice(copiedUntil, paragraph.end)}\n\n${addition}`;
+    copiedUntil = paragraph.end;
+  });
+
+  return filled + text.slice(copiedUntil);
+}
+
 export function isAnswerLostAtOutputLimit(error: unknown): boolean {
   return error instanceof AiProviderError && error.code === 'output-limit';
 }
@@ -45,6 +69,7 @@ export async function rewriteParagraphs(
   requestRewrites: (
     numbered: NumberedParagraphs,
   ) => Promise<readonly ParagraphRewrite[] | undefined>,
+  applyAnswer: typeof applyParagraphRewrites = applyParagraphRewrites,
 ): Promise<string | undefined> {
   const paragraphs: readonly ParagraphSpan[] = splitDraftParagraphs(text);
 
@@ -53,7 +78,7 @@ export async function rewriteParagraphs(
       numberedParagraphs: numberParagraphsForPrompt(text, paragraphs),
       paragraphCount: paragraphs.length,
     });
-    return rewrites === undefined ? undefined : applyParagraphRewrites(text, paragraphs, rewrites);
+    return rewrites === undefined ? undefined : applyAnswer(text, paragraphs, rewrites);
   } catch (error) {
     if (isAnswerLostAtOutputLimit(error)) {
       return undefined;

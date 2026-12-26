@@ -4,6 +4,7 @@ import { AiProviderError, coerceParagraphRewrites, type ParagraphRewrite } from 
 import { splitDraftParagraphs } from "../../../../../../packages/story-drafts/src/pipeline/beatLocations"
 import {
   applyParagraphRewrites,
+  insertParagraphs,
   type NumberedParagraphs,
   rewriteParagraphs
 } from "../../../../../../packages/story-drafts/src/pipeline/paragraphRewrites"
@@ -99,5 +100,27 @@ describe("rewriteParagraphs", () => {
         throw new AiProviderError("request-timeout", "openai", "시간 초과")
       })
     ).rejects.toMatchObject({ code: "request-timeout" })
+  })
+})
+
+describe("insertParagraphs", () => {
+  const text = "첫 문단.\n\n둘째 문단.\n\n---\n\n셋째 문단.\n"
+  const insert = (additions: readonly ParagraphRewrite[]): string =>
+    insertParagraphs(text, splitDraftParagraphs(text), additions)
+
+  it("puts each new paragraph after the numbered one and keeps the rest as it is", () => {
+    expect(
+      insert([
+        { paragraph: 2, text: "새 문단 하나.\n\n새 문단 둘." },
+        { paragraph: 1, text: "사이 문단." }
+      ])
+    ).toBe(
+      "첫 문단.\n\n사이 문단.\n\n둘째 문단.\n\n새 문단 하나.\n\n새 문단 둘.\n\n---\n\n셋째 문단.\n"
+    )
+  })
+
+  it("leaves the text alone when there is nothing to add", () => {
+    expect(insert([])).toBe(text)
+    expect(insert([{ paragraph: 1, text: "" }])).toBe(text)
   })
 })

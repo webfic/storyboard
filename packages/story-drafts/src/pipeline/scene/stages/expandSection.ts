@@ -2,7 +2,7 @@ import type { SceneGenerationRun } from '#drafts/pipeline/scene/sceneGenerationR
 import type { ISceneStage } from '#drafts/pipeline/scene/sceneStage';
 import { curlDialogueQuotes } from '#drafts/pipeline/dialogueQuotes';
 import { FinishedSections } from '#drafts/pipeline/finishedSections';
-import { rewriteParagraphs } from '#drafts/pipeline/paragraphRewrites';
+import { insertParagraphs, rewriteParagraphs } from '#drafts/pipeline/paragraphRewrites';
 import { runCallsTogether } from '#drafts/pipeline/parallelCalls';
 import { extractSectionSeams } from '#drafts/pipeline/revisionSections';
 import { listBeatTimes, weighViolations } from '#drafts/pipeline/scene/skeletonChecks';
@@ -37,6 +37,7 @@ import {
 } from '#drafts/pipeline/sectionPlanning';
 import { planSectionThreads } from '#drafts/pipeline/sectionThreads';
 import {
+  canFillByParagraph,
   canFixByParagraph,
   countRecapPhrases,
   describeThinExpansionSpots,
@@ -242,10 +243,17 @@ interface SectionRules {
   readonly withheldAddressTerms: readonly string[];
 }
 
+interface SectionFixContext extends SectionRules {
+  readonly reasons: readonly string[];
+  readonly precedingText?: string;
+  readonly followingText?: string;
+}
+
 interface SectionRetryHint {
   readonly retryReasons: string[];
   readonly isUnderLengthRetry: boolean;
   readonly textToFix: string | undefined;
+  readonly textToFill: string | undefined;
 }
 
 interface RejectedSectionAttempt {
@@ -279,6 +287,8 @@ class SectionExpansionAttempts {
   private reasons: string[] = [];
   private isUnderLengthRetry: boolean = false;
   private textToFix: string | undefined;
+  private textToFill: string | undefined;
+  private hasAskedToFill: boolean = false;
   private best: RankedSectionText;
 
   public constructor(
@@ -300,6 +310,7 @@ class SectionExpansionAttempts {
       retryReasons: this.reasons,
       isUnderLengthRetry: this.isUnderLengthRetry,
       textToFix: this.textToFix,
+      textToFill: this.textToFill,
     };
   }
 
@@ -323,6 +334,9 @@ class SectionExpansionAttempts {
 
     this.isUnderLengthRetry = attempt.isUnderLength;
     this.textToFix = canFixByParagraph(attempt.violations) ? attempt.text : undefined;
+    this.textToFill =
+      !this.hasAskedToFill && canFillByParagraph(attempt.violations) ? attempt.text : undefined;
+    this.hasAskedToFill ||= this.textToFill !== undefined;
     this.reasons = [
       ...attempt.violations.map((violation) => violation.detail),
       ...(attempt.thinSpots === undefined ? [] : [attempt.thinSpots]),
@@ -340,6 +354,7 @@ class SectionExpansionAttempts {
 
 const retryReasonSeparator: string = ' / ';
 const sectionSeparator: string = '\n\n';
+const fillReasonLabel: string = '모자란 분량만 채움: ';
 
 function describeAttemptForTrace(
   request: SectionExpansionRequest,
@@ -705,6 +720,7 @@ export class ExpandSectionStage implements ISceneStage {
         traceTag: describeAttemptForTrace(request, attempt + 1, retry),
       };
       const expanded: string =
+        (await this.requestSectionFill(run, request, attemptOptions, retry)) ??
         (await this.requestParagraphFixes(run, request, attemptOptions, retry)) ??
         (await this.requestSectionExpansion(run, request, attemptOptions, retry));
       const violations: SectionViolation[] = this.validateSection(run, request, expanded);
@@ -739,6 +755,43 @@ export class ExpandSectionStage implements ISceneStage {
     return attempts.toBestOutcome();
   }
 
+  private async requestSectionFill(
+    run: SceneGenerationRun,
+    request: SectionExpansionRequest,
+    options: GenerateTextOptions,
+    { textToFill, retryReasons }: SectionRetryHint,
+  ): Promise<string | undefined> {
+    if (textToFill === undefined) {
+      return undefined;
+    }
+
+    const fillOptions: GenerateTextOptions = {
+      ...options,
+      traceTag: {
+        ...options.traceTag,
+        retryReason: `${fillReasonLabel}${retryReasons.join(retryReasonSeparator)}`,
+      },
+    };
+    const filled: string | undefined = await rewriteParagraphs(
+      textToFill,
+      async (numbered) =>
+        await run.aiService.fillSceneSection(
+          {
+            ...this.describeSectionFix(run, request, { text: textToFill, reasons: retryReasons }),
+            ...numbered,
+            missingLength: request.targetLength - textToFill.length,
+          },
+          fillOptions,
+        ),
+      insertParagraphs,
+    );
+    if (filled === undefined || filled === textToFill) {
+      return undefined;
+    }
+
+    return this.closeWithSceneBreak(run, request, curlDialogueQuotes(filled));
+  }
+
   private async requestParagraphFixes(
     run: SceneGenerationRun,
     request: SectionExpansionRequest,
@@ -755,13 +808,7 @@ export class ExpandSectionStage implements ISceneStage {
         await run.aiService.fixSceneSectionParagraphs(
           {
             ...numbered,
-            ...this.describeSectionRules(run, request),
-            reasons: retryReasons,
-            ...extractSectionSeams(
-              [request.previousSection ?? '', textToFix, request.nextSection ?? ''],
-              1,
-              run.tuning.seamWindowChars,
-            ),
+            ...this.describeSectionFix(run, request, { text: textToFix, reasons: retryReasons }),
           },
           options,
         ),
@@ -771,6 +818,22 @@ export class ExpandSectionStage implements ISceneStage {
     }
 
     return this.closeWithSceneBreak(run, request, curlDialogueQuotes(fixed));
+  }
+
+  private describeSectionFix(
+    run: SceneGenerationRun,
+    request: SectionExpansionRequest,
+    rejected: { readonly text: string; readonly reasons: readonly string[] },
+  ): SectionFixContext {
+    return {
+      ...this.describeSectionRules(run, request),
+      reasons: rejected.reasons,
+      ...extractSectionSeams(
+        [request.previousSection ?? '', rejected.text, request.nextSection ?? ''],
+        1,
+        run.tuning.seamWindowChars,
+      ),
+    };
   }
 
   private describeSectionRules(

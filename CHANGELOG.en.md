@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A section that comes out short gets only the missing paragraphs (#404).** A section under its target length was written again from the start, which threw away paragraphs that were fine and took as long as the first time. The existing paragraphs now stay letter for letter, and only the new paragraphs and their places are asked for and put in. If the section is still short, or the answer cannot be read, it is written again as before. The number of retries is unchanged.
+
 ## [0.21.2] - 2026-12-27
 
 ### Fixed

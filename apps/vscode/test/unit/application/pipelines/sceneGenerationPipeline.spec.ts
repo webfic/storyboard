@@ -104,6 +104,7 @@ function createRecordingAiService(): SceneGenerationPipelineAiService & {
   readonly proofreadSceneText: ReturnType<typeof vi.fn>;
   readonly expandSceneSection: ReturnType<typeof vi.fn>;
   readonly fixSceneSectionParagraphs: ReturnType<typeof vi.fn>;
+  readonly fillSceneSection: ReturnType<typeof vi.fn>;
   readonly locateBeatParagraphs: ReturnType<typeof vi.fn>;
 } {
   return {
@@ -135,6 +136,7 @@ function createRecordingAiService(): SceneGenerationPipelineAiService & {
     proofreadSceneText: vi.fn(async () => []),
     expandSceneSection: vi.fn(async () => longProse('살붙인 본문')),
     fixSceneSectionParagraphs: vi.fn(async () => undefined),
+    fillSceneSection: vi.fn(async () => undefined),
     locateBeatParagraphs: vi.fn(async () => new Map<number, number>()),
   };
 }
@@ -2290,6 +2292,116 @@ describe('runSceneGenerationPipeline — 어긴 문단만 고침', () => {
     );
 
     await expect(generateDraft(ai)).rejects.toMatchObject({ code: 'generation-failed' });
+  });
+});
+
+describe('runSceneGenerationPipeline — 모자란 분량만 채움 (#404)', () => {
+  const opening: string = longProse('엘리아가 문을 열었다.', 500);
+  const ending: string = longProse('엘리아가 불을 껐다.', 500);
+  const added: string = longProse('엘리아는 난간을 짚고 올라갔다.', 450);
+  const short: string = [opening, ending].join('\n\n');
+  const filled: string = [opening, added, ending].join('\n\n');
+  const rewritten: string = longProse('엘리아가 등대를 다시 올랐다.', 1500);
+
+  function createAiWithShortSection(text: string = short): ReturnType<typeof createRecordingAiService> {
+    const ai = createRecordingAiService();
+    ai.draftSceneSkeleton.mockResolvedValueOnce('엘리아가 문을 연다.');
+    ai.expandSceneSection.mockResolvedValueOnce(text).mockResolvedValue(rewritten);
+    return ai;
+  }
+
+  async function generateDraft(
+    ai: ReturnType<typeof createRecordingAiService>,
+  ): Promise<Awaited<ReturnType<typeof runSceneGenerationPipeline>>> {
+    return await runSceneGenerationPipeline({
+      sceneStem: '01-opening',
+      context: contextFor([eliaCard, jihoonCard], '본문'),
+      aiService: ai,
+      format: 'novel',
+      styleDirective: { targetWordCount: 3000 },
+    });
+  }
+
+  it('puts the added paragraph in place and leaves the others letter for letter', async () => {
+    const ai = createAiWithShortSection();
+    ai.fillSceneSection.mockResolvedValueOnce([{ paragraph: 1, text: added }]);
+
+    const result = await generateDraft(ai);
+
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(1);
+    expect(ai.fillSceneSection.mock.calls[0]?.[0]).toMatchObject({
+      paragraphCount: 2,
+      section: '엘리아가 문을 연다.',
+      missingLength: 3000 - short.length,
+    });
+    expect(result.draftBody).toBe(filled);
+    expect(draftWarningMessages(result.warnings).join(' ')).not.toContain('살붙임');
+  });
+
+  it('records the call as a length fix of the next attempt', async () => {
+    const ai = createAiWithShortSection();
+    ai.fillSceneSection.mockResolvedValueOnce([{ paragraph: 1, text: added }]);
+
+    await generateDraft(ai);
+
+    const options = ai.fillSceneSection.mock.calls[0]?.[1] as {
+      traceTag: { attempt: number; expansionSectionIndex: number; retryReason: string };
+    };
+    expect(options.traceTag).toMatchObject({ attempt: 2, expansionSectionIndex: 1 });
+    expect(options.traceTag.retryReason).toMatch(/^모자란 분량만 채움: 목표 3,000자에/);
+  });
+
+  it.each([
+    ['cannot be read', async (): Promise<undefined> => undefined],
+    ['adds nothing', async (): Promise<readonly []> => []],
+    [
+      'is lost at the output limit',
+      async (): Promise<never> => {
+        throw new AiProviderError('output-limit', 'openai', '출력 한도');
+      },
+    ],
+  ])('writes the whole section again when the answer %s', async (_, answer) => {
+    const ai = createAiWithShortSection();
+    ai.fillSceneSection.mockImplementationOnce(answer);
+
+    const result = await generateDraft(ai);
+
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(2);
+    expect(ai.expandSceneSection.mock.calls[1]?.[0]).toMatchObject({ isUnderLengthRetry: true });
+    expect(result.draftBody).toBe(rewritten);
+  });
+
+  it('fills only once, then writes the whole section when it is still short', async () => {
+    const ai = createAiWithShortSection();
+    ai.fillSceneSection.mockResolvedValue([{ paragraph: 1, text: '엘리아는 숨을 골랐다.' }]);
+
+    const result = await generateDraft(ai);
+
+    expect(ai.fillSceneSection).toHaveBeenCalledTimes(1);
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(2);
+    expect(result.draftBody).toBe(rewritten);
+  });
+
+  it('fills first and then fixes the paragraph that breaks another rule', async () => {
+    const broken: string = '엘리아는 ضرب 창가에 섰다.';
+    const fixed: string = '엘리아는 천천히 창가에 섰다.';
+    const ai = createAiWithShortSection([opening, broken, ending].join('\n\n'));
+    ai.fillSceneSection.mockResolvedValueOnce([{ paragraph: 1, text: added }]);
+    ai.fixSceneSectionParagraphs.mockResolvedValueOnce([{ paragraph: 3, text: fixed }]);
+
+    const result = await generateDraft(ai);
+
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(1);
+    expect(result.draftBody).toBe([opening, added, fixed, ending].join('\n\n'));
+  });
+
+  it('writes the whole section again when it also breaks a rule no paragraph can fix', async () => {
+    const ai = createAiWithShortSection(`${short} 지훈이 따라왔다.`);
+
+    await generateDraft(ai);
+
+    expect(ai.fillSceneSection).not.toHaveBeenCalled();
+    expect(ai.expandSceneSection).toHaveBeenCalledTimes(2);
   });
 });
 

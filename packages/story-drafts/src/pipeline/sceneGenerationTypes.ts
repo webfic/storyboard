@@ -42,6 +42,7 @@ export type SceneGenerationPipelineAiService = Pick<
   | 'proofreadSceneText'
   | 'expandSceneSection'
   | 'fixSceneSectionParagraphs'
+  | 'fillSceneSection'
   | 'locateBeatParagraphs'
 >;
 

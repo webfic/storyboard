@@ -13,6 +13,11 @@ export const generationTraceFormatVersion: number = 2;
 
 export type TraceRunStatus = 'running' | 'completed' | 'failed' | 'cancelled';
 
+export interface TraceRunOutcome {
+  readonly status: TraceRunStatus;
+  readonly failureMessage?: string;
+}
+
 export interface TraceRunSubject {
   readonly sceneStem?: string;
   readonly sceneId?: string;

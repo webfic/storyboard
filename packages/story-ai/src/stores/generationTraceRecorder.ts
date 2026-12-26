@@ -22,6 +22,7 @@ import {
   type TracePipelinePlan,
   type TraceStageRecord,
   type TraceRunHeader,
+  type TraceRunOutcome,
   type TraceRunStatus,
   type TraceRunSubject,
   type TraceTextRef,
@@ -56,11 +57,6 @@ export interface TraceRunSession {
 }
 
 type StageFailureReader<T> = (result: T) => string | undefined;
-
-interface TraceRunOutcome {
-  readonly status: TraceRunStatus;
-  readonly failureMessage?: string;
-}
 
 interface OpenTraceRun {
   readonly header: TraceRunHeader;
@@ -123,6 +119,7 @@ function errorMessageOf(error: unknown): string {
 export class GenerationTraceRecorder {
   private readonly openRuns: Map<string, OpenTraceRun> = new Map<string, OpenTraceRun>();
   private readonly lastClosedRuns: Map<string, OpenTraceRun> = new Map<string, OpenTraceRun>();
+  private readonly callRecordsInFlight: Set<Promise<void>> = new Set<Promise<void>>();
   private readonly runningStages: AsyncLocalStorage<RunningStage> = new AsyncLocalStorage<RunningStage>();
 
   public constructor(private readonly dependencies: GenerationTraceRecorderDependencies) {}
@@ -162,29 +159,25 @@ export class GenerationTraceRecorder {
       return;
     }
 
-    await this.withoutFailingGeneration(undefined, async () => {
-      const stage: RunningStage | undefined = this.findRunningStage(workspaceRoot);
-      const run: OpenTraceRun =
-        stage?.traced?.run ??
-        this.openRuns.get(workspaceRoot.toString()) ??
-        (await this.openRun(workspaceRoot, { kind: ambientRunKind }, { isAmbient: true }));
-      run.callCount += 1;
-      if (stage !== undefined) {
-        stage.callCount += 1;
-      }
-      const sequence: number = run.callCount;
-      const stageId: string | undefined = stage?.traced === undefined ? undefined : stage.stageId;
-      await run.foldersCreated;
+    const recording: Promise<void> = this.withoutFailingGeneration(undefined, () =>
+      this.writeCall(workspaceRoot, observation),
+    );
+    this.callRecordsInFlight.add(recording);
+    await recording;
+    this.callRecordsInFlight.delete(recording);
+  }
 
-      const record: TraceCallRecord = await this.buildCallRecord(workspaceRoot, run, sequence, {
-        ...observation,
-        ...(stageId === undefined ? {} : { traceTag: { stage: stageId, ...observation.traceTag } }),
-      });
-      await this.writeJson(
-        workspacePathOf(workspaceRoot, traceCallRelativePath(run.header.runId, sequence)),
-        record,
-      );
-    });
+  public async closeAmbientRun(workspaceRoot: StoryUri, outcome: TraceRunOutcome): Promise<void> {
+    await Promise.all(this.callRecordsInFlight);
+
+    const run: OpenTraceRun | undefined = this.openRuns.get(workspaceRoot.toString());
+    if (run?.isAmbient !== true) {
+      return;
+    }
+
+    await this.withoutFailingGeneration(undefined, () =>
+      this.closeRun(workspaceRoot, run, outcome.status, outcome.failureMessage),
+    );
   }
 
   public async recordPlan(workspaceRoot: StoryUri, plan: TracePipelinePlan): Promise<void> {
@@ -254,6 +247,30 @@ export class GenerationTraceRecorder {
 
   public currentStageOf(workspaceRoot: StoryUri): string | undefined {
     return this.findRunningStage(workspaceRoot)?.stageId;
+  }
+
+  private async writeCall(workspaceRoot: StoryUri, observation: AiCallObservation): Promise<void> {
+    const stage: RunningStage | undefined = this.findRunningStage(workspaceRoot);
+    const run: OpenTraceRun =
+      stage?.traced?.run ??
+      this.openRuns.get(workspaceRoot.toString()) ??
+      (await this.openRun(workspaceRoot, { kind: ambientRunKind }, { isAmbient: true }));
+    run.callCount += 1;
+    if (stage !== undefined) {
+      stage.callCount += 1;
+    }
+    const sequence: number = run.callCount;
+    const stageId: string | undefined = stage?.traced === undefined ? undefined : stage.stageId;
+    await run.foldersCreated;
+
+    const record: TraceCallRecord = await this.buildCallRecord(workspaceRoot, run, sequence, {
+      ...observation,
+      ...(stageId === undefined ? {} : { traceTag: { stage: stageId, ...observation.traceTag } }),
+    });
+    await this.writeJson(
+      workspacePathOf(workspaceRoot, traceCallRelativePath(run.header.runId, sequence)),
+      record,
+    );
   }
 
   private openStage(workspaceRoot: StoryUri, stageId: string): RunningStage {

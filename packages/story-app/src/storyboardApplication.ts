@@ -38,6 +38,7 @@ import {
   type IWorkspaceLocator,
 } from '@storyboard/story-host';
 import { type WorkspaceRunLockOwner } from '@storyboard/story-model';
+import type { TraceRunOutcome } from '@storyboard/story-contracts';
 import { applyPromptTuningOverrides } from '@storyboard/story-ai';
 import type { ConfigBridge, SecretStore } from '@storyboard/story-settings';
 import { SettingsManager } from '#app/settings/settingsManager';
@@ -103,6 +104,7 @@ interface EngineGraph {
   readonly draftDesk: DraftManager;
   readonly usageLedger: UsageLedgerRecorder;
   readonly usageMeter: UsageMeter;
+  readonly traceRecorder: GenerationTraceRecorder;
 }
 
 export class StoryboardApplication {
@@ -130,6 +132,7 @@ export class StoryboardApplication {
   public readonly usageMeter: UsageMeter;
   public readonly usageLedger: UsageLedgerRecorder;
   private readonly caches: WorkspaceCaches;
+  private readonly traceRecorder: GenerationTraceRecorder;
   public constructor(
     dependencies: StoryboardApplicationDependencies,
     options: StoryboardApplicationOptions,
@@ -161,6 +164,7 @@ export class StoryboardApplication {
     this.usageMeter = services.usageMeter;
     this.usageLedger = services.usageLedger;
     this.caches = services.caches;
+    this.traceRecorder = services.traceRecorder;
   }
 
   public loadResourceOverrides(): Promise<ResourceOverrideReport> {
@@ -189,6 +193,10 @@ export class StoryboardApplication {
       memory: this.memory,
       notes: this.notes,
     });
+  }
+
+  public closeAmbientTraceRun(workspaceRoot: StoryUri, outcome: TraceRunOutcome): Promise<void> {
+    return this.traceRecorder.closeAmbientRun(workspaceRoot, outcome);
   }
 
   public async dispose(): Promise<void> {
@@ -425,6 +433,7 @@ function buildServices(
     draftDesk,
     usageLedger: foundation.usageLedger,
     usageMeter: foundation.usageMeter,
+    traceRecorder: foundation.traceRecorder,
   };
 }
 

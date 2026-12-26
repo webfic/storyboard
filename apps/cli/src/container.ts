@@ -10,6 +10,7 @@ import {
   type StoryUri,
   type StoryWorkspaceFolder,
 } from '@storyboard/story-format';
+import type { TraceRunOutcome } from '@storyboard/story-contracts';
 import { type IUsageSink } from '@storyboard/story-host';
 import {
   StoryboardApplication,
@@ -69,6 +70,7 @@ export interface CliContainer extends Pick<
   readonly loadResourceOverrides: () => Promise<ResourceOverrideReport>;
   readonly describeParameters: () => Promise<ParameterReport>;
   readonly describeWorkspace: () => Promise<WorkspaceStatus>;
+  readonly closeAmbientTraceRun: (outcome: TraceRunOutcome) => Promise<void>;
   readonly dispose: () => Promise<void>;
   readonly workspaceConfigFile: string | undefined;
   readonly configWriteFile: string;
@@ -198,6 +200,7 @@ export function createCliContainer(options: CliContainerOptions): CliContainer {
     loadResourceOverrides: () => application.loadResourceOverrides(),
     describeParameters: () => application.describeParameters(),
     describeWorkspace: () => application.describeWorkspace(workspaceRoot),
+    closeAmbientTraceRun: (outcome) => application.closeAmbientTraceRun(workspaceRoot, outcome),
     dispose: () => application.dispose(),
     workspaceConfigFile,
     configWriteFile:

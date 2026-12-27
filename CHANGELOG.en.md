@@ -10,6 +10,8 @@ after the first public release.
 
 ## [Unreleased]
 
+## [0.21.4] - 2026-12-27
+
 ### Fixed
 
 - **Section expansion no longer adds paragraphs that explain the dialogue (#409).** Since 0.21.3 the new paragraphs put into a short section often explained what the last line meant or what a character intended, went back to something already over, or cut a line off from its speaker. New paragraphs are now added only when a section is under 75% of its target (it was 85%), and they are asked to show how an event unfolds. A draft can therefore come out a little under its target.

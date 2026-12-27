@@ -956,6 +956,14 @@ function countDialogueTurns(text: string, tuning: ResolvedSceneGenerationTuning)
   return [...text.matchAll(quotedDialoguePatternFor(tuning.dialogueMinimumQuotedLength))].length;
 }
 
+function findAddedForeignScriptSpans(skeleton: string, polished: string): ForeignScriptSpan[] {
+  const alreadyInSkeleton: Set<string> = new Set<string>(
+    findForeignScriptSpans(skeleton).map((span) => span.text),
+  );
+
+  return findForeignScriptSpans(polished).filter((span) => !alreadyInSkeleton.has(span.text));
+}
+
 export function validatePolishedSkeleton(input: {
   readonly skeleton: string;
   readonly polished: string;
@@ -978,7 +986,7 @@ export function validatePolishedSkeleton(input: {
     });
   }
 
-  const foreign: ForeignScriptSpan[] = findForeignScriptSpans(input.polished);
+  const foreign: ForeignScriptSpan[] = findAddedForeignScriptSpans(input.skeleton, input.polished);
   if (foreign.length > 0) {
     violations.push({
       kind: 'foreign-script',
@@ -1046,7 +1054,7 @@ export function findPolishedLineViolations(input: {
       });
     }
 
-    const foreign: ForeignScriptSpan[] = findForeignScriptSpans(line);
+    const foreign: ForeignScriptSpan[] = findAddedForeignScriptSpans(input.skeleton, line);
     if (foreign.length > 0) {
       violations.push({
         kind: 'foreign-script',

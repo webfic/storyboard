@@ -31,6 +31,7 @@ import {
 } from '../../../../../../packages/story-drafts/src/pipeline/sectionPlanning';
 import {
   validateExpandedSection,
+  findPolishedLineViolations,
   validatePolishedSkeleton,
   validateSceneSkeleton,
   findCatchphraseOveruse,
@@ -3946,6 +3947,41 @@ describe('validatePolishedSkeleton', () => {
     });
 
     expect(violations.map((violation) => violation.kind)).toContain('too-long');
+  });
+
+  it('lets a foreign token of the skeleton pass, and rejects one the polish adds (#410)', () => {
+    const skeleton: string = '엘리아가 ківд 걷는다. "가자, 지금."';
+
+    expect(
+      validatePolishedSkeleton({
+        ...base,
+        skeleton,
+        polished: '엘리아가 ківд 걷는다. "지금 가자."',
+      }),
+    ).toEqual([]);
+
+    const violations = validatePolishedSkeleton({
+      ...base,
+      skeleton,
+      polished: '엘리아가 ківд 걷는다. "지금 дім 가자."',
+    });
+
+    expect(violations.map((violation) => violation.kind)).toEqual(['foreign-script']);
+    expect(violations[0]?.detail).toContain('дім');
+    expect(violations[0]?.detail).not.toContain('ківд');
+  });
+
+  it('judges a rewritten line by the foreign tokens it adds to the skeleton (#410)', () => {
+    const violations = findPolishedLineViolations({
+      skeleton: '"ківд 가자, 지금." 엘리아가 말했다. "문이 닫히기 전에."',
+      lines: new Map<number, string>([
+        [1, 'ківд 지금 가자.'],
+        [2, '문이 дім 닫히기 전에.'],
+      ]),
+      characters: base.characters,
+    });
+
+    expect([...violations.keys()]).toEqual([2]);
   });
 });
 

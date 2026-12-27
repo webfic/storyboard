@@ -1,7 +1,7 @@
 {
   "section": {
     "retryLimit": 2,
-    "minimumLengthRatio": 0.85,
+    "minimumLengthRatio": 0.75,
     "repeatedRunWindow": 100,
     "repeatedRunLimit": 300,
     "recapPhraseLimit": 3,

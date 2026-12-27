@@ -2603,6 +2603,21 @@ describe('validateExpandedSection', () => {
     skeleton: '엘리아가 걷는다.',
   };
 
+  it('leaves a section short from 75% of its target, and asks for more only under that (#409)', () => {
+    const findShortness = (length: number): string[] =>
+      validateExpandedSection({
+        ...base,
+        targetLength: 1000,
+        section: '엘리아가 걷는다.',
+        expanded: longProse('엘리아가 걷는다.').slice(0, length),
+      })
+        .map((violation) => violation.kind)
+        .filter((kind) => kind === 'too-short');
+
+    expect(findShortness(750)).toEqual([]);
+    expect(findShortness(749)).toEqual(['too-short']);
+  });
+
   it('rejects an expansion that rewrites the previous section', () => {
     const previousSection = '엘리아는 골목을 빠져나왔다. '.repeat(30);
     const violations = validateExpandedSection({

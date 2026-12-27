@@ -12,6 +12,7 @@ after the first public release.
 
 ### Fixed
 
+- **Section expansion no longer adds paragraphs that explain the dialogue (#409).** Since 0.21.3 the new paragraphs put into a short section often explained what the last line meant or what a character intended, went back to something already over, or cut a line off from its speaker. New paragraphs are now added only when a section is under 75% of its target (it was 85%), and they are asked to show how an event unfolds. A draft can therefore come out a little under its target.
 - **«하얬다» and «퍼렜다» are no longer reported as broken characters (#411).** Both are spelled correctly, but «얬» and «렜» are not in the table of common syllables, so the draft got a broken-character warning.
 - **A foreign token already in the skeleton no longer discards the dialogue polish (#410).** One such token in the skeleton rolled back every character's polish. Only foreign script that the polish itself adds counts now.
 - **Opus 5.6 and Sonnet 5.6 have measured generation values (#390).** Both models could be selected but ran on the defaults because nobody had measured them. Each was measured on the API-key provider `claude` with three drafts of a scene with a 40,000-character target. Neither shows the limit of about 5,000 characters a call seen on 5.5, so the defaults fit as they are, and the drafts reached 93 to 98% of the target. The values equal the defaults, so generation does not change; `params show` now gives «모델 실측» (measured for the model) as their source.

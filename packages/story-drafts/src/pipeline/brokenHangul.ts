@@ -42,6 +42,7 @@ export function findBrokenHangulSpans(text: string): BrokenHangulSpan[] {
 }
 
 const hangulSyllablePattern: RegExp = /[가-힣]/g;
+const rareSyllablesOfColorAdjectivePasts: ReadonlySet<string> = new Set<string>(['얬', '렜']);
 
 export function findRareHangulSyllableSpans(
   text: string,
@@ -52,7 +53,10 @@ export function findRareHangulSyllableSpans(
 
   for (const match of text.matchAll(hangulSyllablePattern)) {
     const syllable: string = match[0];
-    const isExpected: boolean = commonHangulSyllables.has(syllable) || allowed.has(syllable);
+    const isExpected: boolean =
+      commonHangulSyllables.has(syllable) ||
+      rareSyllablesOfColorAdjectivePasts.has(syllable) ||
+      allowed.has(syllable);
     if (isExpected) {
       continue;
     }

@@ -22,6 +22,13 @@ describe("findRareHangulSyllableSpans", () => {
     expect(findRareHangulSyllableSpans("반쯤 열린 문 너머로 잔이 부딪히는 소리가 났다.")).toEqual([])
   })
 
+  it.each(["입김이 하얬다.", "뽀얬던 유리", "입술이 퍼렜다.", "벽지가 누렜다.", "머리가 허옜다."])(
+    "leaves the past form of a color adjective alone: %s (#411)",
+    (text) => {
+      expect(findRareHangulSyllableSpans(text)).toEqual([])
+    }
+  )
+
   it("allows a rare syllable that the given text already uses, such as a name", () => {
     const text: string = "똠얌을 먹던 뙇이가 웃었다."
 

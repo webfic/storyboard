@@ -98,5 +98,35 @@
       "skeletonRatioCandidates": "1/3: 뼈대 목표를 다 채워도 살붙임이 뼈대의 2.1~2.5배에서 멈춰 본문이 목표의 51~57%(#109 3회, #115 실측 2회, claude-code 경로). 0.45 = 1/2.2",
       "notes": "reach 0.93: 이 프로필(skeleton.lengthRatio 0.45, section.outputLimit 4500)로 guerrilla 001 을 claude 프로바이더로 생성한 4회의 본문 36,682~41,122자(목표의 0.92~1.03, 중앙값 0.93), 엔진 0.17.4~0.19.4. 앞 기록(2026-10-10 · guerrilla@c1d157b · 6회 · reach 0.55 · expansionRatio 2.3 · sections 6)은 이 두 값이 생기기 전 claude-sonnet-5 로 잰 것이고, 두 값의 근거다. section.outputLimit 4500: 살붙임 구간 출력이 목표 5.8~7k에서도 3.0~5.2k에 멈춤(guerrilla 01 실측 4·6회차, claude-code opus). 호출당 출력 ~5k 상한으로 보고 구간 목표를 그 안에 둠(40k 씬 6구간 → 9구간)"
     }
+  },
+  "claude:claude-opus-5-6": {
+    "generation.skeleton.lengthRatio": 0.3333333333333333,
+    "generation.section.outputLimit": 7000,
+    "measured": {
+      "date": "2026-12-27",
+      "workspace": "bench timing track@0a6f623",
+      "sceneTarget": 40000,
+      "runs": 3,
+      "reach": 0.94,
+      "expansionRatio": 1.9,
+      "sections": 6,
+      "skeletonRatioCandidates": "1/3: 뼈대를 시킨 것(목표의 1/3)보다 길게 써서(19,299~19,517자, 목표의 0.48~0.49) 살붙임이 1.9배로도 목표에 닿음. 더 키울 근거가 없음",
+      "notes": "reach 0.94: 기본값(이 두 값과 같음)으로 생성한 3회의 본문 37,025~37,890자(목표의 0.93~0.95), 엔진 0.21.3. section.outputLimit 7000: 목표 7,000자 구간의 첫 출력이 5,993~7,243자로, 5.5 세대에서 보이던 5천 자 안팎의 상한이 없음"
+    }
+  },
+  "claude:claude-sonnet-5-6": {
+    "generation.skeleton.lengthRatio": 0.3333333333333333,
+    "generation.section.outputLimit": 7000,
+    "measured": {
+      "date": "2026-12-27",
+      "workspace": "bench timing track@0a6f623",
+      "sceneTarget": 40000,
+      "runs": 3,
+      "reach": 0.97,
+      "expansionRatio": 2.4,
+      "sections": 6,
+      "skeletonRatioCandidates": "1/3: 뼈대 13,995~14,663자(목표의 0.35~0.37)에 살붙임 첫 출력이 2.4배. 모자란 구간은 새 문단으로 채워 목표에 닿음",
+      "notes": "reach 0.97: 기본값(이 두 값과 같음)으로 생성한 3회의 본문 38,532~39,199자(목표의 0.96~0.98), 엔진 0.21.3. section.outputLimit 7000: 목표 7,000자 구간의 첫 출력이 5,428~6,730자(목표의 0.78~0.96). 목표가 5,000자 안팎인 마지막 구간도 0.73~0.90 이라 출력 상한이 아니라 비율로 모자람. 구간을 줄일 근거가 없음"
+    }
   }
 }

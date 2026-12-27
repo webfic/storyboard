@@ -10,6 +10,10 @@ after the first public release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Opus 5.6 and Sonnet 5.6 have measured generation values (#390).** Both models could be selected but ran on the defaults because nobody had measured them. Each was measured on the API-key provider `claude` with three drafts of a scene with a 40,000-character target. Neither shows the limit of about 5,000 characters a call seen on 5.5, so the defaults fit as they are, and the drafts reached 93 to 98% of the target. The values equal the defaults, so generation does not change; `params show` now gives «모델 실측» (measured for the model) as their source.
+
 ## [0.21.3] - 2026-12-27
 
 ### Fixed

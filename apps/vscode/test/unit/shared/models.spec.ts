@@ -129,4 +129,11 @@ describe("model profiles", () => {
     expect(sonnet55?.knobs).toEqual(sonnet5?.knobs)
     expect(sonnet55?.knobs["generation.section.outputLimit"]).toBe(4500)
   })
+
+  it.each(["claude-opus-5-6", "claude-sonnet-5-6"])("has its own measurement for %s on claude", (model) => {
+    const profile = findModelProfile("claude", model)
+
+    expect(profile?.measured?.runs).toBe(3)
+    expect(profile?.knobs["generation.section.outputLimit"]).toBe(7000)
+  })
 })
